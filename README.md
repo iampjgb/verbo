@@ -23,3 +23,7 @@ Hebrew and Greek dictionary entries: Translators Brief lexicons of Extended Stro
 Calvin's Commentary on Acts (translated by Henry Beveridge, public domain): text from the Christian Classics Ethereal Library (ccel.org), split into chapters and verses for Verbo.
 
 Words of Jesus (red letters): marked in the CrossWire KJV module (public domain), taken from the open-bibles collection (github.com/seven1m/open-bibles) and matched word by word to the KJV text in Verbo.
+
+Grammar, sentence roles, referents and meaning groups: MACULA Greek (SBLGNT) and MACULA Hebrew (WLC) by Clear Bible and Biblica, CC BY 4.0 (github.com/Clear-Bible), including semantic domains from the Semantic Dictionary of Biblical Greek and the Semantic Dictionary of Biblical Hebrew (United Bible Societies, used with permission within MACULA). Built into `bible/mac/`.
+
+Book introductions and outlines (`bible/intro/intros.json`): written with AI for Verbo and labelled "Made with AI" in the app.
