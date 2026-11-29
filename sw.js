@@ -1,5 +1,5 @@
 /* Verbo service worker: the app opens offline, and Bible text you have read stays available. */
-const VERSION = "42b81fc81d";
+const VERSION = "cd2d590dd3";
 const SHELL = "verbo-shell-" + VERSION;
 const DATA = "verbo-data-v1";      // Bible and library files: kept across app updates
 const FONTS = "verbo-fonts-v1";
@@ -16,7 +16,7 @@ const SHELL_FILES = [
   "./offline-packs.json",
 ];
 // Small files every page needs, saved on install
-const CORE_DATA = ["bible/titles/ceb.json", "bible/titles/tl.json", "bible/fonts/journey.css", "bible/fonts/pixel.css", "bible/fonts/sketch.css", "bible/fact/facts.json"];
+const CORE_DATA = ["bible/titles/ceb.json", "bible/titles/tl.json", "bible/fonts/journey.css", "bible/fonts/pixel.css", "bible/fonts/sketch.css", "bible/fact/facts.json", "bible/fact/vmap.json", "bible/fact/aramaic.json"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
@@ -145,6 +145,10 @@ async function remindCheck() {
     const [h, m] = String(cfg.time || "07:00").split(":").map(Number);
     if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
     if (cfg.lastShown === day || cfg.readDay === day) return;
+    // Do not disturb: switched on, or inside quiet hours
+    const dnd = cfg.dnd || {}, mins = now.getHours() * 60 + now.getMinutes(), tm = (t) => { const [a, b] = String(t || "0:0").split(":").map(Number); return a * 60 + b; };
+    if (dnd.on) return;
+    if (dnd.sched) { const f = tm(dnd.from || "22:00"), t = tm(dnd.to || "06:00"); if (f <= t ? mins >= f && mins < t : mins >= f || mins < t) return; }
     cfg.lastShown = day;
     await c.put("./__remind", new Response(JSON.stringify(cfg), { headers: { "content-type": "application/json" } }));
     await self.registration.showNotification(cfg.title || "Time for today's reading", { body: cfg.body || "Open Verbo to read today's chapter.", tag: "verbo-remind", icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: "./?a=read" } });
