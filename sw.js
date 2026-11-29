@@ -1,5 +1,5 @@
 /* Verbo service worker: the app opens offline, and Bible text you have read stays available. */
-const VERSION = "cd2d590dd3";
+const VERSION = "2216487862";
 const SHELL = "verbo-shell-" + VERSION;
 const DATA = "verbo-data-v1";      // Bible and library files: kept across app updates
 const FONTS = "verbo-fonts-v1";
@@ -16,7 +16,7 @@ const SHELL_FILES = [
   "./offline-packs.json",
 ];
 // Small files every page needs, saved on install
-const CORE_DATA = ["bible/titles/ceb.json", "bible/titles/tl.json", "bible/fonts/journey.css", "bible/fonts/pixel.css", "bible/fonts/sketch.css", "bible/fact/facts.json", "bible/fact/vmap.json", "bible/fact/aramaic.json"];
+const CORE_DATA = ["bible/titles/ceb.json", "bible/titles/tl.json", "bible/fonts/NotoSansSyriac-400.woff2", "bible/fonts/NotoSansSyriac-700.woff2", "bible/fonts/NotoSansSyriac-OFL.txt", "bible/fonts/journey.css", "bible/fonts/pixel.css", "bible/fonts/sketch.css", "bible/fact/facts.json", "bible/fact/vmap.json", "bible/fact/aramaic.json"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {

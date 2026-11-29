@@ -27,3 +27,5 @@ Words of Jesus (red letters): marked in the CrossWire KJV module (public domain)
 Grammar, sentence roles, referents and meaning groups: MACULA Greek (SBLGNT) and MACULA Hebrew (WLC) by Clear Bible and Biblica, CC BY 4.0 (github.com/Clear-Bible), including semantic domains from the Semantic Dictionary of Biblical Greek and the Semantic Dictionary of Biblical Hebrew (United Bible Societies, used with permission within MACULA). Built into `bible/mac/`.
 
 Book introductions and outlines (`bible/intro/intros.json`): written with AI for Verbo and labelled "Made with AI" in the app.
+
+Aramaic (Peshitta): Syriac New Testament, British and Foreign Bible Society text (public domain), from the Oxford-BYU Digital Syriac Corpus, TEI edition by James E. Walters (CC BY 4.0). Murdock (from the Aramaic): James Murdock, 1852 (public domain), via the CrossWire SWORD module. Syriac font: Noto Sans Syriac (SIL OFL). Aramaic words in Daniel, Ezra and Jeremiah 10:11 are marked from MACULA Hebrew.
