@@ -1,5 +1,5 @@
 /* Verbo service worker: the app opens offline, and Bible text you have read stays available. */
-const VERSION = "ed1b7b7a74";
+const VERSION = "b3110e44f4";
 const SHELL = "verbo-shell-" + VERSION;
 const DATA = "verbo-data-v1";      // Bible and library files: kept across app updates
 const FONTS = "verbo-fonts-v1";
@@ -62,7 +62,11 @@ async function savePack(id, files, client) {
   const c = await caches.open(DATA);
   let done = 0, failed = 0;
   for (const u of files) {
-    try { if (!(await c.match(u))) await c.add(u); } catch (_) { failed++; }
+    let ok = false;
+    for (let k = 0; k < 3 && !ok; k++) { // a file that fails is tried again; it never stops the others
+      try { if (!(await c.match(u))) await c.add(u); ok = true; } catch (_) { if (k < 2) await new Promise((r) => setTimeout(r, 800 * (k + 1))); }
+    }
+    if (!ok) failed++;
     done++;
     if (client && (done % 3 === 0 || done === files.length)) client.postMessage({ type: "packProgress", id, done, total: files.length, failed });
   }
