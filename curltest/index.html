@@ -5,14 +5,16 @@
 const f=document.getElementById('f'),log=(m)=>document.getElementById('log').textContent=m;
 const D=()=>f.contentDocument,W=()=>f.contentWindow;
 let st=null;
-function sc(){return [...D().querySelectorAll('.scroll')].find(e=>e.querySelector('h1'));}
+function sc(){const a=[...D().querySelectorAll('.scroll')].filter(e=>e.querySelector('h1')&&e.getClientRects().length);return a.find(e=>/Psalms|Genesis|John|\d/.test(e.querySelector('h1').textContent))||a[0];}
 function T(type,x,y){const el=sc();const t=new (W().Touch)({identifier:1,target:el,clientX:x,clientY:y});const ev=new (W().TouchEvent)(type,{touches:type==='touchend'?[]:[t],changedTouches:[t],bubbles:true,cancelable:true});el.dispatchEvent(ev);}
 document.getElementById('read').onclick=()=>{const b=[...D().querySelectorAll('nav button')].find(b=>b.textContent.trim()==='Read');b&&b.click();log('read');};
 function drag(x0,x1,y){st={x:x1,y};T('touchstart',x0,y);let i=0;const n=12;const go=()=>{i++;const x=x0+(x1-x0)*i/n;T('touchmove',x,y+i*2);if(i<n)setTimeout(go,16);else log('dragged '+x1);};setTimeout(go,16);}
 document.getElementById('d1').onclick=()=>drag(360,360-117,400);
 document.getElementById('d2').onclick=()=>drag(360,360-234,400);
 document.getElementById('p1').onclick=()=>drag(30,30+156,400);
-document.getElementById('info').onclick=()=>{const el=sc();log('reduce='+W().matchMedia('(prefers-reduced-motion: reduce)').matches+' clip='+el.style.clipPath.slice(0,40)+' z='+el.style.zIndex+' kids='+el.parentNode.children.length+' tm='+(W().__tm||0)+' Touch='+typeof W().Touch);};
+document.getElementById('info').onclick=()=>{const el=sc();log('reduce='+W().matchMedia('(prefers-reduced-motion: reduce)').matches+' clip='+el.style.clipPath.slice(0,40)+' z='+el.style.zIndex+' kids='+el.parentNode.children.length+' tm='+(W().__tm||0)+' Touch='+typeof W().Touch+' n='+D().querySelectorAll('.scroll').length+' h1='+el.querySelector('h1').textContent+' err='+(W().__err||'none')+' stages='+D().querySelectorAll('[aria-hidden=true][style*="z-index: 2"]').length);};
+setTimeout(()=>{try{W().addEventListener('error',(e)=>{W().__err=(e.message||'')+'@'+(e.lineno||'')});}catch(e){}},300);
+f.addEventListener('load',()=>{W().addEventListener('error',(e)=>{W().__err=(e.message||'')+'@'+(e.lineno||'')});});
 function hook(){const el=sc();if(el&&!el.__h){el.__h=1;el.addEventListener('touchmove',()=>{W().__tm=(W().__tm||0)+1;});}}
 setInterval(()=>{try{hook()}catch(e){}},500);
 document.getElementById('up').onclick=()=>{T('touchend',st.x,st.y+24);log('released');};
