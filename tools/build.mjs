@@ -75,7 +75,7 @@ render(h(Component, PROPS), document.getElementById('app'));
 fs.writeFileSync(path.join(HERE, 'entry.gen.js'), entry);
 const res = await esbuild.build({ entryPoints: [path.join(HERE, 'entry.gen.js')], bundle: true, minify: true, format: 'iife', target: ['es2020', 'safari15'], write: false, legalComments: 'none', charset: 'utf8', logLevel: 'error' });
 const appJs = res.outputFiles[0].text;
-const appHash = crypto.createHash('sha256').update(appJs).update(fs.readFileSync(path.join(HERE, 'static/index.html'))).update(fs.readFileSync(path.join(HERE, 'static/sw.js'))).digest('hex').slice(0, 10);
+const appHash = crypto.createHash('sha256').update(appJs).update(fs.readFileSync(path.join(HERE, 'static/index.html'))).update(fs.readFileSync(path.join(HERE, 'static/sw.js'))).update(fs.readFileSync(path.join(HERE, 'static/whatsnew.json'))).digest('hex').slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'app.js'), appJs);
 
 // 5. Fonts (self-hosted so the app works offline)
@@ -105,8 +105,12 @@ const style = helmet.replace(/<link[^>]*fonts\.googleapis[^>]*>/, '').trim();
 fs.cpSync(path.join(HERE, 'static'), OUT, { recursive: true });
 const idx = fs.readFileSync(path.join(HERE, 'static/index.html'), 'utf8')
   .replace('<!--HEAD-->', '<style>' + fontCss + '</style>\n' + style)
-  .replace('app.js', 'app.js?v=' + appHash);
+  .replace('app.js', 'app.js?v=' + appHash)
+  .replace('__VER__', appHash);
 fs.writeFileSync(path.join(OUT, 'index.html'), idx);
+const WN = JSON.parse(fs.readFileSync(path.join(HERE, 'static/whatsnew.json'), 'utf8'));
+fs.writeFileSync(path.join(OUT, 'version.json'), JSON.stringify({ v: appHash, note: WN.note || '', built: new Date().toISOString() }));
+fs.rmSync(path.join(OUT, 'whatsnew.json'), { force: true });
 const shell = ['./', 'index.html', 'app.js?v=' + appHash, 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', ...fontFiles];
 const sw = fs.readFileSync(path.join(HERE, 'static/sw.js'), 'utf8').replace('__VERSION__', appHash).replace('__SHELL__', JSON.stringify(shell));
 fs.writeFileSync(path.join(OUT, 'sw.js'), sw);

@@ -21,6 +21,8 @@ with sync_playwright() as p:
         if s.startswith('#'):
             pg.screenshot(path=f'{out}/{s[1:]}.png'); print('SHOT', s[1:])
         elif s.startswith('wait:'): pg.wait_for_timeout(int(s[5:]))
+        elif s.startswith('sh:'):
+            import subprocess; subprocess.run(s[3:], shell=True); print('SH done')
         elif s == 'reload': pg.reload(); pg.wait_for_timeout(2500)
         elif s == 'offline': ctx.set_offline(True)
         else:

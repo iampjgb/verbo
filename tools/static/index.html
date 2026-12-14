@@ -29,14 +29,41 @@ body{margin:0}
 <noscript>Verbo needs JavaScript turned on.</noscript>
 <script src="app.js" defer></script>
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js', { scope: './' }).then((reg) => {
-      // a new version takes over on the next open
-      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('skipWaiting'); }); });
-    }).catch(() => {});
-  });
-}
+window.VERBO_VER = '__VER__';
+(function () {
+  // Shows "New version of Verbo" on Home when the site has a newer build than the one running.
+  var asked = false;
+  function check() {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.v && j.v !== window.VERBO_VER) { window.__vbUpd = { v: j.v, note: j.note || '' }; window.dispatchEvent(new Event('verbo-update')); }
+    }).catch(function () {});
+  }
+  window.verboUpdate = function () {
+    asked = true;
+    var done = function () { location.reload(); };
+    if (!('serviceWorker' in navigator)) return done();
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return done();
+      return reg.update().catch(function () {}).then(function () {
+        var w = reg.waiting || reg.installing;
+        if (!w) return done();
+        navigator.serviceWorker.addEventListener('controllerchange', done, { once: true });
+        setTimeout(done, 4000);
+        w.postMessage('skipWaiting');
+      });
+    }).catch(done);
+  };
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
+        reg.addEventListener('updatefound', function () { var w = reg.installing; if (w) w.addEventListener('statechange', function () { if (w.state === 'installed' && navigator.serviceWorker.controller && !asked) w.postMessage('skipWaiting'); }); });
+      }).catch(function () {});
+    });
+  }
+  window.addEventListener('load', function () { setTimeout(check, 2500); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setInterval(check, 30 * 60 * 1000);
+})();
 </script>
 </body>
 </html>
