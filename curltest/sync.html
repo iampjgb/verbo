@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><body style="font:13px monospace;white-space:pre-wrap"><div id="o">loading…</div>
+<script>
+const q=new URLSearchParams(location.search), u=q.get('u')||'https://openbible.com/audio/souer/BSB_19_Psa_023.mp3';
+const o=document.getElementById('o'); const log=(x)=>{o.textContent+= '\n'+x;};
+(async()=>{ try{ const t0=performance.now(); const r=await fetch(u,{mode:'cors'}); log('status '+r.status+' type '+r.type+' acao '+r.headers.get('access-control-allow-origin'));
+ const buf=await r.arrayBuffer(); log('bytes '+buf.byteLength+' fetch ms '+Math.round(performance.now()-t0));
+ const ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,44100,44100); const t1=performance.now(); const ab=await ac.decodeAudioData(buf); log('decoded dur '+ab.duration.toFixed(2)+' sr '+ab.sampleRate+' ms '+Math.round(performance.now()-t1));
+ const d=ab.getChannelData(0), fr=Math.round(ab.sampleRate*0.02), n=Math.floor(d.length/fr), e=new Float32Array(n);
+ for(let i=0;i<n;i++){let s=0;for(let j=i*fr;j<(i+1)*fr;j++)s+=d[j]*d[j];e[i]=Math.sqrt(s/fr);}
+ const sorted=Array.from(e).sort((a,b)=>a-b), p50=sorted[Math.floor(n*.5)], p10=sorted[Math.floor(n*.1)], thr=Math.max(p10*2, p50*0.12); log('p10 '+p10.toFixed(4)+' p50 '+p50.toFixed(4)+' thr '+thr.toFixed(4));
+ let gaps=[],st=-1; for(let i=0;i<n;i++){ if(e[i]<thr){ if(st<0)st=i;} else { if(st>=0&&(i-st)*0.02>=0.18) gaps.push([st*0.02,(i-st)*0.02]); st=-1; } }
+ log('first sound at '+(gaps.length&&gaps[0][0]===0?gaps[0][1].toFixed(2):'0'));
+ log('gaps '+gaps.length+':\n'+gaps.map(g=>g[0].toFixed(2)+'+'+g[1].toFixed(2)).join('  '));
+ }catch(err){log('ERR '+err);} })();
+</script>
