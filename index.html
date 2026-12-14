@@ -55,6 +55,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 input:focus,textarea:focus{outline:2px solid #2B59C3;outline-offset:1px}
 @keyframes vup{from{transform:translateY(100%)}to{transform:translateY(0)}}@keyframes vleft{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes vleft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes vright{from{transform:translateX(100%)}to{transform:translateX(0)}}@keyframes vfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.vdrw,.vscrim{animation:none!important}}
 .tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .ved{outline:none;min-height:100%;box-sizing:border-box;padding:4px 2px 80px;font-family:var(--ed-font);font-size:17px;line-height:1.6;color:var(--ed-ink);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .ved h1{margin:18px 0 6px;font-size:25px;line-height:1.25;font-weight:700}
@@ -92,9 +94,9 @@ body{margin:0}
 <body>
 <div id="app"><div id="boot">Verbo</div></div>
 <noscript>Verbo needs JavaScript turned on.</noscript>
-<script src="app.js?v=b1ae3034b5" defer></script>
+<script src="app.js?v=e58c9a87e6" defer></script>
 <script>
-window.VERBO_VER = 'b1ae3034b5';
+window.VERBO_VER = 'e58c9a87e6';
 (function () {
   // Shows "New version of Verbo" on Home when the site has a newer build than the one running.
   var asked = false;
@@ -132,11 +134,5 @@ window.VERBO_VER = 'b1ae3034b5';
   setInterval(check, 30 * 60 * 1000);
 })();
 </script>
-<style>#vroot{width:360px!important}</style><pre id="dg" style="position:fixed;right:0;top:0;width:calc(100% - 370px);height:100%;overflow:auto;margin:0;font:11px monospace;background:rgba(255,255,230,.85);pointer-events:none;z-index:99999;white-space:pre-wrap"></pre><script>
-setInterval(function(){var r=document.getElementById('vroot');if(!r)return;var R=r.getBoundingClientRect();var out=['vroot '+R.width+' t='+Date.now()%100000];
-[].slice.call(r.querySelectorAll('*')).filter(function(e){var cs=getComputedStyle(e);return (cs.overflowY=='auto'||cs.overflowY=='scroll')&&e.offsetParent&&e.clientHeight>200}).forEach(function(e){out.push('SC '+(e.scrollWidth>e.clientWidth+1?'OVER ':'ok ')+'sw='+e.scrollWidth+' cw='+e.clientWidth+' ox='+getComputedStyle(e).overflowX+' '+(e.getAttribute('style')||'').slice(0,70));});
-[].slice.call(r.querySelectorAll('*')).forEach(function(e){if(!e.offsetParent)return;var b=e.getBoundingClientRect();if(b.width&&(b.right>R.right+1||b.left<R.left-1)){var p=e.parentElement,clip=false;while(p&&p!==r){var o=getComputedStyle(p).overflowX;if(o!='visible'&&!(p.scrollWidth>p.clientWidth&&getComputedStyle(p).overflowY=='auto')){clip=true;break}p=p.parentElement}if(!clip)out.push(e.tagName+' L'+Math.round(b.left)+' R'+Math.round(b.right)+' '+(e.getAttribute('aria-label')||'')+' | '+(e.getAttribute('style')||'').slice(0,70)+' | '+(e.textContent||'').slice(0,30));}});
-document.getElementById('dg').textContent=out.slice(0,60).join('\n');},2000);
-</script></body>
-
+</body>
 </html>

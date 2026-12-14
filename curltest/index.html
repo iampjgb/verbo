@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>body{margin:0;font:13px sans-serif}iframe{width:390px;height:760px;border:0;display:block}#c{position:fixed;right:4px;top:4px;display:flex;flex-direction:column;gap:4px;z-index:9}button{padding:6px}</style></head><body>
+<div id="c"><button id="read">Read</button><button id="d1">Drag next 30%</button><button id="d2">Drag next 60%</button><button id="up">Release</button><button id="p1">Drag prev 40%</button><span id="log"></span></div>
+<iframe id="f" src="../index.html"></iframe>
+<script>
+const f=document.getElementById('f'),log=(m)=>document.getElementById('log').textContent=m;
+const D=()=>f.contentDocument,W=()=>f.contentWindow;
+let st=null;
+function sc(){return [...D().querySelectorAll('.scroll')].find(e=>e.querySelector('h1'));}
+function T(type,x,y){const el=sc();const t=new (W().Touch)({identifier:1,target:el,clientX:x,clientY:y});const ev=new (W().TouchEvent)(type,{touches:type==='touchend'?[]:[t],changedTouches:[t],bubbles:true,cancelable:true});el.dispatchEvent(ev);}
+document.getElementById('read').onclick=()=>{const b=[...D().querySelectorAll('nav button')].find(b=>b.textContent.trim()==='Read');b&&b.click();log('read');};
+function drag(x0,x1,y){st={x:x1,y};T('touchstart',x0,y);let i=0;const n=12;const go=()=>{i++;const x=x0+(x1-x0)*i/n;T('touchmove',x,y+i*2);if(i<n)setTimeout(go,16);else log('dragged '+x1);};setTimeout(go,16);}
+document.getElementById('d1').onclick=()=>drag(360,360-117,400);
+document.getElementById('d2').onclick=()=>drag(360,360-234,400);
+document.getElementById('p1').onclick=()=>drag(30,30+156,400);
+document.getElementById('up').onclick=()=>{T('touchend',st.x,st.y+24);log('released');};
+</script></body></html>
