@@ -6,7 +6,7 @@ const f=document.getElementById('f'),log=(m)=>document.getElementById('log').tex
 const D=()=>f.contentDocument,W=()=>f.contentWindow;
 let st=null;
 function sc(){const a=[...D().querySelectorAll('.scroll')].filter(e=>e.querySelector('h1')&&e.getClientRects().length);return a.find(e=>/Psalms|Genesis|John|\d/.test(e.querySelector('h1').textContent))||a[0];}
-function T(type,x,y){const el=sc();const t=new (W().Touch)({identifier:1,target:el,clientX:x,clientY:y});const ev=new (W().TouchEvent)(type,{touches:type==='touchend'?[]:[t],changedTouches:[t],bubbles:true,cancelable:true});el.dispatchEvent(ev);}
+let TE=null;function T(type,x,y){if(type==='touchstart')TE=sc();const el=TE||sc();const t=new (W().Touch)({identifier:1,target:el,clientX:x,clientY:y});const ev=new (W().TouchEvent)(type,{touches:type==='touchend'?[]:[t],changedTouches:[t],bubbles:true,cancelable:true});el.dispatchEvent(ev);}
 document.getElementById('read').onclick=()=>{const b=[...D().querySelectorAll('nav button')].find(b=>b.textContent.trim()==='Read');b&&b.click();log('read');};
 function drag(x0,x1,y){st={x:x1,y};T('touchstart',x0,y);let i=0;const n=12;const go=()=>{i++;const x=x0+(x1-x0)*i/n;T('touchmove',x,y+i*2);if(i<n)setTimeout(go,16);else log('dragged '+x1);};setTimeout(go,16);}
 document.getElementById('d1').onclick=()=>drag(360,360-117,400);
