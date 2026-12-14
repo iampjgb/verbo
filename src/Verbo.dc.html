@@ -1111,6 +1111,7 @@ class Component extends DCLogic {
   }
   edEsc(t) { return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   noteIsBlank(n) { if (!n || n.kind === 'hand' || /<(img|figure|svg|video|audio)/i.test(n.html || '')) return false; return !!n.fresh || (!(n.title || '').trim() && !(n.text || '').replace(/[\s\u2610\u2022>]/g, '')); }
+  noteGist(n) { const h = String((n && n.html) || ''); if (!/<h[1-4][\s>]/i.test(h)) return String((n && n.text) || '').replace(/\n+/g, ' '); this._gist = this._gist || new Map(); if (this._gist.has(h)) return this._gist.get(h); const d = document.createElement('div'); d.innerHTML = h.replace(/<h[1-4][^>]*>[\s\S]*?<\/h[1-4]>/gi, ' ').replace(/<(figure|img|svg)[\s\S]*?(<\/\1>|\/?>)/gi, ' ').replace(/<\/(p|div|li|blockquote)>/gi, ' $&'); const t = (d.textContent || '').replace(/\s+/g, ' ').trim(); if (this._gist.size > 200) this._gist.clear(); this._gist.set(h, t); return t; }
   noteFirstLine(n) { const L = String((n && n.text) || '').split('\n').map((x) => x.replace(/^[>\u2610\u2022\s]+/, '').trim()).filter(Boolean); return { head: (L[0] || '').slice(0, 70), rest: L.slice(1).join(' ') }; }
   noteFromLegacy(n) {
     if (n.html != null) return n;
@@ -5147,7 +5148,7 @@ class Component extends DCLogic {
       const mtH = s.markT || {};
       const recent = (s.nl || []).map((n) => ({ n: n, t: n.updated || 0 })).concat(Object.keys(s.hl).concat(Object.keys(s.bm || {})).filter((k, z, a) => a.indexOf(k) === z).map((k) => ({ k: k, t: mtH[k] || 0 }))).sort((a, b) => b.t - a.t).slice(0, 3);
       const mk = recent.map((r, i) => {
-        if (r.n) { const n = this.noteFromLegacy(r.n), lkd = !!(this.lkCfg() && this.lkCfg().on && s.locked); const fl = n.title ? null : this.noteFirstLine(n); return { ref: lkd ? 'Note' : n.title || (fl && fl.head) || 'Untitled note', kind: ' \u00B7 ' + (lkd ? 'Locked' : n.tplName || (n.ctx && n.ctx.v != null ? 'Verse note' : 'Study')), dot: 'transparent', ring: 'inset 0 0 0 2px ' + acc, text: lkd ? '' : fl ? fl.rest : (n.text || '').replace(/\n+/g, ' '), border: i ? '1px solid ' + th.line2 : 'none', go: () => this.edOpen(n.id, 'read') }; }
+        if (r.n) { const n = this.noteFromLegacy(r.n), lkd = !!(this.lkCfg() && this.lkCfg().on && s.locked); const fl = n.title ? null : this.noteFirstLine(n); return { ref: lkd ? 'Note' : n.title || (fl && fl.head) || 'Untitled note', kind: ' \u00B7 ' + (lkd ? 'Locked' : n.tplName || (n.ctx && n.ctx.v != null ? 'Verse note' : 'Study')), dot: 'transparent', ring: 'inset 0 0 0 2px ' + acc, text: lkd ? '' : fl ? fl.rest : this.noteGist(n), border: i ? '1px solid ' + th.line2 : 'none', go: () => this.edOpen(n.id, 'read') }; }
         const k = r.k, [b0, c0, n0] = k.split('.').map(Number); const rows = this.chRows('bsb', b0, c0) || []; const row = rows.find((x) => x[0] === n0);
         return { ref: NAMES[b0] + ' ' + c0 + ':' + n0, kind: s.hl[k] ? ' \u00B7 Highlight' : ' \u00B7 Bookmark', dot: s.hl[k] ? INK[s.hl[k]] || HL[s.hl[k]] : 'transparent', ring: s.hl[k] ? 'none' : 'inset 0 0 0 2px ' + th.muted, text: row ? row[1] : '', border: i ? '1px solid ' + th.line2 : 'none', go: () => this.jump(b0, c0, n0, null, 'Home') };
       });
