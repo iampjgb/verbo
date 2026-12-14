@@ -39,7 +39,7 @@ self.addEventListener("fetch", (e) => {
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       try {
-        const res = await fetch(req, { cache: "no-cache" });
+        const res = await fetch(req.url, { cache: "no-store", credentials: "same-origin" }); // always the newest page when online
         if (res.ok) (await caches.open(SHELL)).put("index.html", res.clone());
         return res;
       } catch (_) {

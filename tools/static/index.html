@@ -62,6 +62,8 @@ window.VERBO_VER = '__VER__';
   }
   window.addEventListener('load', function () { setTimeout(check, 2500); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+  window.addEventListener('focus', check);
   setInterval(check, 30 * 60 * 1000);
 })();
 </script>

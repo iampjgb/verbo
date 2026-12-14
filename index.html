@@ -91,9 +91,9 @@ body{margin:0}
 <body>
 <div id="app"><div id="boot">Verbo</div></div>
 <noscript>Verbo needs JavaScript turned on.</noscript>
-<script src="app.js?v=6adfbd4553" defer></script>
+<script src="app.js?v=7c2cd6afde" defer></script>
 <script>
-window.VERBO_VER = '6adfbd4553';
+window.VERBO_VER = '7c2cd6afde';
 (function () {
   // Shows "New version of Verbo" on Home when the site has a newer build than the one running.
   var asked = false;
@@ -126,6 +126,8 @@ window.VERBO_VER = '6adfbd4553';
   }
   window.addEventListener('load', function () { setTimeout(check, 2500); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+  window.addEventListener('focus', check);
   setInterval(check, 30 * 60 * 1000);
 })();
 </script>
