@@ -21,11 +21,11 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   // narration: a chapter saved from Downloads plays from the phone, with seeking (byte ranges) where the saved copy allows it
-  if (url.hostname === "openbible.com" && url.pathname.startsWith("/audio/")) {
+  if (url.hostname === "openbible.com" && url.pathname.startsWith("/audio/") && url.searchParams.has("vbsaved")) { // only chapters the app marks as saved; live narration goes straight to the web
     e.respondWith((async () => {
       const c = await caches.open(AUDIO);
-      const hit = await c.match(req.url);
-      if (!hit) return fetch(req);
+      const hit = await c.match(req.url, { ignoreSearch: true });
+      if (!hit) return fetch(new Request(url.origin + url.pathname, { mode: "no-cors" }));
       const range = req.headers.get("range");
       if (!range || hit.type === "opaque") return hit;
       const buf = await hit.arrayBuffer(), m = /bytes=(\d*)-(\d*)/.exec(range) || [], size = buf.byteLength;
