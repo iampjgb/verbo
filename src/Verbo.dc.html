@@ -3240,7 +3240,7 @@ class Component extends DCLogic {
     Object.assign(k.style, { position: 'absolute', left: '0', top: '0', right: 'auto', bottom: 'auto', width: el.clientWidth + 'px', height: el.clientHeight + 'px', overflow: 'hidden', pointerEvents: 'none', clipPath: '', transform: '', filter: '', zIndex: '' });
     if (h) { h.textContent = this.D().names[b] + ' ' + c; let n = h.nextSibling; while (n) { const nx = n.nextSibling; n.remove(); n = nx; } let p = h.parentNode; while (p && p !== k) { let q = p.nextSibling; while (q) { const qn = q.nextSibling; q.remove(); q = qn; } p = p.parentNode; }
       const s = this.st(), rows = this.chRows(s.ver || 'bsb', b, c) || this.chRows('bsb', b, c) || [];
-      rows.slice(0, 40).forEach((r) => { const v = document.createElement(tpl ? tpl.tagName : 'p'); if (tpl) v.setAttribute('style', tpl.getAttribute('style') || ''); v.style.background = 'transparent'; v.style.boxShadow = 'none';
+      rows.slice(0, 40).forEach((r) => { const v = document.createElement(tpl ? tpl.tagName : 'p'); if (tpl) { v.className = tpl.className; v.setAttribute('style', tpl.getAttribute('style') || ''); } v.style.background = 'transparent'; v.style.boxShadow = 'none';
         if (sup0) { const sp = sup0.cloneNode(false); sp.textContent = r[0]; v.appendChild(sp); } v.appendChild(document.createTextNode(String(r[1] || '').replace(/<[^>]*>/g, ''))); h.parentNode.appendChild(v); }); }
     return k; }
   flipStart(g) { const el = this.scroller, dir = g.dir; if (!el || !el.parentNode || !this.flipCan(dir)) return false; const s0 = this.st(), C0 = this.D().counts, tgt = dir > 0 ? (s0.chap < C0[s0.book] ? [s0.book, s0.chap + 1] : [s0.book + 1, 1]) : (s0.chap > 1 ? [s0.book, s0.chap - 1] : [s0.book - 1, C0[s0.book - 1]]);
@@ -3255,7 +3255,7 @@ class Component extends DCLogic {
   flipF(g, x, y) { const f = g.fl, W = f.W, y0 = g.y - f.oy, dx = x - g.x, dy = y - g.y; let fx;
     if (!f.ok) fx = g.dir > 0 ? W + Math.max(dx, -W) * 0.18 : -W + Math.min(dx, W) * 0.18;
     else fx = g.dir > 0 ? Math.max(-W, W + Math.min(dx, 0) * 1.15) : Math.min(W, -W + Math.max(dx, 0) * 2.1);
-    return { C: { x: W, y: y0 }, F: { x: fx, y: y0 + dy * 0.9 } }; }
+    return { C: { x: W, y: y0 }, F: { x: fx, y: y0 + Math.max(-60, Math.min(60, dy * 0.35)) } }; }
   flipDraw(g, C, F) { const f = g.fl, G = this.flipGeo(f.W, f.H, C, F), nx = G.nx, ny = G.ny, L = Math.abs(f.W * nx) + Math.abs(f.H * ny), t0 = G.k - (f.W / 2 * nx + f.H / 2 * ny) + L / 2, ang = Math.atan2(nx, -ny) * 180 / Math.PI, px = (v) => Math.max(0, v).toFixed(1) + 'px';
     f.top.style.clipPath = this.flipPoly(G.stay);
     const sh = Math.min(70, 12 + G.d * 0.25); f.shade.style.clipPath = this.flipPoly(G.fold); f.shade.style.background = 'linear-gradient(' + ang.toFixed(2) + 'deg, rgba(0,0,0,.34) ' + px(t0) + ', rgba(0,0,0,.12) ' + px(t0 + sh * 0.35) + ', rgba(0,0,0,0) ' + px(t0 + sh) + ')';
