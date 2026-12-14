@@ -4181,7 +4181,7 @@ class Component extends DCLogic {
         libItem('Cyril of Alexandria', 'Commentary on John · public domain', Object.assign(pack('cyril'), { ck: 'cyril', open: s.packs.cyril ? () => this.libOpen('cyril') : () => this.say('Download Cyril first to read it offline') }))
       ] }
     ];
-    libGroups.unshift({ title: 'Explore', items: [libItem('Atlas', 'Maps, places and journeys', { ck: 'atlas', open: () => this.xpOpen('atlas', { atMode: 'chapter' }) }), libItem('Timeline', 'Events from Creation to the early church', { ck: 'tline', open: () => this.xpOpen('timeline') }), libItem('Family trees', 'Families and Jesus\u2019 genealogy', { ck: 'fam', open: () => this.xpOpen('family') }), libItem('Parallel passages', 'Gospel accounts and repeated texts side by side', { ck: 'par', open: () => this.setState({ pv: { id: null } }) }), libItem('Practice', 'Memory verses, word cards and quizzes', { ck: 'prac', open: () => this.prOpen('hub') })] });
+    libGroups.unshift({ title: 'Explore', items: [libItem('Atlas', 'Maps, places and journeys', { ck: 'atlas', open: () => this.xpOpen('atlas', { atMode: 'chapter' }) }), libItem('Timeline', 'Events from Creation to the early church', { ck: 'tline', open: () => this.xpOpen('timeline') }), libItem('Family trees', 'Families and Jesus\u2019 genealogy', { ck: 'fam', open: () => this.xpOpen('family') }), libItem('Parallel passages', 'Gospel accounts and repeated texts side by side', { ck: 'par', open: () => this.setState({ pv: { id: null } }) })] });
     { const g0 = libGroups.find((g) => g.title === 'On this device'), later = g0 ? g0.items.filter((it) => it.badge === 'Loads on use' || it.badge === 'Loads by book') : [];
       if (later.length) { g0.items = g0.items.filter((it) => later.indexOf(it) < 0); later.forEach((it) => Object.assign(it, badge(it.badge === 'Loads by book' ? 'Saves by book' : 'Saves when opened', false))); libGroups.splice(libGroups.indexOf(g0) + 1, 0, { title: 'Available', items: later }); if (!g0.items.length) libGroups.splice(libGroups.indexOf(g0), 1); } }
     libGroups.forEach((g) => g.items.forEach((it, i) => { it.border = i ? '1px solid ' + th.line2 : 'none'; }));
@@ -4796,7 +4796,6 @@ class Component extends DCLogic {
     const dw = { account: dwGo(() => this.say('Sign-in and sync come with the production app')),
       items: [
         { isHead: true, isItem: false, label: 'Study' },
-        { isHead: false, isItem: true, label: 'Practice', sub: 'Memory verses, word cards, quizzes', hasSub: true, i_prac: true, go: dwGo(() => this.prOpen('hub')) },
         { isHead: false, isItem: true, label: 'Reading plans', sub: (s.plans || []).length ? (s.plans || []).length + ' active' : 'Read through the Bible day by day', hasSub: true, i_plan: true, go: dwGo(() => this.setState({ rp: { v: 'list' } })) },
         { isHead: false, isItem: true, label: 'Calendar', sub: 'Your readings, notes and meetings by day', hasSub: true, i_cal: true, go: dwGo(() => this.setState({ calOn: true, calM: null, calSel: null })) },
         { isHead: true, isItem: false, label: 'App' },
