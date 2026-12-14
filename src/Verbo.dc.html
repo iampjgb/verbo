@@ -3237,7 +3237,7 @@ class Component extends DCLogic {
   flipCopy(el, b, c) { const k = el.cloneNode(true); k.removeAttribute('id'); k.classList.remove('scroll'); k.querySelectorAll('[id]').forEach((x) => { if (!/^v\d+$/.test(x.id)) x.removeAttribute('id'); });
     const tpl = k.querySelector('[id^="v"]'), sup0 = tpl && tpl.querySelector('sup'), h = k.querySelector('h1');
     k.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
-    Object.assign(k.style, { position: 'absolute', left: '0', top: '0', right: 'auto', bottom: 'auto', width: el.clientWidth + 'px', height: el.clientHeight + 'px', overflow: 'hidden', pointerEvents: 'none', clipPath: '', transform: '', filter: '', zIndex: '' });
+    Object.assign(k.style, { boxSizing: 'border-box', position: 'absolute', left: '0', top: '0', right: 'auto', bottom: 'auto', width: el.clientWidth + 'px', height: el.clientHeight + 'px', overflow: 'hidden', pointerEvents: 'none', clipPath: '', transform: '', filter: '', zIndex: '' });
     if (h) { h.textContent = this.D().names[b] + ' ' + c; let n = h.nextSibling; while (n) { const nx = n.nextSibling; n.remove(); n = nx; } let p = h.parentNode; while (p && p !== k) { let q = p.nextSibling; while (q) { const qn = q.nextSibling; q.remove(); q = qn; } p = p.parentNode; }
       const s = this.st(), rows = this.chRows(s.ver || 'bsb', b, c) || this.chRows('bsb', b, c) || [];
       rows.slice(0, 40).forEach((r) => { const v = document.createElement(tpl ? tpl.tagName : 'p'); if (tpl) { v.className = tpl.className; v.setAttribute('style', tpl.getAttribute('style') || ''); } v.style.background = 'transparent'; v.style.boxShadow = 'none';
@@ -3275,7 +3275,7 @@ class Component extends DCLogic {
     if (!g.fl) { if (go && !this.st().sheet && (g.lock === 'h' || !g.lock)) this.flipStep(dir); return; }
     const f = g.fl, C = f.C, yC = C.y, ok = go && f.ok && (dir > 0 ? dx < 0 : dx > 0), F1 = dir > 0 ? (ok ? { x: -f.W - 20, y: yC } : { x: f.W, y: yC }) : (ok ? { x: f.W, y: yC } : { x: -f.W - 20, y: yC });
     const dist = Math.abs(F1.x - f.F.x) / (2 * f.W), dur = Math.round(200 + 380 * dist);
-    this.flipRun(g, C, F1, dur, () => { if (ok) { this.flipStep(dir); setTimeout(() => requestAnimationFrame(() => { if (el) el.scrollTop = 0; this.flipClean(g); }), 60); } else this.flipClean(g); }); }
+    this.flipRun(g, C, F1, dur, () => { if (ok) { this.flipStep(dir); setTimeout(() => requestAnimationFrame(() => { if (el) el.scrollTop = 0; const fl = g.fl, cv = fl && (dir > 0 ? fl.back : fl.front); if (!cv || !cv.animate) { this.flipClean(g); return; } cv.style.zIndex = '3'; fl.el.style.clipPath = ''; const an = cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }); an.onfinish = () => this.flipClean(g); setTimeout(() => { if (g.fl) this.flipClean(g); }, 400); }), 60); } else this.flipClean(g); }); }
   genres() {
     return [
       { t: 'ot', title: 'Law', sub: 'Pentateuch · 5 books', from: 0, to: 5 },
