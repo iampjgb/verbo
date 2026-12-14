@@ -1,0 +1,25 @@
+# Measures the pauses in the narrated chapters, so Verbo can follow the narration verse by verse.
+# Runs only when the timings branch is pushed; the results are kept as a downloadable artifact.
+name: Verse timings
+on:
+  push:
+    branches: [timings]
+jobs:
+  gaps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        narr: [souer, hays, gilbert]
+        part: ['1 17', '18 39', '40 66']
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null || true
+      - run: |
+          set -- ${{ matrix.part }}
+          python3 tools/timings/gaps.py ${{ matrix.narr }} $1 $2 gaps-${{ matrix.narr }}-$1.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gaps-${{ matrix.narr }}-${{ strategy.job-index }}
+          path: gaps-*.json
