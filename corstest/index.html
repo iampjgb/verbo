@@ -1,0 +1,4 @@
+<!doctype html><meta name=viewport content="width=device-width"><pre id=o>testing…</pre><script>
+const u='https://openbible.com/audio/souer/BSB_40_Mat_022.mp3';const o=document.getElementById('o');
+fetch(u,{mode:'cors',headers:{Range:'bytes=0-1'}}).then(r=>{o.textContent='CORS OK '+r.status+' acao='+r.headers.get('access-control-allow-origin')}).catch(e=>{o.textContent='CORS FAIL '+e;return fetch(u,{mode:'no-cors'}).then(r=>o.textContent+=' | no-cors type='+r.type)});
+</script>
