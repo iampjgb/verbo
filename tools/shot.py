@@ -1,0 +1,24 @@
+import sys, json, asyncio
+from playwright.sync_api import sync_playwright
+steps = json.loads(sys.argv[1]); out = sys.argv[2] if len(sys.argv) > 2 else '/tmp/pw'
+import os; os.makedirs(out, exist_ok=True)
+W, H = (int(x) for x in (os.environ.get('VP', '390x844').split('x')))
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--no-proxy-server'])
+    ctx = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, color_scheme=os.environ.get('SCHEME', 'light'), service_workers='allow')
+    pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append('ERR ' + str(e)[:300]))
+    pg.on('console', lambda m: m.type == 'error' and errs.append('CON ' + m.text[:200]))
+    pg.goto(os.environ.get('URL', 'http://127.0.0.1:8765/verbo/v2/')); pg.wait_for_timeout(2500)
+    n = 0
+    for s in steps:
+        if s.startswith('#'):
+            pg.screenshot(path=f'{out}/{s[1:]}.png'); print('SHOT', s[1:])
+        elif s.startswith('wait:'): pg.wait_for_timeout(int(s[5:]))
+        elif s == 'reload': pg.reload(); pg.wait_for_timeout(2500)
+        elif s == 'offline': ctx.set_offline(True)
+        else:
+            try: print('EVAL', str(pg.evaluate(s))[:300])
+            except Exception as e: print('EVALERR', str(e)[:300])
+    print('\n'.join(errs[:15]))
+    b.close()

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbo</title>
+<meta name="description" content="Read and study the Bible: versions side by side, Hebrew and Greek, commentaries, notes, reading plans and cell groups. Free, no ads, works offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Verbo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<!--HEAD-->
+<style>
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0}
+#app{height:100vh;height:100dvh}
+#app>div{height:100%}
+#vroot{max-width:760px;margin:0 auto}
+@media (min-width:800px){body{background:#E9EBEF}#vroot{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 8px 40px rgba(0,0,0,.08)}}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:700 28px Literata,Georgia,serif;color:#2B59C3;background:#fff}
+</style>
+</head>
+<body>
+<div id="app"><div id="boot">Verbo</div></div>
+<noscript>Verbo needs JavaScript turned on.</noscript>
+<script src="app.js" defer></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).then((reg) => {
+      // a new version takes over on the next open
+      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('skipWaiting'); }); });
+    }).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

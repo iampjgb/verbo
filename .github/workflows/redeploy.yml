@@ -1,0 +1,16 @@
+# When the v2 branch changes, ask the site workflow on main to publish again
+# (main publishes the older app at the site root and this branch at /v2/).
+name: Publish v2
+on:
+  push:
+    branches: [v2]
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
