@@ -2642,7 +2642,13 @@ class Component extends DCLogic {
     this.setState({ nl: (s0.nl || []).concat([rec]), sheet: null }); this.cvOpenNote(id);
   }
   // A fresh typed note becomes a handwritten one
-  edToHand() { const s0 = this.st(), id = s0.edId, n = (s0.nl || []).find((x) => x.id === id); if (!n) return; this.setState({ nl: (s0.nl || []).filter((x) => x.id !== id), edId: null, edMode: null }); this.handNew(n.ctx || null); }
+  edToHand() { const s0 = this.st(), id = s0.edId, n = (s0.nl || []).find((x) => x.id === id); if (!n) return; this._handPrev = n; this.setState({ nl: (s0.nl || []).filter((x) => x.id !== id), edId: null, edMode: null }); this.handNew(n.ctx || null);
+    const c1 = this.st().cv; if (c1) this.setState({ cv: Object.assign({}, c1, { fromType: n.id }) });
+    this.say('Handwritten page', { label: 'Undo', fn: () => this.cvToType() }); }
+  // An untouched handwritten page that came from a new typed note goes back to that blank note, with its two options
+  cvToType() { const s0 = this.st(), cv = s0.cv, prev = this._handPrev; if (!cv || !prev || cv.fromType !== prev.id) return false;
+    const inkN = cv.pages.reduce((m, p) => m + (p.ink || []).length, 0); if (inkN || (cv.title || '').trim() || (cv.files || []).length) return false;
+    this._handPrev = null; this._ta = null; this.setState({ nl: (s0.nl || []).filter((x) => x.id !== cv.noteId).concat([prev]), cv: null, jpTray: false, toast: '', toastHas: false }); this.edOpen(prev.id, 'edit', 'start'); return true; }
   cvSave(close) {
     const s0 = this.st(), cv = s0.cv; if (!cv) return;
     if (cv.mode === 'draw') {
@@ -2655,6 +2661,7 @@ class Component extends DCLogic {
     }
     const list = (s0.nl || []).slice(), i = list.findIndex((x) => x.id === cv.noteId); if (i < 0) { if (close) this.setState({ cv: null }); return; }
     const inkN = cv.pages.reduce((m, p) => m + (p.ink || []).length, 0), empty = !inkN && !(cv.title || '').trim() && !(cv.files || []).length;
+    if (close && empty && list[i].fresh && cv.fromType && this.cvToType()) return;
     if (close && empty && list[i].fresh) { list.splice(i, 1); this.setState({ nl: list, cv: null, jpTray: false }); this.say('Empty note discarded'); return; }
     const refs = [];
     const ctx = list[i].ctx; if (ctx && ctx.b != null) refs.push([ctx.b, ctx.c, ctx.v, null]);
