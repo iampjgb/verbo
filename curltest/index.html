@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta name="viewport" content="width=device-width"><style>body{margin:0;font:13px sans-serif}iframe{width:390px;height:760px;border:0;display:block}#c{position:fixed;right:4px;top:4px;display:flex;flex-direction:column;gap:4px;z-index:9}button{padding:6px}</style></head><body>
-<div id="c"><button id="read">Read</button><button id="d1">Drag next 30%</button><button id="d2">Drag next 60%</button><button id="up">Release</button><button id="p1">Drag prev 40%</button><span id="log"></span></div>
+<div id="c"><button id="read">Read</button><button id="d1">Drag next 30%</button><button id="d2">Drag next 60%</button><button id="up">Release</button><button id="p1">Drag prev 40%</button><button id="info">Info</button><span id="log"></span></div>
 <iframe id="f" src="../index.html"></iframe>
 <script>
 const f=document.getElementById('f'),log=(m)=>document.getElementById('log').textContent=m;
@@ -12,5 +12,8 @@ function drag(x0,x1,y){st={x:x1,y};T('touchstart',x0,y);let i=0;const n=12;const
 document.getElementById('d1').onclick=()=>drag(360,360-117,400);
 document.getElementById('d2').onclick=()=>drag(360,360-234,400);
 document.getElementById('p1').onclick=()=>drag(30,30+156,400);
+document.getElementById('info').onclick=()=>{const el=sc();log('reduce='+W().matchMedia('(prefers-reduced-motion: reduce)').matches+' clip='+el.style.clipPath.slice(0,40)+' z='+el.style.zIndex+' kids='+el.parentNode.children.length+' tm='+(W().__tm||0)+' Touch='+typeof W().Touch);};
+function hook(){const el=sc();if(el&&!el.__h){el.__h=1;el.addEventListener('touchmove',()=>{W().__tm=(W().__tm||0)+1;});}}
+setInterval(()=>{try{hook()}catch(e){}},500);
 document.getElementById('up').onclick=()=>{T('touchend',st.x,st.y+24);log('released');};
 </script></body></html>
