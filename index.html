@@ -47,12 +47,19 @@ body{margin:0;background:#E9EBEF}
 a{color:#2B59C3}a:hover{color:#1E3F8F}
 @keyframes vup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .vb{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.vb:focus-visible{outline:2px solid #2B59C3;outline-offset:2px;border-radius:8px}
+.vb:focus-visible{outline:2px solid var(--ring,#2B59C3);outline-offset:2px;border-radius:8px}
+.vb:not(.vn){position:relative}
+.vb:not(.vn)::after{content:'';position:absolute;top:50%;left:50%;width:100%;height:100%;min-width:44px;min-height:44px;transform:translate(-50%,-50%)}
+[tabindex]:not([tabindex="-1"]):focus-visible,a:focus-visible,select:focus-visible,[role="link"]:focus-visible{outline:2px solid var(--ring,#2B59C3);outline-offset:-2px;border-radius:6px}
+.vrow{box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.vn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vn-sr:focus-visible{position:static;width:auto;height:auto;clip-path:none;margin-right:5px;vertical-align:super}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}}
 .vb[disabled]{cursor:default;opacity:.35}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .scroll{scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-input:focus,textarea:focus{outline:2px solid #2B59C3;outline-offset:1px}
+input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:1px}
 @keyframes vup{from{transform:translateY(100%)}to{transform:translateY(0)}}@keyframes vleft{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes vleft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 .tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
@@ -92,9 +99,9 @@ body{margin:0}
 <body>
 <div id="app"><div id="boot">Verbo</div></div>
 <noscript>Verbo needs JavaScript turned on.</noscript>
-<script src="app.js?v=8b7b7fe09e" defer></script>
+<script src="app.js?v=ba2ddc4989" defer></script>
 <script>
-window.VERBO_VER = '8b7b7fe09e';
+window.VERBO_VER = 'ba2ddc4989';
 (function () {
   // Shows "New version of Verbo" on Home when the site has a newer build than the one running.
   var asked = false;
