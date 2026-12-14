@@ -45,6 +45,7 @@
 <style>
 body{margin:0;background:#E9EBEF}
 a{color:#2B59C3}a:hover{color:#1E3F8F}
+@keyframes vup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .vb{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .vb:focus-visible{outline:2px solid #2B59C3;outline-offset:2px;border-radius:8px}
 .vb[disabled]{cursor:default;opacity:.35}
@@ -91,9 +92,9 @@ body{margin:0}
 <body>
 <div id="app"><div id="boot">Verbo</div></div>
 <noscript>Verbo needs JavaScript turned on.</noscript>
-<script src="app.js?v=d00d2552b2" defer></script>
+<script src="app.js?v=1f51812b55" defer></script>
 <script>
-window.VERBO_VER = 'd00d2552b2';
+window.VERBO_VER = '1f51812b55';
 (function () {
   // Shows "New version of Verbo" on Home when the site has a newer build than the one running.
   var asked = false;

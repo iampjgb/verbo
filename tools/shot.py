@@ -12,6 +12,8 @@ with sync_playwright() as p:
         def rt(route):
             hits.append(route.request.url); route.fulfill(status=200, body=body, headers={'content-type': 'audio/mpeg', 'access-control-allow-origin': '*'})
         ctx.route('https://openbible.com/audio/**', rt)
+    ls = os.environ.get('LSEED')
+    if ls: ctx.add_init_script("try{if(!sessionStorage.getItem('__seeded')){const o=%s;for(const k in o)localStorage.setItem(k,o[k]);sessionStorage.setItem('__seeded','1')}}catch(e){}" % open(ls).read())
     pg = ctx.new_page(); errs = []
     pg.on('download', lambda d: (d.save_as(out + '/' + d.suggested_filename), print('DOWNLOAD', d.suggested_filename)))
     pg.on('pageerror', lambda e: errs.append('ERR ' + str(e)[:300]))
