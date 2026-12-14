@@ -201,7 +201,7 @@ input:focus,textarea:focus{outline:2px solid #2B59C3;outline-offset:1px}
 <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{suggestions}}" as="sg" hint-placeholder-count="6"><button class="vb" onClick="{{sg.pick}}" style="display:flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;background:{{th.sub}};font-size:14px;font-weight:600">{{sg.label}}</button></sc-for></div>
 <p style="margin:18px 2px 0;font-size:13.5px;line-height:1.55;color:{{th.muted}}">One search covers books and chapters, outline and events, people and places, verses in every version, Greek, Hebrew and Aramaic words, commentaries, your notes, and app settings. Type a reference like “Rom 8:28” to jump straight there.</p>
 </sc-if>
-<sc-if value="{{hasQ}}" hint-placeholder-val="{{false}}"><div style="padding:10px 2px 0;font-size:13px;color:{{th.muted}}">{{searchInfo}}</div><div role="group" aria-label="Search verses in" style="display:flex;align-items:center;gap:6px;margin:10px -16px 0;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none"><span style="flex:none;font-size:12.5px;font-weight:600;color:{{th.muted}}">Verses in</span><sc-for list="{{svChips}}" as="vc" hint-placeholder-count="5"><button class="vb" aria-pressed="{{vc.on}}" aria-label="{{vc.label}}" onClick="{{vc.toggle}}" style="flex:none;display:flex;align-items:center;height:34px;padding:0 12px;border-radius:17px;background:{{vc.bg}};color:{{vc.fg}};font-size:13px;font-weight:700">{{vc.abbr}}</button></sc-for></div></sc-if>
+<sc-if value="{{hasQ}}" hint-placeholder-val="{{false}}"><div role="radiogroup" aria-label="Show results from" style="display:flex;gap:6px;margin:10px -16px 0;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none"><sc-for list="{{sChips}}" as="sf" hint-placeholder-count="5"><button class="vb" role="radio" aria-checked="{{sf.on}}" onClick="{{sf.go}}" style="flex:none;height:34px;padding:0 14px;border-radius:17px;background:{{sf.bg}};color:{{sf.fg}};border:1px solid {{sf.line}};font-size:13.5px;font-weight:600;white-space:nowrap">{{sf.label}}</button></sc-for></div><div style="padding:8px 2px 0;font-size:13px;color:{{th.muted}}">{{searchInfo}}</div><sc-if value="{{sNone}}" hint-placeholder-val="{{false}}"><p style="margin:14px 2px 0;font-size:14px;color:{{th.muted}}">Nothing here for this search. Try All.</p></sc-if><sc-if value="{{sVersOn}}" hint-placeholder-val="{{true}}"><div role="group" aria-label="Search verses in" style="display:flex;align-items:center;gap:6px;margin:10px -16px 0;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none"><span style="flex:none;font-size:12.5px;font-weight:600;color:{{th.muted}}">Verses in</span><sc-for list="{{svChips}}" as="vc" hint-placeholder-count="5"><button class="vb" aria-pressed="{{vc.on}}" aria-label="{{vc.label}}" onClick="{{vc.toggle}}" style="flex:none;display:flex;align-items:center;height:34px;padding:0 12px;border-radius:17px;background:{{vc.bg}};color:{{vc.fg}};font-size:13px;font-weight:700">{{vc.abbr}}</button></sc-for></div></sc-if></sc-if>
 <sc-for list="{{sections}}" as="sec" hint-placeholder-count="3">
 <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:16px"><h2 style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">{{sec.title}}</h2><span style="font-size:12px;color:{{th.muted}}">{{sec.countLabel}}</span></div>
 <div style="margin-top:6px;border:1px solid {{th.line}};border-radius:14px;overflow:hidden;background:{{th.surf}}">
@@ -2078,7 +2078,7 @@ class Component extends DCLogic {
   loadPack(id) {
     if (id === 'orig') { this.loadOrig(this.st().book); return; }
     if ((this.st().myBibles || []).some((x) => x.id === id)) { this.P = this.P || {}; this._pl = this._pl || {}; if (this.P[id] || this._pl[id]) return; this._pl[id] = true; this.fGet('bible:' + id).then((bl) => bl ? bl.text() : null).then((tx) => { if (!tx) throw new Error('gone'); const j = JSON.parse(tx); this.P[id] = { b: j.b, heads: j.heads, fn: j.fn, mine: true }; this.setState({ packTick: (this.st().packTick || 0) + 1 }); }).catch(() => { this._pl[id] = false; this.say('Your copy couldn\u2019t be opened on this device. Import it again from the version list.'); }); return; }
-    const URL = { asd: '/_blob/2f329320d25807b2281150d42697a829', tag: '/_blob/0b40a1804cdcd3e21834393e8b7610ae', nave: '/_blob/3b9680fe1a2bc10bf282210b584db9b7', asv: '/_blob/ccabe021fe7d143b9f6580eaaee8f045', bsb: '/_blob/baf6ac7c375d6e5ac223fcd237efb379', kjv: '/_blob/4d4c33a3ae96d3b6dfa176a3dcd23850', fact: '/_blob/3f190410e0910508ad66b90d13e3b4c0', lex: '/_blob/c9e9cca4e2ec4b03f769c9c2d7024296', forms: '/_blob/d8c92f49bb2013d9b4187199c0660a47', hforms: '/_blob/ddc40b8808bf5a23d727545998128c7c', chap: '/_blob/5d2a7417ee7b057caeb25744cba4771a', bsbh: '/_blob/572ea86ad1090c18c36ea64da5c51c5b' };
+    const URL = { asd: '/_blob/2f329320d25807b2281150d42697a829', tag: '/_blob/0b40a1804cdcd3e21834393e8b7610ae', nave: '/_blob/3b9680fe1a2bc10bf282210b584db9b7', asv: '/_blob/ccabe021fe7d143b9f6580eaaee8f045', bsb: '/_blob/baf6ac7c375d6e5ac223fcd237efb379', kjv: '/_blob/4d4c33a3ae96d3b6dfa176a3dcd23850', fact: '/_blob/3f190410e0910508ad66b90d13e3b4c0', lex: '/_blob/c9e9cca4e2ec4b03f769c9c2d7024296', forms: '/_blob/d8c92f49bb2013d9b4187199c0660a47', hforms: '/_blob/ddc40b8808bf5a23d727545998128c7c', chap: '/_blob/5d2a7417ee7b057caeb25744cba4771a', bsbh: '/_blob/572ea86ad1090c18c36ea64da5c51c5b', commx: '/_blob/6614a3c107c0b0a121947730494a547e' };
     this.P = this.P || {}; this._pl = this._pl || {};
     if (this.P[id] || this._pl[id]) return;
     this._pl[id] = true;
@@ -2996,7 +2996,7 @@ class Component extends DCLogic {
     const VL0 = this.versionsList(), okV = VL0.filter((x) => !x.locked && x.id !== 'orig').map((x) => x.id), sv = ((s.sVers && s.sVers.length ? s.sVers : ['bsb', s.ver, 'kjv']).filter((x, i, a) => okV.indexOf(x) >= 0 && a.indexOf(x) === i));
     ['fact', 'lex', 'forms', 'hforms'].concat(sv).forEach((id) => this.loadPack(id));
     const P = this.P || {}, S = this.S, D = this.D(), NAMES = D.names, COUNTS = D.counts;
-    const ck = sv.join(',') + '|' + qq + '|' + Object.keys(P).sort().join(',') + '|' + (S ? 1 : 0) + '|' + JSON.stringify(s.nl) + '|' + s.paper + s.compare + s.red + s.nums;
+    const ck = sv.join(',') + '|' + qq + '|' + Object.keys(P).sort().join(',') + '|' + (S ? 1 : 0) + '|' + JSON.stringify(s.nl) + '|' + s.paper + s.compare + s.red + s.nums + s.readWarm + s.fnOn + s.overview + s.marginNotes + '|' + Object.keys(this.CX || {}).join(',') + '|' + (s.mem || []).length + '|' + (s.imports || []).length + '|' + (s.cxTick || 0);
     if (this._sc && this._sc.k === ck) return this._sc.v;
     const NORM = (x) => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\u2019\u02bc\u2018`]/g, "'");
     const fold = (x) => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -3043,11 +3043,40 @@ class Component extends DCLogic {
       ['Books & chapters', 'Browse all 66 books', 'books chapters contents navigate table', () => this.setState({ tab: 'read', sheet: 'chapters', showBooks: true, pickBook: null })],
       ['Library', 'Bibles, lexicons, People & Places, commentaries, downloads', 'library packs downloads offline commentaries dictionaries', () => this.setState({ tab: 'lib' })],
       ['Notes & highlights', 'Everything you have marked', 'notes highlights bookmarks marks', () => this.setState({ tab: 'notes' })],
+      ['New note', 'Start a typed note', 'new note write create add typed', () => { this.setState({ tab: 'notes', q: '' }); this.edQuick(null); }],
+      ['New handwritten note', 'Write or draw with your finger or pen', 'handwritten hand writing draw pen sketch ink note', () => { this.setState({ tab: 'notes', q: '' }); this.handNew(null); }],
+      ['Note templates', 'Sermon notes, SOAP, prayer and your own', 'templates template sermon soap prayer journal format', () => this.setState({ sheet: 'tplmgr' })],
+      ['Recently deleted', 'Notes and highlights kept for 30 days', 'deleted trash bin restore undo recover recently removed', () => this.setState({ tab: 'notes', sheet: 'trash' })],
+      ['Backup & export', 'Encrypted backup, restore, export notes', 'backup back up restore export password recovery key encrypt save file sync', () => this.setState({ bk: { only: null } })],
+      ['Downloads & offline', 'Saved audio and Bibles on this device', 'downloads offline download audio narration saved storage space', () => this.setState({ sheet: 'dls', audBk: null })],
+      ['Who reads aloud', 'Choose a narrator or your phone’s voice', 'narrator voice reader read aloud audio listen speak who', () => this.setState({ tab: 'read', sheet: 'ttsrc' })],
+      ['Read aloud', 'Listen to this chapter', 'read aloud listen audio play speak narration tts', () => { this.setState({ tab: 'read', q: '' }); setTimeout(() => this.ttsGo(), 100); }],
+      ['Brightness', 'Dim the reading page, warm light', 'brightness dim dark bright light warm night screen eyes', () => this.setState({ tab: 'read', sheet: 'settings' })],
+      [s.readWarm ? 'Turn off warm light' : 'Turn on warm light', 'Amber tint for reading at night', 'warm light amber night tint yellow', () => this.setState({ readWarm: !this.st().readWarm })],
+      ['Text size', 'Make the Bible text bigger or smaller', 'text size font size bigger smaller larger zoom', () => this.setState({ tab: 'read', sheet: 'settings' })],
+      [s.fnOn === false ? 'Show footnotes' : 'Hide footnotes', 'Translator notes in the text', 'footnotes notes markers translator', () => this.setState({ fnOn: this.st().fnOn === false })],
+      [s.overview === false ? 'Show section headings' : 'Hide section headings', 'Headings in the Bible text', 'headings sections titles outline overview', () => this.setState({ overview: this.st().overview === false })],
+      [s.marginNotes === false ? 'Show notes in the margin' : 'Hide notes in the margin', 'Note markers beside verses', 'margin notes markers', () => this.setState({ marginNotes: this.st().marginNotes === false })],
+      ['Split view', 'Commentary, notes or another version below the text', 'split view two panes commentary below side panel layout', () => { this.setState({ tab: 'read', split: true, compare: false, spRes: 'comm' }); this.spResync && this.spResync(); }],
+      ['Journal page', 'Write and draw beside the text', 'journal page write draw pen beside', () => this.setState({ tab: 'read', jp: true, sel: null, mw: null })],
+      ['Chapter guide', 'Outline, context and the book', 'chapter guide outline context introduction overview summary', () => this.setState({ tab: 'read', sheet: 'guide', guideTab: 'Outline', sheetFull: false, expand: {} })],
+      ['Parallel passages', 'The same events told in different books', 'parallels parallel passages same event harmony gospels synoptic', () => this.setState({ pv: { id: null } })],
+      ['Atlas', 'Bible maps and journeys', 'atlas map maps journeys places geography', () => this.xpOpen('atlas')],
+      ['Timeline', 'From creation to the early church', 'timeline history dates events chronology', () => this.xpOpen('timeline')],
+      ['Family trees', 'Families and genealogies', 'family trees genealogy genealogies ancestors descendants', () => this.xpOpen('family')],
+      ['Practice', 'Memory verses, word cards and quizzes', 'practice memorize memory verse quiz word cards flashcards', () => this.prOpen('hub')],
+      ['Reading plans', 'Read the Bible day by day', 'reading plans plan schedule daily read through year', () => this.setState({ rp: { v: 'list' } })],
+      ['Calendar', 'Your readings, notes and meetings by day', 'calendar month days streak schedule history', () => this.setState({ calOn: true, calM: null, calSel: null })],
+      ['Cell group', 'Study together with your cell', 'cell group small group church members leader meeting prayer', () => this.setState({ cgOn: true })],
+      ['Import a book or audio', 'EPUB, PDF or MP3 from your phone', 'import add book epub pdf mp3 file upload commentary', () => { this.setState({ tab: 'lib' }); this.impPick(); }],
+      ['Hebrew & Greek text', 'Original language, word by word', 'hebrew greek aramaic original language interlinear word by word', () => this.setState({ tab: 'read', ver: 'orig' })],
+      ['About & sources', 'Versions, data and licences', 'about sources licences licenses credits copyright version', () => this.setState({ sheet: 'about' })],
+      ['Quick tour', 'Show the welcome tips again', 'tour tips help welcome guide how to', () => this.setState({ tipsOn: true, tipsSeen: {}, guideSeen: false, onboarded: false, tab: 'home' })],
       [s.red ? 'Turn off words of Jesus in red' : 'Turn on words of Jesus in red', 'Red-letter text', 'red letter words of jesus', () => this.setState({ red: !this.st().red })],
       [s.nums ? 'Hide verse numbers' : 'Show verse numbers', 'Reading settings', 'verse numbers', () => this.setState({ nums: !this.st().nums })]
     ];
-    const words = qq.split(/\s+/);
-    add('app', 'App & settings', CMD.filter((c) => { const hay = (c[0] + ' ' + c[2]).toLowerCase(); return words.every((w) => hay.includes(w)); }).map((c) => ({ title: c[0], sub: c[1], go: c[3] })));
+    const words = qq.split(/\s+/).filter((w) => w && !/^(the|a|an|to|of|my|on|off|turn|how|do|i|show|open)$/.test(w));
+    if (words.length) add('app', 'Do something', CMD.filter((c) => { const hay = (c[0] + ' ' + c[2]).toLowerCase(); return words.every((w) => hay.includes(w) || (w.length > 4 && hay.includes(w.slice(0, -1)))); }).map((c) => ({ title: c[0], sub: c[1], go: c[3] })));
     // 3. books
     const gm = this.genres().filter((g) => g.title.toLowerCase().includes(qq) || (qq.length >= 4 && ['epistle', 'letters', 'pentateuch', 'torah', 'wisdom', 'prophets'].some((w) => w.startsWith(qq) && (g.title + ' ' + g.sub).toLowerCase().includes(w.slice(0, 6)))));
     add('genres', 'Sections of the Bible', gm.map((g) => ({ title: g.title + (g.t === 'ot' ? ' · Old Testament' : ' · New Testament'), sub: NAMES.slice(g.from, g.to).join(', '), go: () => this.setState({ tab: 'read', sheet: 'chapters', showBooks: true, pickBook: null }) })));
@@ -3133,16 +3162,37 @@ class Component extends DCLogic {
       }
       add('lex', 'Greek, Hebrew & Aramaic', formItems.concat(hits.slice(0, 50).map(([sc, n, id, e]) => { const i = e[3].toLowerCase().indexOf(qq); return Object.assign({ title: e[0] + ' · ' + e[1], lemma: true, go: () => this.setState({ sheet: 'lex', lexId: id, lexForm: null, expand: {} }) }, i >= 0 ? cut(id + ' · ' + e[6] + ' — ' + e[3], i + id.length + e[6].length + 6, qq.length) : { pre: id + ' · ' + e[6] + ' — ' + e[3].slice(0, 120), hit: '', post: '' }); })), hits.length + formItems.length);
     }
-    if (S) {
-      const items = []; let total = 0;
-      Object.keys(S.comm).forEach((k) => S.comm[k].forEach((c, i) => {
-        const tx = (c.paras || []).join(' '), j = tx.toLowerCase().indexOf(qq);
-        if (j < 0) return; total++;
-        const [ch, v] = k.split(':').map(Number);
-        if (items.length < 50) items.push(Object.assign({ title: c.by + ' on John ' + k, go: () => this.jump(42, ch, v, { sheet: 'study', studyTab: 'Commentary', detail: { t: 'comm', i: i }, expand: {} }) }, cut(tx, j, qq.length)));
-      }));
-      add('comm', 'Commentaries (John chapters opened so far)', items, total);
-    }
+    // Commentaries: a compact index of Matthew Henry and the Church Fathers (downloaded once, then offline); the text loads when one is opened.
+    if (!P.commx) this.loadPack('commx');
+    const CSW = new Set('the a an of and to in is it that for on with as by at be this which who whom what how my your his her our their its are was were or from not but all they them he him she we us you i me so if no shall will have has had do did does one also than then there these those into upon unto been being would could should may might must can more most such some any each every other only own same very just thou thee thy ye hath doth'.split(' '));
+    const cstem = (w) => (w.length > 5 ? w.replace(/(est|er|ing|ed|es|s)$/, '') : w.length > 4 ? w.replace(/s$/, '') : w), cw = qq.replace(/'/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !CSW.has(w)).map(cstem);
+    const CX0 = P.commx;
+    if (CX0 && cw.length) { CX0._p = CX0._p || {}; const post = (w) => { if (CX0._p[w]) return CX0._p[w]; const keys = CX0.w[w] != null ? [w] : []; if (w.length >= 4) for (const k in CX0.w) { if (k !== w && k.startsWith(w)) { keys.push(k); if (keys.length > 24) break; } } const set = new Set(); keys.forEach((k) => { let p = 0; String(CX0.w[k]).split(',').forEach((h) => { p += parseInt(h, 16); set.add(p); }); }); return (CX0._p[w] = set); };
+      let ids = null; cw.forEach((w) => { const st = post(w); ids = ids ? new Set([...ids].filter((x) => st.has(x))) : new Set(st); });
+      const SN = { mh: 'Matthew Henry', chrys: 'John Chrysostom', aug: 'Augustine', cyril: 'Cyril of Alexandria' };
+      const L = [...(ids || [])].map((id) => CX0.d[id]).filter(Boolean).sort((x, y) => (x[0] === s.book ? 0 : 1) - (y[0] === s.book ? 0 : 1) || (CX0.src[x[4]] === 'mh' ? 0 : 1) - (CX0.src[y[4]] === 'mh' ? 0 : 1) || x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
+      add('comm', 'Commentaries', L.slice(0, 60).map((d) => { const src = CX0.src[d[4]]; return { title: (SN[src] || src) + ' on ' + NAMES[d[0]] + ' ' + d[1] + ':' + d[2] + (d[3] !== d[2] ? '–' + d[3] : ''), sub: (src === 'mh' ? '' : d[5] + ' · ') + d[6] + '…', go: () => this.jump(d[0], d[1], d[2], { sheet: 'study', studyTab: 'Commentary', sel: d[2], detail: null, expand: {} }, 'Search') }; }), L.length); }
+    // Your imported books: the sections Verbo linked to verses
+    if (this.cxLoad) this.cxLoad();
+    if (this.CX && cw.length) { const mine = []; (s.imports || []).forEach((r) => { const X = this.CX[r.id]; if (!X || !X.sec) return; Object.keys(X.sec).forEach((k) => X.sec[k].forEach((x) => { const lo = String(x[4] || '').toLowerCase(); if (cw.every((w) => lo.includes(w))) { const [b, c] = k.split(':').map(Number), i0 = lo.indexOf(cw[0]); mine.push(Object.assign({ title: r.title + ' · ' + NAMES[b] + ' ' + c + ':' + x[0] + (x[1] !== x[0] ? '–' + (x[1] === 999 ? 'end' : x[1]) : ''), go: () => this.impAt(r.id, x[2], String(x[4]).split(/\n/)[0]) }, cut(String(x[4]).replace(/\s+/g, ' '), i0, cw[0].length))); } })); }); add('mybooks', 'In your books', mine.slice(0, 50), mine.length); }
+    // Topics (Nave's Topical Bible)
+    if (!P.nave) this.loadPack('nave');
+    if (P.nave && P.nave.t) { const tp = []; P.nave.t.forEach((x, ti) => { const lo = String(x[0]).toLowerCase(); if (lo.includes(qq) || (cw.length > 1 && cw.every((w) => lo.includes(w)))) tp.push([lo.startsWith(qq) ? 0 : 1, ti, x]); }); tp.sort((a, b) => a[0] - b[0] || String(a[2][0]).localeCompare(String(b[2][0])));
+      add('topics', 'Topics', tp.slice(0, 40).map(([, ti, x]) => ({ title: x[0], sub: 'Topic · ' + ((x[2] || []).length || (x[1] || []).length) + ' passages · step through them one by one', go: () => this.chainStart('nave', ti, 0) })), tp.length); }
+    // Parallel passages
+    try { const PVa = this.parAll(), pr = PVa.all.filter((p) => { const lo = String(p.t).toLowerCase(); return lo.includes(qq) || (cw.length > 1 && cw.every((w) => lo.includes(w))); }); add('par', 'Parallel passages', pr.slice(0, 30).map((p) => ({ title: p.t, sub: p.kind + ' · ' + p.refs.length + ' passages', go: () => this.parOpen(p.id, 0, true) })), pr.length); } catch (e) {}
+    // Reading plans
+    const plansF = this.planDefs().filter((d) => (d.name + ' ' + (d.sub || '')).toLowerCase().includes(qq) || (cw.length && cw.every((w) => (d.name + ' ' + (d.sub || '')).toLowerCase().includes(w))));
+    add('plans', 'Reading plans', plansF.map((d) => ({ title: d.name, sub: (s.plans || []).some((p) => p.id === d.id) ? 'You’re on this plan' : d.days.length + ' days', go: () => this.setState({ rp: { v: 'plan', id: d.id } }) })));
+    // Memory verses
+    const memF = (s.mem || []).filter((m) => (NAMES[m.b] + ' ' + m.c + ':' + m.v + ' ' + (m.text || '')).toLowerCase().includes(qq));
+    add('mem', 'Memory verses', memF.slice(0, 20).map((m) => ({ title: NAMES[m.b] + ' ' + m.c + ':' + m.v + (m.v2 && m.v2 !== m.v ? '–' + m.v2 : ''), sub: String(m.text || '').slice(0, 120), go: () => this.prOpen('learn', { id: m.id }) })));
+    // Library: versions and your files
+    const libF = VL0.filter((x) => (x.name + ' ' + x.abbr + ' ' + (x.meta || '')).toLowerCase().includes(qq)).map((x) => ({ title: x.name + ' (' + x.abbr + ')', sub: x.locked ? 'Needs your own copy' : 'Bible version · open it', go: () => (x.locked ? this.setState({ tab: 'read', sheet: 'versions', pickFor: 'main' }) : this.setState({ tab: 'read', ver: x.id, sheet: null })) }))
+      .concat((s.imports || []).filter((r) => String(r.title || '').toLowerCase().includes(qq)).map((r) => ({ title: r.title, sub: 'Your file · ' + String(r.kind || '').toUpperCase(), go: () => this.impOpen(r.id) })));
+    add('libr', 'Library', libF);
+    // Note templates
+    try { const tF = this.tplAll().filter((x) => String(x.name || '').toLowerCase().includes(qq)); add('tpl', 'Note templates', tF.map((x) => ({ title: x.name, sub: 'Start a note with this template', go: () => { this.setState({ tab: 'notes', q: '' }); this.edNew(x, null); } }))); } catch (e) {}
     const notes = (s.nl || []).filter((n) => ((n.title || '') + ' ' + (n.text || '')).toLowerCase().includes(qq));
     add('notes', 'Your notes', notes.map((n) => { const tx = n.text || ''; return Object.assign({ title: n.title || (tx.split('\n')[0] || 'Untitled note').slice(0, 60), go: () => this.edOpen(n.id, 'read') }, cut(tx, Math.max(0, tx.toLowerCase().indexOf(qq)), qq.length)); }));
     const waiting = [['bsb', 'BSB'], ['kjv', 'KJV'], ['fact', 'People & Places'], ['lex', 'Lexicon'], ['forms', 'Greek forms'], ['hforms', 'Hebrew & Aramaic forms']].filter(([id]) => !P[id]).map((x) => x[1]);
@@ -4538,10 +4588,14 @@ class Component extends DCLogic {
     })();
 
     const sr = this.runSearch(s);
-    const search = { info: sr.info, sections: sr.groups.map((g) => {
+    const SCAT = (id) => (/^(go|heads|books|genres|outline|par)$/.test(id) || /^v/.test(id) ? 'bible' : /^(comm|lex|people|places|events|topics)$/.test(id) ? 'study' : /^(app|plans|libr)$/.test(id) ? 'app' : 'mine');
+    const SORD = ['go', 'heads', 'app', 'books', 'genres', 'outline', 'par', 'V', 'comm', 'topics', 'people', 'places', 'events', 'lex', 'plans', 'libr', 'mybooks', 'notes', 'mem', 'tpl'], sRank = (id) => { const k = SORD.indexOf(/^v/.test(id) ? 'V' : id); return k < 0 ? 99 : k; };
+    const sFil = s.sFil || 'all', allG = sr.groups.slice().sort((a, b) => sRank(a.id) - sRank(b.id)), shownG = allG.filter((g) => sFil === 'all' || SCAT(g.id) === sFil);
+    const sChips = [['all', 'All'], ['bible', 'Bible'], ['study', 'Study'], ['app', 'App'], ['mine', 'Mine']].map(([id, label]) => { const n = id === 'all' ? allG.reduce((a, g) => a + g.total, 0) : allG.filter((g) => SCAT(g.id) === id).reduce((a, g) => a + g.total, 0), on = id === sFil; return { label: label + (n && id !== 'all' ? ' ' + (n > 999 ? '999+' : n) : ''), on: on ? 'true' : 'false', bg: on ? th.ink : 'transparent', fg: on ? th.bg : (n || id === 'all' ? th.ink : th.muted), line: on ? th.ink : th.line, go: () => this.setState({ sFil: id }) }; });
+    const search = { chips: sChips, showVers: sFil === 'all' || sFil === 'bible', noneHere: !!sr.groups.length && !shownG.length, info: sr.info, sections: shownG.map((g) => {
       const show = g.id === 'go' ? 9 : g.id === 'app' ? 6 : 3;
       const tg = trunc(g.items, 'sec:' + g.id, show);
-      const verseLike = /^v|comm|notes/.test(g.id);
+      const verseLike = /^v|notes|mybooks/.test(g.id);
       return Object.assign({ title: g.title, countLabel: g.total > g.items.length ? 'first ' + g.items.length + ' of ' + g.total.toLocaleString() : String(g.total), items: tg.items.map((r, i) => ({ title: r.title, hasSub: !!(r.pre || r.hit || r.post || r.sub), pre: r.pre || r.sub || '', hit: r.hit || '', post: r.post || '', go: r.go, border: i ? '1px solid ' + th.line2 : 'none', titleC: g.id === 'go' ? acc : th.ink, titleFont: r.lemma ? 'Literata, Georgia, serif' : 'Inter, system-ui, sans-serif', subFont: verseLike ? font : 'Inter, system-ui, sans-serif' })) }, tg.ctl, { moreLabel: tg.ctl.moreLabel.startsWith('+') ? 'Show all ' + g.items.length : 'Show less' });
     }) };
     const DRW = s.tab === 'read' && (s.sheet === 'guide' || s.sheet === 'chtool' || (s.sheet === 'entity' && !!s.drwEnt));
@@ -4714,7 +4768,7 @@ class Component extends DCLogic {
       libGridSh: (s.libView || 'grid') === 'grid' ? '0 1px 3px rgba(0,0,0,.15)' : 'none', libListSh: s.libView === 'list' ? '0 1px 3px rgba(0,0,0,.15)' : 'none',
       libGrid: () => this.setState({ libView: 'grid' }), libList: () => this.setState({ libView: 'list' }),
       hasCont: true, cont: Object.assign(cov(COV[s.ver] ? s.ver : 'bsb'), { where: NAMES[s.book] + ' ' + s.chap, name: (this.versionsList().find((x) => x.id === s.ver) || {}).name || '', open: () => this.secGo('read') }),
-      q: s.q, onQ: (e) => this.setState({ q: e.target.value, expand: {} }), sections: search.sections, searchInfo: search.info, svChips: (() => { const okV = VL.filter((x) => !x.locked && x.id !== 'orig'), cur = (s.sVers && s.sVers.length ? s.sVers : ['bsb', s.ver, 'kjv']).filter((x) => okV.some((o) => o.id === x)); return okV.map((o) => { const on = cur.indexOf(o.id) >= 0; return { abbr: o.abbr, name: o.name, label: o.abbr + ', ' + o.name, on: on ? 'true' : 'false', bg: on ? acc : th.sub, fg: on ? accInk : th.ink, toggle: () => { const nx = on ? cur.filter((x) => x !== o.id) : cur.concat([o.id]); if (!nx.length) return; this.setState({ sVers: nx }); } }; }); })(), hasQ: !!(s.q || '').trim(), noQ: !(s.q || '').trim(),
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value, expand: {} }), sections: search.sections, sChips: search.chips, sNone: search.noneHere, sVersOn: search.showVers, searchInfo: search.info, svChips: (() => { const okV = VL.filter((x) => !x.locked && x.id !== 'orig'), cur = (s.sVers && s.sVers.length ? s.sVers : ['bsb', s.ver, 'kjv']).filter((x) => okV.some((o) => o.id === x)); return okV.map((o) => { const on = cur.indexOf(o.id) >= 0; return { abbr: o.abbr, name: o.name, label: o.abbr + ', ' + o.name, on: on ? 'true' : 'false', bg: on ? acc : th.sub, fg: on ? accInk : th.ink, toggle: () => { const nx = on ? cur.filter((x) => x !== o.id) : cur.concat([o.id]); if (!nx.length) return; this.setState({ sVers: nx }); } }; }); })(), hasQ: !!(s.q || '').trim(), noQ: !(s.q || '').trim(),
       clearQ: () => this.setState({ q: '', expand: {} }), cancelSearch: () => this.setState({ q: '', tab: this.st().prevTab || 'read', expand: {} }),
       suggestions: ['John 3:16', 'tetelestai', 'bereshit', 'chesed', 'Nicodemus', 'Jerusalem', 'agape', 'malka', 'Gospels', 'dark mode'].map((x) => ({ label: x, pick: () => this.setState({ q: x, expand: {} }) })),
       studyOutside: !!S && studyOutside && s.sheet === 'study' && sTab !== 'Context' && sTab !== 'Related' && !(sTab === 'Words' && OWv), goJohn3: () => this.jump(42, 3, null),
