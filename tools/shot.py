@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); errs = []
     pg.on('download', lambda d: (d.save_as(out + '/' + d.suggested_filename), print('DOWNLOAD', d.suggested_filename)))
     pg.on('pageerror', lambda e: errs.append('ERR ' + str(e)[:300]))
-    pg.on('console', lambda m: m.type == 'error' and errs.append('CON ' + m.text[:200]))
+    pg.on('console', lambda m: m.type in ('error','warning') and errs.append('CON ' + m.text[:300]))
     pg.goto(os.environ.get('URL', 'http://127.0.0.1:8765/verbo/v2/')); pg.wait_for_timeout(2500)
     n = 0
     for s in steps:
