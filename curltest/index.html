@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta name="viewport" content="width=device-width"><style>body{margin:0;font:13px sans-serif}iframe{width:390px;height:760px;border:0;display:block}#c{position:fixed;right:4px;top:4px;display:flex;flex-direction:column;gap:4px;z-index:9}button{padding:6px}</style></head><body>
-<div id="c"><button id="read">Read</button><button id="d1">Drag next 30%</button><button id="d2">Drag next 60%</button><button id="up">Release</button><button id="p1">Drag prev 40%</button><button id="info">Info</button><span id="log"></span></div>
+<div id="c"><button id="read">Read</button><button id="d1">Drag next 30%</button><button id="d2">Drag next 60%</button><button id="up">Release</button><button id="p1">Drag prev 40%</button><button id="info">Info</button><button id="pd">Pull down</button><button id="ps">Pull half</button><button id="pr">Pull release</button><span id="log"></span></div>
 <iframe id="f" src="../index.html"></iframe>
 <script>
 const f=document.getElementById('f'),log=(m)=>document.getElementById('log').textContent=m;
@@ -18,4 +18,9 @@ f.addEventListener('load',()=>{W().addEventListener('error',(e)=>{W().__err=(e.m
 function hook(){const el=sc();if(el&&!el.__h){el.__h=1;el.addEventListener('touchmove',()=>{W().__tm=(W().__tm||0)+1;});}}
 setInterval(()=>{try{hook()}catch(e){}},500);
 document.getElementById('up').onclick=()=>{T('touchend',st.x,st.y+24);log('released');};
+let loads=0;f.addEventListener('load',()=>{loads++;});
+function vdrag(y0,y1){st={x:200,y:y1};T('touchstart',200,y0);let i=0;const n=14;const go=()=>{i++;T('touchmove',200,y0+(y1-y0)*i/n);if(i<n)setTimeout(go,16);else{const ind=[...D().body.children].find(e=>e.getAttribute&&e.getAttribute('aria-hidden')==='true'&&e.style.position==='fixed');log('pulled '+(ind?ind.style.transform+' op '+ind.style.opacity:'no indicator')+' loads '+loads);}};setTimeout(go,16);}
+document.getElementById('pd').onclick=()=>vdrag(150,370);
+document.getElementById('ps').onclick=()=>vdrag(150,220);
+document.getElementById('pr').onclick=()=>{T('touchend',200,st.y);setTimeout(()=>log('released loads '+loads),1500);};
 </script></body></html>
