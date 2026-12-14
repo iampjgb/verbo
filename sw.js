@@ -88,6 +88,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // the new Verbo at /v2/ has its own offline worker
+  if (url.pathname.includes("/v2/")) return;
 
   // the page itself: newest when online, saved copy when offline
   if (req.mode === "navigate") {
