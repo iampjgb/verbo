@@ -1175,7 +1175,7 @@ class Component extends DCLogic {
     const names = new Map();
     ['p', 'pl'].forEach((kk) => FB[kk].forEach((r, i) => { const b = String(r[0] || '').replace(/\s*\(.*\)\s*$/, '').trim(); if (!/^[A-Z][a-z'’-]+( [A-Z][a-z'’-]+)?$/.test(b) || STOP[b] || (b.length < 3 && b !== 'Ai' && b !== 'Ur')) return; let a = names.get(b); if (!a) names.set(b, (a = [])); a.push({ k: kk, i: i, c: r[2] || 0 }); }));
     const TSTOP = {}; 'brother children cloud earth family friends giving ground heart house image master money mother mountain music night river seven table voice water women words light power sheep bread years about'.split(' ').forEach((w) => { TSTOP[w] = 1; });
-    const tops = new Map(); if (NV) NV.t.forEach((t, ti) => { const w = String(t[0] || ''); if (!/^[A-Z][a-z]+$/.test(w) || w.length < 5 || names.has(w) || TSTOP[w.toLowerCase()]) return; const n0 = (t[2] || []).length || (t[1] || []).length; if (n0 < 2) return; tops.set(w.toLowerCase(), { ti: ti, n: n0, name: w }); });
+    const tops = new Map(); if (NV) NV.t.forEach((t, ti) => { const w = String(t[0] || '').replace(/ Of God$/, ''); if (!/^[A-Z][a-z]+$/.test(w) || w.length < 5 || names.has(w) || TSTOP[w.toLowerCase()]) return; const n0 = (t[2] || []).length || (t[1] || []).length; if (n0 < 2) return; tops.set(w.toLowerCase(), { ti: ti, n: n0, name: w }); });
     return (this._entIx = { k: k, names: names, tops: tops, FB: FB });
   }
   edEntPick(arr, ctx) {
@@ -5255,7 +5255,7 @@ class Component extends DCLogic {
         return { isOn: on ? 'true' : 'false', label: this.tabLabel(tb, true), isRes: tb.kind === 'res', isPass: tb.kind !== 'res', preview: preview, when: on ? 'Open now' : (mins < 1 ? 'Viewed just now' : mins < 60 ? 'Viewed ' + mins + ' min ago' : 'Viewed ' + Math.round(mins / 60) + ' h ago'), bg: on ? th.sub : 'transparent', ring: on ? 'inset 0 0 0 1.5px ' + acc : 'none', fg: on ? acc : th.ink, first: i === 0, last: i === tabsAll.length - 1, up: () => this.moveTab(i, -1), down: () => this.moveTab(i, 1), pick: () => { this.setState({ sheet: null }); this.switchTab(i); }, close: () => this.closeTab(i), closeLabel: 'Close ' + this.tabLabel(tb, true) };
       }),
       hasRecent: (s.recent || []).length > 0, recentRows: (s.recent || []).map((tb, k) => ({ label: this.tabLabel(tb, true), restore: () => this.restoreRecent(k) })),
-      toastTop: s.pr || s.pv ? 740 : s.tab === 'read' ? (hideChrome ? 16 : 104) + (s.back && !s.sheet ? 54 : 0) : s.tab === 'home' ? 16 : 64, hasToastAct: !!s.toastHas, toastActLabel: s.toastLabel || '', toastAct: () => { const a0 = this._ta; this._ta = null; this.setState({ toast: '', toastHas: false }); if (a0) a0.fn(); },
+      toastTop: s.pr || s.pv ? 740 : s.edId && !s.edDrawer && !s.sheet ? 118 : s.tab === 'read' ? (hideChrome ? 16 : 104) + (s.back && !s.sheet ? 54 : 0) : s.tab === 'home' ? 16 : 64, hasToastAct: !!s.toastHas, toastActLabel: s.toastLabel || '', toastAct: () => { const a0 = this._ta; this._ta = null; this.setState({ toast: '', toastHas: false }); if (a0) a0.fn(); },
       setLibScroll: (el) => { this.libScroll = el; }, setSearchScroll: (el) => { this.searchScroll = el; }, setNotesScroll: (el) => { this.notesScroll = el; }, setResScroller: (el) => { this.resScroller = el; },
       isRes: s.tab === 'read' && activeRes, isPassage: !activeRes, rv: rv,
       newTab: () => this.newTab(),
