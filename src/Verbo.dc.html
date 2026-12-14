@@ -22,6 +22,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 input:focus,textarea:focus{outline:2px solid #2B59C3;outline-offset:1px}
 @keyframes vup{from{transform:translateY(100%)}to{transform:translateY(0)}}@keyframes vleft{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes vleft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes vright{from{transform:translateX(100%)}to{transform:translateX(0)}}@keyframes vfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.vdrw,.vscrim{animation:none!important}}
 .tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .ved{outline:none;min-height:100%;box-sizing:border-box;padding:4px 2px 80px;font-family:var(--ed-font);font-size:17px;line-height:1.6;color:var(--ed-ink);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .ved h1{margin:18px 0 6px;font-size:25px;line-height:1.25;font-weight:700}
@@ -340,7 +342,7 @@ input:focus,textarea:focus{outline:2px solid #2B59C3;outline-offset:1px}
 
 <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
 <div style="position:absolute;inset:0;z-index:20">
-<button class="vb" onClick="{{closeSheet}}" aria-label="Close panel" style="display:block;position:absolute;inset:0;background:{{scrim}}"></button>
+<button class="vb vscrim" onClick="{{closeSheet}}" aria-label="Close panel" style="display:block;position:absolute;inset:0;background:{{scrim}};animation:vfade .3s ease"></button>
 <div role="dialog" aria-modal="true" aria-label="{{sheetTitle}}" ref="{{setSheetEl}}" tabindex="-1" onKeyDown="{{sheetKey}}" onPointerDown="{{drw.pd}}" onPointerUp="{{drw.pu}}" style="outline:none;{{shBox}};background:{{th.surf}};color:{{th.ink}};display:flex;flex-direction:column">
 <sc-if value="{{shBottom}}" hint-placeholder-val="{{true}}"><div onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerCancel="{{dragEnd}}" style="flex:none;padding:10px 16px 0;touch-action:none;cursor:grab"><div aria-hidden="true" onClick="{{grabberTap}}" style="width:44px;height:5px;margin:0 auto 12px;border-radius:3px;background:{{th.muted}};opacity:.45"></div>
 <div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1;margin:0;font-size:17px;font-weight:700">{{sheetTitle}}</h2><button class="vb" onClick="{{closeSheet}}" aria-label="Close" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;background:{{th.sub}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></div></sc-if><sc-if value="{{shDrawer}}" hint-placeholder-val="{{false}}"><div style="flex:none;padding:10px 10px 0 16px"><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1;min-width:0;margin:0;font-size:17px;font-weight:700;white-space:nowrap">{{bookName}} {{chap}}<span style="margin-left:6px;font-size:13px;font-weight:500;color:{{th.muted}}">· Chapter tools</span></h2><button class="vb" onClick="{{closeSheet}}" aria-label="Close" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;background:{{th.sub}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></div><div role="tablist" aria-label="Chapter tools" ref="{{drw.rowRef}}" class="scroll" style="flex:none;display:flex;gap:2px;padding:8px 8px 8px 8px;overflow-x:auto;border-bottom:1px solid {{th.line}};scrollbar-width:none;{{drw.fade}}"><sc-for list="{{drw.tabs}}" as="dt" hint-placeholder-count="5"><button class="vb" role="tab" aria-selected="{{dt.on}}" onClick="{{dt.pick}}" style="flex:1 0 58px;min-width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;padding:0 4px;border-radius:12px;background:{{dt.bg}};color:{{dt.fg}};font-size:11px;font-weight:600;white-space:nowrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{dt.d}}"></path></svg>{{dt.label}}</button></sc-for></div><sc-if value="{{drw.hasBack}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{drw.back}}" style="flex:none;display:flex;align-items:center;gap:3px;height:40px;padding:0 12px;font-size:14px;font-weight:700;color:{{acc}};border-bottom:1px solid {{th.line}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>{{drw.backLabel}}</button></sc-if></sc-if>
@@ -2906,6 +2908,10 @@ class Component extends DCLogic {
     if (!ok) this.say('This device has no voice for that language. Use the respelling.');
   }
   closeSheet(force) {
+    { const s1 = this.st(), el = this.sheetEl; if (!this._drwOut && s1.tab === 'read' && (s1.sheet === 'guide' || s1.sheet === 'chtool' || (s1.sheet === 'entity' && s1.drwEnt)) && el && el.isConnected && el.animate && !this.redMo()) {
+      this._drwOut = 1; const sc = el.previousElementSibling, a = el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], { duration: 240, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }); if (sc && sc.animate) sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' });
+      
+      const b = sc && sc.animate ? sc.getAnimations()[sc.getAnimations().length - 1] : null, undo = () => { try { a.cancel(); if (b) b.cancel(); } catch (e) {} }; a.onfinish = () => { try { this.closeSheet(force); } finally { this._drwOut = 0; } requestAnimationFrame(() => requestAnimationFrame(undo)); }; return; } }
     const cur = this.st().sheet, s0 = this.st();
     if (cur === 'tpl' && s0.tplApplyTo) this.setState({ tplApplyTo: null });
     // A new tab whose book picker is closed without choosing a book is removed, and the previous tab comes back.
@@ -3221,19 +3227,55 @@ class Component extends DCLogic {
   redMo() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   flipCan(dir) { const s = this.st(); return dir > 0 ? !(s.book === 65 && s.chap >= this.D().counts[65]) : !(s.book === 0 && s.chap <= 1); }
   flipStep(dir) { const s = this.st(), C = this.D().counts; if (!this.flipCan(dir)) return false; this.setState({ back: null, sel: null }); if (dir > 0) { if (s.chap < C[s.book]) this.jump(s.book, s.chap + 1, null); else this.jump(s.book + 1, 1, null); } else { if (s.chap > 1) this.jump(s.book, s.chap - 1, null); else this.jump(s.book - 1, C[s.book - 1], null); } return true; }
-  flipLook(dx, w) { const dir = dx < 0 ? 1 : -1, p = Math.min(1, Math.abs(dx) / (w || 360)); if (!this.flipCan(dir)) return { transform: 'translateX(' + Math.round(dx * 0.18) + 'px)', filter: 'none' };
-    return dir > 0 ? { transform: 'perspective(1600px) rotateY(' + (-p * 85).toFixed(1) + 'deg)', filter: 'brightness(' + (1 - p * 0.3).toFixed(3) + ')' } : { transform: 'translateX(' + Math.round(p * 28) + 'px)', filter: 'brightness(' + (1 - p * 0.3).toFixed(3) + ')' }; }
-  flipMove(e) { const g = this._sw, t = e.touches && e.touches[0], el = this.scroller; if (!g || !t || !el || this.st().sheet || g.lock === 'v') return; const dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (!g.lock) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) g.lock = 'h'; else if (Math.abs(dy) > 10) { g.lock = 'v'; return; } else return; }
-    g.dx = dx; g.lt = Date.now(); if (this.redMo()) return; const L = this.flipLook(dx, el.clientWidth); el.style.transformOrigin = 'left center'; el.style.transform = L.transform; el.style.filter = L.filter; }
-  flipEnd(e) { const g = this._sw, t1 = e.changedTouches && e.changedTouches[0], el = this.scroller; this._sw = null; if (!g || !t1) return; const dx = t1.clientX - g.x, dy = t1.clientY - g.y, w = (el && el.clientWidth) || 360, dir = dx < 0 ? 1 : -1, ms = Date.now() - g.t;
-    const go = g.lock === 'h' ? (Math.abs(dx) > w * 0.28 || (Math.abs(dx) > 50 && ms < 350)) : (!g.lock && Math.abs(dx) > 70 && Math.abs(dy) < 45 && ms < 600);
-    if (!el || this.redMo() || this.st().sheet || !el.animate) { if (el) { el.style.transform = ''; el.style.filter = ''; } if (go && !this.st().sheet) this.flipStep(dir); return; }
-    if (g.lock !== 'h') return; const from = { transform: el.style.transform || 'none', filter: el.style.filter || 'none' }; el.style.transform = ''; el.style.filter = ''; el.style.transformOrigin = 'left center';
-    if (!go || !this.flipCan(dir)) { el.animate([from, { transform: 'none', filter: 'none' }], { duration: 220, easing: 'ease-out' }); return; }
-    const p = Math.min(1, Math.abs(dx) / w), fin = (a, then) => { a.onfinish = () => { this.flipStep(dir); setTimeout(() => { requestAnimationFrame(() => { try { a.cancel(); } catch (x) {} if (el.scrollTo) el.scrollTo(0, 0); then(); }); }, 30); }; };
-    if (dir > 0) { const a = el.animate([from, { transform: 'perspective(1600px) rotateY(-90deg)', filter: 'brightness(0.65)' }], { duration: Math.round(120 + 200 * (1 - p)), easing: 'ease-in', fill: 'forwards' }); fin(a, () => el.animate([{ filter: 'brightness(0.82)' }, { filter: 'none' }], { duration: 240, easing: 'ease-out' })); }
-    else { const a = el.animate([from, { transform: 'translateX(30px)', filter: 'brightness(0.7)' }], { duration: 110, easing: 'ease-in', fill: 'forwards' }); fin(a, () => el.animate([{ transform: 'perspective(1600px) rotateY(-90deg)', filter: 'brightness(0.7)' }, { transform: 'none', filter: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.75,.3,1)' })); } }
+  // Page turn: the page bends where the finger holds it, like paper. The held edge point C has moved to F; the fold is the line halfway between them.
+  flipGeo(W, H, C, F) { const R = [[0, 0], [W, 0], [W, H], [0, H]]; let nx = C.x - F.x, ny = C.y - F.y; const d = Math.hypot(nx, ny); if (d < 0.5) return { stay: R, fold: [], nx: 1, ny: 0, k: W, d: 0 };
+    nx /= d; ny /= d; const k = ((C.x + F.x) / 2) * nx + ((C.y + F.y) / 2) * ny, side = (p) => p[0] * nx + p[1] * ny - k;
+    const cut = (keep) => { const out = []; for (let i = 0; i < 4; i++) { const a = R[i], b = R[(i + 1) % 4], sa = side(a) * keep, sb = side(b) * keep; if (sa <= 0) out.push(a); if ((sa <= 0) !== (sb <= 0)) { const t = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
+    return { stay: cut(1), fold: cut(-1), nx: nx, ny: ny, k: k, d: d }; }
+  flipPoly(pts) { return pts.length < 3 ? 'polygon(0 0,0 0,0 0)' : 'polygon(' + pts.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')'; }
+  flipBg(el) { let n = el; while (n && n !== document.documentElement) { const c = getComputedStyle(n).backgroundColor; if (c && c !== 'transparent' && !/,\s*0\)$/.test(c)) return c; n = n.parentElement; } return '#fff'; }
+  flipCopy(el, b, c) { const k = el.cloneNode(true); k.removeAttribute('id'); k.querySelectorAll('[id]').forEach((x) => { if (!/^v\d+$/.test(x.id)) x.removeAttribute('id'); });
+    const tpl = k.querySelector('[id^="v"]'), sup0 = tpl && tpl.querySelector('sup'), h = k.querySelector('h1');
+    k.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+    Object.assign(k.style, { position: 'absolute', left: '0', top: '0', right: 'auto', bottom: 'auto', width: el.clientWidth + 'px', height: el.clientHeight + 'px', overflow: 'hidden', pointerEvents: 'none', clipPath: '', transform: '', filter: '', zIndex: '' });
+    if (h) { h.textContent = this.D().names[b] + ' ' + c; let n = h.nextSibling; while (n) { const nx = n.nextSibling; n.remove(); n = nx; } let p = h.parentNode; while (p && p !== k) { let q = p.nextSibling; while (q) { const qn = q.nextSibling; q.remove(); q = qn; } p = p.parentNode; }
+      const s = this.st(), rows = this.chRows(s.ver || 'bsb', b, c) || this.chRows('bsb', b, c) || [];
+      rows.slice(0, 40).forEach((r) => { const v = document.createElement(tpl ? tpl.tagName : 'p'); if (tpl) v.setAttribute('style', tpl.getAttribute('style') || ''); v.style.background = 'transparent'; v.style.boxShadow = 'none';
+        if (sup0) { const sp = sup0.cloneNode(false); sp.textContent = r[0]; v.appendChild(sp); } v.appendChild(document.createTextNode(String(r[1] || '').replace(/<[^>]*>/g, ''))); h.parentNode.appendChild(v); }); }
+    return k; }
+  flipStart(g) { const el = this.scroller, dir = g.dir; if (!el || !el.parentNode || !this.flipCan(dir)) return false; const s0 = this.st(), C0 = this.D().counts, tgt = dir > 0 ? (s0.chap < C0[s0.book] ? [s0.book, s0.chap + 1] : [s0.book + 1, 1]) : (s0.chap > 1 ? [s0.book, s0.chap - 1] : [s0.book - 1, C0[s0.book - 1]]);
+    const W = el.clientWidth, H = el.clientHeight, bg = this.flipBg(el), r = el.getBoundingClientRect(), mk = (z) => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); Object.assign(d.style, { position: 'absolute', left: el.offsetLeft + 'px', top: el.offsetTop + 'px', width: W + 'px', height: H + 'px', overflow: 'hidden', pointerEvents: 'none', zIndex: z }); return d; };
+    const back = mk('0'), front = mk('2'), shade = document.createElement('div'), wrap = document.createElement('div'), flap = document.createElement('div');
+    Object.assign(shade.style, { position: 'absolute', inset: '0' }); Object.assign(wrap.style, { position: 'absolute', inset: '0', filter: 'drop-shadow(0 0 10px rgba(0,0,0,.28))' }); Object.assign(flap.style, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: '0 0', backgroundColor: bg }); wrap.appendChild(flap);
+    let top = el; if (dir > 0) { if (tgt) { const u = this.flipCopy(el, tgt[0], tgt[1]); u.style.background = bg; back.appendChild(u); } else back.style.background = bg; back.appendChild(shade); el.parentNode.insertBefore(back, el); }
+    else { front.appendChild(shade); if (tgt) { top = this.flipCopy(el, tgt[0], tgt[1]); top.style.background = bg; front.appendChild(top); } }
+    front.appendChild(wrap); el.parentNode.appendChild(front);
+    g.fl = { el: el, W: W, H: H, ox: r.left, oy: r.top, back: back, front: front, shade: shade, flap: flap, top: top, ok: !!tgt, prevBg: el.style.background, prevZ: el.style.zIndex };
+    el.style.zIndex = '1'; if (dir > 0) el.style.background = bg; return true; }
+  flipF(g, x, y) { const f = g.fl, W = f.W, y0 = g.y - f.oy, dx = x - g.x, dy = y - g.y; let fx;
+    if (!f.ok) fx = g.dir > 0 ? W + Math.max(dx, -W) * 0.18 : -W + Math.min(dx, W) * 0.18;
+    else fx = g.dir > 0 ? Math.max(-W, W + Math.min(dx, 0) * 1.15) : Math.min(W, -W + Math.max(dx, 0) * 2.1);
+    return { C: { x: W, y: y0 }, F: { x: fx, y: y0 + dy * 0.9 } }; }
+  flipDraw(g, C, F) { const f = g.fl, G = this.flipGeo(f.W, f.H, C, F), nx = G.nx, ny = G.ny, L = Math.abs(f.W * nx) + Math.abs(f.H * ny), t0 = G.k - (f.W / 2 * nx + f.H / 2 * ny) + L / 2, ang = Math.atan2(nx, -ny) * 180 / Math.PI, px = (v) => Math.max(0, v).toFixed(1) + 'px';
+    f.top.style.clipPath = this.flipPoly(G.stay);
+    const sh = Math.min(70, 12 + G.d * 0.25); f.shade.style.clipPath = this.flipPoly(G.fold); f.shade.style.background = 'linear-gradient(' + ang.toFixed(2) + 'deg, rgba(0,0,0,.34) ' + px(t0) + ', rgba(0,0,0,.12) ' + px(t0 + sh * 0.35) + ', rgba(0,0,0,0) ' + px(t0 + sh) + ')';
+    const a = 1 - 2 * nx * nx, b = -2 * nx * ny, d2 = 1 - 2 * ny * ny, e = 2 * G.k * nx, ff = 2 * G.k * ny, w = G.d / 2;
+    f.flap.style.clipPath = this.flipPoly(G.fold); f.flap.style.transform = 'matrix(' + [a, b, b, d2, e, ff].map((v) => v.toFixed(5)).join(',') + ')';
+    f.flap.style.backgroundImage = 'linear-gradient(' + ang.toFixed(2) + 'deg, rgba(0,0,0,.2) ' + px(t0) + ', rgba(255,255,255,.28) ' + px(t0 + Math.min(16, w * 0.3)) + ', rgba(0,0,0,.03) ' + px(t0 + w * 0.6) + ', rgba(0,0,0,.12) ' + px(t0 + w + 1) + ')';
+    f.C = C; f.F = F; }
+  flipClean(g) { const f = g && g.fl; if (!f) return; try { f.back.remove(); f.front.remove(); } catch (e) {} f.el.style.clipPath = ''; f.el.style.zIndex = f.prevZ || ''; f.el.style.background = f.prevBg || ''; g.fl = null; }
+  flipMove(e) { const g = this._sw, t = e.touches && e.touches[0]; if (!g || !t || !this.scroller || this.st().sheet || g.lock === 'v') return; const dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.lock) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) { g.lock = 'h'; g.dir = dx < 0 ? 1 : -1; } else if (Math.abs(dy) > 10) { g.lock = 'v'; return; } else return; }
+    g.dx = dx; g.lx = t.clientX; g.lt2 = g.lt || g.t; g.lt = Date.now(); if (this.redMo()) return;
+    if (g.noFl) return; if (!g.fl && !this.flipStart(g)) { g.noFl = 1; return; } const P = this.flipF(g, t.clientX, t.clientY); this.flipDraw(g, P.C, P.F); }
+  flipRun(g, C, F1, ms, done) { const f = g.fl, F0 = f.F || F1, t0 = performance.now(), ease = (p) => 1 - Math.pow(1 - p, 3);
+    const step = (now) => { const p = Math.min(1, (now - t0) / ms), q = ease(p); this.flipDraw(g, C, { x: F0.x + (F1.x - F0.x) * q, y: F0.y + (F1.y - F0.y) * q }); if (p < 1) requestAnimationFrame(step); else done(); }; requestAnimationFrame(step); }
+  flipEnd(e) { const g = this._sw, t1 = e.changedTouches && e.changedTouches[0]; this._sw = null; if (!g || !t1) return; const dx = t1.clientX - g.x, dy = t1.clientY - g.y, ms = Date.now() - g.t, el = this.scroller, W = (el && el.clientWidth) || 360;
+    const go = g.lock === 'h' ? (Math.abs(dx) > W * 0.22 || (Math.abs(dx) > 40 && ms < 350)) : (!g.lock && Math.abs(dx) > 70 && Math.abs(dy) < 45 && ms < 600), dir = g.dir || (dx < 0 ? 1 : -1);
+    if (!g.fl) { if (go && !this.st().sheet && (g.lock === 'h' || !g.lock)) this.flipStep(dir); return; }
+    const f = g.fl, C = f.C, yC = C.y, ok = go && f.ok && (dir > 0 ? dx < 0 : dx > 0), F1 = dir > 0 ? (ok ? { x: -f.W - 20, y: yC } : { x: f.W, y: yC }) : (ok ? { x: f.W, y: yC } : { x: -f.W - 20, y: yC });
+    const dist = Math.abs(F1.x - f.F.x) / (2 * f.W), dur = Math.round(200 + 380 * dist);
+    this.flipRun(g, C, F1, dur, () => { if (ok) { this.flipStep(dir); setTimeout(() => requestAnimationFrame(() => { if (el) el.scrollTop = 0; this.flipClean(g); }), 60); } else this.flipClean(g); }); }
   genres() {
     return [
       { t: 'ot', title: 'Law', sub: 'Pentateuch · 5 books', from: 0, to: 5 },
@@ -5149,7 +5191,7 @@ class Component extends DCLogic {
       sheetGuide: s.sheet === 'guide', guideOutline: s.sheet === 'guide' && gTab === 'Outline',
       guideTabs: [['Outline', 'Outline'], ['Context', 'Context'], ['Map', 'Map'], ['About', 'About']].map(([id, label]) => ({ label: label, aria: id === 'About' ? 'About ' + bk : label, on: gTab === id ? 'true' : 'false', fg: gTab === id ? acc : th.muted, bar: gTab === id ? 'inset 0 -2px 0 ' + acc : 'none', pick: () => this.setState({ guideTab: id, expand: {}, sheetFull: id === 'Outline' ? this.st().sheetFull : true }) })),
       openBookIntro: () => this.setState({ sheet: 'bookintro', expand: {}, biTab: 'Overview' }), openChapCtx: () => this.setState({ sheet: 'chapctx', expand: {} }),
-      shBottom: !(DRW && !!CT), shBox: DRW && !!CT ? 'animation:vleft .24s ease;position:absolute;top:0;bottom:0;right:0;width:calc(100% - 28px);max-width:420px;border-radius:22px 0 0 22px;box-shadow:-12px 0 30px rgba(0,0,0,.24)' : 'animation:vup .26s ease;position:absolute;left:0;right:0;bottom:0;height:' + (s.sheet === 'guide' ? (s.sheetFull ? 770 : 440) : (sheetHs[s.sheet] || 400)) + 'px;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.22)',
+      shBottom: !(DRW && !!CT), shBox: DRW && !!CT ? 'animation:vright .34s cubic-bezier(.22,.8,.26,1);will-change:transform;position:absolute;top:0;bottom:0;right:0;width:calc(100% - 28px);max-width:420px;border-radius:22px 0 0 22px;box-shadow:-12px 0 30px rgba(0,0,0,.24)' : 'animation:vup .26s ease;position:absolute;left:0;right:0;bottom:0;height:' + (s.sheet === 'guide' ? (s.sheetFull ? 770 : 440) : (sheetHs[s.sheet] || 400)) + 'px;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.22)',
       sheetOpen: !!s.sheet, sheetTitle: sheetTitles[s.sheet] || '', sheetH: s.sheet === 'guide' ? (s.sheetFull ? 770 : 440) : (sheetHs[s.sheet] || 400),
       closeSheet: () => this.closeSheet(),
       setBarEl: (el) => { this.barEl = el; },
