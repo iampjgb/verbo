@@ -3234,7 +3234,7 @@ class Component extends DCLogic {
     return { stay: cut(1), fold: cut(-1), nx: nx, ny: ny, k: k, d: d }; }
   flipPoly(pts) { return pts.length < 3 ? 'polygon(0 0,0 0,0 0)' : 'polygon(' + pts.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')'; }
   flipBg(el) { let n = el; while (n && n !== document.documentElement) { const c = getComputedStyle(n).backgroundColor; if (c && c !== 'transparent' && !/,\s*0\)$/.test(c)) return c; n = n.parentElement; } return '#fff'; }
-  flipCopy(el, b, c) { const k = el.cloneNode(true); k.removeAttribute('id'); k.querySelectorAll('[id]').forEach((x) => { if (!/^v\d+$/.test(x.id)) x.removeAttribute('id'); });
+  flipCopy(el, b, c) { const k = el.cloneNode(true); k.removeAttribute('id'); k.classList.remove('scroll'); k.querySelectorAll('[id]').forEach((x) => { if (!/^v\d+$/.test(x.id)) x.removeAttribute('id'); });
     const tpl = k.querySelector('[id^="v"]'), sup0 = tpl && tpl.querySelector('sup'), h = k.querySelector('h1');
     k.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
     Object.assign(k.style, { position: 'absolute', left: '0', top: '0', right: 'auto', bottom: 'auto', width: el.clientWidth + 'px', height: el.clientHeight + 'px', overflow: 'hidden', pointerEvents: 'none', clipPath: '', transform: '', filter: '', zIndex: '' });
