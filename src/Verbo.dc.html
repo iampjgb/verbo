@@ -1375,7 +1375,7 @@ class Component extends DCLogic {
   pxLoad() {
     if (this.PX || this._pxl) return;
     this._pxl = true;
-    Promise.all([fetch('/_blob/e8bb9fd5bf7453f95245a681b78f46ea').then((r) => r.json()), this.xpExLoad()])
+    Promise.all([fetch('/_blob/0452d655d43f1b4a1cb518fee1ed865a').then((r) => r.json()), this.xpExLoad()])
       .then(([px]) => { this.PX = px; this._plk = {}; this.setState({ pxReady: Date.now() }); })
       .catch(() => { this._pxl = false; });
   }
@@ -1397,8 +1397,9 @@ class Component extends DCLogic {
     // For people named in many places, the map starts with the main ones: born or died there, or named together at least twice.
     let main = pls;
     if (pls.length > 25) { const keep = new Set(pls.filter((p) => p.tag || p.n >= 2).sort((a, b) => (b.tag ? 1e6 : 0) + b.n - ((a.tag ? 1e6 : 0) + a.n)).slice(0, 25).map((p) => p.i)); main = pls.filter((p) => keep.has(p.i)); }
-    const seen = {}, par = [];
-    vs.forEach(([b, c, n]) => this.parAt(b, c, n).forEach((x) => { if (!seen[x.p.id]) { seen[x.p.id] = 0; par.push(x); } seen[x.p.id]++; }));
+    // Parallel accounts the person takes part in (worked out ahead: named in an account set within their lifetime)
+    const seen = {}, par = [], PA = this.parAll();
+    (PX.par[i] || []).forEach(([id, ri, h]) => { const p = PA.byId[id]; if (p) { par.push({ p: p, ri: ri }); seen[id] = h; } });
     const f = X.fam[i], fam = f ? (f[1] >= 0 ? 1 : 0) + (f[2] >= 0 ? 1 : 0) + f[3].length + f[4].length : 0;
     const books = []; vs.forEach((r) => { if (books.indexOf(r[0]) < 0) books.push(r[0]); });
     return (this._plk[i] = { vs: vs, pls: pls, main: main, evs: evs, par: par, parHits: seen, fam: fam, books: books });
