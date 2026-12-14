@@ -55,6 +55,7 @@ const entry = `
 import { h, Component as PC, render } from 'preact';
 import 'preact/compat';
 const FILES = ${JSON.stringify(FILES)};
+window.VERBO_APP = true;
 const of = window.fetch.bind(window);
 window.fetch = (u, o) => { if (typeof u === 'string' && u.indexOf('/_blob/') === 0) { const id = u.slice(7); if (FILES[id]) u = FILES[id]; } return of(u, o); };
 const L = (s, p) => { let v = s[p[0]]; for (let i = 1; i < p.length; i++) { if (v == null) return undefined; v = v[p[i]]; } return v; };

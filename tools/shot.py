@@ -6,6 +6,12 @@ W, H = (int(x) for x in (os.environ.get('VP', '390x844').split('x')))
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-proxy-server'])
     ctx = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, color_scheme=os.environ.get('SCHEME', 'light'), service_workers='allow')
+    mp3 = os.environ.get('MP3')
+    if mp3:
+        body = open(mp3, 'rb').read(); hits = []
+        def rt(route):
+            hits.append(route.request.url); route.fulfill(status=200, body=body, headers={'content-type': 'audio/mpeg', 'access-control-allow-origin': '*'})
+        ctx.route('https://openbible.com/audio/**', rt)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append('ERR ' + str(e)[:300]))
     pg.on('console', lambda m: m.type == 'error' and errs.append('CON ' + m.text[:200]))
@@ -21,4 +27,5 @@ with sync_playwright() as p:
             try: print('EVAL', str(pg.evaluate(s))[:300])
             except Exception as e: print('EVALERR', str(e)[:300])
     print('\n'.join(errs[:15]))
+    if mp3: print('AUDIO REQUESTS', len(hits))
     b.close()

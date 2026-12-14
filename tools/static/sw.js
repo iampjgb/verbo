@@ -1,7 +1,8 @@
 /* Verbo offline worker: the app opens offline, and every Bible, study pack or map you have opened stays on the device. */
 const VERSION = "__VERSION__";
 const SHELL = "verbo2-shell-" + VERSION;
-const DATA = "verbo2-data-v1"; // b/ files never change content under the same name, so they are kept across updates
+const DATA = "verbo2-data-v1";
+const AUDIO = "verbo2-audio"; // narration saved from Downloads // b/ files never change content under the same name, so they are kept across updates
 const SHELL_FILES = __SHELL__;
 
 self.addEventListener("install", (e) => {
@@ -19,7 +20,21 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // narration audio and links go straight to the web
+  // narration: a chapter saved from Downloads plays from the phone, with seeking (byte ranges) where the saved copy allows it
+  if (url.hostname === "openbible.com" && url.pathname.startsWith("/audio/")) {
+    e.respondWith((async () => {
+      const c = await caches.open(AUDIO);
+      const hit = await c.match(req.url);
+      if (!hit) return fetch(req);
+      const range = req.headers.get("range");
+      if (!range || hit.type === "opaque") return hit;
+      const buf = await hit.arrayBuffer(), m = /bytes=(\d*)-(\d*)/.exec(range) || [], size = buf.byteLength;
+      const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2] || 0)), end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+      return new Response(buf.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers: { "Content-Type": hit.headers.get("Content-Type") || "audio/mpeg", "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes" } });
+    })());
+    return;
+  }
+  if (url.origin !== location.origin) return; // links go straight to the web
 
   if (req.mode === "navigate") {
     e.respondWith((async () => {
