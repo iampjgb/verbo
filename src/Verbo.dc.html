@@ -3324,7 +3324,7 @@ class Component extends DCLogic {
         return hits;
       };
       const firstRef = (r) => { if (!r[0]) return ''; const [b, c, v] = r[0].split('.').map(Number); return ref3(b, c, v); };
-      const yr = (y) => !y ? '' : Number(y) < 0 ? -Number(y) + ' BC' : 'AD ' + Number(y);
+      const yr = (y) => { const n = parseInt(y, 10); return !y || isNaN(n) ? '' : n < 0 ? -n + ' BC' : 'AD ' + n; };
       const ev = FB.ev.map((e, i) => [e, i]).filter(([e]) => e[0].toLowerCase().includes(qq));
       const CHO = P.chap;
       if (CHO) {
@@ -3876,7 +3876,7 @@ class Component extends DCLogic {
         ppl.sort((a, b) => (b[2] || 0) - (a[2] || 0)); plc.sort((a, b) => (b[2] || 0) - (a[2] || 0));
         this._cp = { k: ck2 + (FB ? 1 : 0), ppl: ppl, plc: plc };
       }
-      const yr = (y) => !y ? '' : Number(y) < 0 ? -Number(y) + ' BC' : 'AD ' + Number(y);
+      const yr = (y) => { const n = parseInt(y, 10); return !y || isNaN(n) ? '' : n < 0 ? -n + ' BC' : 'AD ' + n; };
       const evs = FB && FB.evMap[ck2] ? FB.evMap[ck2] : [];
       const ot = s.book >= 39 && S ? otLinksFor(Object.keys(S.links).filter((k) => k.startsWith(s.chap + ':'))) : [];
       const tp = trunc(this._cp.ppl.map((x) => ({ ref: x[0], go: () => { const s1 = this.st(), inD = s1.tab === 'read' && (s1.sheet === 'guide' || s1.sheet === 'chtool' || (s1.sheet === 'entity' && s1.drwEnt)); this.setState(Object.assign({ sheet: 'entity', ent: { k: 'p', i: x[1] }, expand: {} }, inD ? { drwEnt: true, drwFrom: s1.drwEnt ? s1.drwFrom : { sheet: s1.sheet, chTab: s1.chTab } } : { drwEnt: false })); } })), 'ccP', 10);
@@ -3992,7 +3992,7 @@ class Component extends DCLogic {
             const q = String(L0.q || '').toLowerCase().trim(), arr = FBk[cat] || [];
             let ix = arr.map((e, i) => i).filter((i) => arr[i] && arr[i][0] && (!q || String(arr[i][0]).toLowerCase().indexOf(q) >= 0));
             if (cat !== 'ev') ix.sort((a, b) => (arr[b][2] || 0) - (arr[a][2] || 0));
-            const yrL = (y) => { const n = Number(y); return isNaN(n) ? '' : n < 0 ? Math.abs(n) + ' BC' : 'AD ' + n; };
+            const yrL = (y) => { const n = parseInt(y, 10); return isNaN(n) ? '' : n < 0 ? Math.abs(n) + ' BC' : 'AD ' + n; };
             L.rows = ix.slice(0, L0.n || 60).map((i) => { const e = arr[i]; const d = String(e[1] || '').replace(/\s+/g, ' '); return { t: e[0], sub: cat === 'ev' ? [yrL(e[1]), (e[2] || []).length + ' verses'].filter(Boolean).join(' · ') : (d.length > 110 ? d.slice(0, 108) + '…' : d), meta: cat === 'ev' ? '' : (e[2] || 0) + ' verses', go: () => this.setState({ sheet: 'entity', ent: { k: cat, i: i }, expand: {} }) }; });
             L.more = ix.length > (L0.n || 60); L.note = (q ? ix.length + ' found · ' : '') + (cat === 'ev' ? 'In time order' : 'Most mentioned first'); L.hasNote = true;
           }
@@ -4098,7 +4098,7 @@ class Component extends DCLogic {
     if (s.sheet === 'entity' && s.ent && FB) {
       const r = FB[s.ent.k][s.ent.i] || [];
       const isEv = s.ent.k === 'ev', isPl = s.ent.k === 'pl';
-      const yr = (y) => !y ? '' : Number(y) < 0 ? -Number(y) + ' BC' : 'AD ' + Number(y);
+      const yr = (y) => { const n = parseInt(y, 10); return !y || isNaN(n) ? '' : n < 0 ? -n + ' BC' : 'AD ' + n; };
       const refsList = (isEv ? r[2] : r[3]) || [];
       const tr = trunc(refsList.map(anyChip), 'enrefs', 8);
       const lat = Number(r[5]), lon = Number(r[6]);
