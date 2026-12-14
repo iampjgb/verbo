@@ -85,6 +85,7 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 .ibook img{display:block;max-width:100%;height:auto;margin:14px auto;border-radius:6px}.ibook h2{font-size:1.25em;margin:1em 0 .4em}.ibook h3{font-size:1.08em;margin:.9em 0 .3em}.ibook p{margin:0 0 .8em}.ibook blockquote{margin:0 0 .8em;padding-left:12px;border-left:3px solid currentColor;opacity:.85}.ibook span.iref{color:var(--ib-acc,#2B59C3);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ved span.ref{color:var(--ed-acc);font-weight:600;text-decoration:underline;text-decoration-color:var(--ed-linkline);text-decoration-thickness:1.5px;text-underline-offset:3px}
 .ved[contenteditable="false"] span.ref{cursor:pointer}
+.ved[contenteditable="false"] span.ent{cursor:pointer;text-decoration:underline dotted;text-decoration-color:var(--ed-acc);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .ved [data-hint]:empty::before,.ved [data-hint]:has(> br:only-child)::before{content:attr(data-hint);color:var(--ed-muted);opacity:.8;font-style:italic;pointer-events:none}
 .ved [data-hint]:has(> br:only-child) br{display:none}
 .edtb::-webkit-scrollbar{display:none}
@@ -103,9 +104,9 @@ body{margin:0}
 <body>
 <div id="app"><div id="boot">Verbo</div></div>
 <noscript>Verbo needs JavaScript turned on.</noscript>
-<script src="app.js?v=497c42e236" defer></script>
+<script src="app.js?v=5e647981a4" defer></script>
 <script>
-window.VERBO_VER = '497c42e236';
+window.VERBO_VER = '5e647981a4';
 (function () {
   // Shows "New version of Verbo" on Home when the site has a newer build than the one running.
   var asked = false;
