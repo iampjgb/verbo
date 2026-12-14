@@ -2078,7 +2078,7 @@ class Component extends DCLogic {
   loadPack(id) {
     if (id === 'orig') { this.loadOrig(this.st().book); return; }
     if ((this.st().myBibles || []).some((x) => x.id === id)) { this.P = this.P || {}; this._pl = this._pl || {}; if (this.P[id] || this._pl[id]) return; this._pl[id] = true; this.fGet('bible:' + id).then((bl) => bl ? bl.text() : null).then((tx) => { if (!tx) throw new Error('gone'); const j = JSON.parse(tx); this.P[id] = { b: j.b, heads: j.heads, fn: j.fn, mine: true }; this.setState({ packTick: (this.st().packTick || 0) + 1 }); }).catch(() => { this._pl[id] = false; this.say('Your copy couldn\u2019t be opened on this device. Import it again from the version list.'); }); return; }
-    const URL = { asd: '/_blob/2f329320d25807b2281150d42697a829', tag: '/_blob/0b40a1804cdcd3e21834393e8b7610ae', nave: '/_blob/3b9680fe1a2bc10bf282210b584db9b7', asv: '/_blob/ccabe021fe7d143b9f6580eaaee8f045', bsb: '/_blob/baf6ac7c375d6e5ac223fcd237efb379', kjv: '/_blob/4d4c33a3ae96d3b6dfa176a3dcd23850', fact: '/_blob/3f190410e0910508ad66b90d13e3b4c0', lex: '/_blob/c9e9cca4e2ec4b03f769c9c2d7024296', forms: '/_blob/d8c92f49bb2013d9b4187199c0660a47', hforms: '/_blob/ddc40b8808bf5a23d727545998128c7c', chap: '/_blob/5d2a7417ee7b057caeb25744cba4771a' };
+    const URL = { asd: '/_blob/2f329320d25807b2281150d42697a829', tag: '/_blob/0b40a1804cdcd3e21834393e8b7610ae', nave: '/_blob/3b9680fe1a2bc10bf282210b584db9b7', asv: '/_blob/ccabe021fe7d143b9f6580eaaee8f045', bsb: '/_blob/baf6ac7c375d6e5ac223fcd237efb379', kjv: '/_blob/4d4c33a3ae96d3b6dfa176a3dcd23850', fact: '/_blob/3f190410e0910508ad66b90d13e3b4c0', lex: '/_blob/c9e9cca4e2ec4b03f769c9c2d7024296', forms: '/_blob/d8c92f49bb2013d9b4187199c0660a47', hforms: '/_blob/ddc40b8808bf5a23d727545998128c7c', chap: '/_blob/5d2a7417ee7b057caeb25744cba4771a', bsbh: '/_blob/572ea86ad1090c18c36ea64da5c51c5b' };
     this.P = this.P || {}; this._pl = this._pl || {};
     if (this.P[id] || this._pl[id]) return;
     this._pl[id] = true;
@@ -3019,11 +3019,19 @@ class Component extends DCLogic {
       if (bi >= 0 && m[3]) {
         const c = Math.min(Number(m[3]), COUNTS[bi]), v = m[4] ? Number(m[4]) : null;
         go.push({ title: 'Go to ' + ref3(bi, c, v), sub: '', go: () => this.jump(bi, c, v, null, 'Search') });
-        const OL = ((P.chap || {}).out || {})[bi + '.' + c] || [];
+        if (!P.bsbh) this.loadPack('bsbh'); const HB = (P.bsbh || {})[bi + ':' + c];
+        if (HB) HB.forEach((h) => { if (v != null && !(v >= h[0] && v <= h[1])) return; go.push({ title: h[2], sub: NAMES[bi] + ' ' + c + ':' + (h[0] === h[1] ? h[0] : h[0] + '\u2013' + h[1]) + (h[3] ? ' \u00B7 also ' + h[3] : ''), go: () => this.jump(bi, c, h[0], null, 'Search') }); });
+        const OL = HB ? [] : ((P.chap || {}).out || {})[bi + '.' + c] || [];
         OL.forEach((o) => { const inIt = v == null || (v >= o[1] && v <= o[2]); if (!inIt) return; go.push({ title: o[0], sub: NAMES[bi] + ' ' + c + ':' + (o[1] === o[2] ? o[1] : o[1] + '\u2013' + o[2]) + ' \u00B7 section of this chapter', go: () => this.jump(bi, c, o[1], null, 'Search') }); });
       }
     }
     add('go', 'Go to', go);
+    // Section headings of the Berean Standard Bible (public domain), with the parallel passages it lists under each heading.
+    if (!P.bsbh) this.loadPack('bsbh');
+    if (P.bsbh && qq.length >= 3) { const hk = qq.split(/[^a-z0-9']+/).filter((w) => w && !/^(the|a|an|of|and|to|in|is|on|for|with|by)$/.test(w)).map((w) => (w.length > 5 ? w.replace(/(est|er|ing|ed|es|s)$/, '') : w)), hh = [];
+      if (hk.length) Object.keys(P.bsbh).forEach((k) => P.bsbh[k].forEach((h) => { const lo = h[2].toLowerCase(); if (lo.includes(qq) || hk.every((w) => new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(lo))) { const [b, c] = k.split(':').map(Number); hh.push([lo === qq ? 0 : lo.includes(qq) ? 1 : 2, b, c, h]); } }));
+      hh.sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
+      add('heads', 'Section headings', hh.slice(0, 50).map(([, b, c, h]) => ({ title: h[2], sub: NAMES[b] + ' ' + c + ':' + (h[0] === h[1] ? h[0] : h[0] + '\u2013' + h[1]) + (h[3] ? ' \u00B7 also ' + h[3] : ''), go: () => this.jump(b, c, h[0], null, 'Search') })), hh.length); }
     // 2. app
     const dark = s.paper === 'dark' || s.paper === 'black';
     const CMD = [
