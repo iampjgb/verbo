@@ -62,7 +62,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:1px}
 @keyframes vup{from{transform:translateY(100%)}to{transform:translateY(0)}}@keyframes vleft{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes vleft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
-@keyframes vright{from{transform:translateX(100%)}to{transform:translateX(0)}}@keyframes vupd{from{transform:translateY(100%)}to{transform:translateY(0)}}[data-stk="1"] .scroll{flex:none!important;overflow:visible!important;min-height:0!important}@keyframes vfade{from{opacity:0}to{opacity:1}}
+@keyframes vright{from{transform:translateX(100%)}to{transform:translateX(0)}}[data-fx]{transition:opacity .45s ease,background-color .45s ease,box-shadow .45s ease}[data-fx="dim"]{opacity:.3}[data-fx="now"]{opacity:1}@media (prefers-reduced-motion:reduce){[data-fx]{transition:none}}@keyframes vupd{from{transform:translateY(100%)}to{transform:translateY(0)}}[data-stk="1"] .scroll{flex:none!important;overflow:visible!important;min-height:0!important}@keyframes vfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.vdrw,.vscrim{animation:none!important}}
 .tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .ved{outline:none;min-height:100%;box-sizing:border-box;padding:4px 2px 80px;font-family:var(--ed-font);font-size:17px;line-height:1.6;color:var(--ed-ink);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
@@ -101,9 +101,9 @@ body{margin:0}
 <body>
 <div id="app"><div id="boot">Verbo</div></div>
 <noscript>Verbo needs JavaScript turned on.</noscript>
-<script src="app.js?v=42813dbe54" defer></script>
+<script src="app.js?v=e265796124" defer></script>
 <script>
-window.VERBO_VER = '42813dbe54';
+window.VERBO_VER = 'e265796124';
 (function () {
   // Shows "New version of Verbo" on Home when the site has a newer build than the one running.
   var asked = false;
