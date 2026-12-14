@@ -29,7 +29,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:1px}
 @keyframes vup{from{transform:translateY(100%)}to{transform:translateY(0)}}@keyframes vleft{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes vleft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
-@keyframes vright{from{transform:translateX(100%)}to{transform:translateX(0)}}[data-fx]{transition:opacity .45s ease,background-color .45s ease,box-shadow .45s ease}[data-fx="dim"]{opacity:.3}[data-fx="now"]{opacity:1}@media (prefers-reduced-motion:reduce){[data-fx]{transition:none}}@keyframes vupd{from{transform:translateY(100%)}to{transform:translateY(0)}}[data-stk="1"] .scroll{flex:none!important;overflow:visible!important;min-height:0!important}@keyframes vfade{from{opacity:0}to{opacity:1}}
+@keyframes vright{from{transform:translateX(100%)}to{transform:translateX(0)}}[data-fx]{transition:opacity .5s ease,filter .5s ease,background-color .45s ease,box-shadow .45s ease}[data-fx="now"]{opacity:1;filter:none}[data-fx="d1"]{opacity:.5;filter:blur(1.2px)}[data-fx="d2"]{opacity:.35;filter:blur(2.2px)}[data-fx="d3"]{opacity:.25;filter:blur(3.2px)}@media (prefers-reduced-motion:reduce){[data-fx]{transition:none}}@keyframes vupd{from{transform:translateY(100%)}to{transform:translateY(0)}}[data-stk="1"] .scroll{flex:none!important;overflow:visible!important;min-height:0!important}@keyframes vfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.vdrw,.vscrim{animation:none!important}}
 .tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .ved{outline:none;min-height:100%;box-sizing:border-box;padding:4px 2px 80px;font-family:var(--ed-font);font-size:17px;line-height:1.6;color:var(--ed-ink);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
@@ -3715,9 +3715,9 @@ class Component extends DCLogic {
         segs: fnSegs(markSegs(redSegs(ver, n, t), n, ver), n, ver),
         segsB: compare ? fnSegs(markSegs(redSegs(ver2, n, second || '—'), n, ver2), n, ver2) : [],
         hasHeading: !!heading, heading: heading, headRange: headRange, hasAlso: also.length > 0, also: also, openHead: () => this.setState({ sheet: 'guide', guideTab: 'Outline', guideSec: osec ? osec[1] : null, guideSeen: true, sheetFull: false, expand: {} }),
-        fx: s.rdFocus && s.tts && s.tts.on ? (s.tts.v === n ? 'now' : 'dim') : '', hfx: s.rdFocus && s.tts && s.tts.on ? 'dim' : '',
+        fx: s.rdFocus && s.tts && s.tts.on ? (s.tts.v === n ? 'now' : 'd' + Math.min(3, Math.abs(n - s.tts.v))) : '', hfx: s.rdFocus && s.tts && s.tts.on ? 'd2' : '',
         bg: showMk && s.hl[k] && ((s.hlT || {})[k] || 'mark') === 'mark' ? HL[s.hl[k]] : (on ? th.sub : (s.flash === n || (s.tts && s.tts.on && s.tts.v === n) ? accTint : 'transparent')),
-        ring: [s.rdFocus && s.tts && s.tts.on && s.tts.v === n && !on ? 'inset 3px 0 0 0 ' + acc : '', on ? 'inset 0 0 0 2px ' + acc : '', showMk && s.hl[k] && (s.hlT || {})[k] === 'box' ? 'inset 0 0 0 1.5px ' + INK[s.hl[k]] : '', showMk && s.hl[k] && (s.hlT || {})[k] === 'bracket' ? 'inset 4px 0 0 0 ' + INK[s.hl[k]] : ''].filter(Boolean).join(', ') || 'none',
+        ring: [on ? 'inset 0 0 0 2px ' + acc : '', showMk && s.hl[k] && (s.hlT || {})[k] === 'box' ? 'inset 0 0 0 1.5px ' + INK[s.hl[k]] : '', showMk && s.hl[k] && (s.hlT || {})[k] === 'bracket' ? 'inset 4px 0 0 0 ' + INK[s.hl[k]] : ''].filter(Boolean).join(', ') || 'none',
         mNote: showMk && !!s.marginNotes && !!note, mNoteT: note ? this.noteGist(note, 160) : '', openMNote: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this._ilTap = Date.now(); if (note) this.edOpen(note.id, 'read'); },
         pressed: on ? 'true' : 'false',
         hasNote: !!note && !(showMk && s.marginNotes), noteVer: note ? (nts.length > 1 ? nts.length + ' notes' : 'Note') : '', hasBm: !!(s.bm || {})[k],
