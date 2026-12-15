@@ -103,8 +103,12 @@ if "async installGenesisPilot()" not in s:
     s=re.sub(r"Eph\|John(?:\|[A-Z][a-z]+)*",lambda m:m[0] if "Gen" in m[0].split("|") else m[0]+"|Gen",s)
     one("exegesisBook(){return ","exegesisBook(){return this.exegesisIsGenesis()?0:")
     one("exegesisTitle(){return ","exegesisTitle(){return this.exegesisIsGenesis()?'Genesis':")
-    s=re.sub(r"(ch>=1&&ch<=\()(this\.exegesisIs[A-Za-z]+\(\)\?)",r"\1this.exegesisIsGenesis()?50:\2",s)
-    s=re.sub(r"(localStorage\.(?:getItem|setItem)\(\()(this\.exegesisIs[A-Za-z]+\(\)\?'verbo2\.)",r"\1this.exegesisIsGenesis()?'verbo2.genesis.marks.v1':\2",s)
+    # Match all valid method names, including 2Corinthians. Verify exact
+    # replacement counts so future bundle changes cannot silently omit wiring.
+    s,n=re.subn(r"(ch>=1&&ch<=\()(this\.exegesisIs[A-Za-z0-9]+\(\)\?)",r"\1this.exegesisIsGenesis()?50:\2",s)
+    assert n==1, f"Genesis chapter bounds: expected one insertion, got {n}"
+    s,n=re.subn(r"(localStorage\.(?:getItem|setItem)\(\()(this\.exegesisIs[A-Za-z0-9]+\(\)\?'verbo2\.)",r"\1this.exegesisIsGenesis()?'verbo2.genesis.marks.v1':\2",s)
+    assert n==2, f"Genesis marks: expected read and write insertions, got {n}"
     s=s.replace("prefix=this.exegesisIs","prefix=this.exegesisIsGenesis()?'Gen ':this.exegesisIs")
     s=s.replace("input.placeholder=this.exegesisIs","input.placeholder=this.exegesisIsGenesis()?'Search Genesis, covenant, creation…':this.exegesisIs")
     s=s.replace("(l.id.includes('","(l.id.includes('genesis')?'Genesis':l.id.includes('",1) if "(l.id.includes('" in s else s
