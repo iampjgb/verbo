@@ -31,6 +31,7 @@ jobs:
       - name: Integrate and validate production V2 Lexicon
         run: |
           node site/v2/tools/build-production-lexicon.cjs site/v2
+          node site/v2/tools/build-lexicon-study.cjs site/v2
           node --check site/v2/app.js
           node --check site/v2/sw.js
           python3 - <<'PY'
@@ -40,7 +41,7 @@ jobs:
           v = json.loads((p / "version.json").read_text())["v"]
           h = (p / "index.html").read_text()
           s = (p / "sw.js").read_text()
-          assert v.endswith("-lexwf1")
+          assert v.endswith("-lexwf1-study2")
           assert re.search(r"window\.VERBO_VER\s*=\s*['\"]([^'\"]+)", h).group(1) == v
           assert re.search(r'const VERSION\s*=\s*"([^"]+)"', s).group(1) == v
           assert "app.js?v=" + v in h and "app.js?v=" + v in s
