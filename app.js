@@ -138,7 +138,7 @@ impPick(){this.fPick(".epub,.pdf,application/pdf,application/epub+zip,audio/*,.m
     u.body=body;u.chapter=st.imp.ch;this.ephBindReader(body);
     if(changed){u.drawer.style.display='none';u.sel=null;}
     const marks=this.ephUiState();
-    body.style.fontSize='';
+    body.style.fontSize=(this.st().size??this.props.textSize??18)+'px';
     body.style.userSelect='text';body.style.webkitUserSelect='text';
     body.querySelectorAll('[data-eph-note]').forEach(el=>{const k=el.dataset.ephNote;el.style.padding='3px 0';el.style.borderRadius='4px';el.style.background=marks.marks[k]==='highlight'?'#e9cf7380':'';el.style.textDecoration=marks.marks[k]==='underline'?'underline':'';el.style.textDecorationColor=marks.marks[k]==='underline'?'#b68a4c':'';el.style.cursor='pointer';el.setAttribute('aria-label','Study note for '+k.replace(/\./g,' '));});
     body.querySelectorAll('[data-eph-anchor]').forEach(el=>{el.style.border='0';el.style.padding='0';el.style.margin='0 0 1.2em';});
@@ -152,7 +152,7 @@ impPick(){this.fPick(".epub,.pdf,application/pdf,application/epub+zip,audio/*,.m
   ephNativeStudy(ch,v) {this.setState({tab:'read',book:48,chap:ch,sel:v,sheet:v==null?'guide':'study',guideTab:'Outline',studyTab:'Words',sheetFull:false,detail:null,expand:{},hide:false,chDrop:false,verMenu:false,layMenu:false,drwEnt:false});}
   ephUiDrawer(mode) {
     const u=this._ephUi,st=this.st(),doc=this._impDoc&&this._impDoc.d;if(!u||!doc||!st.imp)return;
-    const d=u.drawer, make=u.make,th=u.th,acc=u.acc, sel=u.sel, state=this.ephUiState();d.replaceChildren();d.style.display='block';d.style.background=th.surf;d.style.color=th.ink;d.setAttribute('role','dialog');d.setAttribute('aria-label','Publication study tools');
+    if(st.sel!=null)this.setState({sel:null});const d=u.drawer, make=u.make,th=u.th,acc=u.acc, sel=u.sel, state=this.ephUiState();d.replaceChildren();d.style.display='block';d.style.background=th.surf;d.style.color=th.ink;d.setAttribute('role','dialog');d.setAttribute('aria-label','Publication study tools');
     const top=make('div',null,{display:'flex',alignItems:'center',justifyContent:'space-between',margin:'0 0 10px'});
     const grip=make('div',null,{width:'38px',height:'4px',borderRadius:'3px',background:th.muted,opacity:'.5',margin:'0 auto 9px'});d.appendChild(grip);grip.style.touchAction='none';grip.style.cursor='grab';let gy=null;grip.addEventListener('pointerdown',e=>{gy=e.clientY;try{grip.setPointerCapture(e.pointerId);}catch(_){}});grip.addEventListener('pointerup',e=>{if(gy!=null&&e.clientY-gy>36)d.style.display='none';else if(gy!=null&&e.clientY-gy< -36)d.style.maxHeight='85vh';gy=null;});
     const name={search:'Search publication',text:'Reading settings',media:'Media gallery',saved:'Bookmarks',notes:'Study notes',study:'Study tools',selection:'Verse study',image:'Image details'}[mode]||'Study tools';
