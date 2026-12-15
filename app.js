@@ -27,7 +27,7 @@
       if (!res.ok) throw new Error('download');
       const data = await res.json(), counts = [23,22,21,32,33,24];
       const verseMap = new Map();
-      if (!Array.isArray(data.verses) || data.verses.length !== 155) throw new Error('coverage');
+      if (data.version !== 4 || !Array.isArray(data.verses) || data.verses.length !== 155) throw new Error('coverage');
       for (const v of data.verses) {
         const k = v.c + ':' + v.v;
         if (!Number.isInteger(v.c) || !Number.isInteger(v.v) || v.c < 1 || v.c > 6 || v.v < 1 || v.v > counts[v.c-1] || verseMap.has(k) || v.osis_id !== 'Eph.'+v.c+'.'+v.v || ![v.title,v.text,v.refs].every((x)=>typeof x==='string' && x.trim())) throw new Error('verse');
@@ -61,7 +61,7 @@
       const paragraphs = (xs) => (xs||[]).map(x=>'<p>'+esc(x)+'</p>').join('');
       const panel=(title,body)=>'<section class="eph-panel"><h2>'+esc(title)+'</h2>'+body+'</section>';
       const front=(data.frontMatter||[]).map(x=>panel(x.title,paragraphs(x.paragraphs))).join('');
-      const scripture=(r)=> r.bsb ? '<blockquote class="eph-scripture"><strong>BSB · Ephesians '+r.c+':'+r.v+'</strong><br>'+esc(r.bsb)+'</blockquote>'+(r.kjv?'<details><summary>KJV wording</summary><p>'+esc(r.kjv)+'</p></details>':'') : '';
+      const scripture=(r)=> r.bsb ? '<blockquote class="eph-scripture"><strong>BSB · Ephesians '+r.c+':'+r.v+'</strong><br>'+esc(r.bsb)+'</blockquote>'+(r.kjv?'<details><summary>KJV wording</summary><p>'+esc(r.kjv)+'</p></details>':'')+(r.blb?'<details><summary>BLB wording</summary><p>'+esc(r.blb)+'</p></details>':'')+(r.interlinear?visualHtml({type:'table',title:'Selected Greek forms (BIB study)',headers:['Greek','Gloss','Morphology'],rows:r.interlinear}):'') : '';
       chapters.push({t:'Illustrated introduction',h:'<h2>Illustrated introduction</h2>'+ (data.intro||[]).map(x=>'<h3>'+esc(x.title)+'</h3><p>'+esc(x.text)+'</p>').join('')+(data.visuals||[]).filter(x=>x.chapter===1 && x.after===1).map(visualHtml).join('')+front});
       counts.forEach((n,i) => {
         const c=i+1, title='Ephesians '+c; const ov=(data.chapterOverviews||[]).find(x=>x.c===c); let h='<h2>'+title+' — '+esc(ov?ov.title:'')+'</h2>'+(ov?'<p><em>'+esc(ov.subtitle)+'</em></p>'+panel('Chapter overview',paragraphs([ov.overview])+ '<h3>Literary outline</h3>'+paragraphs(ov.outline)): '');
