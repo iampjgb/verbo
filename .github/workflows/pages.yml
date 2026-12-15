@@ -28,6 +28,24 @@ jobs:
         with:
           ref: v2
           path: site/v2
+      - name: Integrate and validate production V2 Lexicon
+        run: |
+          node site/v2/tools/build-production-lexicon.cjs site/v2
+          node --check site/v2/app.js
+          node --check site/v2/sw.js
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p = Path("site/v2")
+          v = json.loads((p / "version.json").read_text())["v"]
+          h = (p / "index.html").read_text()
+          s = (p / "sw.js").read_text()
+          assert v.endswith("-lexwf1")
+          assert re.search(r"window\.VERBO_VER\s*=\s*['\"]([^'\"]+)", h).group(1) == v
+          assert re.search(r'const VERSION\s*=\s*"([^"]+)"', s).group(1) == v
+          assert "app.js?v=" + v in h and "app.js?v=" + v in s
+          print("Production Lexicon shell version:", v)
+          PY
       # Isolated Ephesians preview; does not replace the production V2 application.
       - uses: actions/checkout@v4
         with:
