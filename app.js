@@ -23,8 +23,9 @@
     if ((this.st().imports || []).some((r) => r.id === id)) { this.impOpen(id); return; }
     this._ephInstalling = true;
     try {
+      this.say('Installing Ephesians context edition…');
       const res = await fetch('resources/ephesians-context-v5.json?v=5',{cache:'no-store'});
-      if (!res.ok) throw new Error('download');
+      if (!res.ok) throw new Error('Resource download failed (HTTP '+res.status+')');
       const data = await res.json(), counts = [23,22,21,32,33,24];
       const verseMap = new Map();
       if (data.version !== 5 || !Array.isArray(data.verses) || data.verses.length !== 155) throw new Error('coverage');
@@ -36,16 +37,29 @@
       if (!Array.isArray(data.sources) || !data.sources.every((x)=>typeof x==='string')) throw new Error('sources');
       const esc = (s) => String(s).replace(/[&<>"']/g,(x)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
       const media = {}, imageIds = [];
-      for (const x of (data.visuals || [])) {
-        if (x.type !== 'photo' || !/^ephesus-(theatre|artemis|celsus|temple)\.jpg$/.test(x.file)) continue;
-        try {
-          const r = await fetch('resources/media/'+x.file);
-          if (!r.ok) continue;
-          const b = await r.blob();
-          if (!/^image\/jpeg$/i.test(b.type) || b.size > 8e6 || b.size < 1000) continue;
-          const key = id+':'+x.key;
-          if (await this.fPut(key,b)) { media[x.key]=key; imageIds.push(key); }
-        } catch (_) {}
+      const photos=(data.visuals||[]).filter(x=>x.type==='photo');
+      const readPhoto=async r=>{
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const b=await r.blob();
+        if(b.size>8e6||b.size<1000)throw new Error('invalid image size');
+        const sig=new Uint8Array(await b.slice(0,3).arrayBuffer());
+        if(sig[0]!==255||sig[1]!==216||sig[2]!==255)throw new Error('invalid JPEG data');
+        return b.type==='image/jpeg'?b:new Blob([b],{type:'image/jpeg'});
+      };
+      for(const x of photos){
+        if(!/^ephesus-(theatre|artemis|celsus|temple)\.jpg$/.test(x.file))throw new Error('Unrecognized photograph');
+        const key=id+':'+x.key;
+        let b=null, failure='not available';
+        // Reuse images from an earlier offline edition or a previous interrupted attempt.
+        for(const old of [key,'verbo-ephesians-pilot-v4:'+x.key,'verbo-ephesians-pilot-v3:'+x.key]){
+          try{const u=await this.fUrl(old);if(u){b=await readPhoto(await fetch(u));break;}}catch(e){failure=String(e.message||e);}
+        }
+        if(!b)for(let attempt=0;attempt<2;attempt++){
+          try{b=await readPhoto(await fetch('resources/media/'+x.file,{cache:attempt?'reload':'default'}));break;}catch(e){failure=String(e.message||e);}
+        }
+        if(!b)throw new Error('Photo '+x.key+' download failed: '+failure);
+        if(!(await this.fPut(key,b)))throw new Error('Could not save photo '+x.key+' to device storage');
+        media[x.key]=key;imageIds.push(key);
       }
       const visualHtml = (x) => {
         let h='<section style="margin:1.3em 0;padding:12px;border:1px solid currentColor;border-radius:10px;overflow:hidden"><h3 style="margin-top:0">'+esc(x.title)+'</h3>';
@@ -89,13 +103,13 @@
       chapters.push({t:'Sources and editorial notes',h:'<h2>Sources and editorial notes</h2><p>'+esc(data.editorialStatus)+'</p><p>'+esc(data.translationPolicy||'')+'</p>'+data.sources.map((x)=>'<p>'+esc(x)+'</p>').join('')});
       const doc={title:data.title,author:data.author,chapters};
       const blob=new Blob([JSON.stringify(doc)],{type:'application/json'});
-      if (!(await this.fPut(id,blob)) || !(await this.fPut('cx:'+id,new Blob([JSON.stringify(ix)],{type:'application/json'})))) throw new Error('storage');
+      if (!(await this.fPut(id,blob)) || !(await this.fPut('cx:'+id,new Blob([JSON.stringify(ix)],{type:'application/json'})))) throw new Error('Could not save the edition or its index to device storage');
       this.CX=this.CX||{};this.CX[id]=ix;
       const rec={id,kind:'epub',title:doc.title,author:doc.author,n:chapters.length,imgs:imageIds,size:blob.size,added:Date.now(),ix:{st:'done',s:155,r:0,bk:1}};
       this.setState({imports:[rec].concat((this.st().imports||[]).filter((r)=>r.id!==id && r.id!=='verbo-ephesians-pilot-v1' && r.id!=='verbo-ephesians-pilot-v2' && r.id!=='verbo-ephesians-pilot-v3'))});
       this.say('Ephesians context edition installed · 6 chapters · 155 verses');
       this.impOpen(id);
-    } catch(e) { this.say('Illustrated edition could not be fully downloaded. Check connection or storage and retry; your existing edition is unchanged.'); }
+    } catch(e) { console.warn('Ephesians installation failed',e); this.say('Ephesians install failed: '+String(e&&e.message||e).slice(0,150)+'. Existing edition kept.'); }
     finally { this._ephInstalling=false; }
   }
 impPick(){this.fPick(".epub,.pdf,application/pdf,application/epub+zip,audio/*,.mp3,.m4a,.wav,.ogg",a=>a.forEach(t=>this.impAdd(t)))}async impAdd(a){let t=a.name||"file",s=(t.match(/\.([a-z0-9]+)$/i)||[])[1]||"",n=/epub/i.test(s)||/epub/.test(a.type)?"epub":/pdf/i.test(s)||/pdf/.test(a.type)?"pdf":/^audio\//.test(a.type)||/^(mp3|m4a|wav|ogg|aac)$/i.test(s)?"audio":null;if(!n){this.say("Verbo can open EPUB, PDF and audio files");return}let p="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),h={id:p,kind:n,title:t.replace(/\.[^.]+$/,""),size:a.size||0,added:Date.now()};try{if(n==="epub"){this.say("Opening "+t+"…");let c=await this.epubParse(a);h.title=c.title,h.author=c.author,h.n=c.chapters.length,h.imgs=c.imgs||[],delete c.imgs,await this.fPut(p,new Blob([JSON.stringify(c)],{type:"application/json"}))}else await this.fPut(p,a);this.setState({imports:[h].concat(this.st().imports||[])}),this.say("Added "+h.title+". Linking it to Bible verses…"),setTimeout(()=>this.cixRun(p),50)}catch(c){this.say(String(c&&c.message)==="drm"?t+" is copy-protected (DRM), so it can’t be opened. Books bought for Kindle or Apple Books are usually protected.":"Couldn’t open "+t+". Is it a DRM-free EPUB?")}}impOpen(a){let t=(this.st().imports||[]).find(s=>s.id===a);if(t){if(t.kind==="pdf"){this.fOpen(a,t.title+".pdf","application/pdf");return}if(t.kind==="audio"){this.fUrl(a).then(s=>{if(!s){this.say("This file is not on this device");return}this.setState({sheet:"impaudio",impA:a,impAUrl:s})});return}this.fUrl(a).then(s=>s?fetch(s).then(n=>n.json()):null).then(s=>{if(!s){this.say("This book is not on this device");return}this._impDoc={id:a,d:s},this.setState({imp:{id:a,ch:Math.min(t.last||0,s.chapters.length-1)},sheet:null})}).catch(()=>this.say("Couldn’t open this book"))}}ephUiMount(host, th, acc) {
