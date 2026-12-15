@@ -132,6 +132,37 @@ jobs:
           assert(rows.some(x=>x.id===id&&x.last===123));
           console.log('Unified release gate passed:',expected.length,'editions,',Object.keys(manifest.assets).length,'offline assets,',manifest.records.reduce((n,r)=>n+r.ix.s,0),'indexed verses; user import and reading position retained.');
           JS
+      - name: Build attributed research resource packages
+        run: |
+          python3 -m py_compile site/v2/tools/build-research-packs.py
+          python3 site/v2/tools/build-research-packs.py site/v2
+      - name: Integrate research library and validate release
+        run: |
+          node --check site/v2/tools/build-research-ui.cjs
+          node site/v2/tools/build-research-ui.cjs site/v2
+          node --check site/v2/app.js
+          node --check site/v2/sw.js
+          python3 - <<'PY'
+          import json, re, hashlib
+          from pathlib import Path
+          p=Path("site/v2")
+          manifest=json.loads((p/"resources/research/manifest.json").read_text())
+          v=json.loads((p/"version.json").read_text())["v"]
+          h=(p/"index.html").read_text()
+          s=(p/"sw.js").read_text()
+          app=(p/"app.js").read_text()
+          assert v.endswith("-research1")
+          assert "app.js?v="+v in h and "app.js?v="+v in s
+          assert re.search(r"window\.VERBO_VER\s*=\s*['\"]([^'\"]+)",h).group(1)==v
+          assert re.search(r'const VERSION\s*=\s*"([^"]+)"',s).group(1)==v
+          for name in ("verboResearchView","verboResearchShelf","verboResearchChains","Compare dictionary sources","Open Passage Guide"):
+              assert name in app,name
+          assert "verboBuiltinMerge" in app and "verboLexSurface" in app
+          for k,row in manifest["assets"].items():
+              data=(p/row["path"]).read_bytes()
+              assert len(data)==row["bytes"] and hashlib.sha256(data).hexdigest()==row["sha256"],k
+          print("Research release:",[(r["id"],r["status"],r.get("count",0)) for r in manifest["catalog"]])
+          PY
       - name: Stage identical release for isolated preview
         run: |
           rm -rf site/v2/.git site/v2/.github site/v2/tools site/v2/src
