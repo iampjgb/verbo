@@ -1,0 +1,3 @@
+# Definition-first Lexicon
+
+Pilot commit `92d9898b1fa2e82449fa0d6e56008def8e29d53f` (Lexicon code `a360e1b95bbc925c21c735f3baca5b770f3aa570`). Definition precedes pronunciation and searched forms; lemma and transliteration explicitly labeled, selected form morphology and source morphology code preserved, derivation and existing source links retained. The open-in-tab resource includes definition and lexical fields. Uses existing Strong's and tagged original-language datasets, without inventing missing roots or morphology. Static section ordering and model wiring checked; browser/device validation pending. Preview shell version synchronized to `johnlex20261215`. Includes the concurrently integrated John research draft; production V2 source unchanged.
