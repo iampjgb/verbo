@@ -103,6 +103,9 @@ fs.copyFileSync(path.join(HERE, 'node_modules/pdfjs-dist/LICENSE'), path.join(OU
 // 7. Page, icons, manifest, offline worker
 const style = helmet.replace(/<link[^>]*fonts\.googleapis[^>]*>/, '').trim();
 fs.cpSync(path.join(HERE, 'static'), OUT, { recursive: true });
+// Native research pilot data is copied into the published static tree.
+const resources = path.join(HERE, '..', 'resources');
+if (fs.existsSync(resources)) fs.cpSync(resources, path.join(OUT, 'resources'), { recursive: true });
 const idx = fs.readFileSync(path.join(HERE, 'static/index.html'), 'utf8')
   .replace('<!--HEAD-->', '<style>' + fontCss + '</style>\n' + style)
   .replace('app.js', 'app.js?v=' + appHash)
