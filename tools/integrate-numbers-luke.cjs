@@ -35,7 +35,7 @@ for(const b of specs){
  assert(word,b.key+' lexical wiring');one('    const entries=Object.assign({},Object.fromEntries(Object.entries(words)',word+'\n    const entries=Object.assign({},Object.fromEntries(Object.entries(words)');
  const row={key:b.key,name:b.name,meta:b.chapters+' chapters · '+b.verses.toLocaleString('en-US')+' indexed verses',edition:'Draft',label:b.key+'Label',testament:b.testament};
  one('{"key":"'+b.before+'",',JSON.stringify(row)+',{"key":"'+b.before+'",');
- one('return{genesis:()=>this.installGenesisPilot()','return{'+b.key+':()=>this.'+name+'(),'+b.key+'Label:(t.imports||[]).some(r=>r.id===\'verbo-'+b.key+'-pilot-v5\')?\'Read offline\':\'Install for offline reading\',genesis:()=>this.installGenesisPilot()');
+ one('return{genesis:()=>this.installGenesisPilot(),','return{genesis:()=>this.installGenesisPilot(),'+b.key+':()=>this.'+name+'(),'+b.key+'Label:(t.imports||[]).some(r=>r.id===\'verbo-'+b.key+'-pilot-v5\')?\'Read offline\':\'Install for offline reading\',');
  console.log('Integrated',b.name,b.chapters,'chapters',b.verses,'verse notes');
 }
 new vm.Script(app);fs.writeFileSync(appPath,app);
