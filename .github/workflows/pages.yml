@@ -58,6 +58,11 @@ jobs:
           python3 site/ephesians-pilot/tools/build-ephesians-research.py site/ephesians-pilot
           node --check site/ephesians-pilot/app.js
           node --check site/ephesians-pilot/sw.js
+      - name: Integrate and test source-backed Word Family Explorer
+        run: |
+          node site/ephesians-pilot/tools/build-word-family.cjs site/ephesians-pilot
+          node --check site/ephesians-pilot/app.js
+          node --check site/ephesians-pilot/sw.js
       - name: Verify preview version identifiers agree
         run: |
           python3 - <<'PY'
