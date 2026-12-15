@@ -4405,7 +4405,7 @@ class Component extends DCLogic {
       const NVe = (this.P || {}).nave; if (!NVe) this.loadPack('nave');
       const tL = NVe && NVe.t[s.ent.i] ? this.chainLinks('nave', s.ent.i) : [];
       const tr = trunc(tL.map((l) => ({ ref: this.chainRef(l), go: () => this.setState({ peek: { r: [l.b, l.c, l.v, l.v2], back: this.chainName('nave', s.ent.i) } }) })), 'enrefs', 8);
-      en = Object.assign({ kind: 'Topic', name: NVe ? this.chainName('nave', s.ent.i) : 'Loading…', meta: "Nave's Topical Bible · " + tL.length.toLocaleString() + (tL.length === 1 ? ' passage' : ' passages'), hasText: false, noText: false, text: '', segs: [], hasMap: false, coords: '', mapUrl: '',
+      en = Object.assign({ kind: 'Topic', name: NVe ? this.chainName('nave', s.ent.i) : 'Loading…', meta: "Nave's Topical Bible" + (NVe ? ' · ' + tL.length.toLocaleString() + (tL.length === 1 ? ' passage' : ' passages') : ''), hasText: false, noText: false, text: '', segs: [], hasMap: false, coords: '', mapUrl: '',
         refs: tr.items, refCount: tL.length + '', sources: srcList([{ name: "Nave's Topical Bible", detail: 'Orville J. Nave · electronic data by Brady Stephenson', lic: 'Public domain · data CC BY 4.0', url: 'https://github.com/BradyStephenson/bible-data' }]) }, tr.ctl);
     } else if (s.sheet === 'entity' && s.ent && FB) {
       const r = FB[s.ent.k][s.ent.i] || [];
