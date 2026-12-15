@@ -1,0 +1,4413 @@
+{
+  "id": "2corinthians-exegesis-pilot",
+  "title": "2 Corinthians: Verse-by-Verse Exegesis",
+  "author": "Verbo · AI-assisted editorial draft",
+  "version": 5,
+  "osis": "2Cor",
+  "editorialStatus": "Original AI-assisted editorial draft: 257 individually written concise verse notes and 41 passage studies. Not peer reviewed. Bibliography supports historical background; cross-references are editorial thematic links, not sentence-specific scholarly citations.",
+  "verses": [
+    {
+      "c": 1,
+      "v": 1,
+      "osis_id": "2Cor.1.1",
+      "title": "Paul and Timothy are named, but Paul’s apostolic commission",
+      "text": "Paul and Timothy are named, but Paul’s apostolic commission governs the letter; Achaia extends the audience beyond Corinth.",
+      "refs": "2 Cor 1:1–2; Acts 18:1–11; 1 Cor 1:1–3",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 2
+    },
+    {
+      "c": 1,
+      "v": 2,
+      "osis_id": "2Cor.1.2",
+      "title": "Grace and peace frame the letter as a gift",
+      "text": "Grace and peace frame the letter as a gift from Father and Lord.",
+      "refs": "2 Cor 1:1–2; Acts 18:1–11; 1 Cor 1:1–3",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 2
+    },
+    {
+      "c": 1,
+      "v": 3,
+      "osis_id": "2Cor.1.3",
+      "title": "The blessing identifies God as the source of mercy",
+      "text": "The blessing identifies God as the source of mercy and consolation.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 4,
+      "osis_id": "2Cor.1.4",
+      "title": "Receiving comfort creates capacity to comfort other sufferers",
+      "text": "Receiving comfort creates capacity to comfort other sufferers.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 5,
+      "osis_id": "2Cor.1.5",
+      "title": "Participation in Christ’s sufferings corresponds to consolation through Christ",
+      "text": "Participation in Christ’s sufferings corresponds to consolation through Christ.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 6,
+      "osis_id": "2Cor.1.6",
+      "title": "Paul interprets both affliction and relief as service to",
+      "text": "Paul interprets both affliction and relief as service to the church’s endurance.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 7,
+      "osis_id": "2Cor.1.7",
+      "title": "Shared suffering supports a confident expectation of shared comfort",
+      "text": "Shared suffering supports a confident expectation of shared comfort.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 8,
+      "osis_id": "2Cor.1.8",
+      "title": "The Asian crisis exceeded human capacity",
+      "text": "The Asian crisis exceeded human capacity; its precise incident is unknown.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 9,
+      "osis_id": "2Cor.1.9",
+      "title": "The apparent death sentence redirected trust toward the resurrection",
+      "text": "The apparent death sentence redirected trust toward the resurrection God.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 10,
+      "osis_id": "2Cor.1.10",
+      "title": "Past deliverance grounds present hope without guaranteeing escape from",
+      "text": "Past deliverance grounds present hope without guaranteeing escape from every trial.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 11,
+      "osis_id": "2Cor.1.11",
+      "title": "Intercessory prayer makes the community a participant in thanksgiving",
+      "text": "Intercessory prayer makes the community a participant in thanksgiving.",
+      "refs": "2 Cor 1:3–11; Rom 8:17; 2 Cor 4:7–14",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 11
+    },
+    {
+      "c": 1,
+      "v": 12,
+      "osis_id": "2Cor.1.12",
+      "title": "Paul’s conscience testifies to God-shaped sincerity rather than worldly",
+      "text": "Paul’s conscience testifies to God-shaped sincerity rather than worldly calculation.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 13,
+      "osis_id": "2Cor.1.13",
+      "title": "He denies hidden meanings in his correspondence and seeks",
+      "text": "He denies hidden meanings in his correspondence and seeks fuller understanding.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 14,
+      "osis_id": "2Cor.1.14",
+      "title": "Mutual boasting anticipates the day of Jesus, not present",
+      "text": "Mutual boasting anticipates the day of Jesus, not present prestige.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 15,
+      "osis_id": "2Cor.1.15",
+      "title": "His former plan aimed to benefit the community through",
+      "text": "His former plan aimed to benefit the community through another visit.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 16,
+      "osis_id": "2Cor.1.16",
+      "title": "The projected route involved Macedonia and assistance toward Judea",
+      "text": "The projected route involved Macedonia and assistance toward Judea.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 17,
+      "osis_id": "2Cor.1.17",
+      "title": "The rhetorical questions answer charges of fickleness or contradictory",
+      "text": "The rhetorical questions answer charges of fickleness or contradictory intentions.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 18,
+      "osis_id": "2Cor.1.18",
+      "title": "God’s faithfulness grounds the reliability of the apostolic message",
+      "text": "God’s faithfulness grounds the reliability of the apostolic message.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 19,
+      "osis_id": "2Cor.1.19",
+      "title": "The proclamation of Christ by Paul, Silvanus and Timothy",
+      "text": "The proclamation of Christ by Paul, Silvanus and Timothy is not double-minded.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 20,
+      "osis_id": "2Cor.1.20",
+      "title": "God’s promises find their affirmation in Christ, producing worship",
+      "text": "God’s promises find their affirmation in Christ, producing worship through him.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 21,
+      "osis_id": "2Cor.1.21",
+      "title": "God establishes and anoints both messengers and community in",
+      "text": "God establishes and anoints both messengers and community in Christ.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 22,
+      "osis_id": "2Cor.1.22",
+      "title": "The Spirit as seal and ἀρραβών signifies belonging and",
+      "text": "The Spirit as seal and ἀρραβών signifies belonging and a pledge of fulfillment.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 23,
+      "osis_id": "2Cor.1.23",
+      "title": "Paul invokes God as witness that postponement was intended",
+      "text": "Paul invokes God as witness that postponement was intended to spare them.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 1,
+      "v": 24,
+      "osis_id": "2Cor.1.24",
+      "title": "Apostolic authority serves joy and faith rather than lordship",
+      "text": "Apostolic authority serves joy and faith rather than lordship over conscience.",
+      "refs": "2 Cor 1:12–24; 1 Cor 16:5–7; 2 Cor 2:1–4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 24
+    },
+    {
+      "c": 2,
+      "v": 1,
+      "osis_id": "2Cor.2.1",
+      "title": "Paul resolved not to repeat a painful visit",
+      "text": "Paul resolved not to repeat a painful visit.",
+      "refs": "2 Cor 2:1–4; 2 Cor 1:23–24; 7:8–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 2,
+      "v": 2,
+      "osis_id": "2Cor.2.2",
+      "title": "Causing grief would diminish the joy he sought from",
+      "text": "Causing grief would diminish the joy he sought from the congregation.",
+      "refs": "2 Cor 2:1–4; 2 Cor 1:23–24; 7:8–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 2,
+      "v": 3,
+      "osis_id": "2Cor.2.3",
+      "title": "The prior letter aimed to prevent grief at the",
+      "text": "The prior letter aimed to prevent grief at the next meeting.",
+      "refs": "2 Cor 2:1–4; 2 Cor 1:23–24; 7:8–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 2,
+      "v": 4,
+      "osis_id": "2Cor.2.4",
+      "title": "Tears disclose love rather than a desire merely to",
+      "text": "Tears disclose love rather than a desire merely to injure.",
+      "refs": "2 Cor 2:1–4; 2 Cor 1:23–24; 7:8–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 2,
+      "v": 5,
+      "osis_id": "2Cor.2.5",
+      "title": "The offender’s actions affected the community",
+      "text": "The offender’s actions affected the community; the identity remains uncertain.",
+      "refs": "2 Cor 2:5–11; Matt 18:15–17; Gal 6:1",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 11
+    },
+    {
+      "c": 2,
+      "v": 6,
+      "osis_id": "2Cor.2.6",
+      "title": "The majority’s punishment is deemed sufficient",
+      "text": "The majority’s punishment is deemed sufficient.",
+      "refs": "2 Cor 2:5–11; Matt 18:15–17; Gal 6:1",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 11
+    },
+    {
+      "c": 2,
+      "v": 7,
+      "osis_id": "2Cor.2.7",
+      "title": "Forgiveness and comfort should prevent overwhelming sorrow",
+      "text": "Forgiveness and comfort should prevent overwhelming sorrow.",
+      "refs": "2 Cor 2:5–11; Matt 18:15–17; Gal 6:1",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 11
+    },
+    {
+      "c": 2,
+      "v": 8,
+      "osis_id": "2Cor.2.8",
+      "title": "Reaffirmed love gives restoration a concrete communal expression",
+      "text": "Reaffirmed love gives restoration a concrete communal expression.",
+      "refs": "2 Cor 2:5–11; Matt 18:15–17; Gal 6:1",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 11
+    },
+    {
+      "c": 2,
+      "v": 9,
+      "osis_id": "2Cor.2.9",
+      "title": "The earlier writing also tested their responsiveness to instruction",
+      "text": "The earlier writing also tested their responsiveness to instruction.",
+      "refs": "2 Cor 2:5–11; Matt 18:15–17; Gal 6:1",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 11
+    },
+    {
+      "c": 2,
+      "v": 10,
+      "osis_id": "2Cor.2.10",
+      "title": "Paul joins their forgiveness in the presence of Christ",
+      "text": "Paul joins their forgiveness in the presence of Christ.",
+      "refs": "2 Cor 2:5–11; Matt 18:15–17; Gal 6:1",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 11
+    },
+    {
+      "c": 2,
+      "v": 11,
+      "osis_id": "2Cor.2.11",
+      "title": "Unforgiveness can give Satan an opportunity",
+      "text": "Unforgiveness can give Satan an opportunity; discipline has a restorative goal.",
+      "refs": "2 Cor 2:5–11; Matt 18:15–17; Gal 6:1",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 11
+    },
+    {
+      "c": 2,
+      "v": 12,
+      "osis_id": "2Cor.2.12",
+      "title": "An open door in Troas denotes opportunity for gospel",
+      "text": "An open door in Troas denotes opportunity for gospel work.",
+      "refs": "2 Cor 2:12–17; 2 Cor 7:5–7; 1 Cor 1:18",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 17
+    },
+    {
+      "c": 2,
+      "v": 13,
+      "osis_id": "2Cor.2.13",
+      "title": "Concern for Titus outweighed remaining at Troas, prompting travel",
+      "text": "Concern for Titus outweighed remaining at Troas, prompting travel to Macedonia.",
+      "refs": "2 Cor 2:12–17; 2 Cor 7:5–7; 1 Cor 1:18",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 17
+    },
+    {
+      "c": 2,
+      "v": 14,
+      "osis_id": "2Cor.2.14",
+      "title": "God’s triumph in Christ reverses the appearance of apostolic",
+      "text": "God’s triumph in Christ reverses the appearance of apostolic defeat.",
+      "refs": "2 Cor 2:12–17; 2 Cor 7:5–7; 1 Cor 1:18",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 17
+    },
+    {
+      "c": 2,
+      "v": 15,
+      "osis_id": "2Cor.2.15",
+      "title": "The messengers are Christ’s aroma to God across divergent",
+      "text": "The messengers are Christ’s aroma to God across divergent responses.",
+      "refs": "2 Cor 2:12–17; 2 Cor 7:5–7; 1 Cor 1:18",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 17
+    },
+    {
+      "c": 2,
+      "v": 16,
+      "osis_id": "2Cor.2.16",
+      "title": "The same witness is experienced differently by those perishing",
+      "text": "The same witness is experienced differently by those perishing and being saved.",
+      "refs": "2 Cor 2:12–17; 2 Cor 7:5–7; 1 Cor 1:18",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 17
+    },
+    {
+      "c": 2,
+      "v": 17,
+      "osis_id": "2Cor.2.17",
+      "title": "Unlike profiteers, Paul claims sincere speech under God’s scrutiny",
+      "text": "Unlike profiteers, Paul claims sincere speech under God’s scrutiny.",
+      "refs": "2 Cor 2:12–17; 2 Cor 7:5–7; 1 Cor 1:18",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 17
+    },
+    {
+      "c": 3,
+      "v": 1,
+      "osis_id": "2Cor.3.1",
+      "title": "Rhetorical questions challenge the need for formal recommendation letters",
+      "text": "Rhetorical questions challenge the need for formal recommendation letters.",
+      "refs": "2 Cor 3:1–6; Jer 31:31–34; Ezek 36:26–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 3,
+      "v": 2,
+      "osis_id": "2Cor.3.2",
+      "title": "The Corinthians themselves are the publicly readable evidence of",
+      "text": "The Corinthians themselves are the publicly readable evidence of Paul’s work.",
+      "refs": "2 Cor 3:1–6; Jer 31:31–34; Ezek 36:26–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 3,
+      "v": 3,
+      "osis_id": "2Cor.3.3",
+      "title": "Christ authors the living letter through the Spirit on",
+      "text": "Christ authors the living letter through the Spirit on human hearts.",
+      "refs": "2 Cor 3:1–6; Jer 31:31–34; Ezek 36:26–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 3,
+      "v": 4,
+      "osis_id": "2Cor.3.4",
+      "title": "Confidence is directed toward God through Christ",
+      "text": "Confidence is directed toward God through Christ.",
+      "refs": "2 Cor 3:1–6; Jer 31:31–34; Ezek 36:26–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 3,
+      "v": 5,
+      "osis_id": "2Cor.3.5",
+      "title": "Ministerial competence is received from God, not self-generated",
+      "text": "Ministerial competence is received from God, not self-generated.",
+      "refs": "2 Cor 3:1–6; Jer 31:31–34; Ezek 36:26–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 3,
+      "v": 6,
+      "osis_id": "2Cor.3.6",
+      "title": "The letter–Spirit contrast concerns the new covenant and its",
+      "text": "The letter–Spirit contrast concerns the new covenant and its life-giving ministry.",
+      "refs": "2 Cor 3:1–6; Jer 31:31–34; Ezek 36:26–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 3,
+      "v": 7,
+      "osis_id": "2Cor.3.7",
+      "title": "The stone-inscribed ministry had genuine glory despite its association",
+      "text": "The stone-inscribed ministry had genuine glory despite its association with death.",
+      "refs": "2 Cor 3:7–11; Exod 34:29–35; Rom 8:1–4",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 3,
+      "v": 8,
+      "osis_id": "2Cor.3.8",
+      "title": "The Spirit’s ministry is argued to have even greater",
+      "text": "The Spirit’s ministry is argued to have even greater glory.",
+      "refs": "2 Cor 3:7–11; Exod 34:29–35; Rom 8:1–4",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 3,
+      "v": 9,
+      "osis_id": "2Cor.3.9",
+      "title": "Condemnation is contrasted with righteousness in the two ministries",
+      "text": "Condemnation is contrasted with righteousness in the two ministries.",
+      "refs": "2 Cor 3:7–11; Exod 34:29–35; Rom 8:1–4",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 3,
+      "v": 10,
+      "osis_id": "2Cor.3.10",
+      "title": "The former glory pales in comparison with the surpassing",
+      "text": "The former glory pales in comparison with the surpassing glory.",
+      "refs": "2 Cor 3:7–11; Exod 34:29–35; Rom 8:1–4",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 3,
+      "v": 11,
+      "osis_id": "2Cor.3.11",
+      "title": "Enduring glory exceeds what is passing away",
+      "text": "Enduring glory exceeds what is passing away.",
+      "refs": "2 Cor 3:7–11; Exod 34:29–35; Rom 8:1–4",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 3,
+      "v": 12,
+      "osis_id": "2Cor.3.12",
+      "title": "Hope generates boldness of speech",
+      "text": "Hope generates boldness of speech.",
+      "refs": "2 Cor 3:12–18; Exod 34:33–35; Rom 12:2",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 3,
+      "v": 13,
+      "osis_id": "2Cor.3.13",
+      "title": "Moses’ veil becomes an interpretive figure",
+      "text": "Moses’ veil becomes an interpretive figure; compare Exodus’s narrative.",
+      "refs": "2 Cor 3:12–18; Exod 34:33–35; Rom 12:2",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 3,
+      "v": 14,
+      "osis_id": "2Cor.3.14",
+      "title": "Paul interprets the veil as an impediment to recognizing",
+      "text": "Paul interprets the veil as an impediment to recognizing the covenant’s fulfillment in Christ.",
+      "refs": "2 Cor 3:12–18; Exod 34:33–35; Rom 12:2",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 3,
+      "v": 15,
+      "osis_id": "2Cor.3.15",
+      "title": "The image concerns reading Moses with obstructed understanding",
+      "text": "The image concerns reading Moses with obstructed understanding; avoid ethnic generalization.",
+      "refs": "2 Cor 3:12–18; Exod 34:33–35; Rom 12:2",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 3,
+      "v": 16,
+      "osis_id": "2Cor.3.16",
+      "title": "Turning to the Lord removes the veil in the",
+      "text": "Turning to the Lord removes the veil in the logic of Exodus and Paul’s application.",
+      "refs": "2 Cor 3:12–18; Exod 34:33–35; Rom 12:2",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 3,
+      "v": 17,
+      "osis_id": "2Cor.3.17",
+      "title": "Freedom belongs to the sphere of the Lord’s Spirit",
+      "text": "Freedom belongs to the sphere of the Lord’s Spirit; the syntax invites theological care.",
+      "refs": "2 Cor 3:12–18; Exod 34:33–35; Rom 12:2",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 3,
+      "v": 18,
+      "osis_id": "2Cor.3.18",
+      "title": "Unveiled believers are transformed into the Lord’s image through",
+      "text": "Unveiled believers are transformed into the Lord’s image through the Spirit.",
+      "refs": "2 Cor 3:12–18; Exod 34:33–35; Rom 12:2",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 4,
+      "v": 1,
+      "osis_id": "2Cor.4.1",
+      "title": "Mercy received motivates persistence in ministry",
+      "text": "Mercy received motivates persistence in ministry.",
+      "refs": "2 Cor 4:1–6; Gen 1:3; 2 Cor 3:18",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 4,
+      "v": 2,
+      "osis_id": "2Cor.4.2",
+      "title": "Paul contrasts open truth with concealed shame, cunning and",
+      "text": "Paul contrasts open truth with concealed shame, cunning and distortion.",
+      "refs": "2 Cor 4:1–6; Gen 1:3; 2 Cor 3:18",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 4,
+      "v": 3,
+      "osis_id": "2Cor.4.3",
+      "title": "A veiled gospel is associated with those perishing",
+      "text": "A veiled gospel is associated with those perishing.",
+      "refs": "2 Cor 4:1–6; Gen 1:3; 2 Cor 3:18",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 4,
+      "v": 4,
+      "osis_id": "2Cor.4.4",
+      "title": "The god of this age denotes hostile spiritual agency",
+      "text": "The god of this age denotes hostile spiritual agency blinding perception of Christ’s glory.",
+      "refs": "2 Cor 4:1–6; Gen 1:3; 2 Cor 3:18",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 4,
+      "v": 5,
+      "osis_id": "2Cor.4.5",
+      "title": "Jesus Christ, not the messenger, is the content of",
+      "text": "Jesus Christ, not the messenger, is the content of proclamation.",
+      "refs": "2 Cor 4:1–6; Gen 1:3; 2 Cor 3:18",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 4,
+      "v": 6,
+      "osis_id": "2Cor.4.6",
+      "title": "Creation’s light imagery expresses God’s illumination of knowledge in",
+      "text": "Creation’s light imagery expresses God’s illumination of knowledge in Christ.",
+      "refs": "2 Cor 4:1–6; Gen 1:3; 2 Cor 3:18",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 4,
+      "v": 7,
+      "osis_id": "2Cor.4.7",
+      "title": "Clay vessels highlight the difference between fragile agents and",
+      "text": "Clay vessels highlight the difference between fragile agents and divine power.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 8,
+      "osis_id": "2Cor.4.8",
+      "title": "Paired contrasts distinguish pressure from ultimate destruction",
+      "text": "Paired contrasts distinguish pressure from ultimate destruction.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 9,
+      "osis_id": "2Cor.4.9",
+      "title": "Persecution and being struck down do not mean abandonment",
+      "text": "Persecution and being struck down do not mean abandonment or annihilation.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 10,
+      "osis_id": "2Cor.4.10",
+      "title": "Bearing Jesus’ dying is oriented toward manifestation of his",
+      "text": "Bearing Jesus’ dying is oriented toward manifestation of his life.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 11,
+      "osis_id": "2Cor.4.11",
+      "title": "Ongoing exposure to death serves the same revelatory purpose",
+      "text": "Ongoing exposure to death serves the same revelatory purpose.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 12,
+      "osis_id": "2Cor.4.12",
+      "title": "The apostolic cost brings life to the community",
+      "text": "The apostolic cost brings life to the community.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 13,
+      "osis_id": "2Cor.4.13",
+      "title": "Psalm 116 links faith to testimony amid affliction",
+      "text": "Psalm 116 links faith to testimony amid affliction.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 14,
+      "osis_id": "2Cor.4.14",
+      "title": "Resurrection hope includes both apostolic messengers and their hearers",
+      "text": "Resurrection hope includes both apostolic messengers and their hearers.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 15,
+      "osis_id": "2Cor.4.15",
+      "title": "Grace spreading to more people produces thanksgiving and God’s",
+      "text": "Grace spreading to more people produces thanksgiving and God’s glory.",
+      "refs": "2 Cor 4:7–15; Ps 116:10; Rom 8:11",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 4,
+      "v": 16,
+      "osis_id": "2Cor.4.16",
+      "title": "Inner renewal persists despite bodily deterioration",
+      "text": "Inner renewal persists despite bodily deterioration.",
+      "refs": "2 Cor 4:16–18; Rom 8:18; Col 3:1–4",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 18
+    },
+    {
+      "c": 4,
+      "v": 17,
+      "osis_id": "2Cor.4.17",
+      "title": "The contrast of present affliction and eternal glory is",
+      "text": "The contrast of present affliction and eternal glory is comparative, not denial of pain.",
+      "refs": "2 Cor 4:16–18; Rom 8:18; Col 3:1–4",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 18
+    },
+    {
+      "c": 4,
+      "v": 18,
+      "osis_id": "2Cor.4.18",
+      "title": "The unseen eternal reality governs attention rather than visible",
+      "text": "The unseen eternal reality governs attention rather than visible temporary circumstances.",
+      "refs": "2 Cor 4:16–18; Rom 8:18; Col 3:1–4",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 18
+    },
+    {
+      "c": 5,
+      "v": 1,
+      "osis_id": "2Cor.5.1",
+      "title": "The tent metaphor contrasts mortal existence with an enduring",
+      "text": "The tent metaphor contrasts mortal existence with an enduring dwelling from God.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 2,
+      "osis_id": "2Cor.5.2",
+      "title": "Groaning expresses longing for the heavenly dwelling",
+      "text": "Groaning expresses longing for the heavenly dwelling.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 3,
+      "osis_id": "2Cor.5.3",
+      "title": "The clothing metaphor resists the idealization of nakedness",
+      "text": "The clothing metaphor resists the idealization of nakedness; interpret with verses 2 and 4.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 4,
+      "osis_id": "2Cor.5.4",
+      "title": "Paul longs for mortality to be swallowed by life",
+      "text": "Paul longs for mortality to be swallowed by life rather than mere escape from the body.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 5,
+      "osis_id": "2Cor.5.5",
+      "title": "The Spirit is God’s pledge of the future for",
+      "text": "The Spirit is God’s pledge of the future for which believers are prepared.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 6,
+      "osis_id": "2Cor.5.6",
+      "title": "Present embodied life is contrasted with being at home",
+      "text": "Present embodied life is contrasted with being at home with the Lord.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 7,
+      "osis_id": "2Cor.5.7",
+      "title": "Faith rather than visible possession characterizes the present walk",
+      "text": "Faith rather than visible possession characterizes the present walk.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 8,
+      "osis_id": "2Cor.5.8",
+      "title": "Paul expresses preference for being with the Lord",
+      "text": "Paul expresses preference for being with the Lord; the intermediate state is debated.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 9,
+      "osis_id": "2Cor.5.9",
+      "title": "The aim of pleasing Christ remains constant across conditions",
+      "text": "The aim of pleasing Christ remains constant across conditions.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 10,
+      "osis_id": "2Cor.5.10",
+      "title": "The judgment seat makes bodily conduct morally significant",
+      "text": "The judgment seat makes bodily conduct morally significant.",
+      "refs": "2 Cor 5:1–10; 1 Cor 15:42–54; Rom 14:10–12",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 10
+    },
+    {
+      "c": 5,
+      "v": 11,
+      "osis_id": "2Cor.5.11",
+      "title": "Fear of the Lord motivates persuasion and transparent accountability",
+      "text": "Fear of the Lord motivates persuasion and transparent accountability.",
+      "refs": "2 Cor 5:11–15; Rom 6:4–11; Gal 2:20",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 15
+    },
+    {
+      "c": 5,
+      "v": 12,
+      "osis_id": "2Cor.5.12",
+      "title": "Paul provides the community grounds to answer outward boasting",
+      "text": "Paul provides the community grounds to answer outward boasting.",
+      "refs": "2 Cor 5:11–15; Rom 6:4–11; Gal 2:20",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 15
+    },
+    {
+      "c": 5,
+      "v": 13,
+      "osis_id": "2Cor.5.13",
+      "title": "Whether viewed as ecstatic or sober, his conduct is",
+      "text": "Whether viewed as ecstatic or sober, his conduct is directed to God or the church.",
+      "refs": "2 Cor 5:11–15; Rom 6:4–11; Gal 2:20",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 15
+    },
+    {
+      "c": 5,
+      "v": 14,
+      "osis_id": "2Cor.5.14",
+      "title": "Christ’s love constrains ministry",
+      "text": "Christ’s love constrains ministry; the representative death of one has implications for all.",
+      "refs": "2 Cor 5:11–15; Rom 6:4–11; Gal 2:20",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 15
+    },
+    {
+      "c": 5,
+      "v": 15,
+      "osis_id": "2Cor.5.15",
+      "title": "Christ’s death and resurrection redirect life away from self",
+      "text": "Christ’s death and resurrection redirect life away from self.",
+      "refs": "2 Cor 5:11–15; Rom 6:4–11; Gal 2:20",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 15
+    },
+    {
+      "c": 5,
+      "v": 16,
+      "osis_id": "2Cor.5.16",
+      "title": "Knowing according to the flesh no longer determines evaluation,",
+      "text": "Knowing according to the flesh no longer determines evaluation, even of Christ.",
+      "refs": "2 Cor 5:16–21; Isa 53:4–12; Rom 5:10–11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 5,
+      "v": 17,
+      "osis_id": "2Cor.5.17",
+      "title": "Being in Christ entails new creation, not simply cosmetic",
+      "text": "Being in Christ entails new creation, not simply cosmetic improvement.",
+      "refs": "2 Cor 5:16–21; Isa 53:4–12; Rom 5:10–11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 5,
+      "v": 18,
+      "osis_id": "2Cor.5.18",
+      "title": "God initiates reconciliation and assigns its ministry",
+      "text": "God initiates reconciliation and assigns its ministry.",
+      "refs": "2 Cor 5:16–21; Isa 53:4–12; Rom 5:10–11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 5,
+      "v": 19,
+      "osis_id": "2Cor.5.19",
+      "title": "Reconciliation involves non-counting of trespasses and the entrusted message",
+      "text": "Reconciliation involves non-counting of trespasses and the entrusted message.",
+      "refs": "2 Cor 5:16–21; Isa 53:4–12; Rom 5:10–11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 5,
+      "v": 20,
+      "osis_id": "2Cor.5.20",
+      "title": "The ambassador metaphor emphasizes God’s appeal through human agents",
+      "text": "The ambassador metaphor emphasizes God’s appeal through human agents.",
+      "refs": "2 Cor 5:16–21; Isa 53:4–12; Rom 5:10–11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 5,
+      "v": 21,
+      "osis_id": "2Cor.5.21",
+      "title": "The sinless Christ is identified with sin for believers’",
+      "text": "The sinless Christ is identified with sin for believers’ sake; the purpose is righteousness in him.",
+      "refs": "2 Cor 5:16–21; Isa 53:4–12; Rom 5:10–11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 6,
+      "v": 1,
+      "osis_id": "2Cor.6.1",
+      "title": "Cooperation in ministry leads to an appeal not to",
+      "text": "Cooperation in ministry leads to an appeal not to receive grace ineffectively.",
+      "refs": "2 Cor 6:1–2; Isa 49:8; Heb 3:7–15",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 2
+    },
+    {
+      "c": 6,
+      "v": 2,
+      "osis_id": "2Cor.6.2",
+      "title": "Isaiah 49",
+      "text": "Isaiah 49:8 is applied to the urgency of the present salvation opportunity.",
+      "refs": "2 Cor 6:1–2; Isa 49:8; Heb 3:7–15",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 2
+    },
+    {
+      "c": 6,
+      "v": 3,
+      "osis_id": "2Cor.6.3",
+      "title": "Paul seeks to avoid needless obstacles that discredit ministry",
+      "text": "Paul seeks to avoid needless obstacles that discredit ministry.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 4,
+      "osis_id": "2Cor.6.4",
+      "title": "Endurance through afflictions introduces his alternative credentials",
+      "text": "Endurance through afflictions introduces his alternative credentials.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 5,
+      "osis_id": "2Cor.6.5",
+      "title": "Physical suffering and labor are included in the ministry",
+      "text": "Physical suffering and labor are included in the ministry catalogue.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 6,
+      "osis_id": "2Cor.6.6",
+      "title": "Virtues and the Holy Spirit accompany hardship rather than",
+      "text": "Virtues and the Holy Spirit accompany hardship rather than replacing it.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 7,
+      "osis_id": "2Cor.6.7",
+      "title": "Truthful speech and divine power shape the imagery of",
+      "text": "Truthful speech and divine power shape the imagery of righteous weapons.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 8,
+      "osis_id": "2Cor.6.8",
+      "title": "Opposing public evaluations do not determine genuine ministry",
+      "text": "Opposing public evaluations do not determine genuine ministry.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 9,
+      "osis_id": "2Cor.6.9",
+      "title": "Apparent obscurity and mortality are contrasted with being known",
+      "text": "Apparent obscurity and mortality are contrasted with being known and living.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 10,
+      "osis_id": "2Cor.6.10",
+      "title": "Sorrow, poverty and apparent lack coexist with joy and",
+      "text": "Sorrow, poverty and apparent lack coexist with joy and spiritual enrichment.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 11,
+      "osis_id": "2Cor.6.11",
+      "title": "Open speech corresponds to enlarged affection",
+      "text": "Open speech corresponds to enlarged affection.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 12,
+      "osis_id": "2Cor.6.12",
+      "title": "The restraint lies with the Corinthians’ affections, not Paul’s",
+      "text": "The restraint lies with the Corinthians’ affections, not Paul’s.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 13,
+      "osis_id": "2Cor.6.13",
+      "title": "Paul appeals as to children for reciprocal openness",
+      "text": "Paul appeals as to children for reciprocal openness.",
+      "refs": "2 Cor 6:3–13; 2 Cor 4:7–12; 11:23–29",
+      "scope": "verse",
+      "passageFrom": 3,
+      "passageTo": 13
+    },
+    {
+      "c": 6,
+      "v": 14,
+      "osis_id": "2Cor.6.14",
+      "title": "The unequal-yoke metaphor warns against incompatible allegiance",
+      "text": "The unequal-yoke metaphor warns against incompatible allegiance; marriage is not its only possible application.",
+      "refs": "2 Cor 6:14–18; Lev 26:11–12; Isa 52:11; 1 Cor 10:14–22",
+      "scope": "verse",
+      "passageFrom": 14,
+      "passageTo": 18
+    },
+    {
+      "c": 6,
+      "v": 15,
+      "osis_id": "2Cor.6.15",
+      "title": "Christ and Belial dramatize the irreconcilability of rival allegiances",
+      "text": "Christ and Belial dramatize the irreconcilability of rival allegiances.",
+      "refs": "2 Cor 6:14–18; Lev 26:11–12; Isa 52:11; 1 Cor 10:14–22",
+      "scope": "verse",
+      "passageFrom": 14,
+      "passageTo": 18
+    },
+    {
+      "c": 6,
+      "v": 16,
+      "osis_id": "2Cor.6.16",
+      "title": "The community’s identity as God’s temple grounds the prohibition",
+      "text": "The community’s identity as God’s temple grounds the prohibition of idols.",
+      "refs": "2 Cor 6:14–18; Lev 26:11–12; Isa 52:11; 1 Cor 10:14–22",
+      "scope": "verse",
+      "passageFrom": 14,
+      "passageTo": 18
+    },
+    {
+      "c": 6,
+      "v": 17,
+      "osis_id": "2Cor.6.17",
+      "title": "Separation language draws on Isaiah and related Scriptures about",
+      "text": "Separation language draws on Isaiah and related Scriptures about holy identity.",
+      "refs": "2 Cor 6:14–18; Lev 26:11–12; Isa 52:11; 1 Cor 10:14–22",
+      "scope": "verse",
+      "passageFrom": 14,
+      "passageTo": 18
+    },
+    {
+      "c": 6,
+      "v": 18,
+      "osis_id": "2Cor.6.18",
+      "title": "Fatherhood and filial belonging complete the promise motivating holiness",
+      "text": "Fatherhood and filial belonging complete the promise motivating holiness.",
+      "refs": "2 Cor 6:14–18; Lev 26:11–12; Isa 52:11; 1 Cor 10:14–22",
+      "scope": "verse",
+      "passageFrom": 14,
+      "passageTo": 18
+    },
+    {
+      "c": 7,
+      "v": 1,
+      "osis_id": "2Cor.7.1",
+      "title": "The promises of 6",
+      "text": "The promises of 6:16–18 ground purification and holiness in reverence for God.",
+      "refs": "2 Cor 7:1–4; 2 Cor 6:16–18; 1 Thess 4:7",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 7,
+      "v": 2,
+      "osis_id": "2Cor.7.2",
+      "title": "Paul asks for room in their hearts and denies",
+      "text": "Paul asks for room in their hearts and denies exploitation.",
+      "refs": "2 Cor 7:1–4; 2 Cor 6:16–18; 1 Thess 4:7",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 7,
+      "v": 3,
+      "osis_id": "2Cor.7.3",
+      "title": "His appeal is not condemnation but expresses durable solidarity",
+      "text": "His appeal is not condemnation but expresses durable solidarity.",
+      "refs": "2 Cor 7:1–4; 2 Cor 6:16–18; 1 Thess 4:7",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 7,
+      "v": 4,
+      "osis_id": "2Cor.7.4",
+      "title": "Confidence, boasting and joy coexist with continuing affliction",
+      "text": "Confidence, boasting and joy coexist with continuing affliction.",
+      "refs": "2 Cor 7:1–4; 2 Cor 6:16–18; 1 Thess 4:7",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 7,
+      "v": 5,
+      "osis_id": "2Cor.7.5",
+      "title": "In Macedonia external conflicts and inward fears continued",
+      "text": "In Macedonia external conflicts and inward fears continued.",
+      "refs": "2 Cor 7:5–12; 2 Cor 2:12–13; 2 Cor 2:4",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 12
+    },
+    {
+      "c": 7,
+      "v": 6,
+      "osis_id": "2Cor.7.6",
+      "title": "God’s consolation arrives concretely through Titus",
+      "text": "God’s consolation arrives concretely through Titus.",
+      "refs": "2 Cor 7:5–12; 2 Cor 2:12–13; 2 Cor 2:4",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 12
+    },
+    {
+      "c": 7,
+      "v": 7,
+      "osis_id": "2Cor.7.7",
+      "title": "Titus’s own comfort and report of longing and zeal",
+      "text": "Titus’s own comfort and report of longing and zeal increase Paul’s joy.",
+      "refs": "2 Cor 7:5–12; 2 Cor 2:12–13; 2 Cor 2:4",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 12
+    },
+    {
+      "c": 7,
+      "v": 8,
+      "osis_id": "2Cor.7.8",
+      "title": "The prior letter’s grief is acknowledged without treating sorrow",
+      "text": "The prior letter’s grief is acknowledged without treating sorrow as the goal.",
+      "refs": "2 Cor 7:5–12; 2 Cor 2:12–13; 2 Cor 2:4",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 12
+    },
+    {
+      "c": 7,
+      "v": 9,
+      "osis_id": "2Cor.7.9",
+      "title": "Sorrow is valued because it led to repentance, not",
+      "text": "Sorrow is valued because it led to repentance, not merely because it hurt.",
+      "refs": "2 Cor 7:5–12; 2 Cor 2:12–13; 2 Cor 2:4",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 12
+    },
+    {
+      "c": 7,
+      "v": 10,
+      "osis_id": "2Cor.7.10",
+      "title": "God-oriented grief produces repentance",
+      "text": "God-oriented grief produces repentance; destructive grief leads toward death.",
+      "refs": "2 Cor 7:5–12; 2 Cor 2:12–13; 2 Cor 2:4",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 12
+    },
+    {
+      "c": 7,
+      "v": 11,
+      "osis_id": "2Cor.7.11",
+      "title": "The list of responses shows the practical seriousness of",
+      "text": "The list of responses shows the practical seriousness of repentance.",
+      "refs": "2 Cor 7:5–12; 2 Cor 2:12–13; 2 Cor 2:4",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 12
+    },
+    {
+      "c": 7,
+      "v": 12,
+      "osis_id": "2Cor.7.12",
+      "title": "The letter’s broader purpose was to reveal the community’s",
+      "text": "The letter’s broader purpose was to reveal the community’s earnestness before God.",
+      "refs": "2 Cor 7:5–12; 2 Cor 2:12–13; 2 Cor 2:4",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 12
+    },
+    {
+      "c": 7,
+      "v": 13,
+      "osis_id": "2Cor.7.13",
+      "title": "Their comfort and Titus’s refreshed spirit encourage Paul",
+      "text": "Their comfort and Titus’s refreshed spirit encourage Paul.",
+      "refs": "2 Cor 7:13–16; 2 Cor 8:6,16–17",
+      "scope": "verse",
+      "passageFrom": 13,
+      "passageTo": 16
+    },
+    {
+      "c": 7,
+      "v": 14,
+      "osis_id": "2Cor.7.14",
+      "title": "Paul’s earlier boasting to Titus proved warranted by their",
+      "text": "Paul’s earlier boasting to Titus proved warranted by their conduct.",
+      "refs": "2 Cor 7:13–16; 2 Cor 8:6,16–17",
+      "scope": "verse",
+      "passageFrom": 13,
+      "passageTo": 16
+    },
+    {
+      "c": 7,
+      "v": 15,
+      "osis_id": "2Cor.7.15",
+      "title": "Titus’s affection grows through remembering their responsive welcome",
+      "text": "Titus’s affection grows through remembering their responsive welcome.",
+      "refs": "2 Cor 7:13–16; 2 Cor 8:6,16–17",
+      "scope": "verse",
+      "passageFrom": 13,
+      "passageTo": 16
+    },
+    {
+      "c": 7,
+      "v": 16,
+      "osis_id": "2Cor.7.16",
+      "title": "Renewed confidence prepares the cooperation described in chapter 8",
+      "text": "Renewed confidence prepares the cooperation described in chapter 8.",
+      "refs": "2 Cor 7:13–16; 2 Cor 8:6,16–17",
+      "scope": "verse",
+      "passageFrom": 13,
+      "passageTo": 16
+    },
+    {
+      "c": 8,
+      "v": 1,
+      "osis_id": "2Cor.8.1",
+      "title": "God’s grace is manifested in the Macedonian churches’ generosity",
+      "text": "God’s grace is manifested in the Macedonian churches’ generosity.",
+      "refs": "2 Cor 8:1–7; Acts 20:35; Rom 15:25–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 7
+    },
+    {
+      "c": 8,
+      "v": 2,
+      "osis_id": "2Cor.8.2",
+      "title": "Affliction and poverty coexist with abundant joy and generosity",
+      "text": "Affliction and poverty coexist with abundant joy and generosity.",
+      "refs": "2 Cor 8:1–7; Acts 20:35; Rom 15:25–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 7
+    },
+    {
+      "c": 8,
+      "v": 3,
+      "osis_id": "2Cor.8.3",
+      "title": "Giving beyond capacity is described as voluntary, not imposed",
+      "text": "Giving beyond capacity is described as voluntary, not imposed.",
+      "refs": "2 Cor 8:1–7; Acts 20:35; Rom 15:25–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 7
+    },
+    {
+      "c": 8,
+      "v": 4,
+      "osis_id": "2Cor.8.4",
+      "title": "The donors themselves requested participation in service to the",
+      "text": "The donors themselves requested participation in service to the saints.",
+      "refs": "2 Cor 8:1–7; Acts 20:35; Rom 15:25–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 7
+    },
+    {
+      "c": 8,
+      "v": 5,
+      "osis_id": "2Cor.8.5",
+      "title": "Self-giving to the Lord precedes their financial participation",
+      "text": "Self-giving to the Lord precedes their financial participation.",
+      "refs": "2 Cor 8:1–7; Acts 20:35; Rom 15:25–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 7
+    },
+    {
+      "c": 8,
+      "v": 6,
+      "osis_id": "2Cor.8.6",
+      "title": "Titus is urged to complete the gracious undertaking already",
+      "text": "Titus is urged to complete the gracious undertaking already begun.",
+      "refs": "2 Cor 8:1–7; Acts 20:35; Rom 15:25–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 7
+    },
+    {
+      "c": 8,
+      "v": 7,
+      "osis_id": "2Cor.8.7",
+      "title": "Paul connects excellence in giving with other valued gifts",
+      "text": "Paul connects excellence in giving with other valued gifts and qualities.",
+      "refs": "2 Cor 8:1–7; Acts 20:35; Rom 15:25–27",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 7
+    },
+    {
+      "c": 8,
+      "v": 8,
+      "osis_id": "2Cor.8.8",
+      "title": "He tests love’s sincerity rather than issuing a compulsory",
+      "text": "He tests love’s sincerity rather than issuing a compulsory assessment.",
+      "refs": "2 Cor 8:8–15; Exod 16:18; Phil 2:5–8",
+      "scope": "verse",
+      "passageFrom": 8,
+      "passageTo": 15
+    },
+    {
+      "c": 8,
+      "v": 9,
+      "osis_id": "2Cor.8.9",
+      "title": "Christ’s movement from riches to poverty provides the theological",
+      "text": "Christ’s movement from riches to poverty provides the theological paradigm of grace.",
+      "refs": "2 Cor 8:8–15; Exod 16:18; Phil 2:5–8",
+      "scope": "verse",
+      "passageFrom": 8,
+      "passageTo": 15
+    },
+    {
+      "c": 8,
+      "v": 10,
+      "osis_id": "2Cor.8.10",
+      "title": "Paul advises completion of what the church had begun",
+      "text": "Paul advises completion of what the church had begun the previous year.",
+      "refs": "2 Cor 8:8–15; Exod 16:18; Phil 2:5–8",
+      "scope": "verse",
+      "passageFrom": 8,
+      "passageTo": 15
+    },
+    {
+      "c": 8,
+      "v": 11,
+      "osis_id": "2Cor.8.11",
+      "title": "Actual completion should correspond to willingness and available means",
+      "text": "Actual completion should correspond to willingness and available means.",
+      "refs": "2 Cor 8:8–15; Exod 16:18; Phil 2:5–8",
+      "scope": "verse",
+      "passageFrom": 8,
+      "passageTo": 15
+    },
+    {
+      "c": 8,
+      "v": 12,
+      "osis_id": "2Cor.8.12",
+      "title": "Acceptability is assessed relative to what a person has",
+      "text": "Acceptability is assessed relative to what a person has.",
+      "refs": "2 Cor 8:8–15; Exod 16:18; Phil 2:5–8",
+      "scope": "verse",
+      "passageFrom": 8,
+      "passageTo": 15
+    },
+    {
+      "c": 8,
+      "v": 13,
+      "osis_id": "2Cor.8.13",
+      "title": "The aim is not relief for others at the",
+      "text": "The aim is not relief for others at the donors’ expense.",
+      "refs": "2 Cor 8:8–15; Exod 16:18; Phil 2:5–8",
+      "scope": "verse",
+      "passageFrom": 8,
+      "passageTo": 15
+    },
+    {
+      "c": 8,
+      "v": 14,
+      "osis_id": "2Cor.8.14",
+      "title": "Present surplus meets present need with reciprocity in view",
+      "text": "Present surplus meets present need with reciprocity in view.",
+      "refs": "2 Cor 8:8–15; Exod 16:18; Phil 2:5–8",
+      "scope": "verse",
+      "passageFrom": 8,
+      "passageTo": 15
+    },
+    {
+      "c": 8,
+      "v": 15,
+      "osis_id": "2Cor.8.15",
+      "title": "The manna citation illustrates sufficient provision without excess or",
+      "text": "The manna citation illustrates sufficient provision without excess or deprivation.",
+      "refs": "2 Cor 8:8–15; Exod 16:18; Phil 2:5–8",
+      "scope": "verse",
+      "passageFrom": 8,
+      "passageTo": 15
+    },
+    {
+      "c": 8,
+      "v": 16,
+      "osis_id": "2Cor.8.16",
+      "title": "Paul thanks God for placing earnest concern in Titus",
+      "text": "Paul thanks God for placing earnest concern in Titus.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 8,
+      "v": 17,
+      "osis_id": "2Cor.8.17",
+      "title": "Titus accepts the appeal and travels willingly",
+      "text": "Titus accepts the appeal and travels willingly.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 8,
+      "v": 18,
+      "osis_id": "2Cor.8.18",
+      "title": "An unnamed brother is commended for gospel service among",
+      "text": "An unnamed brother is commended for gospel service among the churches.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 8,
+      "v": 19,
+      "osis_id": "2Cor.8.19",
+      "title": "The churches appoint a delegate to accompany the gift",
+      "text": "The churches appoint a delegate to accompany the gift for God’s glory.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 8,
+      "v": 20,
+      "osis_id": "2Cor.8.20",
+      "title": "Multiple delegates reduce the opportunity for financial blame",
+      "text": "Multiple delegates reduce the opportunity for financial blame.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 8,
+      "v": 21,
+      "osis_id": "2Cor.8.21",
+      "title": "Paul seeks honorable administration before both God and people",
+      "text": "Paul seeks honorable administration before both God and people.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 8,
+      "v": 22,
+      "osis_id": "2Cor.8.22",
+      "title": "A further unnamed brother has repeatedly demonstrated diligence",
+      "text": "A further unnamed brother has repeatedly demonstrated diligence.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 8,
+      "v": 23,
+      "osis_id": "2Cor.8.23",
+      "title": "Titus is Paul’s partner",
+      "text": "Titus is Paul’s partner; the brothers represent churches, not necessarily the Twelve.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 8,
+      "v": 24,
+      "osis_id": "2Cor.8.24",
+      "title": "The Corinthians are urged to demonstrate love publicly to",
+      "text": "The Corinthians are urged to demonstrate love publicly to the delegates.",
+      "refs": "2 Cor 8:16–24; 1 Cor 16:1–4; 2 Cor 9:3–5",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 24
+    },
+    {
+      "c": 9,
+      "v": 1,
+      "osis_id": "2Cor.9.1",
+      "title": "Paul treats their service to the saints as a",
+      "text": "Paul treats their service to the saints as a known commitment.",
+      "refs": "2 Cor 9:1–5; 2 Cor 8:10–12; 1 Cor 16:2",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 5
+    },
+    {
+      "c": 9,
+      "v": 2,
+      "osis_id": "2Cor.9.2",
+      "title": "Achaia’s readiness had encouraged Macedonian believers",
+      "text": "Achaia’s readiness had encouraged Macedonian believers.",
+      "refs": "2 Cor 9:1–5; 2 Cor 8:10–12; 1 Cor 16:2",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 5
+    },
+    {
+      "c": 9,
+      "v": 3,
+      "osis_id": "2Cor.9.3",
+      "title": "Delegates are sent to ensure previous boasting corresponds to",
+      "text": "Delegates are sent to ensure previous boasting corresponds to actual preparation.",
+      "refs": "2 Cor 9:1–5; 2 Cor 8:10–12; 1 Cor 16:2",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 5
+    },
+    {
+      "c": 9,
+      "v": 4,
+      "osis_id": "2Cor.9.4",
+      "title": "Paul considers the possible embarrassment of an unprepared gift",
+      "text": "Paul considers the possible embarrassment of an unprepared gift.",
+      "refs": "2 Cor 9:1–5; 2 Cor 8:10–12; 1 Cor 16:2",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 5
+    },
+    {
+      "c": 9,
+      "v": 5,
+      "osis_id": "2Cor.9.5",
+      "title": "Advance preparation preserves the gift as voluntary rather than",
+      "text": "Advance preparation preserves the gift as voluntary rather than an exaction.",
+      "refs": "2 Cor 9:1–5; 2 Cor 8:10–12; 1 Cor 16:2",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 5
+    },
+    {
+      "c": 9,
+      "v": 6,
+      "osis_id": "2Cor.9.6",
+      "title": "The sowing metaphor connects generosity with the corresponding harvest",
+      "text": "The sowing metaphor connects generosity with the corresponding harvest.",
+      "refs": "2 Cor 9:6–11; Ps 112:9; Prov 11:24–25",
+      "scope": "verse",
+      "passageFrom": 6,
+      "passageTo": 11
+    },
+    {
+      "c": 9,
+      "v": 7,
+      "osis_id": "2Cor.9.7",
+      "title": "Giving is to follow personal resolve, without reluctance or",
+      "text": "Giving is to follow personal resolve, without reluctance or compulsion.",
+      "refs": "2 Cor 9:6–11; Ps 112:9; Prov 11:24–25",
+      "scope": "verse",
+      "passageFrom": 6,
+      "passageTo": 11
+    },
+    {
+      "c": 9,
+      "v": 8,
+      "osis_id": "2Cor.9.8",
+      "title": "God supplies sufficiency for abundant good works, not an",
+      "text": "God supplies sufficiency for abundant good works, not an unconditional wealth promise.",
+      "refs": "2 Cor 9:6–11; Ps 112:9; Prov 11:24–25",
+      "scope": "verse",
+      "passageFrom": 6,
+      "passageTo": 11
+    },
+    {
+      "c": 9,
+      "v": 9,
+      "osis_id": "2Cor.9.9",
+      "title": "Psalm 112",
+      "text": "Psalm 112:9 portrays righteous generosity to the poor.",
+      "refs": "2 Cor 9:6–11; Ps 112:9; Prov 11:24–25",
+      "scope": "verse",
+      "passageFrom": 6,
+      "passageTo": 11
+    },
+    {
+      "c": 9,
+      "v": 10,
+      "osis_id": "2Cor.9.10",
+      "title": "God supplies seed and bread and increases the harvest",
+      "text": "God supplies seed and bread and increases the harvest of righteousness.",
+      "refs": "2 Cor 9:6–11; Ps 112:9; Prov 11:24–25",
+      "scope": "verse",
+      "passageFrom": 6,
+      "passageTo": 11
+    },
+    {
+      "c": 9,
+      "v": 11,
+      "osis_id": "2Cor.9.11",
+      "title": "Enrichment is ordered toward generosity and thanksgiving",
+      "text": "Enrichment is ordered toward generosity and thanksgiving.",
+      "refs": "2 Cor 9:6–11; Ps 112:9; Prov 11:24–25",
+      "scope": "verse",
+      "passageFrom": 6,
+      "passageTo": 11
+    },
+    {
+      "c": 9,
+      "v": 12,
+      "osis_id": "2Cor.9.12",
+      "title": "The relief ministry meets material needs and generates thanks",
+      "text": "The relief ministry meets material needs and generates thanks to God.",
+      "refs": "2 Cor 9:12–15; Rom 15:26–27; 2 Cor 8:4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 15
+    },
+    {
+      "c": 9,
+      "v": 13,
+      "osis_id": "2Cor.9.13",
+      "title": "The gift expresses confessed gospel obedience and sharing with",
+      "text": "The gift expresses confessed gospel obedience and sharing with others.",
+      "refs": "2 Cor 9:12–15; Rom 15:26–27; 2 Cor 8:4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 15
+    },
+    {
+      "c": 9,
+      "v": 14,
+      "osis_id": "2Cor.9.14",
+      "title": "Recipients respond with prayer and affection because of God’s",
+      "text": "Recipients respond with prayer and affection because of God’s grace.",
+      "refs": "2 Cor 9:12–15; Rom 15:26–27; 2 Cor 8:4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 15
+    },
+    {
+      "c": 9,
+      "v": 15,
+      "osis_id": "2Cor.9.15",
+      "title": "Paul concludes with thanks for God’s indescribable gift, whose",
+      "text": "Paul concludes with thanks for God’s indescribable gift, whose precise referent is not specified.",
+      "refs": "2 Cor 9:12–15; Rom 15:26–27; 2 Cor 8:4",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 15
+    },
+    {
+      "c": 10,
+      "v": 1,
+      "osis_id": "2Cor.10.1",
+      "title": "Paul appeals through Christ’s meekness and gentleness, engaging criticism",
+      "text": "Paul appeals through Christ’s meekness and gentleness, engaging criticism of his demeanor.",
+      "refs": "2 Cor 10:1–6; Eph 6:10–18; 2 Cor 13:10",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 10,
+      "v": 2,
+      "osis_id": "2Cor.10.2",
+      "title": "He hopes not to need bold action against those",
+      "text": "He hopes not to need bold action against those who misconstrue his conduct.",
+      "refs": "2 Cor 10:1–6; Eph 6:10–18; 2 Cor 13:10",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 10,
+      "v": 3,
+      "osis_id": "2Cor.10.3",
+      "title": "Living in the flesh is distinguished from waging war",
+      "text": "Living in the flesh is distinguished from waging war according to fleshly methods.",
+      "refs": "2 Cor 10:1–6; Eph 6:10–18; 2 Cor 13:10",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 10,
+      "v": 4,
+      "osis_id": "2Cor.10.4",
+      "title": "Divinely empowered weapons target strongholds rather than physical opponents",
+      "text": "Divinely empowered weapons target strongholds rather than physical opponents.",
+      "refs": "2 Cor 10:1–6; Eph 6:10–18; 2 Cor 13:10",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 10,
+      "v": 5,
+      "osis_id": "2Cor.10.5",
+      "title": "Arguments and claims opposing knowledge of God are brought",
+      "text": "Arguments and claims opposing knowledge of God are brought under Christ’s obedience.",
+      "refs": "2 Cor 10:1–6; Eph 6:10–18; 2 Cor 13:10",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 10,
+      "v": 6,
+      "osis_id": "2Cor.10.6",
+      "title": "Disciplinary action is envisioned after the community’s obedience is",
+      "text": "Disciplinary action is envisioned after the community’s obedience is established.",
+      "refs": "2 Cor 10:1–6; Eph 6:10–18; 2 Cor 13:10",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 10,
+      "v": 7,
+      "osis_id": "2Cor.10.7",
+      "title": "Belonging to Christ is not the exclusive claim of",
+      "text": "Belonging to Christ is not the exclusive claim of Paul’s opponents.",
+      "refs": "2 Cor 10:7–11; 2 Cor 12:19; 13:10",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 10,
+      "v": 8,
+      "osis_id": "2Cor.10.8",
+      "title": "Authority is given for building up rather than destroying",
+      "text": "Authority is given for building up rather than destroying the congregation.",
+      "refs": "2 Cor 10:7–11; 2 Cor 12:19; 13:10",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 10,
+      "v": 9,
+      "osis_id": "2Cor.10.9",
+      "title": "Paul denies writing simply to intimidate through letters",
+      "text": "Paul denies writing simply to intimidate through letters.",
+      "refs": "2 Cor 10:7–11; 2 Cor 12:19; 13:10",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 10,
+      "v": 10,
+      "osis_id": "2Cor.10.10",
+      "title": "The opponents’ assessment contrasts weighty letters with weak bodily",
+      "text": "The opponents’ assessment contrasts weighty letters with weak bodily presence and speech.",
+      "refs": "2 Cor 10:7–11; 2 Cor 12:19; 13:10",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 10,
+      "v": 11,
+      "osis_id": "2Cor.10.11",
+      "title": "Paul insists on consistency between correspondence and action when",
+      "text": "Paul insists on consistency between correspondence and action when present.",
+      "refs": "2 Cor 10:7–11; 2 Cor 12:19; 13:10",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 11
+    },
+    {
+      "c": 10,
+      "v": 12,
+      "osis_id": "2Cor.10.12",
+      "title": "Self-measurement by peers is exposed as unwise circular comparison",
+      "text": "Self-measurement by peers is exposed as unwise circular comparison.",
+      "refs": "2 Cor 10:12–18; Jer 9:23–24; 1 Cor 1:31",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 10,
+      "v": 13,
+      "osis_id": "2Cor.10.13",
+      "title": "Paul restricts boasting to the sphere apportioned by God",
+      "text": "Paul restricts boasting to the sphere apportioned by God.",
+      "refs": "2 Cor 10:12–18; Jer 9:23–24; 1 Cor 1:31",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 10,
+      "v": 14,
+      "osis_id": "2Cor.10.14",
+      "title": "The mission to Corinth was within that sphere, not",
+      "text": "The mission to Corinth was within that sphere, not an intrusion into another’s work.",
+      "refs": "2 Cor 10:12–18; Jer 9:23–24; 1 Cor 1:31",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 10,
+      "v": 15,
+      "osis_id": "2Cor.10.15",
+      "title": "Paul refuses to boast in another’s labor and hopes",
+      "text": "Paul refuses to boast in another’s labor and hopes their faith will grow.",
+      "refs": "2 Cor 10:12–18; Jer 9:23–24; 1 Cor 1:31",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 10,
+      "v": 16,
+      "osis_id": "2Cor.10.16",
+      "title": "Expansion beyond Corinth should not appropriate someone else’s achievement",
+      "text": "Expansion beyond Corinth should not appropriate someone else’s achievement.",
+      "refs": "2 Cor 10:12–18; Jer 9:23–24; 1 Cor 1:31",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 10,
+      "v": 17,
+      "osis_id": "2Cor.10.17",
+      "title": "Jeremiah’s principle redirects boasting to the Lord",
+      "text": "Jeremiah’s principle redirects boasting to the Lord.",
+      "refs": "2 Cor 10:12–18; Jer 9:23–24; 1 Cor 1:31",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 10,
+      "v": 18,
+      "osis_id": "2Cor.10.18",
+      "title": "Divine commendation, rather than self-approval, constitutes the decisive test",
+      "text": "Divine commendation, rather than self-approval, constitutes the decisive test.",
+      "refs": "2 Cor 10:12–18; Jer 9:23–24; 1 Cor 1:31",
+      "scope": "verse",
+      "passageFrom": 12,
+      "passageTo": 18
+    },
+    {
+      "c": 11,
+      "v": 1,
+      "osis_id": "2Cor.11.1",
+      "title": "Paul requests tolerance for a deliberately foolish mode of",
+      "text": "Paul requests tolerance for a deliberately foolish mode of argument.",
+      "refs": "2 Cor 11:1–6; Gen 3:1–6; Gal 1:6–9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 11,
+      "v": 2,
+      "osis_id": "2Cor.11.2",
+      "title": "The betrothal image describes the community’s exclusive fidelity to",
+      "text": "The betrothal image describes the community’s exclusive fidelity to Christ.",
+      "refs": "2 Cor 11:1–6; Gen 3:1–6; Gal 1:6–9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 11,
+      "v": 3,
+      "osis_id": "2Cor.11.3",
+      "title": "Eve’s deception illustrates the danger of corrupted devotion",
+      "text": "Eve’s deception illustrates the danger of corrupted devotion.",
+      "refs": "2 Cor 11:1–6; Gen 3:1–6; Gal 1:6–9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 11,
+      "v": 4,
+      "osis_id": "2Cor.11.4",
+      "title": "Paul warns against accepting an altered Jesus, spirit or",
+      "text": "Paul warns against accepting an altered Jesus, spirit or gospel.",
+      "refs": "2 Cor 11:1–6; Gen 3:1–6; Gal 1:6–9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 11,
+      "v": 5,
+      "osis_id": "2Cor.11.5",
+      "title": "The super-apostles designation is ironic",
+      "text": "The super-apostles designation is ironic; their exact identity remains disputed.",
+      "refs": "2 Cor 11:1–6; Gen 3:1–6; Gal 1:6–9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 11,
+      "v": 6,
+      "osis_id": "2Cor.11.6",
+      "title": "Paul distinguishes rhetorical polish from knowledge displayed in ministry",
+      "text": "Paul distinguishes rhetorical polish from knowledge displayed in ministry.",
+      "refs": "2 Cor 11:1–6; Gen 3:1–6; Gal 1:6–9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 11,
+      "v": 7,
+      "osis_id": "2Cor.11.7",
+      "title": "His decision to preach without charge is presented through",
+      "text": "His decision to preach without charge is presented through a status reversal.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 8,
+      "osis_id": "2Cor.11.8",
+      "title": "The robbery metaphor is deliberate exaggeration for receiving outside",
+      "text": "The robbery metaphor is deliberate exaggeration for receiving outside church support.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 9,
+      "osis_id": "2Cor.11.9",
+      "title": "Macedonian aid enabled him not to burden the Corinthians",
+      "text": "Macedonian aid enabled him not to burden the Corinthians.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 10,
+      "osis_id": "2Cor.11.10",
+      "title": "He intends to maintain this practice in Achaia",
+      "text": "He intends to maintain this practice in Achaia.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 11,
+      "osis_id": "2Cor.11.11",
+      "title": "The financial policy does not imply absence of love",
+      "text": "The financial policy does not imply absence of love; God knows his motive.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 12,
+      "osis_id": "2Cor.11.12",
+      "title": "Continuing the policy removes a ground for rivals’ claims",
+      "text": "Continuing the policy removes a ground for rivals’ claims to equality.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 13,
+      "osis_id": "2Cor.11.13",
+      "title": "He identifies these rivals as deceptive workers masquerading as",
+      "text": "He identifies these rivals as deceptive workers masquerading as apostles.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 14,
+      "osis_id": "2Cor.11.14",
+      "title": "Satan’s disguise as an angel of light illustrates deceptive",
+      "text": "Satan’s disguise as an angel of light illustrates deceptive appearances.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 15,
+      "osis_id": "2Cor.11.15",
+      "title": "Outward claims to righteousness do not exempt deceptive servants",
+      "text": "Outward claims to righteousness do not exempt deceptive servants from judgment.",
+      "refs": "2 Cor 11:7–15; 1 Cor 9:3–18; Phil 4:15–16",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 15
+    },
+    {
+      "c": 11,
+      "v": 16,
+      "osis_id": "2Cor.11.16",
+      "title": "Paul distinguishes the rhetorical role of a fool from",
+      "text": "Paul distinguishes the rhetorical role of a fool from a genuine lack of wisdom.",
+      "refs": "2 Cor 11:16–21; 2 Cor 10:12; 12:11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 11,
+      "v": 17,
+      "osis_id": "2Cor.11.17",
+      "title": "He signals that this boast is not his normal",
+      "text": "He signals that this boast is not his normal mode of speech under the Lord.",
+      "refs": "2 Cor 11:16–21; 2 Cor 10:12; 12:11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 11,
+      "v": 18,
+      "osis_id": "2Cor.11.18",
+      "title": "He temporarily adopts opponents’ fleshly criteria to expose them",
+      "text": "He temporarily adopts opponents’ fleshly criteria to expose them.",
+      "refs": "2 Cor 11:16–21; 2 Cor 10:12; 12:11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 11,
+      "v": 19,
+      "osis_id": "2Cor.11.19",
+      "title": "The irony targets a supposedly wise audience tolerating foolishness",
+      "text": "The irony targets a supposedly wise audience tolerating foolishness.",
+      "refs": "2 Cor 11:16–21; 2 Cor 10:12; 12:11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 11,
+      "v": 20,
+      "osis_id": "2Cor.11.20",
+      "title": "The catalogue indicts exploitative and humiliating behavior tolerated by",
+      "text": "The catalogue indicts exploitative and humiliating behavior tolerated by the church.",
+      "refs": "2 Cor 11:16–21; 2 Cor 10:12; 12:11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 11,
+      "v": 21,
+      "osis_id": "2Cor.11.21",
+      "title": "Paul ironically describes his unwillingness to dominate as weakness",
+      "text": "Paul ironically describes his unwillingness to dominate as weakness.",
+      "refs": "2 Cor 11:16–21; 2 Cor 10:12; 12:11",
+      "scope": "verse",
+      "passageFrom": 16,
+      "passageTo": 21
+    },
+    {
+      "c": 11,
+      "v": 22,
+      "osis_id": "2Cor.11.22",
+      "title": "Hebrew, Israelite and Abrahamic identity establish parity in ancestral",
+      "text": "Hebrew, Israelite and Abrahamic identity establish parity in ancestral claims.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 23,
+      "osis_id": "2Cor.11.23",
+      "title": "He turns claims of Christ-service into a record of",
+      "text": "He turns claims of Christ-service into a record of labor, imprisonment and danger.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 24,
+      "osis_id": "2Cor.11.24",
+      "title": "The five synagogue punishments are described as forty lashes",
+      "text": "The five synagogue punishments are described as forty lashes less one.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 25,
+      "osis_id": "2Cor.11.25",
+      "title": "Repeated beatings, stoning and shipwrecks characterize his vulnerable mission",
+      "text": "Repeated beatings, stoning and shipwrecks characterize his vulnerable mission.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 26,
+      "osis_id": "2Cor.11.26",
+      "title": "Varied travel dangers include natural, social and religious threats",
+      "text": "Varied travel dangers include natural, social and religious threats.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 27,
+      "osis_id": "2Cor.11.27",
+      "title": "Labor, sleeplessness and deprivation further reverse conventional boasting",
+      "text": "Labor, sleeplessness and deprivation further reverse conventional boasting.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 28,
+      "osis_id": "2Cor.11.28",
+      "title": "Daily concern for the churches exceeds merely external hardship",
+      "text": "Daily concern for the churches exceeds merely external hardship.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 29,
+      "osis_id": "2Cor.11.29",
+      "title": "Solidarity with weak or stumbling believers expresses pastoral identification",
+      "text": "Solidarity with weak or stumbling believers expresses pastoral identification.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 30,
+      "osis_id": "2Cor.11.30",
+      "title": "If boasting is necessary, Paul chooses the matters of",
+      "text": "If boasting is necessary, Paul chooses the matters of weakness.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 31,
+      "osis_id": "2Cor.11.31",
+      "title": "God is invoked as witness to the truthfulness of",
+      "text": "God is invoked as witness to the truthfulness of his account.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 32,
+      "osis_id": "2Cor.11.32",
+      "title": "The ethnarch under Aretas guarded Damascus to apprehend Paul",
+      "text": "The ethnarch under Aretas guarded Damascus to apprehend Paul; precise political arrangements are uncertain.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 11,
+      "v": 33,
+      "osis_id": "2Cor.11.33",
+      "title": "Escape through a window in a basket reverses images",
+      "text": "Escape through a window in a basket reverses images of heroic conquest.",
+      "refs": "2 Cor 11:22–33; Acts 9:23–25; Gal 1:17",
+      "scope": "verse",
+      "passageFrom": 22,
+      "passageTo": 33
+    },
+    {
+      "c": 12,
+      "v": 1,
+      "osis_id": "2Cor.12.1",
+      "title": "Paul moves reluctantly from boasting to visions and revelations",
+      "text": "Paul moves reluctantly from boasting to visions and revelations.",
+      "refs": "2 Cor 12:1–6; Acts 22:17–21; 2 Cor 11:30",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 12,
+      "v": 2,
+      "osis_id": "2Cor.12.2",
+      "title": "A man in Christ, probably Paul himself, experienced the",
+      "text": "A man in Christ, probably Paul himself, experienced the third heaven fourteen years earlier; bodily mode is unknown.",
+      "refs": "2 Cor 12:1–6; Acts 22:17–21; 2 Cor 11:30",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 12,
+      "v": 3,
+      "osis_id": "2Cor.12.3",
+      "title": "The repeated uncertainty blocks precise claims about the experience’s",
+      "text": "The repeated uncertainty blocks precise claims about the experience’s mechanics.",
+      "refs": "2 Cor 12:1–6; Acts 22:17–21; 2 Cor 11:30",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 12,
+      "v": 4,
+      "osis_id": "2Cor.12.4",
+      "title": "Paradise language describes hearing what cannot or must not",
+      "text": "Paradise language describes hearing what cannot or must not be repeated.",
+      "refs": "2 Cor 12:1–6; Acts 22:17–21; 2 Cor 11:30",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 12,
+      "v": 5,
+      "osis_id": "2Cor.12.5",
+      "title": "Paul separates boasting in such a person from boasting",
+      "text": "Paul separates boasting in such a person from boasting in his own weaknesses.",
+      "refs": "2 Cor 12:1–6; Acts 22:17–21; 2 Cor 11:30",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 12,
+      "v": 6,
+      "osis_id": "2Cor.12.6",
+      "title": "He avoids claims that would cause evaluation beyond observable",
+      "text": "He avoids claims that would cause evaluation beyond observable conduct.",
+      "refs": "2 Cor 12:1–6; Acts 22:17–21; 2 Cor 11:30",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 6
+    },
+    {
+      "c": 12,
+      "v": 7,
+      "osis_id": "2Cor.12.7",
+      "title": "The thorn and messenger of Satan are described without",
+      "text": "The thorn and messenger of Satan are described without identifying their nature.",
+      "refs": "2 Cor 12:7–10; 2 Cor 4:7; Phil 4:13",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 10
+    },
+    {
+      "c": 12,
+      "v": 8,
+      "osis_id": "2Cor.12.8",
+      "title": "Paul petitioned the Lord three times for removal",
+      "text": "Paul petitioned the Lord three times for removal.",
+      "refs": "2 Cor 12:7–10; 2 Cor 4:7; Phil 4:13",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 10
+    },
+    {
+      "c": 12,
+      "v": 9,
+      "osis_id": "2Cor.12.9",
+      "title": "Christ’s answer joins sufficient grace with power brought to",
+      "text": "Christ’s answer joins sufficient grace with power brought to completion in weakness.",
+      "refs": "2 Cor 12:7–10; 2 Cor 4:7; Phil 4:13",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 10
+    },
+    {
+      "c": 12,
+      "v": 10,
+      "osis_id": "2Cor.12.10",
+      "title": "Paul welcomes weakness for Christ’s sake because its power",
+      "text": "Paul welcomes weakness for Christ’s sake because its power is derivative, not intrinsic.",
+      "refs": "2 Cor 12:7–10; 2 Cor 4:7; Phil 4:13",
+      "scope": "verse",
+      "passageFrom": 7,
+      "passageTo": 10
+    },
+    {
+      "c": 12,
+      "v": 11,
+      "osis_id": "2Cor.12.11",
+      "title": "The Corinthians’ failure to commend him prompted his foolish",
+      "text": "The Corinthians’ failure to commend him prompted his foolish boast.",
+      "refs": "2 Cor 12:11–18; 1 Cor 4:14–16; 2 Cor 8:16–24",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 18
+    },
+    {
+      "c": 12,
+      "v": 12,
+      "osis_id": "2Cor.12.12",
+      "title": "Signs, wonders and mighty deeds accompanied enduring apostolic ministry",
+      "text": "Signs, wonders and mighty deeds accompanied enduring apostolic ministry.",
+      "refs": "2 Cor 12:11–18; 1 Cor 4:14–16; 2 Cor 8:16–24",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 18
+    },
+    {
+      "c": 12,
+      "v": 13,
+      "osis_id": "2Cor.12.13",
+      "title": "He ironically asks forgiveness for not burdening the church",
+      "text": "He ironically asks forgiveness for not burdening the church financially.",
+      "refs": "2 Cor 12:11–18; 1 Cor 4:14–16; 2 Cor 8:16–24",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 18
+    },
+    {
+      "c": 12,
+      "v": 14,
+      "osis_id": "2Cor.12.14",
+      "title": "The planned third visit is directed toward people rather",
+      "text": "The planned third visit is directed toward people rather than their possessions.",
+      "refs": "2 Cor 12:11–18; 1 Cor 4:14–16; 2 Cor 8:16–24",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 18
+    },
+    {
+      "c": 12,
+      "v": 15,
+      "osis_id": "2Cor.12.15",
+      "title": "The parental image expresses willingness to spend and be",
+      "text": "The parental image expresses willingness to spend and be spent for them.",
+      "refs": "2 Cor 12:11–18; 1 Cor 4:14–16; 2 Cor 8:16–24",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 18
+    },
+    {
+      "c": 12,
+      "v": 16,
+      "osis_id": "2Cor.12.16",
+      "title": "Paul anticipates suspicion that his apparent generosity concealed cunning",
+      "text": "Paul anticipates suspicion that his apparent generosity concealed cunning.",
+      "refs": "2 Cor 12:11–18; 1 Cor 4:14–16; 2 Cor 8:16–24",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 18
+    },
+    {
+      "c": 12,
+      "v": 17,
+      "osis_id": "2Cor.12.17",
+      "title": "He challenges them to identify any delegate who took",
+      "text": "He challenges them to identify any delegate who took advantage.",
+      "refs": "2 Cor 12:11–18; 1 Cor 4:14–16; 2 Cor 8:16–24",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 18
+    },
+    {
+      "c": 12,
+      "v": 18,
+      "osis_id": "2Cor.12.18",
+      "title": "Titus and the brother followed the same spirit and",
+      "text": "Titus and the brother followed the same spirit and pattern of conduct.",
+      "refs": "2 Cor 12:11–18; 1 Cor 4:14–16; 2 Cor 8:16–24",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 18
+    },
+    {
+      "c": 12,
+      "v": 19,
+      "osis_id": "2Cor.12.19",
+      "title": "Paul’s defense is spoken before God in Christ for",
+      "text": "Paul’s defense is spoken before God in Christ for the church’s edification.",
+      "refs": "2 Cor 12:19–21; 2 Cor 13:1–10; Gal 5:19–21",
+      "scope": "verse",
+      "passageFrom": 19,
+      "passageTo": 21
+    },
+    {
+      "c": 12,
+      "v": 20,
+      "osis_id": "2Cor.12.20",
+      "title": "He fears finding quarrels and other communal disorders on",
+      "text": "He fears finding quarrels and other communal disorders on arrival.",
+      "refs": "2 Cor 12:19–21; 2 Cor 13:1–10; Gal 5:19–21",
+      "scope": "verse",
+      "passageFrom": 19,
+      "passageTo": 21
+    },
+    {
+      "c": 12,
+      "v": 21,
+      "osis_id": "2Cor.12.21",
+      "title": "Paul fears humiliation and mourning over those who have",
+      "text": "Paul fears humiliation and mourning over those who have not repented.",
+      "refs": "2 Cor 12:19–21; 2 Cor 13:1–10; Gal 5:19–21",
+      "scope": "verse",
+      "passageFrom": 19,
+      "passageTo": 21
+    },
+    {
+      "c": 13,
+      "v": 1,
+      "osis_id": "2Cor.13.1",
+      "title": "The third visit is framed by the scriptural requirement",
+      "text": "The third visit is framed by the scriptural requirement for multiple witnesses.",
+      "refs": "2 Cor 13:1–4; Deut 19:15; 2 Cor 12:9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 13,
+      "v": 2,
+      "osis_id": "2Cor.13.2",
+      "title": "Paul warns previous and other offenders that continued wrongdoing",
+      "text": "Paul warns previous and other offenders that continued wrongdoing will be addressed.",
+      "refs": "2 Cor 13:1–4; Deut 19:15; 2 Cor 12:9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 13,
+      "v": 3,
+      "osis_id": "2Cor.13.3",
+      "title": "The demand for proof of Christ speaking in Paul",
+      "text": "The demand for proof of Christ speaking in Paul meets Christ’s power toward the community.",
+      "refs": "2 Cor 13:1–4; Deut 19:15; 2 Cor 12:9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 13,
+      "v": 4,
+      "osis_id": "2Cor.13.4",
+      "title": "Christ’s crucifixion and resurrection establish the pattern of weakness",
+      "text": "Christ’s crucifixion and resurrection establish the pattern of weakness and divine power.",
+      "refs": "2 Cor 13:1–4; Deut 19:15; 2 Cor 12:9",
+      "scope": "verse",
+      "passageFrom": 1,
+      "passageTo": 4
+    },
+    {
+      "c": 13,
+      "v": 5,
+      "osis_id": "2Cor.13.5",
+      "title": "The imperative to examine their faith redirects scrutiny toward",
+      "text": "The imperative to examine their faith redirects scrutiny toward the Corinthians themselves.",
+      "refs": "2 Cor 13:5–10; 1 Cor 11:28; 2 Cor 10:8",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 10
+    },
+    {
+      "c": 13,
+      "v": 6,
+      "osis_id": "2Cor.13.6",
+      "title": "Paul hopes they recognize that his ministry is not",
+      "text": "Paul hopes they recognize that his ministry is not disqualified.",
+      "refs": "2 Cor 13:5–10; 1 Cor 11:28; 2 Cor 10:8",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 10
+    },
+    {
+      "c": 13,
+      "v": 7,
+      "osis_id": "2Cor.13.7",
+      "title": "He prays for their right conduct even if he",
+      "text": "He prays for their right conduct even if he appears unapproved.",
+      "refs": "2 Cor 13:5–10; 1 Cor 11:28; 2 Cor 10:8",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 10
+    },
+    {
+      "c": 13,
+      "v": 8,
+      "osis_id": "2Cor.13.8",
+      "title": "Truth, rather than personal victory, limits legitimate authority",
+      "text": "Truth, rather than personal victory, limits legitimate authority.",
+      "refs": "2 Cor 13:5–10; 1 Cor 11:28; 2 Cor 10:8",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 10
+    },
+    {
+      "c": 13,
+      "v": 9,
+      "osis_id": "2Cor.13.9",
+      "title": "Their strength and restoration matter more than his appearance",
+      "text": "Their strength and restoration matter more than his appearance of strength.",
+      "refs": "2 Cor 13:5–10; 1 Cor 11:28; 2 Cor 10:8",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 10
+    },
+    {
+      "c": 13,
+      "v": 10,
+      "osis_id": "2Cor.13.10",
+      "title": "Writing in advance aims to avoid severity",
+      "text": "Writing in advance aims to avoid severity; authority exists for building up.",
+      "refs": "2 Cor 13:5–10; 1 Cor 11:28; 2 Cor 10:8",
+      "scope": "verse",
+      "passageFrom": 5,
+      "passageTo": 10
+    },
+    {
+      "c": 13,
+      "v": 11,
+      "osis_id": "2Cor.13.11",
+      "title": "The closing imperatives seek restoration, encouragement, unity and peace",
+      "text": "The closing imperatives seek restoration, encouragement, unity and peace.",
+      "refs": "2 Cor 13:11–14; Rom 15:5–6; Phil 2:1–2",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 14
+    },
+    {
+      "c": 13,
+      "v": 12,
+      "osis_id": "2Cor.13.12",
+      "title": "The holy kiss represents culturally embodied communal greeting",
+      "text": "The holy kiss represents culturally embodied communal greeting.",
+      "refs": "2 Cor 13:11–14; Rom 15:5–6; Phil 2:1–2",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 14
+    },
+    {
+      "c": 13,
+      "v": 13,
+      "osis_id": "2Cor.13.13",
+      "title": "Greetings from all the saints widen the perspective beyond",
+      "text": "Greetings from all the saints widen the perspective beyond local conflict.",
+      "refs": "2 Cor 13:11–14; Rom 15:5–6; Phil 2:1–2",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 14
+    },
+    {
+      "c": 13,
+      "v": 14,
+      "osis_id": "2Cor.13.14",
+      "title": "The final blessing relates Christ’s grace, God’s love and",
+      "text": "The final blessing relates Christ’s grace, God’s love and the Spirit’s fellowship; some editions number the closing verses differently.",
+      "refs": "2 Cor 13:11–14; Rom 15:5–6; Phil 2:1–2",
+      "scope": "verse",
+      "passageFrom": 11,
+      "passageTo": 14
+    }
+  ],
+  "sources": [
+    "1. USCCB, Introduction and chapter notes — https://bible.usccb.org/bible/2corinthians/0",
+    "2. Yale Bible Study, Introduction to 2 Corinthians — https://yalebiblestudy.org/courses/2-corinthians/lessons/introduction-to-the-course-8/",
+    "3. ESV Global Study Bible, Introduction to 2 Corinthians — https://www.esv.org/resources/esv-global-study-bible/introduction-to-2-corinthians/",
+    "4. Primary cross-references: Acts 18–20; 1 Corinthians; Romans 15; Exodus 34; Isaiah 49. Greek lexical notes are editorial glosses, not quotations of a commercial lexicon."
+  ],
+  "visuals": [
+    {
+      "chapter": 1,
+      "after": 1,
+      "type": "svg",
+      "title": "Paul’s correspondence and travel",
+      "caption": "Original schematic, not to scale; sequence reconstructed from Acts 18–20 and 2 Corinthians 1–2; 7. The exact route and date of the painful visit are uncertain.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\"><rect width=\"640\" height=\"360\" fill=\"#f4f1e6\"/><g fill=\"#253b38\" font-family=\"sans-serif\" font-size=\"20\"><text x=\"24\" y=\"35\" font-weight=\"bold\">Aegean correspondence network</text><rect x=\"30\" y=\"70\" width=\"175\" height=\"60\" rx=\"9\" fill=\"#d4e2dd\"/><text x=\"45\" y=\"105\">Macedonia</text><rect x=\"30\" y=\"220\" width=\"175\" height=\"60\" rx=\"9\" fill=\"#d4e2dd\"/><text x=\"45\" y=\"255\">Corinth / Achaia</text><rect x=\"405\" y=\"70\" width=\"170\" height=\"60\" rx=\"9\" fill=\"#d4e2dd\"/><text x=\"420\" y=\"105\">Troas</text><rect x=\"405\" y=\"220\" width=\"170\" height=\"60\" rx=\"9\" fill=\"#d4e2dd\"/><text x=\"420\" y=\"255\">Ephesus / Asia</text><path d=\"M490 220 V130 M405 100 H205 M118 130 V220\" fill=\"none\" stroke=\"#497c9d\" stroke-width=\"4\" stroke-dasharray=\"7 5\"/><text x=\"237\" y=\"195\" font-size=\"16\">Travel and news</text><text x=\"24\" y=\"330\" font-size=\"15\">Schematic relationships, not a precise itinerary.</text></g></svg>"
+    },
+    {
+      "chapter": 3,
+      "after": 11,
+      "type": "table",
+      "title": "Covenant contrasts",
+      "headers": [
+        "Earlier ministry",
+        "New covenant ministry",
+        "Reference"
+      ],
+      "rows": [
+        [
+          "Stone",
+          "Spirit / hearts",
+          "3:3"
+        ],
+        [
+          "Condemnation",
+          "Righteousness",
+          "3:9"
+        ],
+        [
+          "Passing glory",
+          "Enduring glory",
+          "3:11"
+        ]
+      ],
+      "caption": "Paul’s rhetorical contrasts; the earlier ministry is also acknowledged as glorious."
+    },
+    {
+      "chapter": 5,
+      "after": 21,
+      "type": "table",
+      "title": "Reconciliation argument",
+      "headers": [
+        "Divine initiative",
+        "Human response"
+      ],
+      "rows": [
+        [
+          "God reconciles through Christ",
+          "Receive the appeal (5:18–20)"
+        ],
+        [
+          "Christ dies for all",
+          "Live for him (5:14–15)"
+        ],
+        [
+          "New creation in Christ",
+          "Evaluate differently (5:16–17)"
+        ]
+      ],
+      "caption": "Literary synthesis; not a chronology of salvation."
+    },
+    {
+      "chapter": 8,
+      "after": 24,
+      "type": "table",
+      "title": "Collection accountability",
+      "headers": [
+        "Participant",
+        "Role",
+        "Text"
+      ],
+      "rows": [
+        [
+          "Macedonian churches",
+          "Example of willing participation",
+          "8:1–5"
+        ],
+        [
+          "Corinthians",
+          "Complete promised gift",
+          "8:10–12"
+        ],
+        [
+          "Titus and delegates",
+          "Transparent administration",
+          "8:16–24"
+        ]
+      ],
+      "caption": "The identities of the two unnamed delegates remain uncertain."
+    },
+    {
+      "chapter": 12,
+      "after": 10,
+      "type": "svg",
+      "title": "Weakness and power",
+      "caption": "Original concept diagram of Paul’s argument in 12:7–10.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 260\"><rect width=\"600\" height=\"260\" fill=\"#f4f1e6\"/><g font-family=\"sans-serif\" font-size=\"20\" fill=\"#253b38\"><rect x=\"20\" y=\"65\" width=\"165\" height=\"90\" rx=\"10\" fill=\"#d4e2dd\"/><text x=\"35\" y=\"100\">Thorn</text><text x=\"35\" y=\"130\">12:7</text><path d=\"M185 110 H215 M385 110 H415\" stroke=\"#497c9d\" stroke-width=\"4\"/><rect x=\"215\" y=\"65\" width=\"170\" height=\"90\" rx=\"10\" fill=\"#d4e2dd\"/><text x=\"230\" y=\"100\">Prayer</text><text x=\"230\" y=\"130\">12:8</text><rect x=\"415\" y=\"65\" width=\"165\" height=\"90\" rx=\"10\" fill=\"#d4e2dd\"/><text x=\"430\" y=\"100\">Grace / power</text><text x=\"430\" y=\"130\">12:9–10</text><text x=\"22\" y=\"215\">Weakness becomes the setting for Christ’s power.</text></g></svg>"
+    }
+  ],
+  "intro": [
+    {
+      "title": "Reading the letter",
+      "text": "Read the letter as pastoral correspondence shaped by a damaged relationship, a relief collection and disputed apostolic authority. Follow its changes in tone before extracting general doctrine."
+    }
+  ],
+  "passages": [
+    {
+      "c": 1,
+      "from": 1,
+      "to": 2,
+      "title": "Greeting",
+      "body": "Paul grounds his apostleship in divine commission and addresses a regional community.",
+      "refs": "Acts 18:1–11; 1 Cor 1:1–3"
+    },
+    {
+      "c": 1,
+      "from": 3,
+      "to": 11,
+      "title": "Comfort amid suffering",
+      "body": "Divine consolation equips sufferers to comfort others. The Asian crisis exposes dependence on the God who raises the dead rather than self-reliance.",
+      "refs": "Rom 8:17; 2 Cor 4:7–14"
+    },
+    {
+      "c": 1,
+      "from": 12,
+      "to": 24,
+      "title": "Integrity and changed plans",
+      "body": "Paul answers accusations of inconsistency by distinguishing human itinerary from God’s reliable promises in Christ. His postponement was intended to spare the church, not dominate its faith.",
+      "refs": "1 Cor 16:5–7; 2 Cor 2:1–4"
+    },
+    {
+      "c": 2,
+      "from": 1,
+      "to": 4,
+      "title": "The painful visit and letter",
+      "body": "The postponement and tearful letter are acts of pastoral concern, not avoidance of accountability.",
+      "refs": "2 Cor 1:23–24; 7:8–12"
+    },
+    {
+      "c": 2,
+      "from": 5,
+      "to": 11,
+      "title": "Restoring the offender",
+      "body": "The offense is not identified with certainty. Majority discipline has accomplished its purpose; forgiveness and reaffirmed love protect against despair and exploitation by Satan.",
+      "refs": "Matt 18:15–17; Gal 6:1"
+    },
+    {
+      "c": 2,
+      "from": 12,
+      "to": 17,
+      "title": "Troas and the fragrance of Christ",
+      "body": "The narrative pause introduces the paradox of ministry: God leads the apostolic messengers in Christ’s triumph, with a fragrance received differently by different hearers. The procession metaphor can suggest captive or participant imagery.",
+      "refs": "2 Cor 7:5–7; 1 Cor 1:18"
+    },
+    {
+      "c": 3,
+      "from": 1,
+      "to": 6,
+      "title": "Living letters",
+      "body": "The church itself is Paul’s recommendation, inscribed by the Spirit. The contrast between letter and Spirit concerns covenantal ministry rather than a rejection of written Scripture.",
+      "refs": "Jer 31:31–34; Ezek 36:26–27"
+    },
+    {
+      "c": 3,
+      "from": 7,
+      "to": 11,
+      "title": "Surpassing glory",
+      "body": "Paul acknowledges the glory of the stone-inscribed ministry but contrasts its condemnation and transience with the Spirit’s righteousness and enduring glory.",
+      "refs": "Exod 34:29–35; Rom 8:1–4"
+    },
+    {
+      "c": 3,
+      "from": 12,
+      "to": 18,
+      "title": "Veil and transformation",
+      "body": "Moses’ veil becomes a figure for impeded perception, removed in turning to the Lord. The Spirit gives freedom and transforms believers into the Lord’s image; the precise relation of Lord and Spirit in verse 17 is debated.",
+      "refs": "Exod 34:33–35; Rom 12:2"
+    },
+    {
+      "c": 4,
+      "from": 1,
+      "to": 6,
+      "title": "Unveiled proclamation",
+      "body": "Paul renounces manipulation. Gospel blindness is contrasted with God’s creative illumination, centered in the face of Christ.",
+      "refs": "Gen 1:3; 2 Cor 3:18"
+    },
+    {
+      "c": 4,
+      "from": 7,
+      "to": 15,
+      "title": "Treasure in clay jars",
+      "body": "Fragile bodies display divine power. The pattern of Jesus’ death and life structures apostolic suffering, sustained by resurrection confidence for the church’s good.",
+      "refs": "Ps 116:10; Rom 8:11"
+    },
+    {
+      "c": 4,
+      "from": 16,
+      "to": 18,
+      "title": "Unseen glory",
+      "body": "Outer decay and inner renewal are contrasted with eternal glory. Paul’s perspective does not deny pain but evaluates it against resurrection hope.",
+      "refs": "Rom 8:18; Col 3:1–4"
+    },
+    {
+      "c": 5,
+      "from": 1,
+      "to": 10,
+      "title": "Earthly tent and heavenly dwelling",
+      "body": "Paul longs not for disembodiment but for mortality to be overcome by life. The Spirit guarantees hope, and accountability before Christ motivates faithful conduct.",
+      "refs": "1 Cor 15:42–54; Rom 14:10–12"
+    },
+    {
+      "c": 5,
+      "from": 11,
+      "to": 15,
+      "title": "Christ’s love compels",
+      "body": "The death of one for all demands a transformed orientation: those who live no longer live for themselves. Paul’s transparent conduct answers competing grounds of boasting.",
+      "refs": "Rom 6:4–11; Gal 2:20"
+    },
+    {
+      "c": 5,
+      "from": 16,
+      "to": 21,
+      "title": "New creation and reconciliation",
+      "body": "God initiates reconciliation through Christ and entrusts its proclamation to ambassadors. Verse 21 connects the sinless Christ’s identification with sin to believers becoming God’s righteousness in him; theories of atonement should be argued, not assumed.",
+      "refs": "Isa 53:4–12; Rom 5:10–11"
+    },
+    {
+      "c": 6,
+      "from": 1,
+      "to": 2,
+      "title": "The present day of salvation",
+      "body": "Paul applies Isaiah’s promise of divine help to the urgency of receiving grace fruitfully.",
+      "refs": "Isa 49:8; Heb 3:7–15"
+    },
+    {
+      "c": 6,
+      "from": 3,
+      "to": 13,
+      "title": "Credentials through endurance",
+      "body": "A catalogue of hardships, virtues and paradoxes portrays credible service without relying on status. The call for open hearts is relational rather than coercive.",
+      "refs": "2 Cor 4:7–12; 11:23–29"
+    },
+    {
+      "c": 6,
+      "from": 14,
+      "to": 18,
+      "title": "God’s temple and incompatible allegiance",
+      "body": "The contrasts of righteousness and lawlessness, light and darkness, Christ and Belial culminate in temple identity. The passage is broader than marriage alone; its exact immediate setting is disputed.",
+      "refs": "Lev 26:11–12; Isa 52:11; 1 Cor 10:14–22"
+    },
+    {
+      "c": 7,
+      "from": 1,
+      "to": 4,
+      "title": "Holiness and openness",
+      "body": "The promises of divine presence motivate purification; Paul asks for mutual openness and insists on his sincerity.",
+      "refs": "2 Cor 6:16–18; 1 Thess 4:7"
+    },
+    {
+      "c": 7,
+      "from": 5,
+      "to": 12,
+      "title": "Titus and repentance",
+      "body": "The narrative resumes after 2:13. God comforts Paul through Titus and news of a response that leads to repentance rather than destructive regret.",
+      "refs": "2 Cor 2:12–13; 2 Cor 2:4"
+    },
+    {
+      "c": 7,
+      "from": 13,
+      "to": 16,
+      "title": "Renewed confidence",
+      "body": "The community’s welcome of Titus confirms Paul’s earlier confidence and enables renewed cooperation.",
+      "refs": "2 Cor 8:6,16–17"
+    },
+    {
+      "c": 8,
+      "from": 1,
+      "to": 7,
+      "title": "Macedonian example",
+      "body": "Grace is visible in generosity amid hardship. Giving is voluntary, and the Macedonians first give themselves to the Lord.",
+      "refs": "Acts 20:35; Rom 15:25–27"
+    },
+    {
+      "c": 8,
+      "from": 8,
+      "to": 15,
+      "title": "Christ and equitable sharing",
+      "body": "Christ’s self-giving is the theological model. Paul seeks fairness between surplus and need, not an imposed impoverishment of the donors; manna supplies the analogy.",
+      "refs": "Exod 16:18; Phil 2:5–8"
+    },
+    {
+      "c": 8,
+      "from": 16,
+      "to": 24,
+      "title": "Accountable delegates",
+      "body": "Titus and two unnamed brothers administer the gift; public integrity matters alongside sincerity before God.",
+      "refs": "1 Cor 16:1–4; 2 Cor 9:3–5"
+    },
+    {
+      "c": 9,
+      "from": 1,
+      "to": 5,
+      "title": "Preparing the gift",
+      "body": "Advance preparation protects the community’s stated willingness and avoids an exaction under pressure.",
+      "refs": "2 Cor 8:10–12; 1 Cor 16:2"
+    },
+    {
+      "c": 9,
+      "from": 6,
+      "to": 11,
+      "title": "Sowing generously",
+      "body": "The agricultural metaphor encourages deliberate generosity. Divine sufficiency is directed toward good works rather than a guarantee of personal wealth.",
+      "refs": "Ps 112:9; Prov 11:24–25"
+    },
+    {
+      "c": 9,
+      "from": 12,
+      "to": 15,
+      "title": "Thanksgiving and fellowship",
+      "body": "The ministry meets needs and produces gratitude to God, demonstrating obedience and solidarity across communities.",
+      "refs": "Rom 15:26–27; 2 Cor 8:4"
+    },
+    {
+      "c": 10,
+      "from": 1,
+      "to": 6,
+      "title": "Weapons and obedience",
+      "body": "Paul’s appeal begins with Christ’s gentleness; his warfare metaphor concerns arguments and obedience, not physical violence.",
+      "refs": "Eph 6:10–18; 2 Cor 13:10"
+    },
+    {
+      "c": 10,
+      "from": 7,
+      "to": 11,
+      "title": "Authority for building up",
+      "body": "Critics contrast Paul’s forceful letters and unimpressive presence. Authority is for edification, and his conduct in person will match his words.",
+      "refs": "2 Cor 12:19; 13:10"
+    },
+    {
+      "c": 10,
+      "from": 12,
+      "to": 18,
+      "title": "Measured boasting",
+      "body": "Paul rejects self-comparison and boasts only within the mission God assigned. Approval comes from the Lord, not self-praise.",
+      "refs": "Jer 9:23–24; 1 Cor 1:31"
+    },
+    {
+      "c": 11,
+      "from": 1,
+      "to": 6,
+      "title": "Another gospel",
+      "body": "The marriage image expresses concern for fidelity to Christ. Paul’s lack of polished speech does not imply deficient knowledge.",
+      "refs": "Gen 3:1–6; Gal 1:6–9"
+    },
+    {
+      "c": 11,
+      "from": 7,
+      "to": 15,
+      "title": "Financial independence and deception",
+      "body": "Paul’s decision not to charge Corinth is a strategic act, not contempt for support itself. He sharply distinguishes his ministry from deceptive claimants.",
+      "refs": "1 Cor 9:3–18; Phil 4:15–16"
+    },
+    {
+      "c": 11,
+      "from": 16,
+      "to": 21,
+      "title": "The fool’s speech",
+      "body": "Paul adopts the rhetoric of foolish boasting to expose the church’s tolerance of domineering teachers.",
+      "refs": "2 Cor 10:12; 12:11"
+    },
+    {
+      "c": 11,
+      "from": 22,
+      "to": 33,
+      "title": "Boasting in weakness",
+      "body": "Shared ancestry is followed by a counter-catalogue of suffering and concern. The Damascus escape ends the speech in vulnerability, not conquest.",
+      "refs": "Acts 9:23–25; Gal 1:17"
+    },
+    {
+      "c": 12,
+      "from": 1,
+      "to": 6,
+      "title": "Revelation without self-exaltation",
+      "body": "Paul’s third-person account likely refers to himself. His uncertainty about bodily experience limits speculative reconstruction of the vision.",
+      "refs": "Acts 22:17–21; 2 Cor 11:30"
+    },
+    {
+      "c": 12,
+      "from": 7,
+      "to": 10,
+      "title": "Thorn and sufficient grace",
+      "body": "The thorn’s identity is unknown. Paul’s repeated request is answered with grace and power in weakness, not with a universal promise of immediate relief.",
+      "refs": "2 Cor 4:7; Phil 4:13"
+    },
+    {
+      "c": 12,
+      "from": 11,
+      "to": 18,
+      "title": "Apostolic signs and financial integrity",
+      "body": "Paul calls the church to recognize his ministry and insists that neither he nor his delegates exploited it. His parental metaphor explains sacrificial care.",
+      "refs": "1 Cor 4:14–16; 2 Cor 8:16–24"
+    },
+    {
+      "c": 12,
+      "from": 19,
+      "to": 21,
+      "title": "Preparing for accountability",
+      "body": "The defense is for edification before God. Paul fears finding unresolved communal sins and mourning over unrepentance.",
+      "refs": "2 Cor 13:1–10; Gal 5:19–21"
+    },
+    {
+      "c": 13,
+      "from": 1,
+      "to": 4,
+      "title": "Weakness and divine power",
+      "body": "The witness principle frames the coming visit. Christ crucified in weakness yet living by God’s power supplies the pattern of apostolic action.",
+      "refs": "Deut 19:15; 2 Cor 12:9"
+    },
+    {
+      "c": 13,
+      "from": 5,
+      "to": 10,
+      "title": "Examine yourselves",
+      "body": "The community’s demand for proof turns into a call to test its own faith. Paul seeks their doing what is right, even if his own approval remains contested.",
+      "refs": "1 Cor 11:28; 2 Cor 10:8"
+    },
+    {
+      "c": 13,
+      "from": 11,
+      "to": 14,
+      "title": "Peace and triadic blessing",
+      "body": "The closing exhortations seek communal restoration. Grace, love and fellowship are associated respectively with Christ, God and the Holy Spirit, a significant triadic pattern.",
+      "refs": "Rom 15:5–6; Phil 2:1–2"
+    }
+  ],
+  "chapterOverviews": [
+    {
+      "c": 1,
+      "title": "Comfort and integrity",
+      "subtitle": "Paul recounts severe distress and explains a changed travel plan.",
+      "overview": "Paul recounts severe distress and explains a changed travel plan. To show that suffering and changed plans do not invalidate gospel integrity.",
+      "outline": [
+        "2 Cor 1:1–2 · Greeting",
+        "2 Cor 1:3–11 · Comfort amid suffering",
+        "2 Cor 1:12–24 · Integrity and changed plans"
+      ],
+      "questions": "How does comfort and integrity contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, Timothy, God, Christ; the Corinthian believers",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 1:1–24"
+        },
+        {
+          "label": "To whom?",
+          "text": "Corinth and Achaia; Paul’s coworkers",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 1:1–24"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul recounts severe distress and explains a changed travel plan.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 1:1–24"
+        },
+        {
+          "label": "When?",
+          "text": "After the Asian affliction; before a proposed return, mid-50s CE.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 1:1–24"
+        },
+        {
+          "label": "Where?",
+          "text": "Asia, Corinth, Macedonia and the projected Judean journey.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 1:1–24"
+        },
+        {
+          "label": "Why?",
+          "text": "To show that suffering and changed plans do not invalidate gospel integrity.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 1:1–24"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Greeting → Comfort amid suffering → Integrity and changed plans",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 1:1–24"
+        }
+      ]
+    },
+    {
+      "c": 2,
+      "title": "Forgiveness and fragrance",
+      "subtitle": "Paul urges restoration, recounts searching for Titus and reflects on apostolic witness.",
+      "overview": "Paul urges restoration, recounts searching for Titus and reflects on apostolic witness. To prevent discipline from becoming destruction and explain gospel ministry.",
+      "outline": [
+        "2 Cor 2:1–4 · The painful visit and letter",
+        "2 Cor 2:5–11 · Restoring the offender",
+        "2 Cor 2:12–17 · Troas and the fragrance of Christ"
+      ],
+      "questions": "How does forgiveness and fragrance contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, an unnamed offender, Titus",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 2:1–17"
+        },
+        {
+          "label": "To whom?",
+          "text": "The congregation and its disciplined member",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 2:1–17"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul urges restoration, recounts searching for Titus and reflects on apostolic witness.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 2:1–17"
+        },
+        {
+          "label": "When?",
+          "text": "After a painful encounter and tearful letter; before reunion with Titus.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 2:1–17"
+        },
+        {
+          "label": "Where?",
+          "text": "Corinth, Troas and Macedonia.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 2:1–17"
+        },
+        {
+          "label": "Why?",
+          "text": "To prevent discipline from becoming destruction and explain gospel ministry.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 2:1–17"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "The painful visit and letter → Restoring the offender → Troas and the fragrance of Christ",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 2:1–17"
+        }
+      ]
+    },
+    {
+      "c": 3,
+      "title": "The new covenant",
+      "subtitle": "Paul contrasts letters of recommendation and ministries associated with stone and Spirit.",
+      "overview": "Paul contrasts letters of recommendation and ministries associated with stone and Spirit. To explain ministry’s sufficiency and the surpassing glory of the new covenant.",
+      "outline": [
+        "2 Cor 3:1–6 · Living letters",
+        "2 Cor 3:7–11 · Surpassing glory",
+        "2 Cor 3:12–18 · Veil and transformation"
+      ],
+      "questions": "How does the new covenant contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, Moses, the Spirit, Christ",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 3:1–18"
+        },
+        {
+          "label": "To whom?",
+          "text": "The Corinthians as living evidence of ministry",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 3:1–18"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul contrasts letters of recommendation and ministries associated with stone and Spirit.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 3:1–18"
+        },
+        {
+          "label": "When?",
+          "text": "Present apostolic ministry contrasted with the Sinai narrative.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 3:1–18"
+        },
+        {
+          "label": "Where?",
+          "text": "Corinth and the remembered Sinai setting.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 3:1–18"
+        },
+        {
+          "label": "Why?",
+          "text": "To explain ministry’s sufficiency and the surpassing glory of the new covenant.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 3:1–18"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Living letters → Surpassing glory → Veil and transformation",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 3:1–18"
+        }
+      ]
+    },
+    {
+      "c": 4,
+      "title": "Treasure in fragile vessels",
+      "subtitle": "Paul describes open proclamation, bodily vulnerability and resurrection hope.",
+      "overview": "Paul describes open proclamation, bodily vulnerability and resurrection hope. To explain why apparent weakness does not discredit ministry.",
+      "outline": [
+        "2 Cor 4:1–6 · Unveiled proclamation",
+        "2 Cor 4:7–15 · Treasure in clay jars",
+        "2 Cor 4:16–18 · Unseen glory"
+      ],
+      "questions": "How does treasure in fragile vessels contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul and coworkers; Christ; hearers",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 4:1–18"
+        },
+        {
+          "label": "To whom?",
+          "text": "Corinthian believers and those receiving or rejecting the gospel",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 4:1–18"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul describes open proclamation, bodily vulnerability and resurrection hope.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 4:1–18"
+        },
+        {
+          "label": "When?",
+          "text": "Present suffering in view of future resurrection.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 4:1–18"
+        },
+        {
+          "label": "Where?",
+          "text": "No new physical location is named.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 4:1–18"
+        },
+        {
+          "label": "Why?",
+          "text": "To explain why apparent weakness does not discredit ministry.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 4:1–18"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Unveiled proclamation → Treasure in clay jars → Unseen glory",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 4:1–18"
+        }
+      ]
+    },
+    {
+      "c": 5,
+      "title": "Resurrection and reconciliation",
+      "subtitle": "Paul moves from embodied hope and judgment to Christ’s death and reconciliation.",
+      "overview": "Paul moves from embodied hope and judgment to Christ’s death and reconciliation. To connect eternal hope with responsible, reconciling ministry.",
+      "outline": [
+        "2 Cor 5:1–10 · Earthly tent and heavenly dwelling",
+        "2 Cor 5:11–15 · Christ’s love compels",
+        "2 Cor 5:16–21 · New creation and reconciliation"
+      ],
+      "questions": "How does resurrection and reconciliation contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul and coworkers, Christ, God",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 5:1–21"
+        },
+        {
+          "label": "To whom?",
+          "text": "Corinthians and those addressed through the apostolic message",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 5:1–21"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul moves from embodied hope and judgment to Christ’s death and reconciliation.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 5:1–21"
+        },
+        {
+          "label": "When?",
+          "text": "Present mortal life; future appearance before Christ.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 5:1–21"
+        },
+        {
+          "label": "Where?",
+          "text": "Earthly existence and anticipated presence with the Lord.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 5:1–21"
+        },
+        {
+          "label": "Why?",
+          "text": "To connect eternal hope with responsible, reconciling ministry.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 5:1–21"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Earthly tent and heavenly dwelling → Christ’s love compels → New creation and reconciliation",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 5:1–21"
+        }
+      ]
+    },
+    {
+      "c": 6,
+      "title": "The integrity of God’s servants",
+      "subtitle": "Paul appeals for a response to grace and warns against incompatible partnerships.",
+      "overview": "Paul appeals for a response to grace and warns against incompatible partnerships. To join gospel credibility, mutual openness and holy allegiance.",
+      "outline": [
+        "2 Cor 6:1–2 · The present day of salvation",
+        "2 Cor 6:3–13 · Credentials through endurance",
+        "2 Cor 6:14–18 · God’s temple and incompatible allegiance"
+      ],
+      "questions": "How does the integrity of god’s servants contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul and coworkers; Corinthians; God",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 6:1–18"
+        },
+        {
+          "label": "To whom?",
+          "text": "The church, especially those whose affection is restrained",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 6:1–18"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul appeals for a response to grace and warns against incompatible partnerships.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 6:1–18"
+        },
+        {
+          "label": "When?",
+          "text": "The present day of salvation; ongoing ministry.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 6:1–18"
+        },
+        {
+          "label": "Where?",
+          "text": "Corinth; no new travel location supplied.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 6:1–18"
+        },
+        {
+          "label": "Why?",
+          "text": "To join gospel credibility, mutual openness and holy allegiance.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 6:1–18"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "The present day of salvation → Credentials through endurance → God’s temple and incompatible allegiance",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 6:1–18"
+        }
+      ]
+    },
+    {
+      "c": 7,
+      "title": "Godly grief and restoration",
+      "subtitle": "Titus reports the Corinthians’ response; Paul rejoices in repentance and restored affection.",
+      "overview": "Titus reports the Corinthians’ response; Paul rejoices in repentance and restored affection. To distinguish constructive grief from destructive grief and rebuild confidence.",
+      "outline": [
+        "2 Cor 7:1–4 · Holiness and openness",
+        "2 Cor 7:5–12 · Titus and repentance",
+        "2 Cor 7:13–16 · Renewed confidence"
+      ],
+      "questions": "How does godly grief and restoration contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, Titus and the Corinthians",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 7:1–16"
+        },
+        {
+          "label": "To whom?",
+          "text": "The church that responded to Paul’s painful letter",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 7:1–16"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Titus reports the Corinthians’ response; Paul rejoices in repentance and restored affection.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 7:1–16"
+        },
+        {
+          "label": "When?",
+          "text": "After Titus’s return from Corinth.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 7:1–16"
+        },
+        {
+          "label": "Where?",
+          "text": "Macedonia and Corinth.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 7:1–16"
+        },
+        {
+          "label": "Why?",
+          "text": "To distinguish constructive grief from destructive grief and rebuild confidence.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 7:1–16"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Holiness and openness → Titus and repentance → Renewed confidence",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 7:1–16"
+        }
+      ]
+    },
+    {
+      "c": 8,
+      "title": "Grace and generosity",
+      "subtitle": "Paul presents Macedonia’s generosity and organizes trusted administration of the gift.",
+      "overview": "Paul presents Macedonia’s generosity and organizes trusted administration of the gift. To encourage willing, equitable giving and transparent handling of funds.",
+      "outline": [
+        "2 Cor 8:1–7 · Macedonian example",
+        "2 Cor 8:8–15 · Christ and equitable sharing",
+        "2 Cor 8:16–24 · Accountable delegates"
+      ],
+      "questions": "How does grace and generosity contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, Titus, Macedonian churches, unnamed delegates, Christ",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 8:1–24"
+        },
+        {
+          "label": "To whom?",
+          "text": "Corinthian participants in the relief collection",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 8:1–24"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul presents Macedonia’s generosity and organizes trusted administration of the gift.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 8:1–24"
+        },
+        {
+          "label": "When?",
+          "text": "After a commitment made the preceding year; before delivery.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 8:1–24"
+        },
+        {
+          "label": "Where?",
+          "text": "Macedonia, Achaia and Jerusalem as the collection’s destination.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 8:1–24"
+        },
+        {
+          "label": "Why?",
+          "text": "To encourage willing, equitable giving and transparent handling of funds.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 8:1–24"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Macedonian example → Christ and equitable sharing → Accountable delegates",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 8:1–24"
+        }
+      ]
+    },
+    {
+      "c": 9,
+      "title": "Willing giving and thanksgiving",
+      "subtitle": "Paul prepares the promised contribution and explains the results of generosity.",
+      "overview": "Paul prepares the promised contribution and explains the results of generosity. To avoid last-minute pressure and connect giving with worship and fellowship.",
+      "outline": [
+        "2 Cor 9:1–5 · Preparing the gift",
+        "2 Cor 9:6–11 · Sowing generously",
+        "2 Cor 9:12–15 · Thanksgiving and fellowship"
+      ],
+      "questions": "How does willing giving and thanksgiving contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, delegates, Macedonians, recipients of the gift",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 9:1–15"
+        },
+        {
+          "label": "To whom?",
+          "text": "Achaian and Corinthian donors",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 9:1–15"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul prepares the promised contribution and explains the results of generosity.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 9:1–15"
+        },
+        {
+          "label": "When?",
+          "text": "Before the planned visit and transfer of the gift.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 9:1–15"
+        },
+        {
+          "label": "Where?",
+          "text": "Achaia, Macedonia and the intended Jerusalem beneficiaries.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 9:1–15"
+        },
+        {
+          "label": "Why?",
+          "text": "To avoid last-minute pressure and connect giving with worship and fellowship.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 9:1–15"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Preparing the gift → Sowing generously → Thanksgiving and fellowship",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 9:1–15"
+        }
+      ]
+    },
+    {
+      "c": 10,
+      "title": "Authority and its limits",
+      "subtitle": "Paul responds to criticism of his presence, speech and authority.",
+      "overview": "Paul responds to criticism of his presence, speech and authority. To distinguish Christ-given authority from self-commendation.",
+      "outline": [
+        "2 Cor 10:1–6 · Weapons and obedience",
+        "2 Cor 10:7–11 · Authority for building up",
+        "2 Cor 10:12–18 · Measured boasting"
+      ],
+      "questions": "How does authority and its limits contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, critics and Christ",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 10:1–18"
+        },
+        {
+          "label": "To whom?",
+          "text": "Corinthians evaluating apostolic authority",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 10:1–18"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul responds to criticism of his presence, speech and authority.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 10:1–18"
+        },
+        {
+          "label": "When?",
+          "text": "Before a prospective visit; tone changes sharply from chapters 8–9.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 10:1–18"
+        },
+        {
+          "label": "Where?",
+          "text": "Corinth and Paul’s assigned sphere of mission.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 10:1–18"
+        },
+        {
+          "label": "Why?",
+          "text": "To distinguish Christ-given authority from self-commendation.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 10:1–18"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Weapons and obedience → Authority for building up → Measured boasting",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 10:1–18"
+        }
+      ]
+    },
+    {
+      "c": 11,
+      "title": "False apostles and foolish boasting",
+      "subtitle": "Paul contrasts his preaching and hardships with rivals, culminating in escape from Damascus.",
+      "overview": "Paul contrasts his preaching and hardships with rivals, culminating in escape from Damascus. To expose distorted gospel claims and redefine apostolic credentials.",
+      "outline": [
+        "2 Cor 11:1–6 · Another gospel",
+        "2 Cor 11:7–15 · Financial independence and deception",
+        "2 Cor 11:16–21 · The fool’s speech",
+        "2 Cor 11:22–33 · Boasting in weakness"
+      ],
+      "questions": "How does false apostles and foolish boasting contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, rival teachers, Eve, Satan, Aretas",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 11:1–33"
+        },
+        {
+          "label": "To whom?",
+          "text": "Corinthians vulnerable to rival claims",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 11:1–33"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul contrasts his preaching and hardships with rivals, culminating in escape from Damascus.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 11:1–33"
+        },
+        {
+          "label": "When?",
+          "text": "Past ministry episodes; present conflict in Corinth.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 11:1–33"
+        },
+        {
+          "label": "Where?",
+          "text": "Corinth, Damascus and other unnamed places of hardship.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 11:1–33"
+        },
+        {
+          "label": "Why?",
+          "text": "To expose distorted gospel claims and redefine apostolic credentials.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 11:1–33"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Another gospel → Financial independence and deception → The fool’s speech → Boasting in weakness",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 11:1–33"
+        }
+      ]
+    },
+    {
+      "c": 12,
+      "title": "Power perfected in weakness",
+      "subtitle": "Paul discusses extraordinary revelation, a thorn, signs of apostleship and his coming visit.",
+      "overview": "Paul discusses extraordinary revelation, a thorn, signs of apostleship and his coming visit. To reject prestige-based evaluation and display Christ’s sufficient grace.",
+      "outline": [
+        "2 Cor 12:1–6 · Revelation without self-exaltation",
+        "2 Cor 12:7–10 · Thorn and sufficient grace",
+        "2 Cor 12:11–18 · Apostolic signs and financial integrity",
+        "2 Cor 12:19–21 · Preparing for accountability"
+      ],
+      "questions": "How does power perfected in weakness contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, Christ, Titus, unnamed brother",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 12:1–21"
+        },
+        {
+          "label": "To whom?",
+          "text": "Corinthians, including critics and those needing repentance",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 12:1–21"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul discusses extraordinary revelation, a thorn, signs of apostleship and his coming visit.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 12:1–21"
+        },
+        {
+          "label": "When?",
+          "text": "A revelation fourteen years earlier; present preparation for a third visit.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 12:1–21"
+        },
+        {
+          "label": "Where?",
+          "text": "Heaven/paradise in the vision; Corinth as intended destination.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 12:1–21"
+        },
+        {
+          "label": "Why?",
+          "text": "To reject prestige-based evaluation and display Christ’s sufficient grace.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 12:1–21"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Revelation without self-exaltation → Thorn and sufficient grace → Apostolic signs and financial integrity → Preparing for accountability",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 12:1–21"
+        }
+      ]
+    },
+    {
+      "c": 13,
+      "title": "Examination, restoration and blessing",
+      "subtitle": "Paul warns of accountability, urges self-examination and closes with peace and blessing.",
+      "overview": "Paul warns of accountability, urges self-examination and closes with peace and blessing. To promote restoration so that severity will not be necessary.",
+      "outline": [
+        "2 Cor 13:1–4 · Weakness and divine power",
+        "2 Cor 13:5–10 · Examine yourselves",
+        "2 Cor 13:11–14 · Peace and triadic blessing"
+      ],
+      "questions": "How does examination, restoration and blessing contribute to Paul’s defense of his ministry? What distinguishes the explicit evidence from your inference?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, Christ, the Corinthians, all the saints",
+          "evidence": "Text explicit; identities qualified",
+          "refs": "2 Cor 13:1–14"
+        },
+        {
+          "label": "To whom?",
+          "text": "The church ahead of Paul’s visit",
+          "evidence": "Letter audience distinguished from narrated participants",
+          "refs": "2 Cor 13:1–14"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul warns of accountability, urges self-examination and closes with peace and blessing.",
+          "evidence": "Literary summary",
+          "refs": "2 Cor 13:1–14"
+        },
+        {
+          "label": "When?",
+          "text": "Before his third intended visit.",
+          "evidence": "Relative chronology; dates inferred where applicable",
+          "refs": "2 Cor 13:1–14"
+        },
+        {
+          "label": "Where?",
+          "text": "Corinth as destination; composition location inferred from earlier chapters.",
+          "evidence": "Textual setting; geographic inference identified",
+          "refs": "2 Cor 13:1–14"
+        },
+        {
+          "label": "Why?",
+          "text": "To promote restoration so that severity will not be necessary.",
+          "evidence": "Literary inference",
+          "refs": "2 Cor 13:1–14"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Weakness and divine power → Examine yourselves → Peace and triadic blessing",
+          "evidence": "Argument structure",
+          "refs": "2 Cor 13:1–14"
+        }
+      ]
+    }
+  ],
+  "frontMatter": [
+    {
+      "title": "Historical and literary setting",
+      "paragraphs": [
+        "Paul is the principal author; Timothy is named as co-sender (1:1). The audience includes Corinth and believers throughout Achaia.",
+        "Composition is commonly placed in Macedonia in the mid-50s CE. The exact dates of the painful visit, tearful letter and Titus’s journeys are reconstructed rather than explicitly supplied.",
+        "The shift at chapters 10–13 and apparent interruptions have led to composite-letter theories. Other scholars read the canonical letter as a unified rhetorical response. Neither reconstruction is required to follow the received text. See sources 1–3.",
+        "Distinguish Paul's specific apostolic defense from direct promises to every modern minister. The thorn, unnamed offender and rival teachers cannot be identified with certainty."
+      ]
+    }
+  ],
+  "appendices": [
+    {
+      "title": "Theological synthesis",
+      "paragraphs": [
+        "Suffering and divine consolation (1:3–11; 4:7–18; 12:7–10) reframe weakness through Christ’s death and resurrection.",
+        "New covenant and transformation (3:1–18), reconciliation and new creation (5:14–21), and holy allegiance (6:14–7:1) connect divine initiative with communal life.",
+        "Generosity and accountability (8–9) express grace and solidarity; authority is measured by edification (10:8; 13:10)."
+      ]
+    },
+    {
+      "title": "Interpretive cautions",
+      "paragraphs": [
+        "Do not identify the offender of chapter 2 with 1 Corinthians 5 as a certainty. Do not equate the thorn with a particular medical condition without evidence.",
+        "Do not use 8–9 as a prosperity guarantee or compulsory percentage. Paul expressly emphasizes willingness and available means.",
+        "The covenant contrast in chapter 3 is not a license for anti-Jewish prejudice; read its claims within Paul’s scriptural argument.",
+        "Check the textual apparatus and translation footnotes in authorized editions; this draft does not provide a full manuscript apparatus or complete Greek morphological analysis."
+      ]
+    }
+  ],
+  "glossary": [
+    [
+      "παράκλησις",
+      "paraklēsis",
+      "Comfort; encouragement in suffering",
+      "1:3–7"
+    ],
+    [
+      "θλῖψις",
+      "thlipsis",
+      "Affliction; pressure or distress",
+      "1:4,8"
+    ],
+    [
+      "ἀρραβών",
+      "arrabōn",
+      "Pledge; first installment guaranteeing fulfillment",
+      "1:22; 5:5"
+    ],
+    [
+      "καπηλεύω",
+      "kapēleuō",
+      "Peddle; trade in the message for gain",
+      "2:17"
+    ],
+    [
+      "διαθήκη",
+      "diathēkē",
+      "Covenant; new covenant in context",
+      "3:6"
+    ],
+    [
+      "γράμμα",
+      "gramma",
+      "Letter; written covenantal code in context",
+      "3:6"
+    ],
+    [
+      "πνεῦμα",
+      "pneuma",
+      "Spirit; the life-giving divine Spirit in context",
+      "3:6,17"
+    ],
+    [
+      "δόξα",
+      "doxa",
+      "Glory; divine splendor",
+      "3:7–18"
+    ],
+    [
+      "μεταμορφόω",
+      "metamorphoō",
+      "Transform; change into an image",
+      "3:18"
+    ],
+    [
+      "ὀστράκινος",
+      "ostrakinos",
+      "Made of clay; fragile earthen material",
+      "4:7"
+    ],
+    [
+      "βῆμα",
+      "bēma",
+      "Judgment seat; judicial platform",
+      "5:10"
+    ],
+    [
+      "καταλλαγή",
+      "katallagē",
+      "Reconciliation; restoration of relationship",
+      "5:18–19"
+    ],
+    [
+      "δικαιοσύνη",
+      "dikaiosynē",
+      "Righteousness; right standing or justice in context",
+      "5:21; 9:9–10"
+    ],
+    [
+      "ἑτεροζυγέω",
+      "heterozygeō",
+      "Be unequally yoked; incompatible association",
+      "6:14"
+    ],
+    [
+      "μετάνοια",
+      "metanoia",
+      "Repentance; change of direction",
+      "7:9–10"
+    ],
+    [
+      "χάρις",
+      "charis",
+      "Grace; favor, gift or gracious undertaking",
+      "8:1,6,9"
+    ],
+    [
+      "ἰσότης",
+      "isotēs",
+      "Equality; fairness in sharing",
+      "8:13–14"
+    ],
+    [
+      "κοινωνία",
+      "koinōnia",
+      "Participation; sharing or fellowship",
+      "8:4; 9:13; 13:14"
+    ],
+    [
+      "λογισμός",
+      "logismos",
+      "Reasoning; argument or calculation",
+      "10:4–5"
+    ],
+    [
+      "ἀσθένεια",
+      "astheneia",
+      "Weakness; vulnerability or lack of strength",
+      "11:30; 12:9"
+    ],
+    [
+      "σκόλοψ",
+      "skolops",
+      "Thorn or stake; affliction of unknown nature",
+      "12:7"
+    ],
+    [
+      "δύναμις",
+      "dynamis",
+      "Power; divine efficacy in weakness",
+      "12:9; 13:4"
+    ],
+    [
+      "δοκιμάζω",
+      "dokimazō",
+      "Test; examine for genuineness",
+      "13:5"
+    ]
+  ],
+  "workshops": [
+    {
+      "c": 1,
+      "paragraphs": [
+        "Read 2 Cor 1:1–24 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Acts 18:1–11; 1 Cor 1:1–3; Rom 8:17; 2 Cor 4:7–14; 1 Cor 16:5–7; 2 Cor 2:1–4. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports comfort and integrity; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 2,
+      "paragraphs": [
+        "Read 2 Cor 2:1–17 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare 2 Cor 1:23–24; 7:8–12; Matt 18:15–17; Gal 6:1; 2 Cor 7:5–7; 1 Cor 1:18. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports forgiveness and fragrance; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 3,
+      "paragraphs": [
+        "Read 2 Cor 3:1–18 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Jer 31:31–34; Ezek 36:26–27; Exod 34:29–35; Rom 8:1–4; Exod 34:33–35; Rom 12:2. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports the new covenant; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 4,
+      "paragraphs": [
+        "Read 2 Cor 4:1–18 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Gen 1:3; 2 Cor 3:18; Ps 116:10; Rom 8:11; Rom 8:18; Col 3:1–4. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports treasure in fragile vessels; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 5,
+      "paragraphs": [
+        "Read 2 Cor 5:1–21 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare 1 Cor 15:42–54; Rom 14:10–12; Rom 6:4–11; Gal 2:20; Isa 53:4–12; Rom 5:10–11. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports resurrection and reconciliation; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 6,
+      "paragraphs": [
+        "Read 2 Cor 6:1–18 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Isa 49:8; Heb 3:7–15; 2 Cor 4:7–12; 11:23–29; Lev 26:11–12; Isa 52:11; 1 Cor 10:14–22. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports the integrity of god’s servants; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 7,
+      "paragraphs": [
+        "Read 2 Cor 7:1–16 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare 2 Cor 6:16–18; 1 Thess 4:7; 2 Cor 2:12–13; 2 Cor 2:4; 2 Cor 8:6,16–17. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports godly grief and restoration; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 8,
+      "paragraphs": [
+        "Read 2 Cor 8:1–24 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Acts 20:35; Rom 15:25–27; Exod 16:18; Phil 2:5–8; 1 Cor 16:1–4; 2 Cor 9:3–5. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports grace and generosity; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 9,
+      "paragraphs": [
+        "Read 2 Cor 9:1–15 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare 2 Cor 8:10–12; 1 Cor 16:2; Ps 112:9; Prov 11:24–25; Rom 15:26–27; 2 Cor 8:4. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports willing giving and thanksgiving; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 10,
+      "paragraphs": [
+        "Read 2 Cor 10:1–18 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Eph 6:10–18; 2 Cor 13:10; 2 Cor 12:19; 13:10; Jer 9:23–24; 1 Cor 1:31. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports authority and its limits; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 11,
+      "paragraphs": [
+        "Read 2 Cor 11:1–33 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Gen 3:1–6; Gal 1:6–9; 1 Cor 9:3–18; Phil 4:15–16; 2 Cor 10:12; 12:11; Acts 9:23–25; Gal 1:17. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports false apostles and foolish boasting; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 12,
+      "paragraphs": [
+        "Read 2 Cor 12:1–21 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Acts 22:17–21; 2 Cor 11:30; 2 Cor 4:7; Phil 4:13; 1 Cor 4:14–16; 2 Cor 8:16–24; 2 Cor 13:1–10; Gal 5:19–21. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports power perfected in weakness; distinguish historical meaning from contemporary application."
+      ]
+    },
+    {
+      "c": 13,
+      "paragraphs": [
+        "Read 2 Cor 13:1–14 in authorized NASB and ESV editions. Trace the pronouns, contrasts and connective words.",
+        "Compare Deut 19:15; 2 Cor 12:9; 1 Cor 11:28; 2 Cor 10:8; Rom 15:5–6; Phil 2:1–2. Distinguish quotations, allusions and thematic connections.",
+        "Explain how the argument of this chapter supports examination, restoration and blessing; distinguish historical meaning from contemporary application."
+      ]
+    }
+  ],
+  "chapterComparisons": [
+    {
+      "c": 1,
+      "ref": "2 Cor 1:22",
+      "note": "NASB and ESV render the Spirit as a pledge or guarantee; compare 5:5 and the commercial sense of ἀρραβών."
+    },
+    {
+      "c": 2,
+      "ref": "2 Cor 2:14",
+      "note": "Compare triumphal-procession wording in authorized NASB and ESV editions; the metaphor does not by itself settle Paul’s role as captive or participant."
+    },
+    {
+      "c": 3,
+      "ref": "2 Cor 3:18",
+      "note": "Compare the translations and footnotes for beholding or reflecting glory; the middle participle κατοπτριζόμενοι allows interpretive discussion."
+    },
+    {
+      "c": 4,
+      "ref": "2 Cor 4:17",
+      "note": "Compare the relative force of momentary affliction and the weight of glory; Paul’s contrast is eschatological."
+    },
+    {
+      "c": 5,
+      "ref": "2 Cor 5:21",
+      "note": "Compare how NASB and ESV express becoming God’s righteousness in Christ; distinguish wording from atonement theories."
+    },
+    {
+      "c": 6,
+      "ref": "2 Cor 6:14",
+      "note": "Compare the unequal-yoke wording and its metaphorical application beyond any one relationship."
+    },
+    {
+      "c": 7,
+      "ref": "2 Cor 7:10",
+      "note": "Compare the wording of repentance and regret; trace the different consequences of the two forms of grief."
+    },
+    {
+      "c": 8,
+      "ref": "2 Cor 8:13–14",
+      "note": "Compare NASB and ESV’s rendering of ἰσότης as fairness or equality; read both verses together."
+    },
+    {
+      "c": 9,
+      "ref": "2 Cor 9:7",
+      "note": "Compare the language of decision, reluctance and compulsion in both translations."
+    },
+    {
+      "c": 10,
+      "ref": "2 Cor 10:5",
+      "note": "Compare translations of arguments/speculations and the participial structure of taking thoughts captive."
+    },
+    {
+      "c": 11,
+      "ref": "2 Cor 11:5",
+      "note": "Compare the ironic designation of the rival apostles and related footnotes."
+    },
+    {
+      "c": 12,
+      "ref": "2 Cor 12:9",
+      "note": "Compare the perfect-tense verb of Christ’s speech and the renderings of power made perfect in weakness."
+    },
+    {
+      "c": 13,
+      "ref": "2 Cor 13:14",
+      "note": "Compare the closing benediction; verse numbering differs in some textual traditions."
+    }
+  ],
+  "translationPolicy": "Read NASB and ESV using authorized editions where available. No running NASB/ESV text is redistributed; the existing BSB and KJV packs supply native preview. Translation notes compare selected renderings without reproducing copyrighted text.",
+  "bookContext": [
+    {
+      "label": "Who?",
+      "text": "Paul, with Timothy as co-sender; Titus is a key coworker.",
+      "evidence": "Text explicit; identities qualified",
+      "refs": "2 Cor 1:1; 2:12–13; 7:5–16; 8–13; Rom 15:25–27; sources 1–3"
+    },
+    {
+      "label": "To whom?",
+      "text": "The church of God in Corinth and believers throughout Achaia (1:1).",
+      "evidence": "Letter audience distinguished from narrated participants",
+      "refs": "2 Cor 1:1; 2:12–13; 7:5–16; 8–13; Rom 15:25–27; sources 1–3"
+    },
+    {
+      "label": "What happened / what is taught?",
+      "text": "A strained relationship is addressed through explanation, reconciliation, the Jerusalem collection and defense of apostolic ministry.",
+      "evidence": "Literary summary",
+      "refs": "2 Cor 1:1; 2:12–13; 7:5–16; 8–13; Rom 15:25–27; sources 1–3"
+    },
+    {
+      "label": "When?",
+      "text": "Mid-50s CE, commonly around AD 55–56; relative chronology is reconstructed from 1 Corinthians and 2 Corinthians.",
+      "evidence": "Relative chronology; dates inferred where applicable",
+      "refs": "2 Cor 1:1; 2:12–13; 7:5–16; 8–13; Rom 15:25–27; sources 1–3"
+    },
+    {
+      "label": "Where?",
+      "text": "Corinth and Achaia as audience; Macedonia probable composition setting; Troas and Asia referenced; Jerusalem collection destination inferred with Romans 15.",
+      "evidence": "Textual setting; geographic inference identified",
+      "refs": "2 Cor 1:1; 2:12–13; 7:5–16; 8–13; Rom 15:25–27; sources 1–3"
+    },
+    {
+      "label": "Why?",
+      "text": "To restore trust, complete the collection and correct competing claims to authority and gospel fidelity.",
+      "evidence": "Literary inference",
+      "refs": "2 Cor 1:1; 2:12–13; 7:5–16; 8–13; Rom 15:25–27; sources 1–3"
+    },
+    {
+      "label": "How / literary connection?",
+      "text": "1–7: relationships and ministry → 8–9: grace and collection → 10–13: authority, weakness and restoration.",
+      "evidence": "Argument structure",
+      "refs": "2 Cor 1:1; 2:12–13; 7:5–16; 8–13; Rom 15:25–27; sources 1–3"
+    }
+  ],
+  "contextStandard": {
+    "version": 1,
+    "required": [
+      "who",
+      "audience",
+      "what",
+      "when",
+      "where",
+      "why",
+      "how"
+    ],
+    "rule": "Distinguish explicit evidence, historical reconstruction, and literary inference."
+  }
+}

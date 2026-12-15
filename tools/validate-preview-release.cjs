@@ -1,0 +1,67 @@
+// Consolidated preview release gate. Executes the actual generated Genesis installer
+// using the checked-in resources and in-memory storage; no production data is modified.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const dir=process.argv[2];
+const read=f=>fs.readFileSync(path.join(dir,f),'utf8');
+const app=read('app.js');
+new vm.Script(app);
+new vm.Script(read('sw.js'));
+const ver=JSON.parse(read('version.json')).v;
+assert(read('index.html').includes('app.js?v='+ver));
+assert(read('sw.js').includes('app.js?v='+ver));
+assert(app.includes('verboFamilyModel')&&app.includes('verboFamilyView'));
+const match=app.match(/const books=(\[[^\n]*?\]),imp=e\(i,\["imp"\]\)/);
+assert(match,'Research catalog not found');
+const catalog=JSON.parse(match[1]);
+const keys=new Set();
+for(const row of catalog){
+  assert(!keys.has(row.key),'Duplicate catalog key '+row.key);keys.add(row.key);
+  const action=app.match(new RegExp('\\b'+row.key+':\\(\\)=>this\\.(install\\w+Pilot)\\(\\)'));
+  assert(action,row.key+' missing installer binding');
+  const start=app.indexOf('async '+action[1]+'()');
+  assert(start>=0,row.key+' missing installer');
+  const next=app.indexOf('\n  async install',start+10);
+  const end=app.indexOf('\n  exegesisIs',start+10);
+  const ends=[next,end].filter(x=>x>start);
+  assert(ends.length,row.key+' installer boundary missing');
+  const method=app.slice(start,Math.min(...ends));
+  const resource=method.match(/fetch\('(?:\.\/)?(resources\/[^'?]+\.json)/);
+  assert(resource,row.key+' missing resource path');
+  const data=JSON.parse(read(resource[1]));
+  assert(Array.isArray(data.verses)&&data.verses.length>0,row.key+' empty dataset');
+  assert.equal(new Set(data.verses.map(v=>v.c+':'+v.v)).size,data.verses.length,row.key+' duplicate anchors');
+  assert(Array.isArray(data.chapterOverviews)&&data.chapterOverviews.length>0,row.key+' missing overviews');
+  assert(app.includes(row.label+':'),row.key+' missing offline label');
+}
+assert(keys.has('genesis'));
+assert.equal((app.match(/this\.exegesisIsGenesis\(\)\?'verbo2\.genesis\.marks\.v1'/g)||[]).length,2);
+assert(app.includes('this.exegesisIsGenesis()?50:'));
+assert(app.includes('exegesisBook(){return this.exegesisIsGenesis()?0:'));
+assert(app.includes("exegesisTitle(){return this.exegesisIsGenesis()?'Genesis':"));
+const start=app.indexOf('async installGenesisPilot()');
+const end=app.indexOf('\n  exegesisIsGenesis()',start);
+assert(start>=0&&end>start);
+const saved=new Map(),state={imports:[]},messages=[];
+const ctx={Blob,console,fetch:async url=>({ok:true,json:async()=>JSON.parse(read(String(url).split('?')[0]))})};
+const Installer=vm.runInNewContext('(class {'+app.slice(start,end)+'})',ctx);
+const instance=new Installer();
+instance.st=()=>state;
+instance.say=s=>messages.push(s);
+instance.setState=p=>Object.assign(state,p);
+instance.fPut=async(k,v)=>{saved.set(k,v);return true;};
+instance.impOpen=id=>{instance.opened=id;};
+(async()=>{
+  await instance.installGenesisPilot();
+  const id='verbo-genesis-pilot-v5';
+  assert.equal(instance.opened,id,messages.join(' | '));
+  assert.equal(state.imports[0].id,id);
+  const doc=JSON.parse(await saved.get(id).text());
+  const ix=JSON.parse(await saved.get('cx:'+id).text());
+  assert.equal(Object.keys(ix.sec).length,50);
+  assert.equal(Object.values(ix.sec).reduce((n,a)=>n+a.length,0),1533);
+  assert(doc.chapters[50].h.includes('Gen.50.26'));
+  assert(doc.chapters[1].h.includes('data-eph-quote="0.1.1"'));
+  await instance.installGenesisPilot();
+  assert.equal(state.imports.length,1);
+  console.log('Consolidated gate passed: '+catalog.length+' catalog entries; Genesis installation, 50 chapters, 1533 indexed verses, offline reopening; syntax and version checks.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

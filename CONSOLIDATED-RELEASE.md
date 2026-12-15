@@ -1,0 +1,7 @@
+# Consolidated Verbo V2 release
+
+Production V2 is the canonical release source. The December 15, 2026 consolidation preserves the existing production app storage namespace (verbo2) and integrates the native Exegesis reader and library from the validated research branch. The previous V2 and research branch heads are retained as both parents of the merge commit.
+
+Build order: research resources and photographs; Numbers and Luke; Word Family Explorer (the research branch already contains the definition-first drawer); production study sections; production Words drawer and dedicated Lexicon tabs; catalog validation; preloaded library generation. The production-only build-production-lexicon.cjs script is retained for history but not run against the merged bundle because the definition-first changes already exist. The Pages workflow builds one validated release and publishes an isolated preview copy, so the preview cannot silently introduce unreviewed source into production. For a future release, merge reviewed source changes into v2 and trigger Pages publication.
+
+Storage: the production namespace, PWA manifest and shared Bible pack paths are unchanged. Preview-specific notes, marks and saved tabs are not automatically migrated to production; preview continues to use its isolated namespace. The research editions retain their draft/research labels; build validation is not independent scholarly or mobile-browser review.
