@@ -2,7 +2,7 @@
   "id": "ephesians-exegesis-pilot",
   "title": "Ephesians: Verse-by-Verse Exegesis",
   "author": "Verbo pilot · AI-assisted editorial draft",
-  "version": 3,
+  "version": 4,
   "osis": "Eph",
   "editorialStatus": "AI-assisted editorial draft; not independently peer reviewed. Bracketed numbers refer to the bibliography; citations are not endorsements of every interpretation.",
   "verses": [
@@ -1462,5 +1462,459 @@
       "title": "How to read this commentary",
       "text": "Read the six chapters in literary context. Chapters 1–3 explain God's saving purpose in Christ and the unity of his people; chapters 4–6 describe the corresponding way of life. The verse notes are an AI-assisted editorial synthesis, not independently peer-reviewed. Use Verbo's installed translations for the full Scripture text."
     }
-  ]
+  ],
+  "passages": [
+    {
+      "c": 1,
+      "from": 1,
+      "to": 2,
+      "title": "The apostolic greeting",
+      "body": "The opening establishes the letter’s authority and identifies its readers by their relationship to Christ. Grace and peace anticipate the divine gift and reconciliation developed throughout the letter. Reading focus: Read Acts 19 alongside the greeting, but do not assume the original circulation was limited to one congregation. [1–4]"
+    },
+    {
+      "c": 1,
+      "from": 3,
+      "to": 14,
+      "title": "One long blessing",
+      "body": "In Greek these verses form an extended sentence of praise. Its movement is from the Father’s purpose through the Son’s redemption to the Spirit’s pledge, with repeated refrains directing glory to God. The divisions are helpful but do not imply independent divine activities. Reading focus: Trace the repeated language of being in Christ and the praise refrains in verses 6, 12 and 14. [3, 5]"
+    },
+    {
+      "c": 1,
+      "from": 15,
+      "to": 23,
+      "title": "Prayer for enlightened understanding",
+      "body": "The blessing becomes intercession. The writer desires not a different gospel but deeper comprehension of the hope, inheritance and power already disclosed, culminating in Christ’s exaltation over every rival authority. Reading focus: Notice the movement from knowledge to resurrection and from Christ’s reign to the church’s identity. [3, 5]"
+    },
+    {
+      "c": 2,
+      "from": 1,
+      "to": 10,
+      "title": "Salvation as new creation",
+      "body": "Verses 1–3 delay the resolution of the sentence until God’s merciful intervention in verses 4–5. The contrast between former conduct and the good works of verse 10 frames salvation as a transformed way of life. Reading focus: Distinguish the source, means, result and purpose of salvation; do not isolate verses 8–9 from verse 10. [5, 6]"
+    },
+    {
+      "c": 2,
+      "from": 11,
+      "to": 22,
+      "title": "The one new humanity",
+      "body": "The focus moves from personal alienation to the historical separation of Gentiles from Israel. Christ’s cross creates peace with God and between peoples, resulting in shared citizenship, family membership and a living temple. Reading focus: Read the imagery as cumulative, not as a claim that Gentiles become ethnically Jewish or that Jews cease to exist. [1, 3]"
+    },
+    {
+      "c": 3,
+      "from": 1,
+      "to": 13,
+      "title": "The stewardship of the mystery",
+      "body": "Verse 1 begins a prayer or explanatory sentence interrupted by an account of Paul’s commission; verse 14 resumes the prayer. The digression explains why Gentile inclusion is central to his imprisonment and ministry. Reading focus: Compare the three compound nouns in verse 6; the revealed mystery is concrete and communal, not a hidden code. [1, 3]"
+    },
+    {
+      "c": 3,
+      "from": 14,
+      "to": 21,
+      "title": "A prayer for strength and fullness",
+      "body": "The prayer proceeds from the Father through the Spirit to Christ dwelling in believers, ending in praise of divine power. Its desired outcome is a community grounded in love and growing toward God’s fullness. Reading focus: Observe that comprehension is shared with all the saints, not pursued as an isolated mystical achievement. [3, 5]"
+    },
+    {
+      "c": 4,
+      "from": 1,
+      "to": 6,
+      "title": "Preserving the unity of the Spirit",
+      "body": "The ethical appeal follows the divine initiative of chapters 1–3. Seven unities anchor a community that must practice humility, patience and peace. Unity is something received and actively maintained. Reading focus: Distinguish unity of the Spirit (4:3) from unity of mature faith (4:13): the gift precedes the task."
+    },
+    {
+      "c": 4,
+      "from": 7,
+      "to": 16,
+      "title": "Gifts from the ascended Christ",
+      "body": "The movement from one to each shows that unity does not mean uniformity. The risen and ascended Christ gives ministers and gifts so that the entire community becomes mature and mutually supportive. Reading focus: Read Psalm 68:18 with verse 8 and observe how verses 12–16 define the purpose of ministry. [5, 7]"
+    },
+    {
+      "c": 4,
+      "from": 17,
+      "to": 24,
+      "title": "Putting off the old and putting on the new",
+      "body": "The author contrasts the former Gentile way of life with what the readers learned in Christ. The vocabulary of clothing and renewal describes a comprehensive change of identity and conduct. Reading focus: The address is to Gentile believers; the critique concerns their former practices, not their ethnicity."
+    },
+    {
+      "c": 4,
+      "from": 25,
+      "to": 32,
+      "title": "Concrete practices of the new life",
+      "body": "The concluding instructions repeatedly replace destructive actions with practices that build the community. Their rationale is membership in one body and God’s prior forgiveness in Christ. Reading focus: Notice the positive alternative in each instruction; repentance is more than stopping a harmful behavior."
+    },
+    {
+      "c": 5,
+      "from": 1,
+      "to": 7,
+      "title": "Imitating God through love",
+      "body": "The appeal to imitate God follows immediately from forgiveness in 4:32. Christ’s self-offering provides the positive pattern; exploitation, impurity and idolatrous greed contradict it. Reading focus: Read the warnings within the letter’s pattern of grace followed by ethical transformation."
+    },
+    {
+      "c": 5,
+      "from": 8,
+      "to": 14,
+      "title": "Living as children of light",
+      "body": "The writer contrasts the readers’ former identity with their new identity in the Lord. Light produces discernible fruit, exposes darkness and calls the sleeper to awaken. Reading focus: The passage’s image is moral and revelatory: light makes conduct visible rather than authorizing invasive surveillance."
+    },
+    {
+      "c": 5,
+      "from": 15,
+      "to": 21,
+      "title": "Wisdom and the Spirit-filled community",
+      "body": "A series of contrasts distinguishes foolish and wise living, drunkenness and Spirit-filled life. Participles following the imperative in verse 18 describe worship, gratitude and mutual submission. Reading focus: Read verses 18–21 together before interpreting the household instructions that follow."
+    },
+    {
+      "c": 5,
+      "from": 22,
+      "to": 33,
+      "title": "Marriage in light of Christ and the church",
+      "body": "The instructions employ familiar household roles but interpret them through Christ’s relation to the church. The longest instruction is addressed to husbands and centers on sacrificial love. The passage cannot legitimately authorize abuse, coercion or compulsory exposure to danger. Reading focus: Read 5:21 with the whole unit, and Genesis 2:24 with verses 31–32. Compare different interpretations of headship. [8, 9]"
+    },
+    {
+      "c": 6,
+      "from": 1,
+      "to": 9,
+      "title": "Children, parents, enslaved people and masters",
+      "body": "The household instructions address persons of lower and higher social power. Roman slavery was a coercive institution, and this passage regulates existing relationships without explicitly abolishing the institution. Modern application must distinguish historical description, ethical principle and the rejection of slavery and abuse. Reading focus: Read the repeated references to the Lord and the prohibition of threats in verse 9. The text does not endorse human ownership as a moral ideal. [9]"
+    },
+    {
+      "c": 6,
+      "from": 10,
+      "to": 20,
+      "title": "The armor of God",
+      "body": "The final major exhortation shifts to spiritual resistance. The repeated commands to stand emphasize endurance rather than physical conquest. The armor draws on scriptural divine-warrior imagery as well as familiar military equipment; prayer is integral, not an optional appendix. Reading focus: Compare Isaiah 11:5, 52:7 and 59:17. The enemy is not human flesh and blood, so the passage cannot justify violence against people."
+    },
+    {
+      "c": 6,
+      "from": 21,
+      "to": 24,
+      "title": "The messenger and final blessing",
+      "body": "The conclusion restores the personal setting through Tychicus and closes with peace, love, faith and grace. These terms echo the greeting and summarize the communal shape of the letter. Reading focus: Notice how the closing blessing returns to themes introduced in 1:2 and 1:15."
+    }
+  ],
+  "chapterOverviews": [
+    {
+      "c": 1,
+      "title": "Blessed in Christ",
+      "subtitle": "Election, redemption, inheritance and the supremacy of Jesus",
+      "overview": "The letter begins with God’s action before it asks anything of its readers. The Father’s purpose, Christ’s saving work and the Spirit’s pledge establish the community’s identity; prayer asks that believers recognize the power already displayed in the risen Christ.",
+      "outline": [
+        "1:1-2 • The apostolic greeting",
+        "1:3-14 • One long blessing",
+        "1:15-23 • Prayer for enlightened understanding"
+      ],
+      "questions": "What is the stated purpose of election? How do the three praise refrains shape the argument? What does Christ’s exaltation mean for the church?"
+    },
+    {
+      "c": 2,
+      "title": "From death to life",
+      "subtitle": "Grace creates a reconciled people and a dwelling for God",
+      "overview": "Grace changes both the individual’s former condition and the community’s former division. The chapter moves from death to shared life and from alienation to one reconciled dwelling. God’s initiative creates a people whose good works and unity display his mercy.",
+      "outline": [
+        "2:1-10 • Salvation as new creation",
+        "2:11-22 • The one new humanity"
+      ],
+      "questions": "How does the former walk in 2:2 contrast with 2:10? What does the cross reconcile in 2:16? What is the role of the Spirit in 2:18–22?"
+    },
+    {
+      "c": 3,
+      "title": "The mystery revealed",
+      "subtitle": "Equal participation in the gospel and a prayer for fullness",
+      "overview": "The author explains the mystery of Christ as Gentile equality in the gospel, then prays that the whole church may be strengthened to grasp Christ’s love. The chapter ties mission, suffering and shared understanding to God’s eternal plan.",
+      "outline": [
+        "3:1-13 • The stewardship of the mystery",
+        "3:14-21 • A prayer for strength and fullness"
+      ],
+      "questions": "What exactly is the mystery in 3:6? Why does Paul’s imprisonment matter for the readers? How does the prayer define divine power?"
+    },
+    {
+      "c": 4,
+      "title": "Walk worthy of the calling",
+      "subtitle": "Unity, Christ’s gifts, maturity and the renewed life",
+      "overview": "The appeal to live worthily proceeds from the unity already given by the Spirit. Christ’s gifts equip the entire body, and the old life gives way to renewed conduct marked by truthfulness, generosity, forgiveness and love.",
+      "outline": [
+        "4:1-6 • Preserving the unity of the Spirit",
+        "4:7-16 • Gifts from the ascended Christ",
+        "4:17-24 • Putting off the old and putting on the new",
+        "4:25-32 • Concrete practices of the new life"
+      ],
+      "questions": "How does the unity of 4:3 relate to the goal in 4:13? Who does ministry in 4:12–16? How do the positive alternatives in 4:25–32 build community?"
+    },
+    {
+      "c": 5,
+      "title": "Walk in love, light and wisdom",
+      "subtitle": "Imitation of God, Spirit-filled worship and the marriage analogy",
+      "overview": "Love, light and wisdom characterize the new walk. The Spirit-filled community expresses worship, gratitude and submission under Christ. The marriage instructions draw their controlling analogy from Christ’s sacrificial care for the church.",
+      "outline": [
+        "5:1-7 • Imitating God through love",
+        "5:8-14 • Living as children of light",
+        "5:15-21 • Wisdom and the Spirit-filled community",
+        "5:22-33 • Marriage in light of Christ and the church"
+      ],
+      "questions": "How does 5:2 define love? Which participles follow the command in 5:18? How does Christ’s sacrifice govern the marriage analogy?"
+    },
+    {
+      "c": 6,
+      "title": "Stand in the Lord",
+      "subtitle": "Household responsibility, spiritual conflict, prayer and benediction",
+      "overview": "The final chapter extends accountability to the household, then urges the church to stand in God’s strength against spiritual evil. Prayer sustains faithful resistance and gospel proclamation. The letter ends with personal encouragement and a blessing.",
+      "outline": [
+        "6:1-9 • Children, parents, enslaved people and masters",
+        "6:10-20 • The armor of God",
+        "6:21-24 • The messenger and final blessing"
+      ],
+      "questions": "How does 6:9 restrain the powerful? Why does 6:12 matter for the interpretation of armor? How is prayer linked with standing and mission?"
+    }
+  ],
+  "frontMatter": [
+    {
+      "title": "Introduction and historical setting",
+      "paragraphs": [
+        "The letter identifies Paul as its author (1:1; 3:1) and speaks of imprisonment (3:1; 4:1; 6:20). Traditional Pauline authorship places it around AD 60–63, commonly in Rome; Caesarea has also been proposed. Some scholars argue that a later Pauline disciple wrote it around AD 70–100, citing vocabulary, sentence style, its relationship to Colossians and ecclesiology. The text’s self-identification and thematic links to other Pauline letters support the traditional view. This study uses Paul as the letter’s stated author without claiming that the historical question is settled. [1, 3, 9] The earliest witnesses do not all contain the destination phrase at 1:1. The general address and absence of individual greetings support, but do not prove, a circular-letter hypothesis. The traditional Ephesian association remains historically significant. [1, 4]"
+      ]
+    },
+    {
+      "title": "Ephesus and the Roman world",
+      "paragraphs": [
+        "Ephesus, near present-day Selçuk in western Türkiye, was a major ancient city of Roman Asia. Its public monuments, temple culture and commerce help contextualize Acts 19, where the preaching associated with Paul disrupts the trade in Artemis shrines. The archaeological site preserves remains from several historical periods; surviving structures should not all be assumed to look as they did in Paul’s lifetime. [2]",
+        "Historical anchors from Acts Acts 18:18–28 Paul visits Ephesus; Priscilla and Aquila instruct Apollos.",
+        "Acts 19:1–20 Paul teaches in the city; the narrative emphasizes conversion and the rejection of magic.",
+        "Acts 19:23–41 Conflict arises around Artemis-related commerce and the theater becomes the setting of public unrest.",
+        "Acts 20:17–38 Paul addresses the Ephesian elders at Miletus.",
+        "Acts 28:16–31 Paul is held in Rome, a plausible context for the traditional dating of the letter.",
+        "Literary genre and audience The work is a Greek epistle combining greeting, extended blessing, intercession, doctrinal exposition, exhortation, household instruction and benediction. Its Gentile readers are specifically addressed in 2:11 and 3:1. The argument nevertheless embraces Jewish and Gentile believers as one body. Read it as a sustained letter, not a collection of unrelated maxims. [1, 3, 9]"
+      ]
+    },
+    {
+      "title": "Exegetical method",
+      "paragraphs": [
+        "01 Observe the passage — Read the whole unit in BSB, BLB and KJV; consult the interlinear where available. Identify speakers, recipients, repeated words, contrasts, conjunctions, commands and reasons.",
+        "02 Establish context Locate the unit in the argument of the letter, then examine its historical setting and relevant Old Testament texts.",
+        "03 Analyze language Use the Greek text to distinguish lemma, inflected form, syntax and semantic range. Do not derive a word’s meaning mechanically from its roots.",
+        "04 Interpret and test State the most likely contextual meaning. Consider plausible alternatives, textual variants and the strength of the evidence. Let cross-references clarify rather than replace the immediate context.",
+        "05 Apply responsibly Separate original meaning from contemporary application. Ask how the teaching shapes faith, relationships, church life and ethical conduct without importing modern assumptions into the ancient text."
+      ]
+    }
+  ],
+  "appendices": [
+    {
+      "title": "Theological synthesis",
+      "paragraphs": [
+        "The letter’s dominant theological themes are interconnected. The following synthesis is a reading of the whole argument, not a substitute for the individual passages.",
+        "Union with Christ • 1:3–14; 2:4–10 The repeated in-Christ language describes the location of saving benefits and communal identity. Believers share in Christ’s resurrection life while awaiting the completion of redemption.",
+        "Grace and obedience • 2:8–10; 4:1; 5:1–2 Grace precedes obedience. The letter rejects works as the source of salvation while insisting that God’s new creation is directed toward good works. The two claims must not be separated.",
+        "Reconciliation and the church • 2:11–22; 3:6; 4:1–16 The cross reconciles to God and forms a community across ethnic boundaries. The church is described as body, family and temple. Each metaphor adds a dimension: mutual dependence, belonging and divine presence.",
+        "The Father, Son and Spirit • 1:3–14; 2:18; 3:14–19; 4:4–6 The three are repeatedly distinguished and associated in the work of salvation, access and unity. The letter contributes to later Trinitarian theology without using its later technical vocabulary.",
+        "Already and not yet • 1:13–14; 2:6; 4:30 Believers already share Christ’s life and the Spirit’s seal, while future redemption remains anticipated. The resulting tension explains why the exalted community still struggles and needs growth.",
+        "Spiritual conflict and peace • 2:14–18; 6:10–20 Christ’s supremacy grounds resistance to evil. The adversary is not human flesh and blood. Truth, righteousness, faith, salvation, gospel peace, Scripture and prayer characterize the community’s response."
+      ]
+    },
+    {
+      "title": "Interpretive questions and debates",
+      "paragraphs": [
+        "Election and predestination (1:4–5, 11) Reformed readings commonly emphasize God’s unconditional choice of persons; Arminian readings stress election in Christ with the response of faith; corporate-election accounts emphasize the chosen community. The text explicitly affirms divine initiative and the goal of holiness. It does not directly lay out every later systematic distinction.",
+        "Faith and works (2:8–10) Protestant traditions commonly distinguish justification by faith from its fruit in works. Catholic and Orthodox accounts emphasize grace-enabled participation and transformation. All readings must reckon with the passage’s denial of self-originating salvation and its positive goal of good works.",
+        "Gifts and ministry (4:11–16) Continuationist and cessationist interpreters"
+      ]
+    },
+    {
+      "title": "Textual and syntactical issues",
+      "paragraphs": [
+        "1:1 • Destination P46, Sinaiticus in its first hand and Vaticanus in its first hand are important witnesses to the omission of the destination phrase. This affects reconstruction of the original audience, not the letter’s Christ-centered greeting. [1, 4]",
+        "1:4–5 • Punctuation The phrase concerning love can be attached to holiness in verse 4 or to predestination in verse 5. Ancient manuscripts did not use modern punctuation consistently, so punctuation in translations is an editorial interpretation.",
+        "2:8 • Pronoun agreement The neuter demonstrative touto is naturally taken as referring to the preceding saving event rather than directly agreeing in gender with either feminine noun. The grammatical observation does not by itself resolve all theological questions about the origin of faith. [5, 6]",
+        "4:8–10 • Psalm citation and descent Compare Psalm 68:18 with the adapted citation, and distinguish the different possible relationships between the lower regions and the earth. The passage’s clear assertion is the same Christ descended and ascended.",
+        "5:9 • Light or Spirit The critical text reads light; other witnesses read Spirit. The surrounding repeated light vocabulary favors the critical reading. This is not a contradiction of Galatians 5:22. [5]",
+        "5:21–22 • The submission verb SBLGNT prints no independent verb in 5:22. Gurry’s 2021 study argues for the third-person imperative as original; the variant is genuinely debated. Compare translations and distinguish the textual question from the broader theological one. [5, 8]",
+        "5:30 • Longer and shorter readings The longer reading adds a phrase about flesh and bones reminiscent of Genesis 2:23. Critical editions generally prefer the shorter form. Compare the next verse’s explicit Genesis citation. [5]"
+      ]
+    },
+    {
+      "title": "Further scholarly reading",
+      "paragraphs": [
+        "Harold W. Hoehner, Ephesians: An Exegetical Commentary (Baker Academic, 2002); Andrew T. Lincoln, Ephesians, Word Biblical Commentary 42 (Word, 1990); Frank Thielman, Ephesians, Baker Exegetical Commentary on the New Testament (Baker Academic, 2010); S. M. Baugh, Ephesians, Evangelical Exegetical Commentary (Lexham, 2016). These are suggested for deeper study, not citations to verified page-level claims."
+      ]
+    }
+  ],
+  "glossary": [
+    [
+      "χάρις",
+      "charis",
+      "grace, favor",
+      "1:2; 2:8"
+    ],
+    [
+      "ἐκλέγομαι",
+      "eklegomai",
+      "choose",
+      "1:4"
+    ],
+    [
+      "υἱοθεσία",
+      "huiothesia",
+      "adoption, filial standing",
+      "1:5"
+    ],
+    [
+      "ἀπολύτρωσις",
+      "apolytrōsis",
+      "redemption, release",
+      "1:7"
+    ],
+    [
+      "μυστήριον",
+      "mystērion",
+      "revealed divine mystery",
+      "1:9; 3:6"
+    ],
+    [
+      "ἀνακεφαλαιόω",
+      "anakephalaioō",
+      "sum up, bring together",
+      "1:10"
+    ],
+    [
+      "ἀρραβών",
+      "arrabōn",
+      "pledge, first installment",
+      "1:14"
+    ],
+    [
+      "περιπατέω",
+      "peripateō",
+      "walk; conduct one’s life",
+      "2:2, 10; 4:1"
+    ],
+    [
+      "πίστις",
+      "pistis",
+      "faith, trust",
+      "2:8; 6:16"
+    ],
+    [
+      "ποίημα",
+      "poiēma",
+      "something made",
+      "2:10"
+    ],
+    [
+      "προσαγωγή",
+      "prosagōgē",
+      "access, approach",
+      "2:18; 3:12"
+    ],
+    [
+      "οἰκονομία",
+      "oikonomia",
+      "administration, stewardship",
+      "1:10; 3:2"
+    ],
+    [
+      "πολυποίκιλος",
+      "polypoikilos",
+      "richly varied, manifold",
+      "3:10"
+    ],
+    [
+      "κεφαλή",
+      "kephalē",
+      "head; metaphorical headship",
+      "4:15; 5:23"
+    ],
+    [
+      "ἀληθεύω",
+      "alētheuō",
+      "speak or practice truth",
+      "4:15"
+    ],
+    [
+      "πληρόω",
+      "plēroō",
+      "fill, fulfill",
+      "5:18"
+    ],
+    [
+      "ὑποτάσσω",
+      "hypotassō",
+      "subject, submit",
+      "5:21"
+    ],
+    [
+      "πανοπλία",
+      "panoplia",
+      "full armor",
+      "6:11, 13"
+    ],
+    [
+      "παρρησία",
+      "parrēsia",
+      "boldness, openness",
+      "3:12; 6:19"
+    ],
+    [
+      "ἀφθαρσία",
+      "aphtharsia",
+      "incorruptibility",
+      "6:24"
+    ]
+  ],
+  "workshops": [
+    {
+      "c": 4,
+      "paragraphs": [
+        "Trace the logic of the commands Compare 4:25, 28 and 32. In each case identify the behavior rejected, the behavior required, and the reason for it. Explain why the letter is concerned with building up others rather than merely avoiding wrongdoing.",
+        "Test a contemporary application A church member discovers a serious falsehood. Apply 4:15, 25–29 and 32: what does truthfulness require, what kind of speech builds up, and how can forgiveness coexist with accountability? Do not confuse unity with concealment.",
+        "Summarize the chapter The calling already received creates a responsibility to preserve unity. Christ’s gifts equip the members to grow together; renewed minds produce renewed relationships."
+      ]
+    },
+    {
+      "c": 5,
+      "paragraphs": [
+        "Follow the Spirit-filled sentence Compare 5:18–21 in both translations. Mark the main command and the following participles. Explain how singing, gratitude and mutual submission express the Spirit-filled life rather than competing definitions of it.",
+        "Test the marriage analogy Read 5:25–33 with Genesis 2:24. Distinguish what Christ does for the church from what husbands are commanded to do for their wives. Identify where the analogy must not be extended: a spouse is not the other’s redeemer or divine authority.",
+        "Summarize the chapter The new walk imitates divine love, exposes darkness and makes wise use of opportunities. Household relationships are evaluated under Christ’s self-giving lordship."
+      ]
+    },
+    {
+      "c": 6,
+      "paragraphs": [
+        "Reconstruct the armor argument Read Isaiah 11:5, 52:7 and 59:17, then Ephesians 6:10–18. Identify the repeated stand vocabulary, the virtues associated with the armor and the explicit contrast between spiritual opposition and human beings. Distinguish scriptural imagery from modern speculation about demons.",
+        "Examine the household instructions Compare 6:4, 6:5 and 6:9. Which instructions restrain those with power? How does the shared Lord reframe accountability? Explain why modern application must reject slavery and coercion rather than equate ancient bondage with voluntary employment.",
+        "Read the final blessing as a conclusion Compare 6:23–24 with 1:2 and 1:15. Mark the recurring vocabulary of peace, grace, love and faith. Explain how the conclusion recalls both divine gift and faithful response.",
+        "A final interpretive summary The letter’s final command to stand rests on the power first displayed in Christ’s resurrection (1:19–23). Its final prayer request seeks bold gospel speech, not domination over people. The one new humanity lives by grace, truth, peace, love and dependence on God."
+      ]
+    }
+  ],
+  "chapterComparisons": [
+    {
+      "c": 1,
+      "ref": "1:5",
+      "note": "Adoption conveys filial standing and inheritance. BSB and KJV retain sonship language; compare how BLB renders the underlying term huiothesia."
+    },
+    {
+      "c": 2,
+      "ref": "2:8–10",
+      "note": "Compare salvation by grace through faith with the purpose clause concerning good works. The Greek perfect construction emphasizes the resulting state."
+    },
+    {
+      "c": 3,
+      "ref": "3:6",
+      "note": "Compare how translations express three compound terms for shared inheritance, body membership and promise."
+    },
+    {
+      "c": 4,
+      "ref": "4:12",
+      "note": "Compare punctuation and how the purpose phrases are related: equipping the saints, ministry, and building Christ’s body."
+    },
+    {
+      "c": 5,
+      "ref": "5:9",
+      "note": "BSB reflects the critical reading light; KJV reflects the variant Spirit. See the textual notes."
+    },
+    {
+      "c": 6,
+      "ref": "6:11",
+      "note": "Compare the call to put on God’s whole armor and resist the devil’s schemes."
+    }
+  ],
+  "translationPolicy": "Full Scripture is supplied by Verbo’s installed Bible versions; BSB, BLB, BIB and KJV are the requested comparison sources. Dedicated BIB word alignment and BLB corpus are not included in this edition. No full NASB or ESV translation is redistributed."
 }
