@@ -579,6 +579,79 @@ def sword_commentary(id,module,version):
     assert count>=min_count and len(bookmeta)>=({'JFB':66,'Clarke':66,'Barnes':27,'Spurious':19}[module]),(module,count,len(bookmeta))
     return dict(type='commentary',count=count,anchors=anchors,books=bookmeta,files=files)
 
+# Source-backed historical grammar and theological classics. Preserve editions and their original quotations.
+GUTENBERG_CLASSICS={
+ 39292:('A Greek Primer: For Beginners in New Testament Greek','Wallace N. Stearns','7288bda39738ad7ad43bf053b5472a375a8aa86fb577c0b089ee8aed48fa786a',162,'primer'),
+ 45001:('Institutes of the Christian Religion, Volume I','Jean Calvin','7254a4d3f053e171004b581b85ae2bef0dddf83789fc3807f3429876fd7cd313',2818,'calvin'),
+ 64392:('Institutes of the Christian Religion, Volume II','Jean Calvin','099df808c095ceb15a2ec055475aad77e280933f913054c024ed139f6f62129e',4774,'calvin'),
+ 17611:('Summa Theologica, Prima Pars','Thomas Aquinas','d8616c7565e14dc440a42a2af8b471ceec0b2e1c2d4d3a3c004dd10fa886513a',7860,'aquinas'),
+ 17897:('Summa Theologica, Prima Secundae','Thomas Aquinas','171be0c4397ecefb2896cebb2196fc83944a23885680094fb06678345e460dbd',8135,'aquinas'),
+ 18755:('Summa Theologica, Secunda Secundae','Thomas Aquinas','d599e4afec969b8934cf3fa61a222269891e08b79f2696b24ededd09cb9878c2',12081,'aquinas'),
+ 19950:('Summa Theologica, Tertia Pars','Thomas Aquinas','f720c6188b35bdfb2590ca827efa0ed715d417c788fd09a0fa41ff83d532e8bd',7408,'aquinas')}
+def classic_body(num):
+    title,author,digest,count,style=GUTENBERG_CLASSICS[num]
+    t=text(fetch(f'https://www.gutenberg.org/cache/epub/{num}/pg{num}.txt')).replace('\r\n','\n').replace('\r','\n')
+    a=re.search(r'\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\n',t,re.I);b=re.search(r'\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK',t,re.I)
+    assert a and b and b.start()>a.end(),num
+    body=t[a.end():b.start()].strip();assert hashlib.sha256(body.encode()).hexdigest()==digest,('source body changed',num)
+    paras=[p.strip() for p in re.split(r'\n\s*\n',body) if p.strip()];assert len(paras)==count,(num,len(paras),count)
+    rows=[];book='';headcount=0;question_ids=set()
+    for s in paras:
+        flat=' '.join(s.split())
+        isheading=False;name=flat
+        if style=='primer':isheading=bool(re.fullmatch(r'[IVX]+\. [A-Z][A-Z :]+',flat))
+        elif style=='aquinas':
+            qm=re.fullmatch(r'QUESTION ([1-9]\d{0,2})',flat)
+            special={(17611,'ON FATE (In Four Articles)'):116,(17897,"OF MAN'S LAST END (In Eight Articles)"):1,(18755,"OF MAN'S VARIOUS DUTIES AND STATES IN GENERAL (In Four Articles)"):183}
+            q=int(qm[1]) if qm else special.get((num,flat))
+            if q and q not in question_ids:
+                question_ids.add(q);isheading=True
+                if not qm:name='Question '+str(q)+' · '+flat
+        else:
+            if re.match(r'^BOOK [IVX]+\.(?:\s|$)',flat):
+                book=re.match(r'^BOOK ([IVX]+)',flat).group(1);isheading=True
+            elif book and re.match(r'^Chapter [IVX]+\.\s|^CHAPTER [IVX]+\.(?:\s|$)',flat):
+                isheading=True;name='Book '+book+' · '+flat
+        if isheading:rows.append(['h',flat,name]);headcount+=1
+        elif style=='primer' and len(s.splitlines())>1 and sum(bool(re.search(r'\S {2,}\S',ln)) for ln in s.splitlines())>=2:
+            rows.append(['t',s])
+        else:rows.append(['p',flat])
+    expected={39292:9,17611:119,17897:114,18755:189,19950:90}
+    if num in expected:
+        assert headcount==expected[num],(num,headcount)
+        if style=='aquinas':assert question_ids==set(range(1,expected[num]+1))
+    else:assert headcount>=28,(num,headcount)
+    return title,author,f'https://www.gutenberg.org/ebooks/{num}',rows
+
+def reading_work(id,i,title,author,source,rows):
+    # Every source paragraph is retained in order; headings split sections and give exact jump anchors.
+    pages=[];toc=[];current=[];n=0
+    for line in rows:
+        if current and (line[0]=='h' or len(current)>=55 or n+len(line[1])>18000):
+            pages.append(current);current=[];n=0
+        if line[0]=='h':toc.append([len(pages),line[2] if len(line)>2 else line[1]])
+        current.append(line[:2]);n+=len(line[1])
+    if current:pages.append(current)
+    assert sum(len(p) for p in pages)==len(rows) and all(0<=k<len(pages) for k,_ in toc)
+    keys=[save(f'{id}-{i}-{j}',r) for j,r in enumerate(pages)]
+    return dict(title=title,author=author,source=source,files=keys,toc=toc,paragraphs=len(rows))
+
+def classic_collection(id,numbers):
+    with ThreadPoolExecutor(max_workers=4) as pool:works=[reading_work(id,i,*record) for i,record in enumerate(pool.map(classic_body,numbers))]
+    return dict(type='collection',count=len(works),paragraphs=sum(w['paragraphs'] for w in works),works=works,files=[k for w in works for k in w['files']])
+
+def damascene_collection():
+    id='damascene';works=[]
+    for i in range(1,5):
+        path=f'John Damascene/An Exact Exposition of the Orthodox Faith/Book {i}.html'
+        data=text(raw('HistoricalChristianFaith/Writings-Database',FATHERS,path))
+        assert not re.search(r'ChatGPT|AI.generated|machine.translat',data,re.I),path
+        if i==1:assert 'Translated by S. D. F. Salmond' in data and '1899' in data,path
+        parser=HistoricalText();parser.feed(data);parser.flush();rows=parser.rows
+        assert len(rows)>65 and sum(len(row[1]) for row in rows)>18000,(path,len(rows))
+        works.append(reading_work(id,i-1,f'An Exact Exposition of the Orthodox Faith — Book {i}','John Damascene','https://github.com/HistoricalChristianFaith/Writings-Database/blob/'+FATHERS+'/'+urllib.parse.quote(path,safe='/'),rows))
+    return dict(type='collection',count=len(works),paragraphs=sum(w['paragraphs'] for w in works),works=works,files=[k for w in works for k in w['files']])
+
 add('tsk','Treasury of Scripture Knowledge','References','CC BY 4.0','https://github.com/CrossReferences-org/bible-cross-references','CrossReferences.org, TSK adaptation, pinned 1235f5c. KJV verse numbering; source anchor groups retained.',tsk)
 add('step-greek','STEP / Abbott-Smith Greek','Languages','CC BY 4.0','https://stepbible.github.io/STEPBible-Data/','STEPBible.org, Tyndale House Cambridge; TBESG pinned 5de0a47; plain-text adaptation.',step)
 add('step-hebrew','STEP Hebrew metadata','Languages','CC BY 4.0 (metadata only)','https://stepbible.github.io/STEPBible-Data/','STEPBible.org, Tyndale House Cambridge; TBESH pinned 5de0a47. Restricted Online Bible Meaning excluded.',lambda:step(True))
@@ -607,14 +680,18 @@ for id,module,title,version,scope,detail in [
     ('barnes','Barnes','Barnes’ New Testament Notes','1.1','New Testament','Albert Barnes’ historical New Testament commentary, SWORD module v1.1. Legacy non-UTF-8 bytes preserved as Latin-1; historical views are the source author’s.'),
 ]:
     add(id,title,'Languages' if id=='spurious' else 'Commentaries','Public Domain','https://www.crosswire.org/sword/modules/ModInfo.jsp?modName='+module,detail+' KJV source versification; module index preserved and markup adapted to plain text. KJV reference mapping checked against CrossReferences.org (CC BY 4.0).',lambda id=id,module=module,version=version:sword_commentary(id,module,version),scope)
+add('greek-primer','A Greek Primer — Wallace Stearns','Languages','Public-domain historical textbook (US)','https://www.gutenberg.org/ebooks/39292','Wallace N. Stearns (1914), Project Gutenberg eBook 39292, text edition. Original Greek examples and table spacing preserved; source artwork not included; historical pedagogy, not modern comprehensive grammar.',lambda:classic_collection('greek-primer',[39292]),'Nine introductory lessons')
+add('calvin-institutes','Calvin — Institutes of the Christian Religion','Theology','Public-domain historical translation (US)','https://www.gutenberg.org/ebooks/45001','Jean Calvin, translated by John Allen; Project Gutenberg eBooks 45001 and 64392. Both source volumes, original quotations and footnotes preserved. Historical Reformed theology, not a statement of Verbo doctrine.',lambda:classic_collection('calvin-institutes',[45001,64392]),'Two source volumes · Reformed tradition')
+add('aquinas-summa','Aquinas — Summa Theologica','Theology','Public-domain historical translation (US)','https://www.gutenberg.org/ebooks/17611','Thomas Aquinas, Fathers of the English Dominican Province translation; Project Gutenberg eBooks 17611, 17897, 18755, 19950. Four principal published parts; posthumous Supplement not included. Historical Catholic theology, not a statement of Verbo doctrine.',lambda:classic_collection('aquinas-summa',[17611,17897,18755,19950]),'Four principal parts · Catholic tradition')
+add('damascene','John Damascene — An Exact Exposition of the Orthodox Faith','Theology','Public-domain historical translation','https://github.com/HistoricalChristianFaith/Writings-Database/tree/'+FATHERS+'/John%20Damascene','John of Damascus, S. D. F. Salmond translation, Nicene and Post-Nicene Fathers, Series II, volume IX (1899). Four source books, headings and footnote numbers preserved. Historical Eastern Christian theology, not a statement of Verbo doctrine.',damascene_collection,'Four source books · Eastern Christian tradition')
 for id,title,group,source,detail in [
  ('vincent','Vincent’s Word Studies','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('robertson','Robertson’s Word Pictures','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('fathers','Complete Church Fathers','History','https://ccel.org/fathers','21 selected classic works now included; comprehensive collection pending.'),
  ('textual-variants','Complete textual-critical witness apparatus','Languages','https://github.com/ubsicap/ubs-open-license/tree/master/HOTTP','HOTTP committee notes included; comprehensive Greek and Hebrew witness-specific apparatus and manuscript-level verification pending.'),
- ('grammar-textbook','Comprehensive biblical grammar textbooks','Languages','https://stepbible.github.io/STEPBible-Data/','Morphology lookup included; full scholarly grammar textbooks pending.'),
+ ('grammar-textbook','Comprehensive biblical grammar textbooks','Languages','https://stepbible.github.io/STEPBible-Data/','Morphology lookup and Stearns’ nine-lesson Greek primer included; comprehensive Greek and Hebrew grammar references pending.'),
  ('archaeology','Archaeology, culture and manuscripts','History','https://commons.wikimedia.org/','UBS cultural handbooks included; object-level archaeology, citations and media import pending.'),
- ('theology','Comparative systematic and biblical theology','Theology','https://ccel.org/','Starter thematic chains and selected classical theological writings included; comprehensive scholarship pending.'),
+ ('theology','Comparative systematic and biblical theology','Theology','https://ccel.org/','Starter thematic chains and original texts from Calvin, Aquinas and John Damascene included; comparative synthesis and comprehensive modern scholarship pending.'),
  ('formats','Full translation integration for OSIS, USFM and USX','Tools','https://ubsicap.github.io/usfm/','Basic local scripture imports included as chaptered personal library books; translation-selector integration, full markup and edition alignment pending.')
 ]:pending(id,title,group,source,detail)
 (out/'manifest.json').write_text(json.dumps(dict(schema=1,catalog=catalog,assets=assets),ensure_ascii=False,separators=(',',':')))
