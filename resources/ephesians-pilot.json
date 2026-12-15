@@ -44,7 +44,20 @@
       "title": "Adoption and purpose",
       "text": "Proorizō means to determine beforehand; huiothesia denotes adoption to filial standing. The inheritance image evokes the legal status of an heir, not the exclusion of women. God’s initiative aims at a family relationship through Jesus. This verse concerns the destination of the chosen rather than giving a complete theory of human freedom.",
       "refs": "Rom 8:15–17; Gal 4:4–7",
-      "osis_id": "Eph.1.5"
+      "osis_id": "Eph.1.5",
+      "blb": "having predestined us to adoption as sons through Jesus Christ to Himself, according to the good pleasure of His will,",
+      "interlinear": [
+        [
+          "προορίσας",
+          "having predestined",
+          "Aorist active participle, nominative masculine singular"
+        ],
+        [
+          "υἱοθεσίαν",
+          "adoption as sons",
+          "Accusative feminine singular"
+        ]
+      ]
     },
     {
       "c": 1,
@@ -196,7 +209,19 @@
       "title": "Dead in sins",
       "text": "Nekros describes a condition of spiritual death associated with transgressions and sins. The metaphor indicates alienation and helplessness in relation to life with God, not physical inactivity: verse 2 describes active sinful conduct. Its full implications for human ability are debated in theological traditions.",
       "refs": "Rom 6:23; Col 2:13; Luke 15:24",
-      "osis_id": "Eph.2.1"
+      "osis_id": "Eph.2.1",
+      "interlinear": [
+        [
+          "ὄντας",
+          "being",
+          "Present active participle, accusative masculine plural"
+        ],
+        [
+          "νεκροὺς",
+          "dead",
+          "Accusative masculine plural adjective"
+        ]
+      ]
     },
     {
       "c": 2,
@@ -252,7 +277,8 @@
       "title": "Grace through faith",
       "text": "Chariti marks the gracious basis and dia pisteōs the means of reception. Touto is neuter, whereas grace and faith are feminine nouns, making the entire salvation-by-grace-through-faith event a natural referent. This does not alone settle whether faith is itself a divine gift. The sentence rules out self-originating salvation. [6]",
       "refs": "Rom 3:24–28; Gal 2:16; Phil 1:29",
-      "osis_id": "Eph.2.8"
+      "osis_id": "Eph.2.8",
+      "blb": "For by grace you⁺ are saved through faith, and this not of yourselves; it is the gift of God,"
     },
     {
       "c": 2,
@@ -372,7 +398,14 @@
       "title": "A prisoner for the Gentiles",
       "text": "The author identifies himself as Paul, a prisoner of Christ on behalf of Gentiles. The expression interprets incarceration through allegiance to Jesus, without denying Roman custody. The unfinished construction anticipates the resumption at 3:14. Gentile mission explains the suffering, rather than disproving its legitimacy.",
       "refs": "Acts 21:27–36; 28:16–31; Eph 4:1",
-      "osis_id": "Eph.3.1"
+      "osis_id": "Eph.3.1",
+      "interlinear": [
+        [
+          "δέσμιος",
+          "prisoner",
+          "Nominative masculine singular noun"
+        ]
+      ]
     },
     {
       "c": 3,
@@ -412,7 +445,8 @@
       "title": "Equal heirs, members, participants",
       "text": "Three compounds with syn- express shared inheritance (synklēronoma), shared body (syssōma) and shared promise (symmetocha). The equality is in Christ through the gospel. This is the explicit content of the mystery and the reason ethnic or social rank cannot determine Christian access to God.",
       "refs": "Rom 8:17; Gal 3:26–29; Eph 2:19",
-      "osis_id": "Eph.3.6"
+      "osis_id": "Eph.3.6",
+      "blb": "that the Gentiles are joint-heirs, and a joint-body, and joint-partakers of the promise in Christ Jesus, through the gospel,"
     },
     {
       "c": 3,
@@ -540,7 +574,14 @@
       "title": "A worthy walk",
       "text": "Parakaleō is an appeal or exhortation; axiōs means in a manner worthy or fitting. The calling already received establishes the standard of conduct. The prisoner’s appeal links costly discipleship to practical faithfulness, not an attempt to earn the calling retroactively.",
       "refs": "Phil 1:27; Col 1:10; Eph 3:1",
-      "osis_id": "Eph.4.1"
+      "osis_id": "Eph.4.1",
+      "interlinear": [
+        [
+          "Παρακαλῶ",
+          "exhort",
+          "Present active indicative, first person singular"
+        ]
+      ]
     },
     {
       "c": 4,
@@ -628,7 +669,8 @@
       "title": "Equipping for service",
       "text": "Katartismos means preparation or equipping. The three purpose phrases can be coordinated, but a natural reading makes leaders equip the saints for ministry that builds the body. Punctuation is interpretive; the wider context clearly involves the work of every member, not ministry monopolized by clergy.",
       "refs": "2 Tim 3:16–17; 1 Pet 4:10–11; Eph 4:16",
-      "osis_id": "Eph.4.12"
+      "osis_id": "Eph.4.12",
+      "blb": "toward the perfecting of the saints for the work of ministry, for the building up of the body of Christ,"
     },
     {
       "c": 4,
@@ -796,7 +838,19 @@
       "title": "Beloved children imitate God",
       "text": "The imperative ginesthe with mimētai calls believers to become imitators of God as beloved children. The family metaphor supplies the motive: love already received. Imitation concerns communicable moral qualities, especially forgiveness and generosity, not acquiring God’s unlimited attributes.",
       "refs": "Lev 19:2; Matt 5:44–48; Eph 4:32",
-      "osis_id": "Eph.5.1"
+      "osis_id": "Eph.5.1",
+      "interlinear": [
+        [
+          "γίνεσθε",
+          "be",
+          "Present middle imperative, second person plural"
+        ],
+        [
+          "μιμηταὶ",
+          "imitators",
+          "Nominative masculine plural noun"
+        ]
+      ]
     },
     {
       "c": 5,
@@ -860,7 +914,8 @@
       "title": "Fruit of the light",
       "text": "The singular karpos gathers goodness, righteousness and truth into one description of light’s moral outcome. Some manuscripts read Spirit rather than light, but the critical text’s light fits the immediate context. Do not turn the three qualities into an exhaustive list of Christian virtues. [5]",
       "refs": "Gal 5:22–23; Phil 1:11; Eph 4:24",
-      "osis_id": "Eph.5.9"
+      "osis_id": "Eph.5.9",
+      "blb": "for the fruit of the light is in all goodness and righteousness and truth—"
     },
     {
       "c": 5,
@@ -1060,7 +1115,14 @@
       "title": "Children obey in the Lord",
       "text": "Hypakouō means to obey or heed. Children are directly addressed as members of the worshiping community. The Lord qualifies the sphere of obedience, and righteousness supplies the reason. The command does not require compliance with abuse, criminal demands or anything that violates God’s will.",
       "refs": "Col 3:20; Acts 5:29; Prov 1:8",
-      "osis_id": "Eph.6.1"
+      "osis_id": "Eph.6.1",
+      "interlinear": [
+        [
+          "ὑπακούετε",
+          "obey",
+          "Present active imperative, second person plural"
+        ]
+      ]
     },
     {
       "c": 6,
@@ -1140,7 +1202,8 @@
       "title": "Put on the full armor",
       "text": "Panoplia denotes a complete set of armor. The genitive of God identifies the armor as God’s provision and may echo God’s own armor in Isaiah. Its purpose is to withstand the devil’s schemes, not to become an aggressive conqueror of other humans.",
       "refs": "Isa 59:17; Rom 13:12; 2 Cor 10:3–5",
-      "osis_id": "Eph.6.11"
+      "osis_id": "Eph.6.11",
+      "blb": "Put on the full armor of God, for you⁺ to be able to stand against the schemes of the devil,"
     },
     {
       "c": 6,
@@ -1262,7 +1325,9 @@
     "15. Norman Herr, Ephesus Theater.jpg (2008), public domain — https://commons.wikimedia.org/wiki/File:Ephesus_Theater.jpg",
     "16. Metuboy, The Statue of Artemis at Ephesus.jpg (2021), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:The_Statue_of_Artemis_at_Ephesus.jpg",
     "17. Benh LIEU SONG, Ephesus Celsus Library Façade.jpg (2010), CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
-    "18. Yair Haklai, Temple of Artemis in Ephesus.jpg (2023), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Temple_of_Artemis_in_Ephesus.jpg"
+    "18. Yair Haklai, Temple of Artemis in Ephesus.jpg (2023), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Temple_of_Artemis_in_Ephesus.jpg",
+    "19. Berean Bible downloads and public-domain notice — https://berean.bible/downloads.htm",
+    "20. Bible Hub Berean Literal Bible and Interlinear Bible, selected forms from the digital-first study edition — https://biblehub.com/bib/ephesians/1.htm"
   ],
   "visuals": [
     {
@@ -1713,7 +1778,9 @@
       "paragraphs": [
         "Election and predestination (1:4–5, 11) Reformed readings commonly emphasize God’s unconditional choice of persons; Arminian readings stress election in Christ with the response of faith; corporate-election accounts emphasize the chosen community. The text explicitly affirms divine initiative and the goal of holiness. It does not directly lay out every later systematic distinction.",
         "Faith and works (2:8–10) Protestant traditions commonly distinguish justification by faith from its fruit in works. Catholic and Orthodox accounts emphasize grace-enabled participation and transformation. All readings must reckon with the passage’s denial of self-originating salvation and its positive goal of good works.",
-        "Gifts and ministry (4:11–16) Continuationist and cessationist interpreters"
+        "Gifts and ministry (4:11–16) Continuationist and cessationist interpreters differ on the ongoing status of apostolic and prophetic gifts. Some distinguish foundational offices from later functional ministries. The stated purpose is equipping and maturation of the whole body.",
+        "Marriage and household power (5:21–6:9) Complementarian interpreters see differentiated marital responsibilities; egalitarian interpreters emphasize reciprocal submission and the mutuality of the body image. Both must confront the actual imperatives and Christ’s sacrificial example. Neither can use these verses to excuse coercion, abuse or human ownership.",
+        "Spiritual warfare (6:10–20) Some emphasize personal spiritual opposition, others also emphasize evil operating through structures and institutions. The text names spiritual powers but does not transfer guilt from human wrongdoers or prescribe violent action against them. Interpretive discipline: distinguish what the text states, what its historical setting makes plausible and what a wider theological system infers. The alternatives above are broad descriptions; individual theologians often qualify them."
       ]
     },
     {
@@ -1916,5 +1983,5 @@
       "note": "Compare the call to put on God’s whole armor and resist the devil’s schemes."
     }
   ],
-  "translationPolicy": "Full Scripture is supplied by Verbo’s installed Bible versions; BSB, BLB, BIB and KJV are the requested comparison sources. Dedicated BIB word alignment and BLB corpus are not included in this edition. No full NASB or ESV translation is redistributed."
+  "translationPolicy": "BSB and KJV running text are sourced from Verbo’s existing Bible packs at deployment. BLB excerpts at six selected verses and selected Greek forms from the earlier BIB study are included. Morphological descriptions are editorial, not a full BIB alignment dataset. The Berean Bible is public domain; KJV rights differ in the UK. No complete NASB or ESV translation is redistributed."
 }
