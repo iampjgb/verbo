@@ -479,6 +479,106 @@ def parallel_passages():
     assert count==2193 and refs==5266
     return dict(type='parallel',count=count,references=refs,files=[save(f'parallel-{b}',dict(index=dict(indexes[b]),entries=entries[b])) for b in range(66)])
 
+# Historical commentaries: original SWORD module, public-domain distribution
+# terms verified in the module configuration. The KJV chapter/verse facts
+# are from CrossReferences.org's CC BY 4.0 KJV mapping (pinned 1235f5c).
+import io,zipfile,struct,zlib
+KJV_COUNTS=[[31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26],[22,25,22,31,23,30,25,32,35,29,10,51,22,31,27,36,16,27,25,26,36,31,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,38],[17,16,17,35,19,30,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,46,34],[54,34,51,49,31,27,89,26,23,36,35,16,33,45,41,50,13,32,22,29,35,41,30,25,18,65,23,31,40,16,54,42,56,29,34,13],[46,37,29,49,33,25,26,20,29,22,32,32,18,29,23,22,20,22,21,20,23,30,25,22,19,19,26,68,29,20,30,52,29,12],[18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33],[36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25],[22,23,18,22],[28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,15,23,29,22,44,25,12,25,11,31,13],[27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25],[53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,53],[18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30],[54,55,24,43,26,81,40,40,44,14,47,40,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30],[17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23],[11,70,13,24,17,22,28,36,15,44],[11,20,32,23,19,19,73,18,38,39,36,47,31],[22,23,15,17,14,14,10,17,32,3],[22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,22,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,30,24,34,17],[6,12,8,8,12,10,17,9,20,18,7,8,6,7,5,11,15,50,14,9,13,31,6,10,22,12,14,9,11,12,24,11,22,22,28,12,40,22,13,17,13,11,5,26,17,11,9,14,20,23,19,9,6,7,23,13,11,11,17,12,8,12,11,10,13,20,7,35,36,5,24,20,28,23,10,12,20,72,13,19,16,8,18,12,13,17,7,18,52,17,16,15,5,23,11,13,12,9,9,5,8,28,22,35,45,48,43,13,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,13,10,7,12,15,21,10,20,14,9,6],[33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31],[18,26,22,16,20,12,29,17,18,20,10,14],[17,17,11,16,16,13,13,14],[31,22,26,6,30,13,25,22,21,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,25,13,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,12,25,24],[19,37,25,31,31,30,34,22,26,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,21,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34],[22,22,66,22,22],[28,10,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,49,32,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35],[21,49,30,37,31,28,28,27,27,21,45,13],[11,23,5,19,15,11,16,14,17,15,12,14,16,9],[20,32,21],[15,16,15,13,27,14,17,14,15],[21],[17,10,10,11],[16,13,12,13,15,16,20],[15,13,19],[17,20,19],[18,15,20],[15,23],[21,13,10,14,11,15,14,23,17,12,17,14,9,21],[14,17,18,6],[25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20],[45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20],[80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53],[51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25],[26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31],[32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27],[31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24],[24,17,18,18,21,18,16,24,15,18,33,21,14],[24,21,29,31,26,18],[23,22,21,32,33,24],[30,30,21,23],[29,23,25,18],[10,20,13,18,28],[12,17,18],[20,15,16,16,25,21],[18,26,17,22],[16,15,15],[25],[14,18,19,16,14,20,28,13,28,39,40,29,25],[27,26,18,17,20],[25,25,22,19,14],[21,22,18],[10,29,24,21,21],[13],[14],[25],[20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21]]
+SWORD_HASHES={'JFB': {'modules/comments/zcom/jfb/nt.bzs': '4aa673c91e5d50c1a762e435914bfdfa9760ba01c90601da2b37639cf6b86db4', 'modules/comments/zcom/jfb/ot.bzs': '0cb741bf07cf710e7ad5cabe90517aaf43ccdf3a92bab527e8925441fb52b00e', 'modules/comments/zcom/jfb/ot.bzv': '9ca7806638bb062095fd49046c48e8b72a74c6fc645498b17d33d87d31f91556', 'modules/comments/zcom/jfb/nt.bzv': '695ca0063f406aa8a5542628a2f9ce0685ba0282d759b86f04656f19790c959a', 'modules/comments/zcom/jfb/ot.bzz': '58b063ebf038328915f99aeaf92b123d19ae22ba5ca5163c4c7a534cf60f384a', 'modules/comments/zcom/jfb/nt.bzz': '40594e36e8efbde9507785f2b049ee55d6cefcfddc13cdd91b45ad6e69145920'}, 'Clarke': {'modules/comments/zcom/clarke/nt.bzs': 'c63f303a8e57441938534373c8c669b2f31d5c34e30867ceb483f237bff93d6b', 'modules/comments/zcom/clarke/ot.bzs': 'fd19d0310f077312a1ab5f909d7b09b6423e1f285200c2ed29124340fe42fa09', 'modules/comments/zcom/clarke/ot.bzv': '45bebbfe0a9c6e2cab310f069e8d5640b206bb11534fd4ed0643b7c5a8cf29da', 'modules/comments/zcom/clarke/nt.bzv': '38c05f586fd9fcbd0c9a48f8cd1fb16d66cf3d3f75565a1540e2bd2ea34aa5eb', 'modules/comments/zcom/clarke/ot.bzz': 'b2b0c5a5d008bd99335e00c183a118e636a677c1b4401625fcc3d0d075be3bfc', 'modules/comments/zcom/clarke/nt.bzz': 'db07ce745636e481bd8f085fa150e8db5ee4512c031a251c870e23f3a7085bfe'}, 'Barnes': {'modules/comments/zcom/barnes/nt.czv': 'edd2d46416db52595af44811a49940527bba208bd6b73b7c30f480c21d63edae', 'modules/comments/zcom/barnes/nt.czz': 'd26ada7eba82d4c0c24c18ad8d8a520c1dfd5761e2bdc8161c6888bc665ea40a', 'modules/comments/zcom/barnes/nt.czs': 'a39f80ec47d108a43fda634c1234fc03827f32eac1636d614c01b424dfcf6302'}, 'Spurious': {'modules/comments/rawcom/spurious/nt': '39798ac1958d2dc5db9794720dd51868cb890471bf2da1cb004860ab6332392e', 'modules/comments/rawcom/spurious/nt.vss': '508303c02f1cbe586fbb0c941a9be1b0e301666c4bed7fb8b6c4c4672e57c5c0', 'modules/comments/rawcom/spurious/ot': '4b42d21362b3c03994fb0e4fd804b783d96eade47d685640e99b7b7128d0d1fb', 'modules/comments/rawcom/spurious/ot.vss': '6438e17de33f2fd15147263c235f1dcd4d522b3a9e46137b8d9ea68955f56529'}}
+class CommentaryText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True);self.buf=[];self.lines=[];self.hidden=0
+    def flush(self):
+        s=' '.join(''.join(self.buf).split())
+        if s:self.lines.append(s)
+        self.buf=[]
+    def handle_starttag(self,tag,attrs):
+        d=dict(attrs)
+        if tag in ('script','style','noscript'):self.hidden+=1
+        if self.hidden:return
+        if tag in ('title','p','br','h1','h2','h3','h4','h5','li','blockquote') or tag=='div' and ('sid' in d and d.get('type') in ('x-p','paragraph')):self.flush()
+    def handle_endtag(self,tag):
+        if tag in ('script','style','noscript') and self.hidden:self.hidden-=1;return
+        if not self.hidden and tag in ('title','p','li','blockquote','h1','h2','h3','h4','h5'):self.flush()
+    def handle_data(self,d):
+        if not self.hidden:self.buf.append(d)
+def commentary_decode(data):
+    value=data.decode("utf-8",errors="surrogateescape")
+    return "".join(chr(ord(c)-0xDC00) if 0xDC80<=ord(c)<=0xDCFF else c for c in value)
+def commentary_clean(raw):
+    p=CommentaryText();p.feed(raw);p.flush()
+    return '\n\n'.join(p.lines)
+def sword_commentary(id,module,version):
+    blob=fetch('https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/'+module+'.zip')
+    z=zipfile.ZipFile(io.BytesIO(blob))
+    config=text(z.read('mods.d/'+module.lower()+'.conf'))
+    a=dict(re.findall(r'(?m)^([A-Za-z][A-Za-z0-9]+)=(.*)$',config));a={k:v.strip() for k,v in a.items()}
+    assert a['DistributionLicense']=='Public Domain' and a['Version']==version and a.get('Versification','KJV')=='KJV'
+    assert len(KJV_COUNTS)==66 and sum(map(len,KJV_COUNTS))==1189 and sum(sum(x) for x in KJV_COUNTS)==31102
+    for name,digest in SWORD_HASHES[module].items():
+        assert hashlib.sha256(z.read(name)).hexdigest()==digest, name+' source content changed'
+    prefix=a['DataPath'].removeprefix('./')
+    files=[];bookmeta=[];count=0;anchors=0
+    for t,books in [('ot',range(39)),('nt',range(39,66))]:
+        if a['ModDrv']=='RawCom':
+            if prefix+t+'.vss' not in z.namelist():continue
+            idx=list(struct.iter_unpack('<IH',z.read(prefix+t+'.vss')));data=z.read(prefix+t)
+            def getrow(i):
+                off,n=idx[i];assert off+n<=len(data)
+                return idx[i],commentary_decode(data[off:off+n]) if n else ''
+        else:
+            btype={'BOOK':'b','CHAPTER':'c'}[a['BlockType']]
+            name=prefix+t+'.'+btype+'z'
+            if name+'v' not in z.namelist():continue
+            assert a['CompressType']=='ZIP' and a['ModDrv'] in ('zCom','zCom4')
+            idx=list(struct.iter_unpack('<III' if a['ModDrv']=='zCom4' else '<IIH',z.read(name+'v')))
+            blocks=list(struct.iter_unpack('<III',z.read(name+'s')));data=z.read(name+'z')
+            plain=[]
+            for off,n,size in blocks:
+                assert off+n<=len(data)
+                block=zlib.decompress(data[off:off+n]);assert len(block)==size
+                plain.append(block)
+            def getrow(i):
+                b,off,n=idx[i]
+                if not n:return idx[i],''
+                assert 0<=b<len(plain) and off+n<=len(plain[b])
+                return idx[i],commentary_decode(plain[b][off:off+n])
+        if a['ModDrv']=='RawCom' and not any(n for off,n in idx):continue
+        expected=2+sum(1+sum(1+n for n in KJV_COUNTS[b]) for b in books)
+        assert len(idx)==expected,(module,t,len(idx),expected)
+        pos=2
+        for b in books:
+            seen={};entries=[];index={};intro=[]
+            def consume(i,anchor,check=None):
+                k,raw=getrow(i)
+                if check:assert check in raw,(module,b,anchor,raw[:150])
+                if not raw:return
+                if k not in seen:
+                    cleaned=commentary_clean(raw)
+                    if not cleaned:return
+                    seen[k]=len(entries);entries.append({'text':cleaned,'anchors':[]})
+                num=seen[k]
+                if anchor:
+                    entries[num]['anchors'].append(anchor)
+                    index[anchor]=num
+                else:intro.append(num)
+            # Verify every explicitly encoded book and chapter milestone in
+            # JFB and Clarke OSIS modules against the independent KJV map.
+            strict=a.get('SourceType')=='OSIS'
+            consume(pos,None,'osisID="'+OSIS[b]+'"' if strict else None)
+            pos+=1
+            for c,length in enumerate(KJV_COUNTS[b],1):
+                consume(pos,f'{c}:0','osisID="'+OSIS[b]+'.'+str(c)+'"' if strict else None);pos+=1
+                for v in range(1,length+1):
+                    consume(pos,f'{c}:{v}');pos+=1
+            if entries:
+                files.append(save(f'{id}-{b}',{'entries':entries,'index':index,'intro':intro}))
+                bookmeta.append(b);count+=len(entries);anchors+=sum(not s.endswith(':0') for s in index)
+        assert pos==len(idx)
+    min_count={'JFB':16000,'Clarke':18000,'Barnes':6000,'Spurious':100}[module]
+    assert count>=min_count and len(bookmeta)>=({'JFB':66,'Clarke':66,'Barnes':27,'Spurious':19}[module]),(module,count,len(bookmeta))
+    return dict(type='commentary',count=count,anchors=anchors,books=bookmeta,files=files)
+
 add('tsk','Treasury of Scripture Knowledge','References','CC BY 4.0','https://github.com/CrossReferences-org/bible-cross-references','CrossReferences.org, TSK adaptation, pinned 1235f5c. KJV verse numbering; source anchor groups retained.',tsk)
 add('step-greek','STEP / Abbott-Smith Greek','Languages','CC BY 4.0','https://stepbible.github.io/STEPBible-Data/','STEPBible.org, Tyndale House Cambridge; TBESG pinned 5de0a47; plain-text adaptation.',step)
 add('step-hebrew','STEP Hebrew metadata','Languages','CC BY 4.0 (metadata only)','https://stepbible.github.io/STEPBible-Data/','STEPBible.org, Tyndale House Cambridge; TBESH pinned 5de0a47. Restricted Online Bible Meaning excluded.',lambda:step(True))
@@ -501,8 +601,13 @@ add('fathers-starter','Early Christian Writings — selected works','History','P
 for kind,title,credit in [('FAUNA','Animals in the Bible','Edward R. Hope, All Creatures Great and Small © 2005'),('FLORA','Plants and Trees in the Bible','Robert Koops, Each According to its Kind © 2012'),('REALIA','Human-made Things in the Bible','Ray Pritz, The Works of Their Hands © 2009')]:
     add('ubs-'+kind.lower(),title,'History','CC BY-SA 4.0','https://github.com/ubsicap/ubs-open-license/tree/'+UBS+'/flora-fauna-realia','United Bible Societies © 2025. Adapted from '+credit+' United Bible Societies. Source text, headings, language forms and references; separately licensed images not bundled. Adapted data remains CC BY-SA 4.0.',lambda kind=kind:thematic_handbook(kind),'Text-only cultural handbook')
 add('parallel','UBS Bible Parallel Passages','References','CC BY-SA 4.0','https://github.com/ubsicap/ubs-open-license/tree/'+UBS+'/parallel%20passages','UBS Parallel Passage Database © 2023 United Bible Societies. BHS, UBSGNT5 and LXX source references; match-code strings retained in data, not applied to NASB or ESV text. Adapted data remains CC BY-SA 4.0.',parallel_passages,'Explicit source parallel groups')
+for id,module,title,version,scope,detail in [
+    ('jfb','JFB','Jamieson–Fausset–Brown Commentary','3.0','Whole Bible','Commentary Critical and Explanatory on the Whole Bible (1871), CCEL electronic edition, SWORD module v3.0.'),
+    ('clarke','Clarke','Adam Clarke’s Commentary','2.0','Whole Bible','Adam Clarke’s historical Methodist commentary, SWORD module v2.0, source Wikisource.'),
+    ('barnes','Barnes','Barnes’ New Testament Notes','1.1','New Testament','Albert Barnes’ historical New Testament commentary, SWORD module v1.1. Legacy non-UTF-8 bytes preserved as Latin-1; historical views are the source author’s.'),
+]:
+    add(id,title,'Languages' if id=='spurious' else 'Commentaries','Public Domain','https://www.crosswire.org/sword/modules/ModInfo.jsp?modName='+module,detail+' KJV source versification; module index preserved and markup adapted to plain text. KJV reference mapping checked against CrossReferences.org (CC BY 4.0).',lambda id=id,module=module,version=version:sword_commentary(id,module,version),scope)
 for id,title,group,source,detail in [
- ('jfb','Jamieson–Fausset–Brown','Commentary','https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=JFB','Public-domain SWORD module; verse-range import pending.'),
  ('vincent','Vincent’s Word Studies','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('robertson','Robertson’s Word Pictures','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('fathers','Complete Church Fathers','History','https://ccel.org/fathers','21 selected classic works now included; comprehensive collection pending.'),
@@ -510,7 +615,8 @@ for id,title,group,source,detail in [
  ('grammar-textbook','Comprehensive biblical grammar textbooks','Languages','https://stepbible.github.io/STEPBible-Data/','Morphology lookup included; full scholarly grammar textbooks pending.'),
  ('archaeology','Archaeology, culture and manuscripts','History','https://commons.wikimedia.org/','UBS cultural handbooks included; object-level archaeology, citations and media import pending.'),
  ('theology','Comparative systematic and biblical theology','Theology','https://ccel.org/','Starter thematic chains and selected classical theological writings included; comprehensive scholarship pending.'),
- ('formats','OSIS, USFM and USX import','Tools','https://ubsicap.github.io/usfm/','Existing native imports retained; adapters pending.')
+ ('formats','Full translation integration for OSIS, USFM and USX','Tools','https://ubsicap.github.io/usfm/','Basic local scripture imports included as chaptered personal library books; translation-selector integration, full markup and edition alignment pending.')
 ]:pending(id,title,group,source,detail)
 (out/'manifest.json').write_text(json.dumps(dict(schema=1,catalog=catalog,assets=assets),ensure_ascii=False,separators=(',',':')))
 print('RESEARCH_PACK_SUMMARY',json.dumps(dict(available=[r['id'] for r in catalog if r['status']=='available'],unavailable=[r['id'] for r in catalog if r['status']=='unavailable'],planned=[r['id'] for r in catalog if r['status']=='planned'],bytes=sum(a['bytes'] for a in assets.values()))))
+
