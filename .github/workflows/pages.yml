@@ -3,6 +3,10 @@ name: Publish site
 on:
   push:
     branches: [main]
+    # Research progress notes do not publish separately. Use a manual dispatch
+    # or change the root release manifest after batching preview updates.
+    paths-ignore:
+      - 'docs/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +14,8 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Finish the active Pages release; GitHub may coalesce pending runs.
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
