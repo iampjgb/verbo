@@ -4,1092 +4,1260 @@
   "author": "Verbo pilot · AI-assisted editorial draft",
   "version": 1,
   "osis": "Eph",
-  "editorialStatus": "Not independently peer reviewed",
+  "editorialStatus": "AI-assisted editorial draft; not independently peer reviewed. Bracketed numbers refer to the bibliography; citations are not endorsements of every interpretation.",
   "verses": [
     {
       "c": 1,
       "v": 1,
       "title": "A commissioned apostle",
       "text": "Apostolos denotes an authorized envoy; Paul grounds his commission in God’s will, not self-appointment. The recipients are holy ones (hagioi) because they belong to God; their holiness is both identity and vocation. The phrase locating them at Ephesus is missing from several early witnesses, including P46, the original hand of Sinaiticus and Vaticanus. A circular letter is plausible, not proven. [1, 4, 5]",
-      "refs": "Acts 9:15; Rom 1:1–7; Col 1:1–2"
+      "refs": "Acts 9:15; Rom 1:1–7; Col 1:1–2",
+      "osis_id": "Eph.1.1"
     },
     {
       "c": 1,
       "v": 2,
       "title": "Grace and peace",
       "text": "Charis (grace) and eirēnē (peace) turn a conventional greeting into a blessing grounded in the Father and the Lord Jesus. Their joint mention establishes the Christ-centered source of Christian well-being. Peace will become reconciliation between previously estranged peoples in 2:14–18, not simply inward tranquility.",
-      "refs": "Num 6:24–26; Rom 5:1–2; Eph 2:14–18"
+      "refs": "Num 6:24–26; Rom 5:1–2; Eph 2:14–18",
+      "osis_id": "Eph.1.2"
     },
     {
       "c": 1,
       "v": 3,
       "title": "Every spiritual blessing",
       "text": "The three related words for blessing make the opening a doxology: God is praised because God has blessed believers. The heavenly realms (epouraniois) describe the sphere of Christ’s reign and spiritual realities, also the arena of conflict in 6:12. The promise is not a guarantee of every material benefit.",
-      "refs": "Gen 12:2–3; 2 Cor 1:3; Eph 6:12"
+      "refs": "Gen 12:2–3; 2 Cor 1:3; Eph 6:12",
+      "osis_id": "Eph.1.3"
     },
     {
       "c": 1,
       "v": 4,
       "title": "Chosen to be holy",
       "text": "Eklegomai means to choose. The choice occurs in Christ before creation, and its expressed goal is a people holy and without blame. The plural pronouns keep the community visible. Individual-election and corporate-election readings disagree about the mechanics; both must account for the stated ethical purpose and Christ-centered location. The punctuation of the final phrase about love is editorial.",
-      "refs": "Deut 7:6–8; Rom 8:29–30; Col 1:22"
+      "refs": "Deut 7:6–8; Rom 8:29–30; Col 1:22",
+      "osis_id": "Eph.1.4"
     },
     {
       "c": 1,
       "v": 5,
       "title": "Adoption and purpose",
       "text": "Proorizō means to determine beforehand; huiothesia denotes adoption to filial standing. The inheritance image evokes the legal status of an heir, not the exclusion of women. God’s initiative aims at a family relationship through Jesus. This verse concerns the destination of the chosen rather than giving a complete theory of human freedom.",
-      "refs": "Rom 8:15–17; Gal 4:4–7"
+      "refs": "Rom 8:15–17; Gal 4:4–7",
+      "osis_id": "Eph.1.5"
     },
     {
       "c": 1,
       "v": 6,
       "title": "Grace and glory",
       "text": "The verb charitoō shares the root of charis and portrays God as granting favor. The Beloved is Christ, through whom the recipients are favored. The first praise refrain prevents election and adoption from becoming grounds for self-importance; they point back to the generosity of God.",
-      "refs": "Matt 3:17; Col 1:13; Eph 2:7–9"
+      "refs": "Matt 3:17; Col 1:13; Eph 2:7–9",
+      "osis_id": "Eph.1.6"
     },
     {
       "c": 1,
       "v": 7,
       "title": "Redemption and forgiveness",
       "text": "Apolytrōsis evokes release or liberation at a cost, with Christ’s blood signifying his sacrificial death. Forgiveness specifies what this liberation means in relation to offenses. The measure of the gift is divine grace rather than human worth. The passage does not identify a literal recipient to whom a ransom was paid.",
-      "refs": "Exod 6:6; Mark 10:45; Col 1:14"
+      "refs": "Exod 6:6; Mark 10:45; Col 1:14",
+      "osis_id": "Eph.1.7"
     },
     {
       "c": 1,
       "v": 8,
       "title": "Grace lavished",
       "text": "The language of abundance intensifies the preceding reference to riches. The phrase about wisdom and insight can be attached to God’s lavish action or to the understanding bestowed on believers; punctuation varies. Either way, grace leads into the disclosure of God’s purpose, not a merely private experience.",
-      "refs": "Rom 11:33; Col 1:9; Eph 3:8–10"
+      "refs": "Rom 11:33; Col 1:9; Eph 3:8–10",
+      "osis_id": "Eph.1.8"
     },
     {
       "c": 1,
       "v": 9,
       "title": "The revealed mystery",
       "text": "Mystērion is a formerly hidden divine purpose now made known, not an esoteric secret reserved for an elite. God’s pleasure and intention are expressed in Christ. The next verse names its cosmic scope, while 3:6 specifies its implications for Gentiles sharing equally in the promise.",
-      "refs": "Rom 16:25–26; Col 1:26–27; Eph 3:6"
+      "refs": "Rom 16:25–26; Col 1:26–27; Eph 3:6",
+      "osis_id": "Eph.1.9"
     },
     {
       "c": 1,
       "v": 10,
       "title": "All things gathered in Christ",
       "text": "Oikonomia refers to administration or ordering; anakephalaiōsasthai means to sum up or bring together. God’s purpose embraces heaven and earth under Christ at the fulfillment of the appointed times. Cosmic reconciliation or ordering does not by itself establish that every person is saved irrespective of judgment (5:5–6).",
-      "refs": "Col 1:15–20; Phil 2:9–11; Eph 1:22"
+      "refs": "Col 1:15–20; Phil 2:9–11; Eph 1:22",
+      "osis_id": "Eph.1.10"
     },
     {
       "c": 1,
       "v": 11,
       "title": "Inheritance and divine counsel",
       "text": "The passive eklērōthēmen can be understood as receiving an inheritance or being appointed as God’s possession; both fit the surrounding inheritance language. The verse emphasizes God’s purposeful activity. It does not explain the causal relationship between every event and human agency in exhaustive philosophical terms.",
-      "refs": "Deut 32:9; Rom 8:28; 1 Pet 1:3–5"
+      "refs": "Deut 32:9; Rom 8:28; 1 Pet 1:3–5",
+      "osis_id": "Eph.1.11"
     },
     {
       "c": 1,
       "v": 12,
       "title": "Hope and praise",
       "text": "The first-person plural may refer especially to Jewish believers or earlier believers in contrast to the following you also. The goal of prior hope is praise of God’s glory. The distinction prepares for inclusion rather than an enduring hierarchy among Christians.",
-      "refs": "Rom 1:16; Eph 2:11–19; 3:6"
+      "refs": "Rom 1:16; Eph 2:11–19; 3:6",
+      "osis_id": "Eph.1.12"
     },
     {
       "c": 1,
       "v": 13,
       "title": "Hearing, believing, sealing",
       "text": "The participles for hearing and believing precede the main verb esphragisthēte, you were sealed. A seal could mark ownership or authentication; the promised Spirit identifies believers as belonging to God. The sequence is not a complete chronology for every disputed question of initiation or subsequent spiritual experience.",
-      "refs": "Acts 2:38–39; 2 Cor 1:21–22; Gal 3:14"
+      "refs": "Acts 2:38–39; 2 Cor 1:21–22; Gal 3:14",
+      "osis_id": "Eph.1.13"
     },
     {
       "c": 1,
       "v": 14,
       "title": "The Spirit as pledge",
       "text": "Arrabōn refers to a deposit or first installment guaranteeing what is to come. The Spirit links present participation in salvation to its future completion. The language of possession may emphasize God’s people as his own. The third praise refrain closes the blessing by returning attention to God.",
-      "refs": "2 Cor 5:5; Rom 8:23; Eph 4:30"
+      "refs": "2 Cor 5:5; Rom 8:23; Eph 4:30",
+      "osis_id": "Eph.1.14"
     },
     {
       "c": 1,
       "v": 15,
       "title": "Faith and love",
       "text": "Faith in the Lord Jesus and love directed toward the saints belong together. The writer has heard of these qualities, consistent with either reports about known believers or a broader audience. They are evidence of a lived response to the gospel, not substitutes for the grace celebrated earlier.",
-      "refs": "Col 1:3–4; Gal 5:6; 1 Thess 1:3"
+      "refs": "Col 1:3–4; Gal 5:6; 1 Thess 1:3",
+      "osis_id": "Eph.1.15"
     },
     {
       "c": 1,
       "v": 16,
       "title": "Persistent thanksgiving",
       "text": "The negative expression about not ceasing conveys habitual prayer rather than necessarily uninterrupted speech. Thanksgiving recognizes God’s work in other believers; intercession acknowledges that their growth is ongoing. The passage models prayer that values spiritual maturity rather than only relief from trouble.",
-      "refs": "Rom 1:8–10; Phil 1:3–4"
+      "refs": "Rom 1:8–10; Phil 1:3–4",
+      "osis_id": "Eph.1.16"
     },
     {
       "c": 1,
       "v": 17,
       "title": "Wisdom and revelation",
       "text": "The God of Jesus Christ is addressed as the glorious Father. Pneuma may refer to the Holy Spirit or to a Spirit-given disposition of wisdom and revelation; the Greek noun does not itself settle capitalization. The requested outcome is knowledge of God, not independent novel doctrine.",
-      "refs": "Isa 11:2; Col 1:9–10; John 17:3"
+      "refs": "Isa 11:2; Col 1:9–10; John 17:3",
+      "osis_id": "Eph.1.17"
     },
     {
       "c": 1,
       "v": 18,
       "title": "Eyes of the heart",
       "text": "The heart is the center of understanding and desire in biblical idiom. Enlightenment enables awareness of the hope of calling and the riches of inheritance. The latter may refer to God’s own inheritance in his people or the inheritance he grants them; the wording permits discussion.",
-      "refs": "Ps 119:18; Deut 32:9; Col 1:12"
+      "refs": "Ps 119:18; Deut 32:9; Col 1:12",
+      "osis_id": "Eph.1.18"
     },
     {
       "c": 1,
       "v": 19,
       "title": "Power toward believers",
       "text": "Several power-related nouns accumulate to stress divine effectiveness. The power is defined by the resurrection and enthronement in the next verse rather than by personal dominance, wealth or spectacular experiences. Its orientation toward believers grounds confidence amid opposition.",
-      "refs": "Rom 8:11; 2 Cor 4:7; Eph 3:20"
+      "refs": "Rom 8:11; 2 Cor 4:7; Eph 3:20",
+      "osis_id": "Eph.1.19"
     },
     {
       "c": 1,
       "v": 20,
       "title": "Raised and enthroned",
       "text": "God’s action in raising Jesus and seating him at the right hand supplies the concrete pattern for the power described in verse 19. The right-hand image evokes Psalm 110 and royal authority, not a geographical account of heaven. It anticipates believers’ participation in Christ’s life in 2:6.",
-      "refs": "Ps 110:1; Acts 2:32–36; Col 3:1"
+      "refs": "Ps 110:1; Acts 2:32–36; Col 3:1",
+      "osis_id": "Eph.1.20"
     },
     {
       "c": 1,
       "v": 21,
       "title": "Above every power",
       "text": "The series of rulers, authorities, powers and dominions expresses comprehensive supremacy. It need not provide a detailed hierarchy of angelic ranks. The two ages extend Christ’s authority across present and future; rival spiritual or political claims cannot overturn his lordship.",
-      "refs": "Dan 7:13–14; Col 2:10, 15; 1 Cor 15:24–28"
+      "refs": "Dan 7:13–14; Col 2:10, 15; 1 Cor 15:24–28",
+      "osis_id": "Eph.1.21"
     },
     {
       "c": 1,
       "v": 22,
       "title": "Head over all things",
       "text": "The placing of everything under Christ’s feet echoes Psalm 8. God gives the exalted Christ to the church as head over all things. The church benefits from his authority without itself becoming the sovereign over the world. Headship here has a clear supremacy dimension.",
-      "refs": "Ps 8:6; Heb 2:6–9; Col 1:18"
+      "refs": "Ps 8:6; Heb 2:6–9; Col 1:18",
+      "osis_id": "Eph.1.22"
     },
     {
       "c": 1,
       "v": 23,
       "title": "Body and fullness",
       "text": "The church is Christ’s body. Plērōma (fullness) and the participle plēroumenou are grammatically and conceptually debated: the church may be understood as filled by Christ or as his fullness in a complementary sense. The controlling context is Christ’s universal sufficiency, not a claim that he lacks deity without the church.",
-      "refs": "Col 1:18–19; Eph 4:10–16; 1 Cor 12:27"
+      "refs": "Col 1:18–19; Eph 4:10–16; 1 Cor 12:27",
+      "osis_id": "Eph.1.23"
     },
     {
       "c": 2,
       "v": 1,
       "title": "Dead in sins",
       "text": "Nekros describes a condition of spiritual death associated with transgressions and sins. The metaphor indicates alienation and helplessness in relation to life with God, not physical inactivity: verse 2 describes active sinful conduct. Its full implications for human ability are debated in theological traditions.",
-      "refs": "Rom 6:23; Col 2:13; Luke 15:24"
+      "refs": "Rom 6:23; Col 2:13; Luke 15:24",
+      "osis_id": "Eph.2.1"
     },
     {
       "c": 2,
       "v": 2,
       "title": "The former walk",
       "text": "Peripateō, literally to walk, signifies habitual conduct. The former life conforms to the age and to a hostile spiritual ruler associated with the air. The passage names personal and supra-personal dimensions of evil without giving a cosmological map or permission to blame every sin on demons.",
-      "refs": "John 12:31; 2 Cor 4:4; Eph 6:12"
+      "refs": "John 12:31; 2 Cor 4:4; Eph 6:12",
+      "osis_id": "Eph.2.2"
     },
     {
       "c": 2,
       "v": 3,
       "title": "Shared human predicament",
       "text": "The shift to we all prevents Gentile believers from being treated as uniquely sinful. Sarx (flesh) in this context signifies fallen desires, including those of the mind, not the inherent evil of the physical body. Children of wrath describes liability to divine judgment; the precise relation to inherited sin is a broader theological question.",
-      "refs": "Rom 3:9–23; Gal 5:16–21"
+      "refs": "Rom 3:9–23; Gal 5:16–21",
+      "osis_id": "Eph.2.3"
     },
     {
       "c": 2,
       "v": 4,
       "title": "The decisive intervention",
       "text": "The contrast turns on God, who is rich in mercy and acts because of great love. The grammatical subject and causal language place salvation’s initiative with God. Mercy addresses the misery of the dead; love explains why God acts toward the undeserving.",
-      "refs": "Exod 34:6–7; Rom 5:8; Titus 3:4–5"
+      "refs": "Exod 34:6–7; Rom 5:8; Titus 3:4–5",
+      "osis_id": "Eph.2.4"
     },
     {
       "c": 2,
       "v": 5,
       "title": "Made alive with Christ",
       "text": "Synezōopoiēsen means to make alive together with. The compound identifies believers with Christ’s resurrection. The perfect construction of the grace-saving expression presents a completed saving action with an enduring result, while the wider letter still expects future redemption (4:30).",
-      "refs": "Col 2:12–13; Rom 6:4–11; Eph 4:30"
+      "refs": "Col 2:12–13; Rom 6:4–11; Eph 4:30",
+      "osis_id": "Eph.2.5"
     },
     {
       "c": 2,
       "v": 6,
       "title": "Raised and seated together",
       "text": "Two further compounds describe shared resurrection and seating in the heavenly realms. Believers participate in Christ’s exalted status through union with him, although their bodily resurrection remains future. This identity is a basis for faithful resistance, not a license to claim present political rule.",
-      "refs": "Col 3:1–4; Rom 8:11; Eph 6:10–13"
+      "refs": "Col 3:1–4; Rom 8:11; Eph 6:10–13",
+      "osis_id": "Eph.2.6"
     },
     {
       "c": 2,
       "v": 7,
       "title": "Grace displayed in future ages",
       "text": "The purpose clause looks ahead to the continuing display of God’s kindness in Christ. Salvation is not only a benefit for its recipients; it demonstrates the character of the giver. Present mercy points toward a future that exceeds the believers’ current circumstances.",
-      "refs": "Eph 1:6, 12, 14; Titus 3:4–7"
+      "refs": "Eph 1:6, 12, 14; Titus 3:4–7",
+      "osis_id": "Eph.2.7"
     },
     {
       "c": 2,
       "v": 8,
       "title": "Grace through faith",
       "text": "Chariti marks the gracious basis and dia pisteōs the means of reception. Touto is neuter, whereas grace and faith are feminine nouns, making the entire salvation-by-grace-through-faith event a natural referent. This does not alone settle whether faith is itself a divine gift. The sentence rules out self-originating salvation. [6]",
-      "refs": "Rom 3:24–28; Gal 2:16; Phil 1:29"
+      "refs": "Rom 3:24–28; Gal 2:16; Phil 1:29",
+      "osis_id": "Eph.2.8"
     },
     {
       "c": 2,
       "v": 9,
       "title": "No grounds for boasting",
       "text": "The contrast with works excludes human deeds as the source of salvation, and the purpose clause disallows boasting. This is not an attack on obedient action in itself. Verse 10 immediately reinstates good works in their proper place as the aim of divine re-creation.",
-      "refs": "Rom 3:27; 4:4–5; Titus 3:5–8"
+      "refs": "Rom 3:27; 4:4–5; Titus 3:5–8",
+      "osis_id": "Eph.2.9"
     },
     {
       "c": 2,
       "v": 10,
       "title": "Created for good works",
       "text": "Poiēma means something made or a product of creative activity; it is not automatically a technical term for a poetic masterpiece. God creates believers in Christ for a new pattern of conduct. The repeated walking motif contrasts verse 2 with verse 10: good works are the intended result of grace.",
-      "refs": "2 Cor 5:17; Titus 2:14; James 2:14–26"
+      "refs": "2 Cor 5:17; Titus 2:14; James 2:14–26",
+      "osis_id": "Eph.2.10"
     },
     {
       "c": 2,
       "v": 11,
       "title": "Remember the former distance",
       "text": "The command to remember introduces the Gentiles’ former social and covenantal position. Circumcision and uncircumcision function as boundary labels. The phrase about human hands distinguishes physical marking from God’s saving work without making the Jewish practice itself intrinsically contemptible.",
-      "refs": "Gen 17:9–14; Rom 2:28–29; Phil 3:3"
+      "refs": "Gen 17:9–14; Rom 2:28–29; Phil 3:3",
+      "osis_id": "Eph.2.11"
     },
     {
       "c": 2,
       "v": 12,
       "title": "Alienated and without hope",
       "text": "The five descriptions center on separation from Messiah, Israel’s commonwealth, the promise covenants, hope and God. Gentiles had religious beliefs, but lacked the covenantal relationship described here. The passage recognizes Israel’s historical privileges instead of pretending they never existed.",
-      "refs": "Rom 9:4–5; 11:17–24; Gen 12:1–3"
+      "refs": "Rom 9:4–5; 11:17–24; Gen 12:1–3",
+      "osis_id": "Eph.2.12"
     },
     {
       "c": 2,
       "v": 13,
       "title": "Brought near by blood",
       "text": "The temporal contrast now in Christ reverses the former distance. Nearness echoes prophetic language and is effected through Jesus’ sacrificial death, not ethnic assimilation. The spatial image concerns restored covenantal access and anticipates the common access in verse 18.",
-      "refs": "Isa 57:19; Heb 10:19–22; Eph 1:7"
+      "refs": "Isa 57:19; Heb 10:19–22; Eph 1:7",
+      "osis_id": "Eph.2.13"
     },
     {
       "c": 2,
       "v": 14,
       "title": "Christ himself is peace",
       "text": "Christ is not merely the messenger of peace but its personal embodiment. The divided groups are made one and the barrier of hostility is dismantled. The Jerusalem temple’s Gentile boundary may illuminate the image, but the wording does not prove a direct reference to a specific physical wall.",
-      "refs": "Isa 9:6; Acts 21:28–29; Col 1:20"
+      "refs": "Isa 9:6; Acts 21:28–29; Col 1:20",
+      "osis_id": "Eph.2.14"
     },
     {
       "c": 2,
       "v": 15,
       "title": "One new humanity",
       "text": "Katargeō means to render ineffective or abolish in the specified respect. The law of commandments in ordinances is addressed in relation to hostility and communal division; the letter still cites commandments in 6:2. Traditions differ over covenantal continuity. The purpose is a newly created reconciled humanity in Christ, not erasure of ethnic identity.",
-      "refs": "Gal 3:28; Col 2:14; Eph 6:2–3"
+      "refs": "Gal 3:28; Col 2:14; Eph 6:2–3",
+      "osis_id": "Eph.2.15"
     },
     {
       "c": 2,
       "v": 16,
       "title": "Reconciliation through the cross",
       "text": "Apokatallassō intensifies the reconciliation motif. Both groups need reconciliation to God in one body; neither can claim superior access. The cross kills hostility rather than validating one group’s hostility toward another. Vertical and horizontal reconciliation are inseparable in this argument.",
-      "refs": "Rom 5:10; Col 1:20–22; 1 Cor 12:13"
+      "refs": "Rom 5:10; Col 1:20–22; 1 Cor 12:13",
+      "osis_id": "Eph.2.16"
     },
     {
       "c": 2,
       "v": 17,
       "title": "Peace proclaimed to both",
       "text": "The far and near echo Isaiah 57:19, applied to Gentiles and Jews. The proclamation can be understood as Christ preaching through his authorized witnesses, since the historical Jesus’ ministry was predominantly in Israel. Both groups receive the same announcement of peace.",
-      "refs": "Isa 57:19; Acts 10:34–43; Rom 10:14–17"
+      "refs": "Isa 57:19; Acts 10:34–43; Rom 10:14–17",
+      "osis_id": "Eph.2.17"
     },
     {
       "c": 2,
       "v": 18,
       "title": "Common access to the Father",
       "text": "Prosagōgē denotes access or introduction. Through Christ, both peoples approach the Father in one Spirit; the triadic pattern echoes chapter 1. The point is shared access rather than a graduated ranking of spiritual privilege based on nationality.",
-      "refs": "Rom 5:2; Heb 4:14–16; Eph 3:12"
+      "refs": "Rom 5:2; Heb 4:14–16; Eph 3:12",
+      "osis_id": "Eph.2.18"
     },
     {
       "c": 2,
       "v": 19,
       "title": "Citizens and family",
       "text": "Political and household metaphors replace alien status: outsiders are now fellow citizens with the saints and members of God’s household. The images are corporate and relational, not merely a legal declaration about individuals. Belonging entails responsibility to fellow members.",
-      "refs": "Phil 3:20; Gal 6:10; 1 Pet 2:9–10"
+      "refs": "Phil 3:20; Gal 6:10; 1 Pet 2:9–10",
+      "osis_id": "Eph.2.19"
     },
     {
       "c": 2,
       "v": 20,
       "title": "Foundation and cornerstone",
       "text": "The apostles and prophets are associated with the foundation; 3:5 suggests early Christian prophets alongside apostles. Christ is the cornerstone (akrogōniaios), the determining stone of the building. The foundation image supports the formative role of apostolic witness while Christ remains indispensable.",
-      "refs": "Isa 28:16; 1 Cor 3:10–11; 1 Pet 2:4–8"
+      "refs": "Isa 28:16; 1 Cor 3:10–11; 1 Pet 2:4–8",
+      "osis_id": "Eph.2.20"
     },
     {
       "c": 2,
       "v": 21,
       "title": "A growing holy temple",
       "text": "The construction is joined together in Christ and grows into a holy sanctuary (naos). The organic verb for growth blends architectural and living imagery. God’s dwelling is a community rather than a building alone; holiness characterizes its shared life.",
-      "refs": "1 Cor 3:16–17; 2 Cor 6:16; Eph 4:16"
+      "refs": "1 Cor 3:16–17; 2 Cor 6:16; Eph 4:16",
+      "osis_id": "Eph.2.21"
     },
     {
       "c": 2,
       "v": 22,
       "title": "Built together in the Spirit",
       "text": "The second-person plural brings the Gentile readers explicitly into the shared construction. God dwells among this people in the Spirit; the present passive verb depicts an ongoing building process. The chapter ends with communion and presence rather than the mere removal of hostility.",
-      "refs": "Exod 29:45–46; John 14:23; 1 Pet 2:5"
+      "refs": "Exod 29:45–46; John 14:23; 1 Pet 2:5",
+      "osis_id": "Eph.2.22"
     },
     {
       "c": 3,
       "v": 1,
       "title": "A prisoner for the Gentiles",
       "text": "The author identifies himself as Paul, a prisoner of Christ on behalf of Gentiles. The expression interprets incarceration through allegiance to Jesus, without denying Roman custody. The unfinished construction anticipates the resumption at 3:14. Gentile mission explains the suffering, rather than disproving its legitimacy.",
-      "refs": "Acts 21:27–36; 28:16–31; Eph 4:1"
+      "refs": "Acts 21:27–36; 28:16–31; Eph 4:1",
+      "osis_id": "Eph.3.1"
     },
     {
       "c": 3,
       "v": 2,
       "title": "Stewardship of grace",
       "text": "Oikonomia denotes a commission or responsibility entrusted to a steward. The grace given to Paul is directed toward the recipients’ benefit, not personal status. The conditional wording can function as a reminder of something presumed known and does not necessarily signal doubt about their knowledge.",
-      "refs": "1 Cor 4:1–2; 9:17; Col 1:25"
+      "refs": "1 Cor 4:1–2; 9:17; Col 1:25",
+      "osis_id": "Eph.3.2"
     },
     {
       "c": 3,
       "v": 3,
       "title": "Mystery by revelation",
       "text": "The mystery was made known through revelation rather than discovered through intellectual ingenuity. The brief earlier writing likely refers to material already in the letter, such as 1:9–10 and 2:11–22, though a prior communication cannot be excluded. Revelation here has an identifiable gospel content.",
-      "refs": "Gal 1:11–12; Eph 1:9; 2:14–18"
+      "refs": "Gal 1:11–12; Eph 1:9; 2:14–18",
+      "osis_id": "Eph.3.3"
     },
     {
       "c": 3,
       "v": 4,
       "title": "Understanding through reading",
       "text": "The readers can evaluate Paul’s insight by reading the explanation. This is significant: revealed truth is communicated in intelligible written language. The mystery of Christ invites careful attention rather than reliance on a teacher’s private claims of privileged knowledge.",
-      "refs": "Luke 1:1–4; Col 4:16; Acts 17:11"
+      "refs": "Luke 1:1–4; Col 4:16; Acts 17:11",
+      "osis_id": "Eph.3.4"
     },
     {
       "c": 3,
       "v": 5,
       "title": "Previously hidden, now disclosed",
       "text": "The comparison with earlier generations does not necessarily mean there was no anticipation of Gentile blessing in Scripture. The difference is the clarity of the present revelation to holy apostles and prophets in the Spirit. Genesis and Isaiah already anticipate blessing beyond Israel.",
-      "refs": "Gen 12:3; Isa 49:6; Acts 10:44–48"
+      "refs": "Gen 12:3; Isa 49:6; Acts 10:44–48",
+      "osis_id": "Eph.3.5"
     },
     {
       "c": 3,
       "v": 6,
       "title": "Equal heirs, members, participants",
       "text": "Three compounds with syn- express shared inheritance (synklēronoma), shared body (syssōma) and shared promise (symmetocha). The equality is in Christ through the gospel. This is the explicit content of the mystery and the reason ethnic or social rank cannot determine Christian access to God.",
-      "refs": "Rom 8:17; Gal 3:26–29; Eph 2:19"
+      "refs": "Rom 8:17; Gal 3:26–29; Eph 2:19",
+      "osis_id": "Eph.3.6"
     },
     {
       "c": 3,
       "v": 7,
       "title": "Ministry by divine power",
       "text": "Diakonos means a servant or minister. Paul’s role is a gift of grace operating through God’s power. The language connects the commissioning of a messenger to the same divine initiative that saves the readers; authority is an entrusted service, not a claim to self-generated prestige.",
-      "refs": "Acts 26:16–18; 1 Cor 15:10; Col 1:29"
+      "refs": "Acts 26:16–18; 1 Cor 15:10; Col 1:29",
+      "osis_id": "Eph.3.7"
     },
     {
       "c": 3,
       "v": 8,
       "title": "Unsearchable riches",
       "text": "The comparative expression elachistoteros intensifies Paul’s self-description as less than the least. The commission is to announce Christ’s riches to Gentiles. Anexichniastos suggests something beyond exhaustive tracing; the gospel can be known truly without being comprehended exhaustively.",
-      "refs": "1 Cor 15:9; Rom 11:33; 1 Tim 1:15–16"
+      "refs": "1 Cor 15:9; Rom 11:33; 1 Tim 1:15–16",
+      "osis_id": "Eph.3.8"
     },
     {
       "c": 3,
       "v": 9,
       "title": "Making the hidden plan visible",
       "text": "The task extends to illuminating the administration of the mystery long hidden in the Creator. The creation reference links the gospel to the universal scope of God’s work. The revealed plan is not a novelty that competes with the Creator’s original purpose.",
-      "refs": "Col 1:25–27; Eph 1:10; 2:10"
+      "refs": "Col 1:25–27; Eph 1:10; 2:10",
+      "osis_id": "Eph.3.9"
     },
     {
       "c": 3,
       "v": 10,
       "title": "Wisdom displayed through the church",
       "text": "Polypoikilos means richly varied or manifold. Through the reconciled church, God’s wisdom is made known to rulers and authorities in the heavenly realms. The church is a public demonstration of divine purpose in a cosmic conflict; the identities and precise reactions of these powers are not specified.",
-      "refs": "1 Pet 1:12; Eph 1:21; 6:12"
+      "refs": "1 Pet 1:12; Eph 1:21; 6:12",
+      "osis_id": "Eph.3.10"
     },
     {
       "c": 3,
       "v": 11,
       "title": "The eternal purpose",
       "text": "The present disclosure fulfills a purpose of the ages realized in Christ Jesus. The language binds God’s prior intention to Christ’s historical achievement. The formation of one people is therefore neither a temporary concession nor an accidental outcome of missionary expansion.",
-      "refs": "2 Tim 1:9–10; Eph 1:4–11"
+      "refs": "2 Tim 1:9–10; Eph 1:4–11",
+      "osis_id": "Eph.3.11"
     },
     {
       "c": 3,
       "v": 12,
       "title": "Confidence and access",
       "text": "Parrēsia conveys openness or boldness, and prosagōgē access. The phrase concerning faith in him can be discussed as faith directed toward Christ or, grammatically, Christ’s faithfulness; the immediate emphasis is confident approach through him. Boldness is relational assurance, not entitlement to demand any outcome.",
-      "refs": "Heb 4:16; 10:19–22; Eph 2:18"
+      "refs": "Heb 4:16; 10:19–22; Eph 2:18",
+      "osis_id": "Eph.3.12"
     },
     {
       "c": 3,
       "v": 13,
       "title": "Do not lose heart",
       "text": "Paul urges his readers not to be discouraged by his afflictions for them. The implied subject of losing heart has been discussed, but the pastoral focus is clear: suffering for the Gentile mission is their glory rather than evidence that the gospel has failed.",
-      "refs": "Phil 1:12–14; Col 1:24; 2 Cor 4:16"
+      "refs": "Phil 1:12–14; Col 1:24; 2 Cor 4:16",
+      "osis_id": "Eph.3.13"
     },
     {
       "c": 3,
       "v": 14,
       "title": "Kneeling before the Father",
       "text": "The repeated introductory expression resumes the thought begun at 3:1. Kneeling signifies reverence and earnest petition, although Scripture records other prayer postures. The physical act expresses dependence upon the Father, not a universal rule about the only valid position for prayer.",
-      "refs": "Dan 6:10; Acts 20:36; Luke 18:11–13"
+      "refs": "Dan 6:10; Acts 20:36; Luke 18:11–13",
+      "osis_id": "Eph.3.14"
     },
     {
       "c": 3,
       "v": 15,
       "title": "Every family named",
       "text": "Patria (family or lineage) echoes patēr (father). The Greek may be rendered every family or the whole family, with the former a natural reading of the anarthrous expression. Naming points to the Father’s ultimate authority over heavenly and earthly households; it does not imply universal salvation.",
-      "refs": "Gen 12:3; Eph 1:10; 4:6"
+      "refs": "Gen 12:3; Eph 1:10; 4:6",
+      "osis_id": "Eph.3.15"
     },
     {
       "c": 3,
       "v": 16,
       "title": "Strength in the inner person",
       "text": "The prayer asks for empowerment through the Spirit according to the riches of God’s glory. The inner person denotes inward life, not a condemnation of the body. Strength is received, and its purpose is clarified by the indwelling and love of the following verses.",
-      "refs": "2 Cor 4:16; Rom 8:13–16; Col 1:11"
+      "refs": "2 Cor 4:16; Rom 8:13–16; Col 1:11",
+      "osis_id": "Eph.3.16"
     },
     {
       "c": 3,
       "v": 17,
       "title": "Christ dwelling through faith",
       "text": "Katoikeō conveys dwelling or inhabiting. The prayer seeks Christ’s deep, settled presence in the heart through faith, not necessarily a first conversion of already believing readers. Rooted and founded are botanical and architectural images that make love the stable setting for Christian growth.",
-      "refs": "John 14:23; Col 2:6–7; Eph 2:20–22"
+      "refs": "John 14:23; Col 2:6–7; Eph 2:20–22",
+      "osis_id": "Eph.3.17"
     },
     {
       "c": 3,
       "v": 18,
       "title": "Comprehension with the saints",
       "text": "The four dimensions express immensity without identifying each dimension as a distinct spiritual reality. The object may be Christ’s love, God’s saving plan, or related fullness, clarified especially by verse 19. Understanding is explicitly communal and depends on divine strengthening.",
-      "refs": "Job 11:7–9; Rom 8:38–39; Eph 4:13"
+      "refs": "Job 11:7–9; Rom 8:38–39; Eph 4:13",
+      "osis_id": "Eph.3.18"
     },
     {
       "c": 3,
       "v": 19,
       "title": "Knowing surpassing love",
       "text": "The apparent paradox distinguishes genuine relational knowledge from exhaustive mastery. The goal of being filled toward God’s fullness denotes participation in the life and character God gives, not becoming God by nature. The language connects with the church’s growth toward Christ’s fullness in 4:13.",
-      "refs": "John 17:26; Col 2:9–10; Eph 4:13"
+      "refs": "John 17:26; Col 2:9–10; Eph 4:13",
+      "osis_id": "Eph.3.19"
     },
     {
       "c": 3,
       "v": 20,
       "title": "Beyond asking and imagining",
       "text": "The doxology praises God’s capacity beyond human petitions or concepts, according to his power working in believers. It is not a blank check for wealth or for every desired outcome. The preceding prayer defines the context: strength, love, knowledge and fullness.",
-      "refs": "Rom 16:25–27; Eph 1:19; 2 Cor 12:9"
+      "refs": "Rom 16:25–27; Eph 1:19; 2 Cor 12:9",
+      "osis_id": "Eph.3.20"
     },
     {
       "c": 3,
       "v": 21,
       "title": "Glory in church and Christ",
       "text": "The praise embraces the church and Christ Jesus across generations and ages. The church is the arena in which God’s glory is displayed through Christ, never a rival object of worship. Amen closes the doctrinal and prayer-centered half with communal affirmation.",
-      "refs": "Rom 11:36; Jude 24–25; Eph 1:6"
+      "refs": "Rom 11:36; Jude 24–25; Eph 1:6",
+      "osis_id": "Eph.3.21"
     },
     {
       "c": 4,
       "v": 1,
       "title": "A worthy walk",
       "text": "Parakaleō is an appeal or exhortation; axiōs means in a manner worthy or fitting. The calling already received establishes the standard of conduct. The prisoner’s appeal links costly discipleship to practical faithfulness, not an attempt to earn the calling retroactively.",
-      "refs": "Phil 1:27; Col 1:10; Eph 3:1"
+      "refs": "Phil 1:27; Col 1:10; Eph 3:1",
+      "osis_id": "Eph.4.1"
     },
     {
       "c": 4,
       "v": 2,
       "title": "Character that sustains unity",
       "text": "Humility, gentleness, patience and bearing with others describe concrete social virtues. The participial expression for bearing with one another is qualified by love. Patience does not require tolerating abuse or denying accountability; the surrounding commands also require truth and justice.",
-      "refs": "Col 3:12–14; Gal 5:22–23; Phil 2:3–4"
+      "refs": "Col 3:12–14; Gal 5:22–23; Phil 2:3–4",
+      "osis_id": "Eph.4.2"
     },
     {
       "c": 4,
       "v": 3,
       "title": "Diligence in preserving unity",
       "text": "Spoudazō conveys earnest effort. The unity belongs to the Spirit and is maintained in the bond of peace. The grammar differentiates preserving from creating unity. Peace is not achieved by suppressing every disagreement but by living consistently with Christ’s reconciliation.",
-      "refs": "Rom 12:18; Eph 2:14–18; Col 3:14–15"
+      "refs": "Rom 12:18; Eph 2:14–18; Col 3:14–15",
+      "osis_id": "Eph.4.3"
     },
     {
       "c": 4,
       "v": 4,
       "title": "One body, Spirit and hope",
       "text": "The first three unities connect the community, its divine life and its common future. Calling is singular in shared direction, despite diverse roles. The body image does not erase individual distinctiveness; verse 7 will introduce grace given to each member.",
-      "refs": "1 Cor 12:12–13; Eph 1:18; 2:16"
+      "refs": "1 Cor 12:12–13; Eph 1:18; 2:16",
+      "osis_id": "Eph.4.4"
     },
     {
       "c": 4,
       "v": 5,
       "title": "One Lord, faith and baptism",
       "text": "The confession identifies Jesus as Lord, the shared faith and a common baptism. Traditions disagree about baptismal mode, subjects and sacramental efficacy; the verse itself stresses unity rather than resolving those questions. Baptism functions as a shared mark of Christian belonging.",
-      "refs": "Matt 28:19; Rom 6:3–4; Gal 3:27–28"
+      "refs": "Matt 28:19; Rom 6:3–4; Gal 3:27–28",
+      "osis_id": "Eph.4.5"
     },
     {
       "c": 4,
       "v": 6,
       "title": "One God and Father",
       "text": "The series culminates in the Father, described as over, through and in all. In context, all especially concerns the community, though the wording also resonates with divine sovereignty over creation. The prepositional language does not identify God with creation or erase the distinction between Creator and creatures.",
-      "refs": "1 Cor 8:6; Mal 2:10; Eph 3:15"
+      "refs": "1 Cor 8:6; Mal 2:10; Eph 3:15",
+      "osis_id": "Eph.4.6"
     },
     {
       "c": 4,
       "v": 7,
       "title": "Grace measured to each",
       "text": "The singular each introduces distributed grace after the sevenfold confession. Christ is the giver and measure of the gift. Different functions do not imply unequal value; the subsequent body metaphor requires mutual dependence rather than rivalry among ministries.",
-      "refs": "Rom 12:3–8; 1 Cor 12:4–11"
+      "refs": "Rom 12:3–8; 1 Cor 12:4–11",
+      "osis_id": "Eph.4.7"
     },
     {
       "c": 4,
       "v": 8,
       "title": "The ascended victor gives gifts",
       "text": "The citation adapts Psalm 68:18, whose wording describes receiving gifts or tribute. Ephesians portrays the triumphant ascender giving gifts, drawing on the victorious divine ascent and its benefits to the people. The exact interpretive tradition behind the change is debated; the main point is Christ’s authority to give.",
-      "refs": "Ps 68:18; Acts 2:33; Col 2:15"
+      "refs": "Ps 68:18; Acts 2:33; Col 2:15",
+      "osis_id": "Eph.4.8"
     },
     {
       "c": 4,
       "v": 9,
       "title": "The descent",
       "text": "The expression lower parts of the earth can denote the earth as the lower realm, the grave, or an underworld descent. The verse contrasts descent with ascent, but does not explicitly narrate preaching in hell. Interpretations should be tested against verse 10 and not based on the phrase alone.",
-      "refs": "John 3:13; Phil 2:6–11; 1 Pet 3:18–20"
+      "refs": "John 3:13; Phil 2:6–11; 1 Pet 3:18–20",
+      "osis_id": "Eph.4.9"
     },
     {
       "c": 4,
       "v": 10,
       "title": "The same one ascends",
       "text": "The emphatic identification of the descender and ascender secures continuity in Christ’s saving work. His ascent above the heavens serves the purpose of filling all things. Spatial language communicates universal lordship rather than mapping celestial geography.",
-      "refs": "Eph 1:20–23; Heb 4:14; Col 1:17–19"
+      "refs": "Eph 1:20–23; Heb 4:14; Col 1:17–19",
+      "osis_id": "Eph.4.10"
     },
     {
       "c": 4,
       "v": 11,
       "title": "Ministers given by Christ",
       "text": "Apostles, prophets, evangelists, shepherds and teachers are persons given for communal service. One Greek article links shepherds and teachers closely, though it does not prove they are identical offices. Traditions differ over whether all roles continue in the same form; the purpose in verse 12 remains central.",
-      "refs": "Acts 13:1–3; 20:28; 1 Cor 12:28"
+      "refs": "Acts 13:1–3; 20:28; 1 Cor 12:28",
+      "osis_id": "Eph.4.11"
     },
     {
       "c": 4,
       "v": 12,
       "title": "Equipping for service",
       "text": "Katartismos means preparation or equipping. The three purpose phrases can be coordinated, but a natural reading makes leaders equip the saints for ministry that builds the body. Punctuation is interpretive; the wider context clearly involves the work of every member, not ministry monopolized by clergy.",
-      "refs": "2 Tim 3:16–17; 1 Pet 4:10–11; Eph 4:16"
+      "refs": "2 Tim 3:16–17; 1 Pet 4:10–11; Eph 4:16",
+      "osis_id": "Eph.4.12"
     },
     {
       "c": 4,
       "v": 13,
       "title": "Maturity as the shared goal",
       "text": "The goal is unity in faith and knowledge of the Son, expressed as a mature person and the measure of Christ’s fullness. The singular mature-person image is corporate. Maturity is Christ-shaped and shared, not numerical church growth alone or individual spiritual perfection already achieved.",
-      "refs": "Col 1:28; 2:2–3; Eph 3:19"
+      "refs": "Col 1:28; 2:2–3; Eph 3:19",
+      "osis_id": "Eph.4.13"
     },
     {
       "c": 4,
       "v": 14,
       "title": "Stability against deception",
       "text": "The contrast with infants employs a nautical image of waves and shifting winds. Human trickery and cunning signify deliberate deception. Maturity therefore includes discernment of teaching; the passage does not justify refusing all examination or treating every disagreement as malicious.",
-      "refs": "Acts 20:29–31; Heb 5:12–14; 1 John 4:1"
+      "refs": "Acts 20:29–31; Heb 5:12–14; 1 John 4:1",
+      "osis_id": "Eph.4.14"
     },
     {
       "c": 4,
       "v": 15,
       "title": "Truth expressed in love",
       "text": "Alētheuontes can mean speaking truth or acting truthfully. Love qualifies the manner in which truth is practiced. Growth is directed toward Christ the head; neither doctrinal correctness without love nor affection indifferent to truth fulfills the verse’s integrated vision.",
-      "refs": "Zech 8:16; 1 Cor 13:6; Eph 4:25"
+      "refs": "Zech 8:16; 1 Cor 13:6; Eph 4:25",
+      "osis_id": "Eph.4.15"
     },
     {
       "c": 4,
       "v": 16,
       "title": "The whole body grows",
       "text": "The head supplies coordination and growth through the functioning of each part. The participles convey joining and holding together; the body builds itself in love as each member works appropriately. Christ’s agency and the community’s active participation are complementary, not competitors.",
-      "refs": "Col 2:19; Rom 12:4–5; 1 Cor 12:20–27"
+      "refs": "Col 2:19; Rom 12:4–5; 1 Cor 12:20–27",
+      "osis_id": "Eph.4.16"
     },
     {
       "c": 4,
       "v": 17,
       "title": "No longer the former walk",
       "text": "The solemn testimony in the Lord introduces a prohibition against the futility of the former mindset. The Gentiles here represent a way of life apart from God, not an immutable ethnic category. The phrase no longer assumes a real change in belonging and moral direction.",
-      "refs": "Rom 1:21; 12:2; Eph 2:1–3"
+      "refs": "Rom 1:21; 12:2; Eph 2:1–3",
+      "osis_id": "Eph.4.17"
     },
     {
       "c": 4,
       "v": 18,
       "title": "Darkened understanding",
       "text": "Alienation from God’s life is linked to ignorance and hardness of heart. Pōrōsis describes dullness or hardness, integrating moral and cognitive dimensions. The text portrays resistance to divine life rather than claiming unbelievers have no intelligence, insight or civic virtue.",
-      "refs": "Rom 1:21–25; Mark 3:5; Col 1:21"
+      "refs": "Rom 1:21–25; Mark 3:5; Col 1:21",
+      "osis_id": "Eph.4.18"
     },
     {
       "c": 4,
       "v": 19,
       "title": "Insensitivity and greed",
       "text": "The participle for becoming callous portrays a loss of moral sensitivity. Aselgeia refers to shameless or unrestrained conduct, while pleonexia denotes greed or insatiable desire. The passage emphasizes willing surrender to destructive patterns rather than using sexuality as the sole measure of sin.",
-      "refs": "Rom 1:24–32; Gal 5:19–21; 1 Thess 4:3–6"
+      "refs": "Rom 1:24–32; Gal 5:19–21; 1 Thess 4:3–6",
+      "osis_id": "Eph.4.19"
     },
     {
       "c": 4,
       "v": 20,
       "title": "Learning Christ",
       "text": "The unusual expression learning Christ places a person, not merely a set of propositions, at the center of Christian instruction. The contrast signals that the practices just described contradict what disciples have learned. Doctrine and imitation are inseparably linked.",
-      "refs": "Matt 11:29; Col 2:6; 1 John 2:6"
+      "refs": "Matt 11:29; Col 2:6; 1 John 2:6",
+      "osis_id": "Eph.4.20"
     },
     {
       "c": 4,
       "v": 21,
       "title": "Truth in Jesus",
       "text": "The conditional wording assumes that the readers have heard and been taught in Christ. Truth is located in Jesus, likely through the gospel proclaimed by his messengers. The personal name connects Christian instruction with the historical person whose life and teaching shape the new walk.",
-      "refs": "John 14:6; 1 Thess 4:1–2; Eph 3:4"
+      "refs": "John 14:6; 1 Thess 4:1–2; Eph 3:4",
+      "osis_id": "Eph.4.21"
     },
     {
       "c": 4,
       "v": 22,
       "title": "Putting off the old self",
       "text": "The infinitive apothesthai belongs to the instruction introduced in verse 21. The old person is associated with former conduct and corruption through deceptive desires. The metaphor does not imply that the believer’s physical body must be discarded; it concerns the former mode of existence.",
-      "refs": "Rom 6:6; Col 3:5–9; James 1:14–15"
+      "refs": "Rom 6:6; Col 3:5–9; James 1:14–15",
+      "osis_id": "Eph.4.22"
     },
     {
       "c": 4,
       "v": 23,
       "title": "Renewal of the mind",
       "text": "Ananeousthai is a present infinitive that portrays renewal as a continuing process. The spirit of the mind refers to its inner orientation or disposition, with possible resonance of the Spirit’s work. Behavioral change is linked to transformed judgment and desire, not mere external compliance.",
-      "refs": "Rom 12:2; 2 Cor 4:16; Col 3:10"
+      "refs": "Rom 12:2; 2 Cor 4:16; Col 3:10",
+      "osis_id": "Eph.4.23"
     },
     {
       "c": 4,
       "v": 24,
       "title": "Putting on the new self",
       "text": "The new person is created according to God in true righteousness and holiness. The creation language recalls Genesis and 2:10; the communal new humanity of 2:15 also informs the image. New identity is received from God and enacted in concrete moral conduct.",
-      "refs": "Gen 1:26–27; 2 Cor 5:17; Col 3:10"
+      "refs": "Gen 1:26–27; 2 Cor 5:17; Col 3:10",
+      "osis_id": "Eph.4.24"
     },
     {
       "c": 4,
       "v": 25,
       "title": "Truth among fellow members",
       "text": "Falsehood is to be put away and truth spoken to neighbors, echoing Zechariah 8:16. The reason is mutual membership. Deception injures the whole body, while truthfulness sustains the trust required for shared life. Truth should still be practiced in love (4:15).",
-      "refs": "Zech 8:16; Col 3:9; Eph 4:15"
+      "refs": "Zech 8:16; Col 3:9; Eph 4:15",
+      "osis_id": "Eph.4.25"
     },
     {
       "c": 4,
       "v": 26,
       "title": "Anger without sin",
       "text": "The opening echoes Psalm 4:4 in the Greek tradition. Anger is acknowledged but bounded by the prohibition against sin and prolonged provocation. The sunset image urges timely resolution; it should not be used to force unsafe confrontation or claim every conflict must be resolved in hours.",
-      "refs": "Ps 4:4; Mark 3:5; James 1:19–20"
+      "refs": "Ps 4:4; Mark 3:5; James 1:19–20",
+      "osis_id": "Eph.4.26"
     },
     {
       "c": 4,
       "v": 27,
       "title": "No foothold for the devil",
       "text": "Topos means place or opportunity. In context, unresolved sinful anger can provide an opening for hostile spiritual influence. The verse stresses responsibility for conduct, not a formula that every experience of anger produces demonic possession.",
-      "refs": "2 Cor 2:10–11; 1 Pet 5:8–9; Eph 6:11"
+      "refs": "2 Cor 2:10–11; 1 Pet 5:8–9; Eph 6:11",
+      "osis_id": "Eph.4.27"
     },
     {
       "c": 4,
       "v": 28,
       "title": "Work in order to share",
       "text": "The former thief must stop stealing, labor honestly and give to those in need. The positive alternative extends beyond self-sufficiency to generosity. The aim transforms economic conduct from taking to contributing; the verse is not a condemnation of people unable to work.",
-      "refs": "Acts 20:34–35; 2 Thess 3:10–12; Prov 19:17"
+      "refs": "Acts 20:34–35; 2 Thess 3:10–12; Prov 19:17",
+      "osis_id": "Eph.4.28"
     },
     {
       "c": 4,
       "v": 29,
       "title": "Speech that builds",
       "text": "Sapros denotes rotten or unwholesome speech. Its alternative is speech suited to the hearer’s need, contributing to edification and grace. The criterion includes timing, content and effect; honest correction can qualify when it truly serves another’s good.",
-      "refs": "Prov 12:18; Col 4:6; Eph 4:15"
+      "refs": "Prov 12:18; Col 4:6; Eph 4:15",
+      "osis_id": "Eph.4.29"
     },
     {
       "c": 4,
       "v": 30,
       "title": "Do not grieve the Spirit",
       "text": "The personal language of grieving echoes Isaiah 63:10. The Spirit has sealed believers for the day of redemption, connecting present ethics with future hope. The verse does not say that every moral failure automatically cancels the seal; it warns that misconduct contradicts the Spirit’s sanctifying presence.",
-      "refs": "Isa 63:10; Eph 1:13–14; 1 Thess 5:19"
+      "refs": "Isa 63:10; Eph 1:13–14; 1 Thess 5:19",
+      "osis_id": "Eph.4.30"
     },
     {
       "c": 4,
       "v": 31,
       "title": "Remove destructive dispositions",
       "text": "Bitterness, rage, anger, shouting, slander and malice name overlapping dispositions and behaviors. The comprehensive language directs the community to abandon interpersonal hostility. It does not prohibit lament, appropriate boundaries or reporting wrongdoing; the problem is destructive conduct toward others.",
-      "refs": "Col 3:8; James 3:14–18; Eph 4:26"
+      "refs": "Col 3:8; James 3:14–18; Eph 4:26",
+      "osis_id": "Eph.4.31"
     },
     {
       "c": 4,
       "v": 32,
       "title": "Forgiveness patterned on God",
       "text": "Kindness, compassion and mutual forgiveness form the positive replacement. Charizomai conveys gracious forgiveness, grounded in God’s forgiveness in Christ. Forgiveness does not erase accountability, legal consequences or the need for safety; it rejects personal vengeance and models divine grace.",
-      "refs": "Matt 18:21–35; Col 3:13; Rom 12:19"
+      "refs": "Matt 18:21–35; Col 3:13; Rom 12:19",
+      "osis_id": "Eph.4.32"
     },
     {
       "c": 5,
       "v": 1,
       "title": "Beloved children imitate God",
       "text": "The imperative ginesthe with mimētai calls believers to become imitators of God as beloved children. The family metaphor supplies the motive: love already received. Imitation concerns communicable moral qualities, especially forgiveness and generosity, not acquiring God’s unlimited attributes.",
-      "refs": "Lev 19:2; Matt 5:44–48; Eph 4:32"
+      "refs": "Lev 19:2; Matt 5:44–48; Eph 4:32",
+      "osis_id": "Eph.5.1"
     },
     {
       "c": 5,
       "v": 2,
       "title": "Christ’s sacrificial love",
       "text": "The command to walk in love is defined by Christ’s self-giving for believers. Offering, sacrifice and fragrant aroma draw on worship language from Israel’s Scriptures. The sacrificial death provides both the ground of salvation and the pattern for self-giving conduct; imitation is not another atonement.",
-      "refs": "Gen 8:21; Lev 1:9; John 15:13; Rom 12:1"
+      "refs": "Gen 8:21; Lev 1:9; John 15:13; Rom 12:1",
+      "osis_id": "Eph.5.2"
     },
     {
       "c": 5,
       "v": 3,
       "title": "Conduct fitting holy people",
       "text": "Sexual immorality (porneia), impurity and greed must not characterize the saints. The instruction about naming is best read as a prohibition of conduct so inappropriate that it should not be associated with them, rather than a ban on responsible discussion, since the letter itself names these sins.",
-      "refs": "1 Cor 6:18–20; Col 3:5; Eph 4:19"
+      "refs": "1 Cor 6:18–20; Col 3:5; Eph 4:19",
+      "osis_id": "Eph.5.3"
     },
     {
       "c": 5,
       "v": 4,
       "title": "Thanksgiving instead of degrading speech",
       "text": "Three kinds of inappropriate speech are contrasted with eucharistia, thanksgiving. Eutrapelia can have a positive sense of wit elsewhere, but here denotes improper joking in its context. The passage targets degrading or obscene speech, not humor as such. Gratitude reorients communication.",
-      "refs": "Col 3:8, 17; Matt 12:36; Eph 4:29"
+      "refs": "Col 3:8, 17; Matt 12:36; Eph 4:29",
+      "osis_id": "Eph.5.4"
     },
     {
       "c": 5,
       "v": 5,
       "title": "Idolatry and inheritance",
       "text": "Greed is identified with idolatry because desires displace allegiance to God. Persistent conduct of the named kind is incompatible with inheritance in the kingdom of Christ and God. The warning is serious without authorizing a verdict on a repentant individual’s final destiny; compare the transformed past in verse 8.",
-      "refs": "1 Cor 6:9–11; Col 3:5; Gal 5:19–21"
+      "refs": "1 Cor 6:9–11; Col 3:5; Gal 5:19–21",
+      "osis_id": "Eph.5.5"
     },
     {
       "c": 5,
       "v": 6,
       "title": "Empty words and judgment",
       "text": "The warning against deception suggests that some speech minimizes the seriousness of disobedience. God’s wrath is his just opposition to evil, not uncontrolled temper. Grace in chapters 1–2 must not be interpreted as indifference toward exploitation or immorality.",
-      "refs": "Rom 2:5–8; Col 3:6; Eph 2:3–5"
+      "refs": "Rom 2:5–8; Col 3:6; Eph 2:3–5",
+      "osis_id": "Eph.5.6"
     },
     {
       "c": 5,
       "v": 7,
       "title": "Do not become partners",
       "text": "Symmetochos, a term used positively of promise-sharing in 3:6, here concerns sharing in disobedience. The prohibition is against participation in the condemned practices, not every interaction with non-Christians. The distinction matters for community life and mission.",
-      "refs": "1 Cor 5:9–10; Eph 3:6; 2 Cor 6:14"
+      "refs": "1 Cor 5:9–10; Eph 3:6; 2 Cor 6:14",
+      "osis_id": "Eph.5.7"
     },
     {
       "c": 5,
       "v": 8,
       "title": "From darkness to light",
       "text": "The wording describes believers as formerly darkness and now light in the Lord, not merely inhabitants of contrasting environments. Their new identity is derivative of Christ. The imperative follows the indicative: live consistently with what God has made you.",
-      "refs": "Matt 5:14–16; John 8:12; Col 1:13"
+      "refs": "Matt 5:14–16; John 8:12; Col 1:13",
+      "osis_id": "Eph.5.8"
     },
     {
       "c": 5,
       "v": 9,
       "title": "Fruit of the light",
       "text": "The singular karpos gathers goodness, righteousness and truth into one description of light’s moral outcome. Some manuscripts read Spirit rather than light, but the critical text’s light fits the immediate context. Do not turn the three qualities into an exhaustive list of Christian virtues. [5]",
-      "refs": "Gal 5:22–23; Phil 1:11; Eph 4:24"
+      "refs": "Gal 5:22–23; Phil 1:11; Eph 4:24",
+      "osis_id": "Eph.5.9"
     },
     {
       "c": 5,
       "v": 10,
       "title": "Testing what pleases the Lord",
       "text": "Dokimazō means test, evaluate or approve after examination. As a participle it describes how the light-shaped walk is lived. The standard is the Lord’s pleasure, not social approval or subjective intuition alone. Discernment should be informed by the gospel and its ethical implications.",
-      "refs": "Rom 12:2; Phil 1:9–10; 1 Thess 5:21"
+      "refs": "Rom 12:2; Phil 1:9–10; 1 Thess 5:21",
+      "osis_id": "Eph.5.10"
     },
     {
       "c": 5,
       "v": 11,
       "title": "Expose rather than participate",
       "text": "The unfruitful works of darkness are contrasted with the fruit of light. Elenchō can mean expose, convict or reprove. The command calls for refusing complicity and bringing wrongdoing to light; it does not permit reckless accusation, public humiliation or intrusion into others’ private lives.",
-      "refs": "John 3:19–21; 1 Tim 5:20; Gal 6:1"
+      "refs": "John 3:19–21; 1 Tim 5:20; Gal 6:1",
+      "osis_id": "Eph.5.11"
     },
     {
       "c": 5,
       "v": 12,
       "title": "The shame of secret deeds",
       "text": "The reference to secret conduct explains the need for exposure while warning against lurid fascination with evil. The writer does not prohibit naming wrongdoing in order to protect others. The moral shame belongs to the harmful acts, not to victims who disclose them.",
-      "refs": "Rom 6:21; Eph 5:3–4; 4:29"
+      "refs": "Rom 6:21; Eph 5:3–4; 4:29",
+      "osis_id": "Eph.5.12"
     },
     {
       "c": 5,
       "v": 13,
       "title": "Light makes visible",
       "text": "The language explains how exposure brings concealed conduct into visibility. The last clause continues the light metaphor and leads into verse 14; translations differ in how they connect it with that verse. Exposure can open the way to transformation, but the text does not promise repentance in every case.",
-      "refs": "John 3:20–21; 1 Cor 4:5; Eph 5:14"
+      "refs": "John 3:20–21; 1 Cor 4:5; Eph 5:14",
+      "osis_id": "Eph.5.13"
     },
     {
       "c": 5,
       "v": 14,
       "title": "Awake and rise",
       "text": "The summons to wake, rise from the dead and receive Christ’s light resembles an early Christian hymn or confession with echoes of Isaiah. Its precise source is unknown, so it should not be labeled a direct quotation of one Old Testament verse. The imagery joins resurrection and moral awakening.",
-      "refs": "Isa 60:1–2; 26:19; Rom 13:11–12"
+      "refs": "Isa 60:1–2; 26:19; Rom 13:11–12",
+      "osis_id": "Eph.5.14"
     },
     {
       "c": 5,
       "v": 15,
       "title": "Walk carefully",
       "text": "Akribōs means carefully or accurately. Word order and translation can emphasize either careful observation or careful conduct; the practical thrust is deliberate wise living. Wisdom concerns how the community acts in difficult circumstances, not simply acquiring more information.",
-      "refs": "Prov 4:25–27; Col 4:5; James 3:13"
+      "refs": "Prov 4:25–27; Col 4:5; James 3:13",
+      "osis_id": "Eph.5.15"
     },
     {
       "c": 5,
       "v": 16,
       "title": "Making the most of the opportunity",
       "text": "Exagorazō with kairos conveys taking advantage of the available opportunity. The evil days make wise action urgent. Kairos need not mean a mystical moment contrasted absolutely with ordinary chronological time. The application is faithful use of opportunities, not relentless productivity.",
-      "refs": "Col 4:5; Gal 6:10; Ps 90:12"
+      "refs": "Col 4:5; Gal 6:10; Ps 90:12",
+      "osis_id": "Eph.5.16"
     },
     {
       "c": 5,
       "v": 17,
       "title": "Understanding the Lord’s will",
       "text": "The command contrasts foolishness with understanding what the Lord desires. The context supplies examples in moral conduct, worship and relationships. The verse does not promise that believers will receive individualized supernatural directions for every ordinary decision.",
-      "refs": "Rom 12:2; Col 1:9–10; 1 Thess 4:3"
+      "refs": "Rom 12:2; Col 1:9–10; 1 Thess 4:3",
+      "osis_id": "Eph.5.17"
     },
     {
       "c": 5,
       "v": 18,
       "title": "Filled with the Spirit",
       "text": "The plural present imperative plērousthe contrasts Spirit-filled life with drunken dissipation. The passive form presents filling as received rather than self-produced; the present form is consistent with an ongoing communal command. The preposition en may express means or sphere. The following participles show its visible expressions.",
-      "refs": "Acts 4:31; Gal 5:16–25; Col 3:16"
+      "refs": "Acts 4:31; Gal 5:16–25; Col 3:16",
+      "osis_id": "Eph.5.18"
     },
     {
       "c": 5,
       "v": 19,
       "title": "Communal and inward worship",
       "text": "Psalms, hymns and spiritual songs describe sung worship, with overlapping categories rather than a rigid musical taxonomy. Addressing one another and singing to the Lord show horizontal and vertical dimensions. The heart language concerns sincere worship and does not by itself settle debates about instruments.",
-      "refs": "Ps 95:1–2; Col 3:16; 1 Cor 14:26"
+      "refs": "Ps 95:1–2; Col 3:16; 1 Cor 14:26",
+      "osis_id": "Eph.5.19"
     },
     {
       "c": 5,
       "v": 20,
       "title": "Thanksgiving through Jesus",
       "text": "Thanksgiving to the Father in the name of Jesus expresses Christ-mediated gratitude. The comprehensive language calls for a posture of gratitude across circumstances, not calling evil good or suppressing grief. Other biblical texts model lament alongside thanksgiving.",
-      "refs": "1 Thess 5:18; Phil 4:6; Ps 13"
+      "refs": "1 Thess 5:18; Phil 4:6; Ps 13",
+      "osis_id": "Eph.5.20"
     },
     {
       "c": 5,
       "v": 21,
       "title": "Submission in reverence for Christ",
       "text": "Hypotassomenoi is a participle linked to the imperative in verse 18. The reciprocal pronoun establishes a communal orientation of submission. Interpretations differ over whether every relationship is symmetrical, but reverence for Christ governs all. The participle also connects syntactically with verse 22 in editions lacking its own verb. [5, 8]",
-      "refs": "Phil 2:3–4; 1 Pet 5:5; Eph 5:18, 22"
+      "refs": "Phil 2:3–4; 1 Pet 5:5; Eph 5:18, 22",
+      "osis_id": "Eph.5.21"
     },
     {
       "c": 5,
       "v": 22,
       "title": "Wives and their own husbands",
       "text": "The SBLGNT lacks an expressed submission verb here, borrowing it from verse 21; other witnesses supply one. Recent textual scholarship argues for a supplied imperative as original, so the question is not closed. The instruction concerns wives and their own husbands, not all women submitting to all men. [5, 8]",
-      "refs": "Col 3:18; 1 Pet 3:1–7; Eph 5:21"
+      "refs": "Col 3:18; 1 Pet 3:1–7; Eph 5:21",
+      "osis_id": "Eph.5.22"
     },
     {
       "c": 5,
       "v": 23,
       "title": "Head and body analogy",
       "text": "Kephalē (head) is interpreted variously with emphasis on authority, source or relational prominence; the body metaphor and Christ’s saving role guide this passage. The husband is not the wife’s savior in the redemptive sense. The analogy establishes responsibility within marriage, not equivalence with Christ’s divine lordship.",
-      "refs": "1 Cor 11:3; Eph 1:22–23; 4:15–16"
+      "refs": "1 Cor 11:3; Eph 1:22–23; 4:15–16",
+      "osis_id": "Eph.5.23"
     },
     {
       "c": 5,
       "v": 24,
       "title": "The analogy’s scope",
       "text": "The church’s submission to Christ is the model for the wife’s relation to her husband. The comprehensive wording must be read under Christ’s own lordship and the demand for sacrificial love in the next verse. It cannot justify obedience to sinful demands, violence or the denial of personal safety.",
-      "refs": "Acts 5:29; Col 3:18–19; Eph 5:25"
+      "refs": "Acts 5:29; Col 3:18–19; Eph 5:25",
+      "osis_id": "Eph.5.24"
     },
     {
       "c": 5,
       "v": 25,
       "title": "Husbands commanded to love",
       "text": "Agapaō is a direct imperative. Christ’s self-giving for the church defines the quality of the husband’s love. The ethical model is costly concern for the other, not control over the other. The husband is addressed as morally accountable to Christ irrespective of his spouse’s conduct.",
-      "refs": "John 13:34; Col 3:19; 1 John 3:16"
+      "refs": "John 13:34; Col 3:19; 1 John 3:16",
+      "osis_id": "Eph.5.25"
     },
     {
       "c": 5,
       "v": 26,
       "title": "Cleansing and sanctification",
       "text": "The purpose of Christ’s self-giving is the church’s sanctification. The washing of water with the word is often understood baptismally, with reference to the gospel or accompanying confession; alternative readings emphasize metaphorical cleansing. The verse concerns Christ’s action, not a husband's power to sanctify his wife.",
-      "refs": "Acts 22:16; John 15:3; Titus 3:5"
+      "refs": "Acts 22:16; John 15:3; Titus 3:5",
+      "osis_id": "Eph.5.26"
     },
     {
       "c": 5,
       "v": 27,
       "title": "A glorious church",
       "text": "Christ presents the church to himself in holiness, with bridal imagery of freedom from blemish. The intended end echoes 1:4 and portrays the goal of his saving action. It does not assert that churches are presently free from all failure or that a husband must demand perfection from his wife.",
-      "refs": "Eph 1:4; 2 Cor 11:2; Rev 19:7–8"
+      "refs": "Eph 1:4; 2 Cor 11:2; Rev 19:7–8",
+      "osis_id": "Eph.5.27"
     },
     {
       "c": 5,
       "v": 28,
       "title": "Love as one’s own body",
       "text": "The inference applies the Christ-church analogy to husbands’ obligation to love their wives as their own bodies. The one-flesh union of verse 31 explains why caring for one’s spouse is not external to caring for oneself. The verse does not subordinate a spouse’s welfare to selfish preference.",
-      "refs": "Gen 2:24; Matt 22:39; Eph 5:31"
+      "refs": "Gen 2:24; Matt 22:39; Eph 5:31",
+      "osis_id": "Eph.5.28"
     },
     {
       "c": 5,
       "v": 29,
       "title": "Nourishment and care",
       "text": "Ektrephō and thalpō describe nourishing and tenderly caring. The statement about ordinary self-care is rhetorical, not a denial of self-harm or self-neglect. Christ’s care for the church supplies the standard for tangible provision, protection and tenderness within marriage.",
-      "refs": "1 Thess 2:7; Eph 6:4; John 10:11"
+      "refs": "1 Thess 2:7; Eph 6:4; John 10:11",
+      "osis_id": "Eph.5.29"
     },
     {
       "c": 5,
       "v": 30,
       "title": "Members of Christ’s body",
       "text": "The corporate body image grounds the previous statement about Christ’s care. Some later manuscripts expand the verse with language about flesh and bones, echoing Genesis 2:23; the shorter critical text still leads naturally into the Genesis quotation. Membership is union with Christ, not a physical merging of bodies. [5]",
-      "refs": "1 Cor 12:12–27; Rom 12:5; Gen 2:23"
+      "refs": "1 Cor 12:12–27; Rom 12:5; Gen 2:23",
+      "osis_id": "Eph.5.30"
     },
     {
       "c": 5,
       "v": 31,
       "title": "The one-flesh covenant",
       "text": "Genesis 2:24 is quoted to ground marital union in the creation narrative. Leaving and joining describe a new kinship bond, while one flesh includes bodily union and shared life. The text is not an instruction to isolate spouses from support systems or an exhaustive statement of family law.",
-      "refs": "Gen 2:24; Matt 19:4–6; 1 Cor 6:16"
+      "refs": "Gen 2:24; Matt 19:4–6; 1 Cor 6:16",
+      "osis_id": "Eph.5.31"
     },
     {
       "c": 5,
       "v": 32,
       "title": "The great mystery",
       "text": "The author identifies Christ and the church as the deeper referent of the marital analogy. Mystērion denotes revealed significance, consistent with 1:9 and 3:6. The Latin sacramentum contributed to sacramental readings of marriage, but the Greek word alone does not settle later disputes about sacramental classification.",
-      "refs": "Eph 1:9; 3:6; Rev 21:2, 9"
+      "refs": "Eph 1:9; 3:6; Rev 21:2, 9",
+      "osis_id": "Eph.5.32"
     },
     {
       "c": 5,
       "v": 33,
       "title": "Love and respect in practice",
       "text": "The concluding instruction returns from the theological analogy to each husband and wife. Phobeomai can convey reverence or respect in this context, not terror. The passage’s practical outcome is love and respect under Christ. Neither duty is a bargaining condition permitting the other spouse to mistreat anyone.",
-      "refs": "1 Pet 3:7; Col 3:19; Eph 5:21"
+      "refs": "1 Pet 3:7; Col 3:19; Eph 5:21",
+      "osis_id": "Eph.5.33"
     },
     {
       "c": 6,
       "v": 1,
       "title": "Children obey in the Lord",
       "text": "Hypakouō means to obey or heed. Children are directly addressed as members of the worshiping community. The Lord qualifies the sphere of obedience, and righteousness supplies the reason. The command does not require compliance with abuse, criminal demands or anything that violates God’s will.",
-      "refs": "Col 3:20; Acts 5:29; Prov 1:8"
+      "refs": "Col 3:20; Acts 5:29; Prov 1:8",
+      "osis_id": "Eph.6.1"
     },
     {
       "c": 6,
       "v": 2,
       "title": "Honor father and mother",
       "text": "The writer cites the Decalogue, distinguishing honor from obedience in the preceding verse. The statement about the first command with a promise likely highlights the particular explicit promise attached to this duty; its exact numbering is debated because other commandments also mention divine benefits.",
-      "refs": "Exod 20:12; Deut 5:16; Mark 7:9–13"
+      "refs": "Exod 20:12; Deut 5:16; Mark 7:9–13",
+      "osis_id": "Eph.6.2"
     },
     {
       "c": 6,
       "v": 3,
       "title": "The promise of well-being",
       "text": "The wording adapts the promise of long life in the land to a broader earthly setting. It expresses the general covenantal wisdom of honoring parents, not a guarantee that every obedient child will live to old age or that premature death proves disobedience.",
-      "refs": "Deut 5:16; Prov 3:1–2; Eccles 7:15"
+      "refs": "Deut 5:16; Prov 3:1–2; Eccles 7:15",
+      "osis_id": "Eph.6.3"
     },
     {
       "c": 6,
       "v": 4,
       "title": "Fathers must not provoke",
       "text": "Pateres primarily denotes fathers here, especially given the household setting. The negative command restrains their authority; the positive command requires nurture in the Lord’s discipline (paideia) and instruction (nouthesia). Correction must not become humiliating, violent or arbitrary. Parents are responsible to Christ for their treatment of children.",
-      "refs": "Col 3:21; Deut 6:6–7; Heb 12:10–11"
+      "refs": "Col 3:21; Deut 6:6–7; Heb 12:10–11",
+      "osis_id": "Eph.6.4"
     },
     {
       "c": 6,
       "v": 5,
       "title": "Enslaved people addressed",
       "text": "Douloi refers to enslaved persons, not simply modern employees. Earthly masters are relativized as masters according to the flesh, while service is reframed under Christ. The text speaks into a society where enslaved people lacked freedom and were vulnerable to violence; it does not make coercion morally acceptable.",
-      "refs": "Col 3:22; 1 Cor 7:21–23; Philem 15–16"
+      "refs": "Col 3:22; 1 Cor 7:21–23; Philem 15–16",
+      "osis_id": "Eph.6.5"
     },
     {
       "c": 6,
       "v": 6,
       "title": "Sincerity beyond surveillance",
       "text": "Ophthalmodoulia denotes service performed only under an observer’s eye; anthrōpareskos describes someone seeking human approval. The instruction seeks integrity as servants of Christ. Applying it to employment today is an analogy, not a reason to ignore labor rights or require victims to remain in exploitation.",
-      "refs": "Col 3:22–23; Gal 1:10; 1 Thess 2:4"
+      "refs": "Col 3:22–23; Gal 1:10; 1 Thess 2:4",
+      "osis_id": "Eph.6.6"
     },
     {
       "c": 6,
       "v": 7,
       "title": "Goodwill in service",
       "text": "The participle describes service rendered with goodwill as to the Lord rather than merely to human beings. The ultimate allegiance of the enslaved believer belongs to Christ. The exhortation does not erase the injustice of bondage or imply that protest against exploitation is incompatible with faith.",
-      "refs": "Col 3:23–24; 1 Cor 10:31; Eph 6:9"
+      "refs": "Col 3:23–24; 1 Cor 10:31; Eph 6:9",
+      "osis_id": "Eph.6.7"
     },
     {
       "c": 6,
       "v": 8,
       "title": "Divine accountability for all",
       "text": "The Lord’s recompense applies whether one is enslaved or free. God’s evaluation is not controlled by earthly status or an employer’s recognition. The verse promises divine moral recognition, not a calculable formula for present financial prosperity.",
-      "refs": "Rom 2:6–11; 2 Cor 5:10; Col 3:24–25"
+      "refs": "Rom 2:6–11; 2 Cor 5:10; Col 3:24–25",
+      "osis_id": "Eph.6.8"
     },
     {
       "c": 6,
       "v": 9,
       "title": "Masters under the same Lord",
       "text": "Masters must practice corresponding goodwill and abandon threats. Both groups have the same heavenly Master, with whom there is no partiality. The text challenges claims of absolute human mastery but does not explicitly command emancipation. Christian ethics today must reject slavery, trafficking and coercive labor, not use the instruction to defend them.",
-      "refs": "Deut 10:17–19; Col 4:1; Philem 16; James 2:1–9"
+      "refs": "Deut 10:17–19; Col 4:1; Philem 16; James 2:1–9",
+      "osis_id": "Eph.6.9"
     },
     {
       "c": 6,
       "v": 10,
       "title": "Strength from the Lord",
       "text": "Endynamousthe is a present imperative with middle/passive form, naturally read as receiving strength in the Lord. The vocabulary recalls divine power in 1:19 and 3:16. The source of strength is Christ’s might, not personality, anger or confidence in the believer’s own resources.",
-      "refs": "Eph 1:19–20; 3:16; 2 Tim 2:1"
+      "refs": "Eph 1:19–20; 3:16; 2 Tim 2:1",
+      "osis_id": "Eph.6.10"
     },
     {
       "c": 6,
       "v": 11,
       "title": "Put on the full armor",
       "text": "Panoplia denotes a complete set of armor. The genitive of God identifies the armor as God’s provision and may echo God’s own armor in Isaiah. Its purpose is to withstand the devil’s schemes, not to become an aggressive conqueror of other humans.",
-      "refs": "Isa 59:17; Rom 13:12; 2 Cor 10:3–5"
+      "refs": "Isa 59:17; Rom 13:12; 2 Cor 10:3–5",
+      "osis_id": "Eph.6.11"
     },
     {
       "c": 6,
       "v": 12,
       "title": "The conflict is not against people",
       "text": "The wrestling metaphor identifies spiritual rulers, authorities and forces of evil rather than flesh and blood as the ultimate opposition. The list is not a technical classification of demons. It neither denies human responsibility for injustice nor authorizes diagnosing people as possessed without evidence.",
-      "refs": "Dan 10:12–13; Eph 1:21; 2:2; Col 2:15"
+      "refs": "Dan 10:12–13; Eph 1:21; 2:2; Col 2:15",
+      "osis_id": "Eph.6.12"
     },
     {
       "c": 6,
       "v": 13,
       "title": "Stand in the evil day",
       "text": "The repeated armor command develops the goal of resistance. The evil day may signify a period of acute testing or the present evil age in concentrated form. Having done what is necessary, believers are to remain standing. Faithfulness is the criterion, not immunity from suffering.",
-      "refs": "Eph 5:16; James 4:7; 1 Pet 5:9"
+      "refs": "Eph 5:16; James 4:7; 1 Pet 5:9",
+      "osis_id": "Eph.6.13"
     },
     {
       "c": 6,
       "v": 14,
       "title": "Truth and righteousness",
       "text": "The belt and breastplate recall Isaiah’s righteous ruler and divine warrior. Truth may emphasize gospel truth and truthful conduct; righteousness may include God-given standing and righteous practice. The letter connects both dimensions rather than making the metaphor an arbitrary list of ritual objects.",
-      "refs": "Isa 11:5; 59:17; Eph 4:24–25"
+      "refs": "Isa 11:5; 59:17; Eph 4:24–25",
+      "osis_id": "Eph.6.14"
     },
     {
       "c": 6,
       "v": 15,
       "title": "Readiness from the gospel of peace",
       "text": "Hetoimasia denotes readiness or preparation; the genitive may indicate readiness supplied by the peace-gospel or readiness to proclaim it. Footwear suggests stability and readiness, while Isaiah 52:7 provides the proclamation background. Spiritual resistance is paradoxically grounded in peace, not aggression.",
-      "refs": "Isa 52:7; Rom 10:15; Eph 2:14–17"
+      "refs": "Isa 52:7; Rom 10:15; Eph 2:14–17",
+      "osis_id": "Eph.6.15"
     },
     {
       "c": 6,
       "v": 16,
       "title": "The shield of faith",
       "text": "Thyreos denotes a large shield. Faith in God and Christ protects against the evil one’s attacks, symbolized by burning projectiles. The text does not enumerate what every projectile represents; temptation, accusation and deception are plausible applications rather than fixed lexical meanings.",
-      "refs": "Ps 28:7; 1 John 5:4; 1 Pet 5:8–9"
+      "refs": "Ps 28:7; 1 John 5:4; 1 Pet 5:8–9",
+      "osis_id": "Eph.6.16"
     },
     {
       "c": 6,
       "v": 17,
       "title": "Salvation and the Spirit’s sword",
       "text": "The helmet of salvation recalls Isaiah 59:17. The sword is identified with the word (rhēma) of God and belongs to or is supplied by the Spirit. Rhēma does not invariably mean a spontaneous revelation in contrast to logos; their semantic ranges overlap. The weapon is spiritual, not physical.",
-      "refs": "Isa 59:17; Matt 4:1–11; Heb 4:12; 1 Thess 5:8"
+      "refs": "Isa 59:17; Matt 4:1–11; Heb 4:12; 1 Thess 5:8",
+      "osis_id": "Eph.6.17"
     },
     {
       "c": 6,
       "v": 18,
       "title": "Prayer at every opportunity",
       "text": "The repeated all-language emphasizes diverse prayer, every occasion, perseverance and all the saints. Praying in the Spirit describes prayer shaped and empowered by the Spirit, not necessarily one linguistic form alone. Grammatically the participles continue the armor exhortation; prayer sustains the entire response.",
-      "refs": "Rom 8:26–27; Col 4:2–3; Jude 20"
+      "refs": "Rom 8:26–27; Col 4:2–3; Jude 20",
+      "osis_id": "Eph.6.18"
     },
     {
       "c": 6,
       "v": 19,
       "title": "Prayer for bold proclamation",
       "text": "Paul requests prayer not chiefly for comfort but for speech when he opens his mouth. Parrēsia denotes bold or open communication. The mystery is the revealed gospel, especially the inclusion of Gentiles. Even an apostolic messenger depends on the prayers of the community.",
-      "refs": "Acts 4:29–31; Eph 3:6; Col 4:3–4"
+      "refs": "Acts 4:29–31; Eph 3:6; Col 4:3–4",
+      "osis_id": "Eph.6.19"
     },
     {
       "c": 6,
       "v": 20,
       "title": "An ambassador in chains",
       "text": "Presbeuō means to act as an envoy or ambassador. The chains form a paradox: Christ’s representative is imprisoned yet commissioned to speak. The repeated request for boldness acknowledges vulnerability. Missionary faithfulness is not measured by freedom from hardship or social prestige.",
-      "refs": "2 Cor 5:20; Phil 1:12–14; Acts 28:30–31"
+      "refs": "2 Cor 5:20; Phil 1:12–14; Acts 28:30–31",
+      "osis_id": "Eph.6.20"
     },
     {
       "c": 6,
       "v": 21,
       "title": "Tychicus the trusted messenger",
       "text": "Tychicus is called a beloved brother and faithful minister. He is entrusted with communicating Paul’s circumstances, complementing the written letter with personal report. Colossians contains a similar commendation, supporting a relationship between the letters, without proving all details of their delivery itinerary.",
-      "refs": "Acts 20:4; Col 4:7–8; 2 Tim 4:12"
+      "refs": "Acts 20:4; Col 4:7–8; 2 Tim 4:12",
+      "osis_id": "Eph.6.21"
     },
     {
       "c": 6,
       "v": 22,
       "title": "Encouraging hearts",
       "text": "The sending has the dual purpose of conveying news and encouraging the readers. The heart denotes the inner person and communal morale. The verse shows that the theological letter is also pastoral communication, mediated through a trusted person rather than anonymous information.",
-      "refs": "Col 4:8; 1 Thess 3:2; Eph 3:13"
+      "refs": "Col 4:8; 1 Thess 3:2; Eph 3:13",
+      "osis_id": "Eph.6.22"
     },
     {
       "c": 6,
       "v": 23,
       "title": "Peace, love and faith",
       "text": "The blessing combines peace with love accompanied by faith, from God the Father and the Lord Jesus Christ. It echoes the salutation and the community’s faith and love in 1:15. Peace is both gift and responsibility within the reconciled body.",
-      "refs": "Eph 1:2, 15; 4:3; Gal 5:6"
+      "refs": "Eph 1:2, 15; 4:3; Gal 5:6",
+      "osis_id": "Eph.6.23"
     },
     {
       "c": 6,
       "v": 24,
       "title": "Grace and incorruptible love",
       "text": "Aphtharsia means incorruptibility or imperishability. The final phrase can describe the manner of loving Christ or be connected with the grace blessing; translators differ. The closing wish is inclusive of all who love the Lord, matching the letter’s expansive vision of a unified people under Christ.",
-      "refs": "1 Cor 16:22–24; 1 Pet 1:8; Eph 1:6–14"
+      "refs": "1 Cor 16:22–24; 1 Pet 1:8; Eph 1:6–14",
+      "osis_id": "Eph.6.24"
     }
+  ],
+  "sources": [
+    "1. USCCB, Ephesians: Introduction — https://bible.usccb.org/bible/ephesians/0",
+    "2. UNESCO World Heritage Centre, Ephesus — https://whc.unesco.org/en/list/1018/",
+    "3. Crossway, Introduction to Ephesians, ESV Global Study Bible.",
+    "4. NET Bible, Ephesians 1, translation and textual notes.",
+    "5. Michael W. Holmes (ed.), SBL Greek New Testament, 2010; v1.2 (2023), CC BY 4.0 — https://www.sbl-site.org/resources/digital-texts/sbl-greek-new-testament/",
+    "6. NET Bible, Ephesians 2, translation notes.",
+    "7. USCCB, Ephesians chapter notes — https://bible.usccb.org/bible/ephesians/1",
+    "8. Peter J. Gurry, The Text of Eph 5.22 and the Start of the Ephesian Household Code, New Testament Studies 67.4 (2021), 560–581.",
+    "9. Minna Shkul, Ephesians, Oxford Bibliographies in Biblical Studies (2014; revised 2015).",
+    "10. S. M. Baugh, Ephesians commentary, The Gospel Coalition; further reading.",
+    "11–14. Translation permissions and external photograph credits in the original study edition; not reproduced in this text-only integration pilot."
   ]
 }
