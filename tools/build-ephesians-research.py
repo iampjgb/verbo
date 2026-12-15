@@ -88,6 +88,7 @@ if "async installGenesisPilot()" not in s:
     method=s[start:min(ends)]
     method=method.replace("John","Genesis").replace("john","genesis").replace("Genesis.","Gen.").replace("data.osis!=='Genesis'","data.osis!=='Gen'")
     method=re.sub(r"\bcounts = \[[^\]]+\]","counts = "+json.dumps(gc),method)
+    method=method.replace("const id = 'verbo-genesis-pilot-v6'","const id = 'verbo-genesis-pilot-v5'")
     for a,b in [("879","1533"),("!==21","!==50"),("> 21","> 50"),("21 chapters","50 chapters"),(".b[42]",".b[0]"),("42.","0."),("'42:'","'0:'"),("Greek glossary","Hebrew glossary"),("Selected Greek forms","Selected Hebrew forms"),("['Greek'","['Hebrew'")]:
         method=method.replace(a,b)
     method=method.replace("if(key==='bsb'&&v.c===5&&v.v===4&&typeof tx==='string'&&!tx.trim()){v[key]='';continue;}","")
@@ -110,14 +111,18 @@ if "async installGenesisPilot()" not in s:
     heb={"בְּרֵאשִׁית":"H7225","בָּרָא":"H1254","אֱלֹהִים":"H430","רוּחַ":"H7307","צֶלֶם":"H6754","דְּמוּת":"H1823","אָדָם":"H120","אֲדָמָה":"H127","עֵזֶר":"H5828","זֶרַע":"H2233","בְּרִית":"H1285","חֵן":"H2580","זָכַר":"H2142","קֶשֶׁת":"H7198","בָּלַל":"H1101","בָּרַךְ":"H1288","צְדָקָה":"H6666","אָמַן":"H539","מָלַךְ":"H4427","חֶסֶד":"H2617","סֻלָּם":"H5551","גָּאַל":"H1350","חָשַׁב":"H2803","תּוֹלְדוֹת":"H8435","תָּמִים":"H8549","הֶאֱמִן":"H539"}
     link="    const entries=Object.assign({},Object.fromEntries(Object.entries(words)"
     one(link,"    if(this.exegesisIsGenesis())Object.assign(words,"+json.dumps(heb,ensure_ascii=False)+");\n"+link)
-    a=s.index('o("button",{class:"vb",onClick:e(i,["imp","john"])')
-    b=s.index('),o("button"',a)+1
-    card=s[a:b].replace('"john"','"genesis"').replace("johnLabel","genesisLabel").replace("John:","Genesis:").replace("21 chapters · 879","50 chapters · 1,533")
-    s=s[:a]+card+","+s[a:]
-    m=re.search(r"return\{(?=[a-z]+:\(\)=>this\.install[A-Za-z]+Pilot\(\))",s)
-    assert m
-    s=s[:m.end()]+"genesis:()=>this.installGenesisPilot(),genesisLabel:(t.imports||[]).some(r=>r.id==='verbo-genesis-pilot-v5')?'Read offline':'Install for offline reading',"+s[m.end():]
+    # The redesigned library renders a data-driven catalog, not individual buttons.
+    row={"key":"genesis","name":"Genesis","meta":"50 chapters · 1,533 indexed verses","edition":"Draft","label":"genesisLabel","testament":"Old Testament"}
+    catalog='const books=['
+    assert s.count(catalog)==1, "Expected exactly one research catalog"
+    if '"key":"genesis"' not in s:
+        one(catalog,catalog+json.dumps(row,ensure_ascii=False,separators=(",",":"))+",")
+    # Register the same action and offline status as the other catalog entries.
+    marker='return{exQuery:'
+    assert s.count(marker)==1, "Expected one research library model"
+    one(marker,"return{genesis:()=>this.installGenesisPilot(),genesisLabel:(t.imports||[]).some(r=>r.id==='verbo-genesis-pilot-v5')?'Read offline':'Install for offline reading',exQuery:")
     assert "verbo2.genesis.marks.v1" in s and '"genesisLabel"' in s and "this.exegesisIsGenesis()?50:" in s
+    assert "const id = 'verbo-genesis-pilot-v5'" in s
     app.write_text(s)
 # Coordinate cache identifiers after modifying the shipped bundle.
 import hashlib
