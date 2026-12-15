@@ -1895,20 +1895,20 @@ class Component extends DCLogic {
     if (!host) return;
     const I=this.st().imp;
     if(!I || !/^verbo-ephesians-pilot-v\d+$/.test(I.id)){host.style.display='none';return;}
-    host.style.display='block';
+    host.style.display='block';host.style.order='3';
     if(this._ephUi && this._ephUi.host===host){this._ephUi.th=th;this._ephUi.acc=acc;return;}
     const ui=this._ephUi={host,th,acc,body:null,sel:null};
     const root=host.closest('[role="dialog"]');
     const make=(tag,txt,style)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(style)Object.assign(e.style,style);return e;};
     ui.make=make;
-    const bar=make('div',null,{display:'flex',gap:'4px',overflowX:'auto',alignItems:'center',padding:'6px 10px',borderBottom:'1px solid '+th.line,background:th.bg,fontFamily:'Inter,system-ui,sans-serif'});
+    const bar=make('div',null,{display:'flex',gap:'4px',overflowX:'auto',alignItems:'center',padding:'7px 10px max(7px,env(safe-area-inset-bottom))',borderTop:'1px solid '+th.line,background:th.bg,fontFamily:'Inter,system-ui,sans-serif'});bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Exegesis reading tools');
     host.appendChild(bar);
     const drawer=ui.drawer=make('div',null,{display:'none',position:'absolute',left:'8px',right:'8px',bottom:'8px',zIndex:'4',maxHeight:'min(62vh,520px)',overflowY:'auto',background:th.surf,color:th.ink,border:'1px solid '+th.line,borderRadius:'20px',padding:'12px 14px max(14px,env(safe-area-inset-bottom))',boxShadow:'0 10px 38px #0005',fontFamily:'Inter,system-ui,sans-serif',fontSize:'14px'});
     host.appendChild(drawer);
     const iconPaths={search:'M21 21l-4-4 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0',type:'M4 6h16 M12 6v14 M8 20h8',media:'M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4',bookmark:'M6 3h12v18l-6-4-6 4z',note:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',tools:'M4 7h16 M4 12h16 M4 17h16 M8 4v6 M16 9v6 M10 14v6'};
     const tool=(label,ic,action)=>{const b=make('button',null,{display:'flex',flex:'1 0 auto',flexDirection:'column',alignItems:'center',gap:'3px',minWidth:'52px',minHeight:'44px',padding:'3px 5px',borderRadius:'9px',fontSize:'10.5px',color:acc});b.type='button';b.className='vb';b.setAttribute('aria-label',label);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','21');svg.setAttribute('height','21');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',iconPaths[ic]);svg.appendChild(p);b.append(svg,make('span',label));b.onclick=action;bar.appendChild(b);};
-    tool('Search','search',()=>this.ephUiDrawer('search'));tool('Text','type',()=>this.ephUiDrawer('text'));tool('Media','media',()=>this.ephUiDrawer('media'));tool('Saved','bookmark',()=>this.ephUiDrawer('saved'));tool('Notes','note',()=>this.ephUiDrawer('notes'));tool('Study','tools',()=>this.ephUiDrawer('study'));
-    if(root) root.setAttribute('data-eph-reader','true');
+    tool('Search','search',()=>this.ephUiDrawer('search'));tool('Aa','type',()=>this.ephUiDrawer('text'));tool('Media','media',()=>this.ephUiDrawer('media'));tool('Saved','bookmark',()=>this.ephUiDrawer('saved'));tool('Notes','note',()=>this.ephUiDrawer('notes'));tool('Study','tools',()=>this.ephUiDrawer('study'));
+    if(root) {root.setAttribute('data-eph-reader','true');const h=root.firstElementChild;if(h){h.style.padding='0 8px 0 12px';h.style.gap='4px';} }
   }
   ephUiState() {
     try {const s=JSON.parse(localStorage.getItem('verbo2.eph.marks.v1')||'{}');return {marks:s.marks||{},notes:s.notes||{},saved:s.saved||{},size:Number(s.size)||18};}
@@ -1926,7 +1926,7 @@ class Component extends DCLogic {
     const st=this.st();if(!body||!st.imp||!/^verbo-ephesians-pilot-v\d+$/.test(st.imp.id))return;
     const u=this._ephUi;if(!u||!u.host.isConnected)return;
     const changed=u.body!==body||u.chapter!==st.imp.ch;
-    u.body=body;u.chapter=st.imp.ch;
+    u.body=body;u.chapter=st.imp.ch;this.ephBindReader(body);
     if(changed){u.drawer.style.display='none';u.sel=null;}
     const marks=this.ephUiState();
     body.style.fontSize=Math.max(13,Math.min(29,marks.size))+'px';
@@ -1940,9 +1940,9 @@ class Component extends DCLogic {
   }
   ephUiDrawer(mode) {
     const u=this._ephUi,st=this.st(),doc=this._impDoc&&this._impDoc.d;if(!u||!doc||!st.imp)return;
-    const d=u.drawer, make=u.make,th=u.th,acc=u.acc, sel=u.sel, state=this.ephUiState();d.replaceChildren();d.style.display='block';d.style.background=th.surf;d.style.color=th.ink;
+    const d=u.drawer, make=u.make,th=u.th,acc=u.acc, sel=u.sel, state=this.ephUiState();d.replaceChildren();d.style.display='block';d.style.background=th.surf;d.style.color=th.ink;d.setAttribute('role','dialog');d.setAttribute('aria-label','Publication study tools');
     const top=make('div',null,{display:'flex',alignItems:'center',justifyContent:'space-between',margin:'0 0 10px'});
-    const grip=make('div',null,{width:'38px',height:'4px',borderRadius:'3px',background:th.muted,opacity:'.5',margin:'0 auto 9px'});d.appendChild(grip);
+    const grip=make('div',null,{width:'38px',height:'4px',borderRadius:'3px',background:th.muted,opacity:'.5',margin:'0 auto 9px'});d.appendChild(grip);grip.style.touchAction='none';grip.style.cursor='grab';let gy=null;grip.addEventListener('pointerdown',e=>{gy=e.clientY;try{grip.setPointerCapture(e.pointerId);}catch(_){}});grip.addEventListener('pointerup',e=>{if(gy!=null&&e.clientY-gy>36)d.style.display='none';else if(gy!=null&&e.clientY-gy< -36)d.style.maxHeight='85vh';gy=null;});
     const name={search:'Search publication',text:'Reading settings',media:'Media gallery',saved:'Bookmarks',notes:'Study notes',study:'Study tools',selection:'Verse study',image:'Image details'}[mode]||'Study tools';
     top.appendChild(make('strong',name,{fontSize:'17px'}));const close=make('button','✕',{padding:'8px',borderRadius:'10px',fontSize:'18px',color:th.ink});close.className='vb';close.type='button';close.onclick=()=>{d.style.display='none';};top.appendChild(close);d.appendChild(top);
     const p=t=>d.appendChild(make('p',t,{margin:'6px 0 12px',lineHeight:'1.55',overflowWrap:'anywhere'}));
@@ -3616,8 +3616,8 @@ class Component extends DCLogic {
     this.cycleVer('ver', dir);
   }
   redMo() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
-  flipCan(dir) { const s = this.st(); return dir > 0 ? !(s.book === 65 && s.chap >= this.D().counts[65]) : !(s.book === 0 && s.chap <= 1); }
-  flipStep(dir) { const s = this.st(), C = this.D().counts; if (!this.flipCan(dir)) return false; this.setState({ back: null, sel: null }); if (dir > 0) { if (s.chap < C[s.book]) this.jump(s.book, s.chap + 1, null); else this.jump(s.book + 1, 1, null); } else { if (s.chap > 1) this.jump(s.book, s.chap - 1, null); else this.jump(s.book - 1, C[s.book - 1], null); } return true; }
+  flipCan(dir, g) { if(g && g.reader) return g.reader.can(dir); const s = this.st(); return dir > 0 ? !(s.book === 65 && s.chap >= this.D().counts[65]) : !(s.book === 0 && s.chap <= 1); }
+  flipStep(dir, g) { if(g && g.reader) return g.reader.step(dir); const s = this.st(), C = this.D().counts; if (!this.flipCan(dir)) return false; this.setState({ back: null, sel: null }); if (dir > 0) { if (s.chap < C[s.book]) this.jump(s.book, s.chap + 1, null); else this.jump(s.book + 1, 1, null); } else { if (s.chap > 1) this.jump(s.book, s.chap - 1, null); else this.jump(s.book - 1, C[s.book - 1], null); } return true; }
   // Page turn: the page bends where the finger holds it, like paper. The held edge point C has moved to F; the fold is the line halfway between them.
   flipGeo(W, H, C, F) { const R = [[0, 0], [W, 0], [W, H], [0, H]]; let nx = C.x - F.x, ny = C.y - F.y; const d = Math.hypot(nx, ny); if (d < 0.5) return { stay: R, fold: [], nx: 1, ny: 0, k: W, d: 0 };
     nx /= d; ny /= d; const k = ((C.x + F.x) / 2) * nx + ((C.y + F.y) / 2) * ny, side = (p) => p[0] * nx + p[1] * ny - k;
@@ -3634,12 +3634,12 @@ class Component extends DCLogic {
       rows.slice(0, 40).forEach((r) => { const v = document.createElement(tpl ? tpl.tagName : 'p'); if (tpl) { v.className = tpl.className; v.setAttribute('style', tpl.getAttribute('style') || ''); } v.style.background = 'transparent'; v.style.boxShadow = 'none';
         if (sup0) { const sp = sup0.cloneNode(false); sp.textContent = r[0]; v.appendChild(sp); } v.appendChild(document.createTextNode(String(r[1] || '').replace(/<[^>]*>/g, ''))); h.parentNode.appendChild(v); }); }
     return k; }
-  flipStart(g) { const el = this.scroller, dir = g.dir; if (!el || !el.parentNode || !this.flipCan(dir)) return false; const s0 = this.st(), C0 = this.D().counts, tgt = dir > 0 ? (s0.chap < C0[s0.book] ? [s0.book, s0.chap + 1] : [s0.book + 1, 1]) : (s0.chap > 1 ? [s0.book, s0.chap - 1] : [s0.book - 1, C0[s0.book - 1]]);
+  flipStart(g) { const el = g.reader ? g.reader.el : this.scroller, dir = g.dir; if (!el || !el.parentNode || !this.flipCan(dir,g)) return false; const s0 = this.st(), C0 = g.reader ? null : this.D().counts, tgt = g.reader ? [dir] : (dir > 0 ? (s0.chap < C0[s0.book] ? [s0.book, s0.chap + 1] : [s0.book + 1, 1]) : (s0.chap > 1 ? [s0.book, s0.chap - 1] : [s0.book - 1, C0[s0.book - 1]])); const copy = () => g.reader ? g.reader.copy(dir) : this.flipCopy(el,tgt[0],tgt[1]);
     const W = el.clientWidth, H = el.clientHeight, bg = this.flipBg(el), r = el.getBoundingClientRect(), mk = (z) => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); Object.assign(d.style, { position: 'absolute', left: el.offsetLeft + 'px', top: el.offsetTop + 'px', width: W + 'px', height: H + 'px', overflow: 'hidden', pointerEvents: 'none', zIndex: z }); return d; };
     const back = mk('0'), front = mk('2'), shade = document.createElement('div'), wrap = document.createElement('div'), flap = document.createElement('div');
     Object.assign(shade.style, { position: 'absolute', inset: '0' }); Object.assign(wrap.style, { position: 'absolute', inset: '0', filter: 'drop-shadow(0 0 10px rgba(0,0,0,.28))' }); Object.assign(flap.style, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: '0 0', backgroundColor: bg }); wrap.appendChild(flap);
-    let top = el; if (dir > 0) { if (tgt) { const u = this.flipCopy(el, tgt[0], tgt[1]); u.style.background = bg; back.appendChild(u); } else back.style.background = bg; back.appendChild(shade); el.parentNode.insertBefore(back, el); }
-    else { front.appendChild(shade); if (tgt) { top = this.flipCopy(el, tgt[0], tgt[1]); top.style.background = bg; front.appendChild(top); } }
+    let top = el; if (dir > 0) { if (tgt) { const u = copy(); u.style.background = bg; back.appendChild(u); } else back.style.background = bg; back.appendChild(shade); el.parentNode.insertBefore(back, el); }
+    else { front.appendChild(shade); if (tgt) { top = copy(); top.style.background = bg; front.appendChild(top); } }
     front.appendChild(wrap); el.parentNode.appendChild(front);
     g.fl = { el: el, W: W, H: H, ox: r.left, oy: r.top, back: back, front: front, shade: shade, flap: flap, top: top, ok: !!tgt, prevBg: el.style.background, prevZ: el.style.zIndex };
     el.style.zIndex = '1'; if (dir > 0) el.style.background = bg; return true; }
@@ -3654,19 +3654,37 @@ class Component extends DCLogic {
     f.flap.style.clipPath = this.flipPoly(G.fold); f.flap.style.transform = 'matrix(' + [a, b, b, d2, e, ff].map((v) => v.toFixed(5)).join(',') + ')';
     f.flap.style.backgroundImage = 'linear-gradient(' + ang.toFixed(2) + 'deg, rgba(0,0,0,.2) ' + px(t0) + ', rgba(255,255,255,.28) ' + px(t0 + Math.min(16, w * 0.3)) + ', rgba(0,0,0,.03) ' + px(t0 + w * 0.6) + ', rgba(0,0,0,.12) ' + px(t0 + w + 1) + ')';
     f.C = C; f.F = F; }
-  flipClean(g) { const f = g && g.fl; if (!f) return; try { f.back.remove(); f.front.remove(); } catch (e) {} f.el.style.clipPath = ''; f.el.style.zIndex = f.prevZ || ''; f.el.style.background = f.prevBg || ''; g.fl = null; }
-  flipMove(e) { const g = this._sw, t = e.touches && e.touches[0]; if (!g || !t || !this.scroller || this.st().sheet || g.lock === 'v') return; const dx = t.clientX - g.x, dy = t.clientY - g.y;
+  flipClean(g) { const f = g && g.fl; if (!f) return; try { f.back.remove(); f.front.remove(); } catch (e) {} f.el.style.clipPath = ''; f.el.style.zIndex = f.prevZ || ''; f.el.style.background = f.prevBg || ''; g.fl = null; if(g.reader) g.reader.busy=false; }
+  flipMove(e) { const g = this._sw, t = e.touches && e.touches[0]; if (!g || !t || !(g.reader ? g.reader.el : this.scroller) || this.st().sheet || g.lock === 'v') return; const dx = t.clientX - g.x, dy = t.clientY - g.y;
     if (!g.lock) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) { g.lock = 'h'; g.dir = dx < 0 ? 1 : -1; } else if (Math.abs(dy) > 10) { g.lock = 'v'; return; } else return; }
     g.dx = dx; g.lx = t.clientX; g.lt2 = g.lt || g.t; g.lt = Date.now(); if (this.redMo()) return;
     if (g.noFl) return; if (!g.fl && !this.flipStart(g)) { g.noFl = 1; return; } const P = this.flipF(g, t.clientX, t.clientY); this.flipDraw(g, P.C, P.F); }
   flipRun(g, C, F1, ms, done) { const f = g.fl, F0 = f.F || F1, t0 = performance.now(), ease = (p) => 1 - Math.pow(1 - p, 3);
-    const step = (now) => { const p = Math.min(1, (now - t0) / ms), q = ease(p); this.flipDraw(g, C, { x: F0.x + (F1.x - F0.x) * q, y: F0.y + (F1.y - F0.y) * q }); if (p < 1) requestAnimationFrame(step); else done(); }; requestAnimationFrame(step); }
-  flipEnd(e) { const g = this._sw, t1 = e.changedTouches && e.changedTouches[0]; this._sw = null; if (!g || !t1) return; const dx = t1.clientX - g.x, dy = t1.clientY - g.y, ms = Date.now() - g.t, el = this.scroller, W = (el && el.clientWidth) || 360;
-    const go = g.lock === 'h' ? (Math.abs(dx) > W * 0.22 || (Math.abs(dx) > 40 && ms < 350)) : (!g.lock && Math.abs(dx) > 70 && Math.abs(dy) < 45 && ms < 600), dir = g.dir || (dx < 0 ? 1 : -1);
-    if (!g.fl) { if (go && !this.st().sheet && (g.lock === 'h' || !g.lock)) this.flipStep(dir); return; }
+    const step = (now) => { if (!g.fl) return; const p = Math.min(1, (now - t0) / ms), q = ease(p); this.flipDraw(g, C, { x: F0.x + (F1.x - F0.x) * q, y: F0.y + (F1.y - F0.y) * q }); if (p < 1) requestAnimationFrame(step); else done(); }; requestAnimationFrame(step); }
+  flipEnd(e) { const g = this._sw, t1 = e.changedTouches && e.changedTouches[0]; this._sw = null; if (!g || !t1) { if(g) this.flipClean(g); return; } const dx = t1.clientX - g.x, dy = t1.clientY - g.y, ms = Date.now() - g.t, el = g.reader ? g.reader.el : this.scroller, W = (el && el.clientWidth) || 360;
+    const go = e.type !== 'touchcancel' && (g.lock === 'h' ? (Math.abs(dx) > W * 0.22 || (Math.abs(dx) > 40 && ms < 350)) : (!g.lock && Math.abs(dx) > 70 && Math.abs(dy) < 45 && ms < 600)), dir = g.dir || (dx < 0 ? 1 : -1);
+    if (!g.fl) { if(g.reader) g.reader.busy=false; if (go && !this.st().sheet && (g.lock === 'h' || !g.lock)) this.flipStep(dir,g); return; }
     const f = g.fl, C = f.C, yC = C.y, ok = go && f.ok && (dir > 0 ? dx < 0 : dx > 0), F1 = dir > 0 ? (ok ? { x: -f.W - 20, y: yC } : { x: f.W, y: yC }) : (ok ? { x: f.W, y: yC } : { x: -f.W - 20, y: yC });
     const dist = Math.abs(F1.x - f.F.x) / (2 * f.W), dur = Math.round(200 + 380 * dist);
-    this.flipRun(g, C, F1, dur, () => { if (ok) { this.flipStep(dir); setTimeout(() => requestAnimationFrame(() => { if (el) el.scrollTop = 0; const fl = g.fl, cv = fl && (dir > 0 ? fl.back : fl.front); if (!cv || !cv.animate) { this.flipClean(g); return; } cv.style.zIndex = '3'; fl.el.style.clipPath = ''; const an = cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }); an.onfinish = () => this.flipClean(g); setTimeout(() => { if (g.fl) this.flipClean(g); }, 400); }), 60); } else this.flipClean(g); }); }
+    if(g.reader) g.reader.busy=true; this.flipRun(g, C, F1, dur, () => { if (ok && (!g.reader || g.reader.can(dir))) { this.flipStep(dir,g); setTimeout(() => requestAnimationFrame(() => { if (el) el.scrollTop = 0; const fl = g.fl, cv = fl && (dir > 0 ? fl.back : fl.front); if (!cv || !cv.animate) { this.flipClean(g); return; } cv.style.zIndex = '3'; fl.el.style.clipPath = ''; const an = cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }); an.onfinish = () => this.flipClean(g); setTimeout(() => { if (g.fl) this.flipClean(g); }, 400); }), 60); } else this.flipClean(g); }); }
+
+  // Exegesis adapter: use the Bible reader's actual paper fold geometry and animation.
+  ephBindReader(body) {
+    const el=body.closest('.scroll'); if(!el || el._ephFlip) return;
+    el.style.touchAction='pan-y pinch-zoom'; el.style.position='relative';
+    const reader=el._ephFlip={el,busy:false,
+      can:dir=>{const s=this.st(),D=this._impDoc;return !!(el.isConnected&&s.imp&&D&&D.id===s.imp.id&&/^verbo-ephesians-pilot-v\d+$/.test(s.imp.id)&&!s.impToc&&s.imp.ch+dir>=0&&s.imp.ch+dir<D.d.chapters.length);},
+      step:dir=>{if(!reader.can(dir))return false;this.impGo(dir);return true;},
+      copy:dir=>{const k=el.cloneNode(false),b=body.cloneNode(false),s=this.st(),ch=this._impDoc.d.chapters[s.imp.ch+dir]; k.classList.remove('scroll');k.removeAttribute('id');k.setAttribute('inert','');Object.assign(k.style,{boxSizing:'border-box',position:'absolute',left:'0',top:'0',width:el.clientWidth+'px',height:el.clientHeight+'px',overflow:'hidden',pointerEvents:'none',clipPath:'',zIndex:''}); b.innerHTML=ch?ch.h:'';b.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));b.querySelectorAll('img').forEach(x=>{if(!/^(data:|blob:)/.test(x.getAttribute('src')||''))x.removeAttribute('src');});k.appendChild(b);return k;}
+    };
+    const cancel=()=>{const g=this._sw;if(g&&g.reader===reader){this.flipClean(g);this._sw=null;}};
+    const selected=()=>{const s=window.getSelection();return !!(s&&!s.isCollapsed&&s.anchorNode&&el.contains(s.anchorNode));};
+    el.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancel();return;}const t=e.touches[0],target=e.target,u=this._ephUi;if(reader.busy||selected()||(u&&u.drawer.style.display!=='none')||!target.closest||target.closest('a,button,input,textarea,select,summary,img,table,.table-wrap,.iref,[contenteditable]'))return;this._sw={x:t.clientX,y:t.clientY,t:Date.now(),reader};},{passive:true});
+    el.addEventListener('touchmove',e=>{const g=this._sw;if(!g||g.reader!==reader)return;if(e.touches.length!==1||selected()){cancel();return;}this.flipMove(e);if(g.lock==='h'&&e.cancelable)e.preventDefault();},{passive:false});
+    el.addEventListener('touchend',e=>{const g=this._sw;if(g&&g.reader===reader){if(g.lock==='h')el._ephSuppressClick=Date.now()+650;this.flipEnd(e);}},{passive:true});
+    el.addEventListener('touchcancel',cancel,{passive:true});
+    el.addEventListener('click',e=>{if(Date.now()<(el._ephSuppressClick||0)){e.preventDefault();e.stopImmediatePropagation();}},true);
+  }
   genres() {
     return [
       { t: 'ot', title: 'Law', sub: 'Pentateuch · 5 books', from: 0, to: 5 },
@@ -5975,7 +5993,7 @@ class Component extends DCLogic {
       iv2: (() => { const I = s.imp, D = this._impDoc; if (!I || !D || D.id !== I.id) return { on: false, chs: [] }; const r = (s.imports || []).find((x) => x.id === I.id) || {}, n0 = D.d.chapters.length, ch = D.d.chapters[I.ch] || {};
         return { on: true, title: r.title || D.d.title, sub: ch.t || '', pos: (I.ch + 1) + ' / ' + n0, toc: !!s.impToc, notToc: !s.impToc, tocStr: s.impToc ? 'true' : 'false', toggleToc: () => this.setState({ impToc: !this.st().impToc }), close: () => this.setState({ imp: null, impToc: false }),
           ephMount: (host) => this.ephUiMount(host, th, acc), setBody: (el) => { if (el) { el.style.setProperty('--ib-acc', acc); this.impBody(el); this.ephUiAttach(el); } }, prev: () => this.impGo(-1), next: () => this.impGo(1), noPrev: I.ch <= 0, noNext: I.ch >= n0 - 1, prevOp: I.ch <= 0 ? '.45' : '1', nextOp: I.ch >= n0 - 1 ? '.45' : '1',
-          chs: s.impToc ? D.d.chapters.map((c, i) => ({ n: String(i + 1), t: c.t, cur: i === I.ch ? 'true' : 'false', bg: i === I.ch ? th.sub : 'transparent', go: () => this.setState({ imp: Object.assign({}, I, { ch: i }), impToc: false }) })) : [] }; })(),
+          chs: s.impToc ? D.d.chapters.map((c, i) => ({ n: String(i + 1), t: c.t, cur: i === I.ch ? 'true' : 'false', bg: i === I.ch ? th.sub : 'transparent', go: () => /^verbo-ephesians-pilot-v\d+$/.test(I.id) ? this.ephUiGo(i) : this.setState({ imp: Object.assign({}, I, { ch: i }), impToc: false }) })) : [] }; })(),
       ia: (() => { if (s.sheet !== 'impaudio') return { on: false }; const r = (s.imports || []).find((x) => x.id === s.impA); if (!r) return { on: false }; const D0 = this.D(), cur = D0.names[s.book] + ' ' + s.chap, at = r.attach ? D0.names[r.attach.b] + ' ' + r.attach.c : '';
         const setA = (a) => this.setState({ imports: (this.st().imports || []).map((x) => (x.id === r.id ? Object.assign({}, x, { attach: a }) : x)) });
         return { on: true, url: s.impAUrl || '', attached: !!r.attach, where: at, note: r.attach ? 'This recording opens from the ' + at + ' chapter menu (Listen).' : 'Attach it to a chapter and it appears as Listen in that chapter’s menu.', attachLabel: r.attach && at === cur ? 'Attached to ' + cur : 'Attach to ' + cur, attach: () => { setA({ b: s.book, c: s.chap }); this.say('Attached to ' + cur); }, detach: () => { setA(null); this.say('Detached'); } }; })(),
