@@ -1,0 +1,10 @@
+{
+  "release": "20261215-2302",
+  "preview": "ephesians-library-pilot",
+  "preview_commit": "c9b5d5969d269ce0067d5090c205a1e7b6d324a3",
+  "includes": [
+    "Exegesis book covers using existing library shelf layout",
+    "Offline actions and filters retained"
+  ],
+  "validation": "GitHub Actions checks before publication"
+}
