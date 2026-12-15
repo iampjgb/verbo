@@ -1,11 +1,12 @@
 {
   "sourceBranch": "v2",
-  "sourceCommit": "a3a0a44a8bb0d72d793148317443d28ef0b381ba",
+  "sourceCommit": "95e6b4d9dedae0e0f8d32c35d75d59d6c3a31fbc",
   "changes": [
     "Thayer schema v2 Strong’s mapping and explicit transcription review status",
     "MACULA Greek: 27 New Testament books; chapter and verse anchor coverage gate",
     "MACULA Hebrew: Pentateuch coverage gate",
-    "Research pack retry and offline cache resilience"
+    "Research pack retry and offline cache resilience",
+    "Preserve extended source identifiers without creating unverified Strong’s links"
   ],
   "releaseGate": "Production Pages publish only after all required source packs and prior preloaded library validations pass."
 }
