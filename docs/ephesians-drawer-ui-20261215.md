@@ -1,0 +1,3 @@
+# Shared research drawer typography
+
+Pilot commit `38051d3738c1b435e77b9806233f5ccd265f82e8` (release `ephdrawer20261215`). Builds on the Context layout correction. Person/Place/Event entity drawers now have a compact title and metadata, quieter research action chips, a distinct Overview heading and 15px serif prose with 1.6 line-height. The shared Study drawer uses 18px title, 15px verse preview, 13px verse navigation and 12px scrollable tabs. Context retains full wrapping adjacent-section titles and separate commentary attribution. Existing navigation, citations, theme colors and reader font selection retained. Production v2 source remains unchanged. Browser/device testing pending; Pages workflow checks JavaScript syntax and release version agreement.
