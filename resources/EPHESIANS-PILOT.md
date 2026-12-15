@@ -1,10 +1,10 @@
 # Ephesians Library pilot (experimental, not deployed)
 
-Base branch: v2. No changes to main or live deployment. The pilot adds a Library card for Ephesians: Verse-by-Verse Exegesis. Select it online to download the JSON, then it reuses Verbo's existing fPut, imports metadata, EPUB-like internal reader, CX.sec passage index and fUrl storage layer. It does not require EPUB parsing or heuristic passage recognition.
+Base branch: v2. The separate GitHub Pages preview is published by main's deployment workflow; production V2 source is not merged. The pilot adds a Library card for Ephesians: Verse-by-Verse Exegesis. Select it online to download the JSON, then it reuses Verbo's existing fPut, imports metadata, EPUB-like internal reader, CX.sec passage index and fUrl storage layer. It does not require EPUB parsing or heuristic passage recognition.
 
 ## Scope
 - 155 original explanatory notes extracted from the earlier study edition, all six chapters; cross-references, OSIS identifiers and bibliography.
-- This is a text-only AI-assisted editorial draft, not an independent scholarly review. No image or translation dataset is newly bundled. Use Verbo's installed Bible text for Scripture.
+- This is an illustrated AI-assisted editorial draft, not an independent scholarly review. Version 2 adds five original offline SVG illustrations, three tables, and two licensed historical photographs when the deployment can retrieve the original JPEGs. Use Verbo's installed Bible text for Scripture; no new translation corpus is bundled.
 - Existing imports, notes, audio and Bibles are not changed by the installer.
 - The internal record is tagged epub solely for compatibility with the existing reflowable reader. The downloaded source itself is JSON, not EPUB; no portable file-picker integration in this pilot.
 - CX.sec is an exact verse index; CX.ref reverse reference index is deliberately empty in this pilot. Bibliography is rendered as text.
@@ -30,3 +30,9 @@ Source: src/Verbo.dc.html. For inspection only, app.js was mechanically patched 
 
 ## Rollback
 Close this draft PR and delete the experimental branch if unwanted. If ever merged, revert the merge/commit (do not reset or force-push shared branches). Installed pilot content can be removed from the existing Library entry; blob garbage collection is follow-up work.
+
+## Illustrated edition
+- Uses inline SVG image data URIs for five original educational visuals; these remain offline with the saved book. Tables have horizontal overflow handling.
+- Photos: Norman Herr (public domain) and Metuboy (CC BY-SA 4.0), downloaded at publication time from verified original Commons URLs. Failed photo downloads are displayed as source links rather than falsely claiming an image is installed. Successful JPEGs are saved in IndexedDB with the commentary. Attribution and license links are visible.
+- Installing v2 replaces the v1 pilot record only after successful storage. Old blobs are not garbage-collected yet.
+- Mock test passed: 155 verse index entries, 5 SVGs, 3 tables, 2 mock photo blobs, and existing unrelated imports preserved. Actual browser rendering and offline behavior remain to be tested.
