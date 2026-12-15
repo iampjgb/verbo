@@ -55,7 +55,10 @@ once(head,head+"function verboLexResource(id,entry,context){\n  if(!entry||!id)r
 const meaning="o(\"div\",{style:\"font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:\"+r(e(i,[\"th\",\"muted\"]))},\"Meaning\"),o(\"p\",{style:\"margin:4px 0 14px;font-size:15px;line-height:1.55\"},f(e(i,[\"wd\",\"def\"])))";
 once(meaning,'o("button",{class:"vb",type:"button",onClick:e(i,["wd","openLexTab"]),style:"display:inline-flex;align-items:center;padding:8px 14px;margin:0 0 12px;border-radius:18px;background:"+r(e(i,["th","sub"]))+";color:"+r(e(i,["acc"]))+";font-size:13px;font-weight:600"},"Open in tab")');
 const lemmaEnd="f(e(i,[\"wd\",\"s\"])))),o(\"div\",{style:\"display:flex;align-items:center;gap:10px;margin-top:6px\"}";
-once(lemmaEnd,lemmaEnd.replace(',o("div",{style:"display:flex;',','+meaning.replace('"Meaning"','"Definition"')+',o("div",{style:"display:flex;')));
+const def=meaning.replace('"Meaning"','"Definition"');
+const layoutMarker=',o("div",{style:"display:flex;';
+assert(lemmaEnd.includes(layoutMarker));
+once(lemmaEnd,lemmaEnd.replace(layoutMarker,','+def+layoutMarker));
 const origin="o(\"p\",{style:\"margin:4px 0 14px;font-size:15px;line-height:1.55\"},f(e(i,[\"wd\",\"der\"])))";
 const sw='e(i,["wd","surface","study"])',fw='e(i,["wd","surface","family"])',th='e(i,["th"])',ac='e(i,["acc"])';
 once(origin,origin+',verboStudyView('+sw+','+th+','+ac+',"early"),verboFamilyView('+fw+','+th+','+ac+'),verboStudyView('+sw+','+th+','+ac+',"late")');
