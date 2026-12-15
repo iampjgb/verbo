@@ -2,7 +2,7 @@
   "id": "ephesians-exegesis-pilot",
   "title": "Ephesians: Verse-by-Verse Exegesis",
   "author": "Verbo pilot · AI-assisted editorial draft",
-  "version": 2,
+  "version": 3,
   "osis": "Eph",
   "editorialStatus": "AI-assisted editorial draft; not independently peer reviewed. Bracketed numbers refer to the bibliography; citations are not endorsements of every interpretation.",
   "verses": [
@@ -1260,7 +1260,9 @@
     "10. S. M. Baugh, Ephesians commentary, The Gospel Coalition; further reading.",
     "11–14. Translation permissions and external photograph credits in the original study edition; not reproduced in this text-only integration pilot.",
     "15. Norman Herr, Ephesus Theater.jpg (2008), public domain — https://commons.wikimedia.org/wiki/File:Ephesus_Theater.jpg",
-    "16. Metuboy, The Statue of Artemis at Ephesus.jpg (2021), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:The_Statue_of_Artemis_at_Ephesus.jpg"
+    "16. Metuboy, The Statue of Artemis at Ephesus.jpg (2021), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:The_Statue_of_Artemis_at_Ephesus.jpg",
+    "17. Benh LIEU SONG, Ephesus Celsus Library Façade.jpg (2010), CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
+    "18. Yair Haklai, Temple of Artemis in Ephesus.jpg (2023), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Temple_of_Artemis_in_Ephesus.jpg"
   ],
   "visuals": [
     {
@@ -1409,6 +1411,56 @@
       "title": "The armor of God",
       "caption": "Original symbolic diagram, not a reconstruction of a specific Roman soldier. Ephesians 6:10–18; Isaiah 11:5; 59:17.",
       "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 420\" role=\"img\"><rect width=\"720\" height=\"420\" rx=\"12\" fill=\"#f7f3e8\"/><g font-family=\"Arial,sans-serif\" fill=\"#243c37\"><text x=\"24\" y=\"36\" font-size=\"25\" font-weight=\"bold\">The armor of God</text><g stroke=\"#786744\" stroke-width=\"3\" fill=\"#d6c5a1\"><path d=\"M313 103 Q360 55 407 103 L400 145H320Z\"/><path d=\"M306 159L273 194 297 267 323 247 323 307 397 307 397 247 423 267 447 194 414 159Z\"/><rect x=\"323\" y=\"255\" width=\"74\" height=\"15\" fill=\"#967346\"/><path d=\"M329 307L320 361H350L360 314 370 361H400L391 307Z\"/><path d=\"M450 186Q500 164 533 185V278Q500 321 450 278Z\" fill=\"#a9baaa\"/><path d=\"M246 170L260 170 260 300 269 300 269 310 239 310 239 300 246 300Z\"/></g><path d=\"M300 105 L182 90\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"24\" y=\"90\" font-size=\"16\">Helmet: salvation</text><path d=\"M306 185 L190 150\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"24\" y=\"150\" font-size=\"15\">Breastplate: righteousness</text><path d=\"M324 262 L185 250\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"24\" y=\"250\" font-size=\"16\">Belt: truth</text><path d=\"M249 225 L190 210\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"24\" y=\"210\" font-size=\"15\">Sword: word of God</text><path d=\"M530 230 L550 212\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"550\" y=\"208\" font-size=\"16\">Shield:</text><text x=\"550\" y=\"230\" font-size=\"16\">faith</text><path d=\"M400 351 L470 349\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"475\" y=\"348\" font-size=\"14\">Feet: gospel of peace</text><text x=\"24\" y=\"402\" font-size=\"15\">Ephesians 6:10–18 • symbolic illustration; compare Isaiah 59:17</text></g></svg>"
+    },
+    {
+      "chapter": 1,
+      "after": 1,
+      "type": "photo",
+      "key": "celsus",
+      "title": "Library of Celsus",
+      "caption": "The restored facade of the early second-century CE library. It postdates Paul's ministry and illustrates the city's later Roman monumental architecture.",
+      "credit": "Benh LIEU SONG (2010), CC BY-SA 3.0; resized Commons rendition.",
+      "source": "https://commons.wikimedia.org/wiki/File:Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "ephesus-celsus.jpg"
+    },
+    {
+      "chapter": 1,
+      "after": 1,
+      "type": "photo",
+      "key": "temple",
+      "title": "Site of the Temple of Artemis",
+      "caption": "Surviving column and archaeological remains at the sanctuary near Selçuk. Later buildings in the background do not belong to Paul's period.",
+      "credit": "Yair Haklai (2023), CC BY-SA 4.0; original photograph.",
+      "source": "https://commons.wikimedia.org/wiki/File:Temple_of_Artemis_in_Ephesus.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "ephesus-temple.jpg"
+    },
+    {
+      "chapter": 3,
+      "after": 6,
+      "type": "svg",
+      "title": "The revealed mystery",
+      "caption": "The three compound expressions in Ephesians 3:6 emphasize equal Gentile participation in Christ.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" role=\"img\"><rect width=\"720\" height=\"360\" rx=\"12\" fill=\"#f7f3e8\"/><g font-family=\"Arial,sans-serif\" fill=\"#243c37\"><text x=\"28\" y=\"42\" font-size=\"26\" font-weight=\"bold\">The revealed mystery</text><rect x=\"35\" y=\"65\" width=\"650\" height=\"60\" rx=\"9\" fill=\"#dce8dc\" stroke=\"#839485\"/><text x=\"52\" y=\"90\" font-size=\"19\" font-weight=\"bold\">συγκληρονόμα — fellow heirs</text><text x=\"52\" y=\"111\" font-size=\"15\">A shared inheritance</text><rect x=\"35\" y=\"141\" width=\"650\" height=\"60\" rx=\"9\" fill=\"#e6dfc9\" stroke=\"#839485\"/><text x=\"52\" y=\"166\" font-size=\"19\" font-weight=\"bold\">σύσσωμα — members of the same body</text><text x=\"52\" y=\"187\" font-size=\"15\">A shared community</text><rect x=\"35\" y=\"217\" width=\"650\" height=\"60\" rx=\"9\" fill=\"#dce8dc\" stroke=\"#839485\"/><text x=\"52\" y=\"242\" font-size=\"19\" font-weight=\"bold\">συμμέτοχα — fellow participants</text><text x=\"52\" y=\"263\" font-size=\"15\">A shared promise in Christ</text><text x=\"28\" y=\"330\" font-size=\"15\">Ephesians 3:6 • original conceptual diagram</text></g></svg>"
+    },
+    {
+      "chapter": 5,
+      "after": 15,
+      "type": "svg",
+      "title": "Walking wisely",
+      "caption": "Ephesians 5:1–21 traces ethical life through love, light and wisdom.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" role=\"img\"><rect width=\"720\" height=\"360\" rx=\"12\" fill=\"#f7f3e8\"/><g font-family=\"Arial,sans-serif\" fill=\"#243c37\"><text x=\"28\" y=\"42\" font-size=\"26\" font-weight=\"bold\">Walking in love, light and wisdom</text><rect x=\"35\" y=\"65\" width=\"650\" height=\"60\" rx=\"9\" fill=\"#dce8dc\" stroke=\"#839485\"/><text x=\"52\" y=\"90\" font-size=\"19\" font-weight=\"bold\">Walk in love • 5:2</text><text x=\"52\" y=\"111\" font-size=\"15\">Christ's self-giving love is the pattern.</text><rect x=\"35\" y=\"141\" width=\"650\" height=\"60\" rx=\"9\" fill=\"#e6dfc9\" stroke=\"#839485\"/><text x=\"52\" y=\"166\" font-size=\"19\" font-weight=\"bold\">Walk as children of light • 5:8</text><text x=\"52\" y=\"187\" font-size=\"15\">Discern what pleases the Lord.</text><rect x=\"35\" y=\"217\" width=\"650\" height=\"60\" rx=\"9\" fill=\"#dce8dc\" stroke=\"#839485\"/><text x=\"52\" y=\"242\" font-size=\"19\" font-weight=\"bold\">Walk carefully • 5:15</text><text x=\"52\" y=\"263\" font-size=\"15\">Use time wisely; understand the Lord's will.</text><text x=\"28\" y=\"330\" font-size=\"15\">Ephesians 5:1–21 • original conceptual diagram</text></g></svg>"
+    }
+  ],
+  "intro": [
+    {
+      "title": "Historical and literary setting",
+      "text": "Ephesus was a major city of Roman Asia, with civic, commercial and religious institutions. Acts 18–20 describes Paul's visits and ministry. Ephesians identifies Paul as author; traditional dating associates the letter with imprisonment in the early 60s CE, while some scholars argue for later authorship in the Pauline tradition. Early manuscripts omit the destination phrase in 1:1, so a wider audience is possible. See sources 1–5."
+    },
+    {
+      "title": "How to read this commentary",
+      "text": "Read the six chapters in literary context. Chapters 1–3 explain God's saving purpose in Christ and the unity of his people; chapters 4–6 describe the corresponding way of life. The verse notes are an AI-assisted editorial synthesis, not independently peer-reviewed. Use Verbo's installed translations for the full Scripture text."
     }
   ]
 }
