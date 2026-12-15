@@ -70,6 +70,8 @@ jobs:
           node --check site/ephesians-pilot/sw.js
       - name: Validate consolidated preview before publication
         run: node site/ephesians-pilot/tools/validate-preview-release.cjs site/ephesians-pilot
+      - name: Build and validate preloaded My Library editions
+        run: node site/ephesians-pilot/tools/build-preloaded-library.cjs site/ephesians-pilot
       - name: Verify preview version identifiers agree
         run: |
           python3 - <<'PY'
