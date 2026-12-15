@@ -1,0 +1,3 @@
+# Ephesians interactive research links
+
+Pilot commit `10d6559adeab7ee83d1c2f372c3fdd4e0a5dadc5`. Routes single Scripture verses to the native Study drawer, ranges to Scripture preview, and curated Greek, people, places and event entries to existing native lexicon/entity drawers. Existing Bible and offline publication storage unchanged. Uses 37 Greek form/lemma mappings and 25 curated entity/alias mappings verified against the repository's data packs. Does not yet implement exhaustive entity detection, cross-chapter range previews, topic/source/genealogy links, or a separate nested navigation stack; real device testing remains necessary. Parenthetical citation formatting and red-letter quotation changes are not part of this release.
