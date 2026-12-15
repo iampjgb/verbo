@@ -1804,12 +1804,12 @@ class Component extends DCLogic {
       const c = this.epubClean(xml, imap); if (c.h.replace(/<(?!img)[^>]+>/g, '').trim().length < 2 && !/<img/.test(c.h)) continue; chapters.push({ t: c.t || 'Part ' + (chapters.length + 1), h: c.h }); }
     if (!chapters.length) throw new Error('empty'); return { title: g('title') || file.name.replace(/\.epub$/i, ''), author: g('creator'), chapters: chapters, imgs: imgs }; }
   async installEphesiansPilot() {
-    const id = 'verbo-ephesians-pilot-v2';
+    const id = 'verbo-ephesians-pilot-v3';
     if (this._ephInstalling) return;
     if ((this.st().imports || []).some((r) => r.id === id)) { this.impOpen(id); return; }
     this._ephInstalling = true;
     try {
-      const res = await fetch('resources/ephesians-pilot.json');
+      const res = await fetch('resources/ephesians-pilot.json?v=3',{cache:'no-store'});
       if (!res.ok) throw new Error('download');
       const data = await res.json(), counts = [23,22,21,32,33,24];
       const verseMap = new Map();
@@ -1823,7 +1823,7 @@ class Component extends DCLogic {
       const esc = (s) => String(s).replace(/[&<>"']/g,(x)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
       const media = {}, imageIds = [];
       for (const x of (data.visuals || [])) {
-        if (x.type !== 'photo' || !/^ephesus-(theatre|artemis)\.jpg$/.test(x.file)) continue;
+        if (x.type !== 'photo' || !/^ephesus-(theatre|artemis|celsus|temple)\.jpg$/.test(x.file)) continue;
         try {
           const r = await fetch('resources/media/'+x.file);
           if (!r.ok) continue;
@@ -1842,7 +1842,9 @@ class Component extends DCLogic {
         if(x.credit) h+='<p style="font-size:.8em;overflow-wrap:anywhere">'+esc(x.credit)+' <a href="'+esc(x.source)+'" target="_blank" rel="noopener noreferrer">Original source</a>'+ (x.license?' · <a href="'+esc(x.license)+'" target="_blank" rel="noopener noreferrer">License</a>':'')+'</p>';
         return h+'</section>';
       };
+      if (imageIds.length !== (data.visuals || []).filter(x=>x.type==='photo').length) throw new Error('Incomplete photo download');
       const ix = {sec:{},ref:{}}, chapters = [];
+      chapters.push({t:'Illustrated introduction',h:'<h2>Illustrated introduction</h2>'+ (data.intro||[]).map(x=>'<h3>'+esc(x.title)+'</h3><p>'+esc(x.text)+'</p>').join('')+(data.visuals||[]).filter(x=>x.chapter===1 && x.after===1).map(visualHtml).join('')});
       counts.forEach((n,i) => {
         const c=i+1, title='Ephesians '+c; let h='<h2>'+title+'</h2>';
         const rows=[];
@@ -1850,8 +1852,8 @@ class Component extends DCLogic {
           const r=verseMap.get(c+':'+v);
           const body=r.text+'\n\nCross-references: '+r.refs;
           h+='<h3>'+title+':'+v+' — '+esc(r.title)+'</h3><p>'+esc(r.text)+'</p><p><strong>Cross-references:</strong> '+esc(r.refs)+'</p>';
-          for (const x of (data.visuals || [])) if (x.chapter===c && x.after===v) h+=visualHtml(x);
-          rows.push([v,v,i,r.title,body,body.split(/\s+/).length]);
+          for (const x of (data.visuals || [])) if (x.chapter===c && x.after===v && !(c===1 && v===1)) h+=visualHtml(x);
+          rows.push([v,v,i+1,r.title,body,body.split(/\s+/).length]);
         }
         ix.sec['48:'+c]=rows;
         chapters.push({t:title,h});
@@ -1862,10 +1864,10 @@ class Component extends DCLogic {
       if (!(await this.fPut(id,blob)) || !(await this.fPut('cx:'+id,new Blob([JSON.stringify(ix)],{type:'application/json'})))) throw new Error('storage');
       this.CX=this.CX||{};this.CX[id]=ix;
       const rec={id,kind:'epub',title:doc.title,author:doc.author,n:chapters.length,imgs:imageIds,size:blob.size,added:Date.now(),ix:{st:'done',s:155,r:0,bk:1}};
-      this.setState({imports:[rec].concat((this.st().imports||[]).filter((r)=>r.id!==id && r.id!=='verbo-ephesians-pilot-v1'))});
+      this.setState({imports:[rec].concat((this.st().imports||[]).filter((r)=>r.id!==id && r.id!=='verbo-ephesians-pilot-v1' && r.id!=='verbo-ephesians-pilot-v2'))});
       this.say('Ephesians illustrated edition installed · 155 passages');
       this.impOpen(id);
-    } catch(e) { this.say('Ephesians could not be installed. Check connection or device storage, then retry.'); }
+    } catch(e) { this.say('Illustrated edition could not be fully downloaded. Check connection or storage and retry; your existing edition is unchanged.'); }
     finally { this._ephInstalling=false; }
   }
   impPick() { this.fPick('.epub,.pdf,application/pdf,application/epub+zip,audio/*,.mp3,.m4a,.wav,.ogg', (fs) => fs.forEach((f) => this.impAdd(f))); }
@@ -5868,7 +5870,7 @@ class Component extends DCLogic {
         return { on: true, url: s.shUrl || '', alt: 'Image of ' + (s.shRef || 'the verse') + ': ' + (s.shText || ''), themes: TS.map(([id, label, bg]) => ({ label: label, bg: bg, on: id === cur ? 'true' : 'false', ring: id === cur ? '0 0 0 3px ' + th.surf + ', 0 0 0 5px ' + acc : 'inset 0 0 0 1px ' + th.line, pick: () => this.shRender(id) })),
           share: () => this.shShare(false), save: () => this.shShare(true), copy: () => { const tx = (s.shText || '') + ' (' + (s.shRef || '') + ')'; try { navigator.clipboard && navigator.clipboard.writeText(tx); } catch (e) {} this.say('Copied ' + (s.shRef || '')); } }; })(),
       imp: (() => { const KC = { epub: ['EPUB', '#2B59C3'], pdf: ['PDF', '#C62828'], audio: ['MP3', '#2E7D5B'] }, D0 = this.D();
-        return { eph: () => this.installEphesiansPilot(), ephLabel: (s.imports || []).some((r) => r.id === 'verbo-ephesians-pilot-v2') ? 'Read offline' : 'Install for offline reading', pick: () => this.impPick(), rows: (s.imports || []).map((r) => ({ title: r.title, tag: KC[r.kind][0], bg: KC[r.kind][1], sub: [r.kind === 'epub' ? (r.author ? r.author + ' · ' : '') + r.n + (r.n === 1 ? ' part' : ' parts') : r.kind === 'pdf' ? 'Opens in your PDF viewer' : r.attach ? 'Plays with ' + D0.names[r.attach.b] + ' ' + r.attach.c : 'Audio', r.ix && r.ix.st === 'busy' ? 'Linking to verses\u2026' : r.ix && r.ix.st === 'done' ? (r.ix.s >= 5 ? 'Linked to ' + r.ix.s.toLocaleString() + ' passages' : r.ix.r ? r.ix.r.toLocaleString() + ' Bible references' : 'No Bible passages found') : '', this.fSize(r.size || 0)].filter(Boolean).join(' \u00B7 '), open: () => this.impOpen(r.id), del: () => this.impDel(r.id) })) }; })(),
+        return { eph: () => this.installEphesiansPilot(), ephLabel: (s.imports || []).some((r) => r.id === 'verbo-ephesians-pilot-v3') ? 'Read offline' : 'Install for offline reading', pick: () => this.impPick(), rows: (s.imports || []).map((r) => ({ title: r.title, tag: KC[r.kind][0], bg: KC[r.kind][1], sub: [r.kind === 'epub' ? (r.author ? r.author + ' · ' : '') + r.n + (r.n === 1 ? ' part' : ' parts') : r.kind === 'pdf' ? 'Opens in your PDF viewer' : r.attach ? 'Plays with ' + D0.names[r.attach.b] + ' ' + r.attach.c : 'Audio', r.ix && r.ix.st === 'busy' ? 'Linking to verses\u2026' : r.ix && r.ix.st === 'done' ? (r.ix.s >= 5 ? 'Linked to ' + r.ix.s.toLocaleString() + ' passages' : r.ix.r ? r.ix.r.toLocaleString() + ' Bible references' : 'No Bible passages found') : '', this.fSize(r.size || 0)].filter(Boolean).join(' \u00B7 '), open: () => this.impOpen(r.id), del: () => this.impDel(r.id) })) }; })(),
       iv2: (() => { const I = s.imp, D = this._impDoc; if (!I || !D || D.id !== I.id) return { on: false, chs: [] }; const r = (s.imports || []).find((x) => x.id === I.id) || {}, n0 = D.d.chapters.length, ch = D.d.chapters[I.ch] || {};
         return { on: true, title: r.title || D.d.title, sub: ch.t || '', pos: (I.ch + 1) + ' / ' + n0, toc: !!s.impToc, notToc: !s.impToc, tocStr: s.impToc ? 'true' : 'false', toggleToc: () => this.setState({ impToc: !this.st().impToc }), close: () => this.setState({ imp: null, impToc: false }),
           setBody: (el) => { if (el) { el.style.setProperty('--ib-acc', acc); this.impBody(el); } }, prev: () => this.impGo(-1), next: () => this.impGo(1), noPrev: I.ch <= 0, noNext: I.ch >= n0 - 1, prevOp: I.ch <= 0 ? '.45' : '1', nextOp: I.ch >= n0 - 1 ? '.45' : '1',
