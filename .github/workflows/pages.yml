@@ -53,6 +53,11 @@ jobs:
               except Exception as e:
                   raise RuntimeError("Required photograph unavailable: " + name) from e
           PY
+      - name: Build and validate Ephesians research edition
+        run: |
+          python3 site/ephesians-pilot/tools/build-ephesians-research.py site/ephesians-pilot
+          node --check site/ephesians-pilot/app.js
+          node --check site/ephesians-pilot/sw.js
       - name: Isolate preview device storage
         run: |
           python3 - <<'PY'
