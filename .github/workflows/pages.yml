@@ -58,6 +58,20 @@ jobs:
           python3 site/ephesians-pilot/tools/build-ephesians-research.py site/ephesians-pilot
           node --check site/ephesians-pilot/app.js
           node --check site/ephesians-pilot/sw.js
+      - name: Verify preview version identifiers agree
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p = Path("site/ephesians-pilot")
+          h = (p / "index.html").read_text()
+          s = (p / "sw.js").read_text()
+          v = json.loads((p / "version.json").read_text())["v"]
+          assert re.search(r"window\.VERBO_VER\s*=\s*['\"]([^'\"]+)", h).group(1) == v
+          assert re.search(r'const VERSION\s*=\s*"([^"]+)"', s).group(1) == v
+          assert "app.js?v=" + v in h and "app.js?v=" + v in s
+          print("Preview version identifiers agree:", v)
+          PY
       - name: Isolate preview device storage
         run: |
           python3 - <<'PY'
