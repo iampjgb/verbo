@@ -30,6 +30,9 @@ jobs:
           path: site/v2
       - name: Integrate and validate production V2 Lexicon
         run: |
+          node --check site/v2/tools/build-production-lexicon.cjs
+          node --check site/v2/tools/build-lexicon-study.cjs
+          node --check site/v2/tools/build-lexicon-surfaces.cjs
           node site/v2/tools/build-production-lexicon.cjs site/v2
           node site/v2/tools/build-lexicon-study.cjs site/v2
           node site/v2/tools/build-lexicon-surfaces.cjs site/v2
