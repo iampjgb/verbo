@@ -2,7 +2,7 @@
   "id": "ephesians-exegesis-pilot",
   "title": "Ephesians: Verse-by-Verse Exegesis",
   "author": "Verbo pilot · AI-assisted editorial draft",
-  "version": 1,
+  "version": 2,
   "osis": "Eph",
   "editorialStatus": "AI-assisted editorial draft; not independently peer reviewed. Bracketed numbers refer to the bibliography; citations are not endorsements of every interpretation.",
   "verses": [
@@ -1258,6 +1258,157 @@
     "8. Peter J. Gurry, The Text of Eph 5.22 and the Start of the Ephesian Household Code, New Testament Studies 67.4 (2021), 560–581.",
     "9. Minna Shkul, Ephesians, Oxford Bibliographies in Biblical Studies (2014; revised 2015).",
     "10. S. M. Baugh, Ephesians commentary, The Gospel Coalition; further reading.",
-    "11–14. Translation permissions and external photograph credits in the original study edition; not reproduced in this text-only integration pilot."
+    "11–14. Translation permissions and external photograph credits in the original study edition; not reproduced in this text-only integration pilot.",
+    "15. Norman Herr, Ephesus Theater.jpg (2008), public domain — https://commons.wikimedia.org/wiki/File:Ephesus_Theater.jpg",
+    "16. Metuboy, The Statue of Artemis at Ephesus.jpg (2021), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:The_Statue_of_Artemis_at_Ephesus.jpg"
+  ],
+  "visuals": [
+    {
+      "chapter": 1,
+      "after": 1,
+      "type": "svg",
+      "title": "Ephesus and the Roman world",
+      "caption": "Original schematic regional map, not a reconstruction of ancient coastlines. Related places: Acts 18–20; Ephesians 1:1.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 420\" role=\"img\"><rect width=\"720\" height=\"420\" rx=\"12\" fill=\"#f7f3e8\"/><g font-family=\"Arial,sans-serif\" fill=\"#243c37\"><text x=\"24\" y=\"36\" font-size=\"25\" font-weight=\"bold\">Ephesus and the Roman Mediterranean</text><rect x=\"24\" y=\"52\" width=\"672\" height=\"318\" rx=\"8\" fill=\"#dbe9ed\"/><path d=\"M24 52H696V205L635 195 605 215 575 198 552 240 525 238 505 262 480 248 455 277 434 260 421 229 400 230 380 195 350 178 315 174 280 143 245 125 210 140 180 115 155 128 120 114 90 94 24 90Z\" fill=\"#e8e3cf\" stroke=\"#b0b9a7\"/><path d=\"M24 337L120 320 220 328 320 312 450 322 550 310 696 288V370H24Z\" fill=\"#e8e3cf\" stroke=\"#b0b9a7\"/><circle cx=\"122.5\" cy=\"155.30000000000007\" r=\"4\" fill=\"#395f57\"/><text x=\"113.5\" y=\"143.30000000000007\" font-size=\"15\">Rome</text><circle cx=\"423.52\" cy=\"326.8700000000001\" r=\"4\" fill=\"#395f57\"/><text x=\"363.52\" y=\"350.8700000000001\" font-size=\"15\">Corinth</text><circle cx=\"518.64\" cy=\"247.32000000000008\" r=\"4\" fill=\"#395f57\"/><text x=\"473.64\" y=\"235.32000000000008\" font-size=\"15\">Troas</text><circle cx=\"551.12\" cy=\"343.2099999999999\" r=\"4\" fill=\"#395f57\"/><text x=\"563.12\" y=\"361.2099999999999\" font-size=\"15\">Miletus</text><circle cx=\"552.86\" cy=\"325.5800000000001\" r=\"7\" fill=\"#b16c35\"/><text x=\"565.86\" y=\"316.5800000000001\" font-size=\"15\">Ephesus</text><circle cx=\"547.06\" cy=\"304.93999999999994\" r=\"4\" fill=\"#395f57\"/><text x=\"559.06\" y=\"296.93999999999994\" font-size=\"15\">Smyrna</text><circle cx=\"573.16\" cy=\"301.92999999999995\" r=\"4\" fill=\"#395f57\"/><text x=\"593.16\" y=\"315.92999999999995\" font-size=\"15\">Sardis</text><text x=\"60\" y=\"295\" font-size=\"19\">Mediterranean Sea</text><text x=\"450\" y=\"95\" font-size=\"18\">Roman Asia</text><text x=\"24\" y=\"395\" font-size=\"15\">Schematic geography • approximate locations • no journey route implied</text></g></svg>"
+    },
+    {
+      "chapter": 1,
+      "after": 1,
+      "type": "photo",
+      "key": "theatre",
+      "title": "Great Theatre of Ephesus",
+      "caption": "The surviving theatre illustrates the public setting described in Acts 19:23–41. Its remains reflect multiple construction phases.",
+      "credit": "Norman Herr (2008), public domain; unmodified original.",
+      "source": "https://commons.wikimedia.org/wiki/File:Ephesus_Theater.jpg",
+      "file": "ephesus-theatre.jpg"
+    },
+    {
+      "chapter": 1,
+      "after": 1,
+      "type": "photo",
+      "key": "artemis",
+      "title": "Artemis of Ephesus",
+      "caption": "Cult statue photographed in the Ephesus Museum. It illustrates the city's religious context, not proof of what Paul personally saw. Acts 19:24–35.",
+      "credit": "Metuboy (2021), CC BY-SA 4.0; unmodified original.",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Statue_of_Artemis_at_Ephesus.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "ephesus-artemis.jpg"
+    },
+    {
+      "chapter": 1,
+      "after": 2,
+      "type": "table",
+      "title": "Historical timeline",
+      "headers": [
+        "Approximate date",
+        "Event / evidence"
+      ],
+      "rows": [
+        [
+          "Early 50s CE",
+          "Paul visits Ephesus (Acts 18:18–21)."
+        ],
+        [
+          "Mid-50s CE",
+          "Extended ministry in Ephesus (Acts 19; 20:31)."
+        ],
+        [
+          "Early 60s CE",
+          "Traditional Roman imprisonment dating for the letter (Acts 28:16–31); authorship and date disputed."
+        ],
+        [
+          "Around 200 CE",
+          "Papyrus 46 preserves early evidence of Ephesians."
+        ]
+      ]
+    },
+    {
+      "chapter": 2,
+      "after": 10,
+      "type": "table",
+      "title": "Greek study • Ephesians 2:8–10",
+      "headers": [
+        "Greek form",
+        "Grammar / sense"
+      ],
+      "rows": [
+        [
+          "χάριτι",
+          "Dative singular of χάρις; by grace"
+        ],
+        [
+          "σεσῳσμένοι",
+          "Perfect passive participle of σῴζω; having been saved"
+        ],
+        [
+          "πίστεως",
+          "Genitive singular of πίστις; faith"
+        ],
+        [
+          "τοῦτο",
+          "Neuter demonstrative; this"
+        ],
+        [
+          "ποίημα",
+          "Nominative singular; workmanship"
+        ]
+      ]
+    },
+    {
+      "chapter": 2,
+      "after": 18,
+      "type": "svg",
+      "title": "One new humanity",
+      "caption": "Original conceptual diagram of reconciliation in Ephesians 2:11–18.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 420\" role=\"img\"><rect width=\"720\" height=\"420\" rx=\"12\" fill=\"#f7f3e8\"/><g font-family=\"Arial,sans-serif\" fill=\"#243c37\"><text x=\"24\" y=\"36\" font-size=\"25\" font-weight=\"bold\">One new humanity in Christ</text><rect x=\"40\" y=\"80\" width=\"270\" height=\"70\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"175\" y=\"121\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">Jewish believers</text><rect x=\"410\" y=\"80\" width=\"270\" height=\"70\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"545\" y=\"121\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">Gentile believers</text><path d=\"M175 150 L360 208\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><path d=\"M545 150 L360 208\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><rect x=\"190\" y=\"208\" width=\"340\" height=\"70\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"360\" y=\"249\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">Reconciled through the cross</text><path d=\"M360 278 L360 320\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><rect x=\"210\" y=\"320\" width=\"300\" height=\"65\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"360\" y=\"358.5\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">One household of God</text><text x=\"24\" y=\"408\" font-size=\"15\">Ephesians 2:11–22 • theological diagram</text></g></svg>"
+    },
+    {
+      "chapter": 2,
+      "after": 22,
+      "type": "svg",
+      "title": "The living temple",
+      "caption": "Original theological illustration of Ephesians 2:19–22; compare 1 Peter 2:4–5.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 420\" role=\"img\"><rect width=\"720\" height=\"420\" rx=\"12\" fill=\"#f7f3e8\"/><g font-family=\"Arial,sans-serif\" fill=\"#243c37\"><text x=\"24\" y=\"36\" font-size=\"25\" font-weight=\"bold\">A living temple</text><path d=\"M100 155L360 65 620 155Z\" fill=\"#c6a56c\" stroke=\"#705c38\" stroke-width=\"2\"/><rect x=\"110\" y=\"160\" width=\"500\" height=\"30\" fill=\"#a9baaa\"/><rect x=\"145\" y=\"190\" width=\"45\" height=\"105\" rx=\"3\" fill=\"#d9c8a0\" stroke=\"#8d754a\"/><rect x=\"245\" y=\"190\" width=\"45\" height=\"105\" rx=\"3\" fill=\"#d9c8a0\" stroke=\"#8d754a\"/><rect x=\"345\" y=\"190\" width=\"45\" height=\"105\" rx=\"3\" fill=\"#d9c8a0\" stroke=\"#8d754a\"/><rect x=\"445\" y=\"190\" width=\"45\" height=\"105\" rx=\"3\" fill=\"#d9c8a0\" stroke=\"#8d754a\"/><rect x=\"545\" y=\"190\" width=\"45\" height=\"105\" rx=\"3\" fill=\"#d9c8a0\" stroke=\"#8d754a\"/><rect x=\"95\" y=\"295\" width=\"530\" height=\"42\" fill=\"#a9baaa\"/><rect x=\"100\" y=\"337\" width=\"85\" height=\"45\" fill=\"#c18b53\"/><text x=\"208\" y=\"183\" font-size=\"20\">A holy temple in the Lord</text><text x=\"206\" y=\"322\" font-size=\"20\">Apostles and prophets</text><text x=\"196\" y=\"368\" font-size=\"20\">Christ Jesus — cornerstone</text><text x=\"24\" y=\"407\" font-size=\"14\">Ephesians 2:19–22 • conceptual illustration, not a temple reconstruction</text></g></svg>"
+    },
+    {
+      "chapter": 4,
+      "after": 16,
+      "type": "svg",
+      "title": "Gifts and growth",
+      "caption": "Original conceptual diagram of Ephesians 4:11–16.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 420\" role=\"img\"><rect width=\"720\" height=\"420\" rx=\"12\" fill=\"#f7f3e8\"/><g font-family=\"Arial,sans-serif\" fill=\"#243c37\"><text x=\"24\" y=\"36\" font-size=\"25\" font-weight=\"bold\">Unity and diverse gifts</text><rect x=\"220\" y=\"62\" width=\"280\" height=\"65\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"360\" y=\"100.5\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">Christ — the head</text><path d=\"M360 127 L360 165\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><rect x=\"190\" y=\"165\" width=\"340\" height=\"64\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"360\" y=\"203\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">Equipping the saints</text><path d=\"M360 229 L100 285\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><path d=\"M360 229 L360 285\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><path d=\"M360 229 L620 285\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><rect x=\"26\" y=\"285\" width=\"148\" height=\"65\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"100\" y=\"323.5\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">Service</text><rect x=\"286\" y=\"285\" width=\"148\" height=\"65\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"360\" y=\"323.5\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">Maturity</text><rect x=\"546\" y=\"285\" width=\"148\" height=\"65\" rx=\"10\" fill=\"#dce8dc\" stroke=\"#537566\"/><text x=\"620\" y=\"323.5\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\">Love</text><text x=\"24\" y=\"395\" font-size=\"16\">Ephesians 4:11–16 • gifts serve the growth of the whole body</text></g></svg>"
+    },
+    {
+      "chapter": 5,
+      "after": 21,
+      "type": "table",
+      "title": "Household relationships in context",
+      "headers": [
+        "Passage",
+        "Literary emphasis"
+      ],
+      "rows": [
+        [
+          "5:21–33",
+          "Marriage; mutual submission context and Christlike love"
+        ],
+        [
+          "6:1–4",
+          "Children and parents; honor and non-provocation"
+        ],
+        [
+          "6:5–9",
+          "Enslaved people and masters; shared heavenly Master, no favoritism"
+        ]
+      ]
+    },
+    {
+      "chapter": 6,
+      "after": 18,
+      "type": "svg",
+      "title": "The armor of God",
+      "caption": "Original symbolic diagram, not a reconstruction of a specific Roman soldier. Ephesians 6:10–18; Isaiah 11:5; 59:17.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 420\" role=\"img\"><rect width=\"720\" height=\"420\" rx=\"12\" fill=\"#f7f3e8\"/><g font-family=\"Arial,sans-serif\" fill=\"#243c37\"><text x=\"24\" y=\"36\" font-size=\"25\" font-weight=\"bold\">The armor of God</text><g stroke=\"#786744\" stroke-width=\"3\" fill=\"#d6c5a1\"><path d=\"M313 103 Q360 55 407 103 L400 145H320Z\"/><path d=\"M306 159L273 194 297 267 323 247 323 307 397 307 397 247 423 267 447 194 414 159Z\"/><rect x=\"323\" y=\"255\" width=\"74\" height=\"15\" fill=\"#967346\"/><path d=\"M329 307L320 361H350L360 314 370 361H400L391 307Z\"/><path d=\"M450 186Q500 164 533 185V278Q500 321 450 278Z\" fill=\"#a9baaa\"/><path d=\"M246 170L260 170 260 300 269 300 269 310 239 310 239 300 246 300Z\"/></g><path d=\"M300 105 L182 90\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"24\" y=\"90\" font-size=\"16\">Helmet: salvation</text><path d=\"M306 185 L190 150\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"24\" y=\"150\" font-size=\"15\">Breastplate: righteousness</text><path d=\"M324 262 L185 250\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"24\" y=\"250\" font-size=\"16\">Belt: truth</text><path d=\"M249 225 L190 210\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"24\" y=\"210\" font-size=\"15\">Sword: word of God</text><path d=\"M530 230 L550 212\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"550\" y=\"208\" font-size=\"16\">Shield:</text><text x=\"550\" y=\"230\" font-size=\"16\">faith</text><path d=\"M400 351 L470 349\" fill=\"none\" stroke=\"#9a7742\" stroke-width=\"3\"/><text x=\"475\" y=\"348\" font-size=\"14\">Feet: gospel of peace</text><text x=\"24\" y=\"402\" font-size=\"15\">Ephesians 6:10–18 • symbolic illustration; compare Isaiah 59:17</text></g></svg>"
+    }
   ]
 }
