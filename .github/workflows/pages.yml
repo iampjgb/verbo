@@ -23,6 +23,31 @@ jobs:
         with:
           ref: v2
           path: site/v2
+      # Isolated Ephesians preview; does not replace the production V2 application.
+      - uses: actions/checkout@v4
+        with:
+          ref: ephesians-library-pilot
+          path: site/ephesians-pilot
+      - name: Isolate preview device storage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("site/ephesians-pilot")
+          for name in ("app.js", "sw.js", "index.html"):
+              f = p / name
+              s = f.read_text()
+              # Keep preview localStorage, IndexedDB and named caches separate from /v2/.
+              s = s.replace("verbo2", "verbo-eph-preview")
+              if name == "index.html":
+                  s = s.replace("<title>Verbo</title>", "<title>Verbo – Ephesians pilot</title>")
+              f.write_text(s)
+          import json
+          f = p / "manifest.webmanifest"
+          m = json.loads(f.read_text())
+          m.update(name="Verbo Ephesians Pilot", short_name="Verbo Pilot")
+          f.write_text(json.dumps(m))
+          PY
+          rm -rf site/ephesians-pilot/.git site/ephesians-pilot/.github site/ephesians-pilot/tools site/ephesians-pilot/src
       - run: rm -rf site/.git site/.github site/v2/.git site/v2/.github site/v2/tools site/v2/src
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
