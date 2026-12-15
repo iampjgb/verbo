@@ -3702,7 +3702,7 @@ class Component extends DCLogic {
     if(!p.active||!p.scroll||!p.key||!p.sum)return;
     const s=this.st(),kind=p.kind,id=kind==='eph'&&s.imp?s.imp.id:kind==='bible'?'bible:'+s.book:null;
     const expected=kind==='eph'&&s.imp?s.imp.id+':'+s.imp.ch:s.book+':'+s.chap;
-    if(!id||p.key!==expected)return;
+    if(!id||p.key!==expected||(kind==='bible'&&(s.tab!=='read'||s.imp))||(kind==='eph'&&s.impToc))return;
     const max=Math.max(0,p.scroll.scrollHeight-p.scroll.clientHeight),ratio=max>1?Math.max(0,Math.min(1,p.scroll.scrollTop/max)):1,ch=p.index;
     clearTimeout(p.saveTimer);p.saveTimer=setTimeout(()=>{try{const k='verbo2.reader.position.v1',d=JSON.parse(localStorage.getItem(k)||'{}');d[id]={ch,ratio,at:Date.now()};localStorage.setItem(k,JSON.stringify(d));}catch(_){}},180);
   }
@@ -3745,7 +3745,7 @@ class Component extends DCLogic {
     f.flap.style.clipPath = this.flipPoly(G.fold); f.flap.style.transform = 'matrix(' + [a, b, b, d2, e, ff].map((v) => v.toFixed(5)).join(',') + ')';
     f.flap.style.backgroundImage = 'linear-gradient(' + ang.toFixed(2) + 'deg, rgba(0,0,0,.2) ' + px(t0) + ', rgba(255,255,255,.28) ' + px(t0 + Math.min(16, w * 0.3)) + ', rgba(0,0,0,.03) ' + px(t0 + w * 0.6) + ', rgba(0,0,0,.12) ' + px(t0 + w + 1) + ')';
     f.C = C; f.F = F; }
-  flipClean(g) { const f = g && g.fl; if (!f) return; try { f.back.remove(); f.front.remove(); } catch (e) {} f.el.style.clipPath = ''; f.el.style.zIndex = f.prevZ || ''; f.el.style.background = f.prevBg || ''; g.fl = null; if(g.reader) g.reader.busy=false; this.readerProgressRestore(g);this.readerProgressSchedule(); }
+  flipClean(g) { const f = g && g.fl; if (!f) {this.readerProgressRestore(g);return;} try { f.back.remove(); f.front.remove(); } catch (e) {} f.el.style.clipPath = ''; f.el.style.zIndex = f.prevZ || ''; f.el.style.background = f.prevBg || ''; g.fl = null; if(g.reader) g.reader.busy=false; this.readerProgressRestore(g);this.readerProgressSchedule(); }
   flipMove(e) { const g = this._sw, t = e.touches && e.touches[0]; if (!g || !t || !(g.reader ? g.reader.el : this.scroller) || this.st().sheet || g.lock === 'v') return; const dx = t.clientX - g.x, dy = t.clientY - g.y;
     if (!g.lock) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) { g.lock = 'h'; g.dir = dx < 0 ? 1 : -1; if(this.flipCan(g.dir,g))this.readerProgressFade(g); } else if (Math.abs(dy) > 10) { g.lock = 'v'; return; } else return; }
     g.dx = dx; g.lx = t.clientX; g.lt2 = g.lt || g.t; g.lt = Date.now(); if (this.redMo()) return;
@@ -6166,7 +6166,7 @@ class Component extends DCLogic {
         }
         const at = s.spAt || {};
         return { on: on, aria: 'Second pane: ' + cur[1], label: cur[1], pickAria: 'Second pane shows ' + cur[1] + '. Change', at: on && at.b ? 'v. ' + at.b : '', hasMsg: !!msg, msg: msg, blocks: blocks, fs: Math.round(fs * 0.94),
-          aRight: on && wide ? ((1 - r) * 100).toFixed(1) + '%' : '0', aBottom: on && !wide ? ((1 - r) * 100).toFixed(1) + '%' : '0', aPad: on ? (wide ? '120px' : '36px') : (s.rdFocus && s.tts && s.tts.on ? '55vh' : '170px'),
+          aRight: on && wide ? ((1 - r) * 100).toFixed(1) + '%' : '0px', aBottom: on && !wide ? ((1 - r) * 100).toFixed(1) + '%' : '0', aPad: on ? (wide ? '120px' : '36px') : (s.rdFocus && s.tts && s.tts.on ? '55vh' : '170px'),
           bTop: on && !wide ? (r * 100).toFixed(1) + '%' : '0', bLeft: on && wide ? (r * 100).toFixed(1) + '%' : '0', bDir: wide ? 'row' : 'column', bPad: wide ? '90px' : '84px',
           gDir: wide ? 'column' : 'row', gW: wide ? '22px' : 'auto', gH: wide ? 'auto' : '22px', gBT: wide ? '0' : '1px solid ' + th.line, gBL: wide ? '1px solid ' + th.line : '0', hW: wide ? '22px' : '88px', hH: wide ? '88px' : '22px', barW: wide ? '5px' : '40px', barH: wide ? '40px' : '5px', cursor: wide ? 'col-resize' : 'row-resize',
           linkStr: s.spLink ? 'true' : 'false', linkLabel: s.spLink ? 'Linked: the panes scroll together. Tap to unlink' : 'Not linked. Tap to link the panes', linkBg: s.spLink ? accTint : 'transparent', linkFg: s.spLink ? acc : th.muted,
