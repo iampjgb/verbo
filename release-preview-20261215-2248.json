@@ -1,0 +1,10 @@
+{
+  "release": "20261215-2248",
+  "preview": "ephesians-library-pilot",
+  "includes": [
+    "Genesis library integration repair",
+    "Word Family Explorer",
+    "existing research editions"
+  ],
+  "validation": "GitHub Actions checks before publication"
+}
