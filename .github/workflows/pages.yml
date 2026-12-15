@@ -38,6 +38,8 @@ jobs:
           images = [
               ("ephesus-theatre.jpg", "https://upload.wikimedia.org/wikipedia/commons/d/dd/Ephesus_Theater.jpg"),
               ("ephesus-artemis.jpg", "https://upload.wikimedia.org/wikipedia/commons/b/bd/The_Statue_of_Artemis_at_Ephesus.jpg"),
+              ("ephesus-celsus.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg/3840px-Ephesus_Celsus_Library_Fa%C3%A7ade.jpg"),
+              ("ephesus-temple.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/26/Temple_of_Artemis_in_Ephesus.jpg"),
           ]
           for name, url in images:
               try:
@@ -49,7 +51,7 @@ jobs:
                   (folder / name).write_bytes(data)
                   print(name, len(data), "SHA256", hashlib.sha256(data).hexdigest())
               except Exception as e:
-                  print("::warning::Optional photograph unavailable: " + name + " " + str(e))
+                  raise RuntimeError("Required photograph unavailable: " + name) from e
           PY
       - name: Isolate preview device storage
         run: |
