@@ -1,7 +1,7 @@
 """Build attributed, independently downloadable research datasets.
 Each failed source is explicitly unavailable; existing application data is untouched.
 """
-import sys,json,re,hashlib,html,urllib.request,urllib.parse,xml.etree.ElementTree as ET
+import sys,json,re,hashlib,html,urllib.request,urllib.parse,urllib.error,time,xml.etree.ElementTree as ET
 from pathlib import Path
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -9,9 +9,15 @@ root=Path(sys.argv[1]); out=root/'resources'/'research';out.mkdir(parents=True,e
 assets={};catalog=[]
 def fetch(url):
     req=urllib.request.Request(url,headers={'User-Agent':'VerboBible/1.0 (github.com/iampjgb/verbo)'})
-    with urllib.request.urlopen(req,timeout=45) as f:data=f.read(75000001)
-    if not 0<len(data)<=75000000:raise ValueError('invalid source size')
-    return data
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req,timeout=60) as f:data=f.read(75000001)
+            if not 0<len(data)<=75000000:raise ValueError('invalid source size')
+            return data
+        except (urllib.error.URLError,TimeoutError,ConnectionError) as e:
+            if isinstance(e,urllib.error.HTTPError) and e.code not in (429,500,502,503,504):raise
+            if attempt==2:raise
+            time.sleep(2**attempt)
 def raw(repo,rev,path):return fetch('https://raw.githubusercontent.com/'+repo+'/'+rev+'/'+urllib.parse.quote(path,safe='/'))
 def text(b):return b.decode('utf-8-sig')
 def clean(s):return html.unescape(re.sub(r'<[^>]+>','',re.sub(r'<br\s*/?>','\n',str(s),flags=re.I))).strip()
@@ -85,12 +91,16 @@ def thayer():
     data=json.loads(raw('nigelmsipa/thayers-greek-lexicon-dataset','e4a42b1cea86c3cb592b3e87c350fac6e9c46b13','data/thayer_lexicon.json'))
     rows=defaultdict(list)
     for e in data:
-        for n in e.get('strongs') or []:
+        # Schema v2 actually stores a single string or null; v1 examples use arrays.
+        ids=e.get('strongs')
+        if isinstance(ids,str):ids=[ids]
+        if not isinstance(ids,list):continue
+        for n in ids:
             k=key(n)
             if not k or k[0]!='G':continue
-            v=dict(id=e.get('id',''),lemma=e.get('lemma',''),grammar=e.get('grammar',''),text=e.get('text',''),pages=(e.get('source') or {}).get('print_pages',[]))
+            v=dict(id=e.get('id',''),lemma=e.get('lemma',''),transliteration=e.get('transliteration') or '',grammar=e.get('grammar') or '',text=e.get('text',''),pages=(e.get('source') or {}).get('print_pages',[]),review=(e.get('extraction') or {}).get('review_status','unspecified'))
             if v['text'] and v not in rows[k]:rows[k].append(v)
-    assert len(data)>6000 and len(rows)>3000
+    assert len(data)>6000 and len(rows)>3000 and rows.get('G26') and rows.get('G2532'), f'Thayer coverage: {len(data)} entries, {len(rows)} mapped identifiers'
     return lex('thayer',rows)
 def tsk():
     repo='CrossReferences-org/bible-cross-references';rev='1235f5c20924b122b67569a0bc767dba301d4e8c'
@@ -118,7 +128,7 @@ def tsk():
         if groups:by[a[0]][str(a[1])+':'+str(a[2])].append([row.get('kjv',''),groups])
     assert len(by)==66 and n>200000 and by[0]['1:1']
     return dict(type='verse',count=n,files=[save('tsk-'+str(b),v) for b,v in sorted(by.items())])
-def syntax(id,repo,rev,file,b):
+def syntax_rows(repo,rev,file,expected_chapters):
     tree=ET.fromstring(raw(repo,rev,file));rows=defaultdict(list)
     def node(n,ref):
         if n.tag=='w':
@@ -134,8 +144,36 @@ def syntax(id,repo,rev,file,b):
             if not m:continue
             c,v=map(int,m.groups());children=[x for ch in sent for x in [node(ch,ref)] if x]
             if children:rows[c].append([v,children,len(refs)>1])
-    assert rows and rows[1]
-    return dict(type='syntax',count=sum(len(x) for x in rows.values()),files=[save(id+'-'+str(b)+'-'+str(c),v) for c,v in sorted(rows.items())])
+    assert set(rows)==set(expected_chapters),f'{file}: expected chapters {list(expected_chapters)}, got {sorted(rows)}'
+    return rows
+def syntax_collection(id,repo,rev,specs):
+    # Download concurrently but publish only after every expected chapter parsed.
+    # Keep pack assets independently addressable by book and chapter, as before.
+    def load(spec):
+        b,file,chapters=spec
+        return b,syntax_rows(repo,rev,file,chapters)
+    files=[];count=0;anchors=0;seen=set()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for b,rows in pool.map(load,specs):
+            for c,v in sorted(rows.items()):
+                assert (b,c) not in seen
+                seen.add((b,c));count+=len(v);anchors+=len({r[0] for r in v})
+                files.append(save(id+'-'+str(b)+'-'+str(c),v))
+    assert len(files)==sum(len(spec[2]) for spec in specs)
+    return dict(type='syntax',count=count,anchors=anchors,chapters=len(files),files=files)
+GREEK_BOOKS=[
+ ('matthew',28),('mark',16),('luke',24),('john',21),('acts',28),('romans',16),
+ ('1corinthians',16),('2corinthians',13),('galatians',6),('ephesians',6),
+ ('philippians',4),('colossians',4),('1thessalonians',5),('2thessalonians',3),
+ ('1timothy',6),('2timothy',4),('titus',3),('philemon',1),('hebrews',13),('james',5),
+ ('1peter',5),('2peter',3),('1john',5),('2john',1),('3john',1),('jude',1),('revelation',22)]
+HEBREW_BOOKS=[('Gen',50),('Exo',40),('Lev',27),('Num',36),('Deu',34)]
+def greek_syntax():
+    specs=[(39+i,f'Nestle1904/lowfat/{i+1:02d}-{name}.xml',range(1,n+1)) for i,(name,n) in enumerate(GREEK_BOOKS)]
+    return syntax_collection('macula-greek','Clear-Bible/macula-greek','8423afe47b9e8f24b7772e808af45c7159a6fe7e',specs)
+def hebrew_syntax():
+    specs=[(i,f'WLC/lowfat/{i+1:02d}-{name}-{c:03d}-lowfat.xml',[c]) for i,(name,n) in enumerate(HEBREW_BOOKS) for c in range(1,n+1)]
+    return syntax_collection('macula-hebrew','Clear-Bible/macula-hebrew','47db250bd55d0d8577f2a94fba114ef16c35b23c',specs)
 def gutenberg(id,num):
     t=text(fetch('https://www.gutenberg.org/cache/epub/'+str(num)+'/pg'+str(num)+'.txt'))
     a=re.search(r'\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\n',t,re.I)
@@ -148,9 +186,9 @@ add('tsk','Treasury of Scripture Knowledge','References','CC BY 4.0','https://gi
 add('step-greek','STEP / Abbott-Smith Greek','Languages','CC BY 4.0','https://stepbible.github.io/STEPBible-Data/','STEPBible.org, Tyndale House Cambridge; TBESG pinned 5de0a47; plain-text adaptation.',step)
 add('step-hebrew','STEP Hebrew metadata','Languages','CC BY 4.0 (metadata only)','https://stepbible.github.io/STEPBible-Data/','STEPBible.org, Tyndale House Cambridge; TBESH pinned 5de0a47. Restricted Online Bible Meaning excluded.',lambda:step(True))
 add('bdb','Brown–Driver–Briggs','Languages','CC BY 4.0 / public-domain original','https://github.com/openscriptures/HebrewLexicon','Open Scriptures Hebrew Bible Project; pinned 21c9add; BDB transcription work in progress, Strong’s mapping via LexicalIndex.',bdb)
-add('thayer','Thayer’s Greek Lexicon','Languages','CC0 / public-domain original','https://github.com/nigelmsipa/thayers-greek-lexicon-dataset','1889 edition, pinned e4a42b1; OCR transcription; explicit Strong’s mappings only.',thayer,'Mapped subset')
-add('macula-greek','MACULA Greek Syntax','Languages','CC BY 4.0','https://github.com/Clear-Bible/macula-greek/','MACULA Greek Linguistic Datasets © 2022–2024 Biblica, Inc.; Nestle1904 John, pinned 8423afe; syntax/morphology/text only.',lambda:syntax('macula-greek','Clear-Bible/macula-greek','8423afe47b9e8f24b7772e808af45c7159a6fe7e','Nestle1904/lowfat/04-john.xml',42),'John pilot')
-add('macula-hebrew','MACULA Hebrew Syntax','Languages','CC BY 4.0','https://github.com/Clear-Bible/macula-hebrew/','MACULA Hebrew Linguistic Datasets © 2022–2024 Biblica, Inc.; Groves Center syntax and Open Scriptures Hebrew Bible; pinned 47db250; syntax/morphology only.',lambda:syntax('macula-hebrew','Clear-Bible/macula-hebrew','47db250bd55d0d8577f2a94fba114ef16c35b23c','WLC/lowfat/01-Gen-001-lowfat.xml',0),'Genesis 1 pilot')
+add('thayer','Thayer’s Greek Lexicon','Languages','CC0 / public-domain original','https://github.com/nigelmsipa/thayers-greek-lexicon-dataset','1889 edition, pinned e4a42b1; AI-assisted OCR transcription marked needs review by its source, not an independently checked edition; explicit Strong’s mappings only.',thayer,'Mapped subset · OCR needs review')
+add('macula-greek','MACULA Greek Syntax','Languages','CC BY 4.0','https://github.com/Clear-Bible/macula-greek/','MACULA Greek Linguistic Datasets © 2022–2024 Biblica, Inc.; Nestle1904, pinned 8423afe; syntax/morphology/text only.',greek_syntax,'New Testament · 27 books')
+add('macula-hebrew','MACULA Hebrew Syntax','Languages','CC BY 4.0','https://github.com/Clear-Bible/macula-hebrew/','MACULA Hebrew Linguistic Datasets © 2022–2024 Biblica, Inc.; Groves Center syntax and Open Scriptures Hebrew Bible; pinned 47db250; syntax/morphology only.',hebrew_syntax,'Pentateuch · 5 books')
 add('josephus-antiquities','Josephus — Antiquities','History','Public-domain historical translation (US)','https://www.gutenberg.org/ebooks/2848','William Whiston translation, Project Gutenberg 2848; paragraph order preserved.',lambda:gutenberg('josephus-antiquities',2848),'Historical text')
 add('josephus-wars','Josephus — Jewish War','History','Public-domain historical translation (US)','https://www.gutenberg.org/ebooks/2850','William Whiston translation, Project Gutenberg 2850; paragraph order preserved.',lambda:gutenberg('josephus-wars',2850),'Historical text')
 for id,title,group,source,detail in [
