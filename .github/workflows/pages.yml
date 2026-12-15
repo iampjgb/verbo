@@ -151,7 +151,7 @@ jobs:
           h=(p/"index.html").read_text()
           s=(p/"sw.js").read_text()
           app=(p/"app.js").read_text()
-          assert v.endswith("-research1")
+          assert re.search(r"-research[1-9]\d*$",v), "Research revision missing: "+v
           assert "app.js?v="+v in h and "app.js?v="+v in s
           assert re.search(r"window\.VERBO_VER\s*=\s*['\"]([^'\"]+)",h).group(1)==v
           assert re.search(r'const VERSION\s*=\s*"([^"]+)"',s).group(1)==v
