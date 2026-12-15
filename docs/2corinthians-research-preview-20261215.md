@@ -1,0 +1,5 @@
+# 2 Corinthians research preview
+
+The isolated `ephesians-library-pilot` branch includes `resources/2corinthians-context-v5.json` (13 chapters, 257 individually authored concise verse notes, 41 passage studies, 98 book/chapter context entries, 23 glossary items, 5 original diagrams/tables, 13 workshops and 13 translation comparison prompts). Sources are historical background references, not sentence-specific scholarly citations. No full NASB/ESV text or licensed archaeological photos are redistributed.
+
+Native Library installer uses book index 46, the 2Cor OSIS anchors, separate annotations, existing native exegesis reader and offline storage. JavaScript syntax check and simulated installation with actual BSB/KJV packs passed: all 257 anchors, all 13 chapter indexes, repeat install without duplicate and retention of Ephesians and John. Real mobile/browser interaction, deployment and source rebuild have not been verified. Preview bundle modified directly following existing pilot convention. Production `/v2/` is not changed. This documentation commit triggers the existing Pages publishing workflow.
