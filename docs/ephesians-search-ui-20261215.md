@@ -1,0 +1,3 @@
+# Search autofocus and recent history
+
+Pilot commit `743788ce68927f619a73fc3478e838d853fec0b9`. Search bottom navigation opens and focuses the native input; attempts synchronous render for iOS user activation. Recent searches are local, case-insensitively deduplicated, limited to 50 with 10 displayed initially; individual and confirmed bulk deletion, repeat search, and show more/less. Queries are saved on Enter, blur, or suggestion/recent selection rather than every keystroke. JS syntax and ten simulated history tests passed. Actual browser/iPhone keyboard behavior remains unverified. Offline shell versions synchronized. Production V2 source unchanged; this documentation commit triggers the existing preview publication workflow.
