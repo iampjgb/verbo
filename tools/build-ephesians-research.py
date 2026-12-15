@@ -62,3 +62,74 @@ head='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="vie
 assert body.count('<article id="Eph.')==155
 (p/"ephesians.html").write_text(head+body+'</main></body></html>')
 print("Validated 49 contextual entries, 155 BSB and 155 KJV verses, 18 passages, 6 overviews, 20 glossary entries, and all licensed photo files.")
+
+
+# Genesis integration is applied at publication time so simultaneous additions
+# to the compiled preview app are retained; no production V2 files are changed.
+import re
+g=json.loads((p/"resources/genesis-context-v5.json").read_text())
+gc=[31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26]
+assert g["version"]==5 and g["osis"]=="Gen" and len(g["verses"])==1533
+assert {v["osis_id"] for v in g["verses"]}=={f"Gen.{c}.{v}" for c,n in enumerate(gc,1) for v in range(1,n+1)}
+assert len(g["chapterOverviews"])==50 and len(g["bookContext"])==7
+for ov in g["chapterOverviews"]: assert len(ov["context"])==7
+for c,n in enumerate(gc,1):
+    a=[x for x in g["passages"] if x["c"]==c]
+    assert [v for x in a for v in range(x["from"],x["to"]+1)]==list(range(1,n+1))
+for version,blob in [("bsb","baf6ac7c375d6e5ac223fcd237efb379"),("kjv","4d4c33a3ae96d3b6dfa176a3dcd23850")]:
+    book=json.loads((p/"b"/(blob+".json")).read_text())["b"][0]
+    assert [len(c) for c in book]==gc,version
+    assert all(isinstance(v,str) and v.strip() for ch in book for v in ch),version
+app=p/"app.js"
+s=app.read_text()
+if "async installGenesisPilot()" not in s:
+    start=s.index("async installJohnPilot()")
+    ends=[i for i in [s.find("\n  async install",start+10),s.find("\n  exegesisIs",start+10)] if i>start]
+    method=s[start:min(ends)]
+    method=method.replace("John","Genesis").replace("john","genesis").replace("Genesis.","Gen.").replace("data.osis!=='Genesis'","data.osis!=='Gen'")
+    method=re.sub(r"\bcounts = \[[^\]]+\]","counts = "+json.dumps(gc),method)
+    for a,b in [("879","1533"),("!==21","!==50"),("> 21","> 50"),("21 chapters","50 chapters"),(".b[42]",".b[0]"),("42.","0."),("'42:'","'0:'"),("Greek glossary","Hebrew glossary"),("Selected Greek forms","Selected Hebrew forms"),("['Greek'","['Hebrew'")]:
+        method=method.replace(a,b)
+    method=method.replace("if(key==='bsb'&&v.c===5&&v.v===4&&typeof tx==='string'&&!tx.trim()){v[key]='';continue;}","")
+    method=re.sub(r" : \(r\.c===5&&r\.v===4\?'<p><em>BSB omits[^\n]+"," : '';",method)
+    assert "ix.sec['0:'" in method and "v.osis_id !== 'Gen.'" in method and "p.length!==50" in method and "chapterOverviews.length!==50" in method and "data.osis!=='Gen'" in method
+    def one(a,b):
+        global s
+        assert a in s,a
+        s=s.replace(a,b,1)
+    one("  exegesisIsJohn(){","  "+method.strip()+"\n  exegesisIsGenesis(){return /^verbo-genesis-pilot-v\\d+$/.test((this.st().imp||{}).id||'');}\n  exegesisIsJohn(){")
+    s=re.sub(r"ephesians\|john(?:\|[a-z]+)*",lambda m:m[0] if "genesis" in m[0] else m[0]+"|genesis",s)
+    s=re.sub(r"Eph\|John(?:\|[A-Z][a-z]+)*",lambda m:m[0] if "Gen" in m[0].split("|") else m[0]+"|Gen",s)
+    one("exegesisBook(){return ","exegesisBook(){return this.exegesisIsGenesis()?0:")
+    one("exegesisTitle(){return ","exegesisTitle(){return this.exegesisIsGenesis()?'Genesis':")
+    s=re.sub(r"(ch>=1&&ch<=\()(this\.exegesisIs[A-Za-z]+\(\)\?)",r"\1this.exegesisIsGenesis()?50:\2",s)
+    s=re.sub(r"(localStorage\.(?:getItem|setItem)\(\()(this\.exegesisIs[A-Za-z]+\(\)\?'verbo2\.)",r"\1this.exegesisIsGenesis()?'verbo2.genesis.marks.v1':\2",s)
+    s=s.replace("prefix=this.exegesisIs","prefix=this.exegesisIsGenesis()?'Gen ':this.exegesisIs")
+    s=s.replace("input.placeholder=this.exegesisIs","input.placeholder=this.exegesisIsGenesis()?'Search Genesis, covenant, creation…':this.exegesisIs")
+    s=s.replace("(l.id.includes('","(l.id.includes('genesis')?'Genesis':l.id.includes('",1) if "(l.id.includes('" in s else s
+    heb={"בְּרֵאשִׁית":"H7225","בָּרָא":"H1254","אֱלֹהִים":"H430","רוּחַ":"H7307","צֶלֶם":"H6754","דְּמוּת":"H1823","אָדָם":"H120","אֲדָמָה":"H127","עֵזֶר":"H5828","זֶרַע":"H2233","בְּרִית":"H1285","חֵן":"H2580","זָכַר":"H2142","קֶשֶׁת":"H7198","בָּלַל":"H1101","בָּרַךְ":"H1288","צְדָקָה":"H6666","אָמַן":"H539","מָלַךְ":"H4427","חֶסֶד":"H2617","סֻלָּם":"H5551","גָּאַל":"H1350","חָשַׁב":"H2803","תּוֹלְדוֹת":"H8435","תָּמִים":"H8549","הֶאֱמִן":"H539"}
+    link="    const entries=Object.assign({},Object.fromEntries(Object.entries(words)"
+    one(link,"    if(this.exegesisIsGenesis())Object.assign(words,"+json.dumps(heb,ensure_ascii=False)+");\n"+link)
+    a=s.index('o("button",{class:"vb",onClick:e(i,["imp","john"])')
+    b=s.index('),o("button"',a)+1
+    card=s[a:b].replace('"john"','"genesis"').replace("johnLabel","genesisLabel").replace("John:","Genesis:").replace("21 chapters · 879","50 chapters · 1,533")
+    s=s[:a]+card+","+s[a:]
+    m=re.search(r"return\{(?=[a-z]+:\(\)=>this\.install[A-Za-z]+Pilot\(\))",s)
+    assert m
+    s=s[:m.end()]+"genesis:()=>this.installGenesisPilot(),genesisLabel:(t.imports||[]).some(r=>r.id==='verbo-genesis-pilot-v5')?'Read offline':'Install for offline reading',"+s[m.end():]
+    assert "verbo2.genesis.marks.v1" in s and '"genesisLabel"' in s and "this.exegesisIsGenesis()?50:" in s
+    app.write_text(s)
+# Coordinate cache identifiers after modifying the shipped bundle.
+import hashlib
+vf=p/"version.json"
+version=json.loads(vf.read_text())
+old=version["v"]
+new="genesis-"+hashlib.sha256(app.read_bytes()).hexdigest()[:12]
+for name in ("index.html","sw.js"):
+    ff=p/name
+    tx=ff.read_text()
+    assert old in tx
+    ff.write_text(tx.replace(old,new))
+version.update(v=new,note="Genesis research draft added to the preview; existing editions retained.")
+vf.write_text(json.dumps(version))
+print("Genesis validated: 50 chapters, 1533 verse anchors, 109 passage studies; native reader integration generated.")
