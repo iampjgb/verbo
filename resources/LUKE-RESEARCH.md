@@ -1,0 +1,3 @@
+# Luke research draft (v5)
+
+24 chapters; 1,151 traditional verse positions; 108 passage studies; 25 independent verse notes; 175 book/chapter context entries; 5 original schematic/table visuals; 18 Greek glossary entries; 24 workshops; 6 translation comparisons. Verse-level indexing is not independent exegesis for every verse. NASB/ESV licensed text not redistributed; existing BSB/KJV packs hydrated. Sources are background references, not peer-reviewed verse-specific citations. Generated preview bundle patched; editable design source not regenerated. Browser/device acceptance and deployment verification required.
