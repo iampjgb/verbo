@@ -224,14 +224,16 @@ def ubs_lex(hebrew):
                 domains='; '.join(dict.fromkeys(x.get('Domain','') for x in (meaning.get('LEXDomains') or [])+(meaning.get('LEXSubDomains') or []) if x.get('Domain')))
                 for sense in meaning.get('LEXSenses') or []:
                     if sense.get('LanguageCode')!='en':continue
-                    definition=sense.get('DefinitionLong') or sense.get('DefinitionShort') or ''
+                    definition=source_markup(sense.get('DefinitionLong') or sense.get('DefinitionShort') or '')
                     gloss=', '.join(str(x) for x in sense.get('Glosses') or [])
-                    parts=[x for x in [domains,definition,('Glosses: '+gloss) if gloss else '',sense.get('Comments') or ''] if x]
+                    parts=[x for x in [definition,('Glosses: '+source_markup(gloss)) if gloss else '',('Domains: '+domains) if domains else '',source_markup(sense.get('Comments'))] if x]
                     if not parts:continue
                     if sense.get('AIGenerated') or sense.get('HumanCheckRecommended'):
                         review=True;parts.append('Source flags this sense for human checking or identifies AI-generated content.')
                     refs=meaning.get('LEXReferences') or []
-                    if refs:parts.append(str(len(refs))+' source reference records (source identifiers are not automatically aligned).')
+                    if refs:
+                        unique=list(dict.fromkeys(source_ref(r) for r in refs if isinstance(r,str)))
+                        if unique:parts.append('Source references (edition numbering): '+ '; '.join(unique[:50])+ (f' (and {len(unique)-50} additional references; see original source)' if len(unique)>50 else ''))
                     meanings.append('\n'.join(parts))
         if not meanings:continue
         rec=dict(id=e.get('MainId'),lemma=e.get('Lemma'),grammar='; '.join(dict.fromkeys(grammar)),text='\n\n'.join(f'{i+1}. {s}' for i,s in enumerate(meanings)),review='source_flags_present' if review else '',mapped=mapped)
@@ -362,6 +364,121 @@ def hottp():
     files=[save(f'hottp-{b}',{'index':dict(index[b]),'entries':entries[b]}) for b in range(39)]
     return dict(type='criticism',count=count,files=files)
 
+# Historical texts and cultural study sources with explicit source editions.
+FATHERS='129d3db34aae638aef5998861a82546c0f59a873'
+FATHER_WORKS=['Clement of Rome/First Epistle to the Corinthians.html','Ignatius of Antioch/Epistle to the Ephesians.html','Ignatius of Antioch/Epistle to the Magnesians.html','Ignatius of Antioch/Epistle to the Philadelphians.html','Ignatius of Antioch/Epistle to the Romans.html','Ignatius of Antioch/Epistle to the Smyrnaeans.html','Ignatius of Antioch/Epistle to the Trallians.html','Ignatius of Antioch/Epistle to Polycarp.html','Polycarp of Smyrna/Epistle to the Philippians.html','Polycarp of Smyrna/Martyrdom of Polycarp.html','Justin Martyr/The First Apology.html','Justin Martyr/The Second Apology.html','Justin Martyr/Dialogue with Trypho.html','Athanasius of Alexandria/On the Incarnation of the Word.html','Augustine of Hippo/A Treatise on Faith and the Creed.html','Augustine of Hippo/A Treatise on Grace and Free Will.html','Augustine of Hippo/Enchiridion- On Faith, Hope and Love.html','Tertullian/On Baptism.html','Tertullian/On Prayer.html','Tertullian/Against Praxeas.html','Didache/Didache.html']
+from html.parser import HTMLParser
+class HistoricalText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True);self.rows=[];self.buf=[];self.kind='p';self.hidden=0;self.br=False
+    def flush(self):
+        s=' '.join(''.join(self.buf).split())
+        if s:self.rows.append([self.kind,s])
+        self.buf=[];self.br=False
+    def handle_starttag(self,tag,attrs):
+        if tag in ('script','style','noscript'):self.hidden+=1
+        if self.hidden:return
+        if tag in ('h1','h2','h3','h4','h5','h6','p','section','article','li','blockquote','div'):
+            self.flush();self.kind='h' if tag.startswith('h') else 'p'
+        if tag=='br':self.flush()
+        if tag=='span' and any(k=='class' and 'footnote' in v for k,v in attrs):self.flush()
+        if tag=='sup':self.buf.append(' [')
+    def handle_endtag(self,tag):
+        if tag in ('script','style','noscript') and self.hidden:self.hidden-=1;return
+        if self.hidden:return
+        if tag=='sup':self.buf.append('] ')
+        if tag in ('h1','h2','h3','h4','h5','h6','p','section','article','li','blockquote','div'):
+            self.flush();self.kind='p'
+    def handle_data(self,d):
+        if not self.hidden:self.buf.append(d)
+def fathers_collection():
+    files=[];works=[];total=0
+    def load(path):
+        s=text(raw('HistoricalChristianFaith/Writings-Database',FATHERS,path))
+        assert not re.search(r'ChatGPT|AI.generated|machine.translat',s,re.I)
+        parser=HistoricalText();parser.feed(s);parser.flush()
+        assert len(parser.rows)>15 and sum(len(r[1]) for r in parser.rows)>5000,path
+        return parser.rows
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for i,(path,rows) in enumerate(zip(FATHER_WORKS,pool.map(load,FATHER_WORKS))):
+            pages=[];current=[];n=0
+            for line in rows:
+                if current and (len(current)>=55 or n+len(line[1])>18000):pages.append(current);current=[];n=0
+                current.append(line);n+=len(line[1])
+            if current:pages.append(current)
+            keys=[save(f'fathers-starter-{i}-{j}',r) for j,r in enumerate(pages)]
+            files.extend(keys);total+=len(rows);author,title=path.split('/',1)
+            works.append(dict(author=author,title=title.removesuffix('.html'),files=keys,source='https://github.com/HistoricalChristianFaith/Writings-Database/blob/'+FATHERS+'/'+urllib.parse.quote(path,safe='/')))
+    return dict(type='collection',count=len(works),paragraphs=total,works=works,files=files)
+USFM='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split()
+def source_ref(token):
+    # The first nine digits identify book, chapter and verse. Do not infer
+    # English alignment, or convert noncanonical IDs without a source map.
+    m=re.fullmatch(r'[HGL]?(\d{3})(\d{3})(\d{3})\d{5,8}',token)
+    if not m:return token
+    b,c,v=map(int,m.groups())
+    if not 1<=b<=66:return token
+    return USFM[b-1]+' '+str(c)+':'+str(v) if v else USFM[b-1]+' '+str(c)
+def source_markup(s):
+    def replace(m):
+        t,v=m.groups()
+        if t=='L':return v.split('<',1)[0]
+        if t=='S':return '; '.join(dict.fromkeys(source_ref(a) for a in v.split()))
+        if t=='D':return 'domain '+v
+        if t=='N':return '[note '+v+']'
+        return v
+    return re.sub(r'\{([A-Z]+):([^{}]+)\}',replace,str(s or ''))
+def xml_text(el):
+    if el is None:return ''
+    pieces=[el.text or '']
+    for ch in el:
+        if ch.tag=='Image':pass
+        elif ch.tag=='s':pieces.append('; '.join(source_ref(x) for x in ''.join(ch.itertext()).split()))
+        elif ch.tag=='l':pieces.append(re.sub(r'<(?:FAUNA|FLORA|REALIA):[^>]+>','', ''.join(ch.itertext())))
+        else:pieces.append(xml_text(ch))
+        pieces.append(ch.tail or '')
+    return ' '.join(''.join(pieces).split())
+def thematic_handbook(kind):
+    id='ubs-'+kind.lower()
+    tree=ET.fromstring(raw('ubsicap/ubs-open-license',UBS,'flora-fauna-realia/XML/'+kind+'_1.1_en.xml'))
+    index=[];groups=defaultdict(list);n=0
+    for e in tree.findall('ThemLex_Entry'):
+        title=xml_text(e.find('Title'));key=e.attrib['Key']
+        if not title:continue
+        sections=[]
+        for sec in e.findall('Sections/Section'):
+            heading=xml_text(sec.find('Heading'));sub=xml_text(sec.find('SubHeading'))
+            paras=[r for p in sec.findall('Paragraphs/Paragraph') if (r:=xml_text(p))]
+            lemmas=[]
+            for l in sec.findall('LanguageSets/LanguageSet'):
+                refs=list(dict.fromkeys(source_ref(r.text or '') for r in l.findall('References/Reference') if r.text))
+                lemmas.append({'language':l.get('Language',''),'lemma':xml_text(l.find('Lemma')),'transliteration':xml_text(l.find('Transliteration')),'refs':refs})
+            if heading or sub or paras or lemmas:sections.append(dict(heading=heading,sub=sub,paras=paras,lemmas=lemmas))
+        intro=xml_text(e.find('Intro'))
+        if sections or intro:
+            group=key.split('.')[0];row=len(groups[group]);groups[group].append(dict(title=title,key=key,intro=intro,sections=sections));index.append([title,group,row]);n+=1
+    assert n>=({'FAUNA':90,'FLORA':100,'REALIA':400}[kind]),(kind,n)
+    return dict(type='handbook',count=n,files=[save(id+'-index',index)]+[save(id+'-'+g,rows) for g,rows in groups.items()])
+def parallel_passages():
+    r=ET.fromstring(raw('ubsicap/ubs-open-license',UBS,'parallel passages/ParallelPassages.xml'))
+    entries=[{} for _ in range(66)];indexes=[defaultdict(list) for _ in range(66)]
+    count=0;refs=0
+    for p in r.findall('Passage'):
+        rows=[];anchors=[]
+        for v in p.findall('Verse'):
+            expr=v.text or ''; m=re.fullmatch(r'([1-3A-Z]+) (\d+):([\d,-]+)',expr)
+            assert m and m[1] in USFM,expr
+            b=USFM.index(m[1]);c=int(m[2]);vs=[]
+            for q in m[3].split(','):
+                a,_,z=q.partition('-');vs.extend(range(int(a),int(z or a)+1))
+            anchors.extend((b,c,x) for x in vs);rows.append(dict(ref=expr,hebrew=v.get('HEB',''),greek=v.get('GRK','')))
+            refs+=1
+        count+=1
+        for b,c,v in set(anchors):
+            entries[b][str(count)]=rows;indexes[b][f'{c}:{v}'].append(str(count))
+    assert count==2193 and refs==5266
+    return dict(type='parallel',count=count,references=refs,files=[save(f'parallel-{b}',dict(index=dict(indexes[b]),entries=entries[b])) for b in range(66)])
+
 add('tsk','Treasury of Scripture Knowledge','References','CC BY 4.0','https://github.com/CrossReferences-org/bible-cross-references','CrossReferences.org, TSK adaptation, pinned 1235f5c. KJV verse numbering; source anchor groups retained.',tsk)
 add('step-greek','STEP / Abbott-Smith Greek','Languages','CC BY 4.0','https://stepbible.github.io/STEPBible-Data/','STEPBible.org, Tyndale House Cambridge; TBESG pinned 5de0a47; plain-text adaptation.',step)
 add('step-hebrew','STEP Hebrew metadata','Languages','CC BY 4.0 (metadata only)','https://stepbible.github.io/STEPBible-Data/','STEPBible.org, Tyndale House Cambridge; TBESH pinned 5de0a47. Restricted Online Bible Meaning excluded.',lambda:step(True))
@@ -380,15 +497,19 @@ add('vulgate','Clementine Vulgate','Languages','Public Domain','https://github.c
 add('mt','Masoretic Text — WLC','Languages','CC BY 4.0 / public-domain base text','https://github.com/openscriptures/morphhb','Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb; pinned db6c5c9. Direct text and segmentation; footnotes excluded. WLC source numbering.',mt_reader,'39 Old Testament books')
 add('lxx','Septuagint — Swete','Languages','CC BY-SA 4.0','https://github.com/nathans/lxx-swete','H. B. Swete, Greek Old Testament; nathans/lxx-swete from OpenGreekAndLatin First1KGreek, pinned 26bad3e. Token lines joined by source reference; source variants and book inventory preserved. Adapted data CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/.',septuagint,'Available source books and variant sections; not a complete critical edition')
 add('hottp','Hebrew Old Testament Text Project','Languages','CC BY-SA 4.0','https://github.com/ubsicap/ubs-open-license/tree/b5ec693622d2a116eb3b0442e37b7e078275e16d/HOTTP','United Bible Societies, HOTTP © 1973–1980, 2003–2023. Source committee notes, suggested readings, ratings and factors; third-party version quotation fields excluded. Adapted data remains CC BY-SA 4.0. Source verse numbering retained.',hottp,'4,515 committee records; not a full manuscript apparatus')
+add('fathers-starter','Early Christian Writings — selected works','History','Public-domain historical translations','https://github.com/HistoricalChristianFaith/Writings-Database/tree/'+FATHERS,'21 selected classic titles from the source collection; historical translations from Ante-Nicene and Nicene/Post-Nicene Fathers traditions. Source text, headings and footnote numbers preserved in plain text; selected works only, not a comprehensive patristic corpus.',fathers_collection,'Selected patristic texts')
+for kind,title,credit in [('FAUNA','Animals in the Bible','Edward R. Hope, All Creatures Great and Small © 2005'),('FLORA','Plants and Trees in the Bible','Robert Koops, Each According to its Kind © 2012'),('REALIA','Human-made Things in the Bible','Ray Pritz, The Works of Their Hands © 2009')]:
+    add('ubs-'+kind.lower(),title,'History','CC BY-SA 4.0','https://github.com/ubsicap/ubs-open-license/tree/'+UBS+'/flora-fauna-realia','United Bible Societies © 2025. Adapted from '+credit+' United Bible Societies. Source text, headings, language forms and references; separately licensed images not bundled. Adapted data remains CC BY-SA 4.0.',lambda kind=kind:thematic_handbook(kind),'Text-only cultural handbook')
+add('parallel','UBS Bible Parallel Passages','References','CC BY-SA 4.0','https://github.com/ubsicap/ubs-open-license/tree/'+UBS+'/parallel%20passages','UBS Parallel Passage Database © 2023 United Bible Societies. BHS, UBSGNT5 and LXX source references; match-code strings retained in data, not applied to NASB or ESV text. Adapted data remains CC BY-SA 4.0.',parallel_passages,'Explicit source parallel groups')
 for id,title,group,source,detail in [
  ('jfb','Jamieson–Fausset–Brown','Commentary','https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=JFB','Public-domain SWORD module; verse-range import pending.'),
  ('vincent','Vincent’s Word Studies','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('robertson','Robertson’s Word Pictures','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
- ('fathers','Complete Church Fathers','History','https://ccel.org/fathers','Selected Fathers remain in existing library; comprehensive collection pending.'),
+ ('fathers','Complete Church Fathers','History','https://ccel.org/fathers','21 selected classic works now included; comprehensive collection pending.'),
  ('textual-variants','Complete textual-critical witness apparatus','Languages','https://github.com/ubsicap/ubs-open-license/tree/master/HOTTP','HOTTP committee notes included; comprehensive Greek and Hebrew witness-specific apparatus and manuscript-level verification pending.'),
  ('grammar-textbook','Comprehensive biblical grammar textbooks','Languages','https://stepbible.github.io/STEPBible-Data/','Morphology lookup included; full scholarly grammar textbooks pending.'),
- ('archaeology','Archaeology, culture and manuscripts','History','https://commons.wikimedia.org/','Object-level rights, citations and media import pending.'),
- ('theology','Comparative systematic and biblical theology','Theology','https://ccel.org/','Starter original thematic chains included; comprehensive scholarship pending.'),
+ ('archaeology','Archaeology, culture and manuscripts','History','https://commons.wikimedia.org/','UBS cultural handbooks included; object-level archaeology, citations and media import pending.'),
+ ('theology','Comparative systematic and biblical theology','Theology','https://ccel.org/','Starter thematic chains and selected classical theological writings included; comprehensive scholarship pending.'),
  ('formats','OSIS, USFM and USX import','Tools','https://ubsicap.github.io/usfm/','Existing native imports retained; adapters pending.')
 ]:pending(id,title,group,source,detail)
 (out/'manifest.json').write_text(json.dumps(dict(schema=1,catalog=catalog,assets=assets),ensure_ascii=False,separators=(',',':')))
