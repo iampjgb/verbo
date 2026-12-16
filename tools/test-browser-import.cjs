@@ -56,7 +56,7 @@ async function importSmoke(browser,base,width,height){
   });
   const library=()=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name:'Library',exact:true});
   const pick=()=>page.getByRole('button',{name:/Import a book or audio/});
-  const item=title=>page.getByRole('button',{name:new RegExp(title)});
+  const item=title=>page.getByRole('button',{name:new RegExp("^"+title)});
   const upload=async(name,mimeType,buffer)=>{
     const chooser=page.waitForEvent('filechooser');
     await pick().click({timeout:30000});
