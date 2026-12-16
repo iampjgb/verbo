@@ -1020,7 +1020,7 @@ class Component extends DCLogic {
     if (p && p.ver && p.ver !== s0.ver && !p.shelf) p = Object.assign({}, p, { shelf: [p.ver].concat((s0.shelf || []).filter((x) => x !== p.ver)).slice(0, 10) });
     const hk0 = !this._hReady || this._hSkip || this._hBusy ? null : this.hKey(s0), hy0 = hk0 != null && s0.tab === 'read' && this.scroller ? this.scroller.scrollTop : 0;
     super.setState(p);
-    if (hk0 != null) { const hk1 = this.hKey(this.st()); if (hk1 !== hk0) { const H = this._hist || (this._hist = []), top = H[H.length - 1]; if (top && top.k === hk1) H.pop(); else this.hPush({ k: hk0, s: this.hSnap(s0, hy0) }); } }
+    if (hk0 != null) { const hk1 = this.hKey(this.st()); if (hk1 !== hk0) { const H = this.hStack(), top = H[H.length - 1]; if (top && top.k === hk1) H.pop(); else this.hPush({ k: hk0, s: this.hSnap(s0, hy0) }); } }
     if (p && !this._syApplying && this.syKeys().some((k) => k in p)) { const now = Date.now(); if (now - (this._syDirtyAt || 0) > 3000) { this._syDirtyAt = now; this.syLS('verbo2.sydirty', now); } }
     if (this._maps) { clearTimeout(this._mapT); this._mapT = setTimeout(() => this.mapSync(), 0); }
     if (p && ('hl' in p || 'bm' in p || 'nl' in p || 'folders' in p || 'hlKey' in p || 'topics' in p || 'hlTop' in p || 'imports' in p || 'trash' in p)) { const n = this.st(); this.bkDirty(); this.marksSave({ trash: n.trash || [], hl: n.hl, bm: n.bm, nl: n.nl, markT: n.markT, folders: n.folders || [], hlKey: n.hlKey || {}, topics: n.topics || [], hlTop: n.hlTop || {}, imports: n.imports || [] }); }
@@ -1172,10 +1172,11 @@ class Component extends DCLogic {
   // Lists must not sit inside paragraphs; empty leftover lines are removed.
   edTidy() { const el = this.edEl; if (!el) return; el.querySelectorAll('p > ul, p > ol').forEach((l) => { const p0 = l.parentNode; p0.parentNode.insertBefore(l, p0.nextSibling); if (!(p0.textContent || '').trim() && !p0.querySelector('br') ) p0.remove(); else if (!(p0.textContent || '').trim()) p0.remove(); }); el.querySelectorAll('p').forEach((p0) => { if (!p0.firstChild && !p0.hasAttribute('data-hint') && p0.parentNode === el && el.childNodes.length > 1) p0.remove(); }); }
   // ---- history (own undo/redo stack) ----
-  edRecord() { const el = this.edEl; if (!el) return; clearTimeout(this._edT); const h = el.innerHTML, H = this._hist; if (!H) return; if (H.list[H.i] && H.list[H.i].html === h) return; H.list = H.list.slice(0, H.i + 1); H.list.push({ html: h, pos: this.edGetPos() }); if (H.list.length > 200) H.list.shift(); H.i = H.list.length - 1; this.edHistState(); }
-  edHistState() { const H = this._hist || { list: [], i: 0 }; const cu = H.i > 0, cr = H.i < H.list.length - 1; const s0 = this.st(); if (s0.edCanUndo !== cu || s0.edCanRedo !== cr) this.setState({ edCanUndo: cu, edCanRedo: cr }); }
-  edUndo() { const el = this.edEl, H = this._hist; if (!el || !H) return; this.edRecord(); if (H.i <= 0) return; H.i--; el.innerHTML = H.list[H.i].html; H.list[H.i].html = el.innerHTML; this.edHistMeta(H.list[H.i]); this.edSetPos(H.list[H.i].pos); this.edHistState(); this.edDirty(); }
-  edRedo() { const el = this.edEl, H = this._hist; if (!el || !H) return; if (H.i >= H.list.length - 1) return; H.i++; el.innerHTML = H.list[H.i].html; H.list[H.i].html = el.innerHTML; this.edHistMeta(H.list[H.i]); this.edSetPos(H.list[H.i].pos); this.edHistState(); this.edDirty(); }
+  edHistory() { const H = this._edHist; return H && Array.isArray(H.list) && Number.isInteger(H.i) && H.i >= 0 && H.i < H.list.length ? H : null; }
+  edRecord() { const el = this.edEl; if (!el) return; clearTimeout(this._edT); const h = el.innerHTML, H = this.edHistory(); if (!H) return; if (H.list[H.i] && H.list[H.i].html === h) return; H.list = H.list.slice(0, H.i + 1); H.list.push({ html: h, pos: this.edGetPos() }); if (H.list.length > 200) H.list.shift(); H.i = H.list.length - 1; this.edHistState(); }
+  edHistState() { const H = this.edHistory() || { list: [], i: 0 }; const cu = H.i > 0, cr = H.i < H.list.length - 1; const s0 = this.st(); if (s0.edCanUndo !== cu || s0.edCanRedo !== cr) this.setState({ edCanUndo: cu, edCanRedo: cr }); }
+  edUndo() { const el = this.edEl, H = this.edHistory(); if (!el || !H) return; this.edRecord(); if (H.i <= 0) return; H.i--; el.innerHTML = H.list[H.i].html; H.list[H.i].html = el.innerHTML; this.edHistMeta(H.list[H.i]); this.edSetPos(H.list[H.i].pos); this.edHistState(); this.edDirty(); }
+  edRedo() { const el = this.edEl, H = this.edHistory(); if (!el || !H) return; if (H.i >= H.list.length - 1) return; H.i++; el.innerHTML = H.list[H.i].html; H.list[H.i].html = el.innerHTML; this.edHistMeta(H.list[H.i]); this.edSetPos(H.list[H.i].pos); this.edHistState(); this.edDirty(); }
   // ---- turning typed references into links ----
   edBlockOf(node) { const el = this.edEl; while (node && node !== el && !(node.nodeType === 1 && /^(P|H1|H2|H3|LI|BLOCKQUOTE|DIV)$/.test(node.nodeName))) node = node.parentNode; return node && node !== el ? node : el; }
   edLinkify(scope) {
@@ -1315,11 +1316,12 @@ class Component extends DCLogic {
   }
   edLoad(html, mode, caret) {
     const el = this.edEl; if (!el) { this._edLoad = { html: html, mode: mode, caret: caret }; return; }
+    clearTimeout(this._edT);
     el.innerHTML = html || '<p><br></p>';
     this.edLinkify(); this.fHydrate(el);
     el.contentEditable = mode === 'edit' ? 'true' : 'false';
     if (mode !== 'edit') this.edEntLoad();
-    this._hist = { list: [{ html: el.innerHTML, pos: null }], i: 0 };
+    this._edHist = { list: [{ html: el.innerHTML, pos: null }], i: 0 };
     this._edInit = { html: el.innerHTML, title: this.st().edTitle || '' };
     if (this.st().edTouched) this.setState({ edTouched: false });
     this.edHistState();
@@ -1420,6 +1422,7 @@ class Component extends DCLogic {
   edClose() {
     const s0 = this.st(); if (!s0.edId) return;
     if (this.edEl) { this.edLinkify(); this.edSaveNow(); this.edEl.blur && this.edEl.blur(); }
+    clearTimeout(this._edT);
     const wasTpl = s0.edTpl, id = s0.edId;
     clearInterval(this._entPoll); this.setState({ edId: null, edMode: null, edPop: null, edTp: null, edMenu: false, edHlOpen: false, edPanel: false, edAdd: false, edTpl: false, edDrawer: false, edFull: false });
     if (wasTpl) { this.setState({ sheet: 'tplmgr' }); return; }
@@ -1464,11 +1467,11 @@ class Component extends DCLogic {
     list[i] = Object.assign({}, n, { title: title, html: html, tplName: blank ? '' : tpl.name, fresh: true });
     this.setState({ nl: list, edTitle: title, sheet: null, tplApplyTo: null, edFull: this.st().edDrawer && !blank ? true : !!this.st().edFull });
     this.edLoad(html, 'edit', 'start');
-    if (prevHtml != null && this.edEl && this._hist) { this._hist = { list: [{ html: prevHtml, pos: null, meta: { title: n.title || '', tplName: n.tplName || '', blank: true } }, { html: this.edEl.innerHTML, pos: null, meta: { title: title, tplName: blank ? '' : tpl.name } }], i: 1 }; this.edHistState(); }
+    if (prevHtml != null && this.edEl && this.edHistory()) { this._edHist = { list: [{ html: prevHtml, pos: null, meta: { title: n.title || '', tplName: n.tplName || '', blank: true } }, { html: this.edEl.innerHTML, pos: null, meta: { title: title, tplName: blank ? '' : tpl.name } }], i: 1 }; this.edHistState(); }
     if (!blank && prevHtml != null) this.say((tpl.name || 'Template') + ' added', { label: 'Undo', fn: () => this.edUndoTpl(id0) });
   }
   // Back to the empty note (and its method card) from the toast's Undo
-  edUndoTpl(id) { const s0 = this.st(), el = this.edEl, H = this._hist; if (s0.edId !== id || !el || !H || !(H.list[0] && H.list[0].meta && H.list[0].meta.blank)) return; this.edRecord(); H.i = 0; el.innerHTML = H.list[0].html; this.edHistMeta(H.list[0]); this.edHistState(); this.edDirty(); try { el.focus(); this.edSetOff(0); } catch (e) {} }
+  edUndoTpl(id) { const s0 = this.st(), el = this.edEl, H = this.edHistory(); if (s0.edId !== id || !el || !H || !(H.list[0] && H.list[0].meta && H.list[0].meta.blank)) return; this.edRecord(); H.i = 0; el.innerHTML = H.list[0].html; this.edHistMeta(H.list[0]); this.edHistState(); this.edDirty(); try { el.focus(); this.edSetOff(0); } catch (e) {} }
   edHistMeta(e) { if (!e || !e.meta || !this.edEl) return; const m = e.meta, s0 = this.st(), list = (s0.nl || []).slice(), i = list.findIndex((x) => x.id === s0.edId); if (i >= 0) list[i] = Object.assign({}, list[i], { title: m.title, tplName: m.tplName, fresh: true }); this._edInit = { html: this.edEl.innerHTML, title: m.title }; this.setState({ nl: list, edTitle: m.title, edTouched: false }); }
   edNew(tpl, ctx) {
     if (tpl && tpl.id === 'b:hand') { this.handNew(ctx); return; }
@@ -4305,11 +4308,13 @@ class Component extends DCLogic {
   // Screen history for the Back button at the top of every page. A screen is the tab plus whatever page or panel is open over it.
   hKey(s) { return [s.tab, s.sheet || '', s.ent ? s.ent.k + '.' + s.ent.i : '', s.lexId || '', s.rp ? (s.rp.v || '') + '.' + (s.rp.id || '') : '', s.pr ? s.pr.v || 'hub' : '', s.bk ? 1 : '', s.calOn ? 1 : '', s.cgOn ? 1 : '', s.iv ? 1 : '', s.xp ? 1 : '', s.pv ? 1 : '', s.pvs ? 1 : '', s.imp || '', s.cc ? 1 : '', s.chain ? 1 : ''].join('|'); }
   hSnap(sx, yx) { const s = sx || this.st(); return Object.assign(this.snap(s, yx), { pr: s.pr || null, bk: s.bk || null, calOn: !!s.calOn, cgOn: !!s.cgOn, iv: s.iv || null, xp: s.xp || null, pv: s.pv || null, cc: s.cc || null, chain: s.chain || null }); }
-  hPush(e) { if (!this._hReady) return; const H = this._hist || (this._hist = []); const top = H[H.length - 1]; if (top && top.k === e.k && top.s.book === e.s.book && top.s.chap === e.s.chap) return; H.push(e); if (H.length > 40) H.shift(); }
+  // Navigation snapshots are independent of the per-note undo/redo history.
+  hStack() { if (!Array.isArray(this._navHist)) this._navHist = []; return this._navHist; }
+  hPush(e) { if (!this._hReady) return; const H = this.hStack(); const top = H[H.length - 1]; if (top && top.k === e.k && top.s.book === e.s.book && top.s.chap === e.s.chap) return; H.push(e); if (H.length > 40) H.shift(); }
   hOverlay(s) { return !!(s.sheet || s.ent || s.rp || s.pr || s.bk || s.calOn || s.cgOn || s.iv || s.xp || s.pv || s.pvs || s.imp || s.cc || s.chain); }
-  canBack() { const s = this.st(); return (this._hist || []).length > 0 || s.tab !== 'home' || this.hOverlay(s); }
+  canBack() { const s = this.st(); return this.hStack().length > 0 || s.tab !== 'home' || this.hOverlay(s); }
   navBack() {
-    const s0 = this.st(), H = this._hist || [];
+    const s0 = this.st(), H = this.hStack();
     if (s0.edId) this.edClose();
     const shut = { sheet: null, ent: null, rp: null, pr: null, bk: null, calOn: false, cgOn: false, iv: null, xp: null, pv: null, pvs: null, imp: null, cc: null, chain: null, chDrop: false, layMenu: false, verMenu: false, drawer: false, back: null, hide: false };
     let to = null, y = null;
@@ -5649,7 +5654,7 @@ class Component extends DCLogic {
       const n = open && !tplMode ? (s.nl || []).find((x) => x.id === s.edId) : null;
       const now = Date.now(), rel = (t) => { const m = Math.round((now - t) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
       const refsL = n ? (n.refs || []).map((r) => NAMES[r[0]] + ' ' + r[1] + ':' + r[2] + (r[3] ? '–' + r[3] : '')) : [];
-      const A = s.edAct || {}, H = this._hist || { list: [], i: 0 };
+      const A = s.edAct || {}, H = this.edHistory() || { list: [], i: 0 };
       const down = (fn) => (e) => { if (e && e.preventDefault) e.preventDefault(); this._edMD = Date.now(); fn(); };
       const click = (fn) => () => { if (this._edMD && Date.now() - this._edMD < 800) return; fn(); };
       const T = (id, label, o) => Object.assign({ btn: true, sep: false, id: id, label: label, isIcon: !!(o && o.d), isText: !(o && o.d), d: (o && o.d) || '', text: (o && o.text) || '', on: o && o.on ? 'true' : 'false', off: !!(o && o.off), bg: o && o.on ? th.sub : 'transparent', fg: o && o.on ? acc : th.ink, ff: (o && o.ff) || 'Inter, system-ui, sans-serif', fz: (o && o.fz) || 15, fw: (o && o.fw) || 700, fst: (o && o.fst) || 'normal', td: (o && o.td) || 'none', i_undo: id === 'undo', i_redo: id === 'redo', i_hlpick: id === 'hlpick', i_ul: id === 'ul', i_ol: id === 'ol', i_chk: id === 'chk', i_add: id === 'add', i_quote: id === 'quote', i_hr: id === 'hr', i_clear: id === 'clear',
