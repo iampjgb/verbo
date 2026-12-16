@@ -970,7 +970,7 @@ class Component extends DCLogic {
     return Object.assign({ dl: {}, dlWifi: true, ttsNarr: 'souer', topicKey: true, topics: [], hlTop: {}, chMedia: [], homeW: [], otdOn: true, bm: {}, markT: {}, nFilter: 'all', nColor: null, nSort: 'recent', nQ: '', nMore: {}, tab: 'home', prevTab: 'home', openOn: 'home', onboarded: false, recentStudy: [], shelf: [], book: 42, chap: 3, pickBook: null, ent: null, lexId: null, ver: 'bsb', compare: false, sel: null, sheet: null, studyTab: 'Words', hl: {}, nl: [], nSel: null, tpls: [], tplDefault: 'b:blank', edId: null, edMode: null, draft: '', q: '', packs: { cyril: false }, detail: null, studyReady: false, studyFailed: false, loading: null, toast: '', hide: false, paper: 'auto', font: 'literata', size: null, spacing: 'normal', red: true, nums: true, fnOn: true, overview: true, translit: true, marks: true, marginNotes: true, rdFocus: false, ttFull: false, ttSleep: null, ttRep: 'off', hlT: {}, ph: {}, ink: {}, mkColor: 'yellow', mkStyle: 'mark', jp: false, jpTool: 'pen', jpCol: 'ink', split: false, spRes: 'comm', spRatio: 0.55, spLink: true, tabFollow: false, plans: [], bkFiles: true, bkFmt: 'doc', tipsOn: true, tipsSeen: {}, origLayout: 'words', origShow: 'both', aboutOpen: false, guideTab: 'Outline', guideSeen: false, sheetFull: false, guideSec: null, pickFor: 'main' }, this.state || {});
   }
   componentDidMount() {
-    { const hr = () => { this._hReady = true; window.removeEventListener('pointerdown', hr, true); window.removeEventListener('keydown', hr, true); }; window.addEventListener('pointerdown', hr, true); window.addEventListener('keydown', hr, true); }
+    { const hr = () => { this._hReady = true; this.hBrowserStart(); window.removeEventListener('pointerdown', hr, true); window.removeEventListener('keydown', hr, true); }; window.addEventListener('pointerdown', hr, true); window.addEventListener('keydown', hr, true); }
     if (window.VERBO_APP) setTimeout(() => this.audScan(), 2500);
     this._dwell = { k: '', n: 0 }; if (window.document) setInterval(() => { try { const s1 = this.st(); if (document.hidden || s1.tab !== 'read' || s1.jp) { this._dwell.n = 0; return; } const tb = (s1.tabs || [])[s1.tabIdx || 0]; if (tb && tb.kind === 'res') return; const k = s1.book + '.' + s1.chap;
       if (this._dwell.k !== k) { this._dwell = { k: k, n: 0 }; return; } this._dwell.n += 10; if (this._dwell.n !== 20) return; const day = this.dayKey(), L = Object.assign({}, s1.readLog || {}), arr = (L[day] || []).slice(); if (arr.indexOf(k) >= 0) return; arr.push(k); L[day] = arr; const ks = Object.keys(L).sort(); while (ks.length > 400) delete L[ks.shift()]; this.setState({ readLog: L }); } catch (e) {} }, 10000);
@@ -1015,8 +1015,9 @@ class Component extends DCLogic {
     }
     if (p && p.ver && p.ver !== s0.ver && !p.shelf) p = Object.assign({}, p, { shelf: [p.ver].concat((s0.shelf || []).filter((x) => x !== p.ver)).slice(0, 10) });
     const hk0 = !this._hReady || this._hSkip || this._hBusy ? null : this.hKey(s0), hy0 = hk0 != null && s0.tab === 'read' && this.scroller ? this.scroller.scrollTop : 0;
+    const hs0 = hk0 != null ? this.hSnap(s0, hy0) : null, hp0 = this._browserNav && hk0 != null ? this.hStack().slice() : null;
     super.setState(p);
-    if (hk0 != null) { const hk1 = this.hKey(this.st()); if (hk1 !== hk0) { const H = this.hStack(), top = H[H.length - 1]; if (top && top.k === hk1) H.pop(); else this.hPush({ k: hk0, s: this.hSnap(s0, hy0) }); } }
+    if (hk0 != null) { const hk1 = this.hKey(this.st()); if (hk1 !== hk0) { const H = this.hStack(), top = H[H.length - 1]; if (top && top.k === hk1) H.pop(); else this.hPush({ k: hk0, s: hs0 }); if (hp0) this.hBrowserPush(hs0, hp0); } }
     if (p && !this._syApplying && this.syKeys().some((k) => k in p)) { const now = Date.now(); if (now - (this._syDirtyAt || 0) > 3000) { this._syDirtyAt = now; this.syLS('verbo2.sydirty', now); } }
     if (this._maps) { clearTimeout(this._mapT); this._mapT = setTimeout(() => this.mapSync(), 0); }
     if (p && ('hl' in p || 'bm' in p || 'nl' in p || 'folders' in p || 'hlKey' in p || 'topics' in p || 'hlTop' in p || 'imports' in p || 'trash' in p)) { const n = this.st(); this.bkDirty(); this.marksSave({ trash: n.trash || [], hl: n.hl, bm: n.bm, nl: n.nl, markT: n.markT, folders: n.folders || [], hlKey: n.hlKey || {}, topics: n.topics || [], hlTop: n.hlTop || {}, imports: n.imports || [] }); }
@@ -4377,6 +4378,66 @@ class Component extends DCLogic {
   // Navigation snapshots are independent of the per-note undo/redo history.
   hStack() { if (!Array.isArray(this._navHist)) this._navHist = []; return this._navHist; }
   hPush(e) { if (!this._hReady) return; const H = this.hStack(); const top = H[H.length - 1]; if (top && top.k === e.k && top.s.book === e.s.book && top.s.chap === e.s.chap) return; H.push(e); if (H.length > 40) H.shift(); }
+  // Per-document browser trail. Only opaque IDs enter history.state; snapshots
+  // remain in memory and never contain the editable note/history or user files.
+  hBrowserStart() {
+    if (this._browserNav || typeof window === 'undefined' || !window.history || !window.addEventListener) return;
+    const B = { token: Date.now().toString(36) + Math.random().toString(36).slice(2), pos: 0, entries: new Map(), pending: null };
+    try { window.history.replaceState(Object.assign({}, window.history.state, { verboNav: B.token, verboPos: 0 }), ''); }
+    catch (_) { return; }
+    B.entries.set(0, { snap: this.hSnap(), stack: this.hStack().slice() });
+    this._browserNav = B;
+    window.addEventListener('popstate', (e) => this.hBrowserPop(e));
+  }
+  hBrowserPush(origin, prior) {
+    const B = this._browserNav;
+    if (!B || B.pending != null || this._hSkip) return;
+    const next = B.pos + 1;
+    try { window.history.pushState({ verboNav: B.token, verboPos: next }, ''); }
+    catch (_) { return; }
+    B.entries.set(B.pos, { snap: origin, stack: prior });
+    for (const key of B.entries.keys()) if (key >= next || key < next - 80) B.entries.delete(key);
+    B.pos = next;
+    B.entries.set(next, { snap: this.hSnap(), stack: this.hStack().slice() });
+  }
+  hBrowserReturn(snap) {
+    const B = this._browserNav;
+    if (!B || !snap) return false;
+    if (B.pending != null) return true;
+    let target = B.pos - 1;
+    while (target >= Math.max(0, B.pos - 80) && B.entries.get(target)?.snap !== snap) target--;
+    if (target < Math.max(0, B.pos - 80)) return false;
+    B.pending = target;
+    try { window.history.go(target - B.pos); }
+    catch (_) { B.pending = null; return false; }
+    // Browsers can decline a throttled traversal; never wedge application Back.
+    setTimeout(() => { if (B.pending === target) B.pending = null; }, 1000);
+    return true;
+  }
+  hBrowserPop(e) {
+    const B = this._browserNav, state = e.state;
+    if (!B || state?.verboNav !== B.token || !Number.isInteger(state.verboPos)) return;
+    B.pending = null;
+    const next = state.verboPos, entry = B.entries.get(next);
+    if (next === B.pos) return;
+    // Outgoing snapshot captures live scroll and query changes (not keystroke entries).
+    const outgoing = B.entries.get(B.pos);
+    if (outgoing) { Object.assign(outgoing.snap, this.hSnap()); outgoing.stack = this.hStack().slice(); }
+    else B.entries.set(B.pos, { snap: this.hSnap(), stack: this.hStack().slice() });
+    B.pos = next;
+    if (!entry) return; // Old/pruned entries must not trap the user's browser.
+    const shut = { sheet: null, ent: null, rp: null, pr: null, bk: null, calOn: false, cgOn: false, iv: null, xp: null, pv: null, pvs: null, imp: null, impToc: false, cc: null, chain: null, chDrop: false, layMenu: false, verMenu: false, drawer: false, back: null, hide: false };
+    const to = Object.assign({}, shut, entry.snap), y = to.y;
+    this._hSkip = (this._hSkip || 0) + 1;
+    try {
+      clearTimeout(this._hJumpT); clearTimeout(this._fl); this._hBusy = false;
+      if (this.st().edId) this.edClose();
+      this._navHist = entry.stack.slice();
+      this.restoreNavContext(to);
+      this.setState(to);
+    } finally { this._hSkip--; }
+    if (y != null && to.tab === 'read') setTimeout(() => { if (this.scroller) { this.scroller.scrollTop = y; this._y = y; } }, 80);
+  }
   hOverlay(s) { return !!(s.sheet || s.ent || s.rp || s.pr || s.bk || s.calOn || s.cgOn || s.iv || s.xp || s.pv || s.pvs || s.imp || s.cc || s.chain); }
   canBack() { const s = this.st(); return this.hStack().length > 0 || s.tab !== 'home' || this.hOverlay(s); }
   // Close a publication to the screen from which it opened, not always Library.
@@ -4385,13 +4446,15 @@ class Component extends DCLogic {
     const H = this.hStack();
     let i = H.length - 1;
     while (i >= 0 && H[i].s.imp) i--;
-    if (i >= 0) { H.length = i + 1; this.navBack(); return; }
+    if (i >= 0) { if (this.hBrowserReturn(H[i].s)) return; H.length = i + 1; this.navBack(); return; }
     H.length = 0;
     this._hSkip = (this._hSkip || 0) + 1;
     try { this.setState({ imp: null, impToc: false }); } finally { this._hSkip--; }
   }
   navBack() {
     const s0 = this.st(), H = this.hStack();
+    if (H.length && this.hBrowserReturn(H[H.length - 1].s)) return;
+    clearTimeout(this._hJumpT);
     if (s0.edId) this.edClose();
     const shut = { sheet: null, ent: null, rp: null, pr: null, bk: null, calOn: false, cgOn: false, iv: null, xp: null, pv: null, pvs: null, imp: null, impToc: false, cc: null, chain: null, chDrop: false, layMenu: false, verMenu: false, drawer: false, back: null, hide: false };
     let to = null, y = null;
@@ -4406,6 +4469,8 @@ class Component extends DCLogic {
   goBack() {
     const b = this.st().back;
     if (!b) return;
+    if (this.hBrowserReturn(b.snap)) return;
+    clearTimeout(this._hJumpT);
     const y = b.snap.y;
     const to = Object.assign({}, b.snap, { back: null, hide: false });
     this.restoreNavContext(to);
@@ -4414,7 +4479,7 @@ class Component extends DCLogic {
     setTimeout(() => { if (this.scroller) { this.scroller.scrollTop = y; this._y = y; } }, 80);
   }
   jump(b, chap, n, extra, backLabel) {
-    const s0 = this.st(), origin=this.hSnap(s0), originKey=this.hKey(s0);
+    const s0 = this.st(), origin=this.hSnap(s0), originKey=this.hKey(s0), prior=this._browserNav ? this.hStack().slice() : null;
     this._hBusy = true;
     if (s0.tabs && s0.tabs[s0.tabIdx || 0] && s0.tabs[s0.tabIdx || 0].kind === 'res') {
       const list = this.tabList();
@@ -4430,9 +4495,10 @@ class Component extends DCLogic {
     setTimeout(() => { this._hBusy = false; }, 0);
     if (this.st().edId) this.edClose();
     this.setState(Object.assign({ tab: 'read', book: b, chap: chap, sel: keepSel ? n : null, flash: keepSel ? null : n, sheet: null, hide: false, back: back, verMenu: false, freshTab: null, drwEnt: false, chDet: null }, extra || {}));
-    clearTimeout(this._fl);
+    if (prior) this.hBrowserPush(origin, prior);
+    clearTimeout(this._fl); clearTimeout(this._hJumpT);
     if (!keepSel && n) this._fl = setTimeout(() => this.setState({ flash: null }), 1600);
-    setTimeout(() => {
+    this._hJumpT = setTimeout(() => {
       if (!this.scroller) return;
       const el = n ? this.scroller.querySelector('#v' + n) : null;
       this._y = el ? Math.max(0, el.offsetTop - 140) : 0;
