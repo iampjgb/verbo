@@ -747,6 +747,124 @@ def hebrew_grammar():
     return dict(type='collection',count=len(works),works=works,paragraphs=sum(w['paragraphs'] for w in works),files=[k for w in works for k in w['files']])
 
 
+# Phase 11: publisher text with the original apparatus markers retained.
+def sbl_text():
+    import zipfile,io
+    archive=zipfile.ZipFile(io.BytesIO(fetch('https://codeload.github.com/Faithlife/SBLGNT/zip/'+SBLREV)))
+    prefix='SBLGNT-'+SBLREV+'/'
+    assert 'Attribution 4.0 International' in text(archive.read(prefix+'LICENSE'))
+    names='Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation'.split('|')
+    volumes=[];inventory=[]
+    for ab,label in zip(SBLBOOKS,names):
+        path='data/sblgnt/text/'+ab+'.txt'
+        data=archive.read(prefix+path);lines=text(data).splitlines()
+        assert lines[0].strip() and not re.search(r'\d+:\d+',lines[0]),path
+        chapters=defaultdict(list);previous=(0,0)
+        for l in lines[1:]:
+            if not l.strip():continue
+            m=re.fullmatch(re.escape(ab)+r' (\d+):(\d+)\t(.+)',l)
+            assert m,(path,l[:150])
+            c,v=int(m[1]),int(m[2]);verse=m[3].strip()
+            assert (c,v)>previous and c>0 and v>0 and verse,(ab,c,v)
+            chapters[c].append((v,verse));previous=(c,v)
+        assert list(chapters)==list(range(1,len(chapters)+1)),path
+        if ab=='John':assert chapters[1][0][1].startswith('Ἐν ἀρχῇ ἦν ὁ λόγος') and any('ἠγάπησεν' in t for v,t in chapters[3] if v==16)
+        if ab=='Mark':assert any('⟧' in t for v,t in chapters[16] if v==20)
+        volumes.append((label,chapters,False))
+        inventory.append(dict(label=label,heading=lines[0].strip(),source='https://github.com/Faithlife/SBLGNT/blob/'+SBLREV+'/'+path,sha256=hashlib.sha256(data).hexdigest(),records=sum(map(len,chapters.values()))))
+    assert len(volumes)==27 and sum(len(c) for _,c,_ in volumes)==260
+    result=edition('sbl-text',volumes)
+    assert result['count']==7927,result['count']
+    return dict(result,inventory=inventory)
+
+# The pinned Greek grammar is an explicitly unfinished source edition.
+# Keep its brief entries and source examples; do not invent missing content.
+UGGREV='bbc135d2b0d0e01cc313682af06ffb698ec643f5'
+class GrammarHTMLTable(HTMLParser):
+    def __init__(self,styles):
+        super().__init__(convert_charrefs=True);self.styles=styles;self.rows=[];self.row=None;self.cell=None;self.suffix=''
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        if tag=='tr':self.row=[]
+        elif tag in ('td','th') and self.row is not None:
+            self.cell=[];markers=[]
+            # Several source notes distinguish gray and yellow shaded cells.
+            for klass in attrs.get('class','').split():
+                color=self.styles.get(klass)
+                if color and color not in markers:markers.append(color)
+            for k in ('colspan','rowspan'):
+                if int(attrs.get(k,'1'))>1:markers.append(k+' '+attrs[k])
+            self.suffix=' ['+', '.join(markers)+']' if markers else ''
+        elif tag=='br' and self.cell is not None:self.cell.append(' / ')
+    def handle_data(self,d):
+        if self.cell is not None:self.cell.append(d)
+    def handle_endtag(self,tag):
+        if tag in ('td','th') and self.cell is not None:
+            self.row.append(' '.join(''.join(self.cell).split())+self.suffix);self.cell=None
+        elif tag=='tr' and self.row is not None:
+            self.rows.append(self.row);self.row=None
+
+def greek_grammar_rows(src,read_include):
+    import csv,io
+    # Expand only the source's local paradigm includes. Never run source HTML.
+    def include(m):
+        name=m[1]
+        assert re.fullmatch(r'includes/paradigm_[a-z_]+\.txt',name),name
+        alias={'includes/paradigm_verbs_indicative_athematic.txt':'includes/paradigm_indicative_athematic.txt','includes/paradigm_verbs_subjunctive.txt':'includes/paradigm_subjunctive.txt','includes/paradigm_verbs_imperative.txt':'includes/paradigm_imperative.txt','includes/paradigm_verbs_infinitive.txt':'includes/paradigm_infinitive.txt'}
+        content=read_include(alias.get(name,name))
+        if re.fullmatch(r'paradigm_[a-z_]+',content.strip()):
+            return '\n\nThe source has a placeholder only for this paradigm.\n\n'
+        return '\n\n'+content+'\n\n'
+    src=re.sub(r'(?m)^\s*\.\. include::\s*([^\s]+)[ \t]*$',include,src)
+    def table(m):
+        html_data=m[0]
+        styles={}
+        for klass,style in re.findall(r'\.([\w-]+)\s*\{([^}]+)\}',html_data):
+            col=re.search(r'background-color\s*:\s*(#[a-fA-F0-9]{3,6}|[a-zA-Z]+)',style)
+            if not col:continue
+            color=col[1].lower()
+            if color in ('#c0c0c0','#ccc','#cccccc','#d9d9d9','gray','grey'):styles[klass]='gray'
+            elif color in ('#fffc9e','#ffff00','yellow'):styles[klass]='yellow'
+        parsed=GrammarHTMLTable(styles);parsed.feed(re.search(r'(?is)<table\b.*?</table>',html_data)[0]);parsed.close()
+        assert parsed.rows and all(row for row in parsed.rows)
+        buf=io.StringIO();csv.writer(buf,lineterminator='\n').writerows(parsed.rows)
+        return '\n\n.. csv-table:: Source paradigm table (plain-text adaptation; shaded cells and merged spans labeled)\n\n'+'\n'.join('  '+l for l in buf.getvalue().splitlines())+'\n\n'
+    src,n=re.subn(r'(?ims)^[ \t]*\.\. raw:: html[ \t]*\n.*?</table>(?:[ \t]*</?br\s*/?>)?[ \t]*',table,src)
+    assert '.. raw::' not in src and not re.search(r'<(?:style|table|tr|td|th)\b',src,re.I)
+    src=re.sub(r'(?m)^\s*\.\. rubric::\s*([^\n]+)$',lambda m:'\n\n'+m[1].strip()+'\n'+('-'*len(m[1].strip()))+'\n',src)
+    rows=grammar_rows(src)
+    # Empty outline-only source pages stay visible but cannot be mistaken for sourced definitions.
+    if not any(r[0] in ('p','t') and r[1].strip() for r in rows):
+        rows.append(['p','This topic has headings only in the pinned source edition; no definition or explanation is supplied.'])
+    assert rows and rows[0][0]=='h'
+    return rows,n
+
+def greek_grammar():
+    import zipfile,io
+    id='greek-reference';archive=zipfile.ZipFile(io.BytesIO(fetch('https://codeload.github.com/betheden/greek-grammar/zip/'+UGGREV)))
+    prefix=next(n[:-len('index.rst')] for n in archive.namelist() if n.endswith('/content/index.rst'))
+    index=text(archive.read(prefix+'index.rst'));front=text(archive.read(prefix+'front.rst'))
+    license=text(archive.read(prefix.removesuffix('content/')+'LICENSE'))
+    assert 'Attribution-ShareAlike 4.0' in license and 'https://unfoldingword.org/ugg/' in front and 'https://door43.org/' in license
+    topics=[]
+    for l in index.splitlines():
+        if not re.fullmatch(r'\s{3,}(?:[a-z][a-z_]+|.+<[a-z][a-z_]+>)\s*',l):continue
+        m=re.search(r'<([a-z_]+)>',l);t=m[1] if m else l.strip()
+        if t not in ('front','back'):topics.append('cond' if t=='conditional' else t)
+    available={n[len(prefix):-4] for n in archive.namelist() if re.fullmatch(re.escape(prefix)+r'[a-z_]+\.rst',n)}-{'index','front','back'}
+    assert len(topics)==96 and len(set(topics))==96 and set(topics)==available
+    works=[];tables=0;empty=[]
+    for i,topic in enumerate(topics):
+        src=text(archive.read(prefix+topic+'.rst'))
+        rows,n=greek_grammar_rows(src,lambda name:text(archive.read(prefix+name)));tables+=n
+        if any('headings only in the pinned source' in r[1] for r in rows):empty.append(topic)
+        if topic=='paradigms':assert n==15 and any(r[0]=='t' and 'ἀρχή' in r[1] for r in rows) and any(r[0]=='t' and '[gray]' in r[1] for r in rows)
+        title=rows[0][1] if topic!='cond' else 'Conditional particles'
+        works.append(reading_work(id,i,title,'unfoldingWord Greek Grammar (draft source edition)','https://github.com/betheden/greek-grammar/blob/'+UGGREV+'/content/'+topic+'.rst',rows))
+    assert tables==19 and set(empty)=={'particle_error','particle_foreign','tense_no_tense_stated'},(tables,empty)
+    return dict(type='collection',count=len(works),works=works,paragraphs=sum(w['paragraphs'] for w in works),tableCount=tables,outlineOnly=empty,files=[k for w in works for k in w['files']])
+
+
 # New Testament primary witness evidence, not a synthesized critical apparatus.
 CNTR='4e743a41a4b2ca010ece53229cd272aa59b1efe6'
 CNTR_URL='https://github.com/Center-for-New-Testament-Restoration/transcriptions/tree/'+CNTR
@@ -867,12 +985,15 @@ add('met-archaeology','Biblical World — Open Access Artifacts','History','CC0 
 add('sbl-apparatus','SBLGNT — Edition Comparison Apparatus','Languages','CC BY 4.0','https://github.com/Faithlife/SBLGNT/tree/'+SBLREV+'/data/sblgntapp/xml','The SBL Greek New Testament © 2010 Society of Biblical Literature and Logos Bible Software; edited by Michael W. Holmes. Pinned publisher XML, adapted into an offline index; source labels and exact note text preserved at the starting verse. Comparative printed editions, not individual manuscripts. License: https://creativecommons.org/licenses/by/4.0/.',sbl_apparatus,'27 New Testament books')
 add('hebrew-reference','Biblical Hebrew Grammar (adapted)','Languages','CC BY-SA 4.0','https://github.com/betheden/hebrew-grammar/tree/'+UHGREV+'/content','Copyright © 2019 by unfoldingWord. The original work by unfoldingWord is available from https://www.unfoldingword.org/uhg. Adapted from the pinned reference grammar: headings, examples and paradigms converted to reading sections; source links and markup simplified, publisher logos excluded. Adaptation licensed CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Original illustrative quotations are not Verbo translation text.',hebrew_grammar,'85 source grammar topics')
 
+add('sbl-text','SBL Greek New Testament','Languages','CC BY 4.0','https://github.com/Faithlife/SBLGNT/tree/'+SBLREV+'/data/sblgnt/text','The SBL Greek New Testament © 2010 Society of Biblical Literature and Logos Bible Software; edited by Michael W. Holmes. Publisher’s pinned text adapted to chapter/verse JSON; all apparatus symbols, punctuation and bracketed readings retained, no inferred alignment with NASB or ESV. License: https://creativecommons.org/licenses/by/4.0/.',sbl_text,'27 New Testament books · publisher verse numbering')
+add('greek-reference','Biblical Greek Grammar (draft source edition)','Languages','CC BY-SA 4.0','https://github.com/betheden/greek-grammar/tree/'+UGGREV+'/content','Designed by unfoldingWord and built by the Door43 World Missions Community. Original work available at https://unfoldingword.org/ugg/ and https://door43.org/. Adaptation converts source examples and paradigms to plain text; 19 HTML tables converted, merged cell spans and shading labeled, incomplete source topics and placeholder paradigms explicitly marked. Source illustrations omitted. Adapted data CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Original example glosses remain source text, not NASB or ESV quotations.',greek_grammar,'96 source topics · 3 headings-only outlines · draft')
+
 for id,title,group,source,detail in [
  ('vincent','Vincent’s Word Studies','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('robertson','Robertson’s Word Pictures','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('fathers','Complete Church Fathers','History','https://ccel.org/fathers','21 starter works and 96 additional source book/lecture components included; comprehensive collection pending.'),
  ('textual-variants','Complete textual-critical witness apparatus','Languages','https://github.com/ubsicap/ubs-open-license/tree/master/HOTTP','HOTTP committee notes, CNTR Class 1 Greek witness transcriptions and the SBLGNT edition-comparison apparatus included; comprehensive normalized critical apparatus and manuscript-level verification pending.'),
- ('grammar-textbook','Comprehensive biblical grammar textbooks','Languages','https://stepbible.github.io/STEPBible-Data/','Morphology lookup, Stearns’ nine-lesson Greek primer and 85 Hebrew reference grammar topics included; further Greek grammar and comprehensive teaching curricula pending.'),
+ ('grammar-textbook','Comprehensive biblical grammar textbooks','Languages','https://stepbible.github.io/STEPBible-Data/','Morphology lookup, Stearns’ nine-lesson Greek primer, 96 draft Greek grammar topics and 85 Hebrew reference grammar topics included; comprehensive teaching curricula and independent source-critical review pending.'),
  ('archaeology','Archaeology, culture and manuscripts','History','https://commons.wikimedia.org/','UBS cultural handbooks and eight CC0 Met artifacts with photographs included; broader archaeology and manuscript image collections pending.'),
  ('theology','Comparative systematic and biblical theology','Theology','https://ccel.org/','Starter thematic chains and original texts from Calvin, Aquinas and John Damascene included; comparative synthesis and comprehensive modern scholarship pending.'),
  ('formats','Full translation integration for OSIS, USFM and USX','Tools','https://ubsicap.github.io/usfm/','Basic local scripture imports included as chaptered personal library books; translation-selector integration, full markup and edition alignment pending.')
