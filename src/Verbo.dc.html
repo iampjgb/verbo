@@ -4709,7 +4709,7 @@ class Component extends DCLogic {
       const l = vl[d.i];
       const lm = l.ref.match(/^(.*) (\d+):(\d+)/), lbi = lm ? NAMES.findIndex((n) => n === lm[1] || n === lm[1] + 's') : -1;
       const lp = lbi >= 0 ? [lbi, Number(lm[2]), Number(lm[3])] : null;
-      ld = { ref: l.ref, votes: l.votes.toLocaleString() + ' readers linked this to John ' + kk + ' on OpenBible.info', vs: l.vs.map(([n, x]) => ({ n: n, t: x })), canGo: !!lp, cantGo: !lp, go: () => { if (lp) this.jump(lp[0], lp[1], lp[2], null, 'Study · ' + refOf(s.sel)); }, openTab: () => { if (lp) this.newTab(lp); }, sources: srcList([SRC.obi, SRC.bsb]) };
+      ld = { ref: l.ref, votes: l.votes.toLocaleString() + ' readers linked this to ' + NAMES[s.book] + ' ' + kk + ' on OpenBible.info', vs: l.vs.map(([n, x]) => ({ n: n, t: x })), canGo: !!lp, cantGo: !lp, go: () => { if (lp) this.jump(lp[0], lp[1], lp[2], null, 'Study · ' + refOf(s.sel)); }, openTab: () => { if (lp) this.newTab(lp); }, sources: srcList([SRC.obi, SRC.bsb]) };
     }
     if (S && d && d.t === 'fact' && S.facts[d.id]) {
       const f = S.facts[d.id];
@@ -4797,7 +4797,7 @@ class Component extends DCLogic {
         hasEvents: evs.length > 0, events: evs.map((e) => ({ title: e.title, when: [yr(FB.ev[e.i][1]), 'from v. ' + e.v].filter(Boolean).join(' · '), go: () => { const s1 = this.st(), inD = s1.tab === 'read' && (s1.sheet === 'guide' || s1.sheet === 'chtool' || (s1.sheet === 'entity' && s1.drwEnt)); this.setState(Object.assign({ sheet: 'entity', ent: { k: 'ev', i: e.i }, expand: {} }, inD ? { drwEnt: true, drwFrom: s1.drwEnt ? s1.drwFrom : { sheet: s1.sheet, chTab: s1.chTab } } : { drwEnt: false })); } })),
         hasPeople: this._cp.ppl.length > 0, people: tp.items.concat(tp.ctl.hasMore ? [{ ref: tp.ctl.moreLabel, go: tp.ctl.toggle }] : []),
         hasPlaces: this._cp.plc.length > 0, places: tl.items.concat(tl.ctl.hasMore ? [{ ref: tl.ctl.moreLabel, go: tl.ctl.toggle }] : []),
-        hasOT: ot.length > 0, ot: ot.slice(0, 5).map((o) => { const [c0, v0] = o.k.split(':').map(Number); return { ref: o.ref, from: 'John ' + o.k, text: o.text, go: () => this.jump(42, c0, v0, { sheet: 'study', studyTab: 'Cross References', detail: { t: 'link', i: o.i } }) }; }),
+        hasOT: ot.length > 0, ot: ot.slice(0, 5).map((o) => { const [c0, v0] = o.k.split(':').map(Number); return { ref: o.ref, from: NAMES[s.book] + ' ' + o.k, text: o.text, go: () => this.jump(s.book, c0, v0, { sheet: 'study', studyTab: 'Cross References', detail: { t: 'link', i: o.i } }) }; }),
         hasTerms: TERMS.length > 0, terms: termCards(TERMS, 'cc:'), sampleNote: s.book !== 42,
         sources: srcList([SRC.mhmd, SRC.theo].concat(TERMS.length ? [SRC.easton] : []).concat(ot.length ? [SRC.obi] : [])) };
       // ---- Study lenses: literary, historical, big story, themes, and ways to study ----
