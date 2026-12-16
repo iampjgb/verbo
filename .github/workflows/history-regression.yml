@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
       - run: node --check app.js && node --check sw.js
       - run: node tools/test-history-isolation.cjs
+      - run: node tools/test-import-durability.cjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12

@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { importSmoke } = require('./test-browser-import.cjs');
 const root = path.resolve(__dirname, '..');
 const mime = {'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server = http.createServer((req,res)=>{
@@ -66,5 +67,6 @@ async function smoke(browser,base,width,height) {
   let browser;
   try{browser=await chromium.launch({headless:true});const base='http://127.0.0.1:'+server.address().port;
     await smoke(browser,base,1363,936);await smoke(browser,base,390,844);
+    await importSmoke(browser,base,1363,936);await importSmoke(browser,base,390,844);
   }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
