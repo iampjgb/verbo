@@ -122,6 +122,41 @@ function navigationRegression(x,books,code,min){
   assert.equal(x.st().tabs[x.st().tabIdx].id,'guide');
   assert.equal(x.hStack().length,0,'labeled return consumes matching history');
 }
+function publicationReturnRegression(x,code,min) {
+  // Invoke the actual publication header callback in each representation.
+  const closeMarker = min ? 'close:()=>this.impClose()' : 'close: () => this.impClose()';
+  assert(code.includes(closeMarker),'publication header must invoke the context-aware close');
+  assert(code.includes('Back to previous view'),'publication header must identify the actual action');
+  const close = new Function('return ({'+closeMarker+'}).close;').call(x);
+  const imports = [{id:'verbo-john-pilot-v6',last:2},{id:'local-book',last:1}];
+  const tabs = [{id:'bible',kind:'passage',book:42,chap:3},{id:'guide',kind:'res',key:'guide.42.3',title:'John guide'}];
+  x.setState({tab:'read',tabs,tabIdx:1,book:42,chap:3,ver:'bsb',imports,hl:{'42.3.16':'yellow'},sheet:null});
+  x._navHist=[]; x.resScroller={scrollTop:200};
+  x.setState({imp:{id:imports[0].id,ch:2},sheet:null});
+  x.setState({impToc:true});
+  // Nested publication panel adds an in-publication history entry.
+  x.setState({sheet:'study'});
+  assert.equal(x.hStack().length,2);
+  close();
+  assert.equal(x.st().imp,null); assert.equal(x.st().impToc,false);
+  assert.equal(x.st().sheet,null); assert.equal(x.st().tab,'read');
+  assert.equal(x.st().tabs[x.st().tabIdx].id,'guide');
+  assert.equal(x.st().tabs[x.st().tabIdx].key,'guide.42.3');
+  assert.equal(x.hStack().length,0,'close consumes only publication return entries');
+  assert.equal(x.st().imports[1].id,'local-book');
+  assert.equal(x.st().hl['42.3.16'],'yellow');
+  // Library and imported EPUB origins work without forcing a different screen.
+  x.setState({tab:'lib',sheet:null}); x._navHist=[];
+  x.setState({imp:{id:'local-book',ch:1},sheet:null,impToc:true});
+  close(); assert.equal(x.st().tab,'lib'); assert.equal(x.st().imp,null); assert.equal(x.st().impToc,false);
+  x.setState({tab:'search',q:'test publication',sheet:null});x._navHist=[];
+  x.setState({imp:{id:'local-book',ch:1},sheet:null,impToc:true});
+  close();assert.equal(x.st().tab,'search');assert.equal(x.st().q,'test publication');
+  // A history-less open should simply close the overlay and not manufacture a Back entry.
+  x.setState({tab:'lib',imp:{id:'local-book',ch:1},impToc:true});
+  x._navHist=[];close();assert.equal(x.st().tab,'lib');assert.equal(x.st().imp,null);
+  assert.equal(x.st().impToc,false);assert.equal(x.hStack().length,0);
+}
 function primaryNavigationRegression(x,books){
   x.books=books;
   const th={ink:'black',sub:'gray',muted:'silver',line:'gray'},accent='blue',ink='white';
@@ -226,5 +261,6 @@ for (const [name,min] of [['src/Verbo.dc.html',false],['app.js',true]]) {
   const counts=JSON.parse(readable.match(/"counts":\s*(\[[^\]]+\])/)[1]);
   navigationRegression(instance(text,min),{names,counts},text,min);
   primaryNavigationRegression(instance(text,min),{names,counts});
-  console.log(name+': navigation, Scripture references, picker, Read resume, context return and edit history regression passed');
+  publicationReturnRegression(instance(text,min),text,min);
+  console.log(name+': navigation, Scripture references, picker, Read resume, context return, publication close and edit history regression passed');
 }
