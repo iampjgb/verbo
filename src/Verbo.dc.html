@@ -4022,6 +4022,21 @@ class Component extends DCLogic {
       { t: 'nt', title: 'Prophecy', sub: 'Apocalyptic', from: 65, to: 66 }
     ];
   }
+  searchRef(raw,ver){
+    const m=String(raw||'').trim().toLowerCase().match(/^((?:[1-3]\s*)?[a-z][a-z ]*?)\.?\s*(\d{1,3})(?:\s*[:.]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?)?$/);
+    if(!m)return null;
+    const {names,counts}=this.D(), norm=x=>x.toLowerCase().replace(/\s+/g,'');
+    const ab=['Gen','Ex','Lev','Num','Deut','Josh','Judg','Ruth','1 Sam','2 Sam','1 Kgs','2 Kgs','1 Chr','2 Chr','Ezra','Neh','Esth','Job','Ps','Prov','Eccl','Song','Isa','Jer','Lam','Ezek','Dan','Hos','Joel','Amos','Obad','Jonah','Mic','Nah','Hab','Zeph','Hag','Zech','Mal','Mt','Mk','Lk','Jn','Acts','Rom','1 Cor','2 Cor','Gal','Eph','Phil','Col','1 Thess','2 Thess','1 Tim','2 Tim','Titus','Phlm','Heb','Jas','1 Pet','2 Pet','1 Jn','2 Jn','3 Jn','Jude','Rev'].map(norm);
+    const aliases={jhn:'jn','1jhn':'1jn','2jhn':'2jn','3jhn':'3jn',mrk:'mk',psa:'ps',psalm:'ps',gn:'gen',dt:'deut',jdg:'judg',sos:'song',songofsolomon:'song',canticles:'song',rv:'rev'};
+    const q=norm(m[1]), key=aliases[q]||q, full=names.map(norm);
+    let b=ab.indexOf(key);if(b<0)b=full.indexOf(key);
+    if(b<0){const hits=full.map((name,i)=>name.startsWith(key)?i:-1).filter(i=>i>=0);if(hits.length===1)b=hits[0];}
+    const c=Number(m[2]),v=m[3]==null?null:Number(m[3]),end=m[4]==null?null:Number(m[4]);
+    if(b<0||c<1||c>counts[b]||v!==null&&v<1||end!==null&&end<v)return null;
+    const P=this.P||{},ch=P[ver]?.b?.[b]?.[c-1]||P.bsb?.b?.[b]?.[c-1],max=ch?ch.length:176;
+    if(v!==null&&v>max||end!==null&&end>max)return null;
+    return {b,c,v,end};
+  }
   runSearch(s) {
     const raw = (s.q || '').trim(), qq = raw.toLowerCase();
     const VL0 = this.versionsList(), okV = VL0.filter((x) => !x.locked && x.id !== 'orig').map((x) => x.id), prim = okV.indexOf(s.ver) >= 0 ? s.ver : 'bsb', sv = [prim].concat(s.sVers && s.sVers.length ? s.sVers : okV).filter((x, i, a) => okV.indexOf(x) >= 0 && a.indexOf(x) === i);
@@ -4044,21 +4059,14 @@ class Component extends DCLogic {
     const add = (id, title, items, total) => { if (items.length) groups.push({ id: id, title: title, items: items, total: total == null ? items.length : total }); };
     const ref3 = (b, c, v) => NAMES[b] + ' ' + c + (v ? ':' + v : '');
     // 1. go to reference
-    const ALIAS = { jn: 'john', jhn: 'john', mt: 'matthew', mk: 'mark', mrk: 'mark', lk: 'luke', ps: 'psalms', psa: 'psalms', gn: 'genesis', dt: 'deuteronomy', jas: 'james', sos: 'song of songs', song: 'song of songs', rv: 'revelation', jdg: 'judges' };
-    const m = qq.match(/^([1-3]\s*)?([a-z][a-z ]*?)\.?\s*(\d+)?(?:\s*[:.]\s*(\d+))?$/);
-    const go = [];
-    if (m && (m[3] || m[1])) {
-      let nm = (m[1] ? m[1].trim() + ' ' : '') + (ALIAS[m[2].trim()] || m[2].trim());
-      const nn = nm.replace(/\s+/g, '');
-      const bi = NAMES.findIndex((x) => x.toLowerCase().replace(/\s+/g, '').startsWith(nn));
-      if (bi >= 0 && m[3]) {
-        const c = Math.min(Number(m[3]), COUNTS[bi]), v = m[4] ? Number(m[4]) : null;
-        go.push({ title: 'Go to ' + ref3(bi, c, v), sub: '', go: () => this.jump(bi, c, v, null, 'Search') });
+    const direct = this.searchRef(raw, prim), go = [];
+    if (direct) {
+      const {b: bi, c, v, end} = direct;
+      go.push({ title: 'Go to ' + ref3(bi, c, v) + (end != null && end !== v ? '–' + end : ''), sub: '', go: () => this.jump(bi, c, v, end != null ? {flash:[v,end]} : null, 'Search') });
         if (!P.bsbh) this.loadPack('bsbh'); const HB = (P.bsbh || {})[bi + ':' + c];
         if (HB) HB.forEach((h) => { if (v != null && !(v >= h[0] && v <= h[1])) return; go.push({ title: h[2], sub: NAMES[bi] + ' ' + c + ':' + (h[0] === h[1] ? h[0] : h[0] + '\u2013' + h[1]) + (h[3] ? ' \u00B7 also ' + h[3] : ''), go: () => this.jump(bi, c, h[0], null, 'Search') }); });
         const OL = HB ? [] : ((P.chap || {}).out || {})[bi + '.' + c] || [];
         OL.forEach((o) => { const inIt = v == null || (v >= o[1] && v <= o[2]); if (!inIt) return; go.push({ title: o[0], sub: NAMES[bi] + ' ' + c + ':' + (o[1] === o[2] ? o[1] : o[1] + '\u2013' + o[2]) + ' \u00B7 section of this chapter', go: () => this.jump(bi, c, o[1], null, 'Search') }); });
-      }
     }
     add('go', 'Go to', go);
     // Section headings of the Berean Standard Bible (public domain), with the parallel passages it lists under each heading.
@@ -4301,13 +4309,26 @@ class Component extends DCLogic {
     clearTimeout(this._t);
     this._t = setTimeout(() => { this._ta = null; this.setState({ toast: '', toastHas: false }); }, act ? 5000 : 2400);
   }
+  navContext(s){
+    const item=s.tabs?.[s.tabIdx||0],resource=item?.kind==='res'?{...item,y:this.resScroller?.scrollTop??item.y??0}:null;
+    return {id:item?.id,resource,tab:s.tab,book:s.book,chap:s.chap,y:(s.tab==='lib'?this.libScroll:s.tab==='search'?this.searchScroll:this.resScroller)?.scrollTop||0,study:s.sheet==='study'?this.studyScroller?.scrollTop:null};
+  }
+  restoreNavContext(n){
+    const ctx=n._navContext;if(!ctx)return;
+    delete n._navContext;
+    if(this.st().tabs?.length&&ctx.id){
+      const tabs=this.tabList(),i=tabs.findIndex(z=>z.id===ctx.id);
+      if(i>=0){if(ctx.resource)tabs[i]={...ctx.resource,pinned:tabs[i].pinned};n.tabs=tabs;n.tabIdx=i;this.saveTabs(tabs,i,this.st().recent||[]);}
+    }
+    setTimeout(()=>{const el=ctx.tab==='lib'?this.libScroll:ctx.tab==='search'?this.searchScroll:ctx.resource?this.resScroller:null;if(el)el.scrollTop=ctx.y;if(this.studyScroller&&ctx.study!=null)this.studyScroller.scrollTop=ctx.study;},105);
+  }
   snap(sx, yx) {
     const s = sx || this.st();
-    return { imp: s.imp || null, rp: s.rp || null, pvs: s.pvs || null, tab: s.tab, book: s.book, chap: s.chap, sel: s.sel, sheet: s.sheet, studyTab: s.studyTab, detail: s.detail, ent: s.ent, lexId: s.lexId, lexForm: s.lexForm, pickBook: s.pickBook, showBooks: s.showBooks, aboutOpen: s.aboutOpen, biTab: s.biTab, guideTab: s.guideTab, sheetFull: s.sheetFull, guideSec: s.guideSec, q: s.q, expand: s.expand, ver: s.ver, ver2: s.ver2, flash: null, y: yx != null ? yx : this.scroller ? this.scroller.scrollTop : 0 };
+    return { imp: s.imp || null, rp: s.rp || null, pvs: s.pvs || null, tab: s.tab, book: s.book, chap: s.chap, sel: s.sel, sheet: s.sheet, studyTab: s.studyTab, detail: s.detail, ent: s.ent, lexId: s.lexId, lexForm: s.lexForm, pickBook: s.pickBook, showBooks: s.showBooks, aboutOpen: s.aboutOpen, biTab: s.biTab, guideTab: s.guideTab, sheetFull: s.sheetFull, guideSec: s.guideSec, q: s.q, expand: s.expand, ver: s.ver, ver2: s.ver2, compare: s.compare, flash: null, y: yx != null ? yx : this.scroller ? this.scroller.scrollTop : 0 };
   }
   // Screen history for the Back button at the top of every page. A screen is the tab plus whatever page or panel is open over it.
-  hKey(s) { return [s.tab, s.sheet || '', s.ent ? s.ent.k + '.' + s.ent.i : '', s.lexId || '', s.rp ? (s.rp.v || '') + '.' + (s.rp.id || '') : '', s.pr ? s.pr.v || 'hub' : '', s.bk ? 1 : '', s.calOn ? 1 : '', s.cgOn ? 1 : '', s.iv ? 1 : '', s.xp ? 1 : '', s.pv ? 1 : '', s.pvs ? 1 : '', s.imp || '', s.cc ? 1 : '', s.chain ? 1 : ''].join('|'); }
-  hSnap(sx, yx) { const s = sx || this.st(); return Object.assign(this.snap(s, yx), { pr: s.pr || null, bk: s.bk || null, calOn: !!s.calOn, cgOn: !!s.cgOn, iv: s.iv || null, xp: s.xp || null, pv: s.pv || null, cc: s.cc || null, chain: s.chain || null }); }
+  hKey(s) { return [s.tab, s.tab === 'read' ? s.tabs?.[s.tabIdx||0]?.id || '' : '', s.tab === 'read' ? s.tabs?.[s.tabIdx||0]?.key || '' : '', s.sheet || '', s.ent ? s.ent.k + '.' + s.ent.i : '', s.lexId || '', s.rp ? (s.rp.v || '') + '.' + (s.rp.id || '') : '', s.pr ? s.pr.v || 'hub' : '', s.bk ? 1 : '', s.calOn ? 1 : '', s.cgOn ? 1 : '', s.iv ? 1 : '', s.xp ? 1 : '', s.pv ? 1 : '', s.pvs ? 1 : '', s.imp || '', s.cc ? 1 : '', s.chain ? 1 : ''].join('|'); }
+  hSnap(sx, yx) { const s = sx || this.st(); return Object.assign(this.snap(s, yx), { _navContext: this.navContext(s), pr: s.pr || null, bk: s.bk || null, calOn: !!s.calOn, cgOn: !!s.cgOn, iv: s.iv || null, xp: s.xp || null, pv: s.pv || null, cc: s.cc || null, chain: s.chain || null }); }
   // Navigation snapshots are independent of the per-note undo/redo history.
   hStack() { if (!Array.isArray(this._navHist)) this._navHist = []; return this._navHist; }
   hPush(e) { if (!this._hReady) return; const H = this.hStack(); const top = H[H.length - 1]; if (top && top.k === e.k && top.s.book === e.s.book && top.s.chap === e.s.chap) return; H.push(e); if (H.length > 40) H.shift(); }
@@ -4322,6 +4343,7 @@ class Component extends DCLogic {
     else if (this.hOverlay(s0)) to = shut;
     else if (s0.tab !== 'home') to = Object.assign({}, shut, { tab: 'home' });
     if (!to) return;
+    this.restoreNavContext(to);
     this._hSkip = (this._hSkip || 0) + 1; try { this.setState(to); } finally { this._hSkip--; }
     if (y != null && to.tab === 'read') setTimeout(() => { if (this.scroller) { this.scroller.scrollTop = y; this._y = y; } }, 80);
   }
@@ -4329,11 +4351,15 @@ class Component extends DCLogic {
     const b = this.st().back;
     if (!b) return;
     const y = b.snap.y;
-    this.setState(Object.assign({}, b.snap, { back: null, hide: false }));
+    const to = Object.assign({}, b.snap, { back: null, hide: false });
+    this.restoreNavContext(to);
+    const H=this.hStack(); if(H.length && H[H.length-1].s === b.snap) H.pop();
+    this._hSkip=(this._hSkip||0)+1;try{this.setState(to);}finally{this._hSkip--;}
     setTimeout(() => { if (this.scroller) { this.scroller.scrollTop = y; this._y = y; } }, 80);
   }
   jump(b, chap, n, extra, backLabel) {
-    const s0 = this.st();
+    const s0 = this.st(), origin=this.hSnap(s0), originKey=this.hKey(s0);
+    this._hBusy = true;
     if (s0.tabs && s0.tabs[s0.tabIdx || 0] && s0.tabs[s0.tabIdx || 0].kind === 'res') {
       const list = this.tabList();
       let pi = -1; list.forEach((x, k) => { if (x.kind !== 'res' && (pi < 0 || (x.last || 0) > (list[pi].last || 0))) pi = k; });
@@ -4342,10 +4368,10 @@ class Component extends DCLogic {
       this.setState({ tabs: list, tabIdx: pi });
       this.saveTabs(list, pi, s0.recent || []);
     }
-    const back = backLabel ? { label: backLabel, snap: this.snap() } : (this.st().back || null);
+    const back = backLabel ? { label: backLabel, snap: origin } : (this.st().back || null);
     const keepSel = extra && extra.sheet === 'study';
-    if (!this._hSkip) this.hPush({ k: this.hKey(this.st()), s: this.hSnap() });
-    this._hBusy = true; setTimeout(() => { this._hBusy = false; }, 0);
+    if (!this._hSkip) this.hPush({ k: originKey, s: origin });
+    setTimeout(() => { this._hBusy = false; }, 0);
     if (this.st().edId) this.edClose();
     this.setState(Object.assign({ tab: 'read', book: b, chap: chap, sel: keepSel ? n : null, flash: keepSel ? null : n, sheet: null, hide: false, back: back, verMenu: false, freshTab: null, drwEnt: false, chDet: null }, extra || {}));
     clearTimeout(this._fl);
@@ -4536,7 +4562,7 @@ class Component extends DCLogic {
         segsB: compare ? fnSegs(markSegs(redSegs(ver2, n, second || '—'), n, ver2), n, ver2) : [],
         hasHeading: !!heading, heading: heading, headRange: headRange, hasAlso: also.length > 0, also: also, openHead: () => this.setState({ sheet: 'guide', guideTab: 'Outline', guideSec: osec ? osec[1] : null, guideSeen: true, sheetFull: false, expand: {} }),
         fx: s.rdFocus && s.tts && s.tts.on ? (s.tts.v === n ? 'now' : 'd' + Math.min(3, Math.abs(n - s.tts.v))) : '', hfx: s.rdFocus && s.tts && s.tts.on ? 'd2' : '',
-        bg: showMk && s.hl[k] && ((s.hlT || {})[k] || 'mark') === 'mark' ? HL[s.hl[k]] : (on ? th.sub : (s.flash === n || (s.tts && s.tts.on && s.tts.v === n) ? accTint : 'transparent')),
+        bg: showMk && s.hl[k] && ((s.hlT || {})[k] || 'mark') === 'mark' ? HL[s.hl[k]] : (on ? th.sub : ((s.flash === n || Array.isArray(s.flash) && n >= s.flash[0] && n <= s.flash[1]) || (s.tts && s.tts.on && s.tts.v === n) ? accTint : 'transparent')),
         ring: [on ? 'inset 0 0 0 2px ' + acc : '', showMk && s.hl[k] && (s.hlT || {})[k] === 'box' ? 'inset 0 0 0 1.5px ' + INK[s.hl[k]] : '', showMk && s.hl[k] && (s.hlT || {})[k] === 'bracket' ? 'inset 4px 0 0 0 ' + INK[s.hl[k]] : ''].filter(Boolean).join(', ') || 'none',
         mNote: showMk && !!s.marginNotes && !!note, mNoteT: note ? this.noteGist(note, 160) : '', openMNote: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this._ilTap = Date.now(); if (note) this.edOpen(note.id, 'read'); },
         pressed: on ? 'true' : 'false',
