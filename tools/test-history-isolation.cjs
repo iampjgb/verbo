@@ -61,9 +61,12 @@ function instance(text, min) {
   `,ctx);
 }
 function regression(x) {
+  // canBack is called during initial render; verify it before any interaction.
+  assert.equal(x.canBack(),false,'Home startup must render without errors');
   // Original repro: visit Notes, open a blank draft, discard it, then
   // Search -> jump to Romans 8:28. A note used to replace the nav array.
   x.setState({tab:'notes',edId:'blank',nl:[{id:'blank',fresh:true}]});
+  assert.equal(x.canBack(),true);
   x.edLoad('', 'edit');
   x.edClose();
   assert.equal(x.st().nl.length,0);
