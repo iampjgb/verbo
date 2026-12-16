@@ -37,7 +37,18 @@ function instance(text, min) {
     ['  loadTab(list, i, flashV, quiet) {','  addTab(tb, msg) {']
   ];
   const code = pairs.map(([a,b]) => between(text,a,b)).join('\n');
-  const ctx = vm.createContext({setTimeout: () => 1, clearTimeout() {}, clearInterval() {}, console});
+  // Model same-document history without serializing app data. Actual Chromium
+  // coverage is a separate UI regression test.
+  let pos=1;const entries=[null,null],listeners={};
+  const history={
+    get state(){return entries[pos]},
+    get length(){return entries.length},
+    replaceState(s){entries[pos]=JSON.parse(JSON.stringify(s))},
+    pushState(s){entries.splice(pos+1);entries.push(JSON.parse(JSON.stringify(s)));pos++},
+    go(d){const next=pos+d;if(next<0||next>=entries.length)return;pos=next;listeners.popstate?.({state:entries[pos]})}
+  };
+  const window={history,addEventListener(type,fn){listeners[type]=fn}};
+  const ctx = vm.createContext({window,setTimeout: () => 1, clearTimeout() {}, clearInterval() {}, console});
   return vm.runInContext(`
     class Base { setState(p) { this.state = Object.assign({}, this.state, p); } }
     class HistoryHarness extends Base {
@@ -71,7 +82,7 @@ function instance(text, min) {
       say(){}
       ${code}
     }
-    new HistoryHarness();
+    const app=new HistoryHarness(); app.testHistory=window.history; app;
   `,ctx);
 }
 function navigationRegression(x,books,code,min){
@@ -189,6 +200,42 @@ function primaryNavigationRegression(x,books){
   x._hBusy=false;x.openPassagePicker();p().quickBook();assert.equal(p().showChap,true);assert.equal(p().bookLabel,'John');
   p().backBooks();assert.equal(p().showBook,true);p().nextChapter();assert.equal(x.st().chap,4);
 }
+function nativeHistoryRegression(x) {
+  const note={id:'keep',title:'Existing',text:'Never restore a stale copy'};
+  const imports=[{id:'personal-file',title:'Personal resource'}];
+  x.setState({nl:[note],imports,hl:{'44.8.28':'yellow'},bm:{'44.8.28':true}});
+  x.hBrowserStart();
+  const h=x.testHistory;
+  assert.equal(h.length,2);
+  x.setState({tab:'search',q:'Rom'});x.setState({q:'Rom 8:28'});
+  assert.equal(h.length,3,'query keystrokes must not create visits');
+  x.jump(44,8,28);x._hBusy=false;
+  assert.equal(h.length,4,'one history entry for the exact jump');
+  assert.equal(x.st().tab,'read');assert.equal(x.st().book,44);
+  assert.deepEqual(Object.keys(h.state).sort(),['verboNav','verboPos']);
+  x.scroller.scrollTop=277;
+  h.go(-1);assert.equal(x.st().tab,'search');assert.equal(x.st().q,'Rom 8:28');
+  h.go(1);assert.equal(x.st().tab,'read');assert.equal(x.st().book,44);assert.equal(x.st().chap,8);
+  // App Back must use the same browser visit after forward navigation.
+  x.navBack();assert.equal(x.st().tab,'search');assert.equal(h.state.verboPos,1);
+  assert.equal(h.length,4,'Back must not add another history entry');
+  x.setState({q:'John 3:16–18'});x.jump(42,3,[16,18]);x._hBusy=false;
+  assert.equal(h.length,4,'new navigation truncates old forward history');
+  assert.equal(x.st().book,42);h.go(-1);assert.equal(x.st().q,'John 3:16–18');
+  assert.equal(x.st().tab,'search');h.go(-1);assert.equal(x.st().tab,'home');
+  h.go(-1);assert.equal(h.state,null,'at root browser Back is not trapped');
+  assert.equal(x.st().nl[0].text,note.text);assert.equal(x.st().imports[0].id,'personal-file');
+  assert.equal(x.st().hl['44.8.28'],'yellow');assert.equal(x.st().bm['44.8.28'],true);
+}
+function nativePublicationRegression(x) {
+  const tabs=[{id:'bible',kind:'passage',book:42,chap:3},{id:'guide',kind:'res',key:'guide.42.3'}];
+  x.hBrowserStart();x.setState({tab:'read',tabs,tabIdx:1,sheet:null});
+  const h=x.testHistory;
+  x.setState({imp:{id:'book',ch:2}});x.setState({sheet:'study'});x.impClose();
+  assert.equal(x.st().imp,null);assert.equal(x.st().sheet,null);
+  assert.equal(x.st().tabs[x.st().tabIdx].id,'guide');assert.equal(h.state.verboPos,1);
+  x.navBack();assert.equal(x.st().tab,'home');
+}
 function regression(x) {
   // canBack is called during initial render; verify it before any interaction.
   assert.equal(x.canBack(),false,'Home startup must render without errors');
@@ -262,5 +309,7 @@ for (const [name,min] of [['src/Verbo.dc.html',false],['app.js',true]]) {
   navigationRegression(instance(text,min),{names,counts},text,min);
   primaryNavigationRegression(instance(text,min),{names,counts});
   publicationReturnRegression(instance(text,min),text,min);
-  console.log(name+': navigation, Scripture references, picker, Read resume, context return, publication close and edit history regression passed');
+  nativeHistoryRegression(instance(text,min));
+  nativePublicationRegression(instance(text,min));
+  console.log(name+': navigation, Scripture references, picker, Read resume, context return, publication close, native browser traversal and edit history regression passed');
 }
