@@ -1,0 +1,2317 @@
+{
+  "id": "galatians-exegesis-pilot",
+  "title": "Galatians: Verse-by-Verse Exegesis",
+  "author": "Verbo pilot · AI-assisted editorial draft",
+  "version": 5,
+  "osis": "Gal",
+  "editorialStatus": "Original AI-assisted study draft; not independently peer reviewed. Primary cross-references accompany every verse. Secondary sources are background references, not proof of every interpretation.",
+  "verses": [
+    {
+      "c": 1,
+      "v": 1,
+      "title": "Apostolic commission",
+      "text": "Paul denies that his authorization originated in human appointment; the risen Christ and the Father are its source.",
+      "refs": "Acts 9:15; Gal 1:11–12",
+      "osis_id": "Gal.1.1",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 2,
+      "title": "Churches of Galatia",
+      "text": "The plural address indicates several communities. Whether northern ethnic Galatia or the southern Roman province is intended remains disputed.",
+      "refs": "Acts 13:14–14:23; 16:6",
+      "osis_id": "Gal.1.2",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 3,
+      "title": "Grace and peace",
+      "text": "The greeting locates favor and reconciliation in God and Christ, anticipating the letter's argument about grace.",
+      "refs": "Rom 5:1–2",
+      "osis_id": "Gal.1.3",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 4,
+      "title": "Rescue from the age",
+      "text": "Christ gives himself for sins to liberate people from the present evil age; salvation has both forgiveness and deliverance dimensions.",
+      "refs": "Gal 2:20; 6:14",
+      "osis_id": "Gal.1.4",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 5,
+      "title": "Doxology",
+      "text": "The glory belongs to God rather than the herald or those who perform religious credentials.",
+      "refs": "Rom 11:36",
+      "osis_id": "Gal.1.5",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 6,
+      "title": "A swift desertion",
+      "text": "Unlike many Pauline letters the thanksgiving is replaced by astonishment. Changing the gospel means deserting the one who called them by grace.",
+      "refs": "Gal 5:4,7",
+      "osis_id": "Gal.1.6",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 7,
+      "title": "A distorted message",
+      "text": "Paul denies that the alternative deserves the name gospel. The agitators' identity is inferred from their demands, not named.",
+      "refs": "Gal 5:2–12",
+      "osis_id": "Gal.1.7",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 8,
+      "title": "Even an angel",
+      "text": "The hypothetical angel and Paul himself are subject to the received gospel; authority does not validate a contradictory message.",
+      "refs": "2 Cor 11:4",
+      "osis_id": "Gal.1.8",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 9,
+      "title": "Repeated warning",
+      "text": "Anathema expresses solemn exclusion under judgment, not permission for personal violence.",
+      "refs": "Gal 1:8; 1 Cor 16:22",
+      "osis_id": "Gal.1.9",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 10,
+      "title": "Serving Christ",
+      "text": "The rhetorical questions oppose pleasing people to fidelity to Christ; pastoral sensitivity is not the target.",
+      "refs": "1 Thess 2:4",
+      "osis_id": "Gal.1.10",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 11,
+      "title": "Gospel's origin",
+      "text": "The emphatic denial of human origin introduces Paul's autobiographical defense.",
+      "refs": "Gal 1:1,12",
+      "osis_id": "Gal.1.11",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 12,
+      "title": "Revelation of Christ",
+      "text": "Apokalypsis is disclosure. The genitive may indicate Christ as revealer or content revealed; either way Paul claims divine initiative.",
+      "refs": "Acts 9:3–6; Gal 1:16",
+      "osis_id": "Gal.1.12",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 13,
+      "title": "Former persecution",
+      "text": "Paul appeals to a public history of violent opposition; the reversal strengthens his argument that his gospel was not ordinary apprenticeship.",
+      "refs": "Acts 8:3; Phil 3:6",
+      "osis_id": "Gal.1.13",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 14,
+      "title": "Ancestral zeal",
+      "text": "His advancement and zeal locate him inside Jewish tradition; the contrast concerns his former conduct, not a blanket condemnation of Judaism.",
+      "refs": "Acts 22:3; Phil 3:5",
+      "osis_id": "Gal.1.14",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 15,
+      "title": "Set apart by grace",
+      "text": "The language echoes prophetic commissioning before birth; grace interrupts rather than rewards Paul's former trajectory.",
+      "refs": "Jer 1:5; Isa 49:1",
+      "osis_id": "Gal.1.15",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 16,
+      "title": "Son revealed",
+      "text": "The purpose of revelation is Gentile proclamation. The phrase in me can suggest personal disclosure or revelation through Paul's life.",
+      "refs": "Acts 9:15; Gal 2:7",
+      "osis_id": "Gal.1.16",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 17,
+      "title": "Arabia and Damascus",
+      "text": "Arabia probably refers to Nabataean territory; Paul does not explain his activities there or date them precisely.",
+      "refs": "Acts 9:19–25; 2 Cor 11:32",
+      "osis_id": "Gal.1.17",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 18,
+      "title": "Visit to Cephas",
+      "text": "After three years Paul visits Cephas for fifteen days. The interval's exact starting point and inclusive reckoning are uncertain.",
+      "refs": "Acts 9:26–30; Gal 2:9",
+      "osis_id": "Gal.1.18",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 19,
+      "title": "James the Lord's brother",
+      "text": "James is distinguished by his relationship to Jesus; the syntax may treat him as an apostle in a broad sense.",
+      "refs": "Mark 6:3; Acts 15:13",
+      "osis_id": "Gal.1.19",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 20,
+      "title": "Solemn assurance",
+      "text": "The oath-like affirmation underscores the factual importance of his limited Jerusalem contacts.",
+      "refs": "Rom 9:1",
+      "osis_id": "Gal.1.20",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 21,
+      "title": "Syria and Cilicia",
+      "text": "Paul reports moving to these regions, consistent with Antioch and Tarsus connections; Acts and Galatians do not provide an identical itinerary.",
+      "refs": "Acts 9:30; 11:25–26",
+      "osis_id": "Gal.1.21",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 22,
+      "title": "Unknown by face",
+      "text": "The Judean churches did not generally know Paul personally, supporting his distinction between reputation and training.",
+      "refs": "Acts 9:31",
+      "osis_id": "Gal.1.22",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 23,
+      "title": "From persecutor to herald",
+      "text": "The reported reversal concerns the faith as a message and way of allegiance once attacked.",
+      "refs": "1 Tim 1:13–16",
+      "osis_id": "Gal.1.23",
+      "scope": "verse"
+    },
+    {
+      "c": 1,
+      "v": 24,
+      "title": "God glorified",
+      "text": "The narrative culminates in praise to God for transformation rather than Paul's self-promotion.",
+      "refs": "Gal 1:5; Acts 21:20",
+      "osis_id": "Gal.1.24",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 1,
+      "title": "Return to Jerusalem",
+      "text": "Fourteen years later Paul travels with Barnabas and Titus; whether this corresponds to Acts 11 or 15 is debated.",
+      "refs": "Acts 11:27–30; 15:1–4",
+      "osis_id": "Gal.2.1",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 2,
+      "title": "Private presentation",
+      "text": "Paul presents his Gentile mission to recognized leaders to avoid a practical rupture, not because its divine origin was uncertain.",
+      "refs": "Gal 1:12; 2:9",
+      "osis_id": "Gal.2.2",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 3,
+      "title": "Titus uncircumcised",
+      "text": "The Greek Titus embodies the issue: the leaders did not require his circumcision as a condition of belonging.",
+      "refs": "Acts 15:19–21",
+      "osis_id": "Gal.2.3",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 4,
+      "title": "Freedom under pressure",
+      "text": "Paul portrays infiltrators as threatening freedom in Christ by imposing bondage; the precise identity of these people is unknown.",
+      "refs": "Gal 5:1",
+      "osis_id": "Gal.2.4",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 5,
+      "title": "Truth preserved",
+      "text": "Refusal to yield safeguards the gospel for Gentile readers; the dispute is not merely about personal preference.",
+      "refs": "Gal 2:14; 5:2",
+      "osis_id": "Gal.2.5",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 6,
+      "title": "No added requirement",
+      "text": "The status of leaders does not govern God's impartial judgment; they added nothing to Paul's message in this meeting.",
+      "refs": "Deut 10:17; Acts 10:34",
+      "osis_id": "Gal.2.6",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 7,
+      "title": "Different missions",
+      "text": "The entrusted spheres of uncircumcised and circumcised describe primary audiences, not two saving gospels.",
+      "refs": "Acts 9:15; 15:7",
+      "osis_id": "Gal.2.7",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 8,
+      "title": "One effective God",
+      "text": "The same divine agency works through Peter and Paul; different commissions are compatible with common authority.",
+      "refs": "1 Cor 12:4–6",
+      "osis_id": "Gal.2.8",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 9,
+      "title": "Right hand of fellowship",
+      "text": "James, Cephas and John recognize grace and extend partnership. Their agreement concerns shared mission, not every future decision.",
+      "refs": "Acts 15:6–21",
+      "osis_id": "Gal.2.9",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 10,
+      "title": "Remember the poor",
+      "text": "Material care for the poor accompanies the agreement; Paul's collections show that theology and solidarity are connected.",
+      "refs": "Rom 15:25–27; 2 Cor 8:1–15",
+      "osis_id": "Gal.2.10",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 11,
+      "title": "Cephas opposed",
+      "text": "At Antioch Paul confronts Peter because of condemnable conduct; apostolic recognition does not make behavior beyond correction.",
+      "refs": "Gal 2:9,14",
+      "osis_id": "Gal.2.11",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 12,
+      "title": "Withdrawal at meals",
+      "text": "Cephas previously ate with Gentiles but withdrew under pressure. Those from James need not have represented James's own instructions.",
+      "refs": "Acts 10:28; 11:2–3",
+      "osis_id": "Gal.2.12",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 13,
+      "title": "Contagious hypocrisy",
+      "text": "Other Jewish believers and even Barnabas follow the inconsistent behavior; communal example magnifies the harm.",
+      "refs": "Acts 15:36–40",
+      "osis_id": "Gal.2.13",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 14,
+      "title": "Conduct and gospel",
+      "text": "The public rebuke exposes the contradiction of living in Gentile fellowship while pressuring Gentiles to adopt Jewish practice.",
+      "refs": "Gal 2:5; Acts 15:10",
+      "osis_id": "Gal.2.14",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 15,
+      "title": "Shared Jewish identity",
+      "text": "Paul begins from the conventional Jewish/Gentile distinction; the following verse relativizes that distinction as a basis of justification.",
+      "refs": "Rom 3:9,22",
+      "osis_id": "Gal.2.15",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 16,
+      "title": "Justification",
+      "text": "Dikaioō means to justify or declare righteous. Works of law cannot secure this standing; pistis Christou can be read as faith in Christ or Christ's faithfulness, with human believing also explicit.",
+      "refs": "Rom 3:20–28; Gal 3:11",
+      "osis_id": "Gal.2.16",
+      "scope": "verse",
+      "interlinear": [
+        [
+          "δικαιοῦται",
+          "is justified",
+          "Present passive indicative, third singular"
+        ],
+        [
+          "πίστεως",
+          "faith / faithfulness",
+          "Genitive feminine singular"
+        ]
+      ]
+    },
+    {
+      "c": 2,
+      "v": 17,
+      "title": "Not a servant of sin",
+      "text": "Paul rejects the inference that seeking justification in Christ makes Christ promote sin; the objection may relate to leaving Torah-defined separation.",
+      "refs": "Rom 6:1–2",
+      "osis_id": "Gal.2.17",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 18,
+      "title": "Rebuilding boundaries",
+      "text": "Returning to what was abandoned makes Paul a transgressor; the point is the inconsistency of reconstructing the former basis of standing.",
+      "refs": "Gal 5:3–4",
+      "osis_id": "Gal.2.18",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 19,
+      "title": "Death through law",
+      "text": "Paul's death to law is directed toward life to God, not moral indifference; the exact role of law in producing this death is debated.",
+      "refs": "Rom 7:4–6",
+      "osis_id": "Gal.2.19",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 20,
+      "title": "Crucified with Christ",
+      "text": "Union with Christ redefines Paul's living identity. The Son's self-giving grounds faith; the genitive of faith admits the same interpretive debate as 2:16.",
+      "refs": "Rom 6:6–11; Gal 1:4",
+      "osis_id": "Gal.2.20",
+      "scope": "verse"
+    },
+    {
+      "c": 2,
+      "v": 21,
+      "title": "Grace not nullified",
+      "text": "If righteousness comes through law, the cross becomes unnecessary. This reductio closes the Antioch argument, whether or not Paul's direct speech continues to this point.",
+      "refs": "Gal 3:21; 5:4",
+      "osis_id": "Gal.2.21",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 1,
+      "title": "Christ portrayed crucified",
+      "text": "The sharp address highlights how irrational the reversal is after Paul's vivid proclamation of the cross; no literal painting is required.",
+      "refs": "1 Cor 1:23; Gal 6:14",
+      "osis_id": "Gal.3.1",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 2,
+      "title": "Receiving the Spirit",
+      "text": "Paul appeals to their own experience: the Spirit was received through hearing associated with faith, not law observance.",
+      "refs": "Acts 10:44–48",
+      "osis_id": "Gal.3.2",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 3,
+      "title": "Beginning and completion",
+      "text": "Pneuma and sarx contrast the Spirit's agency with human effort in this argument; flesh is not merely the physical body.",
+      "refs": "Gal 5:16–25",
+      "osis_id": "Gal.3.3",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 4,
+      "title": "Experience in vain",
+      "text": "The verb may mean suffering or experiencing; Paul urges them not to render their past experience fruitless.",
+      "refs": "Gal 4:13–14",
+      "osis_id": "Gal.3.4",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 5,
+      "title": "God supplies the Spirit",
+      "text": "The ongoing divine supply and mighty works repeat the question of origin: faith-hearing rather than works of law.",
+      "refs": "1 Cor 12:4–11",
+      "osis_id": "Gal.3.5",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 6,
+      "title": "Abraham believed",
+      "text": "Genesis 15:6 anchors the argument in God's reckoning of Abraham's faith as righteousness, before circumcision in Genesis 17.",
+      "refs": "Gen 15:6; Rom 4:9–12",
+      "osis_id": "Gal.3.6",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 7,
+      "title": "Children of Abraham",
+      "text": "Those characterized by faith share Abrahamic kinship; this is not a denial of Abraham's biological descendants.",
+      "refs": "Rom 4:11–17",
+      "osis_id": "Gal.3.7",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 8,
+      "title": "Nations blessed",
+      "text": "Personified Scripture anticipates the Gentile mission by connecting Abraham's promise to justification through faith.",
+      "refs": "Gen 12:3; 18:18",
+      "osis_id": "Gal.3.8",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 9,
+      "title": "Blessed with Abraham",
+      "text": "Faith connects believers to Abraham's blessing rather than requiring Gentile ethnic conversion.",
+      "refs": "Gen 15:6; Gal 3:29",
+      "osis_id": "Gal.3.9",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 10,
+      "title": "Curse and law",
+      "text": "Deuteronomy 27:26 is invoked against relying on law-works; Paul assumes the seriousness of its comprehensive obligations.",
+      "refs": "Deut 27:26; Gal 5:3",
+      "osis_id": "Gal.3.10",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 11,
+      "title": "Righteous by faith",
+      "text": "Habakkuk 2:4 is read as supporting life through faith; the prophetic context concerns trust during judgment.",
+      "refs": "Hab 2:4; Rom 1:17",
+      "osis_id": "Gal.3.11",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 12,
+      "title": "Doing and living",
+      "text": "Leviticus 18:5 supplies a contrasting principle of doing. Paul is arguing about justification, not denying every value of obedience.",
+      "refs": "Lev 18:5; Rom 10:5",
+      "osis_id": "Gal.3.12",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 13,
+      "title": "Christ redeems",
+      "text": "Exagorazō denotes buying out or redeeming. Paul links Christ's crucifixion with Deuteronomy's curse on a suspended body; he does not say Christ became morally sinful.",
+      "refs": "Deut 21:22–23; 2 Cor 5:21",
+      "osis_id": "Gal.3.13",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 14,
+      "title": "Blessing and Spirit",
+      "text": "The double purpose links the cross to Gentile participation in Abraham's blessing and the promised Spirit through faith.",
+      "refs": "Gal 3:2,8",
+      "osis_id": "Gal.3.14",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 15,
+      "title": "Ratified arrangement",
+      "text": "Paul uses an analogy of a confirmed human disposition; his point is the stability of God's promise, not a full account of ancient contract law.",
+      "refs": "Heb 6:13–18",
+      "osis_id": "Gal.3.15",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 16,
+      "title": "Seed identified with Christ",
+      "text": "Sperma is grammatically singular but can be collective. Paul offers a Christ-centered reading of the promise, with believers sharing that identity in verse 29.",
+      "refs": "Gen 22:18; Gal 3:29",
+      "osis_id": "Gal.3.16",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 17,
+      "title": "Law later than promise",
+      "text": "The 430 years echoes the exodus chronology tradition. Paul's argument turns on priority: later law cannot invalidate the promise.",
+      "refs": "Exod 12:40; Rom 4:13",
+      "osis_id": "Gal.3.17",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 18,
+      "title": "Inheritance as gift",
+      "text": "A promise-based inheritance is graciously granted; it cannot simultaneously depend on law as its acquiring basis.",
+      "refs": "Rom 4:14–16",
+      "osis_id": "Gal.3.18",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 19,
+      "title": "Purpose of law",
+      "text": "Added because of transgressions may mean exposing, restraining or occasioning transgression; its stated horizon is the coming seed.",
+      "refs": "Rom 5:20; Acts 7:53",
+      "osis_id": "Gal.3.19",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 20,
+      "title": "Mediator and one God",
+      "text": "The compressed sentence about mediation has many interpretations. At minimum it distinguishes mediated law from God's singular agency in the promise.",
+      "refs": "Deut 6:4; Gal 3:19",
+      "osis_id": "Gal.3.20",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 21,
+      "title": "Law not against promise",
+      "text": "Paul denies opposition in divine purpose; law cannot impart the life required for righteousness.",
+      "refs": "Rom 8:3–4",
+      "osis_id": "Gal.3.21",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 22,
+      "title": "All enclosed under sin",
+      "text": "Scripture's verdict makes the promise available to believers; the passage's logic is universal need and God's provision.",
+      "refs": "Rom 3:9–23",
+      "osis_id": "Gal.3.22",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 23,
+      "title": "Guarded before faith",
+      "text": "Before the coming faith refers to the redemptive-historical arrival of Christ, not the absence of all earlier trust in God.",
+      "refs": "Gal 3:6,24",
+      "osis_id": "Gal.3.23",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 24,
+      "title": "Guardian until Christ",
+      "text": "Paidagōgos was a household supervisor of a minor, not primarily a classroom teacher. The law's custodial role is temporally bounded.",
+      "refs": "Gal 4:1–5",
+      "osis_id": "Gal.3.24",
+      "scope": "verse",
+      "interlinear": [
+        [
+          "παιδαγωγός",
+          "guardian",
+          "Nominative masculine singular"
+        ]
+      ]
+    },
+    {
+      "c": 3,
+      "v": 25,
+      "title": "No longer under guardian",
+      "text": "The arrival of faith changes the relationship to the law; ethical instruction is subsequently grounded in Christ and the Spirit.",
+      "refs": "Gal 5:13–14",
+      "osis_id": "Gal.3.25",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 26,
+      "title": "Children through faith",
+      "text": "Sonship language emphasizes shared heir status through faith in Christ, including women as verse 28 makes explicit.",
+      "refs": "Rom 8:14–17",
+      "osis_id": "Gal.3.26",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 27,
+      "title": "Clothed with Christ",
+      "text": "Baptism into Christ is depicted as putting on Christ, an identity image connecting believers to the Son.",
+      "refs": "Rom 6:3–4; Col 3:10",
+      "osis_id": "Gal.3.27",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 28,
+      "title": "Unity in Christ",
+      "text": "Jew/Greek, slave/free and male/female distinctions do not determine access to inheritance. The scope of social implications is debated, but equal belonging is explicit.",
+      "refs": "1 Cor 12:13; Gal 3:29",
+      "osis_id": "Gal.3.28",
+      "scope": "verse"
+    },
+    {
+      "c": 3,
+      "v": 29,
+      "title": "Heirs of promise",
+      "text": "Belonging to Christ makes believers Abraham's seed and heirs; the collective sense resolves the relation to the singular seed of verse 16.",
+      "refs": "Gen 17:7; Gal 3:16",
+      "osis_id": "Gal.3.29",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 1,
+      "title": "Minor heir",
+      "text": "An heir who is still a minor resembles a slave in practical authority despite future ownership; the analogy explains temporary custody.",
+      "refs": "Gal 3:24",
+      "osis_id": "Gal.4.1",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 2,
+      "title": "Appointed time",
+      "text": "Guardians and managers exercise authority until the father's designated time; Paul is illustrating the shift in status rather than prescribing inheritance law.",
+      "refs": "Gal 4:4–5",
+      "osis_id": "Gal.4.2",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 3,
+      "title": "Elements of the world",
+      "text": "Stoicheia may denote elemental principles, cosmic powers or religious structures. Their enslaving role is clear; their precise identity is disputed.",
+      "refs": "Col 2:8,20; Gal 4:9",
+      "osis_id": "Gal.4.3",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 4,
+      "title": "Fullness of time",
+      "text": "God sends his Son, born of woman and under law; genuine human birth and Israel's covenant setting frame redemption.",
+      "refs": "Rom 1:3; Phil 2:7",
+      "osis_id": "Gal.4.4",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 5,
+      "title": "Redemption and adoption",
+      "text": "The purpose is release from law's custody and reception of filial status; huiothesia denotes adoption as heirs.",
+      "refs": "Rom 8:15–17; Eph 1:5",
+      "osis_id": "Gal.4.5",
+      "scope": "verse",
+      "interlinear": [
+        [
+          "υἱοθεσίαν",
+          "adoption",
+          "Accusative feminine singular"
+        ]
+      ]
+    },
+    {
+      "c": 4,
+      "v": 6,
+      "title": "Spirit cries Abba",
+      "text": "Abba is Aramaic for father, not necessarily infantile speech. The Spirit of the Son expresses believers' filial relationship to God.",
+      "refs": "Mark 14:36; Rom 8:15",
+      "osis_id": "Gal.4.6",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 7,
+      "title": "Heir through God",
+      "text": "The transition from slave to child and heir is God's work; Paul addresses the reader personally with singular forms.",
+      "refs": "Gal 3:29; Rom 8:17",
+      "osis_id": "Gal.4.7",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 8,
+      "title": "Former ignorance",
+      "text": "Gentile readers formerly served entities that are not gods by nature; the argument recognizes their pagan past.",
+      "refs": "1 Thess 1:9",
+      "osis_id": "Gal.4.8",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 9,
+      "title": "Known by God",
+      "text": "Paul corrects knowing God to being known by God, emphasizing initiative. Returning to weak elements would reverse their liberation.",
+      "refs": "1 Cor 8:3; Gal 4:3",
+      "osis_id": "Gal.4.9",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 10,
+      "title": "Calendrical observance",
+      "text": "Days, months, seasons and years indicate religious calendrical commitments; their precise calendar and the status of voluntary observance remain disputed.",
+      "refs": "Col 2:16; Rom 14:5",
+      "osis_id": "Gal.4.10",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 11,
+      "title": "Fear of wasted labor",
+      "text": "Paul's anxiety shows pastoral stakes: the community may abandon the freedom his mission sought to establish.",
+      "refs": "Gal 2:2; 5:7",
+      "osis_id": "Gal.4.11",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 12,
+      "title": "Become as I am",
+      "text": "Paul appeals to mutual identification, recalling his adaptation to Gentiles rather than requiring them to become Jews.",
+      "refs": "1 Cor 9:19–23",
+      "osis_id": "Gal.4.12",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 13,
+      "title": "Bodily weakness",
+      "text": "An illness or infirmity occasioned his initial preaching; neither its diagnosis nor the chronology is certain.",
+      "refs": "2 Cor 12:7–10",
+      "osis_id": "Gal.4.13",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 14,
+      "title": "Unexpected welcome",
+      "text": "They did not despise the bodily trial but welcomed him as God's messenger and representative of Christ.",
+      "refs": "Matt 10:40; Gal 1:13",
+      "osis_id": "Gal.4.14",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 15,
+      "title": "Former blessedness",
+      "text": "The willingness to give their eyes is a striking image of devotion, not adequate evidence for a specific eye disease.",
+      "refs": "Gal 4:13–14",
+      "osis_id": "Gal.4.15",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 16,
+      "title": "Truth and friendship",
+      "text": "Paul asks whether truthful correction has made him their enemy, exposing relational manipulation.",
+      "refs": "Prov 27:6; Gal 2:14",
+      "osis_id": "Gal.4.16",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 17,
+      "title": "Misplaced zeal",
+      "text": "The rival teachers seek loyalty by excluding the Galatians from others; the language critiques manipulative recruitment.",
+      "refs": "Gal 6:12–13",
+      "osis_id": "Gal.4.17",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 18,
+      "title": "Good zeal",
+      "text": "Paul qualifies the criticism: earnest pursuit is commendable when its object is good and not dependent on his presence.",
+      "refs": "Phil 1:27; Gal 4:17",
+      "osis_id": "Gal.4.18",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 19,
+      "title": "Christ formed within",
+      "text": "Labor pains portray renewed pastoral effort until Christ's character takes shape in the community.",
+      "refs": "1 Cor 4:15; Rom 8:29",
+      "osis_id": "Gal.4.19",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 20,
+      "title": "Perplexed pastor",
+      "text": "Paul wishes to be present and adjust his tone; the letter is an imperfect medium for resolving this relational crisis.",
+      "refs": "Gal 4:11,19",
+      "osis_id": "Gal.4.20",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 21,
+      "title": "Hear the law",
+      "text": "The question turns Torah itself into evidence against the demand for Torah-defined status.",
+      "refs": "Gen 16; 21; Gal 3:10",
+      "osis_id": "Gal.4.21",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 22,
+      "title": "Two sons",
+      "text": "Ishmael is born to enslaved Hagar and Isaac to free Sarah; Paul selectively invokes their differing household statuses.",
+      "refs": "Gen 16:15; 21:2–3",
+      "osis_id": "Gal.4.22",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 23,
+      "title": "Flesh and promise",
+      "text": "Isaac's birth results from divine promise, in contrast to ordinary human arrangements; the Genesis story is not a judgment on Hagar's intrinsic worth.",
+      "refs": "Gen 17:15–21; Rom 9:7–9",
+      "osis_id": "Gal.4.23",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 24,
+      "title": "Allegorical reading",
+      "text": "Paul explicitly signals a figurative correspondence between the mothers and two covenants; this is an apostolic argument, not a license for arbitrary allegory.",
+      "refs": "Gen 16; Exod 19–24",
+      "osis_id": "Gal.4.24",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 25,
+      "title": "Present Jerusalem",
+      "text": "Paul associates Hagar/Sinai with the present Jerusalem in bondage within his polemic. The textual wording has variants; the mapping is rhetorical, not a statement about all Jews.",
+      "refs": "Gal 4:24,26",
+      "osis_id": "Gal.4.25",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 26,
+      "title": "Jerusalem above",
+      "text": "The heavenly Jerusalem is free and is identified as the community's mother, contrasting present bondage with eschatological belonging.",
+      "refs": "Isa 54:1; Heb 12:22",
+      "osis_id": "Gal.4.26",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 27,
+      "title": "Barren woman rejoices",
+      "text": "Isaiah 54:1, originally addressing restored Zion, is reapplied to the surprising multiplication of the promise community.",
+      "refs": "Isa 54:1–3",
+      "osis_id": "Gal.4.27",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 28,
+      "title": "Children like Isaac",
+      "text": "The readers are identified with the child born through promise; their inheritance depends on divine initiative.",
+      "refs": "Gen 21:1–7; Gal 3:29",
+      "osis_id": "Gal.4.28",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 29,
+      "title": "Conflict then and now",
+      "text": "Paul reads Ishmael's treatment of Isaac as persecution and applies it to the present dispute; Genesis 21:9 itself uses an ambiguous verb.",
+      "refs": "Gen 21:9; Gal 5:11",
+      "osis_id": "Gal.4.29",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 30,
+      "title": "Inheritance distinction",
+      "text": "Genesis 21:10 is quoted for its inheritance contrast. It is not authorization for abuse of enslaved people or expulsion of ethnic groups.",
+      "refs": "Gen 21:10–21",
+      "osis_id": "Gal.4.30",
+      "scope": "verse"
+    },
+    {
+      "c": 4,
+      "v": 31,
+      "title": "Children of the free",
+      "text": "The allegory concludes with identity in freedom, supplying the premise of the next chapter's exhortation.",
+      "refs": "Gal 5:1",
+      "osis_id": "Gal.4.31",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 1,
+      "title": "Freedom's imperative",
+      "text": "Christ's liberating act grounds the command to stand firm; the yoke refers in context to compulsory Torah observance as a basis of status.",
+      "refs": "Gal 4:31; Acts 15:10",
+      "osis_id": "Gal.5.1",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 2,
+      "title": "Circumcision as condition",
+      "text": "Accepting circumcision on the opponents' terms would negate reliance on Christ; Paul is not condemning every physical circumcision regardless of motive.",
+      "refs": "Acts 16:3; Gal 6:15",
+      "osis_id": "Gal.5.2",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 3,
+      "title": "Whole law obligation",
+      "text": "Choosing circumcision as covenant entry entails the obligation of the entire law, not merely one selected ritual.",
+      "refs": "Deut 27:26; Gal 3:10",
+      "osis_id": "Gal.5.3",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 4,
+      "title": "Severed from Christ",
+      "text": "Seeking justification in law amounts to abandoning grace. The passage warns of a real danger; theological traditions differ on its implications for final perseverance.",
+      "refs": "Gal 2:21; Heb 3:12",
+      "osis_id": "Gal.5.4",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 5,
+      "title": "Hope of righteousness",
+      "text": "By the Spirit and faith believers await the hope associated with righteousness, expressing an already/not-yet dimension.",
+      "refs": "Rom 8:23–25",
+      "osis_id": "Gal.5.5",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 6,
+      "title": "Faith working through love",
+      "text": "Neither circumcision nor its absence establishes worth in Christ. Faith is active through love, excluding both ritual boasting and loveless assent.",
+      "refs": "1 Cor 7:19; Gal 5:13–14",
+      "osis_id": "Gal.5.6",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 7,
+      "title": "Interrupted race",
+      "text": "The athletic metaphor recalls prior faithful progress and asks who obstructed obedience to truth.",
+      "refs": "1 Cor 9:24–27",
+      "osis_id": "Gal.5.7",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 8,
+      "title": "Wrong persuasion",
+      "text": "The influence behind the change does not derive from the God who calls them; calling connects to 1:6.",
+      "refs": "Gal 1:6; 5:10",
+      "osis_id": "Gal.5.8",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 9,
+      "title": "Leaven spreads",
+      "text": "A small amount affects the whole batch; the false teaching threatens the congregation collectively.",
+      "refs": "1 Cor 5:6",
+      "osis_id": "Gal.5.9",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 10,
+      "title": "Confidence and judgment",
+      "text": "Paul expresses confidence in the Lord regarding the readers while assigning accountability to the unidentified troublemaker.",
+      "refs": "Gal 1:8–9",
+      "osis_id": "Gal.5.10",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 11,
+      "title": "Offense of the cross",
+      "text": "If Paul still preached circumcision, his persecution would be inexplicable. The cross challenges status based on ritual credentials.",
+      "refs": "1 Cor 1:23; Gal 6:12",
+      "osis_id": "Gal.5.11",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 12,
+      "title": "Sharp irony",
+      "text": "The wish that the agitators would cut themselves off uses a deliberately shocking circumcision-related wordplay; it is not an instruction for self-harm.",
+      "refs": "Phil 3:2; Gal 5:10–11",
+      "osis_id": "Gal.5.12",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 13,
+      "title": "Freedom to serve",
+      "text": "Freedom is not an opening for flesh; believers voluntarily serve one another through love, reversing the slavery metaphor.",
+      "refs": "Rom 6:18; 1 Pet 2:16",
+      "osis_id": "Gal.5.13",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 14,
+      "title": "Law fulfilled in love",
+      "text": "Leviticus 19:18 summarizes the law's ethical intention in neighbor-love, not a new method of self-justification.",
+      "refs": "Lev 19:18; Rom 13:8–10",
+      "osis_id": "Gal.5.14",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 15,
+      "title": "Mutual destruction",
+      "text": "Biting and devouring portray communal hostility as predatory behavior; theological disputes can destroy the people they claim to protect.",
+      "refs": "James 3:14–16",
+      "osis_id": "Gal.5.15",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 16,
+      "title": "Walk by Spirit",
+      "text": "Peripateō depicts continuing conduct. The Spirit supplies the alternative to gratifying fleshly desires, not merely a momentary feeling.",
+      "refs": "Rom 8:4–9",
+      "osis_id": "Gal.5.16",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 17,
+      "title": "Conflicting desires",
+      "text": "Flesh and Spirit stand opposed; the syntax of the final clause is debated, but the conflict denies autonomous moral mastery.",
+      "refs": "Rom 7:15–25; 8:13",
+      "osis_id": "Gal.5.17",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 18,
+      "title": "Led by Spirit",
+      "text": "The Spirit's leadership changes the believer's relation to law; the ensuing vice and virtue lists clarify that this is not antinomianism.",
+      "refs": "Rom 8:14; Gal 5:22–23",
+      "osis_id": "Gal.5.18",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 19,
+      "title": "Works of flesh",
+      "text": "Sexual immorality, impurity and sensuality begin the vice list; flesh includes disordered conduct beyond bodily appetites.",
+      "refs": "1 Thess 4:3–7",
+      "osis_id": "Gal.5.19",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 20,
+      "title": "Religious and social vices",
+      "text": "Idolatry, sorcery, hostility and factionalism connect false worship with destructive relationships; the list is illustrative.",
+      "refs": "1 Cor 10:14; James 3:16",
+      "osis_id": "Gal.5.20",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 21,
+      "title": "Inheritance warning",
+      "text": "Drunkenness and similar practices are incompatible with kingdom inheritance. The warning concerns a pattern of conduct, not a denial of repentance.",
+      "refs": "1 Cor 6:9–11; Eph 5:5",
+      "osis_id": "Gal.5.21",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 22,
+      "title": "Fruit of Spirit",
+      "text": "The singular fruit introduces a cluster of virtues originating in the Spirit, beginning with love, joy and peace; it is not a checklist for earning salvation.",
+      "refs": "John 15:4–5; Rom 14:17",
+      "osis_id": "Gal.5.22",
+      "scope": "verse",
+      "interlinear": [
+        [
+          "καρπός",
+          "fruit",
+          "Nominative masculine singular"
+        ]
+      ]
+    },
+    {
+      "c": 5,
+      "v": 23,
+      "title": "No law against these",
+      "text": "Gentleness and self-control complete the list; such virtues align with the ethical purpose of law rather than violating it.",
+      "refs": "Gal 5:14; 1 Tim 1:9",
+      "osis_id": "Gal.5.23",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 24,
+      "title": "Crucified passions",
+      "text": "Those belonging to Christ have decisively repudiated fleshly passions; the imperative to walk in verse 25 shows the continuing practical challenge.",
+      "refs": "Rom 6:6,12; Gal 2:20",
+      "osis_id": "Gal.5.24",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 25,
+      "title": "Keep in step",
+      "text": "Stoicheō suggests ordered conduct in line with the Spirit; the indicative of life grounds the communal exhortation.",
+      "refs": "Phil 3:16; Gal 6:16",
+      "osis_id": "Gal.5.25",
+      "scope": "verse"
+    },
+    {
+      "c": 5,
+      "v": 26,
+      "title": "Against vainglory",
+      "text": "Provoking and envying reveal how status rivalry contradicts the Spirit's fruit and prepare for restoration in chapter 6.",
+      "refs": "Phil 2:3; Gal 6:1",
+      "osis_id": "Gal.5.26",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 1,
+      "title": "Gentle restoration",
+      "text": "Those who are spiritual must restore a person caught in transgression with gentleness while watching their own vulnerability.",
+      "refs": "Matt 18:15; Gal 5:23",
+      "osis_id": "Gal.6.1",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 2,
+      "title": "Bear burdens",
+      "text": "Mutual assistance fulfills the law of Christ, plausibly his command of self-giving love; it is not a competing means of justification.",
+      "refs": "John 13:34; Gal 5:14",
+      "osis_id": "Gal.6.2",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 3,
+      "title": "Self-deception",
+      "text": "Imagined superiority undermines compassionate restoration; Paul attacks status pride, not responsible self-evaluation.",
+      "refs": "Rom 12:3",
+      "osis_id": "Gal.6.3",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 4,
+      "title": "Examine one's work",
+      "text": "Testing one's own conduct replaces comparison with a neighbor. The permitted satisfaction differs from competitive boasting.",
+      "refs": "1 Cor 4:3–5; 2 Cor 10:12",
+      "osis_id": "Gal.6.4",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 5,
+      "title": "Own load",
+      "text": "Personal accountability complements shared burden-bearing in verse 2; the differing nouns need not establish a rigid technical distinction.",
+      "refs": "Rom 14:12; Gal 6:2",
+      "osis_id": "Gal.6.5",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 6,
+      "title": "Share good things",
+      "text": "The instructed person should share with the instructor; material support is a likely implication, without limiting the phrase to money.",
+      "refs": "1 Cor 9:11–14",
+      "osis_id": "Gal.6.6",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 7,
+      "title": "Sowing and reaping",
+      "text": "The agricultural maxim affirms divine moral accountability; it is not a promise of immediate financial return.",
+      "refs": "Job 4:8; 2 Cor 9:6",
+      "osis_id": "Gal.6.7",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 8,
+      "title": "Flesh or Spirit",
+      "text": "Sowing to flesh yields decay; sowing to the Spirit yields eternal life. The contrast concerns life orientation within grace, not purchasing salvation.",
+      "refs": "Rom 8:13; Gal 5:16",
+      "osis_id": "Gal.6.8",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 9,
+      "title": "Perseverance",
+      "text": "Doing good can produce weariness; harvest imagery encourages persistence without guaranteeing a specified earthly timetable.",
+      "refs": "2 Thess 3:13; Heb 10:36",
+      "osis_id": "Gal.6.9",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 10,
+      "title": "Good toward all",
+      "text": "The scope is universal, with particular responsibility toward the household of faith; special care does not cancel wider neighbor-love.",
+      "refs": "1 Thess 5:15; 1 Tim 5:8",
+      "osis_id": "Gal.6.10",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 11,
+      "title": "Large letters",
+      "text": "Paul draws attention to his own handwriting, probably an autograph closing; the exact reason for large letters is unknown.",
+      "refs": "1 Cor 16:21; 2 Thess 3:17",
+      "osis_id": "Gal.6.11",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 12,
+      "title": "Avoiding persecution",
+      "text": "The agitators seek favorable appearance and avoidance of persecution for the cross; this is Paul's account of their motives, not independent biography.",
+      "refs": "Gal 5:11; Phil 3:18",
+      "osis_id": "Gal.6.12",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 13,
+      "title": "Boasting in flesh",
+      "text": "Paul alleges that the proponents do not themselves keep the law but seek to boast in converts' circumcision; this is polemical rather than a claim about all Jews.",
+      "refs": "Gal 5:3; Rom 2:25",
+      "osis_id": "Gal.6.13",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 14,
+      "title": "Boast in cross",
+      "text": "The cross reverses conventional honor and severs Paul's allegiance to the world as a system of status; he does not reject creation itself.",
+      "refs": "1 Cor 1:18–31; Gal 2:20",
+      "osis_id": "Gal.6.14",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 15,
+      "title": "New creation",
+      "text": "Neither circumcision nor uncircumcision defines the decisive identity; God's new creation in Christ does.",
+      "refs": "2 Cor 5:17; Gal 5:6",
+      "osis_id": "Gal.6.15",
+      "scope": "verse",
+      "interlinear": [
+        [
+          "κτίσις",
+          "creation",
+          "Nominative feminine singular"
+        ]
+      ]
+    },
+    {
+      "c": 6,
+      "v": 16,
+      "title": "Peace and mercy",
+      "text": "The Israel of God may refer to Jewish Christ-followers, all Christ-followers or Israel distinguished within the blessing; the Greek conjunction allows debate.",
+      "refs": "Rom 9:6–8; 11:25–29",
+      "osis_id": "Gal.6.16",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 17,
+      "title": "Marks of Jesus",
+      "text": "Stigmata probably refers to bodily scars of suffering for Jesus; Paul contrasts these with rivals' marks of prestige.",
+      "refs": "2 Cor 11:23–27; Gal 5:11",
+      "osis_id": "Gal.6.17",
+      "scope": "verse"
+    },
+    {
+      "c": 6,
+      "v": 18,
+      "title": "Grace with your spirit",
+      "text": "The closing blessing returns to grace and calls the recipients brothers and sisters, retaining affection despite stern correction.",
+      "refs": "Gal 1:3; Phil 4:23",
+      "osis_id": "Gal.6.18",
+      "scope": "verse"
+    }
+  ],
+  "sources": [
+    "1. USCCB, Introduction and chapter notes — https://bible.usccb.org/bible/galatians/0",
+    "2. Yale Bible Study, Paul's Epistle to the Galatians — https://yalebiblestudy.org/courses/galatians-philippians/lessons/introduction-to-the-course-6/",
+    "3. ESV Global Study Bible, Introduction to Galatians — https://www.esv.org/resources/esv-global-study-bible/introduction-to-galatians/",
+    "4. Mark D. Nanos, Galatians, Oxford Bibliographies — https://doi.org/10.1093/obo/9780195393361-0042",
+    "5. J. Louis Martyn, Galatians, Anchor Yale Bible (1997), further reading — https://yalebooks.yale.edu/book/9780300139853/galatians/",
+    "6. Bruce W. Longenecker, The Theology of the Letter to the Galatians (2025), further reading — https://doi.org/10.1017/9781108873208"
+  ],
+  "visuals": [
+    {
+      "chapter": 1,
+      "after": 1,
+      "type": "svg",
+      "title": "Galatia: two audience hypotheses",
+      "caption": "Original schematic, not to scale. North and south refer to competing recipient hypotheses, not a proven route.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 340\"><rect width=\"680\" height=\"340\" rx=\"12\" fill=\"#eaf0e8\"/><g font-family=\"Arial\" fill=\"#25443b\"><text x=\"24\" y=\"35\" font-size=\"24\" font-weight=\"bold\">Central and southern Anatolia</text><rect x=\"130\" y=\"60\" width=\"420\" height=\"105\" rx=\"12\" fill=\"#c8ddd1\"/><text x=\"150\" y=\"88\" font-size=\"20\">Northern Galatia hypothesis</text><text x=\"200\" y=\"123\" font-size=\"17\">Ancyra · Pessinus · Tavium</text><rect x=\"110\" y=\"180\" width=\"460\" height=\"100\" rx=\"12\" fill=\"#f2d9b6\"/><text x=\"130\" y=\"209\" font-size=\"20\">Southern province hypothesis</text><text x=\"130\" y=\"241\" font-size=\"16\">Pisidian Antioch · Iconium · Lystra · Derbe</text><text x=\"24\" y=\"318\" font-size=\"15\">Schematic regions; Acts 13–14; 16:6; Gal 1:2</text></g></svg>"
+    },
+    {
+      "chapter": 2,
+      "after": 14,
+      "type": "table",
+      "title": "People and events",
+      "headers": [
+        "Person/place",
+        "Role or event",
+        "Text"
+      ],
+      "rows": [
+        [
+          "Titus",
+          "Gentile not compelled to be circumcised",
+          "2:3"
+        ],
+        [
+          "James, Cephas, John",
+          "Recognized Paul's mission",
+          "2:9"
+        ],
+        [
+          "Antioch",
+          "Conflict over table fellowship",
+          "2:11–14"
+        ],
+        [
+          "Barnabas",
+          "Joined withdrawal",
+          "2:13"
+        ]
+      ],
+      "caption": "Based on Paul's account; correlation with Acts debated."
+    },
+    {
+      "chapter": 3,
+      "after": 19,
+      "type": "table",
+      "title": "Promise and law",
+      "headers": [
+        "Stage",
+        "Function",
+        "Reference"
+      ],
+      "rows": [
+        [
+          "Abraham",
+          "Promise received in faith",
+          "3:6–9"
+        ],
+        [
+          "Sinai",
+          "Law added temporarily",
+          "3:17–25"
+        ],
+        [
+          "Christ",
+          "Seed, redemption and inheritance",
+          "3:13–16,26–29"
+        ]
+      ]
+    },
+    {
+      "chapter": 4,
+      "after": 26,
+      "type": "table",
+      "title": "Paul's allegorical correspondences",
+      "headers": [
+        "Hagar",
+        "Sarah"
+      ],
+      "rows": [
+        [
+          "Slave woman",
+          "Free woman"
+        ],
+        [
+          "Sinai / present Jerusalem",
+          "Jerusalem above"
+        ],
+        [
+          "Bondage",
+          "Freedom"
+        ],
+        [
+          "Child according to flesh",
+          "Child through promise"
+        ]
+      ],
+      "caption": "Paul's polemical analogy in 4:21–31; not an exhaustive reading of Genesis."
+    },
+    {
+      "chapter": 5,
+      "after": 23,
+      "type": "table",
+      "title": "Two patterns of life",
+      "headers": [
+        "Works of flesh",
+        "Fruit of Spirit"
+      ],
+      "rows": [
+        [
+          "Sexual immorality and impurity",
+          "Love, joy, peace"
+        ],
+        [
+          "Idolatry and sorcery",
+          "Patience, kindness, goodness"
+        ],
+        [
+          "Rivalry and hostility",
+          "Faithfulness, gentleness, self-control"
+        ]
+      ],
+      "caption": "Selected categories from 5:19–23; not a one-to-one mapping."
+    },
+    {
+      "chapter": 6,
+      "after": 15,
+      "type": "table",
+      "title": "Boasting contrasted",
+      "headers": [
+        "Opponents' concern (Paul's account)",
+        "Paul's concern"
+      ],
+      "rows": [
+        [
+          "Outward appearance",
+          "Cross of Christ"
+        ],
+        [
+          "Circumcision as status",
+          "New creation"
+        ],
+        [
+          "Avoiding persecution",
+          "Marks of suffering for Jesus"
+        ]
+      ]
+    }
+  ],
+  "intro": [
+    {
+      "title": "Historical setting",
+      "text": "Paul addresses several Galatian churches in a crisis over Gentile inclusion. A southern destination (Acts 13–14) may imply an early date around AD 48–49; a northern destination is commonly associated with the mid-50s. Neither the writing location nor exact correlation of the Jerusalem visits with Acts is settled. Sources 1–3 differ on the destination."
+    },
+    {
+      "title": "Literary design",
+      "text": "The letter combines urgent correction, autobiography, scriptural argument and ethical exhortation. Its unifying concern is the gospel of Christ and the freedom and new life it creates."
+    }
+  ],
+  "passages": [
+    {
+      "c": 1,
+      "from": 1,
+      "to": 5,
+      "title": "Commission and rescue",
+      "body": "The greeting anticipates the gospel as divine deliverance rather than human achievement."
+    },
+    {
+      "c": 1,
+      "from": 6,
+      "to": 10,
+      "title": "The rival gospel",
+      "body": "The unusually sharp opening places fidelity to the received gospel above the status of any messenger."
+    },
+    {
+      "c": 1,
+      "from": 11,
+      "to": 24,
+      "title": "Paul's changed life",
+      "body": "The selective autobiography distinguishes revelation from human authorization without denying fellowship with other apostles."
+    },
+    {
+      "c": 2,
+      "from": 1,
+      "to": 10,
+      "title": "Jerusalem and Titus",
+      "body": "Titus illustrates the practical question of Gentile inclusion. Fellowship and care for the poor follow recognition of a shared gospel."
+    },
+    {
+      "c": 2,
+      "from": 11,
+      "to": 14,
+      "title": "Antioch and table fellowship",
+      "body": "The withdrawal from shared meals contradicts the equal standing already recognized. The historical identity of those from James is not certain."
+    },
+    {
+      "c": 2,
+      "from": 15,
+      "to": 21,
+      "title": "Justification and the cross",
+      "body": "Paul's argument moves from Jewish identity to justification and union with Christ. Faith in Christ and Christ's faithfulness are competing readings of the Greek genitive; neither makes ritual status the basis of the gospel."
+    },
+    {
+      "c": 3,
+      "from": 1,
+      "to": 5,
+      "title": "Receiving the Spirit",
+      "body": "Paul makes the readers' experience a starting point for evaluating the rival demand."
+    },
+    {
+      "c": 3,
+      "from": 6,
+      "to": 14,
+      "title": "Abraham and the curse",
+      "body": "Genesis, Habakkuk, Leviticus and Deuteronomy are brought into a connected argument about faith, law and Christ's redemptive death."
+    },
+    {
+      "c": 3,
+      "from": 15,
+      "to": 25,
+      "title": "Promise and temporary custody",
+      "body": "The law does not revoke the prior promise and cannot impart the life the promise brings. The guardian metaphor clarifies a historical transition."
+    },
+    {
+      "c": 3,
+      "from": 26,
+      "to": 29,
+      "title": "One in Christ",
+      "body": "Baptismal identity connects all believers to Christ and Abraham's inheritance, irrespective of status distinctions."
+    },
+    {
+      "c": 4,
+      "from": 1,
+      "to": 7,
+      "title": "From minor to heir",
+      "body": "The household metaphor culminates in divine sending of the Son and Spirit and the believer's changed legal and relational standing."
+    },
+    {
+      "c": 4,
+      "from": 8,
+      "to": 20,
+      "title": "A distressed pastoral appeal",
+      "body": "Paul connects the danger of renewed servitude to the community's changed relationship with him; his illness is left unidentified."
+    },
+    {
+      "c": 4,
+      "from": 21,
+      "to": 31,
+      "title": "Two mothers and two covenants",
+      "body": "Paul explicitly maps Genesis onto the present controversy. This argument must be read in its polemical setting, not as an endorsement of ethnic contempt or slavery."
+    },
+    {
+      "c": 5,
+      "from": 1,
+      "to": 12,
+      "title": "Stand in freedom",
+      "body": "Circumcision demanded as the basis of covenant membership would contradict the gospel. The warning is directed at the opponents' specific demand."
+    },
+    {
+      "c": 5,
+      "from": 13,
+      "to": 15,
+      "title": "Freedom expressed in love",
+      "body": "Paul rejects freedom understood as self-indulgence and identifies loving service as fulfillment of the law."
+    },
+    {
+      "c": 5,
+      "from": 16,
+      "to": 26,
+      "title": "Walking by the Spirit",
+      "body": "The vice and virtue lists disclose rival patterns of communal life. Spirit-produced character, not status rivalry, expresses belonging to Christ."
+    },
+    {
+      "c": 6,
+      "from": 1,
+      "to": 5,
+      "title": "Restore and bear burdens",
+      "body": "Gentle restoration, self-examination and personal accountability work together; verse 5 does not cancel verse 2."
+    },
+    {
+      "c": 6,
+      "from": 6,
+      "to": 10,
+      "title": "Sowing and doing good",
+      "body": "Generosity and perseverance are framed by future accountability, not an automatic formula for material reward."
+    },
+    {
+      "c": 6,
+      "from": 11,
+      "to": 18,
+      "title": "Cross and new creation",
+      "body": "Paul's closing contrast rejects circumcision-based boasting, points to the cross, and blesses those who follow the new-creation rule."
+    }
+  ],
+  "chapterOverviews": [
+    {
+      "c": 1,
+      "title": "The gospel and Paul's calling",
+      "subtitle": "Divine commission, crisis and autobiographical defense",
+      "overview": "The greeting and warning establish the stakes; the personal narrative defends the gospel's divine origin.",
+      "outline": [
+        "1:1–5 · Commission and rescue",
+        "1:6–10 · The rival gospel",
+        "1:11–24 · Paul's changed life"
+      ],
+      "questions": "How does 1:4 define salvation? Why does Paul emphasize his limited Jerusalem contact?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul and companions; God and Christ; Cephas and James",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 1:1–24; sources 1–4"
+        },
+        {
+          "label": "To whom?",
+          "text": "Galatian churches, probably including Gentile converts",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 1:1–24; sources 1–4"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul recalls his persecution, call, travels and first Jerusalem visit",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 1:1–24; sources 1–4"
+        },
+        {
+          "label": "When?",
+          "text": "Paul's conversion and early ministry precede the letter; exact dates disputed",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 1:1–24; sources 1–4"
+        },
+        {
+          "label": "Where?",
+          "text": "Galatia, Arabia, Damascus, Jerusalem, Syria and Cilicia",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 1:1–24; sources 1–4"
+        },
+        {
+          "label": "Why?",
+          "text": "Establish the gospel's authority and warn against distortion",
+          "evidence": "Literary inference",
+          "refs": "Gal 1:1–24; sources 1–4"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Greeting → warning → personal history",
+          "evidence": "Literary inference",
+          "refs": "Gal 1:1–24; sources 1–4"
+        }
+      ]
+    },
+    {
+      "c": 2,
+      "title": "The truth of the gospel",
+      "subtitle": "Jerusalem partnership, Antioch and justification",
+      "overview": "Paul connects the Gentile mission's recognition to table fellowship and the cross.",
+      "outline": [
+        "2:1–10 · Jerusalem and Titus",
+        "2:11–14 · Antioch and table fellowship",
+        "2:15–21 · Justification and the cross"
+      ],
+      "questions": "Why is table fellowship theological? How does 2:21 test a proposed basis of righteousness?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul, Barnabas, Titus, James, Cephas, John",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 2:1–21; sources 1–4"
+        },
+        {
+          "label": "To whom?",
+          "text": "Galatian churches facing circumcision pressure",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 2:1–21; sources 1–4"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Jerusalem agreement and Antioch confrontation",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 2:1–21; sources 1–4"
+        },
+        {
+          "label": "When?",
+          "text": "After Paul's early ministry; relation to Acts 11 or 15 disputed",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 2:1–21; sources 1–4"
+        },
+        {
+          "label": "Where?",
+          "text": "Jerusalem and Syrian Antioch",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 2:1–21; sources 1–4"
+        },
+        {
+          "label": "Why?",
+          "text": "Defend equal Gentile standing in Christ",
+          "evidence": "Literary inference",
+          "refs": "Gal 2:1–21; sources 1–4"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Recognition → confrontation → justification argument",
+          "evidence": "Literary inference",
+          "refs": "Gal 2:1–21; sources 1–4"
+        }
+      ]
+    },
+    {
+      "c": 3,
+      "title": "Promise, faith and law",
+      "subtitle": "Abraham, Christ, Spirit and inheritance",
+      "overview": "Experience of the Spirit and scriptural argument converge on the promised inheritance in Christ.",
+      "outline": [
+        "3:1–5 · Receiving the Spirit",
+        "3:6–14 · Abraham and the curse",
+        "3:15–25 · Promise and temporary custody",
+        "3:26–29 · One in Christ"
+      ],
+      "questions": "What is the function of the guardian? How does 3:29 relate to 3:16?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul; Abraham; Moses implicitly; Christ; God",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 3:1–29; sources 1–4"
+        },
+        {
+          "label": "To whom?",
+          "text": "Galatian believers considering works of law",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 3:1–29; sources 1–4"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul interprets Abraham's promise, the law and baptismal identity",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 3:1–29; sources 1–4"
+        },
+        {
+          "label": "When?",
+          "text": "Promise precedes Sinai; Christ marks the redemptive-historical turning point",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 3:1–29; sources 1–4"
+        },
+        {
+          "label": "Where?",
+          "text": "Galatia; scriptural settings include Canaan and Sinai",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 3:1–29; sources 1–4"
+        },
+        {
+          "label": "Why?",
+          "text": "Show the priority of promise and the law's limited custodial role",
+          "evidence": "Literary inference",
+          "refs": "Gal 3:1–29; sources 1–4"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Experience → scriptural argument → heirs in Christ",
+          "evidence": "Literary inference",
+          "refs": "Gal 3:1–29; sources 1–4"
+        }
+      ]
+    },
+    {
+      "c": 4,
+      "title": "From slavery to inheritance",
+      "subtitle": "Adoption, pastoral appeal and two covenants",
+      "overview": "Paul explains sonship, recalls the readers' earlier welcome and uses a figurative reading of Genesis.",
+      "outline": [
+        "4:1–7 · From minor to heir",
+        "4:8–20 · A distressed pastoral appeal",
+        "4:21–31 · Two mothers and two covenants"
+      ],
+      "questions": "What does the Abba cry signify? How should the allegory be distinguished from Genesis' original narrative?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul; God; Christ; Spirit; Hagar; Sarah; Ishmael; Isaac",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 4:1–31; sources 1–4"
+        },
+        {
+          "label": "To whom?",
+          "text": "Formerly pagan Gentiles among the Galatian believers",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 4:1–31; sources 1–4"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Adoption argument, past welcome and allegory of two mothers",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 4:1–31; sources 1–4"
+        },
+        {
+          "label": "When?",
+          "text": "Christ's coming; Paul's earlier visit; patriarchal stories recalled",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 4:1–31; sources 1–4"
+        },
+        {
+          "label": "Where?",
+          "text": "Galatia; Sinai; present and heavenly Jerusalem (the latter theological)",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 4:1–31; sources 1–4"
+        },
+        {
+          "label": "Why?",
+          "text": "Prevent a return to bondage and reclaim the readers' loyalty to Christ",
+          "evidence": "Literary inference",
+          "refs": "Gal 4:1–31; sources 1–4"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Heir analogy → appeal → scriptural allegory",
+          "evidence": "Literary inference",
+          "refs": "Gal 4:1–31; sources 1–4"
+        }
+      ]
+    },
+    {
+      "c": 5,
+      "title": "Freedom and life in the Spirit",
+      "subtitle": "Circumcision controversy, love and fruit",
+      "overview": "Paul translates freedom into Spirit-led service and warns against rival status claims and destructive conduct.",
+      "outline": [
+        "5:1–12 · Stand in freedom",
+        "5:13–15 · Freedom expressed in love",
+        "5:16–26 · Walking by the Spirit"
+      ],
+      "questions": "How does 5:6 connect to 5:13? Which works of flesh are specifically communal?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul; Christ; Spirit; unnamed agitators",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 5:1–26; sources 1–4"
+        },
+        {
+          "label": "To whom?",
+          "text": "Galatian believers under pressure",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 5:1–26; sources 1–4"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Paul exhorts freedom, loving service and moral discernment",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 5:1–26; sources 1–4"
+        },
+        {
+          "label": "When?",
+          "text": "Present situation of the letter; future kingdom inheritance",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 5:1–26; sources 1–4"
+        },
+        {
+          "label": "Where?",
+          "text": "Galatian communities; no additional location specified",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 5:1–26; sources 1–4"
+        },
+        {
+          "label": "Why?",
+          "text": "Protect freedom without turning it into license",
+          "evidence": "Literary inference",
+          "refs": "Gal 5:1–26; sources 1–4"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Warning → love → flesh/Spirit contrast",
+          "evidence": "Literary inference",
+          "refs": "Gal 5:1–26; sources 1–4"
+        }
+      ]
+    },
+    {
+      "c": 6,
+      "title": "The law of Christ and new creation",
+      "subtitle": "Restoration, perseverance and the cross",
+      "overview": "Paul gives practical instructions and closes with an autograph contrasting boasting in flesh with boasting in the cross.",
+      "outline": [
+        "6:1–5 · Restore and bear burdens",
+        "6:6–10 · Sowing and doing good",
+        "6:11–18 · Cross and new creation"
+      ],
+      "questions": "How do 6:2 and 6:5 complement one another? What is Paul's only ground for boasting?",
+      "context": [
+        {
+          "label": "Who?",
+          "text": "Paul; spiritual members; teachers; agitators; Christ",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 6:1–18; sources 1–4"
+        },
+        {
+          "label": "To whom?",
+          "text": "Galatian churches",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 6:1–18; sources 1–4"
+        },
+        {
+          "label": "What happened / what is taught?",
+          "text": "Restoration and burden-bearing instructions; sowing metaphor; final blessing",
+          "evidence": "Text explicit; audience inferred where indicated",
+          "refs": "Gal 6:1–18; sources 1–4"
+        },
+        {
+          "label": "When?",
+          "text": "Present community life and future harvest",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 6:1–18; sources 1–4"
+        },
+        {
+          "label": "Where?",
+          "text": "Galatia; no writing location specified",
+          "evidence": "Text and historical inference; uncertainties noted",
+          "refs": "Gal 6:1–18; sources 1–4"
+        },
+        {
+          "label": "Why?",
+          "text": "Unite freedom with responsibility and center identity on new creation",
+          "evidence": "Literary inference",
+          "refs": "Gal 6:1–18; sources 1–4"
+        },
+        {
+          "label": "How / literary connection?",
+          "text": "Mutual care → harvest → handwritten conclusion",
+          "evidence": "Literary inference",
+          "refs": "Gal 6:1–18; sources 1–4"
+        }
+      ]
+    }
+  ],
+  "frontMatter": [
+    {
+      "title": "Reading and method",
+      "paragraphs": [
+        "Read each unit in its own argumentative setting. Distinguish Paul's description of his opponents from independent historical evidence. Trace Old Testament quotations back to their original contexts before considering Paul's Christ-centered use of them.",
+        "The Greek glossary gives contextual senses rather than exhaustive definitions. Disputed interpretations are labeled. NASB and ESV should be consulted in licensed reader editions; this resource does not reproduce their full text."
+      ]
+    }
+  ],
+  "appendices": [
+    {
+      "title": "Theological synthesis",
+      "paragraphs": [
+        "Justification and grace (2:15–21; 3:6–14): righteous standing is grounded in Christ rather than law-works. Traditions disagree about aspects of justification but must reckon with the letter's explicit denial of law as its basis.",
+        "Promise and inheritance (3:15–4:7): the Abrahamic promise reaches Gentiles in Christ through the Spirit.",
+        "Freedom and love (5:1–26): liberation from compulsory ritual status does not imply freedom from responsibility; love and Spirit-led service express the gospel.",
+        "New creation (6:14–16): the cross and new creation replace status rivalry as defining realities."
+      ]
+    },
+    {
+      "title": "People, places and chronology",
+      "paragraphs": [
+        "Paul: named author (1:1); Cephas/Peter, James and John: recognized leaders (2:9); Barnabas and Titus: Paul's companions (2:1); Abraham, Sarah and Hagar: figures in scriptural argument (3–4).",
+        "Galatia: disputed north/south destination; Arabia and Damascus: early post-call movements (1:17); Jerusalem: leadership visits (1:18; 2:1); Syrian Antioch: table fellowship conflict (2:11).",
+        "Timeline: call → Arabia/Damascus → first Jerusalem visit after three years → Syria/Cilicia → Jerusalem visit after fourteen years → Antioch conflict (relative chronology from Gal 1–2). Exact calendar years and Acts correlations remain disputed."
+      ]
+    }
+  ],
+  "glossary": [
+    [
+      "ἀπόστολος",
+      "apostolos",
+      "authorized envoy",
+      "1:1"
+    ],
+    [
+      "χάρις",
+      "charis",
+      "grace; favor",
+      "1:3; 5:4"
+    ],
+    [
+      "εὐαγγέλιον",
+      "euangelion",
+      "good news",
+      "1:6–9"
+    ],
+    [
+      "ἀποκάλυψις",
+      "apokalypsis",
+      "disclosure; revelation",
+      "1:12"
+    ],
+    [
+      "δικαιόω",
+      "dikaioō",
+      "justify; declare righteous",
+      "2:16"
+    ],
+    [
+      "πίστις",
+      "pistis",
+      "faith; faithfulness",
+      "2:16; 3:6"
+    ],
+    [
+      "νόμος",
+      "nomos",
+      "law; in context often Mosaic Torah",
+      "3:10–25"
+    ],
+    [
+      "σπέρμα",
+      "sperma",
+      "seed; offspring",
+      "3:16,29"
+    ],
+    [
+      "ἐξαγοράζω",
+      "exagorazō",
+      "redeem; buy out",
+      "3:13; 4:5"
+    ],
+    [
+      "παιδαγωγός",
+      "paidagōgos",
+      "guardian or household supervisor",
+      "3:24"
+    ],
+    [
+      "υἱοθεσία",
+      "huiothesia",
+      "adoption; filial standing",
+      "4:5"
+    ],
+    [
+      "Ἀββᾶ",
+      "Abba",
+      "Aramaic: father",
+      "4:6"
+    ],
+    [
+      "στοιχεῖον",
+      "stoicheion",
+      "element; principle; disputed sense",
+      "4:3,9"
+    ],
+    [
+      "ἐλευθερία",
+      "eleutheria",
+      "freedom",
+      "5:13"
+    ],
+    [
+      "σάρξ",
+      "sarx",
+      "flesh; contextually fallen human orientation",
+      "5:16–24"
+    ],
+    [
+      "πνεῦμα",
+      "pneuma",
+      "spirit; here often Holy Spirit",
+      "5:16–25"
+    ],
+    [
+      "ἀγάπη",
+      "agapē",
+      "love",
+      "5:6,13,22"
+    ],
+    [
+      "καρπός",
+      "karpos",
+      "fruit; result",
+      "5:22"
+    ],
+    [
+      "πραΰτης",
+      "prautēs",
+      "gentleness",
+      "5:23; 6:1"
+    ],
+    [
+      "κτίσις",
+      "ktisis",
+      "creation",
+      "6:15"
+    ]
+  ],
+  "workshops": [
+    {
+      "c": 1,
+      "paragraphs": [
+        "How does 1:4 define salvation? Why does Paul emphasize his limited Jerusalem contact?",
+        "Read Galatians 1 as a whole in NASB and ESV if available. Identify Paul's claims, evidence, rhetorical transitions and one application that preserves the passage's historical purpose."
+      ]
+    },
+    {
+      "c": 2,
+      "paragraphs": [
+        "Why is table fellowship theological? How does 2:21 test a proposed basis of righteousness?",
+        "Read Galatians 2 as a whole in NASB and ESV if available. Identify Paul's claims, evidence, rhetorical transitions and one application that preserves the passage's historical purpose."
+      ]
+    },
+    {
+      "c": 3,
+      "paragraphs": [
+        "What is the function of the guardian? How does 3:29 relate to 3:16?",
+        "Read Galatians 3 as a whole in NASB and ESV if available. Identify Paul's claims, evidence, rhetorical transitions and one application that preserves the passage's historical purpose."
+      ]
+    },
+    {
+      "c": 4,
+      "paragraphs": [
+        "What does the Abba cry signify? How should the allegory be distinguished from Genesis' original narrative?",
+        "Read Galatians 4 as a whole in NASB and ESV if available. Identify Paul's claims, evidence, rhetorical transitions and one application that preserves the passage's historical purpose."
+      ]
+    },
+    {
+      "c": 5,
+      "paragraphs": [
+        "How does 5:6 connect to 5:13? Which works of flesh are specifically communal?",
+        "Read Galatians 5 as a whole in NASB and ESV if available. Identify Paul's claims, evidence, rhetorical transitions and one application that preserves the passage's historical purpose."
+      ]
+    },
+    {
+      "c": 6,
+      "paragraphs": [
+        "How do 6:2 and 6:5 complement one another? What is Paul's only ground for boasting?",
+        "Read Galatians 6 as a whole in NASB and ESV if available. Identify Paul's claims, evidence, rhetorical transitions and one application that preserves the passage's historical purpose."
+      ]
+    }
+  ],
+  "chapterComparisons": [
+    {
+      "c": 1,
+      "ref": "1:16",
+      "note": "The Greek en emoi can express revelation in or to Paul; compare NASB and ESV in the reader."
+    },
+    {
+      "c": 2,
+      "ref": "2:16",
+      "note": "Compare renderings of pistis Iēsou Christou; the genitive permits debate about faith in Christ versus Christ's faithfulness."
+    },
+    {
+      "c": 3,
+      "ref": "3:24",
+      "note": "Compare guardian, tutor and schoolmaster; the ancient paidagōgos supervised a minor rather than teaching a modern classroom."
+    },
+    {
+      "c": 4,
+      "ref": "4:3",
+      "note": "Compare elementary principles and elemental spirits; stoicheia admits several contextual readings."
+    },
+    {
+      "c": 5,
+      "ref": "5:22",
+      "note": "Compare virtue-list wording; singular karpos presents the cluster as fruit of the Spirit."
+    },
+    {
+      "c": 6,
+      "ref": "6:16",
+      "note": "Compare punctuation and rendering of kai before Israel of God; translation alone cannot resolve the referent."
+    }
+  ],
+  "translationPolicy": "Running BSB and KJV text is loaded from existing Verbo packs; NASB and ESV are not redistributed. Consult authorized editions in the reader when available. Translation notes are original comparative observations, not full quotations.",
+  "bookContext": [
+    {
+      "label": "Who?",
+      "text": "Paul is the named author; authorship is widely accepted. His companions are unnamed at 1:2.",
+      "evidence": "Text explicit; historical reconstruction where noted",
+      "refs": "Gal 1:1–2"
+    },
+    {
+      "label": "To whom?",
+      "text": "Several Galatian churches; many readers appear to be Gentiles. Northern ethnic region or southern province is disputed.",
+      "evidence": "Text explicit; historical reconstruction where noted",
+      "refs": "Gal 1:2; 4:8"
+    },
+    {
+      "label": "What happened / what is taught?",
+      "text": "Pressure to adopt circumcision and law observance as a condition of full belonging provokes a defense of the gospel.",
+      "evidence": "Text explicit; historical reconstruction where noted",
+      "refs": "Gal 1:6–9; 5:2–12"
+    },
+    {
+      "label": "When?",
+      "text": "Approximately late 40s to mid-50s AD; the destination and Acts chronology affect dating.",
+      "evidence": "Historical inference; disputed",
+      "refs": "Gal 1:17–2:1; Acts 13–16; sources 1–3"
+    },
+    {
+      "label": "Where?",
+      "text": "Galatia in Anatolia; composition location unspecified. Antioch or Ephesus are possibilities in competing chronologies.",
+      "evidence": "Historical inference; disputed",
+      "refs": "Gal 1:2,17–21; 2:11; sources 1–3"
+    },
+    {
+      "label": "Why?",
+      "text": "To defend the gospel of Christ and the freedom and Spirit-led life of Gentile believers.",
+      "evidence": "Literary inference",
+      "refs": "Gal 2:16; 5:1,13"
+    },
+    {
+      "label": "How / literary connection?",
+      "text": "Autobiographical defense (1–2), scriptural argument (3–4), ethical exhortation and conclusion (5–6).",
+      "evidence": "Literary inference",
+      "refs": "Gal 1–6; source 2"
+    }
+  ],
+  "contextStandard": {
+    "version": 1,
+    "required": [
+      "who",
+      "audience",
+      "what",
+      "when",
+      "where",
+      "why",
+      "how"
+    ],
+    "rule": "Distinguish text, historical inference, disputed chronology and theological geography."
+  }
+}
