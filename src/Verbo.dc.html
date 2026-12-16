@@ -4131,62 +4131,53 @@ class Component extends DCLogic {
   }
   // ---- Notes, highlights and bookmarks are kept in the phone's database (IndexedDB), which holds far more than localStorage
   // and is kept with the app. The old localStorage copy is still written and never deleted, so nothing is lost if either fails.
-  marksApply(m) { super.setState({ trash: (m.trash || []).filter((x) => Date.now() - x.at < 30 * 864e5), hl: m.hl || {}, bm: m.bm || {}, nl: (m.nl || []).map((n) => this.noteFromLegacy(n)).filter((n) => !this.noteIsBlank(n)), markT: m.markT || {}, folders: m.folders || [], hlKey: m.hlKey || {}, imports: m.imports || [], ...this.tpMigrate(m) }); }
-  ddb() { if (!this._ddb) this._ddb = new Promise((res, rej) => { try { const r = indexedDB.open('verbo2-data', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked')); } catch (e) { rej(e); } }); return this._ddb; }
-  dGet(k) { return this.ddb().then((db) => new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'), rq = tx.objectStore('kv').get(k); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); })); }
-  dPut(k, v) { return this.ddb().then((db) => new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('abort')); })); }
-  mkCounts(m) { return [Object.keys(m.hl || {}).length, Object.keys(m.bm || {}).length, (m.nl || []).length, (m.folders || []).length].join(','); }
-  async marksIdbLoad() {
-    try {
-      const rec = await this.dGet('marks');
-      if (rec && rec.js) { const m = JSON.parse(rec.js); this._mkIdb = true; if ((rec.at || 0) > (this._mkAt || 0) && m && m.nl) { this._mkAt = rec.at; this.marksApply(m); } return; }
-      // First run with the database: copy what localStorage holds, read it back and check nothing went missing.
-      let raw = null; try { raw = window.localStorage.getItem('verbo.marks.v1'); } catch (e) {}
-      if (!raw) { this._mkIdb = true; return; }
-      const m0 = JSON.parse(raw), at = m0.savedAt || Date.now();
-      await this.dPut('marks', { at: at, js: raw });
-      const back = await this.dGet('marks'), m1 = back && back.js ? JSON.parse(back.js) : null;
-      if (!m1 || this.mkCounts(m1) !== this.mkCounts(m0)) throw new Error('count mismatch');
-      await this.dPut('migrated', { at: Date.now(), counts: this.mkCounts(m0) });
-      this._mkIdb = true;
-    } catch (e) { this._mkIdb = false; this._mkIdbErr = String(e && e.message || e); }
-  }
-  marksSave(obj) {
-    const at = Date.now(); obj.savedAt = at; this._mkAt = at; const js = JSON.stringify(obj);
-    let lsOk = true; try { window.localStorage.setItem('verbo.marks.v1', js); } catch (e) { lsOk = false; }
-    const fail = () => { if (!lsOk) this.saveWarn(); };
-    if (this._mkIdb === false && !lsOk) { this.saveWarn(); return; }
-    this.dPut('marks', { at: at, js: js }).then(() => { this._mkIdb = true; }).catch(fail);
-    if (!this._pAsked) { this._pAsked = true; this.keepData(false); }
-  }
-  // Ask the phone to keep Verbo's data even when space runs low (browsers can otherwise clear a site's data).
-  stCheck() { if (this._stBusy) return; this._stBusy = true; const S = navigator.storage; Promise.all([S && S.persisted ? S.persisted().catch(() => null) : Promise.resolve(null), S && S.estimate ? S.estimate().catch(() => null) : Promise.resolve(null)]).then(([p, e]) => { this._stKept = p; this._stEst = e; this._stBusy = false; this._stAt = Date.now(); this.setState({ stTick: Date.now() }); }); }
-  keepData(loud) { const S = navigator.storage; if (!S || !S.persist) { if (loud) this.say('This browser keeps Verbo’s data on its own terms. Adding Verbo to your Home Screen helps keep it.'); return; } S.persist().then((ok) => { this._stKept = ok; this.setState({ stTick: Date.now() }); if (loud) this.say(ok ? 'Your notes and downloads are kept safe on this phone' : 'This phone didn’t allow it yet. Adding Verbo to your Home Screen helps keep its data.'); }).catch(() => {}); }
-  // ---- "Make everything work offline": saves every Bible and study pack the app ships into the offline cache.
+  marksApply(m){super.setState({trash:(m.trash||[]).filter(x=>Date.now()-x.at<30*864e5),hl:m.hl||{},bm:m.bm||{},nl:(m.nl||[]).map(n=>this.noteFromLegacy(n)).filter(n=>!this.noteIsBlank(n)),markT:m.markT||{},folders:m.folders||[],hlKey:m.hlKey||{},imports:m.imports||[],...this.tpMigrate(m)})}
+  ddb(){if(!this._ddb)this._ddb=new Promise((res,rej)=>{try{const r=indexedDB.open("verbo2-data",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("blocked"))}catch(e){rej(e)}});return this._ddb}
+  dGet(k){return this.ddb().then(db=>new Promise((res,rej)=>{const rq=db.transaction("kv","readonly").objectStore("kv").get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)}))}
+  dPut(k,v){return this.ddb().then(db=>new Promise((res,rej)=>{const tx=db.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=()=>res(!0);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error("abort"))}))}
+  mkCounts(m){return[Object.keys(m.hl||{}).length,Object.keys(m.bm||{}).length,(m.nl||[]).length,(m.folders||[]).length].join(",")}
+  async marksIdbLoad(){try{const rec=await this.dGet("marks");if(rec&&rec.js){const m=JSON.parse(rec.js);this._mkIdb=!0;if((rec.at||0)>(this._mkAt||0)&&m&&m.nl){this._mkAt=rec.at;this.marksApply(m)}return}
+  // First run with the database: copy what this phone's older storage holds, read it back and check that nothing went missing. The older copy is left in place.
+  let raw=null;try{raw=window.localStorage.getItem("verbo2.marks.v1")}catch(e){}if(!raw){this._mkIdb=!0;return}
+  const m0=JSON.parse(raw),at=m0.savedAt||Date.now();await this.dPut("marks",{at,js:raw});const back=await this.dGet("marks"),m1=back&&back.js?JSON.parse(back.js):null;if(!m1||this.mkCounts(m1)!==this.mkCounts(m0))throw new Error("count mismatch");await this.dPut("migrated",{at:Date.now(),counts:this.mkCounts(m0)});this._mkIdb=!0}catch(e){this._mkIdb=!1;this._mkIdbErr=String(e&&e.message||e)}}
+  marksSave(obj){const at=Date.now();obj.savedAt=at;this._mkAt=at;const js=JSON.stringify(obj);let lsOk=!0;try{window.localStorage.setItem("verbo2.marks.v1",js)}catch(e){lsOk=!1}
+  if(this._mkIdb===!1){if(!lsOk)this.saveWarn()}else this.dPut("marks",{at,js}).then(()=>{this._mkIdb=!0}).catch(()=>{if(!lsOk)this.saveWarn()});
+  if(!this._pAsked){this._pAsked=!0;this.keepData(!1)}}
+  lsPut(k,js){try{window.localStorage.setItem(k,js);return!0}catch(e){this.saveWarn();return!1}}
+  saveWarn(){const now=Date.now();if(now-(this._swAt||0)<2e4)return;this._swAt=now;this.say("Your last change couldn’t be saved because this phone is out of space. Free up some space, then try again.",{label:"Storage",fn:()=>this.setState({sheet:"appset",setQ:""})})}
+  stCheck(){if(this._stBusy)return;this._stBusy=!0;const S=navigator.storage;Promise.all([S&&S.persisted?S.persisted().catch(()=>null):Promise.resolve(null),S&&S.estimate?S.estimate().catch(()=>null):Promise.resolve(null)]).then(([p,e])=>{this._stKept=p;this._stEst=e;this._stBusy=!1;this._stAt=Date.now();this.setState({stTick:Date.now()})})}
+  keepData(loud){const S=navigator.storage;if(!S||!S.persist){if(loud)this.say("This browser keeps Verbo’s data on its own terms. Adding Verbo to your Home Screen helps keep it.");return}S.persist().then(ok=>{this._stKept=ok;this.setState({stTick:Date.now()});if(loud)this.say(ok?"Your notes and downloads are kept safe on this phone":"This phone didn’t allow it yet. Adding Verbo to your Home Screen helps keep its data.")}).catch(()=>{})}
+  offSize(n){return n>=1e9?(n/1e9).toFixed(1)+" GB":Math.max(1,Math.round(n/1e6))+" MB"}
+  stRow(sheet){if(sheet==="appset"&&(!this._stAt||Date.now()-this._stAt>3e4))this.stCheck();const e=this._stEst,used=e&&e.usage?this.offSize(e.usage)+" used":"";
+  return{label:"Storage on this phone",sub:this._stKept===!0?"Kept safe"+(used?" · "+used:""):this._stKept===!1?"The phone may clear it if space runs low · Tap to keep it"+(used?" · "+used:""):used||"Notes, highlights and downloads",go:()=>{if(this._stKept===!0)this.say("Your notes and downloads are kept safe on this phone"+(used?" ("+used+")":""));else this.keepData(!0)}}}
+  // "Make everything work offline": every Bible and study file the app ships, the PDF reader, and the research library.
+  offList(){const out=[];(this.offFiles()||[]).forEach(([n,s])=>out.push({k:n,n,s,c:"verbo2-data-v1"}));
+  try{if(typeof verboResearchManifest!=="undefined"&&verboResearchManifest&&verboResearchManifest.assets){const seen=new Set();(verboResearchManifest.catalog||[]).forEach(p=>{if(p.status!=="available")return;(p.files||[]).forEach(k=>{const a=verboResearchManifest.assets[k];if(!a||seen.has(k))return;seen.add(k);out.push({k,n:a.path,s:a.bytes||0,c:"verbo2-research-v1",r:1})})})}}catch(e){}
+  return out}
+  async offCheck(){if(this._offChecking||!window.caches)return;this._offChecking=!0;const L=this.offList(),have={};
+  try{for(const name of ["verbo2-data-v1","verbo2-research-v1"]){const c=await caches.open(name);have[name]=new Set((await c.keys()).map(r=>new URL(r.url).pathname))}
+  this._offMiss=L.filter(f=>!have[f.c].has(new URL(f.n,document.baseURI).pathname))}catch(e){this._offMiss=L}
+  this._offAll=L.reduce((a,f)=>a+f.s,0);try{this._offEst=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null}catch(e){this._offEst=null}
+  this._offChecking=!1;this._offAt=Date.now();this.setState({offTick:Date.now()})}
+  async offStart(){const s=this.st(),cn=navigator.connection;if(s.dlWifi!==!1&&cn&&cn.type==="cellular"){this.say("You’re on mobile data. Turn off “Download on Wi-Fi only” below, or connect to Wi-Fi.");return}
+  if(!window.caches){this.say("This browser can’t save Verbo for offline use");return}
+  if(this._offRun)return;await this.offCheck();const todo=(this._offMiss||[]).slice();if(!todo.length){this.say("Everything already works offline");return}
+  const total=todo.reduce((a,f)=>a+f.s,0),ctl=new AbortController(),run=this._offRun={total,done:0,n:0,of:todo.length,ctl,err:0};this.keepData(!1);this.setState({offTick:Date.now()});
+  const C={};const cache=async n=>C[n]||(C[n]=await caches.open(n));
+  const one=async f=>{try{const c=await cache(f.c);if(f.r&&typeof verboResearchGet==="function")await verboResearchGet(f.k,c,!0);else{const r=await fetch(f.n,{signal:ctl.signal});if(!r.ok)throw new Error(String(r.status));await c.put(f.n,r)}}catch(e){if(ctl.signal.aborted)return;run.err++}
+  run.done+=f.s;run.n++;const now=Date.now();if(now-(run.t||0)>250){run.t=now;this.setState({offTick:now})}};
+  let i=0;const lane=async()=>{while(i<todo.length&&!ctl.signal.aborted)await one(todo[i++])};await Promise.all([lane(),lane(),lane(),lane()]);
+  const stopped=ctl.signal.aborted;this._offRun=null;this._offAt=0;await this.offCheck();
+  if(stopped)this.say("Stopped. What’s already saved stays on this phone.");else if(run.err)this.say(run.err===1?"One file couldn’t be saved. Try again when the connection is better.":run.err+" files couldn’t be saved. Try again when the connection is better.");else this.say("Done. Everything in Verbo now works offline.")}
+  offCard(th,acc,accInk){if(!window.caches||!this.offList().length)return{on:!1};if((!this._offAt||Date.now()-this._offAt>15e3)&&!this._offRun)this.offCheck();
+  const fmt=n=>this.offSize(n),miss=this._offMiss,run=this._offRun,est=this._offEst,free=est&&est.quota?Math.max(0,est.quota-(est.usage||0)):0,left=miss?miss.reduce((a,f)=>a+f.s,0):0,all=this._offAll||0;
+  if(run)return{on:!0,busy:!0,canGo:!1,title:"Saving everything for offline",sub:"You can keep using Verbo while this runs.",pct:Math.min(100,Math.round(run.done/Math.max(1,run.total)*100)),prog:fmt(run.done)+" of "+fmt(run.total)+" · "+run.n.toLocaleString()+" of "+run.of.toLocaleString()+" files",cancel:()=>{this._offRun&&this._offRun.ctl.abort()},iconBg:acc,iconFg:accInk};
+  if(!miss)return{on:!0,busy:!1,canGo:!1,title:"Make everything work offline",sub:"Checking what’s already on this phone…",iconBg:th.line,iconFg:th.ink};
+  if(!miss.length)return{on:!0,busy:!1,canGo:!1,title:"Everything works offline",sub:"Every Bible, study pack and research book ("+fmt(all)+") is saved on this phone. Audio is saved separately below.",iconBg:acc,iconFg:accInk};
+  const short=free&&left>free;
+  return{on:!0,busy:!1,canGo:!short,title:"Make everything work offline",sub:"Saves every Bible, the lexicon, commentaries, maps, study packs and the research library. Audio is saved separately below. "+fmt(left)+" to download"+(left<all?" ("+fmt(all-left)+" already saved)":"")+(free?" · "+fmt(free)+" free":"")+"."+(short?" There isn’t enough free space on this phone for all of it.":""),btn:"Download "+fmt(left),go:()=>this.offStart(),iconBg:th.line,iconFg:th.ink}}
+  
   offFiles() { return Array.isArray(window.VB_FILES) ? window.VB_FILES : null; }
-  async offCheck() {
-    const F = this.offFiles(); if (!F || this._offChecking) return; this._offChecking = true;
-    try { const c = await caches.open('verbo2-data-v1'), have = new Set((await c.keys()).map((r) => new URL(r.url).pathname.replace(/^.*\/(b|vendor)\//, '$1/'))); this._offMiss = F.filter(([n]) => !have.has(n)); }
-    catch (e) { this._offMiss = F.slice(); }
-    try { this._offEst = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (e) { this._offEst = null; }
-    this._offChecking = false; this._offAt = Date.now(); this.setState({ offTick: Date.now() });
-  }
-  async offStart() {
-    const s = this.st(), cn = navigator.connection; if (s.dlWifi !== false && cn && cn.type === 'cellular') { this.say('You’re on mobile data. Turn off “Download on Wi-Fi only” below, or connect to Wi-Fi.'); return; }
-    if (!window.caches) { this.say('This browser can’t save Verbo for offline use'); return; }
-    await this.offCheck(); const todo = (this._offMiss || []).slice(); if (!todo.length) { this.say('Everything already works offline'); return; }
-    const total = todo.reduce((a, f) => a + f[1], 0), ctl = new AbortController(), run = this._offRun = { total: total, done: 0, n: 0, of: todo.length, ctl: ctl, err: 0 };
-    this.keepData(false); this.setState({ offTick: Date.now() });
-    const c = await caches.open('verbo2-data-v1');
-    const one = async ([name, size]) => { try { const r = await fetch(name, { signal: ctl.signal }); if (!r.ok) throw new Error(r.status); await c.put(name, r); } catch (e) { if (ctl.signal.aborted) throw e; run.err++; } run.done += size; run.n++; const now = Date.now(); if (now - (run.t || 0) > 250) { run.t = now; this.setState({ offTick: now }); } };
-    try { let i = 0; const lane = async () => { while (i < todo.length && !ctl.signal.aborted) { const f = todo[i++]; await one(f); } }; await Promise.all([lane(), lane(), lane()]); } catch (e) {}
-    const stopped = ctl.signal.aborted; this._offRun = null; await this.offCheck();
-    if (stopped) this.say('Stopped. What’s already saved stays on this phone.');
-    else if (run.err) this.say(run.err === 1 ? 'One file couldn’t be saved. Try again when the connection is better.' : run.err + ' files couldn’t be saved. Try again when the connection is better.');
-    else this.say('Done. Everything in Verbo now works offline.');
-  }
-  lsPut(k, js) { try { window.localStorage.setItem(k, js); return true; } catch (e) { this.saveWarn(); return false; } }
-  saveWarn() { const now = Date.now(); if (now - (this._swAt || 0) < 20000) return; this._swAt = now; this.setState({ saveFail: now }); this.say('Your last change couldn’t be saved because this phone is out of space. Free up some space, then try again.', { label: 'Storage', fn: () => this.setState({ sheet: 'appset', setQ: '' }) }); }
   say(msg, act) {
     this._ta = act || null;
     this.setState({ toast: msg, toastHas: !!act, toastLabel: act ? act.label : '' });
@@ -5643,10 +5634,7 @@ class Component extends DCLogic {
         { isHead: false, isItem: true, label: 'About & sources', sub: 'Versions, data and licences', hasSub: true, i_info: true, go: dwGo(() => this.setState({ sheet: 'about' })) }
       ].map((x) => Object.assign({ i_prac: false, i_par: false, i_map: false, i_time: false, i_fam: false, i_tpl: false, i_cal: false, i_dl: false, i_aa: false, i_home: false, i_tabs: false, i_help: false, i_info: false, i_plan: false, i_bk: false, i_cell: false, soon: false, sub: '', hasSub: false, go: () => {} }, x)) };
     const toSet = (fn) => () => { this.setState({ sheet: null }); fn(); };
-    if (s.sheet === 'appset' && (!this._stAt || Date.now() - this._stAt > 30000)) this.stCheck();
-    const stMb = (by) => (by >= 1e9 ? (by / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(by / 1e6)) + ' MB'), stE = this._stEst, stUsed = stE && stE.usage ? stMb(stE.usage) + ' used' : '';
-    const stRow = { label: 'Storage on this phone', sub: this._stKept === true ? 'Kept safe' + (stUsed ? ' \u00B7 ' + stUsed : '') : this._stKept === false ? 'The phone may clear it if space runs low \u00B7 Tap to keep it' + (stUsed ? ' \u00B7 ' + stUsed : '') : stUsed || 'Notes, highlights and downloads', go: () => { if (this._stKept === true) this.say('Your notes and downloads are kept safe on this phone' + (stUsed ? ' (' + stUsed + ')' : '')); else this.keepData(true); } };
-    const dataRows = [{ label: 'Downloads & offline', sub: 'Make everything work offline, audio and Bibles', go: () => this.setState({ sheet: 'dls' }) }, stRow, { label: 'App lock', sub: lkOn ? 'On \u00B7 ' + (LK.scope === 'app' ? 'whole app' : 'notes and margins') : 'PIN or Face ID for your notes', go: toSet(() => { this.lkBioOk().then((ok) => this.setState({ lkBioAvail: ok })); this.setState({ lkSet: { v: 'main' } }); }) }, { label: 'Backup & sync', sub: (() => { const on = !!this.syLS('verbo2.syon'), d = Number(this.syLS('verbo2.sydirty') || 0), l = Number(this.syLS('verbo2.sylast') || 0); return on && d > l ? 'Changes not synced yet' : on ? 'Synced ' + this.bkAgo(l) : 'Sync devices, back up, export notes'; })(), go: toSet(() => this.setState({ bk: { only: null } })) }];
+    const dataRows = [{ label: 'Downloads & offline', sub: 'Make everything work offline, audio and Bibles', go: () => this.setState({ sheet: 'dls' }) }, this.stRow(s.sheet), { label: 'App lock', sub: lkOn ? 'On \u00B7 ' + (LK.scope === 'app' ? 'whole app' : 'notes and margins') : 'PIN or Face ID for your notes', go: toSet(() => { this.lkBioOk().then((ok) => this.setState({ lkBioAvail: ok })); this.setState({ lkSet: { v: 'main' } }); }) }, { label: 'Backup & sync', sub: (() => { const on = !!this.syLS('verbo2.syon'), d = Number(this.syLS('verbo2.sydirty') || 0), l = Number(this.syLS('verbo2.sylast') || 0); return on && d > l ? 'Changes not synced yet' : on ? 'Synced ' + this.bkAgo(l) : 'Sync devices, back up, export notes'; })(), go: toSet(() => this.setState({ bk: { only: null } })) }];
     const aboutRows = [['Berean Standard Bible (BSB)', 'Public domain', 'bereanbible.com via scrollmapper/bible_databases'], ['King James Version (KJV)', 'Public domain*', 'scrollmapper/bible_databases · *Crown copyright in the UK'], ['ASV', 'Public domain', 'scrollmapper/bible_databases'], ['Ang Salita ng Diyos (Tagalog)', 'CC BY-SA 4.0', 'Biblica\u00AE Open Ang Salita ng Diyos\u2122, copyright \u00A9 2009, 2011, 2014, 2025 by Biblica, Inc. Used under CC BY-SA 4.0, with its footnotes. Cross-references aren\u2019t shown.'], ['BSB audio narration (Bob Souer, Barry Hays, Jordan Gilbert)', 'Public domain (CC0)', 'Bible Hub \u00B7 streamed from OpenBible.com'], ['Ang Dating Biblia (1905, Tagalog)', 'Public domain', 'Philippine Bible Society 1905 \u00B7 text from scrollmapper/bible_databases'], ['Cross references', 'CC BY', 'OpenBible.info'], ['Topic chains (Nave’s Topical Bible)', 'Public domain · data CC BY 4.0', 'Orville J. Nave; electronic data by Brady Stephenson (github.com/BradyStephenson/bible-data)'], ['Greek & Hebrew tagging', 'CC BY 4.0', 'STEPBible.org (Tyndale House)'], ['Strong’s lexicons', 'Public domain / CC BY-SA', 'Open Scriptures'], ['People, places & events', 'CC BY-SA 4.0', 'Theographic Bible Metadata'], ['Easton’s Bible Dictionary', 'Public domain', '1897 edition'], ['Church Fathers commentary', 'Public domain only', 'HistoricalChristianFaith Commentaries-Database'], ['Matthew Henry’s Concise Commentary', 'CC0', 'lyteword/mhenry-concise · spearssoftware/open-commentaries'], ['Amplified Bible (AMP)', 'Licence needed', 'The Lockman Foundation'], ['New International Version (NIV)', 'Licence needed', 'Biblica']].map(([n, l, sr], i) => ({ name: n, lic: l, src: sr, border: i ? '1px solid ' + th.line2 : 'none' }));
     // ---- Home ----
     // ---- First-visit tips: one at a time, never over a sheet, pop-up message or another tip ----
@@ -6226,13 +6214,7 @@ class Component extends DCLogic {
         const mine = fN === 'all' || fN === 'mine' ? mineA.map((r) => ({ title: r.title, sub: r.attach ? 'Plays with ' + NAMES[r.attach.b] + ' ' + r.attach.c : 'Audio file', open: () => this.impOpen(r.id) })) : [];
         const est = this._est, free = est && est.quota ? Math.max(0, est.quota - (est.usage || 0)) : 0;
         const bibs = (s.myBibles || []).map((x) => ({ title: x.abbr + ' · your copy', sub: (x.file || '') + ' · ' + Number(x.found || 0).toLocaleString() + ' verses', del: () => this.bibDel(x.id), delLabel: 'Remove ' + x.abbr + ' from this phone' }));
-        if (this.offFiles() && (!this._offAt || Date.now() - this._offAt > 15000) && !this._offRun) this.offCheck();
-        const offF = this.offFiles(), offMiss = this._offMiss, offRun = this._offRun, offEst = this._offEst, offFree = offEst && offEst.quota ? Math.max(0, offEst.quota - (offEst.usage || 0)) : 0, offLeft = offMiss ? offMiss.reduce((a, f) => a + f[1], 0) : 0, offAll = offF ? offF.reduce((a, f) => a + f[1], 0) : 0;
-        const off = !offF ? { on: false } : offRun ? { on: true, busy: true, canGo: false, title: 'Saving everything for offline', sub: 'You can keep using Verbo while this runs.', pct: Math.min(100, Math.round(offRun.done / Math.max(1, offRun.total) * 100)), prog: fmt(offRun.done) + ' of ' + fmt(offRun.total) + ' \u00B7 ' + offRun.n + ' of ' + offRun.of + ' files', cancel: () => { if (this._offRun) this._offRun.ctl.abort(); }, iconBg: acc, iconFg: accInk }
-          : !offMiss ? { on: true, busy: false, canGo: false, title: 'Make everything work offline', sub: 'Checking what’s already on this phone\u2026', iconBg: th.line, iconFg: th.ink }
-          : !offMiss.length ? { on: true, busy: false, canGo: false, title: 'Everything works offline', sub: 'Every Bible and study pack (' + fmt(offAll) + ') is saved on this phone.', iconBg: acc, iconFg: accInk }
-          : { on: true, busy: false, canGo: true, title: 'Make everything work offline', sub: 'Saves every Bible, the lexicon, commentaries, maps and study packs. ' + fmt(offLeft) + ' to download' + (offLeft < offAll ? ' (' + fmt(offAll - offLeft) + ' already saved)' : '') + (offFree ? ' \u00B7 ' + fmt(offFree) + ' free' : '') + '.', btn: 'Download ' + fmt(offLeft), go: () => this.offStart(), iconBg: th.line, iconFg: th.ink };
-        const base = { on: true, off: off, isList: !s.audBk, isBook: !!s.audBk, total: fmt(tot) + ' used' + (free ? ' · ' + fmt(free) + ' free' : ''), hasChips: chipL.length > 2, chips: chips, folders: folders, none: !folders.length && !mine.length, mine: mine, hasMine: mine.length > 0,
+        const base = { on: true, off: this.offCard(th, acc, accInk), isList: !s.audBk, isBook: !!s.audBk, total: fmt(tot) + ' used' + (free ? ' · ' + fmt(free) + ' free' : ''), hasChips: chipL.length > 2, chips: chips, folders: folders, none: !folders.length && !mine.length, mine: mine, hasMine: mine.length > 0,
           bibs: bibs, hasBibs: bibs.length > 0, wifiOn: s.dlWifi !== false ? 'true' : 'false', wifiTrack: s.dlWifi !== false ? acc : th.line, wifiX: s.dlWifi !== false ? 23 : 3, wifi: () => this.setState({ dlWifi: this.st().dlWifi === false }), packs: () => { this.setState({ sheet: null }); this.secGo('lib', { sel: null, sheet: null }); },
           foot: app ? 'Saved audio plays with no connection and stays on this phone until you delete it.' : 'Saved audio plays with no connection. In this preview, downloads are simulated; the installed app saves the recordings on your phone.' };
         if (!s.audBk) return { audShelf: shelf, dls: base };

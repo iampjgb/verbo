@@ -2,12 +2,15 @@
 const VERSION = "__VERSION__";
 const SHELL = "verbo2-shell-" + VERSION;
 const DATA = "verbo2-data-v1";
+const PDF_FILES = ["vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js"]; // the PDF reader, kept ready so imported PDFs open offline
+const NAV_WAIT = 3000; // on a weak connection, open the saved app after 3 seconds and update it in the background
 const AUDIO = "verbo2-audio"; // narration saved from Downloads // b/ files never change content under the same name, so they are kept across updates
 const SHELL_FILES = __SHELL__;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)));
 });
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(DATA).then((c) => c.addAll(PDF_FILES)).catch(() => {})); });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith("verbo2-shell-") && k !== SHELL) await caches.delete(k);
@@ -38,13 +41,20 @@ self.addEventListener("fetch", (e) => {
 
   if (req.mode === "navigate") {
     e.respondWith((async () => {
-      try {
-        const res = await fetch(req.url, { cache: "no-store", credentials: "same-origin" }); // always the newest page when online
-        if (res.ok) (await caches.open(SHELL)).put("index.html", res.clone());
+      // Newest page when the network answers quickly; the saved page after NAV_WAIT on a slow connection, or at once when offline.
+      const net = fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(async (res) => {
+        if (res.ok) await (await caches.open(SHELL)).put("index.html", res.clone());
         return res;
+      });
+      e.waitUntil(net.catch(() => {}));
+      const saved = () => caches.match("index.html", { ignoreSearch: true });
+      let timer;
+      const late = new Promise((res) => { timer = setTimeout(async () => res((await saved()) || net), NAV_WAIT); });
+      try {
+        return await Promise.race([net, late]);
       } catch (_) {
-        return (await caches.match("index.html", { ignoreSearch: true })) || Response.error();
-      }
+        return (await saved()) || Response.error();
+      } finally { clearTimeout(timer); }
     })());
     return;
   }

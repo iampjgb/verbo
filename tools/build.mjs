@@ -41,6 +41,9 @@ for (const id of used) {
   fs.copyFileSync(src, path.join(OUT, name));
   FILES[id] = name; bytes += fs.statSync(src).size;
 }
+// Everything "Make everything work offline" saves: each data file with its size, and the PDF reader.
+const OFFLINE = Object.values(FILES).map((n) => [n, fs.statSync(path.join(OUT, n)).size])
+  .concat(['pdf.min.js', 'pdf.worker.min.js'].map((f) => ['vendor/pdfjs/' + f, fs.statSync(path.join(HERE, 'node_modules/pdfjs-dist/build', f)).size]));
 const rewrite = (s) => s.replace(/\/_blob\/([0-9a-f]{32})/g, (m, id) => (FILES[id] ? FILES[id] : m));
 markup = rewrite(markup);
 logic = rewrite(logic)
@@ -55,6 +58,7 @@ const entry = `
 import { h, Component as PC, render } from 'preact';
 import 'preact/compat';
 const FILES = ${JSON.stringify(FILES)};
+window.VB_FILES = ${JSON.stringify(OFFLINE)};
 window.VERBO_APP = true;
 const of = window.fetch.bind(window);
 window.fetch = (u, o) => { if (typeof u === 'string' && u.indexOf('/_blob/') === 0) { const id = u.slice(7); if (FILES[id]) u = FILES[id]; } return of(u, o); };
