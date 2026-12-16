@@ -22,7 +22,9 @@ function instance(text, min) {
     ['edClose(){', 'edDone(){'],
     ['edUndoTpl(a){', 'edNew(a,t){'],
     ['navContext(s){', 'download(a){'],
-    ['searchRef(raw,ver){','runSearch(a){']
+    ['searchRef(raw,ver){','runSearch(a){'],
+    ['resumeScripture(){','cycleVer(a,t){'],
+    ['loadTab(a,t,s,n){','addTab(a,t){']
   ] : [
     ['  setState(p) {', '  delMarks(keys) {'],
     [text.includes('  edHistory() {') ? '  edHistory() {' : '  edRecord() {', '  edBlockOf(node) {'],
@@ -30,7 +32,9 @@ function instance(text, min) {
     ['  edClose() {', '  edDone() {'],
     ['  edUndoTpl(id) {', '  edNew(tpl, ctx) {'],
     ['  navContext(s){', '  download(id) {'],
-    ['  searchRef(raw,ver){','  runSearch(s) {']
+    ['  searchRef(raw,ver){','  runSearch(s) {'],
+    ['  resumeScripture(){','  cycleVer(field, dir) {'],
+    ['  loadTab(list, i, flashV, quiet) {','  addTab(tb, msg) {']
   ];
   const code = pairs.map(([a,b]) => between(text,a,b)).join('\n');
   const ctx = vm.createContext({setTimeout: () => 1, clearTimeout() {}, clearInterval() {}, console});
@@ -47,6 +51,10 @@ function instance(text, min) {
       st(){return this.state}
       D(){return this.books}
       tabList(){return this.st().tabs.slice()}
+      centerTab(){}
+      finishSearch(){}
+      loadPack(){}
+      chRows(v,b,c){const row=this.P?.[v]?.b?.[b]?.[c-1];return row?row.map((x,i)=>[i+1,x]):null}
       saveTabs(list,i){this.persistedTabs={list,i}}
 
       syKeys(){return []}
@@ -113,6 +121,38 @@ function navigationRegression(x,books,code,min){
   x.jump(44,8,28,null,'Guide');x._hBusy=false;x.goBack();
   assert.equal(x.st().tabs[x.st().tabIdx].id,'guide');
   assert.equal(x.hStack().length,0,'labeled return consumes matching history');
+}
+function primaryNavigationRegression(x,books){
+  x.books=books;
+  const th={ink:'black',sub:'gray',muted:'silver',line:'gray'},accent='blue',ink='white';
+  const p=()=>x.passagePicker(x.st(),th,accent,ink);
+  const normal=[{id:'older',kind:'passage',book:0,chap:1,ver:'esv',last:10,pinned:true},{id:'recent',kind:'passage',book:44,chap:8,ver:'nasb',ver2:'esv',compare:true,y:280,last:20},{id:'lex',kind:'res',key:'lex:H430',title:'Lexicon',last:30,pinned:true}];
+  x.setState({tab:'home',tabs:normal,tabIdx:2,book:44,chap:8,ver:'bsb',compare:false});
+  x.resumeScripture();
+  assert.equal(x.st().tab,'read');assert.equal(x.st().tabs[x.st().tabIdx].id,'recent');
+  assert.equal(x.st().tabs.length,3);assert.equal(x.st().tabs[2].id,'lex');
+  assert.equal(x.st().ver,'nasb');assert.equal(x.st().ver2,'esv');assert.equal(x.st().compare,true);
+  assert.equal(x.persistedTabs.i,1);
+  x.setState({tab:'home',tabs:[normal[2]],tabIdx:0,book:44,chap:8});
+  x.resumeScripture();
+  assert.equal(x.st().tabs.length,2);assert.equal(x.st().tabs[0].id,'lex');
+  assert.equal(x.st().tabs[x.st().tabIdx].kind,'passage');assert.equal(x.st().book,44);
+  x.openPassagePicker();assert.equal(x.st().sheet,'chapters');assert.equal(p().showBook,true);
+  assert.equal(p().books.length,66);p().testaments.find(z=>z.label==='Old Testament').go();
+  assert.equal(p().books.length,39);p().testaments.find(z=>z.label==='New Testament').go();
+  assert.equal(p().books.length,27);p().books.find(z=>z.label==='John').go();
+  assert.equal(p().showChap,true);assert.equal(p().chaps.length,21);p().chaps.find(z=>z.label==='3').go();
+  assert.equal(x.st().sheet,null);assert.equal(x.st().book,42);assert.equal(x.st().chap,3);
+  x._hBusy=false;x.openPassagePicker();p().onQ({target:{value:'Rom 8:28'}});
+  assert.equal(p().directLabel,'Go to Romans 8:28');p().directGo();
+  assert.equal(x.st().book,44);assert.equal(x.st().chap,8);assert.equal(x.st().flash,28);
+  x._hBusy=false;x.openPassagePicker();p().onQ({target:{value:'John'}});
+  assert(p().books.some(z=>z.label==='John'));p().books.find(z=>z.label==='John').go();
+  p().modes.find(z=>z.label==='Verse').go();x.P={bsb:{b:[]}};x.P.bsb.b[42]=[];x.P.bsb.b[42][2]=Array(36).fill('placeholder');
+  p().chaps.find(z=>z.label==='3').go();assert.equal(p().showVerse,true);assert.equal(p().verses.length,36);
+  p().verses.find(z=>z.label==='16').go();assert.equal(x.st().book,42);assert.equal(x.st().chap,3);assert.equal(x.st().flash,16);
+  x._hBusy=false;x.openPassagePicker();p().quickBook();assert.equal(p().showChap,true);assert.equal(p().bookLabel,'John');
+  p().backBooks();assert.equal(p().showBook,true);p().nextChapter();assert.equal(x.st().chap,4);
 }
 function regression(x) {
   // canBack is called during initial render; verify it before any interaction.
@@ -185,5 +225,6 @@ for (const [name,min] of [['src/Verbo.dc.html',false],['app.js',true]]) {
   const names=JSON.parse(readable.match(/"names":\s*(\[[^\]]+\])/)[1]);
   const counts=JSON.parse(readable.match(/"counts":\s*(\[[^\]]+\])/)[1]);
   navigationRegression(instance(text,min),{names,counts},text,min);
-  console.log(name+': navigation, Scripture references, context return and edit history regression passed');
+  primaryNavigationRegression(instance(text,min),{names,counts});
+  console.log(name+': navigation, Scripture references, picker, Read resume, context return and edit history regression passed');
 }

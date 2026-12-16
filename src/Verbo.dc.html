@@ -83,7 +83,7 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 
 <div style="display:{{secRead}}">
 <sc-if value="{{dimOn}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" style="position:absolute;inset:0;z-index:5;pointer-events:none;background:{{dimBg}}"></div></sc-if><sc-if value="{{warmOn}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" style="position:absolute;inset:0;z-index:5;pointer-events:none;background:rgba(255,150,40,.16);mix-blend-mode:multiply"></div></sc-if><div style="position:absolute;top:0;left:0;right:0;z-index:{{hdrZ}};height:56px;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;background:{{th.bg}};border-bottom:1px solid {{th.line}};transform:translateY({{topY}});transition:transform .25s ease,background .25s">
-<button class="vb" onClick="{{gb.back}}" aria-label="Back" style="flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:44px;margin-left:-6px;margin-right:0;color:{{th.ink}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><sc-if value="{{isPassage}}" hint-placeholder-val="{{true}}"><button class="vb" onClick="{{chd.toggle}}" aria-expanded="{{chd.openStr}}" aria-label="{{bookName}} {{chap}}: choose a chapter" style="display:flex;align-items:center;gap:5px;min-width:0;max-width:128px;height:44px;padding:0 2px 0 4px;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:{{chd.fg}}">{{bookName}} {{chap}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{chd.chev}}"></path></svg></button>
+<button class="vb" onClick="{{gb.back}}" aria-label="Back" style="flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:44px;margin-left:-6px;margin-right:0;color:{{th.ink}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><sc-if value="{{isPassage}}" hint-placeholder-val="{{true}}"><button class="vb" onClick="{{chd.toggle}}" aria-expanded="{{chd.openStr}}" aria-label="{{bookName}} {{chap}}: choose book, chapter or verse" style="display:flex;align-items:center;gap:5px;min-width:0;max-width:128px;height:44px;padding:0 2px 0 4px;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:{{chd.fg}}">{{bookName}} {{chap}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{chd.chev}}"></path></svg></button>
 <button class="vb" onClick="{{toggleVerMenu}}" aria-label="{{verLabel}}, choose version" aria-expanded="{{verMenu}}" style="flex:none;display:flex;align-items:center;gap:3px;height:34px;margin-left:2px;padding:0 9px 0 11px;border-radius:18px;background:{{th.sub}};font-size:14px;font-weight:700">{{verLabel}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
 <div style="flex:1"></div>
 <button class="vb" onClick="{{spk.go}}" aria-label="{{spk.label}}" style="flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;color:{{spk.fg}};background:{{spk.bg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg></button>
@@ -105,9 +105,10 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 </div>
 </sc-if>
 <sc-if value="{{isPassage}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{quickShow}}" hint-placeholder-val="{{true}}"><div role="group" aria-label="Reader study shortcuts" style="position:absolute;top:max(56px,calc({{readTop}} - 16px));left:0;right:{{sp.aRight}};z-index:4;height:44px;display:flex;align-items:center;justify-content:space-around;gap:4px;padding:0 8px;background:{{th.bg}};border-bottom:1px solid {{th.line}};box-sizing:border-box"><button class="vb" onClick="{{openGuide}}" style="flex:1;min-width:0;min-height:44px;color:{{acc}};font-size:13px;font-weight:600">Chapter guide</button><button class="vb" onClick="{{quickStudy}}" style="flex:1;min-width:0;min-height:44px;color:{{acc}};font-size:13px;font-weight:600">{{quickStudyLabel}}</button><button class="vb" onClick="{{toggleCompare}}" aria-pressed="{{compareStr}}" style="flex:1;min-width:0;min-height:44px;color:{{acc}};font-size:13px;font-weight:600">{{quickCompareLabel}}</button></div></sc-if>
 <div ref="{{bibleProgressMount}}" style="position:absolute;right:calc({{sp.aRight}} + 14px);top:{{progressTop}};z-index:4;pointer-events:none"></div>
 <div class="scroll" ref="{{setScroller}}" onScroll="{{onScroll}}" onTouchStart="{{touchStart}}" onTouchMove="{{touchMove}}" onTouchEnd="{{touchEnd}}" onTouchCancel="{{touchEnd}}" style="touch-action:pan-y pinch-zoom;position:absolute;top:0;left:0;right:{{sp.aRight}};bottom:{{sp.aBottom}};overflow-y:auto;padding:0 22px {{sp.aPad}}">
-<div style="height:{{readTop}}"></div>
+<div style="height:calc({{readTop}} + {{quickOffset}})"></div>
 <sc-if value="{{showNotice}}" hint-placeholder-val="{{false}}"><div style="margin-bottom:16px;padding:10px 12px;border-radius:10px;background:{{th.sub}};font-size:13px;line-height:1.45;color:{{th.chipInk}}">{{notice}}</div></sc-if>
 <h1 style="margin:2px 108px 18px 0;min-height:24px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">{{bookName}} {{chap}}</h1><sc-if value="{{tkey.show}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:2px 0 12px;padding:8px 12px;border-radius:12px;background:{{th.sub}};font-family:Inter,sans-serif;font-size:12.5px;font-weight:600"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:{{th.muted}}">Key</span><sc-for list="{{tkey.items}}" as="ki" hint-placeholder-count="3"><span style="display:inline-flex;align-items:center;gap:5px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:5px;background:{{ki.c}}"></span>{{ki.t}}</span></sc-for></div></sc-if>
 <sc-if value="{{oldChips}}" hint-placeholder-val="{{false}}">
@@ -126,7 +127,7 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 </sc-if>
 
 <sc-if value="{{compare}}" hint-placeholder-val="{{false}}">
-<div style="position:sticky;top:{{stickyTop}}px;z-index:2;display:grid;grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);align-items:center;gap:4px;margin:0 -22px 6px;padding:4px 10px;background:{{th.bg}};border-bottom:1px solid {{th.line}};transition:top .25s">
+<div style="position:sticky;top:{{quickStickyTop}};z-index:2;display:grid;grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);align-items:center;gap:4px;margin:0 -22px 6px;padding:4px 10px;background:{{th.bg}};border-bottom:1px solid {{th.line}};transition:top .25s">
 <div style="display:flex;align-items:center;min-width:0"><button class="vb" onClick="{{openVersions}}" aria-label="{{colA}}, choose left version" style="display:flex;align-items:center;gap:4px;height:36px;padding:0 6px;font-size:12.5px;font-weight:700;letter-spacing:.05em;color:{{acc}}">{{colA}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>
 <button class="vb" onClick="{{swapCols}}" aria-label="Swap left and right versions" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:18px;background:{{th.sub}};color:{{acc}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"></path><path d="M3 8h14"></path><path d="m17 20 4-4-4-4"></path><path d="M21 16H7"></path></svg></button>
 <div style="display:flex;align-items:center;justify-content:flex-end;min-width:0"><button class="vb" onClick="{{openCompareWith}}" aria-label="{{colB}}, choose right version" style="display:flex;align-items:center;gap:4px;height:36px;padding:0 6px;font-size:12.5px;font-weight:700;letter-spacing:.05em;color:{{acc}}">{{colB}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>
@@ -563,26 +564,21 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 
 <sc-if value="{{sheetChapters}}" hint-placeholder-val="{{false}}">
 <div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:8px 16px 24px">
-<sc-if value="{{showChapterGrid}}" hint-placeholder-val="{{true}}">
-<div style="display:flex;align-items:center;margin-bottom:8px"><button class="vb" onClick="{{openBookList}}" style="display:flex;align-items:center;gap:4px;height:40px;font-size:14px;font-weight:600;color:{{acc}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>All books</button><span style="flex:1"></span><sc-if value="{{singleTab}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{newTabPick}}" style="display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:{{th.sub}};font-size:13.5px;font-weight:600;color:{{acc}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Open in a new tab</button></sc-if></div>
-<div style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:8px">
-<sc-for list="{{chapters}}" as="c" hint-placeholder-count="21"><button class="vb" onClick="{{c.pick}}" aria-current="{{c.cur}}" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;background:{{c.bg}};color:{{c.fg}};font-size:16px;font-weight:600">{{c.n}}</button></sc-for>
-</div>
-</sc-if>
-<sc-if value="{{showBooks}}" hint-placeholder-val="{{false}}">
-<sc-for list="{{testaments}}" as="tm" hint-placeholder-count="2">
-<h3 style="margin:10px 0 0;font-size:20px;font-weight:700">{{tm.title}}</h3>
-<sc-for list="{{tm.groups}}" as="gr" hint-placeholder-count="3">
-<div style="display:flex;align-items:baseline;gap:8px;margin:14px 0 0"><span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{acc}}">{{gr.title}}</span><span style="font-size:12px;color:{{th.muted}}">{{gr.sub}}</span></div>
-<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:6px;margin-top:8px">
-<sc-for list="{{gr.books}}" as="bo" hint-placeholder-count="4"><button class="vb" onClick="{{bo.pick}}" aria-current="{{bo.cur}}" style="display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid {{th.line}};background:{{bo.bg}};font-size:14px;font-weight:600;color:{{bo.fg}}">{{bo.name}}</button></sc-for>
-</div>
-</sc-for>
-<div style="height:14px"></div>
-</sc-for>
-</sc-if>
-</div>
-</sc-if>
+<input type="search" aria-label="Find book or passage" placeholder="Book or reference, e.g. Rom 8:28" value="{{picker.q}}" onInput="{{picker.onQ}}" onKeyDown="{{picker.onKey}}" style="box-sizing:border-box;width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid {{th.line}};background:{{th.sub}};font:inherit;font-size:16px;color:{{th.ink}}">
+<sc-if value="{{picker.direct}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{picker.directGo}}" style="display:block;width:100%;min-height:46px;margin-top:8px;padding:8px 12px;border-radius:10px;background:{{acc}};color:{{accInk}};font-weight:600;text-align:left">{{picker.directLabel}}</button></sc-if>
+<sc-if value="{{picker.showBook}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{picker.showQuick}}" hint-placeholder-val="{{true}}"><div style="display:flex;align-items:center;gap:6px;margin-top:8px"><button class="vb" onClick="{{picker.prevChapter}}" disabled="{{picker.prevDisabled}}" aria-label="Previous chapter" style="min-width:44px;height:44px;color:{{acc}};background:{{th.sub}};border-radius:8px;font-weight:700">‹</button><button class="vb" onClick="{{picker.quickBook}}" style="flex:1;min-height:44px;border-radius:8px;background:{{th.sub}};color:{{acc}};font-weight:600">{{picker.quickBookLabel}}</button><button class="vb" onClick="{{picker.nextChapter}}" disabled="{{picker.nextDisabled}}" aria-label="Next chapter" style="min-width:44px;height:44px;color:{{acc}};background:{{th.sub}};border-radius:8px;font-weight:700">›</button></div></sc-if>
+<sc-if value="{{picker.showRecent}}" hint-placeholder-val="{{true}}"><h3 style="font-size:13px;color:{{th.muted}};margin:16px 0 6px">Recent passages</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{picker.recent}}" as="prc" hint-placeholder-count="3"><button class="vb" onClick="{{prc.go}}" style="min-height:40px;padding:0 10px;border-radius:10px;background:{{th.sub}};color:{{acc}};font-size:13px;font-weight:600">{{prc.label}}</button></sc-for></div></sc-if>
+<div role="group" aria-label="Testament" style="display:flex;gap:4px;margin:12px 0 8px"><sc-for list="{{picker.testaments}}" as="pt" hint-placeholder-count="3"><button class="vb" onClick="{{pt.go}}" aria-pressed="{{pt.on}}" style="flex:1;min-height:44px;padding:4px 6px;border-radius:8px;font-size:12px;font-weight:600;color:{{pt.fg}};background:{{pt.bg}}">{{pt.label}}</button></sc-for></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><sc-for list="{{picker.books}}" as="pbk" hint-placeholder-count="8"><button class="vb" onClick="{{pbk.go}}" aria-label="{{pbk.aria}}" aria-current="{{pbk.on}}" style="min-height:44px;padding:8px 10px;border:1px solid {{th.line}};border-radius:10px;text-align:left;font-size:14px;font-weight:600;background:{{pbk.bg}};color:{{pbk.fg}}">{{pbk.label}}</button></sc-for></div>
+<sc-if value="{{picker.showEmpty}}" hint-placeholder-val="{{false}}"><p style="color:{{th.muted}};font-size:14px">No matching book or valid passage.</p></sc-if></sc-if>
+<sc-if value="{{picker.showChap}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px"><button class="vb" onClick="{{picker.backBooks}}" style="min-height:44px;font-weight:600;color:{{acc}}">‹ Books</button><strong style="font-size:16px">{{picker.bookLabel}}</strong></div>
+<div role="group" aria-label="Choose chapter or verse" style="display:flex;gap:6px;margin-bottom:10px"><sc-for list="{{picker.modes}}" as="pm" hint-placeholder-count="2"><button class="vb" onClick="{{pm.go}}" aria-pressed="{{pm.on}}" style="flex:1;min-height:44px;border-radius:10px;background:{{pm.bg}};color:{{pm.fg}};font-weight:600">{{pm.label}}</button></sc-for></div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px"><sc-for list="{{picker.chaps}}" as="pc" hint-placeholder-count="15"><button class="vb" onClick="{{pc.go}}" aria-label="{{pc.aria}}" aria-current="{{pc.on}}" style="height:48px;border-radius:10px;background:{{pc.bg}};color:{{pc.fg}};font-size:16px;font-weight:600">{{pc.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{picker.showVerse}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px"><button class="vb" onClick="{{picker.backChaps}}" style="min-height:44px;color:{{acc}};font-weight:600">‹ Chapters</button><strong>{{picker.chapterLabel}}</strong></div><button class="vb" onClick="{{picker.openChapter}}" style="display:block;width:100%;min-height:44px;margin-bottom:8px;border-radius:10px;background:{{th.sub}};color:{{acc}};font-weight:600">Open chapter</button><sc-if value="{{picker.hasVerses}}" hint-placeholder-val="{{true}}"><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px"><sc-for list="{{picker.verses}}" as="pvx" hint-placeholder-count="15"><button class="vb" onClick="{{pvx.go}}" aria-label="{{pvx.aria}}" aria-current="{{pvx.on}}" style="height:48px;border-radius:10px;background:{{pvx.bg}};color:{{pvx.fg}};font-weight:600">{{pvx.label}}</button></sc-for></div></sc-if><sc-if value="{{picker.loadingVerses}}" hint-placeholder-val="{{false}}"><p style="font-size:14px;color:{{th.muted}}">Verse numbers are loading. You can open the chapter or enter a reference above.</p></sc-if></sc-if>
+<sc-if value="{{picker.canNew}}" hint-placeholder-val="{{true}}"><button class="vb" onClick="{{picker.newTab}}" style="min-height:44px;margin-top:12px;color:{{acc}};font-size:14px;font-weight:600">+ Open in a new tab</button></sc-if>
+</div></sc-if>
 
 <sc-if value="{{sheetTpl}}" hint-placeholder-val="{{false}}">
 <div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:0 16px 20px">
@@ -3774,7 +3770,7 @@ class Component extends DCLogic {
     }
     this.loadTab(list, i);
     this.setState({ freshTab: fid, freshFrom: from > i ? from - 1 : from });
-    setTimeout(() => this.setState({ sheet: 'chapters', showBooks: true, pickBook: null }), 60);
+    setTimeout(() => this.openPassagePicker(), 60);
     this.say('New tab · choose a book');
   }
   // ---- Library resources open their own content in a resource tab, and reopen where you left off ----
@@ -3833,8 +3829,57 @@ class Component extends DCLogic {
     const clean = Object.assign({}, tb); delete clean.closedAt;
     this.addTab(clean, 'Tab restored');
   }
+  resumeScripture(){
+    const s=this.st(),active=s.tabs?.[s.tabIdx||0];
+    if(!active||active.kind!=='res'){
+      this.secGo('read',{sheet:null,sel:null,hide:false,imp:null,impToc:false,chDrop:false,layMenu:false,verMenu:false});
+      return;
+    }
+    const list=s.tab==='read'?this.tabList():s.tabs.slice();
+    let at=-1;list.forEach((x,i)=>{if(x.kind!=='res'&&(at<0||(x.last||0)>(list[at].last||0)))at=i;});
+    if(at<0){at=list.length;list.push({id:'t'+Date.now()+Math.random().toString(36).slice(2,6),kind:'passage',book:s.book,chap:s.chap,ver:s.ver||'bsb',ver2:s.ver2,compare:!!s.compare,y:0,last:Date.now()});}
+    if(s.tab==='search'&&this.finishSearch)this.finishSearch(s.q);
+    this.loadTab(list,at,null,true);
+    if(s.imp||s.chDrop||s.layMenu||s.verMenu)this.setState({imp:null,impToc:false,chDrop:false,layMenu:false,verMenu:false});
+  }
+  openPassagePicker(bookFirst=true){
+    const s=this.st();
+    this.setState({sheet:'chapters',sel:null,pickBook:null,showBooks:bookFirst,pickStage:bookFirst?'books':'chapters',pickMode:'chapter',pickQ:'',pickChap:null,pickTestament:'all',chDrop:false,layMenu:false,verMenu:false,hide:false});
+  }
+  passagePicker(s,th,acc,accInk){
+    const {names,counts}=this.D(),book=s.pickBook??s.book,stage=s.pickStage||(s.showBooks?'books':'chapters'),mode=s.pickMode||'chapter',q=s.pickQ||'',term=q.trim().toLowerCase(),testament=s.pickTestament||(s.book<39?'ot':'nt'),chapter=s.pickChap||s.chap;
+    const go=(b,c,v,end=null)=>this.jump(b,c,v,{pickBook:null,showBooks:false,pickStage:null,pickQ:'',pickChap:null,pickMode:'chapter',...(end!=null?{flash:[v,end]}:{})},'Passage picker');
+    const setStage=(next)=>this.setState({pickStage:next,showBooks:next==='books',pickQ:''});
+    const chooseBook=b=>this.setState({pickBook:b,pickStage:'chapters',showBooks:false,pickChap:null,pickQ:'',pickTestament:b<39?'ot':'nt'});
+    const chooseChap=c=>{if(mode==='chapter'){go(book,c,null);return;}this.loadPack(s.ver==='orig'?'bsb':s.ver);this.loadPack('bsb');this.setState({pickChap:c,pickStage:'verses',showBooks:false,pickQ:''});};
+    const direct=this.searchRef(q,s.ver),bookAlias=term&&!direct?this.searchRef(q+' 1',s.ver):null;
+    const matches=(i)=>!term?(testament==='all'||(i<39?'ot':'nt')===testament):names[i].toLowerCase().includes(term)||bookAlias?.b===i;
+    const books=names.map((name,i)=>({name,i})).filter(x=>matches(x.i)).map(x=>({label:x.name,aria:x.name,on:x.i===book?'true':'false',bg:x.i===book?th.sub:'transparent',fg:x.i===book?acc:th.ink,go:()=>chooseBook(x.i)}));
+    const recent=[{book:s.book,chap:s.chap},...(s.tabs||[]).filter(x=>x.kind!=='res').sort((x,y)=>(y.last||0)-(x.last||0)),...(s.recent||[]).filter(x=>x.kind!=='res')].filter((x,i,all)=>names[x.book]&&x.chap>0&&x.chap<=counts[x.book]&&all.findIndex(y=>y.book===x.book&&y.chap===x.chap)===i).slice(0,5).map(x=>({label:names[x.book]+' '+x.chap,go:()=>go(x.book,x.chap,null)}));
+    const chip=(n,on,label,action)=>({label:String(n),aria:label,on:on?'true':'false',bg:on?acc:th.sub,fg:on?accInk:th.ink,go:action});
+    const chaps=Array.from({length:counts[book]||0},(_,i)=>chip(i+1,book===s.book&&i+1===s.chap,names[book]+' chapter '+(i+1),()=>chooseChap(i+1)));
+    const rows=stage==='verses'?(this.chRows(s.ver==='orig'?'bsb':s.ver,book,chapter)||this.chRows('bsb',book,chapter)):null;
+    const fallback=stage==='verses'&&typeof verboGuideSlots!=='undefined'?verboGuideSlots[book]?.[chapter-1]?.length:0;
+    const nums=rows?rows.map(x=>x[0]):Array.from({length:fallback||0},(_,i)=>i+1);
+    const verses=nums.map(n=>chip(n,book===s.book&&chapter===s.chap&&s.sel===n,names[book]+' '+chapter+':'+n,()=>go(book,chapter,n)));
+    const prev=s.chap>1?[s.book,s.chap-1]:s.book>0?[s.book-1,counts[s.book-1]]:null,next=s.chap<counts[s.book]?[s.book,s.chap+1]:s.book<65?[s.book+1,1]:null;
+    const directLabel=direct?names[direct.b]+' '+direct.c+(direct.v!=null?':'+direct.v:'')+(direct.end!=null&&direct.end!==direct.v?'–'+direct.end:''):'';
+    const directGo=()=>{if(direct)go(direct.b,direct.c,direct.v,direct.end);};
+    return {q,onQ:e=>this.setState({pickQ:e.target.value,pickStage:'books',showBooks:true}),onKey:e=>{if(e.key==='Enter'&&direct){e.preventDefault();directGo();}},direct:!!direct,directLabel:'Go to '+directLabel,directGo,books:books,chaps:chaps,verses:verses,hasVerses:verses.length>0,loadingVerses:!verses.length,canNew:!s.freshTab,showBook:stage==='books',showChap:stage==='chapters'&&!term,showVerse:stage==='verses'&&!term,showRecent:stage==='books'&&!term&&recent.length>0,recent,quickBookLabel:'Chapters of '+names[s.book],quickBook:()=>chooseBook(s.book),showQuick:stage==='books'&&!term,prevChapter:prev?()=>go(prev[0],prev[1],null):null,nextChapter:next?()=>go(next[0],next[1],null):null,prevDisabled:!prev,nextDisabled:!next,showEmpty:stage==='books'&&!!term&&!direct&&!books.length,bookLabel:names[book],chapterLabel:names[book]+' '+chapter,backBooks:()=>setStage('books'),backChaps:()=>setStage('chapters'),openChapter:()=>go(book,chapter,null),testaments:[['ot','Old Testament'],['nt','New Testament'],['all','All']].map(([id,label])=>({label,on:testament===id?'true':'false',bg:testament===id?th.sub:'transparent',fg:testament===id?acc:th.muted,go:()=>this.setState({pickTestament:id,pickQ:'',pickStage:'books',showBooks:true})})),modes:[['chapter','Chapter'],['verse','Verse']].map(([id,label])=>({label,on:mode===id?'true':'false',bg:mode===id?th.sub:'transparent',fg:mode===id?acc:th.muted,go:()=>this.setState({pickMode:id})})),newTab:()=>this.newTab()};
+  }
+  readerQuickStudy(){
+    const s=this.st(),verse=s.sel||this.spReaderVerse?.()||1;
+    if(typeof verboResearchOpen==='function'){verboResearchOpen(this,'guide',{b:s.book,c:s.chap,v:verse});return;}
+    this.setState({sheet:'guide',guideTab:'Outline',guideSeen:true,guideSec:null,sheetFull:false,expand:{}});
+  }
+  readerStudyLabel(s){
+    const slug=this.D().names[s.book]?.toLowerCase().replace(/[^a-z0-9]/g,'');
+    const has=typeof verboBuiltinRecords!=='undefined'&&verboBuiltinRecords.some(x=>new RegExp('^verbo-'+slug+'-pilot-v[0-9]+$').test(x.id));
+    return has?'Exegesis':'Passage guide';
+  }
   secGo(tab, extra) {
     const s = this.st();
+    if(s.tab==='read'&&tab!=='read'&&!s.imp&&s.tabs?.length){const tabs=this.tabList();this.setState({tabs});this.saveTabs(tabs,s.tabIdx||0,s.recent||[]);}
     this._secY = this._secY || {};
     const els = (t) => ({ home: [this.homeScroll], read: [this.scroller, this.resScroller], lib: [this.libScroll], search: [this.searchScroll], notes: [this.notesScroll] })[t] || [];
     this._secY[s.tab] = els(s.tab).map((e) => (e ? e.scrollTop : 0));
@@ -4324,7 +4369,7 @@ class Component extends DCLogic {
   }
   snap(sx, yx) {
     const s = sx || this.st();
-    return { imp: s.imp || null, rp: s.rp || null, pvs: s.pvs || null, tab: s.tab, book: s.book, chap: s.chap, sel: s.sel, sheet: s.sheet, studyTab: s.studyTab, detail: s.detail, ent: s.ent, lexId: s.lexId, lexForm: s.lexForm, pickBook: s.pickBook, showBooks: s.showBooks, aboutOpen: s.aboutOpen, biTab: s.biTab, guideTab: s.guideTab, sheetFull: s.sheetFull, guideSec: s.guideSec, q: s.q, expand: s.expand, ver: s.ver, ver2: s.ver2, compare: s.compare, flash: null, y: yx != null ? yx : this.scroller ? this.scroller.scrollTop : 0 };
+    return { imp: s.imp || null, rp: s.rp || null, pvs: s.pvs || null, tab: s.tab, book: s.book, chap: s.chap, sel: s.sel, sheet: s.sheet, studyTab: s.studyTab, detail: s.detail, ent: s.ent, lexId: s.lexId, lexForm: s.lexForm, pickBook: s.pickBook, showBooks: s.showBooks, pickStage:s.pickStage,pickMode:s.pickMode,pickQ:s.pickQ,pickChap:s.pickChap,pickTestament:s.pickTestament, aboutOpen: s.aboutOpen, biTab: s.biTab, guideTab: s.guideTab, sheetFull: s.sheetFull, guideSec: s.guideSec, q: s.q, expand: s.expand, ver: s.ver, ver2: s.ver2, compare: s.compare, flash: null, y: yx != null ? yx : this.scroller ? this.scroller.scrollTop : 0 };
   }
   // Screen history for the Back button at the top of every page. A screen is the tab plus whatever page or panel is open over it.
   hKey(s) { return [s.tab, s.tab === 'read' ? s.tabs?.[s.tabIdx||0]?.id || '' : '', s.tab === 'read' ? s.tabs?.[s.tabIdx||0]?.key || '' : '', s.sheet || '', s.ent ? s.ent.k + '.' + s.ent.i : '', s.lexId || '', s.rp ? (s.rp.v || '') + '.' + (s.rp.id || '') : '', s.pr ? s.pr.v || 'hub' : '', s.bk ? 1 : '', s.calOn ? 1 : '', s.cgOn ? 1 : '', s.iv ? 1 : '', s.xp ? 1 : '', s.pv ? 1 : '', s.pvs ? 1 : '', s.imp || '', s.cc ? 1 : '', s.chain ? 1 : ''].join('|'); }
@@ -5932,10 +5977,11 @@ class Component extends DCLogic {
       const openT = (id) => { showTab(); const r0 = { drwEnt: false, chDet: null, qOpen: null }; if (id === 'guide') { this.setState(Object.assign({ sheet: 'guide', guideTab: this.st().guideTab || 'Outline', guideSeen: true, sheetFull: false, expand: {}, chDrop: false, sel: null, mw: null }, r0)); return; } if (id === 'people') this.xpLoad(); if (id === 'lib' && this.cxLoad) this.cxLoad(); this.setState(Object.assign({ sheet: 'chtool', chTab: id, chDrop: false, sel: null, mw: null, expand: {} }, r0)); };
       return { ck: ck, pre: pre, tv: tv, OT: OT, rows: rows, vt: vt, snip: snip, parsU: parsU, xk: xk, notes: notes, mk: mk, evs: evs, plansHere: plansHere, memHere: memHere, mediaHere: mediaHere, origOK: origOK, has: has, openT: openT, np: this._chd.np, nm: this._chd.nm };
     })() : null;
-    const sheetTitles = { ephPublication:s.ephPublicationTitle||'Publication tools', cellplan: 'Plan this week\u2019s study', cellnew: 'Start a cell group', celljoin: 'Join a cell group', cellinvite: 'Invite members', cellmore: (s.cell || {}).name || 'Cell group', hwadd: 'Add a widget', hwopt: (() => { const w = (this.st().homeW || []).find((x) => x.id === this.st().hwSel); return w ? this.hwName(w.k) : 'Widget'; })(), cellpray: 'Add a prayer request', cgsoon: 'Cell groups', fn: s.fnAt ? 'Note on ' + NAMES[s.fnAt.b] + ' ' + s.fnAt.c + ':' + ((((this.P || {})[s.fnAt.vid] || {}).fn || {})[s.fnAt.b + ':' + s.fnAt.c] || [])[s.fnAt.i]?.[0] : 'Note', bimp: 'Adding your ' + ((VL.find((x) => x.id === (s.bi || {}).vid) || {}).abbr || 'Bible'), getver: 'Add the ' + ((VL.find((x) => x.id === s.getVer) || {}).abbr || 'Bible'), dls: s.audBk ? (NAMES[+s.audBk.split(':')[1]] || 'Audio') : 'Audio & downloads', trash: 'Recently deleted', dlpick: 'Download narration', ttsrc: 'Who reads aloud', vshare: 'Share ' + (s.sel != null ? NAMES[s.book] + ' ' + s.chap + ':' + s.sel : 'verse'), impaudio: ((s.imports || []).find((x) => x.id === s.impA) || {}).title || 'Audio', chains: s.sel != null ? 'Topic chains through ' + NAMES[s.book] + ' ' + s.chap + ':' + s.sel : 'Topic chains', chainlist: s.chain ? this.chainName(s.chain.src, s.chain.id) : 'Chain', topic: s.sel != null && s.tab === 'read' ? 'Topic for ' + NAMES[s.book] + ' ' + s.chap + ':' + s.sel : 'Topics', tpedit: s.tpEdit && s.tpEdit.id ? 'Edit topic' : 'New topic', hlkey: 'Colour key', fedit: s.fEdit && s.fEdit.id ? 'Rename folder' : 'New folder', fmove: 'Move to folder', fdel: 'Delete folder', chtool: 'Chapter tools', versions: s.pickFor === 'b' ? 'Compare with' : 'Choose a version', chapters: s.showBooks ? 'Books of the Bible' : NAMES[pb],  study: 'Study ' + refOf(s.sel), settings: 'Reading settings', appset: 'Settings', entity: s.ent && s.ent.k === 't' ? 'Topic' : 'People & Places', lex: 'Lexicon', bookintro: 'About ' + bk, chapctx: bk + ' ' + s.chap + ' · Context', guide: bk + ' ' + s.chap + ' · Chapter guide', tabs: 'Tabs (' + tabsAll.length + ')', mark: mk.ref || '', tpl: s.tplApplyTo ? 'Choose a method' : 'New study', tplmgr: 'Templates', tplname: 'Save as template', about: 'About & sources' };
+    const sheetTitles = { ephPublication:s.ephPublicationTitle||'Publication tools', cellplan: 'Plan this week\u2019s study', cellnew: 'Start a cell group', celljoin: 'Join a cell group', cellinvite: 'Invite members', cellmore: (s.cell || {}).name || 'Cell group', hwadd: 'Add a widget', hwopt: (() => { const w = (this.st().homeW || []).find((x) => x.id === this.st().hwSel); return w ? this.hwName(w.k) : 'Widget'; })(), cellpray: 'Add a prayer request', cgsoon: 'Cell groups', fn: s.fnAt ? 'Note on ' + NAMES[s.fnAt.b] + ' ' + s.fnAt.c + ':' + ((((this.P || {})[s.fnAt.vid] || {}).fn || {})[s.fnAt.b + ':' + s.fnAt.c] || [])[s.fnAt.i]?.[0] : 'Note', bimp: 'Adding your ' + ((VL.find((x) => x.id === (s.bi || {}).vid) || {}).abbr || 'Bible'), getver: 'Add the ' + ((VL.find((x) => x.id === s.getVer) || {}).abbr || 'Bible'), dls: s.audBk ? (NAMES[+s.audBk.split(':')[1]] || 'Audio') : 'Audio & downloads', trash: 'Recently deleted', dlpick: 'Download narration', ttsrc: 'Who reads aloud', vshare: 'Share ' + (s.sel != null ? NAMES[s.book] + ' ' + s.chap + ':' + s.sel : 'verse'), impaudio: ((s.imports || []).find((x) => x.id === s.impA) || {}).title || 'Audio', chains: s.sel != null ? 'Topic chains through ' + NAMES[s.book] + ' ' + s.chap + ':' + s.sel : 'Topic chains', chainlist: s.chain ? this.chainName(s.chain.src, s.chain.id) : 'Chain', topic: s.sel != null && s.tab === 'read' ? 'Topic for ' + NAMES[s.book] + ' ' + s.chap + ':' + s.sel : 'Topics', tpedit: s.tpEdit && s.tpEdit.id ? 'Edit topic' : 'New topic', hlkey: 'Colour key', fedit: s.fEdit && s.fEdit.id ? 'Rename folder' : 'New folder', fmove: 'Move to folder', fdel: 'Delete folder', chtool: 'Chapter tools', versions: s.pickFor === 'b' ? 'Compare with' : 'Choose a version', chapters: 'Go to passage',  study: 'Study ' + refOf(s.sel), settings: 'Reading settings', appset: 'Settings', entity: s.ent && s.ent.k === 't' ? 'Topic' : 'People & Places', lex: 'Lexicon', bookintro: 'About ' + bk, chapctx: bk + ' ' + s.chap + ' · Context', guide: bk + ' ' + s.chap + ' · Chapter guide', tabs: 'Tabs (' + tabsAll.length + ')', mark: mk.ref || '', tpl: s.tplApplyTo ? 'Choose a method' : 'New study', tplmgr: 'Templates', tplname: 'Save as template', about: 'About & sources' };
     const sheetHs = { ephPublication: 560, appset: 720, cellplan: 720, cellnew: 320, celljoin: 320, cellinvite: 420, cellmore: 380, hwadd: 600, hwopt: 680, cellpray: 340, cgsoon: 250, fn: 300, bimp: 520, getver: 470, dls: 720, dlpick: 380, trash: 640, ttsrc: 440, vshare: 560, impaudio: 340, chains: 640, chainlist: 640, topic: 620, tpedit: 560, hlkey: 720, fedit: 400, fmove: 520, fdel: 340, about: 720, tpl: 700, tplmgr: 720, tplname: 360, mark: 560, tabs: 640, bookintro: 720, chapctx: 700, entity: 680, lex: 680, versions: 430, chapters: 620, note: 660, study: 660, settings: 560 };
-    const navC = (t) => (s.tab === t ? acc : th.muted);
-    const navCur = (t) => (s.tab === t ? 'page' : 'false');
+    const destination=s.tab==='read'&&activeRes||s.imp?'lib':s.tab;
+    const navC = (t) => (destination === t ? acc : th.muted);
+    const navCur = (t) => (destination === t ? 'page' : 'false');
 
     return {
       th: th, acc: acc, accInk: accInk, hw: this.hwModel(th, acc, accInk), sheetHwAdd: s.sheet === 'hwadd', sheetHwOpt: s.sheet === 'hwopt', hwo: s.sheet === 'hwopt' ? this.hwOpt(th, acc, accInk) : { groups: [], prList: [] }, panBg: panBg, panInk: panInk, panBtnBg: panBtnBg, panBtnFg: panBtnFg, font: font, fs: fs, fsCompare: Math.max(13, fs - 3), lh: lh, titleFs: Math.round(fs * 1.5), headFs: Math.max(15, Math.round(fs * 0.95 * 10) / 10), headSmFs: Math.max(11, Math.round(fs * 0.66)), numFs: Math.max(10, Math.round(fs * 0.62 * 10) / 10),
@@ -5946,7 +5992,7 @@ class Component extends DCLogic {
       secRead: s.tab === 'read' ? 'contents' : 'none', secLib: s.tab === 'lib' ? 'contents' : 'none', secSearch: s.tab === 'search' ? 'contents' : 'none', secNotes: s.tab === 'notes' ? 'contents' : 'none',
       verses: verses, single: !compare, compare: compare, colA: verLabel, colB: abbrOf(ver2), showNums: s.nums,
       showNotice: !!notice, notice: notice,
-      hdrZ: (s.chDrop || s.layMenu || s.verMenu) && s.tab === 'read' && !s.sheet ? 16 : 5, topY: hideChrome ? '-100%' : '0', navY: s.imp&&/^verbo-ephesians-pilot-v\d+$/.test(s.imp.id)?'0':hideChrome ? '100%' : '0', stickyTop: hideChrome ? 0 : (tabsAll.filter((x) => x.id !== s.freshTab).length > 1 ? 96 : 56),
+      hdrZ: (s.chDrop || s.layMenu || s.verMenu) && s.tab === 'read' && !s.sheet ? 16 : 5, topY: hideChrome ? '-100%' : '0', navY: s.imp&&/^verbo-ephesians-pilot-v\d+$/.test(s.imp.id)?'0':hideChrome ? '100%' : '0', stickyTop: hideChrome ? 0 : (tabsAll.filter((x) => x.id !== s.freshTab).length > 1 ? 96 : 56), quickStickyTop:hideChrome?'0px':tabsAll.filter(x=>x.id!==s.freshTab).length>1?'max(100px,calc(var(--vb-top,112px) + 28px))':'100px',
       actionsBottom: s.imp&&/^verbo-ephesians-pilot-v\d+$/.test(s.imp.id)?74:hideChrome ? 14 : 74,
       onScroll: (e) => {
         const y = e.currentTarget.scrollTop, last = this._y || 0;
@@ -5959,7 +6005,8 @@ class Component extends DCLogic {
       },
       compareStr: compare ? 'true' : 'false', compareColor: s.compare || s.split ? accInk : th.ink, compareBg: s.compare || s.split ? acc : 'transparent',
       toggleCompare: () => this.setState({ compare: !this.st().compare }),
-      openChapters: () => this.setState({ sheet: 'chapters', sel: null, pickBook: null, showBooks: false }),
+      openChapters: () => this.openPassagePicker(),
+      picker:s.sheet==='chapters'?this.passagePicker(s,th,acc,accInk):null, quickStudy:()=>this.readerQuickStudy(),quickStudyLabel:this.readerStudyLabel(s),quickShow:!hideChrome&&!s.jp&&!s.cv,quickOffset:s.jp||s.cv?'0px':'44px',quickCompareLabel:s.compare?'Single view':'Compare',
       showBooks: !!s.showBooks, showChapterGrid: !s.showBooks, testaments: testaments, openBookList: () => this.setState({ showBooks: true }),
       openVersions: () => this.setState({ sheet: 'versions', pickFor: 'main', verMenu: false }),
       tabsY: hideChrome ? '-140%' : '0', stripDisp: tabsAll.filter((x) => x.id !== s.freshTab).length > 1 ? 'flex' : 'none', readTop: tabsAll.filter((x) => x.id !== s.freshTab).length > 1 ? '112px' : '72px', singleTab: tabsAll.length < 2 && !s.freshTab, newTabPick: () => this.newTab(),
@@ -5996,7 +6043,7 @@ class Component extends DCLogic {
       openCompareWith: () => this.setState({ sheet: 'versions', pickFor: 'b' }),
       openSettings: () => this.setState({ sheet: 'settings' }), openAppSet: () => this.setState({ sheet: 'appset', setQ: '' }),
       setScroller: (el) => { this.scroller = el;this.readerProgressSchedule(); },
-      bibleProgressMount:el=>this.readerProgressMount(el,'bible',th,acc),ephProgressMount:el=>this.readerProgressMount(el,'eph',th,acc),progressTop:hideChrome?'4px':(tabsAll.filter(x=>x.id!==s.freshTab).length>1?'100px':'60px'),
+      bibleProgressMount:el=>this.readerProgressMount(el,'bible',th,acc),ephProgressMount:el=>this.readerProgressMount(el,'eph',th,acc),progressTop:hideChrome?'4px':(tabsAll.filter(x=>x.id!==s.freshTab).length>1?'calc(var(--vb-top,112px) + 32px)':'104px'),
       prevLabel: s.chap > 1 ? bk + ' ' + (s.chap - 1) : (s.book > 0 ? NAMES[s.book - 1] + ' ' + COUNTS[s.book - 1] : ''), nextLabel: s.chap < COUNTS[s.book] ? bk + ' ' + (s.chap + 1) : (s.book < 65 ? NAMES[s.book + 1] + ' 1' : ''),
       prevDisabled: s.book === 0 && s.chap === 1, nextDisabled: s.book === 65 && s.chap === COUNTS[65],
       prevChap: () => { this.setState({ back: null }); if (s.chap > 1) this.jump(s.book, s.chap - 1, null); else if (s.book > 0) this.jump(s.book - 1, COUNTS[s.book - 1], null); },
@@ -6054,7 +6101,7 @@ class Component extends DCLogic {
         try { navigator.clipboard && navigator.clipboard.writeText(txt); } catch (e) {}
         this.say('Copied ' + refOf(s.sel) + ' (' + verLabel + ')');
       },
-      goRead: () => this.secGo('read', { sheet: null, hide: false }), goLib: () => this.secGo('lib', { sel: null, sheet: null }),
+      goRead: () => this.resumeScripture(), goLib: () => this.secGo('lib', { sel: null, sheet: null }),
       goSearch: () => { if (this.st().tab !== 'search' || this.st().imp) this.secGo('search', { prevTab: this.st().tab, sel: null, sheet: null }); }, goNotes: () => this.secGo('notes', { sel: null, sheet: null }),
       cRead: navC('read'), cLib: navC('lib'), cSearch: navC('search'), cNotes: navC('notes'),
       curRead: navCur('read'), curLib: navCur('lib'), curSearch: navCur('search'), curNotes: navCur('notes'),
@@ -6212,14 +6259,14 @@ class Component extends DCLogic {
         const stCh = s.sheet === 'study' && s.studyTab === 'Chapter' && s.tab === 'read';
         const shut = stCh ? { chDrop: false, sheet: null } : { chDrop: false };
         const R = { open: open, stCh: stCh, openStr: s.chDrop ? 'true' : 'false', chev: s.chDrop ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6', fg: s.chDrop ? acc : th.ink,
-          toggle: () => { const o = !this.st().chDrop; if (o) this.xpLoad(); this.setState({ chDrop: o, layMenu: false, verMenu: false, sel: null }); }, close: () => this.setState(shut),
+          toggle: () => this.openPassagePicker(), close: () => this.setState(shut),
           prevLabel: lab(prev), nextLabel: lab(next), noPrev: !prev, noNext: !next, prevFg: prev ? th.ink : th.muted, nextFg: next ? th.ink : th.muted,
           prev: () => { if (!prev) return; this.setState(Object.assign({ back: null }, shut)); this.jump(prev[0], prev[1], null); },
           next: () => { if (!next) return; this.setState(Object.assign({ back: null }, shut)); this.jump(next[0], next[1], null); },
           pickBg: pickBg, pickLine: pickLine, title: NAMES[s.book],
           chaps: open ? Array.from({ length: COUNTS[s.book] || 1 }, (_, i) => { const n = i + 1, on = n === s.chap; return { n: String(n), on: on ? 'true' : 'false', bg: on ? acc : 'transparent', fg: on ? accInk : th.ink, line: on ? acc : th.line, aria: NAMES[s.book] + ' ' + n + (on ? ', current chapter' : ''), go: () => { this.setState(Object.assign({ back: null }, shut)); if (!on) this.jump(s.book, n, null); } }; }) : [],
           stripRef: (el) => { if (!el || el._done) return; el._done = true; setTimeout(() => { const b = el.querySelector('[aria-current="true"]'); if (b) el.scrollLeft = Math.max(0, b.offsetLeft - el.clientWidth / 2 + b.offsetWidth / 2); }, 0); },
-          books: () => this.setState(Object.assign({ sheet: 'chapters', sel: null, pickBook: null, showBooks: true }, shut)), choose: () => this.setState(Object.assign({ sheet: 'chapters', sel: null, pickBook: null, showBooks: false }, shut)), groups: [] };
+          books: () => this.openPassagePicker(true), choose: () => this.openPassagePicker(false), groups: [] };
         if (stCh && !this.XP && !this._xpl) setTimeout(() => this.xpLoad(), 0);
         if (!stCh || !CT) return R;
         const H = CT.has, bk = NAMES[s.book] + ' ' + s.chap, plural = (n, w, ws) => n + ' ' + (n === 1 ? w : (ws || w + 's'));
