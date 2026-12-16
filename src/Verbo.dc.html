@@ -1820,7 +1820,7 @@ class Component extends DCLogic {
     for (const href of spine) { const path = norm(decodeURIComponent((base + href).replace(/#.*$/, ''))); const xml = await z.read(path); if (!xml) continue; const dir = path.replace(/[^/]+$/, ''), imap = {};
       const srcs = []; xml.replace(/<(?:img|image)\b[^>]*?(?:src|xlink:href|href)\s*=\s*"([^"]+)"/gi, (m, s1) => { srcs.push(s1); return m; });
       for (const s1 of srcs) { if (imap[s1] || /^(data|https?):/i.test(s1) || imgs.length >= 150) continue; const full = norm(dir + decodeURIComponent(s1)); if (seenImg[full]) { imap[s1] = seenImg[full]; continue; } const ext = (full.match(/\.([a-z0-9]+)$/i) || [])[1] || ''; const mt = MIME[ext.toLowerCase()]; if (!mt || mt === 'image/svg+xml') continue;
-        try { const ab = await z.read(full, true); if (!ab || ab.byteLength > 4e6) continue; const blob0 = await this.fShrink(new File([ab], full.split('/').pop(), { type: mt })); const iid = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await this.fPut(iid, blob0); imap[s1] = iid; seenImg[full] = iid; imgs.push(iid); } catch (e) {} }
+        try { const ab = await z.read(full, true); if (!ab || ab.byteLength > 4e6) continue; const blob0 = await this.fShrink(new File([ab], full.split('/').pop(), { type: mt })); const iid = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); if (!await this.fPut(iid, blob0, true)) throw new Error('storage'); imap[s1] = iid; seenImg[full] = iid; imgs.push(iid); } catch (e) { if (e && e.message === 'storage') throw e; } }
       const c = this.epubClean(xml, imap); if (c.h.replace(/<(?!img)[^>]+>/g, '').trim().length < 2 && !/<img/.test(c.h)) continue; chapters.push({ t: c.t || 'Part ' + (chapters.length + 1), h: c.h }); }
     if (!chapters.length) throw new Error('empty'); return { title: g('title') || file.name.replace(/\.epub$/i, ''), author: g('creator'), chapters: chapters, imgs: imgs }; }
   async installEphesiansPilot() {
@@ -1921,9 +1921,9 @@ class Component extends DCLogic {
   impPick() { this.fPick('.epub,.pdf,application/pdf,application/epub+zip,audio/*,.mp3,.m4a,.wav,.ogg', (fs) => fs.forEach((f) => this.impAdd(f))); }
   async impAdd(f) { const nm = f.name || 'file', ext = (nm.match(/\.([a-z0-9]+)$/i) || [])[1] || '', kind = /epub/i.test(ext) || /epub/.test(f.type) ? 'epub' : /pdf/i.test(ext) || /pdf/.test(f.type) ? 'pdf' : /^audio\//.test(f.type) || /^(mp3|m4a|wav|ogg|aac)$/i.test(ext) ? 'audio' : null;
     if (!kind) { this.say('Verbo can open EPUB, PDF and audio files'); return; } const id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), rec = { id: id, kind: kind, title: nm.replace(/\.[^.]+$/, ''), size: f.size || 0, added: Date.now() };
-    try { if (kind === 'epub') { this.say('Opening ' + nm + '…'); const d = await this.epubParse(f); rec.title = d.title; rec.author = d.author; rec.n = d.chapters.length; rec.imgs = d.imgs || []; delete d.imgs; await this.fPut(id, new Blob([JSON.stringify(d)], { type: 'application/json' })); } else await this.fPut(id, f);
+    try { if (kind === 'epub') { this.say('Opening ' + nm + '…'); const d = await this.epubParse(f); rec.title = d.title; rec.author = d.author; rec.n = d.chapters.length; rec.imgs = d.imgs || []; delete d.imgs; if (!await this.fPut(id, new Blob([JSON.stringify(d)], { type: 'application/json' }), true)) throw new Error('storage'); } else if (!await this.fPut(id, f, true)) throw new Error('storage');
       this.setState({ imports: [rec].concat(this.st().imports || []) }); this.say('Added ' + rec.title + '. Linking it to Bible verses\u2026'); setTimeout(() => this.cixRun(id), 50); }
-    catch (e) { this.say(String(e && e.message) === 'drm' ? nm + ' is copy-protected (DRM), so it can’t be opened. Books bought for Kindle or Apple Books are usually protected.' : 'Couldn’t open ' + nm + '. Is it a DRM-free EPUB?'); } }
+    catch (e) { this.say(String(e && e.message) === 'storage' ? 'Could not save ' + nm + ' on this device. Not added; keep your original file and try again when storage is available.' : String(e && e.message) === 'drm' ? nm + ' is copy-protected (DRM), so it can’t be opened. Books bought for Kindle or Apple Books are usually protected.' : 'Couldn’t open ' + nm + '. Is it a DRM-free EPUB?'); } }
   impOpen(id) { const r = (this.st().imports || []).find((x) => x.id === id); if (!r) return;
     if (r.kind === 'pdf') { this.fOpen(id, r.title + '.pdf', 'application/pdf'); return; }
     if (r.kind === 'audio') { this.fUrl(id).then((u) => { if (!u) { this.say('This file is not on this device'); return; } this.setState({ sheet: 'impaudio', impA: id, impAUrl: u }); }); return; }
@@ -2323,9 +2323,9 @@ class Component extends DCLogic {
     } catch (e) { const m = String(e && e.message || e), LK = { kindle: 'This is a Kindle book. Kindle books are locked to the Kindle app, so Verbo can\u2019t read them.', apple: 'This book is locked to Apple Books, so Verbo can\u2019t read it.', lcp: 'This book is locked with Readium LCP, the protection libraries and some stores use, so Verbo can\u2019t read it.', adobe: 'This book is locked with Adobe DRM, used by many ebook stores, so Verbo can\u2019t read it.', pdf: 'This PDF is locked with DRM, so Verbo can\u2019t read it.' };
       set({ phase: 'err', lockHelp: /^lock:/.test(m), err: /^lock:/.test(m) ? LK[m.slice(5)] || LK.adobe : m === 'pdfpass' ? 'This PDF needs a password to open. Remove the password in a PDF app, then try again.' : m === 'scanned' ? 'This PDF is pictures of pages with no text inside, so there\u2019s nothing for Verbo to read.' : m === 'format' ? 'Verbo can add Bibles from EPUB or PDF files. This file is a different kind.' : m === 'pdfbad' ? 'This PDF couldn\u2019t be opened. It may be damaged.' : m === 'drm' ? 'This file is locked (DRM) to the app or store it came from, so Verbo can’t read it.' : m === 'pdfjs' ? 'The PDF reader couldn’t load. Check your connection and try again.' : m === 'notbible' ? 'Verbo couldn’t find Bible chapters and verses in this file. Is it a whole Bible or New Testament?' : 'Something went wrong reading this file.' }); } }
   async bibSave() { const s0 = this.st(), bi = s0.bi || {}, r = this._bres; if (!r || !bi.vid) return; const vid = bi.vid, o = this.versionsList().find((x) => x.id === vid) || {};
-    const ok = await this.fPut('bible:' + vid, new Blob([JSON.stringify({ b: r.b, heads: r.heads, fn: r.fn })], { type: 'application/json' })); this.P = this.P || {}; this.P[vid] = { b: r.b, heads: r.heads, fn: r.fn, mine: true }; this._bres = null;
+    const ok = await this.fPut('bible:' + vid, new Blob([JSON.stringify({ b: r.b, heads: r.heads, fn: r.fn })], { type: 'application/json' }), true); if (!ok) { this.say('Could not save the translation. Existing edition kept.'); return; } this.P = this.P || {}; this.P[vid] = { b: r.b, heads: r.heads, fn: r.fn, mine: true }; this._bres = null;
     const list = (s0.myBibles || []).filter((x) => x.id !== vid).concat([{ id: vid, abbr: o.abbr || vid.toUpperCase(), file: bi.file, t: Date.now(), found: bi.found, expected: bi.expected }]);
-    this.setState({ myBibles: list, sheet: null, bi: null }); this.switchVer(vid); this.say((o.abbr || 'Your Bible') + ' added' + (ok ? '' : '. It’s kept only until Verbo closes on this device')); }
+    this.setState({ myBibles: list, sheet: null, bi: null }); this.switchVer(vid); this.say((o.abbr || 'Your Bible') + ' added · saved locally'); }
   bibDel(vid) { const s0 = this.st(); this.setState({ myBibles: (s0.myBibles || []).filter((x) => x.id !== vid) }); if (this.P) delete this.P[vid]; if (this._pl) this._pl[vid] = false; try { this.fdb().then((db) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').delete('bible:' + vid); }); } catch (e) {} if (s0.ver === vid) this.switchVer('bsb'); }
   cellSample() { const d = new Date(), sun = new Date(d.getFullYear(), d.getMonth(), d.getDate() + ((7 - d.getDay()) % 7 || 7)), iso = sun.getFullYear() + '-' + String(sun.getMonth() + 1).padStart(2, '0') + '-' + String(sun.getDate()).padStart(2, '0');
     return { name: 'Kapatiran Cell', code: 'KPT-4821', role: 'leader', sample: true,
@@ -2915,7 +2915,24 @@ class Component extends DCLogic {
     this.inkSave(this.inkList().concat([st])); this._drawEl = null;
   }
   fdb() { if (!this._fdb) this._fdb = new Promise((res, rej) => { try { const r = indexedDB.open('verbo-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return this._fdb; }
-  fPut(id, blob) { this._fmem = this._fmem || {}; this._fmem[id] = blob; return this.fdb().then((db) => new Promise((res) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(blob, id); tx.oncomplete = () => res(true); tx.onerror = () => res(false); })).catch(() => { if (!this._fwarn) { this._fwarn = true; this.say('Attachments are kept only until Verbo closes on this device'); } return false; }); }
+  fPut(id, blob, durable = false) {
+    this._fmem = this._fmem || {};
+    if (!durable) this._fmem[id] = blob;
+    return this.fdb().then((db) => new Promise((res) => {
+      const tx = db.transaction('f', 'readwrite');
+      tx.oncomplete = () => {
+        // Imports may only be advertised after the transaction commits.
+        // Keep a previously opened edition intact if its replacement fails.
+        if (durable) { this._fmem[id] = blob; if (this._furl) delete this._furl[id]; }
+        res(true);
+      };
+      tx.onerror = tx.onabort = () => res(false);
+      tx.objectStore('f').put(blob, id);
+    })).catch(() => {
+      if (!durable && !this._fwarn) { this._fwarn = true; this.say('Attachments are kept only until Verbo closes on this device'); }
+      return false;
+    });
+  }
   fUrl(id) {
     this._furl = this._furl || {}; if (this._furl[id]) return Promise.resolve(this._furl[id]);
     const mk = (b) => { if (!b) return null; const u = URL.createObjectURL(b); this._furl[id] = u; return u; };
