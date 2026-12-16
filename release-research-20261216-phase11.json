@@ -1,0 +1,13 @@
+{
+  "phase": 11,
+  "code": "0275bd387a47931eb232930708236f0bf3992c95",
+  "resources": [
+    "SBL Greek New Testament publisher text (27 books, 7,927 verse records)",
+    "Biblical Greek Grammar draft source edition (96 topics, 19 converted HTML paradigm tables, 3 headings-only outlines)"
+  ],
+  "checks": [
+    "source counts, source attribution and offline asset hashes",
+    "direct SBL text to publisher apparatus navigation",
+    "local source-fixture import and UI navigation tests"
+  ]
+}
