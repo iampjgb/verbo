@@ -21,14 +21,16 @@ function instance(text, min) {
     ['edLoad(a,t,s){', 'edSetBlock(a){'],
     ['edClose(){', 'edDone(){'],
     ['edUndoTpl(a){', 'edNew(a,t){'],
-    ['snap(a,t){', 'download(a){']
+    ['navContext(s){', 'download(a){'],
+    ['searchRef(raw,ver){','runSearch(a){']
   ] : [
     ['  setState(p) {', '  delMarks(keys) {'],
     [text.includes('  edHistory() {') ? '  edHistory() {' : '  edRecord() {', '  edBlockOf(node) {'],
     ['  edLoad(html, mode, caret) {', '  edSetBlock(tag) {'],
     ['  edClose() {', '  edDone() {'],
     ['  edUndoTpl(id) {', '  edNew(tpl, ctx) {'],
-    ['  snap(sx, yx) {', '  download(id) {']
+    ['  navContext(s){', '  download(id) {'],
+    ['  searchRef(raw,ver){','  runSearch(s) {']
   ];
   const code = pairs.map(([a,b]) => between(text,a,b)).join('\n');
   const ctx = vm.createContext({setTimeout: () => 1, clearTimeout() {}, clearInterval() {}, console});
@@ -43,6 +45,10 @@ function instance(text, min) {
         this.scroller = {scrollTop:80,querySelector(){return null}};
       }
       st(){return this.state}
+      D(){return this.books}
+      tabList(){return this.st().tabs.slice()}
+      saveTabs(list,i){this.persistedTabs={list,i}}
+
       syKeys(){return []}
       edGetPos(){return null}
       edSetPos(){}
@@ -59,6 +65,54 @@ function instance(text, min) {
     }
     new HistoryHarness();
   `,ctx);
+}
+function navigationRegression(x,books,code,min){
+  x.books=books;
+  // Canonical references, short forms, numbered books, range punctuation.
+  const parse=(q)=>JSON.parse(JSON.stringify(x.searchRef(q,'bsb')));
+  assert.deepEqual(parse('Rom 8:28'),{b:44,c:8,v:28,end:null});
+  for(const q of ['John 3:16–18','John 3:16-18','Jn 3:16 — 18','Jhn. 3:16-18'])
+    assert.deepEqual(parse(q),{b:42,c:3,v:16,end:18},q);
+  assert.deepEqual(parse('1 Cor 13'),{b:45,c:13,v:null,end:null});
+  assert.deepEqual(parse('Ps 23:1'),{b:18,c:23,v:1,end:null});
+  assert.deepEqual(parse('1Jn 1:1'),{b:61,c:1,v:1,end:null});
+  for(const q of ['John 0:16','John 99:16','John 3:0','John 3:18–16','J 3:16','John 3:16–4:2'])
+    assert.equal(x.searchRef(q,'bsb'),null,q);
+  x.P={bsb:{b:[]}};x.P.bsb.b[42]=[];x.P.bsb.b[42][2]=Array(36).fill('placeholder');
+  assert.equal(x.searchRef('John 3:37','bsb'),null);
+  assert.equal(x.searchRef('John 3:16–37','bsb'),null);
+  // Programmatic jumps must preserve the search query and restore its screen.
+  x.setState({tab:'search',q:'John 3:16–18',compare:true,ver:'nasb',ver2:'esv'});
+  // Exercise the actual search result callback in both builds, not a rewritten equivalent.
+  const searchBlock = min
+    ? between(code,'Z=this.searchRef(t,h),re=[];', 'if(L("go","Go to",re)')
+    : between(code,'    const direct = this.searchRef(raw, prim), go = [];',"    add('go', 'Go to', go);");
+  const go = min
+    ? new Function('t','h','w','d','R','let '+searchBlock+';return re;').call(x,x.st().q,'bsb',books.names,{bsbh:{}},(b,c,v)=>books.names[b]+' '+c+(v?':'+v:''))
+    : new Function('raw','prim','NAMES','P','ref3',searchBlock+';return go;').call(x,x.st().q,'bsb',books.names,{bsbh:{}},(b,c,v)=>books.names[b]+' '+c+(v?':'+v:''));
+  assert.equal(go[0].title,'Go to John 3:16–18');go[0].go();
+  assert.equal(x.st().book,42);assert.equal(x.st().chap,3);
+  assert.deepEqual(Array.from(x.st().flash),[16,18]);
+  x._hBusy=false;x.navBack();
+  assert.equal(x.st().tab,'search');assert.equal(x.st().q,'John 3:16–18');
+  assert.equal(x.st().compare,true);assert.equal(x.st().ver2,'esv');
+
+  // Start from a resource, including the case where its tab is not first.
+  const tabs=[{id:'bible',kind:'passage',book:44,chap:8,last:1},{id:'guide',kind:'res',key:'guide.0.50',title:'Genesis Guide'}];
+  x.setState({tab:'read',tabs,tabIdx:1,book:0,chap:50,ver:'nasb',compare:true,sheet:null});
+  x.resScroller={scrollTop:380};x._navHist=[];
+  x.jump(42,3,16,null,'Guide');
+  assert.equal(x.st().tabs[x.st().tabIdx].id,'bible');
+  assert.equal(x.hStack().length,1,'one navigation entry per jump');
+  x._hBusy=false;x.navBack();
+  assert.equal(x.st().tabs[x.st().tabIdx].id,'guide');
+  assert.equal(x.st().tabs[x.st().tabIdx].key,'guide.0.50');
+  assert.equal(x.st().book,0);assert.equal(x.st().chap,50);assert.equal(x.st().compare,true);
+  assert.equal(x.persistedTabs.i,1);
+  x._navHist=[];
+  x.jump(44,8,28,null,'Guide');x._hBusy=false;x.goBack();
+  assert.equal(x.st().tabs[x.st().tabIdx].id,'guide');
+  assert.equal(x.hStack().length,0,'labeled return consumes matching history');
 }
 function regression(x) {
   // canBack is called during initial render; verify it before any interaction.
@@ -127,5 +181,9 @@ for (const [name,min] of [['src/Verbo.dc.html',false],['app.js',true]]) {
   const text=fs.readFileSync(path.join(base,name),'utf8');
   assert(!/\b_hist\b/.test(text),name+' still has ambiguous history identifier');
   regression(instance(text,min));
-  console.log(name+': isolated navigation/edit history regression passed');
+  const readable=fs.readFileSync(path.join(base,'src/Verbo.dc.html'),'utf8');
+  const names=JSON.parse(readable.match(/"names":\s*(\[[^\]]+\])/)[1]);
+  const counts=JSON.parse(readable.match(/"counts":\s*(\[[^\]]+\])/)[1]);
+  navigationRegression(instance(text,min),{names,counts},text,min);
+  console.log(name+': navigation, Scripture references, context return and edit history regression passed');
 }
