@@ -139,8 +139,7 @@ once('(te.builtin?qb:q).push(Object.assign({title:te.title+" · "','(te.builtin?
  app=app.slice(0,f0)+groups.replace('N(e(i,["libGroups"]))','N((e(i,["libGroups"])||[]).filter(g=>'+top+'.includes(g.title)))')+',e(i,["vbBooks"])&&vbExegesisShelf('+books+',e(i,["imp"]),e(i,["th"]),e(i,["acc"]),e(i,["vbOffline"])),'+app.slice(f0);
  const g2=app.indexOf('N(e(i,["libGroups"])).map(',app.indexOf('"Import a book or audio"'));assert(g2<0);
  app=app.split('vbRestGroups').join(groups.replace('N(e(i,["libGroups"]))','N((e(i,["libGroups"])||[]).filter(g=>!'+top+'.includes(g.title)).sort((x,y)=>(x.title==="Explore")-(y.title==="Explore")))'));}
-// Fix 7: research pages opened from the Library keep Library lit in the bottom bar.
-once('gn=l=>t.tab===l?b:u.muted,bn=l=>t.tab===l?"page":"false"','gn=l=>(t.tab==="read"&&(t.tabs||[])[t.tabIdx||0]?.research?"lib":t.tab)===l?b:u.muted,bn=l=>(t.tab==="read"&&(t.tabs||[])[t.tabIdx||0]?.research?"lib":t.tab)===l?"page":"false"');
+// Primary destination highlighting is now handled for every resource tab in the shared base app.
 // Fix 4: plain version label in Settings.
 once('appVer:String(window.VERBO_VER||"").replace("__VER__","")','appVer:(v=>{const h=v.match(/[0-9a-f]{12}/);return h?"2 · build "+h[0].slice(0,7):v})(String(window.VERBO_VER||"").replace("__VER__",""))');
 new vm.Script(app);fs.writeFileSync(f,app);
