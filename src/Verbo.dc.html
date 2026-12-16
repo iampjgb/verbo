@@ -385,7 +385,7 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 <sc-if value="{{en.meta}}" hint-placeholder-val="{{true}}"><div style="font-size:13px;line-height:1.4;color:{{th.muted}}">{{en.meta}}</div></sc-if>
 <sc-if value="{{en.hasMap}}" hint-placeholder-val="{{false}}"><a href="{{en.mapUrl}}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;height:36px;padding:0 14px;border-radius:18px;background:{{th.sub}};font-size:14px;font-weight:500;color:{{acc}};text-decoration:none">{{en.coords}} · Open in Maps ↗</a></sc-if>
 <sc-if value="{{en.hasXp}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><sc-for list="{{en.xp}}" as="ex" hint-placeholder-count="2"><button class="vb" onClick="{{ex.go}}" style="display:flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;background:{{ex.bg}};color:{{ex.fg}};font-size:14px;font-weight:500">{{ex.label}}</button></sc-for></div></sc-if><sc-if value="{{en.hasText}}" hint-placeholder-val="{{true}}"><p style="margin:16px 0;font-family:{{font}};font-size:17px;line-height:1.65"><sc-for list="{{en.segs}}" as="sg" hint-placeholder-count="1"><sc-if value="{{sg.isRef}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{sg.open}}" style="display:inline;cursor:pointer;color:{{acc}};font-weight:600;text-decoration:underline;text-decoration-color:{{linkLine}};text-decoration-thickness:1.5px;text-underline-offset:3px">{{sg.t}}</button></sc-if><sc-if value="{{sg.plain}}" hint-placeholder-val="{{true}}"><span style="color:{{sg.c}};font-weight:{{sg.w}};font-size:{{sg.fz}}">{{sg.t}}</span></sc-if></sc-for></p></sc-if>
-<sc-if value="{{en.noText}}" hint-placeholder-val="{{false}}"><p style="margin:16px 0;font-size:14px;color:{{th.muted}}">No dictionary entry for this name yet.</p></sc-if>
+<sc-if value="{{en.noText}}" hint-placeholder-val="{{false}}"><p style="margin:16px 0;font-size:14px;color:{{th.muted}}">No dictionary entry for this name yet.</p></sc-if><sc-if value="{{en.hasEvs}}" hint-placeholder-val="{{false}}"><h3 style="margin:16px 0 6px;font-size:14px;font-weight:600;color:{{th.muted}}">Events</h3><div style="margin:0 0 14px"><sc-for list="{{en.evs}}" as="ev" hint-placeholder-count="3"><button class="vb" onClick="{{ev.go}}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;text-align:left;border-top:1px solid {{th.line}}"><span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:600;line-height:1.35;color:{{th.ink}}">{{ev.title}}</span><span style="display:block;margin-top:2px;font-size:12.5px;color:{{th.muted}}">{{ev.when}}</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;color:{{th.muted}}"><path d="m9 6 6 6-6 6"></path></svg></button></sc-for><sc-if value="{{en.evMore}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{en.evMoreGo}}" style="display:flex;align-items:center;min-height:44px;width:100%;border-top:1px solid {{th.line}};font-size:14px;font-weight:700;color:{{acc}}">{{en.evMoreLabel}}</button></sc-if></div></sc-if>
 <div style="margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Verses · {{en.refCount}}</div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px"><sc-for list="{{en.refs}}" as="a" hint-placeholder-count="4"><button class="vb" onClick="{{a.go}}" style="display:flex;align-items:center;height:34px;padding:0 12px;border-radius:17px;background:{{th.sub}};font-size:14px;font-weight:500;color:{{acc}}">{{a.ref}}</button></sc-for><sc-if value="{{en.hasMore}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{en.toggle}}" style="display:flex;align-items:center;height:34px;padding:0 12px;border-radius:17px;border:1px solid {{th.line}};font-size:14px;font-weight:500;color:{{th.ink}}">{{en.moreLabel}}</button></sc-if></div>
 <div style="margin-top:22px;padding-top:14px;border-top:1px solid {{th.line}}"><div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Sources</div>
@@ -1518,6 +1518,18 @@ class Component extends DCLogic {
     Promise.all([fetch('/_blob/0452d655d43f1b4a1cb518fee1ed865a').then((r) => r.json()), this.xpExLoad()])
       .then(([px]) => { this.PX = px; this._plk = {}; this.setState({ pxReady: Date.now() }); })
       .catch(() => { this._pxl = false; });
+  }
+  // Events for one person or place, shown in the study drawer (first five, then a link to the timeline)
+  vbEnEv(k, i) {
+    if (k !== 'p' && k !== 'pl') return null;
+    const X = this.XP || this.XPE;
+    if (!X) { this.xpExLoad().then(() => this.setState({ pxReady: Date.now() })).catch(() => {}); return null; }
+    const ids = []; X.ev.forEach((e, n) => { if (((k === 'p' ? e[4] : e[5]) || []).indexOf(i) >= 0) ids.push(n); });
+    if (!ids.length) return null;
+    const F = (this.P || {}).fact || {}, nm = ((k === 'p' ? F.p : F.pl) || [])[i];
+    const open = (n) => () => { const S = this.st(); this.setState(Object.assign({ sheet: 'entity', ent: { k: 'ev', i: X.fbev[n] }, expand: {} }, S.drwEnt ? { drwEnt: true, drwFrom: S.drwFrom } : {})); };
+    return { list: ids.slice(0, 5).map((n) => ({ title: X.ev[n][0], when: X.ev[n][1] || '', go: open(n) })), more: ids.length > 5, moreLabel: 'See all ' + ids.length + ' on the timeline ›',
+      moreGo: () => k === 'p' ? this.perGo(i, 'timeline') : this.xpOpen('timeline', { tlQ: nm ? nm[0] : '', tlEv: null, xpPer: null }) };
   }
   // Everything Verbo can link to for one person (Factbook index): verses, places, timeline events, parallels, relatives.
   perLinks(i) {
@@ -5332,9 +5344,10 @@ class Component extends DCLogic {
         adam: back.map((nm, k) => ({ name: nm, go: nm === 'God' ? () => {} : pick(nm, rB[ai + 1 + k]) })) };
     }
     // ---- People & Places entity: links into Explore
-    let enXp = [];
+    let enXp = [], vbEv = null;
     if (s.sheet === 'entity' && s.ent) {
       const k = s.ent.k, i = s.ent.i;
+      vbEv = this.vbEnEv(k, i);
       if (k === 'pl' && (!X || X.pxy[i])) enXp.push({ label: 'Show on map', go: () => placeOpen(i) });
       if (k === 'p') {
         const L = this.perLinks(i); if (!L) this.pxLoad();
@@ -5951,7 +5964,7 @@ class Component extends DCLogic {
       clearQ: () => this.setState({ q: '', expand: {} }), cancelSearch: () => this.setState({ q: '', tab: this.st().prevTab || 'read', expand: {} }),
       suggestions: ['born again', 'love', 'John 3:16', 'forgiveness', 'Nicodemus', 'peace', 'Jerusalem', 'Gospels', 'agape', 'dark mode'].map((x) => ({ label: x, pick: () => this.setState({ q: x, expand: {} }) })),
       studyOutside: !!S && studyOutside && s.sheet === 'study' && sTab !== 'Context' && sTab !== 'Related' && !(sTab === 'Words' && OWv), goJohn3: () => this.jump(42, 3, null),
-      sheetEntity: s.sheet === 'entity', sheetLex: s.sheet === 'lex', en: Object.assign(en, { hasXp: enXp.length > 0, xp: enXp.map((x, k) => Object.assign(x, { bg: k ? th.sub : acc, fg: k ? th.ink : accInk })) }), lx: lx,
+      sheetEntity: s.sheet === 'entity', sheetLex: s.sheet === 'lex', en: Object.assign(en, { hasEvs: !!vbEv, evs: vbEv ? vbEv.list : [], evMore: !!(vbEv && vbEv.more), evMoreLabel: vbEv ? vbEv.moreLabel : '', evMoreGo: vbEv ? vbEv.moreGo : () => {}, hasXp: enXp.length > 0, xp: enXp.map((x, k) => Object.assign(x, { bg: k ? th.sub : acc, fg: k ? th.ink : accInk })) }), lx: lx,
       hasBack: false, gb: { can: this.canBack(), back: () => this.navBack() }, backLabel2: s.back ? s.back.label : '', goBack: () => this.goBack(), dismissBack: () => this.setState({ back: null }), backTop: hideChrome ? 12 : 106,
       hasPeek: !!s.peek, pk: pk, closePeek: () => this.setState({ peek: null }), linkLine: th.dark ? this.mix(acc, th.bg, 0.55) : this.mix(acc, th.bg, 0.6),
       cdTab: () => { const c0 = d && d.t === 'comm' ? allC[d.i] : null; if (!c0) return; this.openResTab({ key: 'comm:' + c0.by + ':' + kk, kindLabel: 'Commentary · ' + c0.work, title: c0.by + ' on ' + refOf(s.sel), short: c0.by.split(' ').slice(-1)[0] + ' · Jn ' + kk, meta: ERA0[c0.by] || '', paras: c0.paras, serif: true, source: c0.series || c0.work, ctx: { b: s.book, c: s.chap }, go: [s.book, s.chap, s.sel], goLabel: 'Open ' + refOf(s.sel) }); },
