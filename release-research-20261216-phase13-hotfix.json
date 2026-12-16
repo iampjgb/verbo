@@ -1,0 +1,7 @@
+{
+  "phase": "13 hotfix",
+  "revision": 14,
+  "sourceCommit": "9d2e12bc9f62265c34b6544ebd9ecbd33841150e",
+  "date": "2026-12-16",
+  "resources": "Correct local translation import title and guidance with numeric revision"
+}
