@@ -4050,12 +4050,15 @@ class Component extends DCLogic {
       const up = raw.toUpperCase().replace(/\s/g, ''), fq = fold(qq), hits = [];
       const simp = (x) => fold(x).replace(/[^a-z]/g, '').replace(/iy/g, 'i').replace(/ee/g, 'i').replace(/aw/g, 'a').replace(/ow/g, 'o').replace(/uw/g, 'u').replace(/oo/g, 'u').replace(/kh|ch/g, 'h');
       const sq = simp(qq);
+      // Spelling: the typed letters start the transliteration, or match the whole pronunciation guide.
+      // Sounds like: the typed word sounds the same as the whole word (agapay finds agápē), or starts it for 4+ letters.
+      const sp = fold(qq).replace(/[^a-z]/g, ''), pk = (x) => fold(x).split(/[^a-z]+/).filter(Boolean).map((y) => y.replace(/kh|ch/g,'h').replace(/ay(?![aeiou])/g,'e').replace(/([aeou])h(?![aeiou])/g,'$1').replace(/iy|ee/g,'i').replace(/aw(?![aeiou])/g,'a').replace(/ow(?![aeiou])/g,'o').replace(/uw(?![aeiou])/g,'u').replace(/oo/g,'u')).join('').replace(/(.)\1+/g, '$1'), sk = pk(qq);
       const re = new RegExp((/^[a-z]/.test(qq) ? '\\b' : '') + qq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       Object.keys(P.lex).forEach((id) => {
         const e = P.lex[id];
         let sc = -1;
         if (id === up) sc = 0;
-        else if (sq && (simp(e[1]).startsWith(sq) || simp(e[2]).startsWith(sq))) sc = 1;
+        else if (sp && (fold(e[1]).replace(/[^a-z]/g, '').startsWith(sp) || fold(e[2]).replace(/[^a-z]/g, '') === sp || (sk.length >= 3 && (pk(e[1]) === sk || pk(e[2]) === sk || (sk.length >= 4 && pk(e[1]).startsWith(sk)))))) sc = 1;
         else if (re.test(e[3])) sc = 2;
         else if (re.test(e[4])) sc = 3;
         if (sc >= 0) hits.push([sc, Number(id.slice(1)), id, e]);
