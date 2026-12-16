@@ -652,6 +652,101 @@ def damascene_collection():
         works.append(reading_work(id,i-1,f'An Exact Exposition of the Orthodox Faith — Book {i}','John Damascene','https://github.com/HistoricalChristianFaith/Writings-Database/blob/'+FATHERS+'/'+urllib.parse.quote(path,safe='/'),rows))
     return dict(type='collection',count=len(works),paragraphs=sum(w['paragraphs'] for w in works),works=works,files=[k for w in works for k in w['files']])
 
+# Edition-comparison apparatus from the publisher's pinned, CC BY 4.0 XML.
+SBLREV='489e9591fcb25c7d13c953247376aec4e3b5f431'
+SBLBOOKS='Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev'.split()
+def sbl_apparatus():
+    import zipfile,io
+    archive=zipfile.ZipFile(io.BytesIO(fetch('https://codeload.github.com/Faithlife/SBLGNT/zip/'+SBLREV)))
+    prefix='SBLGNT-'+SBLREV+'/'
+    assert 'Attribution 4.0 International' in text(archive.read(prefix+'LICENSE'))
+    files=[];count=0;anchors=0;inventory=[]
+    for b,ab in enumerate(SBLBOOKS,39):
+        path='data/sblgntapp/xml/'+ab+'.xml'
+        data=archive.read(prefix+path);book=ET.fromstring(data)
+        assert book.tag=='book',path
+        groups=defaultdict(list);ref=None;key=None;notes=0
+        for child in book:
+            if child.tag=='verse':
+                ref=''.join(child.itertext()).strip()
+                match=re.search(r'(\d+):(\d+)',ref)
+                assert match,(path,ref)
+                key=str(int(match[1]))+':'+str(int(match[2]))
+            elif child.tag=='note':
+                assert ref and key,(path,child.tag)
+                note=''.join(child.itertext())
+                assert note.strip(),(path,ref)
+                groups[key].append([ref,note]);notes+=1
+            else:
+                assert child.tag=='book-name',(path,child.tag)
+        assert notes and notes==len(book.findall('note')),path
+        if ab=='John':
+            assert any('υἱὸν' in r[1] and 'αὐτοῦ' in r[1] for r in groups['3:16']),groups['3:16']
+        files.append(save('sbl-apparatus-'+str(b),dict(groups)))
+        count+=notes;anchors+=len(groups)
+        inventory.append(dict(b=b,source='https://github.com/Faithlife/SBLGNT/blob/'+SBLREV+'/'+path,sha256=hashlib.sha256(data).hexdigest(),notes=notes))
+    assert len(files)==27 and count==6934 and anchors>3500,(count,anchors)
+    return dict(type='apparatus',books=list(range(39,66)),files=files,count=count,anchors=anchors,inventory=inventory)
+
+# Adapt the source-order reStructuredText to offline reading sections. All
+# paradigms and source-language examples remain text; no publisher logos.
+UHGREV='5f7512b92b49d12ad1e15df9a6ef1876d1e0a11a'
+def grammar_rows(src):
+    import csv
+    lines=src.splitlines();rows=[];buf=[];i=0
+    def inline(s):
+        s=re.sub(r':ref:\x60([^<\x60]+)<[^>\x60]+>\x60',r'\1',s)
+        s=re.sub(r'\x60([^<\x60]+)<[^>\x60]+>\x60__?',r'\1',s)
+        s=re.sub(r':\w+:\x60([^\x60]+)\x60',r'\1',s)
+        return s.replace('**','').replace('\x60','')
+    def flush():
+        if buf:
+            rows.append(['p',inline(' '.join(s.strip() for s in buf))]);buf.clear()
+    while i<len(lines):
+        line=lines[i];s=line.strip()
+        if not s:
+            flush();i+=1;continue
+        if s.startswith(':github_url:') or re.fullmatch(r'\.\. _[^:]+:\s*',s):
+            flush();i+=1;continue
+        if s.startswith('.. image::'):
+            flush();i+=1
+            while i<len(lines) and (not lines[i].strip() or lines[i].startswith(' ')):i+=1
+            continue
+        if i+1<len(lines) and re.fullmatch(r'[=~\-^"+\x60]{3,}',lines[i+1].strip()):
+            flush();rows.append(['h',inline(s)]);i+=2;continue
+        if s.startswith('.. csv-table::'):
+            flush();caption=s[len('.. csv-table::'):].strip();i+=1;table=[]
+            while i<len(lines) and (not lines[i].strip() or lines[i].startswith((' ','\t'))):
+                t=lines[i].strip()
+                if t and not t.startswith(':'):table.append(t)
+                i+=1
+            if caption:rows.append(['p',inline(caption)])
+            if table:rows.append(['t','\n'.join(' | '.join(inline(c) for c in r) for r in csv.reader(table))])
+            continue
+        if s.startswith('|') or s.startswith(('- ','* ','+ ')) or line.startswith((' ','\t')) or s.startswith('.. '):
+            flush();rows.append(['p',inline(s)]);i+=1;continue
+        buf.append(line);i+=1
+    flush()
+    return rows
+def hebrew_grammar():
+    import zipfile,io
+    id='hebrew-reference';archive=zipfile.ZipFile(io.BytesIO(fetch('https://codeload.github.com/betheden/hebrew-grammar/zip/'+UHGREV)))
+    prefix=next(n[:-len('index.rst')] for n in archive.namelist() if n.endswith('/content/index.rst'))
+    index=text(archive.read(prefix+'index.rst'))
+    front=text(archive.read(prefix+'front.rst'))
+    assert 'Copyright © 2019 by unfoldingWord' in front and 'Attribution-ShareAlike 4.0' in front
+    topics=[t for t in re.findall(r'(?m)^   ([a-z][a-z_]+)\s*$',index) if t not in ('front','back')]
+    assert len(topics)==85 and len(set(topics))==85
+    works=[]
+    for i,topic in enumerate(topics):
+        src=text(archive.read(prefix+topic+'.rst'));rows=grammar_rows(src)
+        assert rows and rows[0][0]=='h' and len(rows)>=2,topic
+        if topic=='stem_qal':
+            assert any(r[0]=='t' and 'קָטַל' in r[1] for r in rows) and any('Qal Perfect Paradigm' in r[1] for r in rows)
+        works.append(reading_work(id,i,rows[0][1],'Biblical Hebrew grammar','https://github.com/betheden/hebrew-grammar/blob/'+UHGREV+'/content/'+topic+'.rst',rows))
+    return dict(type='collection',count=len(works),works=works,paragraphs=sum(w['paragraphs'] for w in works),files=[k for w in works for k in w['files']])
+
+
 # New Testament primary witness evidence, not a synthesized critical apparatus.
 CNTR='4e743a41a4b2ca010ece53229cd272aa59b1efe6'
 CNTR_URL='https://github.com/Center-for-New-Testament-Restoration/transcriptions/tree/'+CNTR
@@ -768,12 +863,16 @@ for id,title,notice in [
  ('greek-fathers','Greek Fathers — Cyril and Basil','Cyril of Jerusalem, Procatechesis and twenty-three Catechetical Lectures (E. H. Gifford, NPNF II vol. 7); Basil of Caesarea, On the Holy Spirit and nine Hexaemeron homilies (Blomfield Jackson, NPNF II vol. 8).')]:
     add(id,title,'History','Public-domain historical translations','https://github.com/HistoricalChristianFaith/Writings-Database/tree/'+FATHERS,notice+' Pinned source HTML adapted to plain text, source headings and footnote numbers retained; historical perspectives are those of the original authors and editors. Not a modern critical edition.',lambda id=id:patristic_expanded(id),str(len(PATRISTIC_WORKS[id]))+' source book/lecture components')
 add('met-archaeology','Biblical World — Open Access Artifacts','History','CC0 1.0','https://www.metmuseum.org/about-the-met/policies-and-documents/open-access','The Metropolitan Museum of Art Open Access API: museum object metadata and public-domain photographs, verified object-by-object. Verbo contextual descriptions and thematic passage links are editorial, not evidence of particular biblical events. Source credit line and object URL on every artifact.',met_artifacts,'Eight museum objects with offline photographs')
+
+add('sbl-apparatus','SBLGNT — Edition Comparison Apparatus','Languages','CC BY 4.0','https://github.com/Faithlife/SBLGNT/tree/'+SBLREV+'/data/sblgntapp/xml','The SBL Greek New Testament © 2010 Society of Biblical Literature and Logos Bible Software; edited by Michael W. Holmes. Pinned publisher XML, adapted into an offline index; source labels and exact note text preserved at the starting verse. Comparative printed editions, not individual manuscripts. License: https://creativecommons.org/licenses/by/4.0/.',sbl_apparatus,'27 New Testament books')
+add('hebrew-reference','Biblical Hebrew Grammar (adapted)','Languages','CC BY-SA 4.0','https://github.com/betheden/hebrew-grammar/tree/'+UHGREV+'/content','Copyright © 2019 by unfoldingWord. The original work by unfoldingWord is available from https://www.unfoldingword.org/uhg. Adapted from the pinned reference grammar: headings, examples and paradigms converted to reading sections; source links and markup simplified, publisher logos excluded. Adaptation licensed CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Original illustrative quotations are not Verbo translation text.',hebrew_grammar,'85 source grammar topics')
+
 for id,title,group,source,detail in [
  ('vincent','Vincent’s Word Studies','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('robertson','Robertson’s Word Pictures','Commentary','https://crosswire.org/sword/modules/','Edition-specific rights and verse indexing pending.'),
  ('fathers','Complete Church Fathers','History','https://ccel.org/fathers','21 starter works and 96 additional source book/lecture components included; comprehensive collection pending.'),
- ('textual-variants','Complete textual-critical witness apparatus','Languages','https://github.com/ubsicap/ubs-open-license/tree/master/HOTTP','HOTTP committee notes and CNTR Class 1 Greek witness transcriptions included; normalized critical apparatus and manuscript-level verification pending.'),
- ('grammar-textbook','Comprehensive biblical grammar textbooks','Languages','https://stepbible.github.io/STEPBible-Data/','Morphology lookup and Stearns’ nine-lesson Greek primer included; comprehensive Greek and Hebrew grammar references pending.'),
+ ('textual-variants','Complete textual-critical witness apparatus','Languages','https://github.com/ubsicap/ubs-open-license/tree/master/HOTTP','HOTTP committee notes, CNTR Class 1 Greek witness transcriptions and the SBLGNT edition-comparison apparatus included; comprehensive normalized critical apparatus and manuscript-level verification pending.'),
+ ('grammar-textbook','Comprehensive biblical grammar textbooks','Languages','https://stepbible.github.io/STEPBible-Data/','Morphology lookup, Stearns’ nine-lesson Greek primer and 85 Hebrew reference grammar topics included; further Greek grammar and comprehensive teaching curricula pending.'),
  ('archaeology','Archaeology, culture and manuscripts','History','https://commons.wikimedia.org/','UBS cultural handbooks and eight CC0 Met artifacts with photographs included; broader archaeology and manuscript image collections pending.'),
  ('theology','Comparative systematic and biblical theology','Theology','https://ccel.org/','Starter thematic chains and original texts from Calvin, Aquinas and John Damascene included; comparative synthesis and comprehensive modern scholarship pending.'),
  ('formats','Full translation integration for OSIS, USFM and USX','Tools','https://ubsicap.github.io/usfm/','Basic local scripture imports included as chaptered personal library books; translation-selector integration, full markup and edition alignment pending.')
