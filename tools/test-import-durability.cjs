@@ -170,4 +170,72 @@ async function generated(){
   assert.match(runtime,/app\.fPut\("bible:"\+id,app\.bibleMetaBlob\(record,payload\),true\)/);
   console.log('generated scripture import: failure leaves existing items unchanged; committed write registers one item');
 }
-(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded()})().catch(e=>{console.error(e);process.exitCode=1});
+// #61 manual restore: failure must not mutate metadata, replace a committed
+// attachment, advance the preview, or populate the volatile file cache.
+async function backupRestore(s,min){
+  const methods=between(s,'async backupStageFiles(files) {',min?'inkPng(a){':'inkPng(pg) {');
+  const app=vm.runInNewContext('new (class { '+methods+' })()', {Blob,atob});
+  let outcome='success', commits=0, beforeWrite=null;
+  const old=new Blob(['prior'],{type:'text/plain'}), oldId='f-prior';
+  const db=new Map([[oldId,old]]), state={nl:[{id:'prior',updated:1}],imports:[{id:'prior-book'}],bkRestore:{notes:1}};
+  const input=(id,data)=>({id,type:'text/plain',data:Buffer.from(data).toString('base64')});
+  const snap=()=>JSON.stringify(state);
+  app._bibReady=Promise.resolve();app._fmem={[oldId]:old};app._furl={[oldId]:'old-url'};
+  app.say=m=>app.message=m;app.setState=p=>Object.assign(state,p);app.st=()=>state;
+  app.bkKeys=()=>['nl','imports'];
+  app.fdb=async()=>({transaction(store,mode){
+    assert.equal(store,'f');
+    let aborted=false,scheduled=false;const pending=new Map();
+    const tx={error:null,abort(){aborted=true;tx.error=Error('aborted');queueMicrotask(()=>tx.onabort?.());},
+      objectStore(){return {
+        get(id){const rq={};queueMicrotask(()=>{rq.result=db.get(id);rq.onsuccess()});return rq},
+        add(blob,id){
+          if(outcome==='throw')throw Error('quota');
+          if(!scheduled){scheduled=true;queueMicrotask(()=>{
+            if(aborted)return;
+            if(beforeWrite){const fn=beforeWrite;beforeWrite=null;fn();}
+            if(outcome==='abort'||[...pending.keys()].some(k=>db.has(k))){tx.error=Error('aborted');tx.onabort();return;}
+            for(const [k,v] of pending)db.set(k,v);
+            commits++;tx.oncomplete();
+          });}
+          pending.set(id,blob);return {};
+        }
+      }}
+    };return tx;
+  }});
+  const restore=(files,mode='merge')=>{
+    const j={data:{nl:[{id:'incoming',updated:2}],imports:[{id:'incoming-book'}]},files};
+    app._bkIn=j;return {j,promise:app.backupApply(mode)};
+  };
+  const rejectRestore=async(files,mode='merge')=>{
+    const before=snap(),cache=Object.keys(app._fmem).sort().join(',');
+    const {j,promise}=restore(files,mode);await promise;
+    assert.equal(snap(),before);assert.equal(app._bkIn,j);assert.equal(Object.keys(app._fmem).sort().join(','),cache);
+    assert.match(app.message,/Backup not applied/);assert.equal(await db.get(oldId).text(),'prior');assert.equal(app._bkRestoring,false);
+  };
+  await rejectRestore([input('new','new'),{id:'bad',type:'text/plain',data:'*bad*'}]);
+  await rejectRestore([input('__bkdir','invalid')]);
+  await rejectRestore([input('duplicate','one'),input('duplicate','different')]);
+  await rejectRestore([input(oldId,'replacement')],'replace');
+  assert.equal(commits,0);assert.equal(db.size,1);assert.equal(app._furl[oldId],'old-url');
+  app._fmem['volatile']=new Blob(['unsaved'],{type:'text/plain'});
+  await rejectRestore([input('volatile','different')]);assert.equal(db.size,1);
+  outcome='throw';await rejectRestore([input('one','one'),input('two','two')]);
+  outcome='abort';await rejectRestore([input('one','one'),input('two','two')]);assert.equal(db.size,1);
+  outcome='success';beforeWrite=()=>db.set('race',new Blob(['racing file'],{type:'text/plain'}));
+  await rejectRestore([input('race','incoming'),input('other','other')]);assert.equal(await db.get('race').text(),'racing file');assert.ok(!db.has('other'));
+  // Retry valid identical files, including historical duplicate IDs; merge must
+  // incorporate a newer local note saved while the write is in flight.
+  beforeWrite=()=>state.nl.push({id:'concurrent',updated:3});
+  const retry=restore([input(oldId,'prior'),input('one','one'),input('one','one'),input('two','two')]);
+  await retry.promise;
+  assert.equal(commits,1);assert.equal(app._bkIn,null);assert.equal(state.bkRestore,null);
+  assert.equal(state.nl.map(x=>x.id).sort().join(','),'concurrent,incoming,prior');
+  assert.equal(await db.get('one').text(),'one');assert.equal(await app._fmem.two.text(),'two');
+  assert.equal(await db.get(oldId).text(),'prior');assert.match(app.message,/Backup added/);
+  // A text-only legacy backup remains compatible without opening a file DB.
+  app.fdb=async()=>{throw Error('no database')};
+  const textOnly=restore(undefined);await textOnly.promise;assert.equal(app._bkIn,null);assert.match(app.message,/Backup added/);
+  console.log((min?'bundle':'source')+': manual backup validates files, atomic add abort, conflicting IDs, retry, identical reuse and concurrent local note retention passed');
+}
+(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});

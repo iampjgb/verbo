@@ -3598,16 +3598,81 @@ class Component extends DCLogic {
     if (!r) { this.setState({ bkBusy: false, bkErr: 'That password or recovery key doesn’t open this backup.' }); return; }
     if (this._sySync) { const had = !!this.bkKey(); this._sySync = false; this.bkKeySave(r.key); this._syReady = null; this._bkLocked = null; this.setState({ bkBusy: false, bkSecret: '', bkStep: null }); await this.syApply(r.obj); if (had) this.say('This device now uses the backup password from your other device'); return; }
     if (!this.bkKey()) this.bkKeySave(r.key); this._bkLocked = null; this.setState({ bkBusy: false, bkSecret: '' }); this.bkReady(r.obj); }
+  // Manual backup restore must not register an attachment that never committed
+  // or overwrite a different file already owned by this device.
+  async backupStageFiles(files) {
+    if (files == null) files = [];
+    if (!Array.isArray(files)) throw Error('invalid files');
+    const same = async (a, b) => {
+      if (!(a instanceof Blob) || a.size !== b.size || a.type !== b.type) return false;
+      for (let off = 0; off < a.size; off += 1048576) {
+        const x = new Uint8Array(await a.slice(off, off + 1048576).arrayBuffer()), y = new Uint8Array(await b.slice(off, off + 1048576).arrayBuffer());
+        if (x.some((v, i) => v !== y[i])) return false;
+      }
+      return true;
+    };
+    const staged = new Map();
+    // Decode/validate the whole input before opening a write transaction.
+    for (const f of files) {
+      if (!f || typeof f.id !== 'string' || !f.id || f.id === '__bkdir' || f.id === '__proto__' || f.id === 'constructor' || f.id === 'prototype' || typeof f.data !== 'string' || (f.type != null && typeof f.type !== 'string')) throw Error('invalid file');
+      const bin = atob(f.data), bytes = Uint8Array.from(bin, c => c.charCodeAt(0)), blob = new Blob([bytes], { type: f.type || '' });
+      if (staged.has(f.id) && !(await same(staged.get(f.id), blob))) throw Error('conflicting files in backup');
+      staged.set(f.id, blob);
+    }
+    if (!staged.size) return;
+    const db = await this.fdb(), missing = new Map();
+    // Read the committed database, not fGet's volatile fallback cache.
+    const read = id => new Promise((resolve, reject) => {
+      const tx = db.transaction('f'), rq = tx.objectStore('f').get(id);
+      rq.onsuccess = () => resolve(rq.result); rq.onerror = () => reject(rq.error); tx.onabort = () => reject(tx.error);
+    });
+    for (const [id, blob] of staged) {
+      const existing = await read(id);
+      if (existing !== undefined && !(await same(existing, blob))) throw Error('existing file differs');
+      if (this._fmem && Object.prototype.hasOwnProperty.call(this._fmem, id) && !(await same(this._fmem[id], blob))) throw Error('existing session file differs');
+      if (existing === undefined) missing.set(id, blob);
+    }
+    if (missing.size) await new Promise((resolve, reject) => {
+      const tx = db.transaction('f', 'readwrite');
+      tx.oncomplete = resolve; tx.onerror = tx.onabort = () => reject(tx.error || Error('file transaction failed'));
+      try {
+        // add (not put) is deliberate: a concurrent insert aborts the entire
+        // batch instead of replacing an existing file.
+        for (const [id, blob] of missing) tx.objectStore('f').add(blob, id);
+      } catch (e) { try { tx.abort(); } catch (_) {} reject(e); }
+    });
+    // Confirm actual durable bytes, including reused identical files.
+    for (const [id, blob] of staged) if (!(await same(await read(id), blob))) throw Error('file confirmation failed');
+    this._fmem = this._fmem || {};
+    for (const [id, blob] of staged) { this._fmem[id] = blob; if (this._furl) delete this._furl[id]; }
+  }
   async backupApply(mode) {
-    await this._bibReady;
-    const j = this._bkIn; if (!j) return; const d = j.data, s0 = this.st(), p = {};
+    const j = this._bkIn; if (!j || this._bkRestoring) return;
+    this._bkRestoring = true;
+    let applying = false;
+    try {
+      // Capture the selected backup before waiting; closing/changing the preview
+      // must never apply another backup or continue into record replacement.
+      await this._bibReady;
+      if (this._bkIn !== j) return;
+      const d = j.data;
+      if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error('invalid backup data');
+      const before = mode === 'replace' ? JSON.stringify(this.bkKeys().concat(['imports', 'myBibles']).map(k => this.st()[k])) : null;
+      await this.backupStageFiles(j.files);
+      if (this._bkIn !== j) return;
+      if (before !== null && before !== JSON.stringify(this.bkKeys().concat(['imports', 'myBibles']).map(k => this.st()[k]))) throw Error('local data changed');
+      const s0 = this.st(), p = {};
     const byId = (a, b) => { const m = {}; (a || []).forEach((x) => { m[x.id] = x; }); (b || []).forEach((x) => { if (!m[x.id] || (x.updated || 0) >= (m[x.id].updated || 0)) m[x.id] = x; }); return Object.values(m); };
     if (mode === 'replace') Object.keys(d).forEach((k) => { p[k] = d[k]; });
     else { p.nl = byId(s0.nl, d.nl); p.tpls = byId(s0.tpls, d.tpls); p.mem = byId(s0.mem, d.mem); p.cards = byId(s0.cards, d.cards); p.plans = byId((s0.plans || []).map((x) => Object.assign({}, x)), d.plans);
       ['hl', 'hlT', 'ph', 'bm', 'markT', 'ink', 'prBest', 'hlTop', 'inkDays'].forEach((k) => { p[k] = Object.assign({}, s0[k] || {}, d[k] || {}); }); p.imports = byId(s0.imports, d.imports); if (d.myBibles) p.myBibles = byId(s0.myBibles, d.myBibles); if (d.trash) p.trash = byId(s0.trash, d.trash); p.folders = byId(s0.folders, d.folders); p.topics = byId(s0.topics, d.topics); }
-    Promise.all((j.files || []).map((f) => { try { const bin = atob(f.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return this.fPut(f.id, new Blob([u8], { type: f.type })); } catch (e) { return null; } })).then(() => {
-      p.bkRestore = null; this._bkIn = null; this.setState(p); this.say(mode === 'replace' ? 'Restored from backup' : 'Backup added to what was here');
-    });
+      p.bkRestore = null; applying = true; this.setState(p); this._bkIn = null;
+      this.say(mode === 'replace' ? 'Restored from backup' : 'Backup added to what was here');
+    } catch (e) {
+      // Keep the selected backup and preview for retry/cancel; do not apply
+      // notes/import metadata or report a successful restore on failure.
+      if (this._bkIn === j) this.say(applying ? 'Could not confirm restore. Keep your backup and check your saved data before retrying.' : 'Backup not applied. A file is unreadable, conflicts with an existing file, or could not be saved. Existing records were not replaced; keep the backup and retry.');
+    } finally { this._bkRestoring = false; }
   }
   inkPng(pg) {
     return new Promise((res) => { const svg = this.inkDoc(pg, true, ' width="720" height="' + pg.h * 2 + '" style="color:#22201C;background:#FFFFFF"'), im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = 720; cv.height = pg.h * 2; const g = cv.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); try { res(cv.toDataURL('image/png')); } catch (e) { res(''); } }; im.onerror = () => res(''); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg ')); });
@@ -6975,7 +7040,7 @@ class Component extends DCLogic {
           cat: defs.map((d) => { const has = plans.some((p) => p.id === d.id); return { has: has, name: d.name, desc: d.desc, len: d.days.length + ' days', btn: has ? 'Open' : 'Start', bg: has ? th.sub : acc, fg: has ? th.ink : accInk, go: () => (has ? this.setState({ rp: { v: 'plan', id: d.id } }) : this.planStart(d.id)) }; }),
           p: pv };
         const B0 = s.bk, bOpen = !!B0, only = B0 && B0.only ? (s.nl || []).find((n) => n.id === B0.only) : null, fmt = s.bkFmt || 'doc', rs = s.bkRestore;
-        const bkV = { disp: bOpen ? 'flex' : 'none', hidden: bOpen ? 'false' : 'true', title: only ? 'Export note' : 'Backup & sync', close: () => this.setState({ bk: null, bkRestore: null }), showAll: !only && !rs, restoring: !!rs,
+        const bkV = { disp: bOpen ? 'flex' : 'none', hidden: bOpen ? 'false' : 'true', title: only ? 'Export note' : 'Backup & sync', close: () => { this._bkIn = null; this.setState({ bk: null, bkRestore: null }); }, showAll: !only && !rs, restoring: !!rs,
           rsum: rs ? 'Made ' + new Date(rs.at).toLocaleString() + ': ' + rs.notes + (rs.notes === 1 ? ' note, ' : ' notes, ') + rs.marks + ' highlights and bookmarks, ' + rs.plans + (rs.plans === 1 ? ' plan' : ' plans') + (rs.files ? ', ' + rs.files + ' attachments' : '') + '.' : '',
           merge: () => this.backupApply('merge'), replace: () => this.backupApply('replace'), cancelRestore: () => { this._bkIn = null; this.setState({ bkRestore: null }); },
           filesOn: s.bkFiles !== false ? 'true' : 'false', filesTrack: s.bkFiles !== false ? acc : th.line, filesKnob: s.bkFiles !== false ? 23 : 3, toggleFiles: () => this.setState({ bkFiles: this.st().bkFiles === false }),
