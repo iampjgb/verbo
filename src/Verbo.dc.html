@@ -757,9 +757,9 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 </div>
 </sc-if>
 
-<sc-if value="{{recOn}}" hint-placeholder-val="{{false}}"><div role="status" aria-live="polite" style="position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:16px;right:16px;margin:0 auto;max-width:358px;z-index:31;display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:26px;background:{{th.bar}};color:{{th.barInk}};font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span class="vrec-dot" aria-hidden="true" style="flex:none;width:10px;height:10px;border-radius:5px;background:#e5484d"></span><span style="flex:1;min-width:0;font-variant-numeric:tabular-nums">Recording {{recTime}}</span><button class="vb" onClick="{{recCancel}}" style="flex:none;height:38px;padding:0 12px;border-radius:19px;font-size:13px;font-weight:600;color:{{th.barInk}}">Cancel</button><button class="vb" onClick="{{recKeep}}" style="flex:none;height:38px;padding:0 14px;border-radius:19px;background:rgba(255,255,255,.18);font-size:13px;font-weight:700;color:{{th.barInk}}">Stop and add</button></div></sc-if>
+<sc-if value="{{recOn}}" hint-placeholder-val="{{false}}"><div role="status" aria-live="polite" style="position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:16px;right:16px;margin:0 auto;max-width:358px;z-index:45;display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:26px;background:{{th.bar}};color:{{th.barInk}};font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span class="vrec-dot" aria-hidden="true" style="flex:none;width:10px;height:10px;border-radius:5px;background:#e5484d"></span><span style="flex:1;min-width:0;font-variant-numeric:tabular-nums">Recording {{recTime}}</span><button class="vb" onClick="{{recCancel}}" style="flex:none;height:38px;padding:0 12px;border-radius:19px;font-size:13px;font-weight:600;color:{{th.barInk}}">Cancel</button><button class="vb" onClick="{{recKeep}}" style="flex:none;height:38px;padding:0 14px;border-radius:19px;background:rgba(255,255,255,.18);font-size:13px;font-weight:700;color:{{th.barInk}}">Stop and add</button></div></sc-if>
 <sc-if value="{{mediaRecovery.on}}" hint-placeholder-val="{{false}}">
-<section role="region" aria-label="Unsaved attachments" style="position:absolute;bottom:calc(92px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:420px;margin:0 auto;z-index:70;box-sizing:border-box;padding:12px;border-radius:14px;background:{{th.bar}};color:{{th.barInk}};box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px;line-height:1.4">
+<section role="region" aria-label="Unsaved attachments" style="position:absolute;bottom:calc(92px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:420px;margin:0 auto;z-index:54;box-sizing:border-box;padding:12px;border-radius:14px;background:{{th.bar}};color:{{th.barInk}};box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px;line-height:1.4">
 <div role="alert" style="font-weight:700;overflow-wrap:anywhere">{{mediaRecovery.label}}</div>
 <div style="margin-top:4px">This copy is only available until Verbo closes. Download it and check that it opens before confirming.</div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
@@ -3187,19 +3187,22 @@ class Component extends DCLogic {
     this.setState({mediaRecoveryTick: Date.now()});
   }
   mediaRecoveryView() {
+    // Attachments can contain sensitive note material. Never display or export
+    // recovery copies while either the app or notes lock is engaged.
+    if (this.lkCfg()?.on && this.st().locked) return {on:false};
     const items = this._mediaPending || [], item = items[0];
     if (!item) return {on:false};
     return {on:true, label:(items.length === 1 ? 'Attachment not added' : items.length + ' attachments not added') + ': ' + (item.file.name || 'file'),
       requested:item.requested,
       download:() => {
-        if (this._mediaPending?.[0] !== item) return;
+        if ((this.lkCfg()?.on && this.st().locked) || this._mediaPending?.[0] !== item) return;
         // The browser may deny the download. Never remove the in-memory
         // original on click alone; let the user verify and confirm the copy.
         this.fileOut(item.file, item.file.name || 'verbo-attachment');
         item.requested = true; this.setState({mediaRecoveryTick:Date.now()});
       },
       confirm:() => {
-        if (this._mediaPending?.[0] !== item || !item.requested) return;
+        if ((this.lkCfg()?.on && this.st().locked) || this._mediaPending?.[0] !== item || !item.requested) return;
         this._mediaPending.shift();
         if (!this._mediaPending.length && this._mediaUnload) {
           window.removeEventListener('beforeunload', this._mediaUnload); this._mediaUnload = null;

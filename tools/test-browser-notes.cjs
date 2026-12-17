@@ -113,6 +113,23 @@ async function noteSmoke(browser,base,width,height){
 // never be referenced by durable note metadata or by the in-memory fallback.
 async function mediaFailureSmoke(browser,base,width,height){
   const fs=require('node:fs');
+  const path=require('node:path'),vm=require('node:vm');
+  // Inspect both the readable and shipped methods for the lock boundary,
+  // including callbacks captured before the lock was engaged.
+  for(const file of ['app.js','src/Verbo.dc.html']){
+    const app=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+    const start=app.indexOf('  mediaRecoveryView() {'),end=app.indexOf('  async fStore(files)',start);
+    assert.ok(start>=0&&end>start);
+    const A=vm.runInNewContext('new (class { '+app.slice(start,end)+' })()',{Date});
+    let locked=false,downloads=0;
+    A.lkCfg=()=>({on:true});A.st=()=>({locked});
+    A._mediaPending=[{file:{name:'private disposable file'},requested:true}];A.fileOut=()=>downloads++;A.setState=()=>{};
+    const prior=A.mediaRecoveryView();assert.equal(prior.on,true);
+    locked=true;assert.equal(A.mediaRecoveryView().on,false);
+    prior.download();prior.confirm();
+    assert.equal(downloads,0);assert.equal(A._mediaPending.length,1);
+    locked=false;assert.equal(A.mediaRecoveryView().on,true);
+  }
   const {pdf}=require('./test-browser-import.cjs');
   const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block',acceptDownloads:true});
   const page=await context.newPage(),errors=[];
