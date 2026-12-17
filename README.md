@@ -1,0 +1,17 @@
+# Verbo v3 prototype
+
+Clickable prototype of the Verbo UX overhaul (issue #44). It is a design prototype, not the Verbo app. It has no connection to the `main` or `v2` code.
+
+Open `index.html` from any static host. Run it locally with `python3 -m http.server` in this folder.
+
+## What is here
+- `index.html`: the prototype page (from the shared design canvas, `Prototype.dc.html`), plus PWA tags.
+- `support.js`: the design canvas runtime that the page needs.
+- `data/bsb`, `data/kjv`: full Bible text, one file per book (66 each). The page loads a book the first time you open it.
+- `manifest.webmanifest`, `sw.js`, `icons/`: install and offline shell.
+
+## Changes in this prototype
+Page curl turn, bottom nav that hides on scroll down, bottom drawers you can drag, verse text with Read more in the Study drawer, a one-list chapter picker, full BSB and KJV text, and a fix for the empty word study entry G6063.
+
+## Limits
+ADB, ASD and Greek text are partial (ADB and ASD 1,037 verses each, Greek John only). Fonts load from Google Fonts and fall back to system fonts offline. Not tested on a real iPhone.
