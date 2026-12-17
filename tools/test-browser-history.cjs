@@ -62,11 +62,53 @@ async function smoke(browser,base,width,height) {
     console.log(width+'x'+height+': exact jump at '+y+'px, native Back/Forward, app Back, range return and normal browser exit passed');
   }finally{await context.close();}
 }
+// Deliberately hold the actual BSB network request past the old fixed jump
+// timer. This is a separate disposable profile, never a production-user test.
+async function coldJump(browser,base,width,height,cancel) {
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block'});
+  let release,requested;
+  const gate=new Promise(r=>release=r), pending=new Promise(r=>requested=r);
+  let page;
+  try {
+    await context.route('**/b/baf6ac7c375d6e5ac223fcd237efb379.json',async route=>{requested();await gate;await route.continue();});
+    page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    const nav=name=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name,exact:true});
+    const search=()=>page.getByRole('searchbox',{name:'Search Verbo'});
+    await page.goto(base+'/');
+    await nav('Search').click({timeout:30000});
+    await search().fill('Rom 8:28');
+    await page.getByRole('button',{name:'Go to Romans 8:28',exact:true}).click({timeout:30000});
+    await Promise.race([pending,new Promise((_,reject)=>setTimeout(()=>reject(new Error('expected BSB fixture request not intercepted')),10000))]);
+    // Keep the response blocked long enough that a premature fixed timer cannot land.
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator('#v28').count(),0,'verse must not have rendered while actual BSB data is held');
+    if(cancel){
+      await page.goBack();await search().waitFor({timeout:10000});
+      assert.equal(await search().inputValue(),'Rom 8:28');
+    }
+    release();
+    if(cancel){
+      await page.waitForTimeout(800);
+      assert.equal(await search().inputValue(),'Rom 8:28','late pack must not navigate away from restored search');
+      assert.equal(await page.getByRole('heading',{name:'Romans 8',exact:true}).count(),0);
+    }else{
+      await page.locator('#v28').waitFor({state:'visible',timeout:30000});
+      const position=()=>page.locator('#v28').evaluate(e=>({top:e.getBoundingClientRect().top,viewport:innerHeight,scroll:e.closest('[style*="overflow"]')?.scrollTop}));
+      try{await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;},null,{timeout:10000});}
+      catch(e){console.log('Cold jump missed:',JSON.stringify(await position()));throw e;}
+      const y=await position();assert.ok(y.top>=0&&y.top<height);
+      await page.goBack();await search().waitFor({timeout:10000});assert.equal(await search().inputValue(),'Rom 8:28');
+    }
+    assert.deepEqual(errors,[],'uncaught cold jump errors');
+    console.log(width+'x'+height+': delayed BSB exact reference '+(cancel?'cancel/Back':'landing/Back')+' passed');
+  }finally{release();await context.close();}
+}
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;
   try{browser=await chromium.launch({headless:true});const base='http://127.0.0.1:'+server.address().port;
     await smoke(browser,base,1363,936);await smoke(browser,base,390,844);
+    for(const [w,h] of [[1363,936],[390,844]]){await coldJump(browser,base,w,h,false);await coldJump(browser,base,w,h,true);}
     await importSmoke(browser,base,1363,936);await importSmoke(browser,base,390,844);
   }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
