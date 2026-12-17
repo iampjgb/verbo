@@ -2369,9 +2369,35 @@ class Component extends DCLogic {
   // the verses. Older payloads (without a header) and the legacy pen mirror
   // remain readable. Import is recoverable even if the settings write fails.
   bibleMetaSlots() { return ['amp', 'niv', 'nkjv', 'esv', 'nlt', 'nasb']; }
+  bibleMetaId(id) { return this.bibleMetaSlots().includes(id) || (typeof id === 'string' && /^local:[a-z0-9]{8,40}$/.test(id)); }
+  async bibleMetaIds() {
+    // Discover only native custom Bible keys; never read unrelated attachment blobs.
+    const fixed = this.bibleMetaSlots();
+    try {
+      const db = await this.fdb();
+      const keys = await new Promise((resolve, reject) => {
+        const tx = db.transaction('f', 'readonly');
+        const req = tx.objectStore('f').getAllKeys(IDBKeyRange.bound('bible:local:', 'bible:local:\uffff'));
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+        tx.onabort = () => reject(tx.error);
+      });
+      return fixed.concat(keys.filter(k => typeof k === 'string').map(k => k.slice(6)).filter(id => this.bibleMetaId(id)));
+    } catch (_) { return fixed; }
+  }
+  bibleMetaTime(id) {
+    const n = this.st(), old = (n.myBibles || []).find(x => x.id === id);
+    return Math.max(Date.now(), (Number(old && old.t) || 0) + 1, (Number((n.bibMetaSeen || {})[id]) || 0) + 1);
+  }
+  bibleMetaBlob(meta, payload) {
+    const header = JSON.stringify({meta}).slice(0, -1) + ',\n';
+    if (new Blob([header]).size > 8192) throw Error('Translation metadata is too large. Existing edition kept.');
+    return new Blob([header, JSON.stringify(payload).slice(1)], {type:'application/json'});
+  }
   bibleMetaAck(before, after) {
     const seen = Object.assign({}, before.bibMetaSeen || {});
-    for (const id of this.bibleMetaSlots()) {
+    const ids = new Set(this.bibleMetaSlots().concat((before.myBibles || []).map(x => x.id), (after || []).map(x => x.id)).filter(id => this.bibleMetaId(id)));
+    for (const id of ids) {
       const prev = (before.myBibles || []).find(x => x.id === id), next = (after || []).find(x => x.id === id);
       if (JSON.stringify(prev) !== JSON.stringify(next)) seen[id] = Math.max(Number(seen[id]) || 0, Number(prev && prev.t) || 0, Number(next && next.t) || 0);
     }
@@ -2379,7 +2405,7 @@ class Component extends DCLogic {
   }
   async bibMetaLoad() {
     try {
-      const records = await Promise.all(this.bibleMetaSlots().map(async id => {
+      const records = await Promise.all((await this.bibleMetaIds()).map(async id => {
         try {
           const blob = await this.fGet('bible:' + id);
           if (!blob || !blob.slice) return null;
@@ -2387,7 +2413,11 @@ class Component extends DCLogic {
           const line = (await blob.slice(0, 8192).text()).split('\n')[0];
           if (!line.startsWith('{"meta":') || !line.endsWith(',')) return null;
           const m = JSON.parse(line.slice(0, -1) + '}').meta;
-          return m && m.id === id && Number.isSafeInteger(m.t) && m.t > 0 && typeof m.file === 'string' && Number.isFinite(m.found) && m.found >= 50 ? m : null;
+          if (!m || m.id !== id || !Number.isSafeInteger(m.t) || m.t <= 0 || typeof m.file !== 'string' || !Number.isFinite(m.found)) return null;
+          // Structured excerpts may be shorter than the EPUB/PDF native threshold.
+          // Custom IDs must identify genuine structured metadata, not old attachments.
+          const structured = m.structured === true && typeof m.format === 'string' && !!m.format && m.found >= 1 && typeof m.abbr === 'string' && typeof m.name === 'string';
+          return structured || (this.bibleMetaSlots().includes(id) && m.structured !== true && m.found >= 50) ? m : null;
         } catch (_) { return null; }
       }));
       const current = this.st(), seen = Object.assign({}, current.bibMetaSeen || {});
@@ -2409,17 +2439,16 @@ class Component extends DCLogic {
     try {
       await this._bibReady;
       if (this._bres !== r) return;
-      const vid = bi.vid, o = this.versionsList().find(x => x.id === vid) || {}, n = this.st(), old = (n.myBibles || []).find(x => x.id === vid);
-      const meta = {id:vid,abbr:o.abbr||vid.toUpperCase(),file:bi.file,t:Math.max(Date.now(),(Number(old && old.t)||0)+1,(Number((n.bibMetaSeen||{})[vid])||0)+1),found:bi.found,expected:bi.expected};
-      const header = JSON.stringify({meta}).slice(0, -1) + ',\n';
-      const blob = new Blob([header, JSON.stringify({b:r.b,heads:r.heads,fn:r.fn}).slice(1)], {type:'application/json'});
+      const vid = bi.vid, o = this.versionsList().find(x => x.id === vid) || {};
+      const meta = {id:vid,abbr:o.abbr||vid.toUpperCase(),file:bi.file,t:this.bibleMetaTime(vid),found:bi.found,expected:bi.expected};
+      const blob = this.bibleMetaBlob(meta,{b:r.b,heads:r.heads,fn:r.fn});
       // One durable transaction: payload and its discovery metadata cannot diverge.
       const ok = await this.fPut('bible:' + vid, blob, true);
       if (!ok) { this.say('Could not save the translation. Existing edition kept.'); return; }
       this.P = this.P || {}; this.P[vid] = {b:r.b,heads:r.heads,fn:r.fn,mine:true}; this._bres = null;
       const list = (this.st().myBibles || []).filter(x => x.id !== vid).concat([meta]);
       this.setState({myBibles:list,sheet:null,bi:null}); this.switchVer(vid); this.say((o.abbr||'Your Bible')+' added · saved locally');
-    } finally { this._bibSaving = false; }
+    } catch (e) { this.say(String(e.message || e)); } finally { this._bibSaving = false; }
   }
   async bibDel(vid) { await this._bibReady; const s0 = this.st(); this.setState({ myBibles: (s0.myBibles || []).filter((x) => x.id !== vid) }); if (this.P) delete this.P[vid]; if (this._pl) this._pl[vid] = false; try { this.fdb().then((db) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').delete('bible:' + vid); }); } catch (e) {} if (s0.ver === vid) this.switchVer('bsb'); }
   cellSample() { const d = new Date(), sun = new Date(d.getFullYear(), d.getMonth(), d.getDate() + ((7 - d.getDay()) % 7 || 7)), iso = sun.getFullYear() + '-' + String(sun.getMonth() + 1).padStart(2, '0') + '-' + String(sun.getDate()).padStart(2, '0');
@@ -2794,7 +2823,7 @@ class Component extends DCLogic {
   }
   trackShelf(k) { if (!k) return; const s0 = this.st(); this.setState({ shelf: [k].concat((s0.shelf || []).filter((x) => x !== k)).slice(0, 10) }); }
   loadPack(id) {
-    if (this._bibReady && !this._bibHydrated && this.bibleMetaSlots().includes(id)) { this._bibReady.then(() => this.loadPack(id)); return; }
+    if (this._bibReady && !this._bibHydrated && this.bibleMetaId(id)) { this._bibReady.then(() => this.loadPack(id)); return; }
     if (id === 'orig') { this.loadOrig(this.st().book); return; }
     if ((this.st().myBibles || []).some((x) => x.id === id)) { this.P = this.P || {}; this._pl = this._pl || {}; if (this.P[id] || this._pl[id]) return; this._pl[id] = true; this.fGet('bible:' + id).then((bl) => bl ? bl.text() : null).then((tx) => { if (!tx) throw new Error('gone'); const j = JSON.parse(tx); this.P[id] = { b: j.b, heads: j.heads, fn: j.fn, mine: true }; this.setState({ packTick: (this.st().packTick || 0) + 1 }); }).catch(() => { this._pl[id] = false; this.say('Your copy couldn\u2019t be opened on this device. Import it again from the version list.'); }); return; }
     const URL = { asd: '/_blob/2f329320d25807b2281150d42697a829', tag: '/_blob/0b40a1804cdcd3e21834393e8b7610ae', nave: '/_blob/3b9680fe1a2bc10bf282210b584db9b7', asv: '/_blob/ccabe021fe7d143b9f6580eaaee8f045', bsb: '/_blob/baf6ac7c375d6e5ac223fcd237efb379', kjv: '/_blob/4d4c33a3ae96d3b6dfa176a3dcd23850', fact: '/_blob/3f190410e0910508ad66b90d13e3b4c0', lex: '/_blob/c9e9cca4e2ec4b03f769c9c2d7024296', forms: '/_blob/d8c92f49bb2013d9b4187199c0660a47', hforms: '/_blob/ddc40b8808bf5a23d727545998128c7c', chap: '/_blob/3c0e28ff29548d5fb8189ce8ebf0840a', bsbh: '/_blob/572ea86ad1090c18c36ea64da5c51c5b', commx: '/_blob/6614a3c107c0b0a121947730494a547e' };
@@ -5401,7 +5430,7 @@ class Component extends DCLogic {
       cyril: { cbg: '#24413F', ctop: 'Commentary', cbig: 'Cyril', cname: 'Cyril of Alexandria on John', cacc: GOLD, cink: CREAM }
     };
     const cov = (k) => { const c = COV[k]; const big = c.cbig.length; return Object.assign({ cline: 'rgba(217,183,106,.45)', locked: false, cfilter: c.locked ? 'saturate(.55)' : 'none', cfont: 'Literata, Georgia, serif' }, c, { cbig: c.cbig, cscale: big > 7 ? 0.62 : big > 5 ? 0.72 : big > 3 ? 0.86 : 1 }); };
-    const bibleOpen = (id) => async () => { if (this.bibleMetaSlots().includes(id)) await this._bibReady; const v0 = this.versionsList().find((x) => x.id === id); if (v0 && v0.locked) { this.setState({ sheet: 'getver', getVer: id }); return; } this.secGo('read', { ver: id, sheet: null, sel: null }); this.loadPack(id); };
+    const bibleOpen = (id) => async () => { if (this.bibleMetaId(id)) await this._bibReady; const v0 = this.versionsList().find((x) => x.id === id); if (v0 && v0.locked) { this.setState({ sheet: 'getver', getVer: id }); return; } this.secGo('read', { ver: id, sheet: null, sel: null }); this.loadPack(id); };
     const libItem = (name, meta, extra) => { const it = Object.assign({ name: name, meta: meta, hasAction: false, hasBadge: false, open: () => {}, openLabel: 'Open ' + name }, extra || {}); if (it.ck) { Object.assign(it, cov(it.ck)); const o0 = it.open, ck = it.ck; it.open = () => { this.trackShelf(ck); o0(); }; } it.statusFg = it.badgeOk ? th.okFg : th.warnFg; return it; };
     const badge = (label, ok) => ({ hasBadge: true, badge: label, badgeOk: ok, badgeBg: ok ? th.okBg : th.warnBg, badgeFg: ok ? th.okFg : th.warnFg });
     const pack = (id) => s.packs[id] ? badge('On device', true) : { hasAction: true, actLabel: s.loading === id ? 'Downloading…' : 'Download', act: () => this.download(id) };

@@ -61,6 +61,22 @@ async function exercise(s,min){
   state.myBibles=[{id:'amp',abbr:'OLD',t:1}];state.bibMetaSeen={};
   app.fGet=async id=>id==='bible:amp'?new Blob([JSON.stringify({b:['prior']})]):null;
   await app.bibMetaLoad();assert.equal(state.myBibles[0].abbr,'OLD');
+  // Custom structured editions use the same bounded envelope and removal
+  // acknowledgement. Legacy unheaded custom registrations stay readable.
+  const id='local:fixture012345', legacy='local:legacy012345', orphan='local:orphan012345';
+  const sm={id,abbr:'LOCAL',name:'Fixture',file:'test.osis',t:app.bibleMetaTime(id),found:2,expected:2,structured:true,format:'OSIS'};
+  const structured=app.bibleMetaBlob(sm,{b:['structured'],structured:true,format:'OSIS'});
+  assert.equal(JSON.parse(await structured.text()).b[0],'structured');
+  assert.throws(()=>app.bibleMetaBlob({...sm,name:'😀'.repeat(3000)},{b:[]}),/metadata is too large/);
+  const legacyBlob=new Blob([JSON.stringify({b:['legacy']})]);
+  app.bibleMetaIds=async()=>app.bibleMetaSlots().concat([id,legacy,orphan]);
+  app.fGet=async key=>key==='bible:'+id?structured:key==='bible:'+legacy||key==='bible:'+orphan?legacyBlob:null;
+  state.myBibles=[{id:legacy,abbr:'LEGACY',t:1}];state.bibMetaSeen={};
+  await app.bibMetaLoad();assert.equal(state.myBibles.length,2);assert.ok(state.myBibles.some(x=>x.id===id));
+  assert.ok(state.myBibles.some(x=>x.id===legacy));assert.ok(!state.myBibles.some(x=>x.id===orphan));
+  const customAck=app.bibleMetaAck({myBibles:state.myBibles,bibMetaSeen:state.bibMetaSeen},state.myBibles.filter(x=>x.id!==id));
+  state.myBibles=state.myBibles.filter(x=>x.id!==id);state.bibMetaSeen=customAck;await app.bibMetaLoad();
+  assert.equal(state.myBibles.map(x=>x.id).join(','),legacy);
   // Non-import attachment behavior still provides session-only fallback.
   outcome='abort';assert.equal(await app.fPut('attachment',old),false);assert.equal(app._fmem.attachment,old);
   console.log((min?'bundle':'source')+': abort/throw, existing translation preservation, PDF and EPUB registration, committed cache and attachment fallback passed');
@@ -151,7 +167,7 @@ async function generated(){
   assert.equal(app.result,undefined);assert.match(app.message,/Nothing was registered/);
   app.ok=true;await run(app,file);assert.equal(app.result,undefined);assert.match(app.message,/Could not confirm library registration/);
   app.metaOk=true;await run(app,file);assert.equal(app.result.imports.length,2);
-  assert.match(runtime,/app\.fPut\("bible:"\+id,new Blob\(\[JSON\.stringify\(payload\)\],\{type:"application\/json"\}\),true\)/);
+  assert.match(runtime,/app\.fPut\("bible:"\+id,app\.bibleMetaBlob\(record,payload\),true\)/);
   console.log('generated scripture import: failure leaves existing items unchanged; committed write registers one item');
 }
 (async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded()})().catch(e=>{console.error(e);process.exitCode=1});
