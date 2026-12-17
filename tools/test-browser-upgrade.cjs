@@ -51,12 +51,19 @@ async function upgrade(browser,base,width,height){
   const title='Disposable upgrade SOAP',marker='Synthetic note retained across versions.';
   const verseKey='44.8.28',positionKey='bible:44';
   const positions=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('verbo2.reader.position.v1')||'{}'));
+  const diagnostics=async(label)=>{
+    console.log(label,JSON.stringify(await page.evaluate(()=>{
+      const e=document.querySelector('#v28'),head=[...document.querySelectorAll('h1,h2,h3')].slice(0,5).map(x=>x.textContent),anc=[];
+      for(let p=e;p&&anc.length<7;p=p.parentElement){const r=p.getBoundingClientRect();anc.push({tag:p.tagName,cls:String(p.className).slice(0,100),top:Math.round(r.top),height:Math.round(r.height),scrollTop:p.scrollTop,scrollHeight:p.scrollHeight});}
+      return {version:window.VERBO_VER,heading:head,viewport:[innerWidth,innerHeight],verse:!!e,anc,controller:!!navigator.serviceWorker.controller};
+    })));
+  };
   const jump=async()=>{
     await nav('Search').click({timeout:30000});
     await page.getByRole('searchbox',{name:'Search Verbo'}).fill('Rom 8:28');
     await page.getByRole('button',{name:'Go to Romans 8:28',exact:true}).click({timeout:30000});
     await page.getByRole('heading',{name:'Romans 8',exact:true}).waitFor({timeout:30000});
-    await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;});
+    try{await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;});}catch(e){await diagnostics('Exact jump did not land');throw e;}
   };
   const epubTitle='Upgrade EPUB fixture',pdfTitle='Upgrade PDF fixture',pdfBytes=pdf();
   const upload=async(name,mimeType,buffer)=>{
@@ -86,6 +93,10 @@ async function upgrade(browser,base,width,height){
   };
   try{
     await loadRevision(baseline);
+    // The old release has a fixed 60ms jump timer; do not use an unready Bible
+    // as a prerequisite for constructing old-profile storage fixtures. This is
+    // not a pass on baseline cold navigation. Candidate jump remains strict.
+    if(pwa){await nav('Read').click({timeout:30000});await page.locator('#v1').waitFor({state:'visible',timeout:30000});console.log(width+'x'+height+': baseline Bible loaded before constructing fixtures');}
     await nav('Notes').click({timeout:30000});
     await page.getByRole('button',{name:'New study',exact:true}).click();
     await page.getByRole('button',{name:/Use a study method like SOAP/}).click();
