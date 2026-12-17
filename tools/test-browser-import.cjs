@@ -121,4 +121,16 @@ async function importSmoke(browser,base,width,height){
     console.log(width+'x'+height+': real EPUB with PNG and PDF imported/reopened after reload, byte-identical PDF, failed file/image and dual metadata writes rejected; localStorage-only and IDB-only registrations retained, prior records retained');
   }finally{await context.close();}
 }
-module.exports={importSmoke,epub,pdf};
+
+ // Synthetic structural imitation only: no published translation text.
+function nativeBible(marker){
+  const body=[[1,31],[2,25]].map(([ch,count])=>'<h1>Genesis '+ch+'</h1>'+Array.from({length:count},(_,i)=>'<p><sup>'+(i+1)+'</sup> '+marker+' chapter '+ch+' verse '+(i+1)+'.</p>').join('')).join('');
+  return zip([
+    ['mimetype','application/epub+zip'],
+    ['META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'],
+    ['OPS/content.opf','<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" unique-identifier="id" version="2.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:verbo:synthetic-native-test</dc:identifier><dc:title>Disposable native Bible fixture</dc:title><dc:creator>Test fixture author</dc:creator><dc:language>en</dc:language></metadata><manifest><item id="c1" href="chapter.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>'],
+    ['OPS/chapter.xhtml','<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Disposable native Bible fixture</title></head><body>'+body+'</body></html>']
+  ]);
+}
+
+module.exports={importSmoke,epub,pdf,nativeBible};
