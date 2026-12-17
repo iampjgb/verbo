@@ -128,6 +128,78 @@ async function upgrade(browser,base,width,height){
     assert.equal(digest(await response.body()),digest(bundle[sha]['app.js']));
     if(pwa)await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000});
   };
+  // Create real rich-note fixtures through the historical published UI.
+  // Do not write test records into storage or depend on the in-memory file cache.
+  const noteImage='upgrade-note.png',noteFile='upgrade-note.pdf';
+  const notePixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZioAAAAASUVORK5CYII=','base64');
+  let richBefore=null;
+  const openAdd=()=>page.getByRole('button',{name:'Add a photo, video, voice note, file or drawing',exact:true}).click({timeout:30000});
+  const addNoteFile=async(label,name,mimeType,buffer)=>{
+    await openAdd();
+    const chooser=page.waitForEvent('filechooser');
+    await page.getByRole('button',{name:label,exact:true}).click();
+    await (await chooser).setFiles({name,mimeType,buffer});
+    await page.locator('figure[data-name="'+name+'"]').waitFor({timeout:30000});
+  };
+  const readCommittedFile=async id=>{
+    // Read directly from the real IndexedDB, never from Verbo's memory fallback.
+    return page.evaluate(async id=>{
+      const db=await new Promise((resolve,reject)=>{
+        const r=indexedDB.open('verbo-files',1);
+        r.onupgradeneeded=()=>{r.transaction.abort();reject(Error('Attachment database missing'));};
+        r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+      });
+      try{
+        const blob=await new Promise((resolve,reject)=>{
+          const r=db.transaction('f').objectStore('f').get(id);
+          r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+        });
+        if(!blob)return null;
+        const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+        return {size:blob.size,type:blob.type,sha:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')};
+      }finally{db.close();}
+    },id);
+  };
+  const richState=async()=>{
+    const editor=page.getByRole('textbox',{name:'Note',exact:true});
+    await editor.locator('figure.vimg img[data-file][alt="'+noteImage+'"]').waitFor({timeout:30000});
+    await page.waitForFunction(name=>{const im=document.querySelector('figure.vimg img[alt="'+name+'"]');return im&&im.complete&&im.naturalWidth===1&&im.naturalHeight===1;},noteImage,{timeout:30000});
+    const imageId=await editor.locator('figure.vimg img[alt="'+noteImage+'"]').getAttribute('data-file');
+    const fileId=await editor.locator('figure.vfile[data-name="'+noteFile+'"]').getAttribute('data-file');
+    const drawing=editor.locator('figure.vdraw[data-draw][data-ink]');
+    const ink=JSON.parse(await drawing.getAttribute('data-ink'));
+    assert.ok(Array.isArray(ink)&&ink.length>0,'actual drawing stroke retained');
+    assert.ok(imageId&&fileId&&imageId!==fileId);
+    const image=await readCommittedFile(imageId),file=await readCommittedFile(fileId);
+    assert.deepEqual(image,{size:notePixel.length,type:'image/png',sha:digest(notePixel)});
+    assert.deepEqual(file,{size:pdfBytes.length,type:'application/pdf',sha:digest(pdfBytes)});
+    return {imageId,fileId,drawingId:await drawing.getAttribute('data-draw'),ink,image,file};
+  };
+  const reopenRich=async()=>{
+    await nav('Notes').click({timeout:30000});
+    await page.getByText(title,{exact:true}).click({timeout:30000});
+    const ed=page.getByRole('textbox',{name:'Note',exact:true});
+    await ed.waitFor({timeout:30000});
+    assert.deepEqual(await richState(),richBefore);
+    await ed.locator("xpath=ancestor::div[@aria-hidden='false'][1]").getByRole('button',{name:'Back',exact:true}).click();
+  };
+  const createRich=async()=>{
+    await addNoteFile('Add a photo or video from your library',noteImage,'image/png',notePixel);
+    await addNoteFile('Attach a file',noteFile,'application/pdf',pdfBytes);
+    await openAdd();
+    await page.getByRole('button',{name:'Add a drawing',exact:true}).click();
+    const dlg=page.getByRole('dialog',{name:'Drawing',exact:true});
+    const canvas=dlg.locator('svg[data-page="0"]');
+    await canvas.scrollIntoViewIfNeeded({timeout:30000});
+    const box=await canvas.boundingBox();
+    assert.ok(box&&box.width>100&&box.height>100);
+    await page.mouse.move(box.x+45,box.y+45);
+    await page.mouse.down();await page.mouse.move(box.x+90,box.y+75,{steps:8});await page.mouse.move(box.x+125,box.y+45,{steps:8});await page.mouse.up();
+    await dlg.getByRole('button',{name:'Save and close',exact:true}).click();
+    await dlg.waitFor({state:'hidden'});
+    richBefore=await richState();
+    console.log(width+'x'+height+': prior real note PNG/PDF committed and drawing created');
+  };
   const checkFiles=async()=>{
     await nav('Library').click({timeout:30000});
     await item(pdfTitle).waitFor({timeout:30000});
@@ -151,6 +223,7 @@ async function upgrade(browser,base,width,height){
     await page.locator('#edtitle').fill(title);
     const editor=page.getByRole('textbox',{name:'Note',exact:true});
     await editor.click();await editor.press('Control+End');await editor.press('Enter');await page.keyboard.insertText(marker);
+    if(generated)await createRich();
     await page.getByRole('button',{name:'Done',exact:true}).click();
     await page.waitForFunction(([title,marker])=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.html.includes(marker)&&n.tplName==='SOAP'),[title,marker]);
     await jump({fixture:pwa});
@@ -185,6 +258,12 @@ async function upgrade(browser,base,width,height){
     await page.waitForFunction(([a,b])=>{const r=JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').imports||[];return r.some(x=>x.title===a)&&r.some(x=>x.title===b)},[epubTitle,pdfTitle]);
     // Reopen against the baseline after discarding in-memory blob fallback.
     await page.close();await loadRevision(baseline);await checkFiles();
+    if(generated){
+      await page.getByRole('button',{name:'Back to previous view'}).click();
+      await reopenRich();
+      console.log(width+'x'+height+': baseline reload restored rich note and exact committed payloads');
+      await checkFiles();
+    }
     const prior=await marks();
     const note=prior.nl.find(n=>n.title===title);
     assert.ok(note&&note.tplName==='SOAP'&&note.html.includes(marker));
@@ -224,6 +303,7 @@ async function upgrade(browser,base,width,height){
     await page.getByText(title,{exact:true}).click({timeout:30000});
     await page.getByRole('textbox',{name:'Note',exact:true}).waitFor({timeout:30000});
     assert.ok((await page.getByRole('textbox',{name:'Note',exact:true}).textContent()).includes(marker));
+    if(generated){assert.deepEqual(await richState(),richBefore);console.log(width+'x'+height+': upgraded rich note preserved committed PNG/PDF and drawing');}
     // Reopen via the app even when the host is offline; this does NOT test
     // reloading the entire shell offline with a service worker.
     console.log(width+'x'+height+': upgrade retained SOAP note and import metadata; checking offline file access');
@@ -273,6 +353,7 @@ async function upgrade(browser,base,width,height){
       assert.deepEqual(await structuredState(),structuredBefore,'old committed structured payloads and registration records unchanged');
       console.log(width+'x'+height+': generated baseline USFM, USX and custom OSIS read offline after update; all payloads, stable IDs and 14 preloaded records retained');
     }
+    if(generated){await reopenRich();console.log(width+'x'+height+': offline cold reload retained rich note image, attachment bytes and drawing stroke');}
     assert.deepEqual(errors,[],'uncaught app errors');
     console.log(width+'x'+height+': real prior bundle '+baseline+' -> '+candidate+'; SOAP note, Bible bookmark/highlight and persisted position, stable import IDs retained, PDF byte-identical, EPUB text and PNG reopen offline after upgrade');
   }finally{await context.close();}
