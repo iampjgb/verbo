@@ -11,7 +11,7 @@ Open `index.html` from any static host. Run it locally with `python3 -m http.ser
 - `manifest.webmanifest`, `sw.js`, `icons/`: install and offline shell.
 
 ## Changes in this prototype
-Page curl turn, bottom nav that hides on scroll down, bottom drawers you can drag, verse text with Read more in the Study drawer, a one-list chapter picker, full BSB and KJV text, and a fix for the empty word study entry G6063.
+Page curl turn, bottom nav that hides on scroll down, bottom drawers you can drag, verse text with Read more in the Study drawer, a one-list chapter picker, full BSB and KJV text, and a fix for the empty word study entry G6063. Later changes: Back to the Study drawer and back to a Word study page after opening a verse, a soft fade on the landing verse, word study pages with pronunciation, usage counts, a plain-words grammar parse and a per-book chart with verse lists, and source credits on the Word study, people, places, commentary, cross-reference and About screens.
 
 ## Limits
 ADB, ASD and Greek text are partial (ADB and ASD 1,037 verses each, Greek John only). Fonts load from Google Fonts and fall back to system fonts offline. Not tested on a real iPhone.
