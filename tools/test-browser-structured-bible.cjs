@@ -6,17 +6,7 @@ const fixtures=[
   {slot:'niv',abbr:'NIV',title:'New International Version',name:'qa-structured-usx.usx',marker:'DisposableUSXBeta',mimeType:'application/xml',data:'<usx version="3.0"><book code="GEN" style="id"/><chapter number="1" style="c"/><para style="p"><verse number="1" style="v"/>DisposableUSXBeta first verse.<verse number="2" style="v"/>DisposableUSXBeta second verse.</para></usx>'},
   {slot:'local-import',abbr:'LOCAL 1',title:'Disposable OSIS Gamma',name:'qa-structured-osis.osis',marker:'DisposableOSISGamma',mimeType:'application/xml',data:'<osis xmlns="http://www.bibletechnologies.net/2003/OSIS/namespace"><osisText osisIDWork="fixture"><header><work osisWork="fixture"><title>Disposable OSIS Gamma</title></work></header><div type="book" osisID="Gen"><chapter osisID="Gen.1"><verse osisID="Gen.1.1">DisposableOSISGamma first verse.</verse><verse osisID="Gen.1.2">DisposableOSISGamma second verse.</verse></chapter></div></osisText></osis>'}
 ];
-async function structuredSmoke(browser,base,width,height) {
-  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block'});
-  const page=await context.newPage(),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(()=>{
-    const write=Storage.prototype.setItem;
-    Storage.prototype.setItem=function(key,value){
-      if(key==='verbo2.pen.v1'&&window.__fixtureRejectPen)throw new DOMException('synthetic metadata quota','QuotaExceededError');
-      return write.apply(this,arguments);
-    };
-  });
+function structuredActions(page){
   const nav=name=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name,exact:true});
   const pen=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('verbo2.pen.v1')||'{}').myBibles||[]);
   const readBlob=vid=>page.evaluate(vid=>new Promise((resolve,reject)=>{
@@ -51,6 +41,20 @@ async function structuredSmoke(browser,base,width,height) {
     await page.getByRole('button',{name:'Go to Genesis 1:1',exact:true}).click({timeout:30000});
     await page.locator('#v1').getByText(f.marker+' first verse.',{exact:false}).waitFor({timeout:30000});
   };
+  return {pen,readBlob,dynamicKeys,add,read};
+}
+async function structuredSmoke(browser,base,width,height) {
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block'});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+    const write=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='verbo2.pen.v1'&&window.__fixtureRejectPen)throw new DOMException('synthetic metadata quota','QuotaExceededError');
+      return write.apply(this,arguments);
+    };
+  });
+  const {pen,readBlob,dynamicKeys,add,read}=structuredActions(page);
   try{
     await page.goto(base+'/');
     await add(fixtures[0]);const old=await readBlob('amp');
@@ -71,4 +75,4 @@ async function structuredSmoke(browser,base,width,height) {
     console.log(width+'x'+height+': generated USFM prior edition, USX fixed registration and OSIS custom registration retained after denied pen metadata and reload');
   }finally{await context.close();}
 }
-module.exports={structuredSmoke};
+module.exports={structuredSmoke,structuredActions,structuredFixtures:fixtures};
