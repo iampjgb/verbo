@@ -145,7 +145,7 @@ async function upgrade(browser,base,width,height){
     // Read directly from the real IndexedDB, never from Verbo's memory fallback.
     return page.evaluate(async id=>{
       const db=await new Promise((resolve,reject)=>{
-        const r=indexedDB.open('verbo-files',1);
+        const r=indexedDB.open('verbo2-files',1);
         r.onupgradeneeded=()=>{r.transaction.abort();reject(Error('Attachment database missing'));};
         r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
       });
