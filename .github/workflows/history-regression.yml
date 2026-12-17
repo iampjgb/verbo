@@ -34,12 +34,12 @@ jobs:
       - run: node tools/test-browser-upgrade.cjs
       - run: VERBO_TEST_PWA=1 node tools/test-browser-upgrade.cjs
   production-build:
-    # Mirror the non-deploying build stages of Publish site (main 7d8216f16f2a).
+    # Mirror non-deploying v2 build stages of Publish site (main 11ac2a1864f: v3 checkout is unrelated).
     # Keep this job aligned with Pages when production build stages change.
     # PRs must exercise the real generated bundle, not only raw v2 seams.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
         with:
@@ -190,3 +190,27 @@ jobs:
       - name: Test generated release exact navigation and native import retention
         working-directory: site/v2
         run: VERBO_TEST_GENERATED=1 node tools/test-browser-history.cjs
+      - uses: actions/checkout@v4
+        with:
+          ref: d571b4197214e4ece1c393c42cbe8c123d3d93c9
+          path: baseline-v2
+      - name: Independently generate the prior production release (Pages #162)
+        run: |
+          mkdir -p baseline-v2/resources/media
+          for photo in ephesus-theatre.jpg ephesus-artemis.jpg ephesus-celsus.jpg ephesus-temple.jpg; do
+            cp "site/v2/resources/media/$photo" "baseline-v2/resources/media/$photo"
+          done
+          python3 baseline-v2/tools/build-ephesians-research.py baseline-v2
+          node baseline-v2/tools/integrate-numbers-luke.cjs baseline-v2 research-numbers research-luke
+          node baseline-v2/tools/build-word-family.cjs baseline-v2
+          node baseline-v2/tools/build-lexicon-study.cjs baseline-v2
+          node baseline-v2/tools/build-lexicon-surfaces.cjs baseline-v2
+          node baseline-v2/tools/validate-preview-release.cjs baseline-v2
+          node baseline-v2/tools/build-preloaded-library.cjs baseline-v2
+          python3 baseline-v2/tools/build-research-packs.py baseline-v2
+          node baseline-v2/tools/build-research-ui.cjs baseline-v2
+          node --check baseline-v2/app.js
+          node --check baseline-v2/sw.js
+      - name: Verify generated production baseline to candidate upgrade with real disposable data
+        working-directory: site/v2
+        run: VERBO_TEST_PWA=1 VERBO_GENERATED_BASELINE=../../baseline-v2 node tools/test-browser-upgrade.cjs

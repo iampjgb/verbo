@@ -4,6 +4,10 @@
 // Default: storage/schema upgrade without SW. VERBO_TEST_PWA=1 additionally
 // exercises actual prior→candidate worker activation and offline cold reload.
 const pwa=process.env.VERBO_TEST_PWA==='1';
+const generatedBaseline=process.env.VERBO_GENERATED_BASELINE||null;
+const generated=!!generatedBaseline;
+assertGeneratedConfiguration();
+function assertGeneratedConfiguration(){if(generated&&!pwa)throw Error('Generated upgrade must exercise real PWA update');}
 // PWA mode mirrors GitHub Pages' nested deployment scope, not just localhost root.
 const scopePath=pwa?'/verbo/v2/':'/';
 const http=require('node:http');
@@ -15,16 +19,33 @@ const {createHash}=require('node:crypto');
 const {chromium}=require('playwright');
 const {epub,pdf}=require('./test-browser-import.cjs');
 const {addNativeBible,readNativeBible}=require('./test-browser-native-bible.cjs');
+const {structuredActions,structuredFixtures}=require('./test-browser-structured-bible.cjs');
 const root=path.resolve(__dirname,'..');
-const baseline='326aad97e0ca3f84b91bea9d936f704bd2bedf93'; // actual v2 checkout in Pages #154
+const baseline=generated?'d571b4197214e4ece1c393c42cbe8c123d3d93c9':'326aad97e0ca3f84b91bea9d936f704bd2bedf93'; // Pages #162 / #154
 const git=(...args)=>execFileSync('git',args,{cwd:root,maxBuffer:24*1024*1024});
 const candidate=git('rev-parse','HEAD').toString().trim();
 const names=pwa?['index.html','app.js','sw.js','version.json']:['index.html','app.js'];
-const bundle=Object.fromEntries([baseline,candidate].map(sha=>[sha,Object.fromEntries(names.map(n=>[n,git('show',sha+':'+n)]))]));
+const baselineRoot=generated?path.resolve(generatedBaseline):null;
+if(generated){
+  assert.notEqual(baselineRoot,root);
+  assert.equal(execFileSync('git',['rev-parse','HEAD'],{cwd:baselineRoot}).toString().trim(),baseline);
+}
+const servedRoot=sha=>generated&&sha===baseline?baselineRoot:root;
+const bundle=Object.fromEntries([baseline,candidate].map(sha=>[sha,Object.fromEntries(names.map(n=>[n,generated?fs.readFileSync(path.join(servedRoot(sha),n)):git('show',sha+':'+n)]))]));
+const builtins=generated?JSON.parse(fs.readFileSync(path.join(root,'resources/preloaded/manifest.json'))).records.map(r=>r.id).sort():[];
+if(generated){
+  const oldBuiltins=JSON.parse(fs.readFileSync(path.join(baselineRoot,'resources/preloaded/manifest.json'))).records.map(r=>r.id).sort();
+  assert.equal(builtins.length,14);assert.deepEqual(builtins,oldBuiltins);
+}
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 assert.notEqual(digest(bundle[baseline]['app.js']),digest(bundle[candidate]['app.js']),'must test distinct application revisions');
 const version=sha=>JSON.parse(bundle[sha]['version.json']).v;
-if(pwa)assert.notEqual(version(baseline),version(candidate),'PWA upgrade requires different raw cache versions');
+if(pwa)assert.notEqual(version(baseline),version(candidate),'PWA upgrade requires different cache versions');
+if(generated){
+  assert.equal(version(baseline),'genesis-71fae3d9ddd2-wf1-study2-surfaces3-preload1-research20','known actual Pages #162 label');
+  assert.match(version(candidate),/-wf1-study2-surfaces3-preload1-research\d+$/);
+  console.log('Generated release identities:',version(baseline),'->',version(candidate));
+}
 let revision=baseline;
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
@@ -37,9 +58,10 @@ const server=http.createServer((req,res)=>{
     res.setHeader('X-Verbo-Test-Revision',revision);
     res.end(bundle[revision][n]);return;
   }
-  // Shared assets at candidate checkout (not a production-generated bundle).
-  const file=path.resolve(root,n);
-  if(!file.startsWith(root+path.sep)){res.writeHead(404).end();return;}
+  // For generated tests, each deployment serves its own fully generated assets.
+  // Raw tests continue sharing candidate checkout assets.
+  const assetRoot=servedRoot(revision),file=path.resolve(assetRoot,n);
+  if(!file.startsWith(assetRoot+path.sep)){res.writeHead(404).end();return;}
   fs.stat(file,(err,stat)=>{
     if(err||!stat.isFile()){res.writeHead(404).end();return;}
     res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
@@ -77,6 +99,20 @@ async function upgrade(browser,base,width,height){
     try{await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;});}catch(e){await diagnostics('Exact jump did not land');throw e;}
   };
   const epubTitle='Upgrade EPUB fixture',pdfTitle='Upgrade PDF fixture',pdfBytes=pdf();
+  const localFixtures=structuredFixtures.map(f=>f.slot==='amp'?{...f,slot:'esv',abbr:'ESV',title:'English Standard Version'}:f);
+  const importIds=data=>(data.imports||[]).filter(x=>!builtins.includes(x.id)).map(x=>x.id).sort();
+  const checkBuiltins=data=>{if(generated)assert.deepEqual((data.imports||[]).filter(x=>builtins.includes(x.id)).map(x=>x.id).sort(),builtins,'all 14 preloaded records must survive');};
+  let structuredBefore=null;
+  const structuredState=async()=>{
+    const actions=structuredActions(page),keys=await actions.dynamicKeys();
+    assert.equal(keys.length,1,'one custom structured Bible');
+    const ids=['esv','niv',...keys];
+    const blobs=await Promise.all(ids.map(id=>actions.readBlob(id)));
+    assert.ok(blobs.every(Boolean),'every structured payload persisted');
+    const records=(await actions.pen()).filter(x=>ids.includes(x.id)).sort((a,b)=>a.id.localeCompare(b.id));
+    assert.equal(records.length,3,'legacy pen records survive');
+    return {ids,blobs,records};
+  };
   const upload=async(name,mimeType,buffer)=>{
     const chooser=page.waitForEvent('filechooser');
     await page.getByRole('button',{name:/Import a book or audio/}).click({timeout:30000});
@@ -132,8 +168,13 @@ async function upgrade(browser,base,width,height){
     console.log(width+'x'+height+': prior real bookmark/highlight and chapter index '+oldPosition.ch+' persisted');
     // A real prior native translation import with invented text only. Read it
     // before upgrade and switch back to the original BSB for the remaining tests.
-    await addNativeBible(page,'amp','UpgradeNativeFixture',{legacy:true});
+    await addNativeBible(page,'amp','UpgradeNativeFixture',{legacy:!generated});
     await readNativeBible(page,'amp','UpgradeNativeFixture');
+    if(generated){
+      const actions=structuredActions(page);
+      for(const f of localFixtures){await actions.add(f);await actions.read(f);}
+      structuredBefore=await structuredState();
+    }
     await nav('Library').click({timeout:30000});
     await page.getByRole('button',{name:'Holy Bible BSB Berean Standard Bible',exact:true}).click({timeout:30000});
     await nav('Library').click({timeout:30000});
@@ -149,7 +190,7 @@ async function upgrade(browser,base,width,height){
     assert.ok(note&&note.tplName==='SOAP'&&note.html.includes(marker));
     assert.equal(prior.bm[verseKey],true);assert.equal(prior.hl[verseKey],'yellow');
     const priorPosition=(await positions())[positionKey];assert.equal(priorPosition.ch,oldPosition.ch);assert.ok(priorPosition.ratio>0);
-    const ids=prior.imports.map(x=>x.id).sort();assert.equal(ids.length,2);
+    const ids=importIds(prior);assert.equal(ids.length,2);checkBuiltins(prior);if(generated)assert.deepEqual(await structuredState(),structuredBefore);
     // Switch ONLY the served bundle while keeping the exact browser profile.
     if(pwa){
       // Keep the existing controlled app tab: exercise the actual visible update
@@ -174,7 +215,7 @@ async function upgrade(browser,base,width,height){
       await page.close();revision=candidate;await loadRevision(candidate);
     }
     const after=await marks();
-    assert.deepEqual(after.imports.map(x=>x.id).sort(),ids);
+    assert.deepEqual(importIds(after),ids);checkBuiltins(after);if(generated)assert.deepEqual(await structuredState(),structuredBefore);
     assert.equal(after.bm[verseKey],true);assert.equal(after.hl[verseKey],'yellow');
     assert.deepEqual((await positions())[positionKey],priorPosition);
     const restored=after.nl.find(n=>n.id===note.id);
@@ -222,10 +263,16 @@ async function upgrade(browser,base,width,height){
       console.log(width+'x'+height+': full offline reload and explicit index URL restored current PWA shell in '+scopePath);
     }
     await checkFiles();
-    assert.deepEqual((await marks()).imports.map(x=>x.id).sort(),ids);
+    const offlineMarks=await marks();assert.deepEqual(importIds(offlineMarks),ids);checkBuiltins(offlineMarks);
     await page.getByRole('button',{name:'Back to previous view'}).click();
     await readNativeBible(page,'amp','UpgradeNativeFixture');
     console.log(width+'x'+height+': baseline native synthetic translation reopens offline after upgrade');
+    if(generated){
+      const actions=structuredActions(page);
+      for(const f of localFixtures)await actions.read(f);
+      assert.deepEqual(await structuredState(),structuredBefore,'old committed structured payloads and registration records unchanged');
+      console.log(width+'x'+height+': generated baseline USFM, USX and custom OSIS read offline after update; all payloads, stable IDs and 14 preloaded records retained');
+    }
     assert.deepEqual(errors,[],'uncaught app errors');
     console.log(width+'x'+height+': real prior bundle '+baseline+' -> '+candidate+'; SOAP note, Bible bookmark/highlight and persisted position, stable import IDs retained, PDF byte-identical, EPUB text and PNG reopen offline after upgrade');
   }finally{await context.close();}
