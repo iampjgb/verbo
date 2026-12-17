@@ -44,6 +44,9 @@ const build=async()=>{
  'function verboBuiltinMerge(old){const rows=old||[], ids=new Set(verboBuiltinRecords.map(r=>r.id));return verboBuiltinRecords.map(r=>Object.assign({},r,{last:(rows.find(x=>x.id===r.id)||{}).last||0})).concat(rows.filter(r=>!ids.has(r.id)&&!verboBuiltinRecords.some(b=>b.id.replace(/v\\d+$/,"")===String(r.id).replace(/v\\d+$/,""))));}\n';
  replace('(()=>{const verboFamilyCache=', '(()=>{'+helpers+'const verboFamilyCache=');
  replace('this.restoreTabs();','super.setState({imports:verboBuiltinMerge(this.st().imports)});this.restoreTabs();');
+ // Hydration and confirmed registration deliberately bypass the normal setState wrapper.
+ replace('imports:m.imports||[],...this.tpMigrate(m)','imports:verboBuiltinMerge(m.imports),...this.tpMigrate(m)');
+ replace('const imports=[rec].concat(current);','const imports=verboBuiltinMerge([rec].concat(current));');
  replace('setState(a){let t=this.st(),','setState(a){if(a&&Object.prototype.hasOwnProperty.call(a,"imports"))a=Object.assign({},a,{imports:verboBuiltinMerge(a.imports)});let t=this.st(),');
  replace('fUrl(a){if(this._furl=','fUrl(a){if(verboBuiltinAssets[a])return Promise.resolve(new URL(verboBuiltinAssets[a],document.baseURI).href);if(this._furl=');
  replace('impDel(a){let t=this.st(),','impDel(a){if(verboBuiltinRecords.some(r=>r.id===a))return;let t=this.st(),');
