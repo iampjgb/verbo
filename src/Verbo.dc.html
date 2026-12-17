@@ -4553,14 +4553,37 @@ class Component extends DCLogic {
     if (this.st().edId) this.edClose();
     this.setState(Object.assign({ tab: 'read', book: b, chap: chap, sel: keepSel ? n : null, flash: keepSel ? null : n, sheet: null, hide: false, back: back, verMenu: false, freshTab: null, drwEnt: false, chDet: null }, extra || {}));
     if (prior) this.hBrowserPush(origin, prior);
+    this.scheduleReferenceLanding(n, keepSel);
+  }
+  // A reader pack can arrive after the first render. Wait for the actual
+  // requested verse, but never scroll a different chapter, tab or version.
+  scheduleReferenceLanding(n, keepSel) {
     clearTimeout(this._fl); clearTimeout(this._hJumpT);
-    if (!keepSel && n) this._fl = setTimeout(() => this.setState({ flash: null }), 1600);
-    this._hJumpT = setTimeout(() => {
-      if (!this.scroller) return;
-      const el = n ? this.scroller.querySelector('#v' + n) : null;
-      this._y = el ? Math.max(0, el.offsetTop - 140) : 0;
-      this.scroller.scrollTop = this._y;
-    }, 60);
+    const target = this.st(), key = this.hKey(target), until = Date.now() + 15000;
+    const same = () => {
+      const s = this.st();
+      return this.hKey(s) === key && s.book === target.book && s.chap === target.chap &&
+        s.ver === target.ver && s.ver2 === target.ver2 && s.compare === target.compare;
+    };
+    const clearFlash = () => {
+      if (!keepSel && n && this.st().flash === target.flash) this.setState({ flash: null });
+    };
+    const land = () => {
+      if (!same()) { clearFlash(); return; }
+      const scroller = this.scroller, el = n && scroller ? scroller.querySelector('#v' + n) : null;
+      if (scroller && scroller.clientHeight > 0 && (!n || el)) {
+        this._y = el ? Math.max(0, el.offsetTop - 140) : 0;
+        scroller.scrollTop = this._y;
+        if (!keepSel && n) this._fl = setTimeout(clearFlash, 1600);
+        return;
+      }
+      if (Date.now() < until) this._hJumpT = setTimeout(land, 80);
+      else {
+        clearFlash();
+        if (n && !keepSel) this.say('Could not reach the requested verse. Check the translation or connection and try again.');
+      }
+    };
+    this._hJumpT = setTimeout(land, 60);
   }
   download(id) {
     const s = this.st();
