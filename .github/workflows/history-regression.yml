@@ -33,3 +33,160 @@ jobs:
       - run: node tools/test-browser-history.cjs
       - run: node tools/test-browser-upgrade.cjs
       - run: VERBO_TEST_PWA=1 node tools/test-browser-upgrade.cjs
+  production-build:
+    # Mirror the non-deploying build stages of Publish site (main 7d8216f16f2a).
+    # Keep this job aligned with Pages when production build stages change.
+    # PRs must exercise the real generated bundle, not only raw v2 seams.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site/v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bundle licensed Ephesians archaeological photographs
+        run: |
+          mkdir -p site/v2/resources/media
+          python3 - <<'PY'
+          from pathlib import Path
+          import urllib.request, hashlib
+          folder = Path("site/v2/resources/media")
+          images = [
+              ("ephesus-theatre.jpg", "https://upload.wikimedia.org/wikipedia/commons/d/dd/Ephesus_Theater.jpg"),
+              ("ephesus-artemis.jpg", "https://upload.wikimedia.org/wikipedia/commons/b/bd/The_Statue_of_Artemis_at_Ephesus.jpg"),
+              ("ephesus-celsus.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg/3840px-Ephesus_Celsus_Library_Fa%C3%A7ade.jpg"),
+              ("ephesus-temple.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/26/Temple_of_Artemis_in_Ephesus.jpg"),
+          ]
+          for name, url in images:
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent":"VerboBible/1.0 (https://github.com/iampjgb/verbo; educational offline library)"})
+                  with urllib.request.urlopen(req, timeout=25) as r:
+                      data = r.read(8000001)
+                  if not (1000 < len(data) <= 8000000 and data[:3] == bytes([255,216,255])):
+                      raise ValueError("Not a valid-sized JPEG")
+                  (folder / name).write_bytes(data)
+                  print(name, len(data), "SHA256", hashlib.sha256(data).hexdigest())
+              except Exception as e:
+                  raise RuntimeError("Required photograph unavailable: " + name) from e
+          PY
+      - name: Build and validate Ephesians research edition
+        run: |
+          python3 site/v2/tools/build-ephesians-research.py site/v2
+          node --check site/v2/app.js
+          node --check site/v2/sw.js
+      - uses: actions/checkout@v4
+        with:
+          ref: 4e2fad461504d8a757ae08c2e14935978498bc2e
+          path: research-numbers
+      - uses: actions/checkout@v4
+        with:
+          ref: fe9ce39b32f3cabe1a4372e30b96a6117ea49a5f
+          path: research-luke
+      - name: Integrate Numbers and Luke into the native library
+        run: node site/v2/tools/integrate-numbers-luke.cjs site/v2 research-numbers research-luke
+      - name: Integrate and test source-backed Word Family Explorer
+        run: |
+          node site/v2/tools/build-word-family.cjs site/v2
+          node --check site/v2/app.js
+          node --check site/v2/sw.js
+      - name: Integrate and validate enhanced Lexicon across all three surfaces
+        run: |
+          node --check site/v2/tools/build-lexicon-study.cjs
+          node --check site/v2/tools/build-lexicon-surfaces.cjs
+          node site/v2/tools/build-lexicon-study.cjs site/v2
+          node site/v2/tools/build-lexicon-surfaces.cjs site/v2
+          node --check site/v2/app.js
+      - name: Validate consolidated production before publication
+        run: node site/v2/tools/validate-preview-release.cjs site/v2
+      - name: Build and validate preloaded My Library editions
+        run: node site/v2/tools/build-preloaded-library.cjs site/v2
+      - name: Verify production version identifiers agree
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p = Path("site/v2")
+          h = (p / "index.html").read_text()
+          s = (p / "sw.js").read_text()
+          v = json.loads((p / "version.json").read_text())["v"]
+          assert re.search(r"window\.VERBO_VER\s*=\s*['\"]([^'\"]+)", h).group(1) == v
+          assert re.search(r'const VERSION\s*=\s*"([^"]+)"', s).group(1) == v
+          assert "app.js?v=" + v in h and "app.js?v=" + v in s
+          print("Production version identifiers agree:", v)
+          PY
+      - name: Gate production release on all 14 preloaded editions and retained user storage
+        run: |
+          node <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const dir='site/v2',read=f=>fs.readFileSync(path.join(dir,f),'utf8');
+          const app=read('app.js'),sw=read('sw.js'),v=JSON.parse(read('version.json')).v;
+          new vm.Script(app);new vm.Script(sw);
+          assert(v.endsWith('-wf1-study2-surfaces3-preload1'),v);
+          const manifest=JSON.parse(read('resources/preloaded/manifest.json'));
+          const expected=['genesis','exodus','leviticus','numbers','deuteronomy','matthew','mark','luke','john','acts','1corinthians','2corinthians','galatians','ephesians'];
+          assert.equal(manifest.records.length,expected.length);
+          for(const book of expected){
+            const row=manifest.records.find(r=>r.id.startsWith('verbo-'+book+'-pilot-v'));
+            assert(row&&row.builtin&&row.ix.s>0,book);
+            assert(manifest.assets[row.id]&&manifest.assets['cx:'+row.id],book);
+          }
+          for(const file of Object.values(manifest.assets)){
+            assert(fs.statSync(path.join(dir,file)).size>0,file);
+            assert(sw.includes(JSON.stringify(file)),file+' missing from shell cache');
+          }
+          for(const marker of ['verboLexSurface','verboResourceLexView','verboStudyView','verboFamilyView','Qo.surface=verboLexSurface','ln.lexRich=','exegesisIsGenesis','exegesisIsLuke','exegesisIsNumbers','verboBuiltinMerge'])assert(app.includes(marker),marker);
+          assert(app.includes('verbo2')&&!app.includes('verbo-eph-preview'));
+          assert(sw.includes('verbo2-shell-')&&sw.includes('verbo2-data-v1'));
+          const start=app.indexOf('const verboBuiltinRecords='),end=app.indexOf('const verboFamilyCache=',start);
+          assert(start>=0&&end>start);
+          const ctx={};vm.createContext(ctx);
+          vm.runInContext(app.slice(start,end)+';this.merge=verboBuiltinMerge;',ctx);
+          const id=manifest.records[0].id,existing={id:'user-import-preservation-check',title:'Personal study',last:45};
+          const rows=ctx.merge([existing,{id,last:123}]);
+          assert.equal(rows.length,expected.length+1);
+          assert(rows.some(x=>x.id===existing.id&&x.last===45));
+          assert(rows.some(x=>x.id===id&&x.last===123));
+          console.log('Unified release gate passed:',expected.length,'editions,',Object.keys(manifest.assets).length,'offline assets,',manifest.records.reduce((n,r)=>n+r.ix.s,0),'indexed verses; user import and reading position retained.');
+          JS
+      - name: Build attributed research resource packages
+        run: |
+          python3 -m py_compile site/v2/tools/build-research-packs.py
+          python3 site/v2/tools/build-research-packs.py site/v2
+      - name: Integrate research library and validate release
+        run: |
+          node --check site/v2/tools/build-research-ui.cjs
+          node site/v2/tools/build-research-ui.cjs site/v2
+          node --check site/v2/app.js
+          node --check site/v2/sw.js
+          python3 - <<'PY'
+          import json, re, hashlib
+          from pathlib import Path
+          p=Path("site/v2")
+          manifest=json.loads((p/"resources/research/manifest.json").read_text())
+          v=json.loads((p/"version.json").read_text())["v"]
+          h=(p/"index.html").read_text()
+          s=(p/"sw.js").read_text()
+          app=(p/"app.js").read_text()
+          assert re.search(r"-research[1-9]\d*$",v), "Research revision missing: "+v
+          assert "app.js?v="+v in h and "app.js?v="+v in s
+          assert re.search(r"window\.VERBO_VER\s*=\s*['\"]([^'\"]+)",h).group(1)==v
+          assert re.search(r'const VERSION\s*=\s*"([^"]+)"',s).group(1)==v
+          for name in ("verboResearchView","verboResearchShelf","verboResearchChains","Compare dictionary sources","Open Passage Guide"):
+              assert name in app,name
+          assert "verboBuiltinMerge" in app and "verboLexSurface" in app
+          for k,row in manifest["assets"].items():
+              data=(p/row["path"]).read_bytes()
+              assert len(data)==row["bytes"] and hashlib.sha256(data).hexdigest()==row["sha256"],k
+          print("Research release:",[(r["id"],r["status"],r.get("count",0)) for r in manifest["catalog"]])
+          PY
+      - name: Install Chromium for isolated generated-bundle regression
+        working-directory: site/v2
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Test generated release exact navigation and native import retention
+        working-directory: site/v2
+        run: VERBO_TEST_GENERATED=1 node tools/test-browser-history.cjs

@@ -7,7 +7,7 @@ async function addNativeBible(page,vid,marker,{legacy=false}={}){
   await page.getByRole('navigation',{name:'Main'}).getByRole('button',{name:'Library',exact:true}).click({timeout:30000});
   await page.getByRole('button',{name:'Holy Bible '+vid.toUpperCase()+' '+editions[vid],exact:true}).click({timeout:30000});
   const chooser=page.waitForEvent('filechooser');
-  await page.getByRole('button',{name:'Import your EPUB or PDF',exact:true}).click();
+  await page.getByRole('button',{name:/^Import (your EPUB or PDF|EPUB, PDF or scripture files)$/}).click();
   await (await chooser).setFiles({name:vid+'-synthetic.epub',mimeType:'application/epub+zip',buffer:nativeBible(marker)});
   const add=page.getByRole('button',{name:'Add as '+vid.toUpperCase(),exact:true});
   await add.waitFor({timeout:30000});
@@ -58,7 +58,7 @@ async function nativeSmoke(browser,base,width,height){
     await nav('Library').click({timeout:30000});
     const card=page.getByRole('button',{name:'Holy Bible NIV New International Version',exact:true});
     await card.click({timeout:30000});
-    assert.equal(await page.getByRole('button',{name:'Import your EPUB or PDF',exact:true}).isVisible(),false,'committed local translation must stay unlocked when pen write is denied');
+    assert.equal(await page.getByRole('button',{name:/^Import (your EPUB or PDF|EPUB, PDF or scripture files)$/}).isVisible(),false,'committed local translation must stay unlocked when pen write is denied');
     await read('niv','FixtureBeta');
     await read('amp','FixtureAlpha');
     assert.deepEqual(await blob('amp'),old,'previous local translation payload unchanged');

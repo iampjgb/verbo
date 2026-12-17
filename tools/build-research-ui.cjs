@@ -81,7 +81,8 @@ once("id:\"vq\",type:\"search\",value:e(i,[\"q\"]),onChange:e(i,[\"onQ\"])","id:
 once("o(\"div\",{role:\"tablist\",\"aria-label\":\"Study tools\",class:\"tabs\"","o(\"div\",{role:\"tablist\",\"aria-label\":\"Study tools\",class:\"tabs vb-study-tabs\"");
 once("vbInline:t.sheet===\"study\"&&t.studyTab===\"Guide\"&&!t.detail?{...verboResearchModel(this,{view:\"guide\",b:t.book,c:t.chap,v:t.sel||1},G),drawer:true}","vbInline:t.sheet===\"study\"&&[\"Guide\",\"Commentary\"].includes(t.studyTab)&&!t.detail?{...verboResearchModel(this,{view:\"guide\",b:t.book,c:t.chap,v:t.sel||1},G),...(t.studyTab===\"Commentary\"?{section:\"commentary\"}:{}),drawer:true}");
 once("t.studyTab===\"Guide\"?this._verboGuideSections?.[[t.book,t.chap,t.sel||1].join(\".\")]||\"overview\"","t.studyTab===\"Guide\"?\"overview\"");
-once('setState(a){let t=this.st();if(a&&"myBibles"','setState(a){let t=this.st();if(a&&typeof a==="object"&&("sheet" in a?a.sheet:t.sheet)==="study"&&("sel" in a?a.sel:t.sel)==null)a={...a,sheet:null,detail:null};if(a&&"myBibles"');
+// The preloaded-library stage has already wrapped setState's entry. Patch the unchanged method body.
+once('let t=this.st();if(a&&"myBibles"','let t=this.st();if(a&&typeof a==="object"&&("sheet" in a?a.sheet:t.sheet)==="study"&&("sel" in a?a.sel:t.sel)==null)a={...a,sheet:null,detail:null};if(a&&"myBibles"');
 once("sel:this.st().sel===l?null:l,hide:!1,mw:null","sel:this.st().sel===l&&!this.st().sheet?null:l,sheet:null,detail:null,hide:!1,mw:null");
 once("e(i,[\"noQ\"])?[e(i,[\"recentSearch\",\"has\"])","e(i,[\"noQ\"])?[vbTools(e(i,[\"researchShelf\"]),e(i,[\"th\"]),e(i,[\"acc\"])),e(i,[\"recentSearch\",\"has\"])");
 once("un={chips:[[\"all\",\"All\"],[\"bible\",\"Bible\"],[\"study\",\"Study\"],[\"app\",\"App\"],[\"mine\",\"Mine\"]]","un={chips:[[\"all\",\"All\"],[\"bible\",\"Bible\"],[\"study\",\"Study\"],[\"library\",\"Library\"],[\"mine\",\"Mine\"],[\"app\",\"App\"]]");

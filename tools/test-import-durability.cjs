@@ -126,11 +126,20 @@ async function generated(){
   // Publication overlays must still match both changed methods exactly once.
   // Keep the structured Scripture import and null-selection drawer guards.
   let appBundle=fs.readFileSync(path.join(root,'app.js'),'utf8');
-  const seams=source.split('\n').filter(line=>line.startsWith('once("async bibSave() {')||line.startsWith("once('setState(a){let t=this.st();if(a&&"));
+  // Apply the earlier preloaded stage FIRST, just as Pages does. A raw-only
+  // seam test missed the #161 release failure.
+  const preload=fs.readFileSync(path.join(root,'tools/build-preloaded-library.cjs'),'utf8');
+  const first=preload.split('\n').filter(line=>line.includes("replace('setState(a){"));
+  assert.equal(first.length,1);
+  const replace=(a,b)=>{assert.equal(appBundle.split(a).length-1,1,a);appBundle=appBundle.replace(a,()=>b);};
+  vm.runInNewContext(first.join('\n'),{replace});
+  const seams=source.split('\n').filter(line=>line.startsWith('once("async bibSave() {')||line.startsWith("once('let t=this.st();if(a&&"));
   assert.equal(seams.length,2);
-  vm.runInNewContext(seams.join('\n'),{once(a,b){assert.equal(appBundle.split(a).length-1,1,a);appBundle=appBundle.replace(a,b);}});
+  vm.runInNewContext(seams.join('\n'),{once:replace});
   assert.ok(appBundle.includes('if(this._bres?.structured)return verboSaveStructuredBible(this)'));
   assert.ok(appBundle.includes('sheet:null,detail:null};if(a&&"myBibles"'));
+  assert.ok(appBundle.includes('setState(a){if(a&&Object.prototype.hasOwnProperty.call(a,"imports"))'));
+  assert.ok(appBundle.includes('bibMetaSeen:this.bibleMetaAck(t,a.myBibles)'));
   new vm.Script(appBundle);
 
   const encoded=between(source,'const runtime=',';\nconst f=path.join(dir,\'app.js\')').slice('const runtime='.length);
