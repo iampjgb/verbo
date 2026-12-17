@@ -108,7 +108,9 @@ async function upgrade(browser,base,width,height){
     assert.ok((await page.getByRole('textbox',{name:'Note',exact:true}).textContent()).includes(marker));
     // Reopen via the app even when the host is offline; this does NOT test
     // reloading the entire shell offline with a service worker.
-    await page.getByRole('button',{name:'Back',exact:true}).first().click();
+    console.log(width+'x'+height+': upgrade retained SOAP note and import metadata; checking offline file access');
+    const notePanel=page.getByRole('textbox',{name:'Note',exact:true}).locator("xpath=ancestor::div[@aria-hidden='false'][1]");
+    await notePanel.getByRole('button',{name:'Back',exact:true}).click();
     await context.setOffline(true);
     await checkFiles();
     assert.deepEqual((await marks()).imports.map(x=>x.id).sort(),ids);
