@@ -47,7 +47,8 @@ const build=async()=>{
  // Hydration and confirmed registration deliberately bypass the normal setState wrapper.
  replace('imports:m.imports||[],...this.tpMigrate(m)','imports:verboBuiltinMerge(m.imports),...this.tpMigrate(m)');
  replace('const imports=[rec].concat(current);','const imports=verboBuiltinMerge([rec].concat(current));');
- replace('setState(a){let t=this.st(),','setState(a){if(a&&Object.prototype.hasOwnProperty.call(a,"imports"))a=Object.assign({},a,{imports:verboBuiltinMerge(a.imports)});let t=this.st(),');
+ // Anchor on the unique method entry, not the shape of its first declaration.
+ replace('setState(a){','setState(a){if(a&&Object.prototype.hasOwnProperty.call(a,"imports"))a=Object.assign({},a,{imports:verboBuiltinMerge(a.imports)});');
  replace('fUrl(a){if(this._furl=','fUrl(a){if(verboBuiltinAssets[a])return Promise.resolve(new URL(verboBuiltinAssets[a],document.baseURI).href);if(this._furl=');
  replace('impDel(a){let t=this.st(),','impDel(a){if(verboBuiltinRecords.some(r=>r.id===a))return;let t=this.st(),');
  replace('componentDidMount(){{','componentDidMount(){const checkBuiltin=()=>{if(!window.caches)return;Promise.all(Object.values(verboBuiltinAssets).map(p=>caches.match(new URL(p,document.baseURI).href))).then(h=>this.setState({builtinOffline:h.every(Boolean)})).catch(()=>{});};checkBuiltin();if(navigator.serviceWorker){navigator.serviceWorker.ready.then(checkBuiltin).catch(()=>{});navigator.serviceWorker.addEventListener("controllerchange",checkBuiltin);} {');
