@@ -46,6 +46,15 @@ async function upgrade(browser,base,width,height){
   const item=title=>page.getByRole('button',{name:new RegExp('^'+title)});
   const marks=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}'));
   const title='Disposable upgrade SOAP',marker='Synthetic note retained across versions.';
+  const verseKey='44.8.28',positionKey='bible:44';
+  const positions=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('verbo2.reader.position.v1')||'{}'));
+  const jump=async()=>{
+    await nav('Search').click({timeout:30000});
+    await page.getByRole('searchbox',{name:'Search Verbo'}).fill('Rom 8:28');
+    await page.getByRole('button',{name:'Go to Romans 8:28',exact:true}).click({timeout:30000});
+    await page.getByRole('heading',{name:'Romans 8',exact:true}).waitFor({timeout:30000});
+    await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;});
+  };
   const epubTitle='Upgrade EPUB fixture',pdfTitle='Upgrade PDF fixture',pdfBytes=pdf();
   const upload=async(name,mimeType,buffer)=>{
     const chooser=page.waitForEvent('filechooser');
@@ -82,6 +91,17 @@ async function upgrade(browser,base,width,height){
     await editor.click();await editor.press('Control+End');await editor.press('Enter');await page.keyboard.insertText(marker);
     await page.getByRole('button',{name:'Done',exact:true}).click();
     await page.waitForFunction(([title,marker])=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.html.includes(marker)&&n.tplName==='SOAP'),[title,marker]);
+    await jump();
+    await page.locator('#v28').getByRole('button',{name:'Verse 28',exact:true}).click();
+    const actions=page.getByRole('toolbar',{name:'Verse actions'});
+    await actions.getByRole('button',{name:'Bookmark this verse',exact:true}).click();
+    await actions.getByRole('group',{name:'Highlight colour'}).getByRole('button',{name:/in yellow$/i}).click();
+    await actions.getByRole('button',{name:'Close verse actions',exact:true}).click();
+    await page.waitForFunction(k=>{const m=JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}');return m.bm?.[k]===true&&m.hl?.[k]==='yellow';},verseKey);
+    // Scroll an actual Bible reader to establish a persisted position prior to upgrade.
+    await page.locator('#v28').hover();await page.mouse.wheel(0,220);
+    await page.waitForFunction(k=>{const p=JSON.parse(localStorage.getItem('verbo2.reader.position.v1')||'{}')[k];return p&&p.ch===8&&p.ratio>0;},positionKey);
+    const oldPosition=(await positions())[positionKey];
     await nav('Library').click({timeout:30000});
     await upload('upgrade.epub','application/epub+zip',epub(epubTitle));
     await item(epubTitle).waitFor({timeout:30000});
@@ -93,6 +113,8 @@ async function upgrade(browser,base,width,height){
     const prior=await marks();
     const note=prior.nl.find(n=>n.title===title);
     assert.ok(note&&note.tplName==='SOAP'&&note.html.includes(marker));
+    assert.equal(prior.bm[verseKey],true);assert.equal(prior.hl[verseKey],'yellow');
+    const priorPosition=(await positions())[positionKey];assert.equal(priorPosition.ch,oldPosition.ch);assert.ok(priorPosition.ratio>0);
     const ids=prior.imports.map(x=>x.id).sort();assert.equal(ids.length,2);
     await page.close();
     // Switch ONLY the served bundle while keeping the exact browser profile.
@@ -100,6 +122,8 @@ async function upgrade(browser,base,width,height){
     await loadRevision(candidate);
     const after=await marks();
     assert.deepEqual(after.imports.map(x=>x.id).sort(),ids);
+    assert.equal(after.bm[verseKey],true);assert.equal(after.hl[verseKey],'yellow');
+    assert.deepEqual((await positions())[positionKey],priorPosition);
     const restored=after.nl.find(n=>n.id===note.id);
     assert.ok(restored);assert.equal(restored.title,note.title);assert.equal(restored.html,note.html);assert.equal(restored.tplName,note.tplName);
     await nav('Notes').click({timeout:30000});
@@ -111,11 +135,18 @@ async function upgrade(browser,base,width,height){
     console.log(width+'x'+height+': upgrade retained SOAP note and import metadata; checking offline file access');
     const notePanel=page.getByRole('textbox',{name:'Note',exact:true}).locator("xpath=ancestor::div[@aria-hidden='false'][1]");
     await notePanel.getByRole('button',{name:'Back',exact:true}).click();
+    await jump();
+    await page.locator('#v28').getByRole('img',{name:'Bookmarked',exact:true}).waitFor();
+    await page.locator('#v28').getByRole('button',{name:'Verse 28',exact:true}).click();
+    const restoredActions=page.getByRole('toolbar',{name:'Verse actions'});
+    assert.equal(await restoredActions.getByRole('button',{name:'Remove bookmark',exact:true}).getAttribute('aria-pressed'),'true');
+    assert.equal(await restoredActions.getByRole('group',{name:'Highlight colour'}).getByRole('button',{name:/in yellow$/i}).getAttribute('aria-pressed'),'true');
+    await restoredActions.getByRole('button',{name:'Close verse actions',exact:true}).click();
     await context.setOffline(true);
     await checkFiles();
     assert.deepEqual((await marks()).imports.map(x=>x.id).sort(),ids);
     assert.deepEqual(errors,[],'uncaught app errors');
-    console.log(width+'x'+height+': real prior bundle '+baseline+' -> '+candidate+'; SOAP note and stable import IDs retained, PDF byte-identical, EPUB text and PNG reopen offline after upgrade');
+    console.log(width+'x'+height+': real prior bundle '+baseline+' -> '+candidate+'; SOAP note, Bible bookmark/highlight and persisted position, stable import IDs retained, PDF byte-identical, EPUB text and PNG reopen offline after upgrade');
   }finally{await context.close();}
 }
 (async()=>{
