@@ -15,3 +15,6 @@ Page curl turn, bottom nav that hides on scroll down, bottom drawers you can dra
 
 ## Limits
 ADB, ASD and Greek text are partial (ADB and ASD 1,037 verses each, Greek John only). Fonts load from Google Fonts and fall back to system fonts offline. Not tested on a real iPhone.
+
+## Credits
+Hebrew, Aramaic and Greek dictionary entries: Translators Brief lexicons of Extended Strong's (TBESH, TBESG) by STEPBible.org, based on work at Tyndale House Cambridge, CC BY 4.0. Greek entries draw on Abbott-Smith's Manual Greek Lexicon (1922, public domain). Files in data/lex are shortened copies.
