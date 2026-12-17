@@ -1,1 +1,1 @@
-{"v":"exlibcovers20261215-uxbrowser1-importmeta1-shellguard1-coldjump1-notedurable1","note":"Rich-text note edits report durable storage confirmation, and Done keeps unsaved drafts available to retry when both stores fail.","built":"2026-12-17T08:50:00.000Z"}
+{"v":"exlibcovers20261215-uxbrowser1-importmeta1-shellguard1-coldjump1-notedurable1-nativebible1","note":"Native import registration recovers from the same committed Bible payload if settings storage is unavailable; old local copies remain readable.","built":"2026-12-17T09:45:00Z"}

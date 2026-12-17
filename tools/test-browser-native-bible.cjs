@@ -15,6 +15,15 @@ async function addNativeBible(page,vid,marker){
   await add.click();
   await page.getByText(new RegExp(vid.toUpperCase()+' added · saved locally')).waitFor({timeout:30000});
 }
+async function readNativeBible(page,vid,marker){
+  const nav=name=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name,exact:true});
+  await nav('Library').click({timeout:30000});
+  await page.getByRole('button',{name:'Holy Bible '+vid.toUpperCase()+' '+editions[vid],exact:true}).click({timeout:30000});
+  await nav('Search').click({timeout:30000});
+  await page.getByRole('searchbox',{name:'Search Verbo'}).fill('Gen 1:1');
+  await page.getByRole('button',{name:'Go to Genesis 1:1',exact:true}).click({timeout:30000});
+  await page.locator('#v1').getByText(marker+' chapter 1 verse 1.',{exact:false}).waitFor({timeout:30000});
+}
 async function nativeSmoke(browser,base,width,height){
   const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block'});
   const page=await context.newPage(),errors=[];
@@ -34,14 +43,7 @@ async function nativeSmoke(browser,base,width,height){
       get.onsuccess=()=>{const b=get.result;db.close();if(!b){resolve(null);return;}b.text().then(JSON.parse).then(resolve,reject);};
       get.onerror=()=>{db.close();reject(get.error);};};
   }),vid);
-  const read=async(vid,marker)=>{
-    await nav('Library').click({timeout:30000});
-    await page.getByRole('button',{name:'Holy Bible '+vid.toUpperCase()+' '+editions[vid],exact:true}).click({timeout:30000});
-    await nav('Search').click({timeout:30000});
-    await page.getByRole('searchbox',{name:'Search Verbo'}).fill('Gen 1:1');
-    await page.getByRole('button',{name:'Go to Genesis 1:1',exact:true}).click({timeout:30000});
-    await page.locator('#v1').getByText(marker+' chapter 1 verse 1.',{exact:false}).waitFor({timeout:30000});
-  };
+  const read=(vid,marker)=>readNativeBible(page,vid,marker);
   try{
     await page.goto(base+'/');
     await addNativeBible(page,'amp','FixtureAlpha');
@@ -64,4 +66,4 @@ async function nativeSmoke(browser,base,width,height){
     console.log(width+'x'+height+': native Bible metadata and verse data retained after denied pen write and reload');
   }finally{await context.close();}
 }
-module.exports={addNativeBible,nativeSmoke};
+module.exports={addNativeBible,readNativeBible,nativeSmoke};
