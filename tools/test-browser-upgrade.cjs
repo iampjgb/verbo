@@ -58,11 +58,17 @@ async function upgrade(browser,base,width,height){
       return {version:window.VERBO_VER,heading:head,viewport:[innerWidth,innerHeight],verse:!!e,anc,controller:!!navigator.serviceWorker.controller};
     })));
   };
-  const jump=async()=>{
+  const jump=async({fixture=false}={})=>{
     await nav('Search').click({timeout:30000});
     await page.getByRole('searchbox',{name:'Search Verbo'}).fill('Rom 8:28');
     await page.getByRole('button',{name:'Go to Romans 8:28',exact:true}).click({timeout:30000});
     await page.getByRole('heading',{name:'Romans 8',exact:true}).waitFor({timeout:30000});
+    if(fixture){
+      // Baseline PWA jump left verse 28 below viewport (CI #28: top 2310px,
+      // scrollTop 0). Construct old-profile fixtures independently by scrolling
+      // the correct verse into view; candidate acceptance remains strict.
+      await page.locator('#v28').scrollIntoViewIfNeeded({timeout:30000});
+    }
     try{await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;});}catch(e){await diagnostics('Exact jump did not land');throw e;}
   };
   const epubTitle='Upgrade EPUB fixture',pdfTitle='Upgrade PDF fixture',pdfBytes=pdf();
@@ -106,7 +112,7 @@ async function upgrade(browser,base,width,height){
     await editor.click();await editor.press('Control+End');await editor.press('Enter');await page.keyboard.insertText(marker);
     await page.getByRole('button',{name:'Done',exact:true}).click();
     await page.waitForFunction(([title,marker])=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.html.includes(marker)&&n.tplName==='SOAP'),[title,marker]);
-    await jump();
+    await jump({fixture:pwa});
     await page.locator('#v28').getByRole('button',{name:'Verse 28',exact:true}).click();
     const actions=page.getByRole('toolbar',{name:'Verse actions'});
     await actions.getByRole('button',{name:'Bookmark this verse',exact:true}).click();
