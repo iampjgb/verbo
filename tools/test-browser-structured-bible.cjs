@@ -20,10 +20,20 @@ function structuredActions(page){
     r.onsuccess=()=>{const db=r.result,g=db.transaction('f').objectStore('f').getAllKeys(IDBKeyRange.bound('bible:local:','bible:local:\uffff'));g.onsuccess=()=>{db.close();resolve(g.result.map(k=>k.slice(6)))};g.onerror=()=>{db.close();reject(g.error)};};
   }));
   const card=f=>page.getByRole('button',{name:'Holy Bible '+f.abbr+' '+f.title,exact:true}).first();
+  // Legacy Library exposes only AMP/NIV as fixed licensed cover cards.
+  // ESV is still available (and importable) in the actual Read version menu.
+  // This is intentionally a picker interaction, not direct storage seeding.
+  const openFixed=async f=>{
+    if(f.slot==='esv'){
+      await nav('Read').click({timeout:30000});
+      await page.getByRole('button',{name:/, choose version$/}).click({timeout:30000});
+      await page.getByRole('menu',{name:'Versions',exact:true}).getByRole('menuitemradio',{name:/^ESV\s*English Standard Version$/}).click({timeout:30000});
+    }else await card(f).click({timeout:30000});
+  };
   const add=async f=>{
     await nav('Library').click({timeout:30000});
     if(f.slot==='local-import')await page.getByRole('button',{name:'Holy Bible + Import translation',exact:true}).click({timeout:30000});
-    else await card(f).click({timeout:30000});
+    else await openFixed(f);
     const chooser=page.waitForEvent('filechooser');
     await page.getByRole('button',{name:f.slot==='local-import'?'Import scripture files':'Import EPUB, PDF or scripture files',exact:true}).click();
     await (await chooser).setFiles({name:f.name,mimeType:f.mimeType,buffer:Buffer.from(f.data)});
@@ -34,7 +44,7 @@ function structuredActions(page){
   };
   const read=async f=>{
     await nav('Library').click({timeout:30000});
-    await card(f).click({timeout:30000});
+    await openFixed(f);
     assert.equal(await page.getByRole('button',{name:/^Import (EPUB, PDF or scripture files|scripture files)$/}).isVisible(),false,'existing '+f.abbr+' must stay unlocked');
     await nav('Search').click({timeout:30000});
     await page.getByRole('searchbox',{name:'Search Verbo'}).fill('Gen 1:1');
