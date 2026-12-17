@@ -120,8 +120,17 @@ async function mediaFailureSmoke(browser,base,width,height){
   await page.addInitScript(()=>{
     const put=IDBObjectStore.prototype.put;
     window.__rejectMedia=true;
+    // Deterministic fake recorder: exercise the real UI and app's capture
+    // routing/storage, without requiring any microphone or claiming audio playback.
+    Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>({getTracks:()=>[{stop:()=>{window.__syntheticMicStopped=true;}}]})});
+    window.MediaRecorder=class {
+      static isTypeSupported(type){return type==='audio/webm';}
+      constructor(stream,options){this.mimeType=options?.mimeType||'audio/webm';}
+      start(){}
+      stop(){this.ondataavailable?.({data:new Blob(['disposable capture fixture'],{type:this.mimeType})});this.onstop?.();}
+    };
     IDBObjectStore.prototype.put=function(value,key){
-      if(this.transaction.db.name==='verbo2-files'&&value instanceof Blob&&value.name==='failed-note.pdf'&&window.__rejectMedia){
+      if(this.transaction.db.name==='verbo2-files'&&value instanceof Blob&&(value.name==='failed-note.pdf'||(typeof value.name==='string'&&value.name.startsWith('Voice note ')))&&window.__rejectMedia){
         window.__mediaAborted=true;
         this.transaction.abort();
         throw new DOMException('synthetic attachment quota','QuotaExceededError');
@@ -185,8 +194,55 @@ async function mediaFailureSmoke(browser,base,width,height){
       },id);
       assert.deepEqual(Buffer.from(actual),bytes,'committed original survives reload');
     }
-    assert.deepEqual(errors,[]);
     console.log(width+'x'+height+': mixed note attachment transaction abort preserved previous note; no ghost attachment; original download byte-identical, explicit confirmation and retry; both committed payloads survive reload');
+
+    const recoverBytes=async(expected,namePattern)=>{
+      await recovery.waitFor({timeout:30000});
+      assert.match(await recovery.innerText(),namePattern);
+      const d=page.waitForEvent('download');
+      await recovery.getByRole('button',{name:'Download copy',exact:true}).click();
+      const copy=await d;
+      assert.match(copy.suggestedFilename(),namePattern);
+      assert.deepEqual(fs.readFileSync(await copy.path()),expected);
+      assert.ok(await recovery.isVisible());
+      await recovery.getByRole('button',{name:'I have saved my copy',exact:true}).click();
+      await recovery.waitFor({state:'hidden'});
+    };
+    // A recording has no picker-owned original. Test the actual recording
+    // dialog and file-abort branch with synthetic media bytes, not personal audio.
+    await page.getByRole('button',{name:'Edit',exact:true}).click();
+    await page.evaluate(()=>{window.__rejectMedia=true;window.__mediaAborted=false;});
+    await page.getByRole('button',{name:'Add a photo, video, voice note, file or drawing',exact:true}).click();
+    await page.getByRole('button',{name:'Record a voice note',exact:true}).click();
+    await page.getByRole('button',{name:'Stop and add',exact:true}).click();
+    await recovery.waitFor();
+    assert.equal(await page.evaluate(()=>window.__mediaAborted&&window.__syntheticMicStopped),true);
+    assert.equal(await editor.locator('figure.vaud').count(),0,'failed recording must not appear in the note');
+    await recoverBytes(Buffer.from('disposable capture fixture'),/Voice note/);
+    assert.ok(!(await persisted()).html.includes('Voice note'),'no phantom audio in stored note');
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    await editor.waitFor({state:'hidden'});
+
+    // Same durable-write contract on the handwritten editor.
+    const handTitle='Disposable handwritten attachment failure';
+    await nav('Notes').click({timeout:30000});
+    await page.getByRole('button',{name:'New study',exact:true}).click();
+    await page.getByRole('button',{name:'Write by hand instead',exact:true}).click();
+    const hand=page.getByRole('dialog',{name:'Handwritten note'});
+    await hand.waitFor();await hand.locator('#cvtitle').fill(handTitle);
+    const hc=page.waitForEvent('filechooser');
+    await hand.getByRole('button',{name:'Attach file',exact:true}).click();
+    await (await hc).setFiles(bad);
+    await recovery.waitFor();
+    assert.equal(await hand.getByText(bad.name,{exact:true}).count(),0,'no phantom handwritten attachment');
+    await recoverBytes(bytes,/failed-note\.pdf/);
+    await hand.getByRole('button',{name:'Save and close',exact:true}).click();
+    await hand.waitFor({state:'hidden'});
+    await page.waitForFunction(title=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.kind==='hand'),handTitle);
+    const h=await page.evaluate(title=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).find(n=>n.title===title),handTitle);
+    assert.equal((h.files||[]).length,0,'failed handwritten attachment not stored');
+    assert.deepEqual(errors,[]);
+    console.log(width+'x'+height+': fake microphone capture and handwritten UI attachment aborts offered original-byte recovery with no persistent ghost files');
   }finally{await context.close();}
 }
 

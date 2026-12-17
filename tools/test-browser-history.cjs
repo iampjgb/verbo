@@ -107,6 +107,45 @@ async function coldJump(browser,base,width,height,cancel) {
   }finally{release();await context.close();}
 }
 
+// #46 / PR #43: a non-John NT chapter's Old Testament background must
+// retain its actual source book and verse across drill-down and Back.
+async function nonJohnBackground(browser,base,width,height){
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block'});
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto(base+'/');
+    await page.getByRole('navigation',{name:'Main'}).getByRole('button',{name:'Search',exact:true}).click();
+    await page.getByRole('searchbox',{name:'Search Verbo'}).fill('Rom 8:28');
+    await page.getByRole('button',{name:'Go to Romans 8:28',exact:true}).click({timeout:30000});
+    await page.getByRole('heading',{name:'Romans 8',exact:true}).waitFor({timeout:30000});
+    await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;},null,{timeout:30000});
+    const guide=page.getByRole('dialog',{name:'Romans 8 · Chapter guide',exact:true});
+    const detail=page.getByRole('dialog',{name:'Study Romans 8:28',exact:true});
+    const row=guide.getByRole('button',{name:/Genesis 50:20 · linked from Romans 8:28/});
+    const openGuide=async()=>{
+      await page.getByRole('button',{name:'Chapter guide',exact:true}).click({timeout:30000});
+      await guide.waitFor();await row.waitFor({timeout:30000});
+      assert.equal(await guide.getByRole('button',{name:/linked from John 8:/}).count(),0,'no hard-coded John source');
+    };
+    await openGuide();
+    await row.click();await detail.waitFor({timeout:30000});
+    await detail.getByRole('heading',{name:'Genesis 50:20',exact:true}).waitFor();
+    await detail.getByText(/readers linked this to Romans 8:28 on OpenBible\.info/).waitFor();
+    await detail.getByRole('button',{name:'Back',exact:true}).click();
+    await guide.waitFor();await row.waitFor();
+    await guide.getByRole('button',{name:'Close',exact:true}).click();
+    await guide.waitFor({state:'hidden'});
+    await page.getByRole('heading',{name:'Romans 8',exact:true}).waitFor();
+    await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;});
+    await openGuide();await row.click();await detail.waitFor();
+    await detail.getByRole('button',{name:'Open Genesis 50:20 in the reader',exact:true}).click();
+    await page.getByRole('heading',{name:'Genesis 50',exact:true}).waitFor({timeout:30000});
+    await page.waitForFunction(()=>{const e=document.querySelector('#v20');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;},null,{timeout:30000});
+    assert.deepEqual(errors,[],'uncaught chapter guide errors');
+    console.log(width+'x'+height+': Romans 8:28 OT background correct source, Genesis 50:20 detail, Back/Close restore origin, target opens exact verse');
+  }finally{await context.close();}
+}
+
 // #46/#49: publication Back must restore the originating generated Passage
 // Guide, not the Library. Only the generated site has full preloaded editions.
 async function generatedExegesisReturn(browser,base,width,height){
@@ -139,6 +178,7 @@ async function generatedExegesisReturn(browser,base,width,height){
   let browser;
   try{browser=await chromium.launch({headless:true});const base='http://127.0.0.1:'+server.address().port;
     await smoke(browser,base,1363,936);await smoke(browser,base,390,844);
+    await nonJohnBackground(browser,base,1363,936);await nonJohnBackground(browser,base,390,844);
     for(const [w,h] of [[1363,936],[390,844]]){await coldJump(browser,base,w,h,false);await coldJump(browser,base,w,h,true);}
     // Preloaded production metadata is intentionally not empty. The raw
     // import/note tests keep their original fresh-storage assumptions; the
