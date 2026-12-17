@@ -48,10 +48,16 @@ async function importSmoke(browser,base,width,height){
     // marks DB, previous blob data or any browser outside this context.
     const put=IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put=function(value,key){
+      if(this.transaction.db.name==='verbo2-data'&&key==='marks'&&window.__fixtureRejectMarks?.idb)throw new DOMException('synthetic metadata quota','QuotaExceededError');
       if(this.transaction.db.name==='verbo2-files'&&typeof key==='string'&&window.__fixtureRejectPrefix&&key.startsWith(window.__fixtureRejectPrefix)){
         throw new DOMException('synthetic disk full','QuotaExceededError');
       }
       return put.apply(this,arguments);
+    };
+    const write=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='verbo2.marks.v1'&&window.__fixtureRejectMarks?.ls)throw new DOMException('synthetic metadata quota','QuotaExceededError');
+      return write.apply(this,arguments);
     };
   });
   const library=()=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name:'Library',exact:true});
@@ -81,6 +87,23 @@ async function importSmoke(browser,base,width,height){
     await page.getByText(/Could not save image-failure\.epub on this device/).waitFor({timeout:20000});
     assert.equal(await item('Rejected image fixture').count(),0);
     assert.deepEqual((await persisted()).map(x=>x.id).sort(),old);
+    await page.evaluate(()=>{window.__fixtureRejectPrefix=null;window.__fixtureRejectMarks={ls:true,idb:true};});
+    await upload('metadata-failure.pdf','application/pdf',contents);
+    await page.getByText(/Could not confirm library registration for metadata-failure\.pdf/).waitFor({timeout:20000});
+    assert.equal(await item('metadata-failure').count(),0);
+    assert.deepEqual((await persisted()).map(x=>x.id).sort(),old);
+    // IDB-only registration must be recovered after reload from the newer copy.
+    await page.evaluate(()=>window.__fixtureRejectMarks={ls:true,idb:false});
+    await upload('idb-only.pdf','application/pdf',contents);await item('idb-only').waitFor({timeout:30000});
+    assert.equal((await persisted()).some(x=>x.title==='idb-only'),false);
+    await page.reload();await library().click({timeout:30000});await item('idb-only').waitFor({timeout:30000});
+    assert.equal(await item('metadata-failure').count(),0);
+    const idbDownload=page.waitForEvent('download');await item('idb-only').click();assert.deepEqual(fs.readFileSync(await (await idbDownload).path()),contents);
+    // The next import is localStorage-only. It must retain the previously
+    // recovered IDB-only record along with all older entries.
+    await page.evaluate(()=>window.__fixtureRejectMarks={ls:false,idb:true});
+    await upload('local-only.pdf','application/pdf',contents);await item('local-only').waitFor({timeout:30000});
+    const all=(await persisted()).map(x=>x.id).sort();assert.equal(all.length,4);assert.ok(old.every(x=>all.includes(x)));
     // Browser reload drops in-memory blob fallback. The existing PDF must be
     // downloadable byte for byte, and the EPUB chapter AND image must reopen.
     await page.reload();await library().click({timeout:30000});
@@ -88,12 +111,14 @@ async function importSmoke(browser,base,width,height){
     const download=page.waitForEvent('download');
     await item(goodPdf).click();const file=await download;
     assert.deepEqual(fs.readFileSync(await file.path()),contents);
+    await item('idb-only').waitFor();await item('local-only').waitFor();assert.equal(await item('metadata-failure').count(),0);
+    const localDownload=page.waitForEvent('download');await item('local-only').click();assert.deepEqual(fs.readFileSync(await (await localDownload).path()),contents);
     await item(goodEpub).click();
     await page.getByText('Disposable EPUB contents persisted.',{exact:true}).waitFor({timeout:30000});
     await page.waitForFunction(()=>{const e=document.querySelector('img[alt="Fixture pixel"]');return e&&e.complete&&e.naturalWidth===1;},null,{timeout:20000});
-    assert.deepEqual((await persisted()).map(x=>x.id).sort(),old);
+    assert.deepEqual((await persisted()).map(x=>x.id).sort(),all);
     assert.deepEqual(errors,[],'uncaught application exceptions');
-    console.log(width+'x'+height+': real EPUB with PNG and PDF imported/reopened after reload, byte-identical PDF, failed PDF and EPUB image storage rejected, prior records retained');
+    console.log(width+'x'+height+': real EPUB with PNG and PDF imported/reopened after reload, byte-identical PDF, failed file/image and dual metadata writes rejected; localStorage-only and IDB-only registrations retained, prior records retained');
   }finally{await context.close();}
 }
 module.exports={importSmoke,epub,pdf};

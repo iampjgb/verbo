@@ -988,7 +988,7 @@ class Component extends DCLogic {
     try { pr = JSON.parse(window.localStorage.getItem('verbo.home.v1') || '{}') || {}; } catch (e) {}
     super.setState({ openOn: pr.openOn || 'home', onboarded: !!pr.onboarded, recentStudy: pr.recentStudy || [], shelf: pr.shelf || [] });
     try { const m = JSON.parse(window.localStorage.getItem('verbo.marks.v1') || 'null'); if (m && m.nl) { this._mkAt = m.savedAt || 0; this.marksApply(m); } } catch (e) {}
-    this.marksIdbLoad();
+    this._mkReady = this.marksIdbLoad();
     this.chmLoad();
     this.hwLoad();
     try { const tp = JSON.parse(window.localStorage.getItem('verbo.tpls.v1') || 'null'); if (tp) super.setState({ tpls: tp.tpls || [], tplDefault: tp.tplDefault || 'b:blank' }); } catch (e) {}
@@ -1020,7 +1020,7 @@ class Component extends DCLogic {
     if (hk0 != null) { const hk1 = this.hKey(this.st()); if (hk1 !== hk0) { const H = this.hStack(), top = H[H.length - 1]; if (top && top.k === hk1) H.pop(); else this.hPush({ k: hk0, s: hs0 }); if (hp0) this.hBrowserPush(hs0, hp0); } }
     if (p && !this._syApplying && this.syKeys().some((k) => k in p)) { const now = Date.now(); if (now - (this._syDirtyAt || 0) > 3000) { this._syDirtyAt = now; this.syLS('verbo2.sydirty', now); } }
     if (this._maps) { clearTimeout(this._mapT); this._mapT = setTimeout(() => this.mapSync(), 0); }
-    if (p && ('hl' in p || 'bm' in p || 'nl' in p || 'folders' in p || 'hlKey' in p || 'topics' in p || 'hlTop' in p || 'imports' in p || 'trash' in p)) { const n = this.st(); this.bkDirty(); this.marksSave({ trash: n.trash || [], hl: n.hl, bm: n.bm, nl: n.nl, markT: n.markT, folders: n.folders || [], hlKey: n.hlKey || {}, topics: n.topics || [], hlTop: n.hlTop || {}, imports: n.imports || [] }); }
+    if (p && ('hl' in p || 'bm' in p || 'nl' in p || 'folders' in p || 'hlKey' in p || 'topics' in p || 'hlTop' in p || 'imports' in p || 'trash' in p)) { const n = this.st(); this.bkDirty(); this.marksSave(this.marksSnapshot(n)); }
     if (p && ('mem' in p || 'cards' in p || 'prBest' in p)) { const n = this.st(); this.lsPut('verbo.practice.v1', JSON.stringify({ mem: n.mem || [], cards: n.cards || [], prBest: n.prBest || {} })); }
     if (p && ['hlT', 'ph', 'ink', 'mkColor', 'mkStyle', 'marks', 'marginNotes', 'jpTool', 'jpCol', 'jpLay', 'jpPaper', 'inkDays', 'ttsNarr', 'dl', 'dlWifi', 'myBibles', 'sVers', 'cell', 'otdOn', 'topicKey', 'jpPen', 'jpHi', 'jpEr', 'jpFav', 'jpFavNext', 'split', 'spRes', 'spRatio', 'spLink', 'tabFollow', 'plans', 'remindSeen', 'tipsOn', 'tipsSeen', 'guideSeen', 'aud', 'readBright', 'readWarm', 'readLog', 'rdFocus', 'ttRep', 'sTst'].some((f) => f in p)) { const n = this.st(); try { window.localStorage.setItem('verbo.pen.v1', JSON.stringify({ hlT: n.hlT || {}, ph: n.ph || {}, ink: n.ink || {}, mkColor: n.mkColor, mkStyle: n.mkStyle, marks: n.marks, marginNotes: n.marginNotes, jpTool: n.jpTool, jpCol: n.jpCol, jpLay: n.jpLay, jpPaper: n.jpPaper, inkDays: n.inkDays || {}, otdOn: n.otdOn, ttsNarr: n.ttsNarr, sVers: n.sVers || null, cell: n.cell || null, myBibles: n.myBibles || [], aud: n.aud || {}, readLog: n.readLog || {}, readBright: n.readBright, readWarm: n.readWarm, dl: Object.fromEntries(Object.entries(n.dl || {}).filter((e) => e[1].st === 'done' || e[1].st === 'part')), dlWifi: n.dlWifi, topicKey: n.topicKey, jpPen: n.jpPen, jpHi: n.jpHi, jpEr: n.jpEr, jpFav: n.jpFav, jpFavNext: n.jpFavNext, split: n.split, spRes: n.spRes, spRatio: n.spRatio, spLink: n.spLink, tabFollow: n.tabFollow, plans: n.plans || [], remindSeen: n.remindSeen, tipsOn: n.tipsOn, tipsSeen: n.tipsSeen || {}, guideSeen: n.guideSeen, rdFocus: !!n.rdFocus, ttRep: n.ttRep || 'off', sTst: n.sTst || 'all' })); } catch (e) {} }
     if (p && 'homeW' in p) this.hwSave(this.st().homeW || []);
@@ -1922,8 +1922,8 @@ class Component extends DCLogic {
   async impAdd(f) { const nm = f.name || 'file', ext = (nm.match(/\.([a-z0-9]+)$/i) || [])[1] || '', kind = /epub/i.test(ext) || /epub/.test(f.type) ? 'epub' : /pdf/i.test(ext) || /pdf/.test(f.type) ? 'pdf' : /^audio\//.test(f.type) || /^(mp3|m4a|wav|ogg|aac)$/i.test(ext) ? 'audio' : null;
     if (!kind) { this.say('Verbo can open EPUB, PDF and audio files'); return; } const id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), rec = { id: id, kind: kind, title: nm.replace(/\.[^.]+$/, ''), size: f.size || 0, added: Date.now() };
     try { if (kind === 'epub') { this.say('Opening ' + nm + '…'); const d = await this.epubParse(f); rec.title = d.title; rec.author = d.author; rec.n = d.chapters.length; rec.imgs = d.imgs || []; delete d.imgs; if (!await this.fPut(id, new Blob([JSON.stringify(d)], { type: 'application/json' }), true)) throw new Error('storage'); } else if (!await this.fPut(id, f, true)) throw new Error('storage');
-      this.setState({ imports: [rec].concat(this.st().imports || []) }); this.say('Added ' + rec.title + '. Linking it to Bible verses\u2026'); setTimeout(() => this.cixRun(id), 50); }
-    catch (e) { this.say(String(e && e.message) === 'storage' ? 'Could not save ' + nm + ' on this device. Not added; keep your original file and try again when storage is available.' : String(e && e.message) === 'drm' ? nm + ' is copy-protected (DRM), so it can’t be opened. Books bought for Kindle or Apple Books are usually protected.' : 'Couldn’t open ' + nm + '. Is it a DRM-free EPUB?'); } }
+      if (!await this.registerImport(rec)) throw new Error('metadata'); this.say('Added ' + rec.title + '. Linking it to Bible verses\u2026'); setTimeout(() => this.cixRun(id), 50); }
+    catch (e) { this.say(String(e && e.message) === 'metadata' ? 'Could not confirm library registration for ' + nm + '. Keep your original file and check your Library before retrying when storage is available.' : String(e && e.message) === 'storage' ? 'Could not save ' + nm + ' on this device. Not added; keep your original file and try again when storage is available.' : String(e && e.message) === 'drm' ? nm + ' is copy-protected (DRM), so it can’t be opened. Books bought for Kindle or Apple Books are usually protected.' : 'Couldn’t open ' + nm + '. Is it a DRM-free EPUB?'); } }
   impOpen(id) { const r = (this.st().imports || []).find((x) => x.id === id); if (!r) return;
     if (r.kind === 'pdf') { this.fOpen(id, r.title + '.pdf', 'application/pdf'); return; }
     if (r.kind === 'audio') { this.fUrl(id).then((u) => { if (!u) { this.say('This file is not on this device'); return; } this.setState({ sheet: 'impaudio', impA: id, impAUrl: u }); }); return; }
@@ -4328,9 +4328,49 @@ class Component extends DCLogic {
   // First run with the database: copy what this phone's older storage holds, read it back and check that nothing went missing. The older copy is left in place.
   let raw=null;try{raw=window.localStorage.getItem("verbo2.marks.v1")}catch(e){}if(!raw){this._mkIdb=!0;return}
   const m0=JSON.parse(raw),at=m0.savedAt||Date.now();await this.dPut("marks",{at,js:raw});const back=await this.dGet("marks"),m1=back&&back.js?JSON.parse(back.js):null;if(!m1||this.mkCounts(m1)!==this.mkCounts(m0))throw new Error("count mismatch");await this.dPut("migrated",{at:Date.now(),counts:this.mkCounts(m0)});this._mkIdb=!0}catch(e){this._mkIdb=!1;this._mkIdbErr=String(e&&e.message||e)}}
-  marksSave(obj){const at=Date.now();obj.savedAt=at;this._mkAt=at;const js=JSON.stringify(obj);let lsOk=!0;try{window.localStorage.setItem("verbo2.marks.v1",js)}catch(e){lsOk=!1}
-  if(this._mkIdb===!1){if(!lsOk)this.saveWarn()}else this.dPut("marks",{at,js}).then(()=>{this._mkIdb=!0}).catch(()=>{if(!lsOk)this.saveWarn()});
-  if(!this._pAsked){this._pAsked=!0;this.keepData(!1)}}
+  marksSnapshot(n, imports = n.imports || []) {
+    return { trash:n.trash||[], hl:n.hl, bm:n.bm, nl:n.nl, markT:n.markT, folders:n.folders||[], hlKey:n.hlKey||{}, topics:n.topics||[], hlTop:n.hlTop||{}, imports };
+  }
+  // New user imports are not visible until metadata has a durable copy.
+  // Serialize registrations within this document; ordinary note/mark changes
+  // may continue while IndexedDB is committing. Retry from the latest state
+  // if any such change superseded our snapshot, never roll back user edits.
+  registerImport(rec) {
+    const register = async () => {
+      await this._mkReady;
+      for (let attempt=0; attempt<8; attempt++) {
+        const n=this.st(), current=n.imports||[];
+        if(current.some(r=>r.id===rec.id))return true;
+        const imports=[rec].concat(current);
+        const written=this.marksSave(this.marksSnapshot(n,imports));
+        const revision=this._mkWriteSeq;
+        const ok=await written;
+        if(revision!==this._mkWriteSeq)continue;
+        if(!ok)return false;
+        // Only the imports field changes; the snapshot just committed, so
+        // avoid a second unconfirmed save through the usual state wrapper.
+        super.setState({imports});this.bkDirty();return true;
+      }
+      return false;
+    };
+    const pending=(this._importRegistration||Promise.resolve()).then(register);
+    this._importRegistration=pending.catch(()=>false);
+    return this._importRegistration;
+  }
+  marksSave(obj){
+    // Strictly increase the timestamp in a single document even if several
+    // changes occur in one millisecond (the loader chooses the newest copy).
+    const at=Math.max(Date.now(),(this._mkAt||0)+1);obj.savedAt=at;this._mkAt=at;
+    this._mkWriteSeq=(this._mkWriteSeq||0)+1;
+    const js=JSON.stringify(obj);let lsOk=true;
+    try{window.localStorage.setItem("verbo2.marks.v1",js)}catch(e){lsOk=false}
+    const idbOk=this._mkIdb===false?Promise.resolve(false):this.dPut("marks",{at,js})
+      .then(()=>{this._mkIdb=true;return true},()=>false);
+    if(!this._pAsked){this._pAsked=true;this.keepData(false)}
+    // Either committed storage copy is enough; do not wait for IDB when the
+    // synchronous copy is already durable. Never report success if both fail.
+    return lsOk?Promise.resolve(true):idbOk.then(ok=>{if(!ok)this.saveWarn();return ok});
+  }
   lsPut(k,js){try{window.localStorage.setItem(k,js);return!0}catch(e){this.saveWarn();return!1}}
   saveWarn(){const now=Date.now();if(now-(this._swAt||0)<2e4)return;this._swAt=now;this.say("Your last change couldn’t be saved because this phone is out of space. Free up some space, then try again.",{label:"Storage",fn:()=>this.setState({sheet:"appset",setQ:""})})}
   stCheck(){if(this._stBusy)return;this._stBusy=!0;const S=navigator.storage;Promise.all([S&&S.persisted?S.persisted().catch(()=>null):Promise.resolve(null),S&&S.estimate?S.estimate().catch(()=>null):Promise.resolve(null)]).then(([p,e])=>{this._stKept=p;this._stEst=e;this._stBusy=!1;this._stAt=Date.now();this.setState({stTick:Date.now()})})}

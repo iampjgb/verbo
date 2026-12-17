@@ -18,7 +18,7 @@ async function exercise(s,min){
   const state={imports:[{id:'prior'}],myBibles:[{id:'local',abbr:'OLD'}],bi:{vid:'local',file:'new.epub'}};
   app._fmem={'bible:local':old};app._furl={'bible:local':'old-url'};
   app.P={local:{b:['prior']}};app._bres={b:['replacement']};
-  app.st=()=>state;app.setState=p=>Object.assign(state,p);app.versionsList=()=>[{id:'local',abbr:'OLD'}];
+  app.st=()=>state;app.setState=p=>Object.assign(state,p);app.registerImport=async rec=>{app.setState({imports:[rec].concat(state.imports)});return true};app.versionsList=()=>[{id:'local',abbr:'OLD'}];
   app.say=m=>{app.message=m};app.switchVer=()=>{app.switched=true};app.cixRun=()=>{};
   let outcome='abort', staged=[];
   app.fdb=async()=>({transaction(){
@@ -50,17 +50,54 @@ async function exercise(s,min){
   outcome='abort';assert.equal(await app.fPut('attachment',old),false);assert.equal(app._fmem.attachment,old);
   console.log((min?'bundle':'source')+': abort/throw, existing translation preservation, PDF and EPUB registration, committed cache and attachment fallback passed');
 }
+async function metadata(s,min){
+  const methods=between(s,'marksSnapshot(n, imports','lsPut(k,js)');
+  let lsFail=false,idbFail=false,local=null,idb=null,gate=null,tail=Promise.resolve();
+  const window={localStorage:{setItem(k,v){assert.equal(k,'verbo2.marks.v1');if(lsFail)throw Error('quota');local=JSON.parse(v)}}};
+  const app=vm.runInNewContext('new (class extends (class { setState(p){Object.assign(this.st(),p)} }) { '+methods+' })()', {window});
+  const state={nl:[{id:'note',text:'prior note'}],hl:{old:'yellow'},bm:{old:true},imports:[{id:'prior'}]};
+  app.st=()=>state;app.keepData=()=>{};app.bkDirty=()=>{};app.saveWarn=()=>{app.warned=true};
+  app.dPut=(key,value)=>{
+    assert.equal(key,'marks');const fail=idbFail,wait=gate;gate=null;
+    const write=tail.then(async()=>{if(wait)await wait;if(fail)throw Error('quota');idb=JSON.parse(value.js);return true});
+    tail=write.catch(()=>{});return write;
+  };
+  const ids=()=>state.imports.map(r=>r.id).join(',');
+  const durableIds=x=>x.imports.map(r=>r.id).join(',');
+  await app.marksSave(app.marksSnapshot(state));await tail;
+  // Both stores reject: no UI registration, no prior metadata changed.
+  lsFail=idbFail=true;assert.equal(await app.registerImport({id:'rejected'}),false);
+  assert.equal(ids(),'prior');assert.equal(durableIds(local),'prior');assert.equal(durableIds(idb),'prior');assert.ok(app.warned);
+  // localStorage-only is durable, then IDB-only is durable.
+  lsFail=false;assert.equal(await app.registerImport({id:'local'}),true);await tail;
+  assert.equal(ids(),'local,prior');assert.equal(durableIds(local),'local,prior');
+  lsFail=true;idbFail=false;assert.equal(await app.registerImport({id:'db'}),true);
+  assert.equal(ids(),'db,local,prior');assert.equal(durableIds(idb),'db,local,prior');
+  // While IDB-only registration is pending, ordinary newer note edits must
+  // not be replaced by the earlier snapshot, and the new entry is not visible.
+  let release;gate=new Promise(r=>release=r);
+  const pending=app.registerImport({id:'parallelA'});
+  for(let i=0;gate&&i<20;i++)await new Promise(r=>setImmediate(r));assert.equal(gate,null,'registration reached IDB');
+  assert.equal(ids(),'db,local,prior');
+  state.nl=[{id:'note',text:'new edit'}];const edit=app.marksSave(app.marksSnapshot(state));
+  const second=app.registerImport({id:'parallelB'});
+  release();assert.equal(await edit,true);assert.equal(await pending,true);assert.equal(await second,true);
+  assert.equal(ids(),'parallelB,parallelA,db,local,prior');assert.equal(durableIds(idb),ids());assert.equal(idb.nl[0].text,'new edit');assert.equal(idb.hl.old,'yellow');assert.equal(idb.bm.old,true);
+  assert.ok(idb.savedAt>local.savedAt);
+  console.log((min?'bundle':'source')+': dual-store rejection, either-copy fallback, serialized registration and newer concurrent note edit retained');
+}
 async function generated(){
   const source=fs.readFileSync(path.join(root,'tools/build-research-ui.cjs'),'utf8');
   const encoded=between(source,'const runtime=',';\nconst f=path.join(dir,\'app.js\')').slice('const runtime='.length);
   const runtime=JSON.parse(encoded);
   const func=between(runtime,'async function verboScriptureImport','const verboStructuredFile');
   const run=vm.runInNewContext(func+';verboScriptureImport',{Blob,verboImportScripture:()=>({title:'Local fixture',format:'USFM',chapters:[{sourceRows:[]}],verseCount:1,warnings:[]})});
-  const items=[{id:'old'}],app={say(m){this.message=m},st:()=>({imports:items}),setState(p){this.result=p},fPut(...args){assert.equal(args[2],true);return Promise.resolve(this.ok)}};
+  const items=[{id:'old'}],app={say(m){this.message=m},st:()=>({imports:items}),registerImport(rec){if(!this.metaOk)return Promise.resolve(false);this.result={imports:[rec].concat(items)};return Promise.resolve(true)},fPut(...args){assert.equal(args[2],true);return Promise.resolve(this.ok)}};
   const file=new File(['fixture'],'local.usfm',{type:'text/plain'});await run(app,file);
   assert.equal(app.result,undefined);assert.match(app.message,/Nothing was registered/);
-  app.ok=true;await run(app,file);assert.equal(app.result.imports.length,2);
+  app.ok=true;await run(app,file);assert.equal(app.result,undefined);assert.match(app.message,/Could not confirm library registration/);
+  app.metaOk=true;await run(app,file);assert.equal(app.result.imports.length,2);
   assert.match(runtime,/app\.fPut\("bible:"\+id,new Blob\(\[JSON\.stringify\(payload\)\],\{type:"application\/json"\}\),true\)/);
   console.log('generated scripture import: failure leaves existing items unchanged; committed write registers one item');
 }
-(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated()})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated()})().catch(e=>{console.error(e);process.exitCode=1});
