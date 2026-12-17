@@ -98,10 +98,12 @@ async function upgrade(browser,base,width,height){
     await actions.getByRole('group',{name:'Highlight colour'}).getByRole('button',{name:/in yellow$/i}).click();
     await actions.getByRole('button',{name:'Close verse actions',exact:true}).click();
     await page.waitForFunction(k=>{const m=JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}');return m.bm?.[k]===true&&m.hl?.[k]==='yellow';},verseKey);
+    // readerProgressSave stores a zero-based chapter index (Romans 8 = 7).
     // Scroll an actual Bible reader to establish a persisted position prior to upgrade.
     await page.locator('#v28').hover();await page.mouse.wheel(0,220);
-    await page.waitForFunction(k=>{const p=JSON.parse(localStorage.getItem('verbo2.reader.position.v1')||'{}')[k];return p&&p.ch===8&&p.ratio>0;},positionKey);
+    await page.waitForFunction(k=>{const p=JSON.parse(localStorage.getItem('verbo2.reader.position.v1')||'{}')[k];return p&&p.ch===7&&p.ratio>0;},positionKey);
     const oldPosition=(await positions())[positionKey];
+    console.log(width+'x'+height+': prior real bookmark/highlight and chapter index '+oldPosition.ch+' persisted');
     await nav('Library').click({timeout:30000});
     await upload('upgrade.epub','application/epub+zip',epub(epubTitle));
     await item(epubTitle).waitFor({timeout:30000});
