@@ -96,4 +96,4 @@ async function importSmoke(browser,base,width,height){
     console.log(width+'x'+height+': real EPUB with PNG and PDF imported/reopened after reload, byte-identical PDF, failed PDF and EPUB image storage rejected, prior records retained');
   }finally{await context.close();}
 }
-module.exports={importSmoke};
+module.exports={importSmoke,epub,pdf};

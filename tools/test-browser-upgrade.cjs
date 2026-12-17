@@ -1,0 +1,125 @@
+'use strict';
+// #45 / #61: exercise a real prior published v2 bundle and the candidate on
+// one origin and one disposable browser profile. No production or user data.
+// Service workers are blocked deliberately: this is a storage/schema upgrade
+// regression, not a deployed service-worker or offline-shell update test.
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
+const {chromium}=require('playwright');
+const {epub,pdf}=require('./test-browser-import.cjs');
+const root=path.resolve(__dirname,'..');
+const baseline='326aad97e0ca3f84b91bea9d936f704bd2bedf93'; // actual v2 checkout in Pages #154
+const git=(...args)=>execFileSync('git',args,{cwd:root,maxBuffer:24*1024*1024});
+const candidate=git('rev-parse','HEAD').toString().trim();
+const names=['index.html','app.js'];
+const bundle=Object.fromEntries([baseline,candidate].map(sha=>[sha,Object.fromEntries(names.map(n=>[n,git('show',sha+':'+n)]))]));
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+assert.notEqual(digest(bundle[baseline]['app.js']),digest(bundle[candidate]['app.js']),'must test distinct application revisions');
+let revision=baseline;
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{
+  const u=new URL(req.url,'http://localhost'),n=u.pathname==='/'?'index.html':decodeURIComponent(u.pathname).slice(1);
+  res.setHeader('Cache-Control','no-store');
+  if(names.includes(n)){
+    res.setHeader('Content-Type',mime[path.extname(n)]);
+    res.setHeader('X-Verbo-Test-Revision',revision);
+    res.end(bundle[revision][n]);return;
+  }
+  // Shared assets at candidate checkout (not a production-generated bundle).
+  const file=path.resolve(root,n);
+  if(!file.startsWith(root+path.sep)){res.writeHead(404).end();return;}
+  fs.stat(file,(err,stat)=>{
+    if(err||!stat.isFile()){res.writeHead(404).end();return;}
+    res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
+    fs.createReadStream(file).pipe(res);
+  });
+});
+async function upgrade(browser,base,width,height){
+  revision=baseline;
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block',acceptDownloads:true});
+  let page;const errors=[];
+  const nav=name=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name,exact:true});
+  const item=title=>page.getByRole('button',{name:new RegExp('^'+title)});
+  const marks=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}'));
+  const title='Disposable upgrade SOAP',marker='Synthetic note retained across versions.';
+  const epubTitle='Upgrade EPUB fixture',pdfTitle='Upgrade PDF fixture',pdfBytes=pdf();
+  const upload=async(name,mimeType,buffer)=>{
+    const chooser=page.waitForEvent('filechooser');
+    await page.getByRole('button',{name:/Import a book or audio/}).click({timeout:30000});
+    await (await chooser).setFiles({name,mimeType,buffer});
+  };
+  const loadRevision=async sha=>{
+    page=await context.newPage();
+    page.on('pageerror',e=>errors.push(e.message));
+    const app=page.waitForResponse(r=>new URL(r.url()).pathname==='/app.js');
+    await page.goto(base+'/');
+    const response=await app;
+    assert.equal(response.headers()['x-verbo-test-revision'],sha);
+    assert.equal(digest(await response.body()),digest(bundle[sha]['app.js']));
+  };
+  const checkFiles=async()=>{
+    await nav('Library').click({timeout:30000});
+    await item(pdfTitle).waitFor({timeout:30000});
+    const download=page.waitForEvent('download');
+    await item(pdfTitle).click();
+    assert.deepEqual(fs.readFileSync(await (await download).path()),pdfBytes);
+    await item(epubTitle).click();
+    await page.getByText('Disposable EPUB contents persisted.',{exact:true}).waitFor({timeout:30000});
+    await page.waitForFunction(()=>{const im=document.querySelector('img[alt="Fixture pixel"]');return im&&im.complete&&im.naturalWidth===1;},null,{timeout:20000});
+  };
+  try{
+    await loadRevision(baseline);
+    await nav('Notes').click({timeout:30000});
+    await page.getByRole('button',{name:'New study',exact:true}).click();
+    await page.getByRole('button',{name:/^SOAP/}).click();
+    await page.locator('#edtitle').fill(title);
+    const editor=page.getByRole('textbox',{name:'Note',exact:true});
+    await editor.click();await editor.press('Control+End');await editor.press('Enter');await page.keyboard.insertText(marker);
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    await page.waitForFunction(([title,marker])=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.html.includes(marker)&&n.tplName==='SOAP'),[title,marker]);
+    await nav('Library').click({timeout:30000});
+    await upload('upgrade.epub','application/epub+zip',epub(epubTitle));
+    await item(epubTitle).waitFor({timeout:30000});
+    await upload(pdfTitle+'.pdf','application/pdf',pdfBytes);
+    await item(pdfTitle).waitFor({timeout:30000});
+    await page.waitForFunction(([a,b])=>{const r=JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').imports||[];return r.some(x=>x.title===a)&&r.some(x=>x.title===b)},[epubTitle,pdfTitle]);
+    // Reopen against the baseline after discarding in-memory blob fallback.
+    await page.close();await loadRevision(baseline);await checkFiles();
+    const prior=await marks();
+    const note=prior.nl.find(n=>n.title===title);
+    assert.ok(note&&note.tplName==='SOAP'&&note.html.includes(marker));
+    const ids=prior.imports.map(x=>x.id).sort();assert.equal(ids.length,2);
+    await page.close();
+    // Switch ONLY the served bundle while keeping the exact browser profile.
+    revision=candidate;
+    await loadRevision(candidate);
+    const after=await marks();
+    assert.deepEqual(after.imports.map(x=>x.id).sort(),ids);
+    const restored=after.nl.find(n=>n.id===note.id);
+    assert.ok(restored);assert.equal(restored.title,note.title);assert.equal(restored.html,note.html);assert.equal(restored.tplName,note.tplName);
+    await nav('Notes').click({timeout:30000});
+    await page.getByText(title,{exact:true}).click({timeout:30000});
+    await page.getByRole('textbox',{name:'Note',exact:true}).waitFor({timeout:30000});
+    assert.ok((await page.getByRole('textbox',{name:'Note',exact:true}).textContent()).includes(marker));
+    // Reopen via the app even when the host is offline; this does NOT test
+    // reloading the entire shell offline with a service worker.
+    await page.getByRole('button',{name:'Back',exact:true}).first().click();
+    await context.setOffline(true);
+    await checkFiles();
+    assert.deepEqual((await marks()).imports.map(x=>x.id).sort(),ids);
+    assert.deepEqual(errors,[],'uncaught app errors');
+    console.log(width+'x'+height+': real prior bundle '+baseline+' -> '+candidate+'; SOAP note and stable import IDs retained, PDF byte-identical, EPUB text and PNG reopen offline after upgrade');
+  }finally{await context.close();}
+}
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  let browser;
+  try{
+    browser=await chromium.launch({headless:true});const base='http://127.0.0.1:'+server.address().port;
+    await upgrade(browser,base,1363,936);await upgrade(browser,base,390,844);
+  }finally{if(browser)await browser.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -27,4 +27,6 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.62.1
       - run: npx playwright install --with-deps chromium
+      - run: git fetch --no-tags --depth=1 origin 326aad97e0ca3f84b91bea9d936f704bd2bedf93
       - run: node tools/test-browser-history.cjs
+      - run: node tools/test-browser-upgrade.cjs
