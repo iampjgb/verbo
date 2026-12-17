@@ -320,7 +320,7 @@ body{margin:0}
 <sc-if value="{{ ovStudy }}"><div class="sheet" role="dialog" aria-label="Study" style="height:88%">
 <div class="grab"></div>
 <div style="display:flex;align-items:center;padding:0 8px 0 20px;min-height:48px"><h2 class="h1" style="margin:0;font-size:20px;flex:1">{{ studyTitle }}</h2><sc-if value="{{ studyIsVerse }}"><button type="button" class="ib" aria-label="Previous verse" onClick="{{ studyPrev }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="ib" aria-label="Next verse" onClick="{{ studyNext }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></sc-if><button type="button" class="ib" aria-label="Close study" onClick="{{ closeOverlay }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-<sc-if value="{{ studyIsVerse }}"><button type="button" class="lit vtxt" aria-expanded="{{ sOpen }}" onClick="{{ flipVerse }}" style="flex:none;display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 20px 10px;font-size:16px;line-height:1.55;color:{{ sColor }}"><span style="display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:{{ sClamp }};max-height:{{ sMax }};overflow-y:auto">{{ sText }}</span><span class="vmore vmore-open" style="display:none;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--primary)">Read more</span><span class="vmore vmore-close" style="display:none;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--primary)">Show less</span></button></sc-if>
+<sc-if value="{{ studyIsVerse }}"><button type="button" class="lit vtxt" aria-expanded="{{ sOpen }}" onClick="{{ flipVerse }}" style="flex:none;display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 20px 10px;font-size:16px;line-height:1.55;color:{{ sColor }}"><span style="display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:{{ sClamp }};max-height:{{ sMax }};overflow-y:auto">{{ sText }}</span><span class="vmore vmore-open" style="display:none;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--link);text-decoration:underline;text-underline-offset:3px">Read more</span><span class="vmore vmore-close" style="display:none;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--link);text-decoration:underline;text-underline-offset:3px">Show less</span></button></sc-if>
 <div style="padding:0 16px 10px"><div class="seg" role="group" aria-label="Study scope"><button type="button" aria-pressed="{{ scopeVersePressed }}" onClick="{{ setScopeVerse }}" style="background:{{ scopeVerseBg }};color:{{ scopeVerseFg }}">This verse</button><button type="button" aria-pressed="{{ scopeChapPressed }}" onClick="{{ setScopeChapter }}" style="background:{{ scopeChapBg }};color:{{ scopeChapFg }}">Whole chapter</button></div></div>
 <sc-if value="{{ studyIsVerse }}"><div role="toolbar" aria-label="Verse tools" style="flex:none;padding:0 12px 10px;display:flex;align-items:center;gap:8px;overflow-x:auto">
 <div style="display:flex;align-items:center;flex:none"><sc-for list="{{ hlDots2 }}" as="d" hint-placeholder-count="5"><button type="button" class="dot" aria-label="{{ d.label }}" onClick="{{ d.pick }}"><span style="background:{{ d.color }};box-shadow:{{ d.ring }};border:0"></span></button></sc-for><span style="flex:1"></span><button type="button" class="ib" aria-label="{{ markLabel }}" onClick="{{ toggleMark }}" style="color:var(--primary)"><sc-if value="{{ isMarked }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/></svg></sc-if><sc-if value="{{ notMarked }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></sc-if></button></div>
@@ -383,9 +383,9 @@ function chapOf(v, b, c){ const T = src(v); const r = (T[b] && T[b][String(c)]) 
 const SH_L = {sh1:'0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.07)', sh2:'0 2px 4px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.12)', sh3:'0 -4px 16px rgba(0,0,0,.08),0 -14px 40px rgba(0,0,0,.12)', shp:'0 4px 12px rgba(210,60,94,.28)'};
 const SH_D = {sh1:'0 0 0 1px rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.45)', sh2:'0 0 0 1px rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.6)', sh3:'0 -1px 0 rgba(255,255,255,.08),0 -14px 40px rgba(0,0,0,.6)', shp:'0 4px 14px rgba(0,0,0,.5)'};
 const THEMES = {
-  paper: Object.assign({bg:'#FFFBF7',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3A37',muted:'#6A625B',line:'#EFE8E1',chip:'#F7F1EB',primary:'#C93458','on-primary':'#FFFFFF',accent:'#C93458',tint:'#FCEEF1',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C93458',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6EFE4',paper:'#FFFFFF',warn:'#B54708',hero:'#C93458','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C93458',raised:'#FFFFFF'}, SH_L),
-  white: Object.assign({bg:'#FFFFFF',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3D3D',muted:'#6A6A6A',line:'#EBEBEB',chip:'#F7F7F7',primary:'#C2304F','on-primary':'#FFFFFF',accent:'#D23C5E',tint:'#FFF0F3',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C2304F',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6F3EE',paper:'#FFFFFF',warn:'#B54708',hero:'#C2304F','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C2304F',raised:'#FFFFFF'}, SH_L),
-  dark: Object.assign({bg:'#121212',surface:'#1E1E1E',ink:'#F2F2F2',ink2:'#DADADA',muted:'#B0B0B0',line:'#3A3A3A',chip:'#262626',primary:'#FF7A90','on-primary':'#121212',accent:'#FF7A90',tint:'#3A1D24',ok:'#7DD3A0','ok-tint':'#15291D',red:'#FF7A90',bar:'#2C2C2C','on-bar':'#F2F2F2',sea:'#16232E',land:'#26231F',paper:'#1A1A1A',warn:'#F5A35C',hero:'#4A1F2B','on-hero':'#F2F2F2','hero-btn':'#FF7A90','hero-btn-ink':'#121212',raised:'#3A3A3A'}, SH_D)
+  paper: Object.assign({link:'#1D4E89',bg:'#FFFBF7',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3A37',muted:'#6A625B',line:'#EFE8E1',chip:'#F7F1EB',primary:'#C93458','on-primary':'#FFFFFF',accent:'#C93458',tint:'#FCEEF1',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C93458',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6EFE4',paper:'#FFFFFF',warn:'#B54708',hero:'#C93458','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C93458',raised:'#FFFFFF'}, SH_L),
+  white: Object.assign({link:'#1D4E89',bg:'#FFFFFF',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3D3D',muted:'#6A6A6A',line:'#EBEBEB',chip:'#F7F7F7',primary:'#C2304F','on-primary':'#FFFFFF',accent:'#D23C5E',tint:'#FFF0F3',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C2304F',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6F3EE',paper:'#FFFFFF',warn:'#B54708',hero:'#C2304F','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C2304F',raised:'#FFFFFF'}, SH_L),
+  dark: Object.assign({link:'#8DB7F5',bg:'#121212',surface:'#1E1E1E',ink:'#F2F2F2',ink2:'#DADADA',muted:'#B0B0B0',line:'#3A3A3A',chip:'#262626',primary:'#FF7A90','on-primary':'#121212',accent:'#FF7A90',tint:'#3A1D24',ok:'#7DD3A0','ok-tint':'#15291D',red:'#FF7A90',bar:'#2C2C2C','on-bar':'#F2F2F2',sea:'#16232E',land:'#26231F',paper:'#1A1A1A',warn:'#F5A35C',hero:'#4A1F2B','on-hero':'#F2F2F2','hero-btn':'#FF7A90','hero-btn-ink':'#121212',raised:'#3A3A3A'}, SH_D)
 };
 const HL = { light: {gold:'#FDF0B8',green:'#D9F0DC',blue:'#DCE8F8',pink:'#F9DDE6',purple:'#E8DFF5'}, dark: {gold:'#4A3F12',green:'#1D3A24',blue:'#1D2E47',pink:'#45202D',purple:'#33264A'} };
 const HL_NAMES = {gold:'Gold',green:'Green',blue:'Blue',pink:'Pink',purple:'Purple'};
@@ -443,7 +443,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      tab:'home', stack:[], overlay:null,
+      tab:'home', stack:[], rets:{}, overlay:null,
       book:'John', ch:3, sel:null, flash:null,
       studyScope:'verse', studyTab:'words', studyV:16, chapTab:'outline',
       pStep:'books', pBook:null, pTest:'all', pQuery:'',
@@ -475,6 +475,7 @@ class Component extends DCLogic {
     const fk = s.overlay === 'passage' ? s.pTest + '|' + s.pQuery : null;
     if (fk === null) this._fk = null; else if (this._fk !== fk) { const first = this._fk == null; this._fk = fk;
       if (!first) requestAnimationFrame(() => { const e = document.querySelector('[data-bk]'), sc = e && e.closest('.sbody'); if (sc) sc.scrollTop = 0; }); }
+    if (this._backTop != null && s.overlay === 'study') { const t = this._backTop; this._backTop = null; requestAnimationFrame(() => { const sc = document.querySelector('.sheet[aria-label="Study"] .sbody'); if (sc) sc.scrollTop = t; }); }
     requestAnimationFrame(() => document.querySelectorAll('.vtxt[aria-expanded="false"]').forEach(b => { const t = b.firstElementChild; if (t) b.toggleAttribute('data-cut', t.scrollHeight > t.clientHeight + 1); })); }
   initSheets(){ let d = null;
     const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -581,8 +582,19 @@ class Component extends DCLogic {
     this.setState({playV:v});
   }
   toast(msg){ clearTimeout(this._toastT); this.setState({toast:msg}); this._toastT = setTimeout(() => this.setState({toast:null}), 2200); }
-  push(page, extra){ this.setState(Object.assign({stack: this.state.stack.concat([page]), overlay:null}, extra || {})); }
-  back(){ this.setState({stack: this.state.stack.slice(0,-1)}); }
+  push(page, extra){
+    const s = this.state, d = s.stack.length + 1, rets = Object.assign({}, s.rets || {});
+    // remember the Study drawer, so Back from the page opens it again on the same verse and tab
+    if (s.overlay === 'study') { const sc = document.querySelector('.sheet[aria-label="Study"] .sbody'); rets[d] = { overlay:'study', studyScope:s.studyScope, studyTab:s.studyTab, chapTab:s.chapTab, studyV:s.studyV, sel:s.sel, vOpen:s.vOpen, top: sc ? sc.scrollTop : 0 }; }
+    else delete rets[d];
+    this.setState(Object.assign({stack: s.stack.concat([page]), overlay:null, rets:rets}, extra || {}));
+  }
+  back(){
+    const s = this.state, d = s.stack.length, rets = Object.assign({}, s.rets || {}), e = rets[d]; delete rets[d];
+    const up = { stack: s.stack.slice(0,-1), rets:rets };
+    if (e) { const top = e.top; delete e.top; Object.assign(up, e); this._backTop = top; }
+    this.setState(up);
+  }
   goTab(t){ this.setState({tab:t, stack:[], overlay:null, sel: t === 'read' ? this.state.sel : null}); }
   openPassage(b, c, v){
     const tabs = this.state.tabs.filter(t => !(t.book === b && t.ch === c));
@@ -1002,7 +1014,7 @@ class Component extends DCLogic {
       onETitle: (ev) => this.setState({edit:Object.assign({}, this.state.edit, {title: ev.target.value})}),
       onEBody: (ev) => this.setState({edit:Object.assign({}, this.state.edit, {body: ev.target.value})}),
       noteDone: () => { this.saveNote(); this.back(); this.toast('Saved on this phone'); },
-      noteDelete: () => { this.setState({notes: s.notes.filter(n => n.id !== e.id), stack: s.stack.slice(0,-1)}); this.toast('Note deleted'); },
+      noteDelete: () => { this.setState({notes: s.notes.filter(n => n.id !== e.id)}); this.back(); this.toast('Note deleted'); },
       // readers
       onReader: pg('reader'), onLexBrowse: pg('lexbrowse'), rTitle: rTitle, rSub: rSub, rStatus: rStatus, hasStatus: !!rStatus, rChips: rChips, rBlocks: rBlocks,
       lexQ: s.lexQ, onLexQ: (ev) => this.setState({lexQ: ev.target.value}), lexList: lexList, lexCount: Object.keys(D.strongs).length, noLex: lexList.length === 0,
