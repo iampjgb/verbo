@@ -86,6 +86,26 @@ async function metadata(s,min){
   assert.ok(idb.savedAt>local.savedAt);
   console.log((min?'bundle':'source')+': dual-store rejection, either-copy fallback, serialized registration and newer concurrent note edit retained');
 }
+async function preloaded(){
+  const build=fs.readFileSync(path.join(root,'tools/build-preloaded-library.cjs'),'utf8');
+  let app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const records=[{id:'verbo-fixture-pilot-v1',last:0,builtin:true},{id:'verbo-other-pilot-v2',last:0,builtin:true}];
+  const helpers=vm.runInNewContext(between(build,'const helpers=','\n replace(')+';helpers',{records,assets:{}});
+  const hooks=build.split('\n').filter(line=>line.includes("replace('imports:m.imports||[]")||line.includes("replace('const imports=[rec]"));
+  assert.equal(hooks.length,2);
+  vm.runInNewContext(hooks.join('\n'),{replace(a,b){assert.equal(app.split(a).length-1,1,a);app=app.replace(a,b)}});
+  let stored=null;
+  const state={};const window={localStorage:{setItem(k,v){stored=JSON.parse(v)}}};
+  const methods=between(app,'marksApply(m){','ddb(){')+'\n'+between(app,'marksSnapshot(n, imports','lsPut(k,js)');
+  const model=vm.runInNewContext(helpers+';new (class extends (class {setState(p){Object.assign(this.st(),p)}}) {'+methods+'})()', {window});
+  Object.assign(model,{st:()=>state,noteFromLegacy:x=>x,noteIsBlank:()=>false,tpMigrate:()=>({}),keepData:()=>{},bkDirty:()=>{},dPut:()=>Promise.resolve(true),saveWarn:()=>{}});
+  model.marksApply({imports:[{id:'verbo-fixture-pilot-v1',last:7},{id:'old-user',last:3}],nl:[{id:'prior-note'}]});
+  assert.equal(state.imports.length,3);assert.equal(state.imports[0].last,7);assert.equal(state.imports[2].id,'old-user');
+  assert.equal(await model.registerImport({id:'new-user',last:1}),true);
+  assert.equal(state.imports.map(x=>x.id).join(','),'verbo-fixture-pilot-v1,verbo-other-pilot-v2,new-user,old-user');
+  assert.equal(stored.imports.length,4);assert.equal(stored.imports[0].last,7);assert.equal(stored.imports[3].last,3);assert.equal(stored.nl[0].id,'prior-note');
+  console.log('preloaded generator: hydration and committed registration retain catalog and user positions');
+}
 async function generated(){
   const source=fs.readFileSync(path.join(root,'tools/build-research-ui.cjs'),'utf8');
   const encoded=between(source,'const runtime=',';\nconst f=path.join(dir,\'app.js\')').slice('const runtime='.length);
@@ -100,4 +120,4 @@ async function generated(){
   assert.match(runtime,/app\.fPut\("bible:"\+id,new Blob\(\[JSON\.stringify\(payload\)\],\{type:"application\/json"\}\),true\)/);
   console.log('generated scripture import: failure leaves existing items unchanged; committed write registers one item');
 }
-(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated()})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded()})().catch(e=>{console.error(e);process.exitCode=1});
