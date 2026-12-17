@@ -191,8 +191,13 @@ async function upgrade(browser,base,width,height){
       assert.match(res.headers()['content-type'],/application\/json/);
       assert.equal(JSON.parse(await dataPage.locator('body').innerText()).v,version(candidate));
       await dataPage.close();
-      const cached=await page.evaluate(async v=>{const r=await (await caches.open('verbo2-shell-'+v)).match('index.html');return r&&r.headers.get('content-type')},version(candidate));
-      assert.match(cached,/text\/html/,'navigating to data must not poison offline index');
+      const cached=await page.evaluate(async v=>{
+        const r=await (await caches.open('verbo2-shell-'+v)).match('index.html');
+        const hash=await crypto.subtle.digest('SHA-256',await r.arrayBuffer());
+        return {type:r.headers.get('content-type'),sha:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')};
+      },version(candidate));
+      assert.match(cached.type,/text\/html/,'navigating to data must not poison offline index');
+      assert.equal(cached.sha,digest(bundle[candidate]['index.html']),'offline index remains exact candidate HTML');
     }
     await context.setOffline(true);
     if(pwa){
