@@ -1,8 +1,9 @@
 'use strict';
 // #45 / #61: exercise a real prior published v2 bundle and the candidate on
 // one origin and one disposable browser profile. No production or user data.
-// Service workers are blocked deliberately: this is a storage/schema upgrade
-// regression, not a deployed service-worker or offline-shell update test.
+// Default: storage/schema upgrade without SW. VERBO_TEST_PWA=1 additionally
+// exercises actual prior→candidate worker activation and offline cold reload.
+const pwa=process.env.VERBO_TEST_PWA==='1';
 const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -15,10 +16,12 @@ const root=path.resolve(__dirname,'..');
 const baseline='326aad97e0ca3f84b91bea9d936f704bd2bedf93'; // actual v2 checkout in Pages #154
 const git=(...args)=>execFileSync('git',args,{cwd:root,maxBuffer:24*1024*1024});
 const candidate=git('rev-parse','HEAD').toString().trim();
-const names=['index.html','app.js'];
+const names=pwa?['index.html','app.js','sw.js','version.json']:['index.html','app.js'];
 const bundle=Object.fromEntries([baseline,candidate].map(sha=>[sha,Object.fromEntries(names.map(n=>[n,git('show',sha+':'+n)]))]));
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 assert.notEqual(digest(bundle[baseline]['app.js']),digest(bundle[candidate]['app.js']),'must test distinct application revisions');
+const version=sha=>JSON.parse(bundle[sha]['version.json']).v;
+if(pwa)assert.notEqual(version(baseline),version(candidate),'PWA upgrade requires different raw cache versions');
 let revision=baseline;
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
@@ -40,7 +43,7 @@ const server=http.createServer((req,res)=>{
 });
 async function upgrade(browser,base,width,height){
   revision=baseline;
-  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block',acceptDownloads:true});
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:pwa?'allow':'block',acceptDownloads:true});
   let page;const errors=[];
   const nav=name=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name,exact:true});
   const item=title=>page.getByRole('button',{name:new RegExp('^'+title)});
@@ -69,6 +72,7 @@ async function upgrade(browser,base,width,height){
     const response=await app;
     assert.equal(response.headers()['x-verbo-test-revision'],sha);
     assert.equal(digest(await response.body()),digest(bundle[sha]['app.js']));
+    if(pwa)await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000});
   };
   const checkFiles=async()=>{
     await nav('Library').click({timeout:30000});
@@ -118,10 +122,29 @@ async function upgrade(browser,base,width,height){
     assert.equal(prior.bm[verseKey],true);assert.equal(prior.hl[verseKey],'yellow');
     const priorPosition=(await positions())[positionKey];assert.equal(priorPosition.ch,oldPosition.ch);assert.ok(priorPosition.ratio>0);
     const ids=prior.imports.map(x=>x.id).sort();assert.equal(ids.length,2);
-    await page.close();
     // Switch ONLY the served bundle while keeping the exact browser profile.
-    revision=candidate;
-    await loadRevision(candidate);
+    if(pwa){
+      // Keep the existing controlled app tab: exercise the actual visible update
+      // affordance instead of forcing an SW unregister or clearing storage.
+      await page.getByRole('button',{name:'Back to previous view'}).click();
+      await nav('Home').click({timeout:30000});
+      assert.equal(await page.evaluate(()=>window.VERBO_VER),version(baseline));
+      revision=candidate;
+      await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+      await page.getByRole('button',{name:'Update Verbo now'}).click({timeout:45000});
+      await page.waitForFunction(v=>window.VERBO_VER===v&&!!navigator.serviceWorker.controller,version(candidate),{timeout:90000});
+      const shell='verbo2-shell-'+version(candidate),oldShell='verbo2-shell-'+version(baseline);
+      await page.waitForFunction(([a,b])=>caches.keys().then(k=>k.includes(a)&&!k.includes(b)),[shell,oldShell],{timeout:90000});
+      const actual=await page.evaluate(async ({shell,version})=>{
+        const cache=await caches.open(shell),resp=await cache.match('app.js?v='+version);
+        const hash=await crypto.subtle.digest('SHA-256',await resp.arrayBuffer());
+        return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+      },{shell,version:version(candidate)});
+      assert.equal(actual,digest(bundle[candidate]['app.js']),'candidate PWA shell contains exact bundle bytes');
+      console.log(width+'x'+height+': visible Update activated candidate worker and exact cached bundle; old shell retired');
+    }else{
+      await page.close();revision=candidate;await loadRevision(candidate);
+    }
     const after=await marks();
     assert.deepEqual(after.imports.map(x=>x.id).sort(),ids);
     assert.equal(after.bm[verseKey],true);assert.equal(after.hl[verseKey],'yellow');
@@ -144,7 +167,23 @@ async function upgrade(browser,base,width,height){
     assert.equal(await restoredActions.getByRole('button',{name:'Remove bookmark',exact:true}).getAttribute('aria-pressed'),'true');
     assert.equal(await restoredActions.getByRole('group',{name:'Highlight colour'}).getByRole('button',{name:/in yellow$/i}).getAttribute('aria-pressed'),'true');
     await restoredActions.getByRole('button',{name:'Close verse actions',exact:true}).click();
+    if(pwa){
+      // A direct same-origin data URL must never overwrite the cached app shell.
+      const dataPage=await context.newPage();
+      const res=await dataPage.goto(base+'/version.json?qa=pwa-test');
+      assert.match(res.headers()['content-type'],/application\/json/);
+      assert.equal(JSON.parse(await dataPage.locator('body').innerText()).v,version(candidate));
+      await dataPage.close();
+      const cached=await page.evaluate(async v=>{const r=await (await caches.open('verbo2-shell-'+v)).match('index.html');return r&&r.headers.get('content-type')},version(candidate));
+      assert.match(cached,/text\/html/,'navigating to data must not poison offline index');
+    }
     await context.setOffline(true);
+    if(pwa){
+      await page.reload({waitUntil:'domcontentloaded'});
+      await nav('Library').waitFor({timeout:30000});
+      assert.equal(await page.evaluate(()=>window.VERBO_VER),version(candidate));
+      console.log(width+'x'+height+': full offline reload restored current PWA shell');
+    }
     await checkFiles();
     assert.deepEqual((await marks()).imports.map(x=>x.id).sort(),ids);
     assert.deepEqual(errors,[],'uncaught app errors');

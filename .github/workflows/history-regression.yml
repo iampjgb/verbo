@@ -30,3 +30,4 @@ jobs:
       - run: git fetch --no-tags --depth=1 origin 326aad97e0ca3f84b91bea9d936f704bd2bedf93
       - run: node tools/test-browser-history.cjs
       - run: node tools/test-browser-upgrade.cjs
+      - run: VERBO_TEST_PWA=1 node tools/test-browser-upgrade.cjs
