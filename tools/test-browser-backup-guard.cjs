@@ -154,6 +154,17 @@ async function restoreUI(browser,base,width,height){
       try{await reject([file('one','one'),file('abort','abort')]);}finally{IDBObjectStore.prototype.add=orig;}
       check(await read('one')===null&&await read('abort')===null,'atomic rollback failed');
       check(!A._fmem.one&&!A._fmem.abort,'failed payload visible in memory');
+      // A stale apply click must not apply another selected backup after hydration.
+      let resume;A._bibReady=new Promise(r=>{resume=r});
+      select([file('not-started','cancelled')]);const stale=A.backupApply('replace');
+      const next=select([file('next','newly selected')]);resume();await stale;
+      check(await read('not-started')===null&&await read('next')===null&&state.nl.length===1,'selected backup changed during hydration');
+      // Simulate Close/Cancel after staging began but before metadata replacement.
+      const stage=A.backupStageFiles.bind(A);let continueStage,entered;
+      const started=new Promise(r=>{entered=r});A.backupStageFiles=async()=>{entered();await new Promise(r=>{continueStage=r})};
+      select([file('cancelled','ignored')]);const cancelled=A.backupApply('replace');await started;
+      A._bkIn=null;continueStage();await cancelled;A.backupStageFiles=stage;
+      check(state.nl.length===1&&state.nl[0].id==='prior','cancelled restore replaced prior records');
       select([file('old','prior bytes'),file('one','one'),file('one','one'),file('two','two')]);
       await A.backupApply('merge');
       check(A._bkIn===null&&state.bkRestore===null&&A.message.includes('Backup added'),'valid retry did not apply');

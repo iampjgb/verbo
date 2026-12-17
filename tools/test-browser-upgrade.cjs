@@ -364,5 +364,6 @@ async function upgrade(browser,base,width,height){
   try{
     browser=await chromium.launch({headless:true});const base='http://127.0.0.1:'+server.address().port+scopePath.slice(0,-1);
     await upgrade(browser,base,1363,936);await upgrade(browser,base,390,844);
+    if(generated){const {mediaFailureSmoke}=require('./test-browser-notes.cjs'); await mediaFailureSmoke(browser,base,1363,936); await mediaFailureSmoke(browser,base,390,844);}
   }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

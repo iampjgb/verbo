@@ -757,7 +757,15 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 </div>
 </sc-if>
 
-<sc-if value="{{recOn}}" hint-placeholder-val="{{false}}"><div role="status" aria-live="polite" style="position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:16px;right:16px;margin:0 auto;max-width:358px;z-index:31;display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:26px;background:{{th.bar}};color:{{th.barInk}};font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span class="vrec-dot" aria-hidden="true" style="flex:none;width:10px;height:10px;border-radius:5px;background:#e5484d"></span><span style="flex:1;min-width:0;font-variant-numeric:tabular-nums">Recording {{recTime}}</span><button class="vb" onClick="{{recCancel}}" style="flex:none;height:38px;padding:0 12px;border-radius:19px;font-size:13px;font-weight:600;color:{{th.barInk}}">Cancel</button><button class="vb" onClick="{{recKeep}}" style="flex:none;height:38px;padding:0 14px;border-radius:19px;background:rgba(255,255,255,.18);font-size:13px;font-weight:700;color:{{th.barInk}}">Stop and add</button></div></sc-if>
+<sc-if value="{{recOn}}" hint-placeholder-val="{{false}}"><div role="status" aria-live="polite" style="position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:16px;right:16px;margin:0 auto;max-width:358px;z-index:45;display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:26px;background:{{th.bar}};color:{{th.barInk}};font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span class="vrec-dot" aria-hidden="true" style="flex:none;width:10px;height:10px;border-radius:5px;background:#e5484d"></span><span style="flex:1;min-width:0;font-variant-numeric:tabular-nums">Recording {{recTime}}</span><button class="vb" onClick="{{recCancel}}" style="flex:none;height:38px;padding:0 12px;border-radius:19px;font-size:13px;font-weight:600;color:{{th.barInk}}">Cancel</button><button class="vb" onClick="{{recKeep}}" style="flex:none;height:38px;padding:0 14px;border-radius:19px;background:rgba(255,255,255,.18);font-size:13px;font-weight:700;color:{{th.barInk}}">Stop and add</button></div></sc-if>
+<sc-if value="{{mediaRecovery.on}}" hint-placeholder-val="{{false}}">
+<section role="region" aria-label="Unsaved attachments" style="position:absolute;bottom:calc(92px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:420px;margin:0 auto;z-index:54;box-sizing:border-box;padding:12px;border-radius:14px;background:{{th.bar}};color:{{th.barInk}};box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px;line-height:1.4">
+<div role="alert" style="font-weight:700;overflow-wrap:anywhere">{{mediaRecovery.label}}</div>
+<div style="margin-top:4px">This copy is only available until Verbo closes. Download it and check that it opens before confirming.</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+<button class="vb" onClick="{{mediaRecovery.download}}" style="min-height:44px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.18);font-weight:700">Download copy</button>
+<sc-if value="{{mediaRecovery.requested}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{mediaRecovery.confirm}}" style="min-height:44px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.18);font-weight:700">I have saved my copy</button></sc-if>
+</div></section></sc-if>
 <sc-if value="{{showToast}}" hint-placeholder-val="{{false}}">
 <div role="status" style="position:absolute;top:{{toastTop}}px;left:16px;right:16px;margin:0 auto;width:fit-content;z-index:30;display:flex;align-items:center;gap:10px;max-width:358px;box-sizing:border-box;padding:6px 6px 6px 16px;min-height:32px;border-radius:22px;background:{{th.bar}};color:{{th.barInk}};font-size:13px;font-weight:500;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span style="flex:1;min-width:0;padding:4px 10px 4px 0;overflow-wrap:anywhere">{{toast}}</span><sc-if value="{{hasToastAct}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{toastAct}}" style="flex:none;display:flex;align-items:center;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.16);font-size:13px;font-weight:700">{{toastActLabel}}</button></sc-if></div>
 </sc-if>
@@ -3165,8 +3173,76 @@ class Component extends DCLogic {
     this.say('Removed “' + it.title + '”', { label: 'Undo', fn: () => { clearTimeout(tm); const M = (this.st().chMedia || []).slice(); M.splice(Math.min(at, M.length), 0, it); this.setState({ chMedia: M }); } });
   }
   fPick(accept, fn, cap) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept; inp.multiple = !cap; if (cap) inp.setAttribute('capture', cap); inp.style.display = 'none'; inp.addEventListener('change', () => { const fs = Array.from(inp.files || []); inp.remove(); if (fs.length) fn(fs); }); document.body.appendChild(inp); inp.click(); }
-  fStore(files) {
-    return Promise.all(files.map((f) => this.fShrink(f).then((b) => { const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec = { id: id, name: f.name || 'file', type: b.type || f.type || '', size: b.size || f.size || 0, img: /^image\//.test(f.type || ''), vid: /^video\//.test(f.type || ''), aud: /^audio\//.test(f.type || '') }; return this.fPut(id, b).then(() => rec); })));
+  // Do not create a persistent note reference to a session-only blob.
+  // Failed camera/voice capture may have no other copy, so keep each original
+  // available for explicit download until the user confirms that copy exists.
+  mediaRecover(files) {
+    if (!files.length) return;
+    this._mediaPending = this._mediaPending || [];
+    for (const file of files) if (!this._mediaPending.some(x => x.file === file)) this._mediaPending.push({file,requested:false});
+    if (!this._mediaUnload) {
+      this._mediaUnload = e => { e.preventDefault(); e.returnValue = ''; };
+      window.addEventListener('beforeunload', this._mediaUnload);
+    }
+    this.setState({mediaRecoveryTick: Date.now()});
+  }
+  mediaRecoveryView() {
+    // Attachments can contain sensitive note material. Never display or export
+    // recovery copies while either the app or notes lock is engaged.
+    if (this.lkCfg()?.on && this.st().locked) return {on:false};
+    const items = this._mediaPending || [], item = items[0];
+    if (!item) return {on:false};
+    return {on:true, label:(items.length === 1 ? 'Attachment not added' : items.length + ' attachments not added') + ': ' + (item.file.name || 'file'),
+      requested:item.requested,
+      download:() => {
+        if ((this.lkCfg()?.on && this.st().locked) || this._mediaPending?.[0] !== item) return;
+        // The browser may deny the download. Never remove the in-memory
+        // original on click alone; let the user verify and confirm the copy.
+        this.fileOut(item.file, item.file.name || 'verbo-attachment');
+        item.requested = true; this.setState({mediaRecoveryTick:Date.now()});
+      },
+      confirm:() => {
+        if ((this.lkCfg()?.on && this.st().locked) || this._mediaPending?.[0] !== item || !item.requested) return;
+        this._mediaPending.shift();
+        if (!this._mediaPending.length && this._mediaUnload) {
+          window.removeEventListener('beforeunload', this._mediaUnload); this._mediaUnload = null;
+        }
+        this.setState({mediaRecoveryTick:Date.now()});
+      }};
+  }
+  async fStore(files) {
+    const saved = [];
+    for (const file of files) {
+      try {
+        const b = await this.fShrink(file);
+        const id = 'f' + (typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+        const record = {id, name:file.name || 'file',type:b.type || file.type || '',size:b.size || file.size || 0,img:/^image\//.test(file.type || ''),vid:/^video\//.test(file.type || ''),aud:/^audio\//.test(file.type || '')};
+        if (!(await this.fPut(id,b,true))) throw Error('attachment not committed');
+        saved.push({record,file});
+      } catch (e) { this.mediaRecover([file]); }
+    }
+    return saved;
+  }
+  async mediaEdAdd(files, noteId, template, anchor) {
+    const saved = await this.fStore(files);
+    if (!saved.length) return;
+    if (!noteId || this.st().edId !== noteId || !!this.st().edTpl !== template || !this.edEl) { this.mediaRecover(saved.map(x=>x.file)); return; }
+    const inserted = [];
+    let pos = anchor && this.edEl.contains(anchor) ? anchor : this.edEl.lastElementChild;
+    for (const x of saved) {
+      try { const fig = this.figFor(x.record); this.edInsertFig(fig, pos); pos = fig; inserted.push(x.record); }
+      catch (e) { this.mediaRecover([x.file]); }
+    }
+    if (inserted.length) this.mediaSaid(inserted);
+  }
+  async mediaHandAdd(files, noteId) {
+    const saved = await this.fStore(files);
+    if (!saved.length) return;
+    const c = this.st().cv;
+    if (!noteId || !c || c.mode !== 'hand' || c.noteId !== noteId) { this.mediaRecover(saved.map(x=>x.file)); return; }
+    const records = saved.map(x=>x.record);
+    try { this.setState({cv:Object.assign({},c,{files:(c.files||[]).concat(records),dirty:true})}); this.mediaSaid(records); }
+    catch (e) { this.mediaRecover(saved.map(x=>x.file)); }
   }
   // ---- inserting blocks into a typed note ----
   edInsAnchor() { const el = this.edEl; if (!el) return null; const sel = window.getSelection(); let blk = null; if (sel && sel.rangeCount && el.contains(sel.getRangeAt(0).startContainer)) blk = this.edBlockOf(sel.getRangeAt(0).startContainer); while (blk && blk.parentNode && blk.parentNode !== el) blk = blk.parentNode; return blk && blk !== el ? blk : null; }
@@ -3180,8 +3256,9 @@ class Component extends DCLogic {
     this.fHydrate(el); this.edRecord(); if (!this.st().edTouched) this.setState({ edTouched: true }); this.edDirty();
   }
   edAddFiles(kind) {
-    const at = this.edInsAnchor(), acc = kind === 'photo' ? 'image/*' : kind === 'cam' || kind === 'lib' ? 'image/*,video/*' : '*/*';
-    this.fPick(acc, (fs) => this.fStore(fs).then((recs) => { recs.forEach((rc) => this.edInsertFig(this.figFor(rc), at && at.isConnected ? at : this.edEl.lastElementChild)); this.mediaSaid(recs); }), kind === 'cam' ? 'environment' : '');
+    const at = this.edInsAnchor(), s = this.st(), noteId = s.edId, template = !!s.edTpl;
+    const acc = kind === 'photo' ? 'image/*' : kind === 'cam' || kind === 'lib' ? 'image/*,video/*' : '*/*';
+    this.fPick(acc, files => this.mediaEdAdd(files,noteId,template,at), kind === 'cam' ? 'environment' : '');
   }
   // What was added, and a word when a file is big
   mediaSaid(recs) {
@@ -3194,17 +3271,25 @@ class Component extends DCLogic {
   recStart(to) {
     if (this._rec) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') { this.say('This browser can’t record audio'); return; }
+    const start = this.st(), noteId = to === 'ed' ? start.edId : start.cv && start.cv.noteId;
+    if (!noteId || this._recRequest) return;
     const at = to === 'ed' ? this.edInsAnchor() : null;
+    this._recRequest = true;
     navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+      this._recRequest = false;
+      const current = this.st();
+      if ((to === 'ed' ? current.edId !== noteId : !current.cv || current.cv.mode !== 'hand' || current.cv.noteId !== noteId) || this._rec) {
+        stream.getTracks().forEach((t) => t.stop()); this.say('Open the original note to record audio'); return;
+      }
       const mt = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
       let mr; try { mr = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach((t) => t.stop()); this.say('This browser can’t record audio'); return; }
       const chunks = []; mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-      const s1 = this.st(); this._rec = { mr: mr, stream: stream, chunks: chunks, to: to, at: at, noteId: to === 'ed' ? s1.edId : s1.cv && s1.cv.noteId, t0: Date.now(), keep: false };
+      this._rec = { mr: mr, stream: stream, chunks: chunks, to: to, at: at, noteId: noteId, t0: Date.now(), keep: false };
       mr.onstop = () => this.recDone();
       mr.start(250);
       this.setState({ rec: { sec: 0 }, edAdd: false });
       clearInterval(this._recT); this._recT = setInterval(() => { const r = this._rec; if (!r) { clearInterval(this._recT); return; } this.setState({ rec: { sec: Math.floor((Date.now() - r.t0) / 1000) } }); }, 500);
-    }).catch(() => this.say('Verbo needs your microphone to record. You can allow it in your browser’s settings.'));
+    }).catch(() => { this._recRequest = false; this.say('Verbo needs your microphone to record. You can allow it in your browser’s settings.'); });
   }
   recStop(keep) { const r = this._rec; if (!r) return; r.keep = keep; r.sec = Math.max(1, Math.round((Date.now() - r.t0) / 1000)); clearInterval(this._recT); try { r.mr.stop(); } catch (e) { this.recDone(); } }
   recDone() {
@@ -3213,17 +3298,18 @@ class Component extends DCLogic {
     const type = (r.mr.mimeType || r.chunks[0].type || 'audio/webm').split(';')[0], ext = /mp4|m4a|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : 'webm';
     const sec = r.sec || 1, len = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
     const file = new File([new Blob(r.chunks, { type: type })], 'Voice note ' + len + '.' + ext, { type: type });
-    this.fStore([file]).then((recs) => { const rc = Object.assign({}, recs[0], { name: 'Voice note · ' + len });
+    this.fStore([file]).then(async (saved) => { if (!saved.length) return; const rc = Object.assign({}, saved[0].record, { name: 'Voice note · ' + len });
       const s2 = this.st(), c1 = s2.cv;
       if (r.to === 'ed' && this.edEl && s2.edId === r.noteId) this.edInsertFig(this.figFor(rc), r.at && r.at.isConnected ? r.at : this.edEl.lastElementChild);
-      else if (r.to === 'cv' && c1 && c1.noteId === r.noteId) this.setState({ cv: Object.assign({}, c1, { files: (c1.files || []).concat([rc]), dirty: true }) });
+      else if (r.to === 'cv' && c1 && c1.mode === 'hand' && c1.noteId === r.noteId) this.setState({ cv: Object.assign({}, c1, { files: (c1.files || []).concat([rc]), dirty: true }) });
       else { // the note was closed while recording: add it to that note as saved
-        const list = (s2.nl || []).slice(), i = list.findIndex((x) => x.id === r.noteId); if (i < 0) { this.say('The note was closed, so the voice note wasn’t added'); return; }
+        const list = (s2.nl || []).slice(), i = list.findIndex((x) => x.id === r.noteId); if (i < 0 || (r.to === 'cv') !== (list[i].kind === 'hand')) { this.mediaRecover([file]); return; }
         const n = list[i], line = 'Audio: ' + rc.name;
         list[i] = r.to === 'cv' ? Object.assign({}, n, { files: (n.files || []).concat([rc]), updated: Date.now(), fresh: false }) : Object.assign({}, n, { html: (n.html || '') + this.figFor(rc).outerHTML, text: (n.text || '') + '\n[' + line + ']\n', snip: n.snip ? n.snip + '\n' + line : line, updated: Date.now(), fresh: false });
         this.setState({ nl: list });
+        if (await this._mkWritePromise === false) { this.mediaRecover([file]); return; }
       }
-      this.say('Voice note added'); });
+      this.say('Voice note added'); }).catch(() => this.mediaRecover([file]));
   }
   figFor(rc) {
     const f = document.createElement('figure'); f.setAttribute('contenteditable', 'false'); f.setAttribute('data-name', rc.name); f.setAttribute('data-type', rc.type); f.setAttribute('data-size', String(rc.size));
@@ -3561,11 +3647,14 @@ class Component extends DCLogic {
     for (const [id, blob] of staged) { this._fmem[id] = blob; if (this._furl) delete this._furl[id]; }
   }
   async backupApply(mode) {
-    await this._bibReady;
     const j = this._bkIn; if (!j || this._bkRestoring) return;
     this._bkRestoring = true;
     let applying = false;
     try {
+      // Capture the selected backup before waiting; closing/changing the preview
+      // must never apply another backup or continue into record replacement.
+      await this._bibReady;
+      if (this._bkIn !== j) return;
       const d = j.data;
       if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error('invalid backup data');
       const before = mode === 'replace' ? JSON.stringify(this.bkKeys().concat(['imports', 'myBibles']).map(k => this.st()[k])) : null;
@@ -6586,7 +6675,7 @@ class Component extends DCLogic {
         const L = th.dark ? 'rgba(255,255,255,.1)' : '#DCE3EE', M = th.dark ? 'rgba(255,120,120,.28)' : '#F2C4C4', D0 = th.dark ? 'rgba(255,255,255,.24)' : '#C4CAD4';
         const bgOf = (pp) => pp === 'ruled' ? 'linear-gradient(to right, transparent 44px, ' + M + ' 44px 45px, transparent 45px), repeating-linear-gradient(to bottom, transparent 0 27px, ' + L + ' 27px 28px)' : pp === 'dotted' ? 'radial-gradient(circle, ' + D0 + ' 1.1px, transparent 1.5px) 0 0 / 18px 18px' : pp === 'grid' ? 'linear-gradient(' + L + ' 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, ' + L + ' 1px, transparent 1px) 0 0 / 20px 20px' : 'none';
         const isHand = open && C.mode === 'hand', setCv = (p) => this.setState({ cv: Object.assign({}, this.st().cv, p) });
-        const addF = (acc0, cap) => () => this.fPick(acc0, (fs) => this.fStore(fs).then((recs) => { const c1 = this.st().cv; if (!c1) return; this.setState({ cv: Object.assign({}, c1, { files: (c1.files || []).concat(recs), dirty: true }) }); this.mediaSaid(recs); }), cap);
+        const addF = (acc0, cap) => () => { const noteId = this.st().cv?.noteId; this.fPick(acc0, fs => this.mediaHandAdd(fs,noteId), cap); };
         const cvN = open && isHand ? (s.nl || []).find((x) => x.id === C.noteId) : null, cvWhen = cvN && cvN.created ? 'Created ' + this.fmtWhen(cvN.created) + (cvN.updated && cvN.updated - cvN.created > 60000 ? ' \u00B7 Edited ' + this.fmtWhen(cvN.updated) : '') : '';
         return { hasWhen: !!cvWhen, when: cvWhen, disp: open ? 'flex' : 'none', hidden: open ? 'false' : 'true', isHand: isHand, isDraw: open && C.mode === 'draw', dlgLabel: isHand ? 'Handwritten note' : 'Drawing', title: open ? C.title || '' : '',
           onTitle: (e) => setCv({ title: e.target.value, dirty: true }), done: () => this.cvSave(true), desk: th.dark ? '#111214' : '#E9E5DC', paperC: paperC, zoom: String(Math.round(z * 1000) / 1000),
@@ -6951,7 +7040,7 @@ class Component extends DCLogic {
           cat: defs.map((d) => { const has = plans.some((p) => p.id === d.id); return { has: has, name: d.name, desc: d.desc, len: d.days.length + ' days', btn: has ? 'Open' : 'Start', bg: has ? th.sub : acc, fg: has ? th.ink : accInk, go: () => (has ? this.setState({ rp: { v: 'plan', id: d.id } }) : this.planStart(d.id)) }; }),
           p: pv };
         const B0 = s.bk, bOpen = !!B0, only = B0 && B0.only ? (s.nl || []).find((n) => n.id === B0.only) : null, fmt = s.bkFmt || 'doc', rs = s.bkRestore;
-        const bkV = { disp: bOpen ? 'flex' : 'none', hidden: bOpen ? 'false' : 'true', title: only ? 'Export note' : 'Backup & sync', close: () => this.setState({ bk: null, bkRestore: null }), showAll: !only && !rs, restoring: !!rs,
+        const bkV = { disp: bOpen ? 'flex' : 'none', hidden: bOpen ? 'false' : 'true', title: only ? 'Export note' : 'Backup & sync', close: () => { this._bkIn = null; this.setState({ bk: null, bkRestore: null }); }, showAll: !only && !rs, restoring: !!rs,
           rsum: rs ? 'Made ' + new Date(rs.at).toLocaleString() + ': ' + rs.notes + (rs.notes === 1 ? ' note, ' : ' notes, ') + rs.marks + ' highlights and bookmarks, ' + rs.plans + (rs.plans === 1 ? ' plan' : ' plans') + (rs.files ? ', ' + rs.files + ' attachments' : '') + '.' : '',
           merge: () => this.backupApply('merge'), replace: () => this.backupApply('replace'), cancelRestore: () => { this._bkIn = null; this.setState({ bkRestore: null }); },
           filesOn: s.bkFiles !== false ? 'true' : 'false', filesTrack: s.bkFiles !== false ? acc : th.line, filesKnob: s.bkFiles !== false ? 23 : 3, toggleFiles: () => this.setState({ bkFiles: this.st().bkFiles === false }),
@@ -7048,7 +7137,7 @@ class Component extends DCLogic {
       dlLabel: s.loading === 'cyril' ? 'Downloading…' : 'Download pack', dlCyril: () => this.download('cyril'),
       dWord: !!d && d.t === 'word', dLink: !!d && d.t === 'link', dFact: !!d && d.t === 'fact', dComm: !!d && d.t === 'comm',
       wd: wd, ld: ld, fd: fd, cd: cd,
-      showToast: !!s.toast, toast: s.toast
+      mediaRecovery: this.mediaRecoveryView(), showToast: !!s.toast, toast: s.toast
     };
   }
 }
