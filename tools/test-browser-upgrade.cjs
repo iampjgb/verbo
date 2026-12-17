@@ -75,6 +75,7 @@ async function upgrade(browser,base,width,height){
     await loadRevision(baseline);
     await nav('Notes').click({timeout:30000});
     await page.getByRole('button',{name:'New study',exact:true}).click();
+    await page.getByRole('button',{name:/Use a study method like SOAP/}).click();
     await page.getByRole('button',{name:/^SOAP/}).click();
     await page.locator('#edtitle').fill(title);
     const editor=page.getByRole('textbox',{name:'Note',exact:true});
