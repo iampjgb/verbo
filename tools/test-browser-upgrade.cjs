@@ -14,6 +14,7 @@ const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const {chromium}=require('playwright');
 const {epub,pdf}=require('./test-browser-import.cjs');
+const {addNativeBible,readNativeBible}=require('./test-browser-native-bible.cjs');
 const root=path.resolve(__dirname,'..');
 const baseline='326aad97e0ca3f84b91bea9d936f704bd2bedf93'; // actual v2 checkout in Pages #154
 const git=(...args)=>execFileSync('git',args,{cwd:root,maxBuffer:24*1024*1024});
@@ -129,6 +130,12 @@ async function upgrade(browser,base,width,height){
     await page.waitForFunction(k=>{const p=JSON.parse(localStorage.getItem('verbo2.reader.position.v1')||'{}')[k];return p&&p.ch===7&&p.ratio>0;},positionKey);
     const oldPosition=(await positions())[positionKey];
     console.log(width+'x'+height+': prior real bookmark/highlight and chapter index '+oldPosition.ch+' persisted');
+    // A real prior native translation import with invented text only. Read it
+    // before upgrade and switch back to the original BSB for the remaining tests.
+    await addNativeBible(page,'amp','UpgradeNativeFixture',{legacy:true});
+    await readNativeBible(page,'amp','UpgradeNativeFixture');
+    await nav('Library').click({timeout:30000});
+    await page.getByRole('button',{name:'Holy Bible BSB Berean Standard Bible',exact:true}).click({timeout:30000});
     await nav('Library').click({timeout:30000});
     await upload('upgrade.epub','application/epub+zip',epub(epubTitle));
     await item(epubTitle).waitFor({timeout:30000});
@@ -216,6 +223,9 @@ async function upgrade(browser,base,width,height){
     }
     await checkFiles();
     assert.deepEqual((await marks()).imports.map(x=>x.id).sort(),ids);
+    await page.getByRole('button',{name:'Back to previous view'}).click();
+    await readNativeBible(page,'amp','UpgradeNativeFixture');
+    console.log(width+'x'+height+': baseline native synthetic translation reopens offline after upgrade');
     assert.deepEqual(errors,[],'uncaught app errors');
     console.log(width+'x'+height+': real prior bundle '+baseline+' -> '+candidate+'; SOAP note, Bible bookmark/highlight and persisted position, stable import IDs retained, PDF byte-identical, EPUB text and PNG reopen offline after upgrade');
   }finally{await context.close();}

@@ -6,19 +6,19 @@ const root=path.resolve(__dirname,'..');
 function between(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert(i>=0&&j>i,a);return s.slice(i,j)}
 function getMethods(s,min){
   return (min?[
-    ['fPut(a,t,','fUrl(a){'],['async impAdd(a){','impOpen(a){'],['async bibSave(){','bibDel(a){'],['async epubParse(a){','async installEphesiansPilot()']
+    ['fPut(a,t,','fUrl(a){'],['async impAdd(a){','impOpen(a){'],['bibleMetaSlots() {','async bibDel('],['async epubParse(a){','async installEphesiansPilot()']
   ]:[
-    ['fPut(id, blob,','fUrl(id) {'],['async impAdd(f) {','impOpen(id) {'],['async bibSave() {','bibDel(vid) {'],['async epubParse(file) {','async installEphesiansPilot()']
+    ['fPut(id, blob,','fUrl(id) {'],['async impAdd(f) {','impOpen(id) {'],['bibleMetaSlots() {','async bibDel('],['async epubParse(file) {','async installEphesiansPilot()']
   ]).map(([a,b])=>between(s,a,b)).join('\n');
 }
 async function exercise(s,min){
   const methods=getMethods(s,min);
   const app=vm.runInNewContext('new (class { '+methods+' })()', {Blob,File,DOMParser:class {},setTimeout:()=>0});
   const old=new Blob(['old']), replacement=new Blob(['new']);
-  const state={imports:[{id:'prior'}],myBibles:[{id:'local',abbr:'OLD'}],bi:{vid:'local',file:'new.epub'}};
-  app._fmem={'bible:local':old};app._furl={'bible:local':'old-url'};
-  app.P={local:{b:['prior']}};app._bres={b:['replacement']};
-  app.st=()=>state;app.setState=p=>Object.assign(state,p);app.registerImport=async rec=>{app.setState({imports:[rec].concat(state.imports)});return true};app.versionsList=()=>[{id:'local',abbr:'OLD'}];
+  const state={imports:[{id:'prior'}],myBibles:[{id:'amp',abbr:'OLD'}],bi:{vid:'amp',file:'new.epub',found:56,expected:56}};
+  app._fmem={'bible:amp':old};app._furl={'bible:amp':'old-url'};
+  app.P={amp:{b:['prior']}};app._bres={b:['replacement']};
+  app.st=()=>state;app.setState=p=>Object.assign(state,p);app.registerImport=async rec=>{app.setState({imports:[rec].concat(state.imports)});return true};app.versionsList=()=>[{id:'amp',abbr:'OLD'}];
   app.say=m=>{app.message=m};app.switchVer=()=>{app.switched=true};app.cixRun=()=>{};
   let outcome='abort', staged=[];
   app.fdb=async()=>({transaction(){
@@ -27,10 +27,10 @@ async function exercise(s,min){
       return tx;
   }});
   // No replacement may be visible in memory or metadata before commit.
-  let pending=app.fPut('bible:local',replacement,true);
-  assert.equal(app._fmem['bible:local'],old);assert.equal(await pending,false);
-  assert.equal(app._fmem['bible:local'],old);assert.equal(app._furl['bible:local'],'old-url');
-  await app.bibSave();assert.equal(state.myBibles[0].abbr,'OLD');assert.equal(app.P.local.b[0],'prior');
+  let pending=app.fPut('bible:amp',replacement,true);
+  assert.equal(app._fmem['bible:amp'],old);assert.equal(await pending,false);
+  assert.equal(app._fmem['bible:amp'],old);assert.equal(app._furl['bible:amp'],'old-url');
+  await app.bibSave();assert.equal(state.myBibles[0].abbr,'OLD');assert.equal(app.P.amp.b[0],'prior');
   assert.equal(app._bres.b[0],'replacement');assert.ok(!app.switched);assert.match(app.message,/Could not save/);
   const pdf=new File(['fixture'],'disposable.pdf',{type:'application/pdf'});
   await app.impAdd(pdf);assert.equal(state.imports.length,1);assert.match(app.message,/Not added/);
@@ -42,10 +42,25 @@ async function exercise(s,min){
   // Successful write admits the resource and updates the committed cache.
   outcome='success';await app.impAdd(pdf);assert.equal(state.imports.length,2);
   assert.equal(app._fmem[state.imports[0].id],pdf);assert.match(app.message,/Added disposable/);
-  pending=app.fPut('bible:local',replacement,true);assert.equal(app._fmem['bible:local'],old);
-  assert.equal(await pending,true);assert.equal(app._fmem['bible:local'],replacement);
-  assert.ok(!app._furl['bible:local']);await app.bibSave();assert.equal(app.P.local.b[0],'replacement');
+  pending=app.fPut('bible:amp',replacement,true);assert.equal(app._fmem['bible:amp'],old);
+  assert.equal(await pending,true);assert.equal(app._fmem['bible:amp'],replacement);
+  assert.ok(!app._furl['bible:amp']);await app.bibSave();assert.equal(app.P.amp.b[0],'replacement');
   assert.ok(app.switched);
+  // Registration metadata and text are one committed JSON payload, readable
+  // by old loadPack implementations. Simulate a lost pen write at startup.
+  const meta=state.myBibles[0], committed=app._fmem['bible:amp'];
+  const payload=JSON.parse(await committed.text());assert.equal(payload.meta.id,'amp');assert.equal(payload.meta.file,'new.epub');assert.equal(payload.b[0],'replacement');
+  app.fGet=async id=>id==='bible:amp'?committed:null;
+  state.myBibles=[];state.bibMetaSeen={};await app.bibMetaLoad();
+  assert.equal(state.myBibles[0].id,'amp');assert.equal(state.myBibles[0].file,'new.epub');
+  const ack=app.bibleMetaAck({myBibles:[meta]},[]);
+  // Explicit removal (including replace-backup metadata) must not resurrect
+  // an acknowledged file, even if an old payload was retained on disk.
+  state.myBibles=[];state.bibMetaSeen=ack;await app.bibMetaLoad();assert.equal(state.myBibles.length,0);
+  // A pre-upgrade registration with a legacy unheaded payload is preserved.
+  state.myBibles=[{id:'amp',abbr:'OLD',t:1}];state.bibMetaSeen={};
+  app.fGet=async id=>id==='bible:amp'?new Blob([JSON.stringify({b:['prior']})]):null;
+  await app.bibMetaLoad();assert.equal(state.myBibles[0].abbr,'OLD');
   // Non-import attachment behavior still provides session-only fallback.
   outcome='abort';assert.equal(await app.fPut('attachment',old),false);assert.equal(app._fmem.attachment,old);
   console.log((min?'bundle':'source')+': abort/throw, existing translation preservation, PDF and EPUB registration, committed cache and attachment fallback passed');
@@ -108,6 +123,16 @@ async function preloaded(){
 }
 async function generated(){
   const source=fs.readFileSync(path.join(root,'tools/build-research-ui.cjs'),'utf8');
+  // Publication overlays must still match both changed methods exactly once.
+  // Keep the structured Scripture import and null-selection drawer guards.
+  let appBundle=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const seams=source.split('\n').filter(line=>line.startsWith('once("async bibSave() {')||line.startsWith("once('setState(a){let t=this.st();if(a&&"));
+  assert.equal(seams.length,2);
+  vm.runInNewContext(seams.join('\n'),{once(a,b){assert.equal(appBundle.split(a).length-1,1,a);appBundle=appBundle.replace(a,b);}});
+  assert.ok(appBundle.includes('if(this._bres?.structured)return verboSaveStructuredBible(this)'));
+  assert.ok(appBundle.includes('sheet:null,detail:null};if(a&&"myBibles"'));
+  new vm.Script(appBundle);
+
   const encoded=between(source,'const runtime=',';\nconst f=path.join(dir,\'app.js\')').slice('const runtime='.length);
   const runtime=JSON.parse(encoded);
   const func=between(runtime,'async function verboScriptureImport','const verboStructuredFile');
