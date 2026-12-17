@@ -20,7 +20,7 @@ function instance(text, min) {
     ['marksSnapshot(n, imports', 'registerImport(rec) {'],
     [text.includes('}edHistory(){') ? 'edHistory(){' : 'edRecord(){', 'edBlockOf(a){'],
     ['edLoad(a,t,s){', 'edSetBlock(a){'],
-    ['edClose(){', 'edDone(){'],
+    ['edClose(){', text.includes('edDone(){') ? 'edDone(){' : 'edDone() {'],
     ['edUndoTpl(a){', 'edNew(a,t){'],
     ['navContext(s){', 'download(a){'],
     ['searchRef(raw,ver){','runSearch(a){'],

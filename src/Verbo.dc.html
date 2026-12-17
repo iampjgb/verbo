@@ -1264,7 +1264,34 @@ class Component extends DCLogic {
     walk(el);
     return out.join('').replace(/\n{3,}/g, '\n\n').trim();
   }
+  // Track confirmation for the exact rich-text note edit in memory. A failed
+  // write must not turn into Saved just because the draft already matches state.
+  edDurableStatus(id) {
+    const p = this._edDurability?.get(id);
+    return p?.status === 'failed' ? 'Not saved — try again' : p?.status === 'pending' ? 'Saving…' : 'Saved';
+  }
+  edWatchSave(id, pending) {
+    const writes = this._edDurability || (this._edDurability = new Map()), rev = this._edRevision;
+    const entry = { status:'pending', promise:null };
+    writes.set(id,entry);
+    this.setState({ edStatus:'Saving…' });
+    entry.promise = Promise.resolve(pending).then(ok => {
+      if (writes.get(id) !== entry) return !!ok;
+      entry.status = ok ? 'saved' : 'failed';
+      if (ok) writes.delete(id);
+      if (this.st().edId === id && this._edRevision === rev) this.setState({ edStatus:this.edDurableStatus(id) });
+      return !!ok;
+    });
+    return entry.promise;
+  }
+  edRetrySave(id) {
+    const entry = this._edDurability?.get(id);
+    if (entry?.status === 'pending') return this.edWatchSave(id,entry.promise);
+    if (entry?.status === 'failed') return this.edWatchSave(id,this.marksSave(this.marksSnapshot(this.st())));
+    this.setState({ edStatus:'Saved' }); return Promise.resolve(true);
+  }
   edDirty() {
+    this._edRevision=(this._edRevision||0)+1;
     clearTimeout(this._edSave); this.setState({ edStatus: 'Saving\u2026' });
     this._edSave = setTimeout(() => this.edSaveNow(), 600);
   }
@@ -1282,10 +1309,11 @@ class Component extends DCLogic {
     const list = (s0.nl || []).slice(), i = list.findIndex((x) => x.id === s0.edId), now = Date.now();
     if (i < 0) return;
     const prev = list[i], init = this._edInit || {};
-    if (prev.html === html && (prev.title || '') === (s0.edTitle || '')) { this.setState({ edStatus: 'Saved' }); return; }
+    if (prev.html === html && (prev.title || '') === (s0.edTitle || '')) return this.edRetrySave(s0.edId);
     const untouched = prev.fresh && html === init.html && (s0.edTitle || '') === init.title;
     list[i] = Object.assign({}, prev, { title: s0.edTitle || '', html: html, text: text, snip: snip, refs: refs, updated: untouched ? prev.updated : now, fresh: untouched });
-    this.setState({ nl: list, edStatus: 'Saved' });
+    this.setState({ nl: list, edStatus: 'Saving…' });
+    return this.edWatchSave(s0.edId,this._mkWritePromise);
   }
   edMount(host) {
     if (!host) return;
@@ -1407,7 +1435,7 @@ class Component extends DCLogic {
     if (n.kind === 'hand') { this.cvOpenNote(id); return; }
     const nn = this.noteFromLegacy(n);
     const fromRead = this.st().tab === 'read';
-    this.setState({ edId: id, edTpl: false, edMode: mode, edTitle: nn.title || '', edStatus: 'Saved', edPop: null, edMenu: false, edHlOpen: false, edPanel: false, edAdd: false, sheet: null, peek: null, edDrawer: fromRead, edFull: false });
+    this.setState({ edId: id, edTpl: false, edMode: mode, edTitle: nn.title || '', edStatus: this.edDurableStatus(id), edPop: null, edMenu: false, edHlOpen: false, edPanel: false, edAdd: false, sheet: null, peek: null, edDrawer: fromRead, edFull: false });
     if (fromRead) this.edKeepVerse();
     this.edLoad(nn.html, mode, caret);
   }
@@ -1426,7 +1454,20 @@ class Component extends DCLogic {
     const n = (this.st().nl || []).find((x) => x.id === id);
     if (n && (n.fresh || (!(n.title || '').trim() && !(n.text || '').replace(/[\s☐•]/g, '')))) { this.setState({ nl: (this.st().nl || []).filter((x) => x.id !== id) }); this.say('Empty note discarded'); }
   }
-  edDone() { if (!this.edEl) return; this.edLinkify(); this.edRecord(); this.edSaveNow(); this.edEl.blur(); this.setState({ edPop: null, edHlOpen: false, edPanel: false, edAdd: false }); this.edClose(); }
+  edDone() {
+    if (!this.edEl) return;
+    const id=this.st().edId, isTemplate=this.st().edTpl;
+    this.edLinkify(); this.edRecord();
+    const pending=this.edSaveNow(), rev=this._edRevision;
+    const close=()=>{this.edEl.blur();this.setState({edPop:null,edHlOpen:false,edPanel:false,edAdd:false});this.edClose();};
+    if(isTemplate){close();return;}
+    Promise.resolve(pending).then(ok=>{
+      // Keep the visible draft available for retry on write failure. Do not
+      // close a different note or dismiss newer edits while storage was pending.
+      if(ok===false||this.st().edId!==id||this._edRevision!==rev||!this.edEl)return;
+      close();
+    });
+  }
   edEdit() { if (!this.edEl) return; this.edEl.contentEditable = 'true'; this.setState({ edMode: 'edit' }); setTimeout(() => { try { this.edEl.focus(); this.edSetOff(1e9); } catch (e) {} }, 30); }
   tplBuiltins() {
     const H = (t) => '<h2>' + t + '</h2>', P = (hint, body) => '<p data-hint="' + hint + '">' + (body || '<br>') + '</p>', L = (k, v) => '<p><b>' + k + ':</b> ' + (v || '') + '</p>';
@@ -4369,7 +4410,8 @@ class Component extends DCLogic {
     if(!this._pAsked){this._pAsked=true;this.keepData(false)}
     // Either committed storage copy is enough; do not wait for IDB when the
     // synchronous copy is already durable. Never report success if both fail.
-    return lsOk?Promise.resolve(true):idbOk.then(ok=>{if(!ok)this.saveWarn();return ok});
+    const committed=lsOk?Promise.resolve(true):idbOk.then(ok=>{if(!ok)this.saveWarn();return ok});
+    this._mkWritePromise=committed;return committed;
   }
   lsPut(k,js){try{window.localStorage.setItem(k,js);return!0}catch(e){this.saveWarn();return!1}}
   saveWarn(){const now=Date.now();if(now-(this._swAt||0)<2e4)return;this._swAt=now;this.say("Your last change couldn’t be saved because this phone is out of space. Free up some space, then try again.",{label:"Storage",fn:()=>this.setState({sheet:"appset",setQ:""})})}

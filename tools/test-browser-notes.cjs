@@ -1,0 +1,110 @@
+'use strict';
+// P0 #45: real existing-note edits must not claim Saved on total storage failure.
+// Everything here belongs to a fresh disposable Chromium context, never a user.
+const assert=require('node:assert/strict');
+async function noteSmoke(browser,base,width,height){
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block'});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+    const put=IDBObjectStore.prototype.put,write=Storage.prototype.setItem;
+    IDBObjectStore.prototype.put=function(value,key){
+      if(this.transaction.db.name==='verbo2-data'&&key==='marks'&&(window.__rejectNoteSave===true||window.__rejectNoteSave?.idb))throw new DOMException('synthetic note quota','QuotaExceededError');
+      return put.apply(this,arguments);
+    };
+    Storage.prototype.setItem=function(key,value){
+      if(key==='verbo2.marks.v1'&&(window.__rejectNoteSave===true||window.__rejectNoteSave?.ls))throw new DOMException('synthetic note quota','QuotaExceededError');
+      return write.apply(this,arguments);
+    };
+  });
+  const title='Disposable note durability',before='Earlier committed note text.',after='New uncommitted note text.';
+  const nav=name=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name,exact:true});
+  const editor=()=>page.getByRole('textbox',{name:'Note',exact:true});
+  const persisted=()=>page.evaluate(title=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).find(n=>n.title===title),title);
+  const append=async text=>{await editor().click();await editor().press('Control+End');await editor().press('Enter');await page.keyboard.insertText(text);};
+  try{
+    await page.goto(base+'/');
+    await nav('Notes').click({timeout:30000});
+    await page.getByRole('button',{name:'New study',exact:true}).click();
+    await page.getByRole('button',{name:/Use a study method like SOAP/}).click();
+    await page.getByRole('button',{name:/^SOAP/}).click();
+    await page.locator('#edtitle').fill(title);
+    await append(before);
+    await page.waitForFunction(([title,before])=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.html.includes(before)),[title,before]);
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    await page.getByText(title,{exact:true}).click();
+    await page.getByRole('button',{name:'Edit',exact:true}).click();
+    await page.evaluate(()=>window.__rejectNoteSave=true);
+    await append(after);
+    // Actual save attempt should settle and report failure rather than "Saved".
+    await page.getByText(/last change couldn.t be saved/i).waitFor({timeout:15000});
+    const status=page.getByRole('status').filter({hasText:/^(Saved|Saving…|Not saved.*)$/});
+    console.log(width+'x'+height+': note status after dual-store failure: '+await status.first().innerText());
+    assert.ok(!(await persisted()).html.includes(after),'prior durable note must remain unchanged when both writes fail');
+    await page.getByText(/^Not saved/).waitFor({timeout:5000});
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    await page.waitForTimeout(700);
+    assert.ok(await editor().isVisible(),'Done must not dismiss an editor with uncommitted changes');
+    assert.ok((await editor().textContent()).includes(after),'uncommitted change remains available for retry');
+    // Restore disposable test storage capacity and retry without retyping.
+    await page.evaluate(()=>window.__rejectNoteSave=false);
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    await page.waitForFunction(([title,after])=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.html.includes(after)),[title,after]);
+    await editor().waitFor({state:'hidden'});
+    await page.reload();await nav('Notes').click({timeout:30000});
+    await page.getByText(title,{exact:true}).click();
+    await editor().waitFor();
+    assert.ok((await editor().textContent()).includes(before));assert.ok((await editor().textContent()).includes(after));
+    // Verify the Saved state is also truthful when just one durable store works.
+    const idbOnly='Only IndexedDB accepted this note edit.',lsOnly='Only localStorage accepted this note edit.';
+    await page.getByRole('button',{name:'Edit',exact:true}).click();
+    await page.evaluate(()=>window.__rejectNoteSave={ls:true,idb:false});
+    await append(idbOnly);
+    await page.getByText('Saved',{exact:true}).waitFor({timeout:15000});
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    await editor().waitFor({state:'hidden',timeout:15000});
+    assert.ok(!(await persisted()).html.includes(idbOnly),'local copy was intentionally rejected');
+    await page.reload();await nav('Notes').click({timeout:30000});
+    await page.getByText(title,{exact:true}).click();await editor().waitFor();
+    // marks hydration can complete asynchronously; reopen if the earlier
+    // local copy was initially rendered, without creating or altering data.
+    if(!(await editor().textContent()).includes(idbOnly)){
+      const panel=editor().locator("xpath=ancestor::div[@aria-hidden='false'][1]");
+      await panel.getByRole('button',{name:'Back',exact:true}).click();
+      await page.getByText(title,{exact:true}).click();await editor().waitFor();
+    }
+    assert.ok((await editor().textContent()).includes(idbOnly),'IDB-only note survives reload');
+    await page.getByRole('button',{name:'Edit',exact:true}).click();
+    await page.evaluate(()=>window.__rejectNoteSave={ls:false,idb:true});
+    await append(lsOnly);
+    await page.waitForFunction(([title,marker])=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.html.includes(marker)),[title,lsOnly]);
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    await editor().waitFor({state:'hidden',timeout:15000});
+    await page.reload();await nav('Notes').click({timeout:30000});
+    await page.getByText(title,{exact:true}).click();await editor().waitFor();
+    assert.ok((await editor().textContent()).includes(idbOnly));
+    assert.ok((await editor().textContent()).includes(lsOnly),'localStorage-only edit survives reload');
+    // Exercise real editor history after re-opening a saved note.
+    await page.getByRole('button',{name:'Edit',exact:true}).click();
+    const undoMarker='Undo redo disposable fixture.';
+    await append(undoMarker);
+    await page.waitForFunction(([title,marker])=>(JSON.parse(localStorage.getItem('verbo2.marks.v1')||'{}').nl||[]).some(n=>n.title===title&&n.html.includes(marker)),[title,undoMarker]);
+    const toolbar=page.getByRole('toolbar',{name:'Formatting'});
+    await toolbar.getByRole('button',{name:'Undo',exact:true}).click();
+    assert.ok(!(await editor().textContent()).includes(undoMarker),'editor Undo removes added text');
+    await toolbar.getByRole('button',{name:'Redo',exact:true}).click();
+    assert.ok((await editor().textContent()).includes(undoMarker),'editor Redo restores added text');
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    await editor().waitFor({state:'hidden'});
+    await nav('Search').click({timeout:30000});
+    await page.getByRole('searchbox',{name:'Search Verbo'}).fill('Rom 8:28');
+    await page.getByRole('button',{name:'Go to Romans 8:28',exact:true}).click({timeout:30000});
+    await page.waitForFunction(()=>{const e=document.querySelector('#v28');return e&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight;});
+    await page.goBack();await page.getByRole('searchbox',{name:'Search Verbo'}).waitFor();
+    assert.equal(await page.getByRole('searchbox',{name:'Search Verbo'}).inputValue(),'Rom 8:28');
+    assert.deepEqual(errors,[]);
+
+    console.log(width+'x'+height+': dual-write failure kept earlier durable note and unsaved editor; retry succeeded, both single-store cases survived reload, real undo/redo and independent navigation checked');
+  }finally{await context.close();}
+}
+module.exports={noteSmoke};
