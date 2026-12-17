@@ -4,6 +4,8 @@
 // Default: storage/schema upgrade without SW. VERBO_TEST_PWA=1 additionally
 // exercises actual prior→candidate worker activation and offline cold reload.
 const pwa=process.env.VERBO_TEST_PWA==='1';
+// PWA mode mirrors GitHub Pages' nested deployment scope, not just localhost root.
+const scopePath=pwa?'/verbo/v2/':'/';
 const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -25,7 +27,9 @@ if(pwa)assert.notEqual(version(baseline),version(candidate),'PWA upgrade require
 let revision=baseline;
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
-  const u=new URL(req.url,'http://localhost'),n=u.pathname==='/'?'index.html':decodeURIComponent(u.pathname).slice(1);
+  const u=new URL(req.url,'http://localhost');
+  if(!u.pathname.startsWith(scopePath)){res.writeHead(404).end();return;}
+  const n=u.pathname===scopePath?'index.html':decodeURIComponent(u.pathname.slice(scopePath.length));
   res.setHeader('Cache-Control','no-store');
   if(names.includes(n)){
     res.setHeader('Content-Type',mime[path.extname(n)]);
@@ -80,7 +84,7 @@ async function upgrade(browser,base,width,height){
   const loadRevision=async sha=>{
     page=await context.newPage();
     page.on('pageerror',e=>errors.push(e.message));
-    const app=page.waitForResponse(r=>new URL(r.url()).pathname==='/app.js');
+    const app=page.waitForResponse(r=>new URL(r.url()).pathname===scopePath+'app.js');
     await page.goto(base+'/');
     const response=await app;
     assert.equal(response.headers()['x-verbo-test-revision'],sha);
@@ -204,7 +208,11 @@ async function upgrade(browser,base,width,height){
       await page.reload({waitUntil:'domcontentloaded'});
       await nav('Library').waitFor({timeout:30000});
       assert.equal(await page.evaluate(()=>window.VERBO_VER),version(candidate));
-      console.log(width+'x'+height+': full offline reload restored current PWA shell');
+      // The published explicit /index.html URL must resolve to the same safe shell.
+      await page.goto(base+'/index.html?offline=fixture',{waitUntil:'domcontentloaded'});
+      await nav('Library').waitFor({timeout:30000});
+      assert.equal(await page.evaluate(()=>window.VERBO_VER),version(candidate));
+      console.log(width+'x'+height+': full offline reload and explicit index URL restored current PWA shell in '+scopePath);
     }
     await checkFiles();
     assert.deepEqual((await marks()).imports.map(x=>x.id).sort(),ids);
@@ -216,7 +224,7 @@ async function upgrade(browser,base,width,height){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;
   try{
-    browser=await chromium.launch({headless:true});const base='http://127.0.0.1:'+server.address().port;
+    browser=await chromium.launch({headless:true});const base='http://127.0.0.1:'+server.address().port+scopePath.slice(0,-1);
     await upgrade(browser,base,1363,936);await upgrade(browser,base,390,844);
   }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

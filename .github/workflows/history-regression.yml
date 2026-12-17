@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check app.js && node --check sw.js
+      - run: node tools/test-worker-template.cjs
       - run: node tools/test-history-isolation.cjs
       - run: node tools/test-import-durability.cjs
   browser:

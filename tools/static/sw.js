@@ -39,15 +39,33 @@ self.addEventListener("fetch", (e) => {
   }
   if (url.origin !== location.origin) return; // links go straight to the web
 
+  // Keep direct reader navigation separate from the app-shell index.
+  if (req.mode === "navigate" && url.pathname.endsWith("/ephesians.html")) {
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      try { const r = await fetch(req, {cache:"no-store"}); if (r.ok) await c.put("ephesians.html",r.clone()); return r; }
+      catch (_) { return (await c.match("ephesians.html")) || Response.error(); }
+    })()); return;
+  }
+
   if (req.mode === "navigate") {
+    // Only the app entry points may refresh index.html. A direct JSON, PDF,
+    // or unrelated HTML navigation must never replace the offline shell.
+    const scopePath = new URL(self.registration.scope).pathname;
+    if (url.pathname !== scopePath && url.pathname !== scopePath + "index.html") return;
     e.respondWith((async () => {
       // Newest page when the network answers quickly; the saved page after NAV_WAIT on a slow connection, or at once when offline.
       const net = fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(async (res) => {
-        if (res.ok) await (await caches.open(SHELL)).put("index.html", res.clone());
+        if (res.ok && /^text\/html\b/i.test(res.headers.get("content-type") || "")) {
+          const finalURL = new URL(res.url || req.url);
+          if (finalURL.origin === url.origin && (finalURL.pathname === scopePath || finalURL.pathname === scopePath + "index.html")) {
+            await (await caches.open(SHELL)).put("index.html", res.clone());
+          }
+        }
         return res;
       });
       e.waitUntil(net.catch(() => {}));
-      const saved = () => caches.match("index.html", { ignoreSearch: true });
+      const saved = () => caches.open(SHELL).then(c => c.match("index.html"));
       let timer;
       const late = new Promise((res) => { timer = setTimeout(async () => res((await saved()) || net), NAV_WAIT); });
       try {
