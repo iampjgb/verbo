@@ -123,6 +123,16 @@ async function preloaded(){
 }
 async function generated(){
   const source=fs.readFileSync(path.join(root,'tools/build-research-ui.cjs'),'utf8');
+  // Publication overlays must still match both changed methods exactly once.
+  // Keep the structured Scripture import and null-selection drawer guards.
+  let appBundle=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const seams=source.split('\n').filter(line=>line.startsWith('once("async bibSave() {')||line.startsWith("once('setState(a){let t=this.st();if(a&&"));
+  assert.equal(seams.length,2);
+  vm.runInNewContext(seams.join('\n'),{once(a,b){assert.equal(appBundle.split(a).length-1,1,a);appBundle=appBundle.replace(a,b);}});
+  assert.ok(appBundle.includes('if(this._bres?.structured)return verboSaveStructuredBible(this)'));
+  assert.ok(appBundle.includes('sheet:null,detail:null};if(a&&"myBibles"'));
+  new vm.Script(appBundle);
+
   const encoded=between(source,'const runtime=',';\nconst f=path.join(dir,\'app.js\')').slice('const runtime='.length);
   const runtime=JSON.parse(encoded);
   const func=between(runtime,'async function verboScriptureImport','const verboStructuredFile');

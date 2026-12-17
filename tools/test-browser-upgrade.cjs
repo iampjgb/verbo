@@ -132,7 +132,7 @@ async function upgrade(browser,base,width,height){
     console.log(width+'x'+height+': prior real bookmark/highlight and chapter index '+oldPosition.ch+' persisted');
     // A real prior native translation import with invented text only. Read it
     // before upgrade and switch back to the original BSB for the remaining tests.
-    await addNativeBible(page,'amp','UpgradeNativeFixture');
+    await addNativeBible(page,'amp','UpgradeNativeFixture',{legacy:true});
     await readNativeBible(page,'amp','UpgradeNativeFixture');
     await nav('Library').click({timeout:30000});
     await page.getByRole('button',{name:'Holy Bible BSB Berean Standard Bible',exact:true}).click({timeout:30000});

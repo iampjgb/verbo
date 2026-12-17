@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {nativeBible}=require('./test-browser-import.cjs');
 const editions={amp:'Amplified Bible',niv:'New International Version'};
-async function addNativeBible(page,vid,marker){
+async function addNativeBible(page,vid,marker,{legacy=false}={}){
   await page.getByRole('navigation',{name:'Main'}).getByRole('button',{name:'Library',exact:true}).click({timeout:30000});
   await page.getByRole('button',{name:'Holy Bible '+vid.toUpperCase()+' '+editions[vid],exact:true}).click({timeout:30000});
   const chooser=page.waitForEvent('filechooser');
@@ -13,7 +13,7 @@ async function addNativeBible(page,vid,marker){
   await add.waitFor({timeout:30000});
   console.log('Native Bible import preview: '+vid+': '+await page.getByText(/verses found in/).innerText());
   await add.click();
-  await page.getByText(new RegExp(vid.toUpperCase()+' added · saved locally')).waitFor({timeout:30000});
+  await page.getByText(vid.toUpperCase()+(legacy?' added':' added · saved locally'),{exact:true}).waitFor({timeout:30000});
 }
 async function readNativeBible(page,vid,marker){
   const nav=name=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name,exact:true});
