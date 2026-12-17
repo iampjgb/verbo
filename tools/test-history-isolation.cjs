@@ -17,6 +17,7 @@ function between(s, start, end) {
 function instance(text, min) {
   const pairs = min ? [
     ['setState(a){let t=this.st()', 'delMarks(a){'],
+    ['marksSnapshot(n, imports', 'registerImport(rec) {'],
     [text.includes('}edHistory(){') ? 'edHistory(){' : 'edRecord(){', 'edBlockOf(a){'],
     ['edLoad(a,t,s){', 'edSetBlock(a){'],
     ['edClose(){', 'edDone(){'],
@@ -27,6 +28,7 @@ function instance(text, min) {
     ['loadTab(a,t,s,n){','addTab(a,t){']
   ] : [
     ['  setState(p) {', '  delMarks(keys) {'],
+    ['  marksSnapshot(n, imports', '  registerImport(rec) {'],
     [text.includes('  edHistory() {') ? '  edHistory() {' : '  edRecord() {', '  edBlockOf(node) {'],
     ['  edLoad(html, mode, caret) {', '  edSetBlock(tag) {'],
     ['  edClose() {', '  edDone() {'],
