@@ -28,6 +28,10 @@ jobs:
         with:
           ref: v2
           path: site/v2
+      - uses: actions/checkout@v4
+        with:
+          ref: v3
+          path: site/v3
       - name: Bundle licensed Ephesians archaeological photographs
         run: |
           mkdir -p site/v2/resources/media
@@ -187,7 +191,7 @@ jobs:
           f.write_text(json.dumps(m))
           PY
           rm -rf site/ephesians-pilot/.git site/ephesians-pilot/.github site/ephesians-pilot/tools site/ephesians-pilot/src
-      - run: rm -rf site/.git site/.github site/v2/.git site/v2/.github site/v2/tools site/v2/src
+      - run: rm -rf site/.git site/.github site/v2/.git site/v2/.github site/v2/tools site/v2/src site/v3/.git
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
