@@ -106,6 +106,34 @@ async function coldJump(browser,base,width,height,cancel) {
     console.log(width+'x'+height+': delayed BSB exact reference '+(cancel?'cancel/Back':'landing/Back')+' passed');
   }finally{release();await context.close();}
 }
+
+// #46/#49: publication Back must restore the originating generated Passage
+// Guide, not the Library. Only the generated site has full preloaded editions.
+async function generatedExegesisReturn(browser,base,width,height){
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block'});
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const nav=name=>page.getByRole('navigation',{name:'Main'}).getByRole('button',{name,exact:true});
+  const open=page.getByRole('button',{name:'Read the full study',exact:true});
+  const guide=page.getByText('John 3:1 ▾',{exact:true});
+  const back=page.getByRole('button',{name:'Back to previous view',exact:true});
+  try{
+    await page.goto(base+'/');
+    await nav('Search').click({timeout:30000});
+    await page.getByRole('searchbox',{name:'Search Verbo'}).fill('John 3:1');
+    await page.getByRole('button',{name:'Go to John 3:1',exact:true}).click({timeout:30000});
+    await page.getByRole('heading',{name:'John 3',exact:true}).waitFor({timeout:30000});
+    await page.locator('#v1').waitFor({state:'visible',timeout:30000});
+    await page.getByRole('button',{name:'Exegesis',exact:true}).click({timeout:30000});
+    await guide.waitFor({timeout:30000});await open.waitFor({timeout:30000});
+    await open.click({timeout:30000});await back.waitFor({timeout:30000});
+    await back.click({timeout:30000});
+    await back.waitFor({state:'hidden',timeout:30000});
+    await guide.waitFor({timeout:30000});await open.waitFor({timeout:30000});
+    assert.deepEqual(errors,[],'no uncaught generated exegesis navigation errors');
+    console.log(width+'x'+height+': generated John 3:1 Passage Guide -> full study -> Back restored same guide, not Library');
+  }finally{await context.close();}
+}
+
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;
@@ -120,6 +148,6 @@ async function coldJump(browser,base,width,height,cancel) {
       await noteSmoke(browser,base,1363,936);await noteSmoke(browser,base,390,844);
     }
     await nativeSmoke(browser,base,1363,936);await nativeSmoke(browser,base,390,844);
-    if(process.env.VERBO_TEST_GENERATED==='1') { await structuredSmoke(browser,base,1363,936);await structuredSmoke(browser,base,390,844); }
+    if(process.env.VERBO_TEST_GENERATED==='1') { await structuredSmoke(browser,base,1363,936);await structuredSmoke(browser,base,390,844); await generatedExegesisReturn(browser,base,1363,936); await generatedExegesisReturn(browser,base,390,844); }
   }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
