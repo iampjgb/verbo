@@ -129,11 +129,11 @@ if "async installGenesisPilot()" not in s:
     assert "const id = 'verbo-genesis-pilot-v5'" in s
     app.write_text(s)
 # Coordinate cache identifiers after modifying the shipped bundle.
-import hashlib
+from release_identity import shell_release_id
 vf=p/"version.json"
 version=json.loads(vf.read_text())
 old=version["v"]
-new="genesis-"+hashlib.sha256(app.read_bytes()).hexdigest()[:12]
+new=shell_release_id(p)
 for name in ("index.html","sw.js"):
     ff=p/name
     tx=ff.read_text()
