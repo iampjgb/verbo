@@ -119,3 +119,17 @@ Limits: page numbers are estimates, as in the reader. Search matches words, not 
 - `sw.js` is now `v3-proto-35-notes5`.
 
 Tested in Chromium: duplicate Verse mapping, rename, edit a part, add a checklist, drag it to the top, save, use it in a note, set SOAP as the default and see it on a new note, reload and find the template and pins still there. Earlier tests updated for the preview step and passing.
+
+# Study drawer step (same branch): verse and chapter level
+
+- New `data/vix.json` (0.49 MB, about 0.1 MB compressed): every verse mapped to its people, places and events, built from the Theographic Bible Metadata files on GitHub (CC BY-SA 4.0). Also event sort keys and dates, and place types. Cached for offline use by `sw.js` (`v3-proto-36-study1`).
+- Tabs, This verse: Words, Cross-refs, Commentary, Notes, People, Places, Events, Media, Library. Whole chapter: Outline, Notes, People, Places, Events, Background, Media.
+- Tabs show counts. People, Places, Events and Media tabs with nothing in them are hidden. Notes always shows, so you can add one. The selected tab scrolls into view. Switching between This verse and Whole chapter keeps Notes, People, Places, Events or Media selected.
+- Notes: a "New note on John 3:16" (or "on John 3") button; notes on the verse, on a range that includes it ("On a range with this verse"), and notes that link to it in their text. Chapter level groups them by verse.
+- People: name, short Easton's description, verses (chapter level). God is left out, as in the rest of the app.
+- Places: a small map that shows the places relative to each other (north arrow, scale, Jerusalem as a grey reference point when nearby), then the list with type and verses. It is not a real map with coastlines; the Atlas can replace it later.
+- Events: timeline sorted by date. Chapter level also shows the event before and after in grey. Dates read "about AD 27". Tap an event to go to its first verse.
+- Media: Listen (verse or chapter), media inside your notes on this verse or chapter, and a "From your Library" note for when the Library holds media.
+- Tapping a person, place or event opens the link drawer. Back or close returns to the Study drawer.
+
+Tested in Chromium on John 3: chapter Notes 2, People 5, Places 4, Events 2; verse 3:16 Notes 1, People 1, Events 1. Earlier tests pass.
