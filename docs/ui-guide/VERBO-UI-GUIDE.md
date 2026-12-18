@@ -341,3 +341,16 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 - Bar: reference, Bookmark, Close, five colours, then Study, Note, Listen, Memorize, Copy, Share, More.
 - More opens a second row: Extend (adds the next verse), Cross refs (opens Study on the references tab), Compare (opens the two-version layout), and Remove (only when a selected verse is highlighted).
 - Mockup: mockup-AE-verse-tools.png
+
+## Note editor (notes step 1, branch notes-step1, December 18, 2026)
+- One note page for Bible notes and book notes. Header: Back, "Note" title with a status line (Saving… / Saved with an `--ok` tick), Undo, ⋯, Done (`.pill.pri`). No trash icon in the header.
+- Source card (`.ned-src`): `--chip` fill, 16 radius. Book or verse name, section in `--muted`, "Open ›" in `--primary`, then the quote in Literata, three lines at most. The whole card is the button.
+- Template chip (`.ned-tpl`): outline pill with the template name. Opens the Templates sheet (`.sheet`, groups Start with, Study methods, Prayer and sermons).
+- Title field: borderless, Literata 600 22px, placeholder "Title (optional)".
+- Body (`.ned`): Inter 16, line height 1.6. Heading styles: Title = Literata 600 22, Heading = Inter 600 17, Subheading = Inter 600 15 `--ink2`, Small = 13. Quote = Literata with a 3px `--line` left border. Checklist box 18px, 6 radius, done = `--primary` fill and struck text in `--muted`.
+- Highlights in notes use the reader `HL` colours as `<mark class="h-gold">` and so on. They swap to the dark set in Dark.
+- Verse links in notes: `span.ref`, `--ref`, dotted underline. Inside a highlight they keep the text colour and only the underline is `--ref`.
+- Template hints: `data-hint` on an empty paragraph, shown in `--muted` italic. Never saved as text.
+- Tool bar (`.ned-bar`): Aa, Checklist, Link a verse (`--ref`), space, Redo, Hide keyboard. Active buttons use `--tint` and `--primary`. It rides above the keyboard (`--ned-kb` from visualViewport).
+- Aa panel (`.ned-pan`): replaces the keyboard. Rows: styles; B I U S + Quote, Divider; Bullet, Numbered, Checklist + Outdent, Indent; Left, Center, Right + highlight dots (none and five colours). Grouped buttons 44 high, 12 radius.
+- ⋯ menu (`.ned-menu`): Template, Share, Copy text, Export as Markdown, divider, Delete note in `--danger`. Delete has no confirm. Toast with an Undo action (`.toast-act`) for 6 seconds.
