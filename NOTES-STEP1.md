@@ -87,3 +87,22 @@ Not tested on a real iPhone or with VoiceOver. The Aa panel uses `inputmode="non
 - Switching templates: more close matches (Summary/Retell/The story, Context/Setting, Cross references/Key verses/Scripture, Obey with Application). A sub-part such as "Repeated words" goes under its parent section in the new template when the parent exists, instead of the end.
 - Each template has its own short badge in the picker.
 - Tested: every template applies in a block, switching with writing moves it into the right place, no errors.
+
+# Notes step 4 (same branch): links to book paragraphs
+
+- The link button in the note tool bar opens "Add a link": one search box for verses and the Library.
+  - Empty: recent books. Tap one to browse its chapters and paragraphs.
+  - A reference (John 3:16): the verse at the top, tap to link it. Below it, book paragraphs that mention it.
+  - Words: paragraphs across every book in the Library, grouped by book, the book read last first, matches in bold, chapter and page under each. Three per book, then "Show all N in this book". If the exact words are not together, paragraphs with all the words are shown.
+  - Filter chips: All (with the count) and, in a book note, This book.
+  - Nothing found: says so and suggests fewer words.
+- Paragraph picker: opens on the tapped result, already chosen, scrolled into view. Chapter menu at the top. "Link · p. N" puts a book chip at the cursor. "Back to results" keeps the search.
+- Book chip in a note: `span.blink` (`--tint` fill, `--primary` text, book icon, " · p. N"). It stores the book id, section and the first 120 characters of the paragraph, so it finds the paragraph again after a font or size change. Tap it: drawer with the paragraph marked and the text before and after, Unlink, Open in book. Open in book saves the note and opens the reader on top of it, so Back returns to the note.
+- Book reader, Note on a paragraph: "Add to note" sheet. New note (as before, with a highlight) or one of the five latest notes, which gets the chip added at the end and opens.
+- Book reader marks: a rose dot at the end of every paragraph a note links to, with a number when several notes do. Tap it for "Notes on this paragraph"; tap a note to open it.
+- Paragraph text for search and quotes leaves out footnote numbers.
+- `sw.js` is now `v3-proto-34-notes4`.
+
+Tested in Chromium: search "great burden" (14 paragraphs in two books), link from a result, verse link from "John 3:16", chip drawer, Open in book and Back to the note, the margin dot and its list, Add to note from the reader into an existing note. Earlier tests still pass.
+
+Limits: page numbers are estimates, as in the reader. Search matches words, not meaning. Audio and video are not in the Library yet, so they are not searched.
