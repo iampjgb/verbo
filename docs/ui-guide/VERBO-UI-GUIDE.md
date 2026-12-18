@@ -366,3 +366,12 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 - Drawing page: full screen over the note. Header: close, "Drawing", undo, Done. Dotted grid canvas on `--surface`. Tray: Pen, Marker, Eraser; colours ink, primary, ref, ent, word, gold; width slider. Saved drawings are SVG with token colours, so they switch with the theme.
 - Templates sheet (step 3): groups Start with, Study methods, Prayer and sermons, For books (first in a book note). Each row: a 36px `--tint` badge with a short code (S, In, VM, Co…), name, and parts separated by " · ". The current template's badge is filled `--primary`.
 - Template parts: `h2` for sections, `h3` (Inter 600 15, `--ink2`) for sub-parts. Hints can sit on `p`, `li` and `blockquote`. In checklists the box stays and the hint shows after it.
+
+## Links to book paragraphs (notes step 4)
+- "Add a link" sheet (86% high): one search field (44px, 12 radius, accent ring on focus), placeholder "Search verses and your Library". No tabs.
+- Results: Verse card (`--chip`, reference in `--ref`), then a label "Paragraphs · N" or "In your Library · N", filter chips (All · N, This book), groups with a book icon in `--primary`, the title and a count. Each hit: Literata 15 excerpt, match bold on `--tint`, then "Chapter · p. N" in `--muted` 12. "Show all N in this book" in `--primary`.
+- Paragraph picker: back arrow, chapter title, chapter menu, radio cards (selected: `--primary` border on `--tint`), buttons "Back to results" or Cancel, and "Link · p. N".
+- Book chip (`span.blink`): `--tint` fill, `--primary` text, 8 radius, book icon, " · p. N" in `--ink2`. It is one unit: tap opens the drawer, it is never edited letter by letter.
+- Book drawer: label BOOK in `--primary`, book title, "Chapter · page N of T", the paragraph as a `--tint` mark with a 3px `--primary` left edge, text before and after, Unlink and Open in book.
+- Reader mark: 8px `--primary` dot at the end of a linked paragraph, count in 11px `--primary` when more than one note. 28px button, labelled "N notes link here".
+- Add to note (reader): New note first (filled `--primary` badge), then the five latest notes.
