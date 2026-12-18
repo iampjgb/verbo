@@ -1,0 +1,178 @@
+--- a/index.html	2026-12-18 20:11:08.446035312 +0000
++++ b/index.html	2026-12-18 20:11:08.447642755 +0000
+@@ -38,6 +38,16 @@
+ #vb-boot .msg{position:absolute;left:24px;right:24px;top:calc(50% + 104px);text-align:center;font-size:14px;line-height:1.45;opacity:.75;margin:0}
+ #vb-boot .rl{position:absolute;left:50%;top:calc(50% + 150px);transform:translateX(-50%);min-height:44px;padding:0 22px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:600 15px -apple-system,Inter,system-ui,sans-serif}
+ @media (prefers-reduced-motion:reduce){#vb-boot,#vb-boot svg,#vb-boot .nm{transition:none}#vb-boot.out svg,#vb-boot.out .nm{transform:none}html.vb-in x-dc{animation:none}#vb-boot .bar i{animation:none;width:100%;opacity:.5}}
++
++/* audit after-copy fixes */
++.nlp-sel{font-size:16px}
++.card span,.card p{overflow-wrap:anywhere}
++.tabbar{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:28px}
++.act{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px}
++@media (max-width:374px){.vbar .act:nth-child(4),.vbar .act:nth-child(5){display:none}}
++.vb input[type=search]:not(.field):focus-visible{outline:none}
++:has(> input[type=search]:focus-visible){box-shadow:0 0 0 2px var(--primary)}
++.verse .sup + .sc-interp:empty::after{content:'Not in the earliest manuscripts. The KJV includes this verse.';font-family:Inter,sans-serif;font-size:.8em;font-style:italic;color:var(--muted)}
+ </style>
+ <script>(function(){var d=document.documentElement,t='paper';try{t=localStorage.getItem('verbo-theme')||'paper'}catch(e){}d.setAttribute('data-vbt',t);var done=false,T;
+ function show(s,b){var m=document.getElementById('vb-msg'),r=document.getElementById('vb-reload');if(m){m.textContent=s;m.hidden=false}if(r)r.hidden=!b}
+@@ -424,7 +434,7 @@
+ <p class="lbl" style="color:var(--on-hero);opacity:.85">Continue reading</p>
+ <p class="lit" style="margin:0;font-size:28px;font-weight:600">{{ contTitle }}</p>
+ <p style="margin:0;font-size:14px;opacity:.9">{{ contSub }}</p>
+-<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="pill" style="background:var(--hero-btn);color:var(--hero-btn-ink);border-color:var(--hero-btn)" onClick="{{ openContinue }}">Continue</button><button type="button" class="pill" style="background:transparent;color:var(--on-hero);border-color:var(--on-hero)" onClick="{{ openContStudy }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i7"/></svg>Study verse 16</button></div>
++<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="pill" style="background:var(--hero-btn);color:var(--hero-btn-ink);border-color:var(--hero-btn)" onClick="{{ openContinue }}">Continue</button><button type="button" class="pill" style="background:transparent;color:var(--on-hero);border-color:var(--on-hero)" onClick="{{ openContStudy }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i7"/></svg>{{ contStudyLabel }}</button></div>
+ </section>
+ <section class="card" aria-label="Verse of the day" style="padding:18px;display:flex;flex-direction:column;gap:8px">
+ <p class="lbl">Verse of the day</p>
+@@ -524,7 +534,7 @@
+ <p class="muted" style="margin:6px 0 0;font-size:12.5px;line-height:1.5">Description: Easton’s Bible Dictionary (1897, public domain). People and places: Theographic Bible Metadata by Robert Rouse, CC BY-SA 4.0, with OpenBible.info place data.</p>
+ </div></div></sc-if>
+ <sc-if value="{{ onOffline }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">Offline and backup</h2></div><div class="pbody">
+-<section style="background:var(--ok-tint);color:var(--ok);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i11"/></svg><p style="margin:0;font-size:15px;line-height:1.45;font-weight:500">Verbo works without internet. Everything marked Saved is on this phone.</p></section>
++<section style="background:var(--ok-tint);color:var(--ok);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i11"/></svg><p style="margin:0;font-size:15px;line-height:1.45;font-weight:500">Verbo works without internet for everything marked Saved. Books you have not opened yet need a connection once.</p></section>
+ <section><h3 class="lbl" style="margin-bottom:6px">On this phone</h3><div class="card" style="overflow:hidden"><sc-for list="{{ offRows }}" as="o" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 8px 4px 16px;border-bottom:1px solid var(--line)"><span style="flex:1;font-size:15px;font-weight:500">{{ o.title }}</span><sc-if value="{{ o.on }}"><span style="font-size:13px;color:var(--ok);font-weight:600">Saved</span><button type="button" class="ib" aria-label="Remove from this phone" onClick="{{ o.remove }}" style="color:var(--muted)"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-i28"/></svg></button></sc-if><sc-if value="{{ o.off }}"><button type="button" class="pill" style="min-height:40px;color:var(--primary)" onClick="{{ o.get }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i13"/></svg>Save</button></sc-if><sc-if value="{{ o.getting }}"><span class="muted" style="font-size:13px;padding-right:10px">Saving…</span></sc-if></div></sc-for></div></section>
+ <section style="display:flex;flex-direction:column;gap:8px"><h3 class="lbl">Your notes, highlights and bookmarks</h3><p class="muted" style="margin:0;font-size:14px;line-height:1.5">They stay on this phone. Save a backup file now and then so you can move them to a new phone.</p><div style="display:flex;gap:8px"><button type="button" class="pill pri" onClick="{{ saveBackup }}">Save a backup</button><button type="button" class="pill" onClick="{{ restoreBackup }}">Restore</button></div></section>
+ </div></div></sc-if>
+@@ -1035,8 +1045,8 @@
+ const SH_L = {sh1:'0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.07)', sh2:'0 2px 4px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.12)', sh3:'0 -4px 16px rgba(0,0,0,.08),0 -14px 40px rgba(0,0,0,.12)', shp:'0 4px 12px rgba(210,60,94,.28)'};
+ const SH_D = {sh1:'0 0 0 1px rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.45)', sh2:'0 0 0 1px rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.6)', sh3:'0 -1px 0 rgba(255,255,255,.08),0 -14px 40px rgba(0,0,0,.6)', shp:'0 4px 14px rgba(0,0,0,.5)'};
+ const THEMES = {
+-  paper: Object.assign({flash:'rgba(34,34,34,.07)',link:'#1D4E89',ref:'#1D4E89',ent:'#1F6B5A',word:'#55257A',danger:'#B3261E',bg:'#FFFBF7',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3A37',muted:'#6A625B',line:'#EFE8E1',chip:'#F7F1EB',primary:'#C93458','on-primary':'#FFFFFF',accent:'#C93458',tint:'#FCEEF1',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C93458',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6EFE4',paper:'#FFFFFF',warn:'#B54708',hero:'#C93458','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C93458',raised:'#FFFFFF'}, SH_L),
+-  white: Object.assign({flash:'rgba(34,34,34,.07)',link:'#1D4E89',ref:'#1D4E89',ent:'#1F6B5A',word:'#55257A',danger:'#B3261E',bg:'#FFFFFF',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3D3D',muted:'#6A6A6A',line:'#EBEBEB',chip:'#F7F7F7',primary:'#C2304F','on-primary':'#FFFFFF',accent:'#D23C5E',tint:'#FFF0F3',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C2304F',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6F3EE',paper:'#FFFFFF',warn:'#B54708',hero:'#C2304F','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C2304F',raised:'#FFFFFF'}, SH_L),
++  paper: Object.assign({flash:'rgba(34,34,34,.07)',link:'#1D4E89',ref:'#1D4E89',ent:'#1F6B5A',word:'#55257A',danger:'#B3261E',bg:'#FFFBF7',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3A37',muted:'#6A625B',line:'#EFE8E1',chip:'#F7F1EB',primary:'#C93458','on-primary':'#FFFFFF',accent:'#C93458',tint:'#FCEEF1',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C93458',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6EFE4',paper:'#FFFFFF',warn:'#B54708',hero:'#B42D4E','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C93458',raised:'#FFFFFF'}, SH_L),
++  white: Object.assign({flash:'rgba(34,34,34,.07)',link:'#1D4E89',ref:'#1D4E89',ent:'#1F6B5A',word:'#55257A',danger:'#B3261E',bg:'#FFFFFF',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3D3D',muted:'#6A6A6A',line:'#EBEBEB',chip:'#F7F7F7',primary:'#C2304F','on-primary':'#FFFFFF',accent:'#D23C5E',tint:'#FFF0F3',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C2304F',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6F3EE',paper:'#FFFFFF',warn:'#B54708',hero:'#AD2A4A','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C2304F',raised:'#FFFFFF'}, SH_L),
+   dark: Object.assign({flash:'rgba(255,255,255,.14)',link:'#8DB7F5',ref:'#8DB7F5',ent:'#6FCBB5',word:'#D6B8FF',danger:'#FF8A80',bg:'#121212',surface:'#1E1E1E',ink:'#F2F2F2',ink2:'#DADADA',muted:'#B0B0B0',line:'#3A3A3A',chip:'#262626',primary:'#FF7A90','on-primary':'#121212',accent:'#FF7A90',tint:'#3A1D24',ok:'#7DD3A0','ok-tint':'#15291D',red:'#FF7A90',bar:'#2C2C2C','on-bar':'#F2F2F2',sea:'#16232E',land:'#26231F',paper:'#1A1A1A',warn:'#F5A35C',hero:'#4A1F2B','on-hero':'#F2F2F2','hero-btn':'#FF7A90','hero-btn-ink':'#121212',raised:'#3A3A3A'}, SH_D)
+ };
+ const HL = { light: {gold:'#FDF0B8',green:'#D9F0DC',blue:'#DCE8F8',pink:'#F9DDE6',purple:'#E8DFF5'}, dark: {gold:'#4A3F12',green:'#1D3A24',blue:'#1D2E47',pink:'#45202D',purple:'#33264A'} };
+@@ -1286,7 +1296,7 @@
+ const SH_AR = { '1:1': [1, 1], '4:5': [4, 5], '9:16': [9, 16] };
+ function verseText(b, c, v){ return hasText(b,c) ? (src()[b][String(c)][v-1] || '') : ''; }
+ function parseRef(q){
+-  const m = q.trim().toLowerCase().match(/^([1-3]?\s*[a-z]+)\.?\s*(\d+)(?:\s*[:.\s]\s*(\d+))?$/);
++  const m = q.trim().toLowerCase().match(/^([1-3]?\s*[a-z]+)\.?\s*(\d+)(?:\s*[:.\s]\s*(\d+)(?:\s*[-\u2010-\u2015]\s*\d+)?)?$/);
+   if (!m) return null;
+   const tok = m[1].replace(/\s+/g,'');
+   let name = ABBR[tok];
+@@ -1318,6 +1328,10 @@
+       }
+     }
+   }
++  const RM = { i:1, v:5, x:10, l:50, c:100 }, rn = t => { let n = 0; for (let k = 0; k < t.length; k++) { const a = RM[t[k]], b = RM[t[k + 1]] || 0; n += a < b ? -a : a; } return n; };
++  const rx2 = /\b([1-3]\s?)?([A-Z][a-z]{1,13})\.?\s([ivxlc]{1,8})\.\s?(\d{1,3})(?:[\u2010-\u2015-](\d{1,3}))?(?![\w])/g; let m2;
++  while ((m2 = rx2.exec(text))) { if (out.some(o => m2.index < o.i + o.t.length && o.i < m2.index + m2[0].length)) continue; const low = (m2[1] || '').replace(/\s/g, '') + m2[2].toLowerCase(); const p = parseRef(low + ' ' + rn(m2[3]) + ':' + m2[4]); if (!p) continue; out.push({ i: m2.index, t: m2[0], q: p.book + ' ' + p.ch + ':' + p.v, ft: m2[0], b: p.book, c: p.ch, v: p.v, v2: m2[5] ? parseInt(m2[5], 10) : null }); }
++  out.sort((a, b) => a.i - b.i);
+   return out;
+ }
+ const PR2 = b => b ? 'true' : 'false';
+@@ -1408,8 +1422,8 @@
+     super(props);
+     this.state = {
+       tab:'home', stack:[], rets:{}, xBack:null, cOpen:{}, overlay:null,
+-      book:'John', ch:3, sel:null, flash:null,
+-      studyScope:'verse', studyTab:'words', studyV:16, chapTab:'outline',
++      ...(function () { try { const j = JSON.parse(localStorage.getItem('verbo-last') || 'null'); if (j && j.book) return { book:j.book, ch:j.ch, studyV:j.v || 1 }; } catch (e) {} return { book:'John', ch:3, studyV:16 }; })(), sel:null, flash:null,
++      studyScope:'verse', studyTab:'words', chapTab:'outline',
+       pStep:'books', pBook:null, pTest:'all', pQuery:'',
+       query:'', sFilter:'all', recent:['jn 3:16','Nicodemus','love'],
+       libFilter:'All', libQ:'', libView:'grid', libSort:'Recent', libRecent:['bsb'], libUser:[], libImp:null, hls:[], urSel:null, urHlId:null, urTab:'toc', urPage:true, urProg:'page', hap:(function () { try { return localStorage.getItem('verbo-hap') !== '0'; } catch (e) { return true; } })(), shBg:'s:sea', shShape:'1:1', shTxt:'auto', shMark:true, shPage:'main', shTab:'scenes', shDim:42, urBar:false, urScr:false, bms:[], urListen:false, urStudyQ:'', ur:null, urBack:null, urQ:'', urOpen:{}, urFull:null, libItem:null, owned:{bsb:true,kjv:false,eph:true,deut:false,mh:true,fathers:true,strongs:true}, getting:null,
+@@ -1422,7 +1436,7 @@
+       theme:(function () { try { const t = localStorage.getItem('verbo-theme'); return t && THEMES[t] ? t : 'paper'; } catch (e) { return 'paper'; } })(), fs:18, spacing:'comfortable', red:true, vnums:true, font:'Literata', orig:'both',
+       hl:{'John 3:16':'gold'}, marks:{}, mem:{},
+       playing:false, playV:14, speed:1, repeat:'off',
+-      welcome:true, widgets:{memorize:true,person:true,map:true,timeline:true,parallels:false,plan:false},
++      welcome:(function () { try { return localStorage.getItem('verbo-welcomed') !== '1'; } catch (e) { return true; } })(), widgets:{memorize:true,person:true,map:true,timeline:true,parallels:false,plan:false},
+       tabs:[{book:'John',ch:3},{book:'Romans',ch:8}],
+       ver:'BSB', ver2:'KJV', ilM:ILXP.m, ilG:ILXP.g, ilSay:ILXP.t, ilTap:null, layout:'single', pickFor:'main', spRes:'comm', spLink:true, spSize:1, spFrac:0.5, spTuck:false, spAt:null, reader:null, rCh:{eph:'2', deut:'6', mh:'3', fathers:'3'}, lexQ:'', lxPer:false, lxFor:null, lxG:{}, lxB:null,
+       tour:0, toast:null, lexS:null, profId:null, exploreTab:'Person', memHide:false, plan:null, ...PLANS_START()
+@@ -1587,6 +1601,7 @@
+     if (s.overlay === 'study') { const sc = document.querySelector('.sheet[aria-label="Study"] .sbody'); rets[d] = { overlay:'study', studyScope:s.studyScope, studyTab:s.studyTab, chapTab:s.chapTab, studyV:s.studyV, sel:s.sel, vOpen:s.vOpen, top: sc ? sc.scrollTop : 0 }; }
+     else delete rets[d];
+     this.setState(Object.assign({stack: s.stack.concat([page]), overlay:null, rets:rets}, extra || {}));
++    if (page === 'note' && extra && extra.edit && !extra.edit.body && !extra.edit.html) setTimeout(() => { const e = document.querySelector('.ned-page .ned'); if (e) { e.focus(); } }, 350);
+   }
+   back(){
+     const s = this.state, d = s.stack.length, rets = Object.assign({}, s.rets || {}), e = rets[d]; delete rets[d];
+@@ -1601,6 +1616,7 @@
+     const cur = {book:b, ch:c};
+     const next = [cur].concat(tabs).slice(0,6);
+     this.setState({tab:'read', stack:[], overlay:null, xBack:null, book:b, ch:c, sel:null, flash: v || null, tabs: next, studyV: v || 1, playV: v || 1});
++    try { localStorage.setItem('verbo-last', JSON.stringify({ book:b, ch:c, v: v || 1 })); } catch (e) {}
+   }
+   // a cross-reference opens its passage and keeps a way back to the drawer
+   xrefGo(p){ const s = this.state, sc = document.querySelector('.sheet[aria-label="Study"] .sbody');
+@@ -2455,12 +2471,12 @@
+       try {
+         const ext = (f.name.split('.').pop() || '').toLowerCase(), base = f.name.replace(/\.[^.]+$/, ''); let meta = { title:'', author:'', cover:null }, tag = ext.toUpperCase(), sub = '', wk = null, saveFail = false;
+         if (ext === 'epub') { const wid = 'u' + Date.now() + '_' + added.length; this.setState({ libImp: { title: f.name.replace(/\.[^.]+$/, ''), done: 0, total: 0 } }); const w = await convertEpub(await f.arrayBuffer(), (d, t) => this.setState({ libImp: { title: f.name.replace(/\.[^.]+$/, ''), done: d, total: t } })); WORKS[wid] = w; keepStorage(); try { await VDB.put('works', wid, w); } catch (e) { saveFail = true; } meta = { title: w.title, author: w.author, cover: w.cover, chapters: w.nsec }; wk = wid; sub = (w.author || 'Your file') + ' · EPUB'; }
+-        else if (ext === 'pdf') { sub = 'PDF · ' + fmtSize(f.size); }
++        else if (ext === 'pdf') { sub = 'PDF · ' + fmtSize(f.size); wk = null; const pid = 'u' + Date.now() + '_' + added.length; try { await VDB.put('files', pid, f); keepStorage(); meta.fileId = pid; } catch (e) { saveFail = true; } }
+         else if (ext === 'docx') { meta = await readDocx(await f.arrayBuffer()); sub = (meta.author || 'Your file') + ' · Word · ' + (meta.words || 0).toLocaleString() + ' words'; }
+         else if (ext === 'txt' || ext === 'md') { const t = await f.text(); meta = { title:'', author:'' }; sub = (ext === 'md' ? 'Markdown' : 'Text') + ' · ' + t.trim().split(/\s+/).length.toLocaleString() + ' words'; }
+         else throw new Error('Unsupported file type');
+         const title = (meta.title || base).trim();
+-        if (saveFail) failed.push(f.name + ' (not saved)'); added.push({ id: wk || ('u' + Date.now() + '_' + added.length), work: !!wk, user:true, init: title.slice(0, 2), title:title, sub: sub, type: kind, tag: tag, cover: meta.cover || null, size: fmtSize(f.size), desc: 'Added from your files. It stays on this phone.' + (meta.chapters ? ' ' + meta.chapters + ' sections' + (wk ? ', ' + WORKS[wk].nimg + ' images, ' + WORKS[wk].ntab + ' tables' : '') + '.' : '') + ' Size ' + fmtSize(f.size) + '.' });
++        if (saveFail) failed.push(f.name + ' (not saved)'); added.push({ id: wk || meta.fileId || ('u' + Date.now() + '_' + added.length), work: !!wk, file: !!meta.fileId, user:true, init: title.slice(0, 2), title:title, sub: sub, type: kind, tag: tag, cover: meta.cover || null, size: fmtSize(f.size), desc: 'Added from your files. It stays on this phone.' + (meta.chapters ? ' ' + meta.chapters + ' sections' + (wk ? ', ' + WORKS[wk].nimg + ' images, ' + WORKS[wk].ntab + ' tables' : '') + '.' : '') + ' Size ' + fmtSize(f.size) + '.' });
+       } catch (e) { failed.push(f.name); }
+     }
+     try { inp.value = ''; } catch (e) {}
+@@ -2504,11 +2520,12 @@
+     this._backTop = b.top;
+     this.setState({overlay:'study', studyScope:'verse', studyTab:b.tab, studyV:b.v, sel:b.v, xBack:null}); }
+   // the phone's back gesture steps back one level: a drawer or a page opened on top of the reader
+-  depth(){ const s = this.state; return s.stack.length + (s.overlay ? 1 : 0) + ((s.xBack && s.tab === 'read' && !s.overlay && !s.stack.length) ? 1 : 0); }
++  depth(){ const s = this.state; return (s.tab !== 'home' ? 1 : 0) + s.stack.length + (s.overlay ? 1 : 0) + ((s.xBack && s.tab === 'read' && !s.overlay && !s.stack.length) ? 1 : 0); }
+   hardBack(){ const s = this.state;
+     if (s.overlay) this.setState({overlay:null, sel: (s.overlay === 'verse' || s.overlay === 'share' || s.overlay === 'study') ? null : s.sel});
+     else if (s.stack.length) this.back();
+-    else if (s.xBack && s.tab === 'read') this.xrefBack(); }
++    else if (s.xBack && s.tab === 'read') this.xrefBack();
++    else if (s.tab !== 'home') this.goTab('home'); }
+   initHistory(){
+     try { if (window.top !== window || !window.history || !history.pushState) return; } catch (e) { return; }
+     this._hd = 0; this._hgo = 0;
+@@ -3874,9 +3891,10 @@
+     let contPct = 0; { let tot = 0, before = 0, seen = false; D.books.forEach(b => { tot += b[1]; if (b[0] === 'John') seen = true; else if (!seen) before += b[1]; }); contPct = Math.round((before + 3) / tot * 100); }
+     const li = allLib.find(l => l.id === s.libItem) || LIB[0];
+     const liOwned = !!li.user || !!s.owned[li.id];
+-    const offRows = LIB.map(l => ({ title:l.title, on: !!s.owned[l.id], off: !s.owned[l.id] && s.getting !== l.id, getting: s.getting === l.id,
++    const bibleHave = k => D.books.filter(b => VERS[k].t[b[0]]).length;
++    const offRows = LIB.map(l => { const bk = l.id === 'bsb' ? 'BSB' : (l.id === 'kjv' ? 'KJV' : null), have = bk ? bibleHave(bk) : 0; if (bk) { const full = have >= 66; return { title: l.title + (full ? '' : ' · ' + have + ' of 66 books'), on: full, off: !full && s.getting !== l.id, getting: s.getting === l.id, get: () => { this.setState({ getting:l.id }); keepStorage(); needAll(bk); const t = setInterval(() => { if (bibleHave(bk) >= 66) { clearInterval(t); const o = Object.assign({}, this.state.owned); o[l.id] = true; this.setState({ owned:o, getting:null }); this.toast(l.title + ' is saved on this phone'); } else this.setState({ _dl: (this.state._dl || 0) + 1 }); }, 800); }, remove: () => this.toast('The Bible text stays so Verbo keeps working offline') }; } return ({ title:l.title, on: !!s.owned[l.id], off: !s.owned[l.id] && s.getting !== l.id, getting: s.getting === l.id,
+       get: () => { this.setState({getting:l.id}); setTimeout(() => { const o = Object.assign({}, this.state.owned); o[l.id] = true; this.setState({owned:o, getting:null}); }, 1200); },
+-      remove: () => { const o = Object.assign({}, s.owned); o[l.id] = false; this.setState({owned:o}); this.toast('Removed ' + l.title + ' from this phone'); } }));
++      remove: () => { const o = Object.assign({}, s.owned); o[l.id] = false; this.setState({owned:o}); this.toast('Removed ' + l.title + ' from this phone'); } }); });
+     const ownedCount = LIB.filter(l => s.owned[l.id]).length;
+ 
+     // ---------- notes ----------
+@@ -3965,11 +3983,11 @@
+       closeOverlay: () => this.setState({overlay:null, sel: ov === 'verse' || ov === 'share' || ov === 'study' ? null : s.sel}),
+       openMenu: () => this.setState({overlay:'menu'}),
+       // home
+-      greeting: 'Good afternoon', dateLine: 'Thursday, 17 December',
+-      showWelcome: s.welcome, dismissWelcome: () => this.setState({welcome:false}), startTour: () => this.setState({welcome:false, tour:1, overlay:null}),
+-      contTitle: 'John 3', contSub: 'Berean Standard Bible · you stopped at verse 16',
+-      openContinue: () => this.openPassage('John', 3, 16), libOpenCont: () => this.libRead(() => this.openPassage('John', 3, 16)),
+-      openContStudy: () => { this.openPassage('John', 3, 16); this.setState({overlay:'study', studyScope:'verse', studyTab:'words', studyV:16}); },
++      greeting: (() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening'); })(), dateLine: new Date().toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' }),
++      showWelcome: s.welcome, dismissWelcome: () => { try { localStorage.setItem('verbo-welcomed', '1'); } catch (e) {} this.setState({welcome:false}); }, startTour: () => { try { localStorage.setItem('verbo-welcomed', '1'); } catch (e) {} this.setState({welcome:false, tour:1, overlay:null}); },
++      contTitle: s.book + ' ' + s.ch, contSub: VERS[s.ver || 'BSB'].name + ' · you stopped at verse ' + (s.studyV || 1),
++      openContinue: () => this.openPassage(s.book, s.ch, s.studyV || 1), libOpenCont: () => this.libRead(() => this.openPassage('John', 3, 16)),
++      contStudyLabel: 'Study verse ' + (s.studyV || 1), openContStudy: () => { const v = s.studyV || 1; this.openPassage(s.book, s.ch, v); this.setState({overlay:'study', studyScope:'verse', studyTab:'words', studyV:v}); },
+       votdRef: 'Romans 8:28', votdText: verseText('Romans', 8, 28),
+       openVotd: () => this.openPassage('Romans', 8, 28),
+       shareVotd: () => this.setState({overlay:'share', shPage:'main', shBg: (this.state.shBg === 'p' && !this._shPhoto) ? 's:sea' : this.state.shBg, shareRef:'Romans 8:28', shareText: verseText('Romans', 8, 28), shareB:'Romans', shareC:8, shareV1:28, shareV2:28, shareKey:'Romans 8', shareNoVer:false}),
+@@ -4110,11 +4128,11 @@
+       // library
+       liRemoveLabel: li.user ? 'Remove from library' : 'Remove from phone', ovLibAdd: ov === 'libAdd', openAdd: () => this.setState({overlay:'libAdd'}), pickBook: () => { const e = document.getElementById('vb-in-book'); if (e) e.click(); }, pickDoc: () => { const e = document.getElementById('vb-in-doc'); if (e) e.click(); }, onBookFiles: ev => this.importFiles(ev, 'Books'), onDocFiles: ev => this.importFiles(ev, 'Documents'), libChips: libChips, libRows: libRows, libQ: s.libQ, onLibQ: ev => this.setState({libQ: ev.target.value}), gridView: s.libView === 'grid' && libRows.length > 0, listView: s.libView === 'list' && libRows.length > 0, libEmpty: libRows.length === 0, gridOn: s.libView === 'grid' ? ' on' : '', listOn: s.libView === 'list' ? ' on' : '', gridPress: s.libView === 'grid' ? 'true' : 'false', listPress: s.libView === 'list' ? 'true' : 'false', setGrid: () => this.setState({libView:'grid'}), setList: () => this.setState({libView:'list'}), sortName: s.libSort, cycleSort: () => this.setState({libSort: SORTS[(SORTS.indexOf(s.libSort) + 1) % SORTS.length]}), libCount: libRows.length + (libRows.length === 1 ? ' item' : ' items'), showCont: showCont, contCov: { bg: covBg('bsb'), label: 'BIBLE', title: 'Berean Standard Bible', cvt: 'Berean Standard Bible' }, contPos: 'John 3 · verse 16', contPct: contPct, openOffline: () => this.push('offline'), ownedCount: ownedCount,
+       liTitle: li.title, liSub: li.sub, liDesc: li.desc, liInit: li.init, liOwned: liOwned, liNotOwned: !liOwned && s.getting !== li.id, liGetting: s.getting === li.id,
+-      liOpen: () => { if (li.user) { this.setState({overlay:null}); if (li.work) this.openWork(li.id); else this.toast('This kind of file opens in a later step'); } else if (li.id === 'bsb' || li.id === 'kjv') { this.libRead(() => { this.setState({ver: li.id === 'kjv' ? 'KJV' : 'BSB'}); this.openPassage(s.book, s.ch); }); this.toast('Reading the ' + li.init); } else { const sc0 = document.querySelector('.scroll'); this._libTop = sc0 ? sc0.scrollTop : 0; if (li.id === 'strongs') this.push('lexbrowse', {lexQ:''}); else this.push('reader', {reader:li.id}); } },
++      liOpen: () => { if (li.user) { this.setState({overlay:null}); if (li.work) this.openWork(li.id); else if (li.file) { VDB.get('files', li.id).then(b => { if (!b) { this.toast('This file is not on this phone.'); return; } const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); this.toast('Opening in your PDF viewer. Reading PDFs inside Verbo comes later.'); } else this.toast('This kind of file opens in a later step'); } else if (li.id === 'bsb' || li.id === 'kjv') { this.libRead(() => { this.setState({ver: li.id === 'kjv' ? 'KJV' : 'BSB'}); this.openPassage(s.book, s.ch); }); this.toast('Reading the ' + li.init); } else { const sc0 = document.querySelector('.scroll'); this._libTop = sc0 ? sc0.scrollTop : 0; if (li.id === 'strongs') this.push('lexbrowse', {lexQ:''}); else this.push('reader', {reader:li.id}); } },
+       liGet: () => { this.setState({getting:li.id}); setTimeout(() => { const o = Object.assign({}, this.state.owned); o[li.id] = true; this.setState({owned:o, getting:null}); }, 1200); },
+       liRemove: () => { if (li.user) { delete WORKS[li.id]; VDB.del('works', li.id).catch(() => {}); this.setState({ bms: (s.bms || []).filter(x => x.work !== li.id), hls: (s.hls || []).filter(x => x.work !== li.id), notes: s.notes.filter(n => !(n.work && n.work.id === li.id)), libUser: (s.libUser || []).filter(x => x.id !== li.id), overlay:null}); this.toast('Removed from your library'); return; } const o = Object.assign({}, s.owned); o[li.id] = false; this.setState({owned:o, overlay:null}); this.toast('Removed from this phone'); },
+       offRows: offRows,
+-      saveBackup: () => this.toast('Backup saved to Files'), restoreBackup: () => this.toast('Choose a backup file to restore'),
++      saveBackup: async () => { const out = { app:'verbo', kind:'backup', v:1, at:new Date().toISOString(), meta:{}, local:{} }; for (const k of ['notes','hls','bms','wnotes','ntpls','ntplPrefs','ntrash','libUser']) { try { const v = await VDB.get('meta', k); if (v !== undefined) out.meta[k] = v; else if (this.state[k] !== undefined) out.meta[k] = this.state[k]; } catch (e) {} } try { Object.keys(localStorage).filter(k => k.indexOf('verbo-') === 0).forEach(k => { out.local[k] = localStorage.getItem(k); }); } catch (e) {} keepStorage(); const name = 'verbo-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; const u = URL.createObjectURL(new Blob([JSON.stringify(out)], { type:'application/json' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); this.toast('Saved ' + name + ' (' + (out.meta.notes || []).length + ' notes)'); }, restoreBackup: () => this.toast('Choose a backup file to restore'),
+       // search
+       query: s.query, onQuery: (ev) => this.setState({query: ev.target.value}),
+       clearQuery: () => this.setState({query:''}), hasQuery: q.length > 0, noQuery: q.length === 0,

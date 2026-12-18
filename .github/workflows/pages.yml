@@ -24,6 +24,8 @@ jobs:
         with:
           ref: main
           path: site
+      # The UI/UX audit (docs/review/uiux-audit) is for review only; keep it off the live site.
+      - run: rm -rf site/docs/review/uiux-audit
       - uses: actions/checkout@v4
         with:
           ref: v2
