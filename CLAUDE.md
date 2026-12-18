@@ -21,7 +21,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 - Links to book paragraphs, "Add a link" search, book chips, reader marks (`nedLink*`, `nedBk*`, `.ur-nmark`).
 - Study drawer at verse and chapter level: Notes, People, Places, Events, Media tabs (`stVix`, `stNotesFor`).
 - Data files: `data/fact.json`, `data/vix.json`, both listed in `sw.js`.
-- Word by word Greek and Hebrew in Compare (added December 18, 2026): levels Greek, Meaning, Grammar, a Transliteration switch (on by default), tap a word for the Words panel (`ilxNeed`, `ilBuild`, `ilWord`, `.ilbar`). Data: `data/ilx/0.json` to `data/ilx/65.json`, one file per book, STEPBible CC BY 4.0.
+- Word by word Greek and Hebrew in Compare (added December 18, 2026): three on/off chips Transliteration, Meaning, Grammar (first two on by default), tap a word for the Words panel (`ilxNeed`, `ilBuild`, `ilWord`, `.ilbar`). Data: `data/ilx/0.json` to `data/ilx/65.json`, one file per book, STEPBible CC BY 4.0.
 
 ## Quick check
 

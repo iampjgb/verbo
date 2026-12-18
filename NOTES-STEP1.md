@@ -138,7 +138,7 @@ Tested in Chromium on John 3: chapter Notes 2, People 5, Places 4, Events 2; ver
 ## Word by word Greek and Hebrew (December 18, 2026)
 
 - Compare, then pick "Greek and Hebrew" (listed as Orig) as the right version. The label shows Greek in the New Testament and Hebrew in the Old.
-- A bar under the version names sets how much to show: Greek (or Hebrew) only, + Meaning (default), + Grammar. Transliteration (on by default) adds the word in English letters under the original; it ranks above grammar. The button reads "Translit." when the bar is 350px or narrower. The choice is saved on the phone (`localStorage` key `verbo-ilx`).
+- A bar under the version names has three on/off chips: Transliteration, Meaning, Grammar. Each adds its own line under every word and works alone; the original word always shows. Default: Transliteration and Meaning on. All off gives plain flowing text. Transliteration reads "Translit." when the bar is 355px or narrower. Saved on the phone (`localStorage` key `verbo-ilx`, `{t,m,g}`); older `{l,s}` values are converted.
 - Phone layout: English verse first, Greek under it at full width. Words wrap like a sentence. A container rule puts them side by side when the reading area is 620px or wider. The v3 frame is capped near 540px, so that layout does not show yet.
 - Hebrew runs right to left. Cantillation marks are removed; vowel points stay.
 - Tap a word: it is marked and the Words panel opens with an "In John 10:1" card (form, transliteration, meaning, full grammar), then the dictionary entry from the offline lexicon.
