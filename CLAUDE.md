@@ -21,12 +21,13 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 - Links to book paragraphs, "Add a link" search, book chips, reader marks (`nedLink*`, `nedBk*`, `.ur-nmark`).
 - Study drawer at verse and chapter level: Notes, People, Places, Events, Media tabs (`stVix`, `stNotesFor`).
 - Data files: `data/fact.json`, `data/vix.json`, both listed in `sw.js`.
+- Word by word Greek and Hebrew in Compare (added December 18, 2026): levels Greek, Meaning, Grammar, a Sound switch, tap a word for the Words panel (`ilxNeed`, `ilBuild`, `ilWord`, `.ilbar`). Data: `data/ilx/0.json` to `data/ilx/65.json`, one file per book, STEPBible CC BY 4.0.
 
 ## Quick check
 
 Run in the v3 folder. Every line must print 1 or more.
 
 ```
-for k in nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor; do printf "%s " $k; grep -c "$k" index.html; done
-grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js
+for k in nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord; do printf "%s " $k; grep -c "$k" index.html; done
+grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # last one must print 66
 ```
