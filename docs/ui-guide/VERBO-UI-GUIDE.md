@@ -364,3 +364,5 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 - Add to note sheet: 3-column tiles (`--chip`, 16 radius, icon in `--primary`): Photos, Camera, Video, Voice note, File. A storage line below.
 - Media blocks: `figure.natt`, 12 radius, `--chip` fill, × in the top right (44px, translucent surface).
 - Drawing page: full screen over the note. Header: close, "Drawing", undo, Done. Dotted grid canvas on `--surface`. Tray: Pen, Marker, Eraser; colours ink, primary, ref, ent, word, gold; width slider. Saved drawings are SVG with token colours, so they switch with the theme.
+- Templates sheet (step 3): groups Start with, Study methods, Prayer and sermons, For books (first in a book note). Each row: a 36px `--tint` badge with a short code (S, In, VM, Co…), name, and parts separated by " · ". The current template's badge is filled `--primary`.
+- Template parts: `h2` for sections, `h3` (Inter 600 15, `--ink2`) for sub-parts. Hints can sit on `p`, `li` and `blockquote`. In checklists the box stays and the hint shows after it.
