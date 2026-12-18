@@ -138,10 +138,10 @@ Tested in Chromium on John 3: chapter Notes 2, People 5, Places 4, Events 2; ver
 ## Word by word Greek and Hebrew (December 18, 2026)
 
 - Compare, then pick "Greek and Hebrew" (listed as Orig) as the right version. The label shows Greek in the New Testament and Hebrew in the Old.
-- A bar under the version names sets how much to show: Greek (or Hebrew) only, + Meaning (default), + Grammar. Sound adds the spelled-out word. The choice is saved on the phone (`localStorage` key `verbo-ilx`).
+- A bar under the version names sets how much to show: Greek (or Hebrew) only, + Meaning (default), + Grammar. Romanized (on by default) adds the word in English letters under the original; it ranks above grammar. The choice is saved on the phone (`localStorage` key `verbo-ilx`).
 - Phone layout: English verse first, Greek under it at full width. Words wrap like a sentence. A container rule puts them side by side when the reading area is 620px or wider. The v3 frame is capped near 540px, so that layout does not show yet.
 - Hebrew runs right to left. Cantillation marks are removed; vowel points stay.
-- Tap a word: it is marked and the Words panel opens with an "In John 10:1" card (form, sound, meaning, full grammar), then the dictionary entry from the offline lexicon.
+- Tap a word: it is marked and the Words panel opens with an "In John 10:1" card (form, romanized form, meaning, full grammar), then the dictionary entry from the offline lexicon.
 - Tap the English verse: the usual verse tools open.
 - Data: `data/ilx/<book index>.json`, from the STEPBible interlinear (TAGNT and TAHOT, Tyndale House, CC BY 4.0), copied from main's `bible/ilx` chunks and split per book. 26 MB in all; John is 0.8 MB. A book downloads the first time it is opened and the service worker keeps it for offline use.
 - Offline and not yet downloaded: a message says so, with Try again. It reloads by itself when the phone comes back online.
