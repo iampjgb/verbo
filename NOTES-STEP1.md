@@ -181,3 +181,13 @@ Built from the approved mockups (parallels, concordance, charts, topics, global 
 - Study charts. Library, Study charts: Harmony of the Gospels (filter 2 or more, all four, all), Compare accounts page (Read, or read with another Gospel below in Split view), Money and weights converter in days' wages and grams. Gap: coin words in the Bible text are not tappable yet.
 - Global search. Search tab: grouped sections (Bible, Words, People and places, Topics, My notes, Commentary, In your books, catalog), Search in chips with counts, See all. Every word must match; "quotes" find an exact phrase. References like "jn 3 16" show Go to. If nothing matches, the app tries the closest KJV word or name ("Showing results for Nicodemus"). History: pin, remove, clear all (pins stay), kept in localStorage `verbo-search` on the phone. Banner while Bible books are still downloading or when offline. Try again when Words or Topics data fail to load.
 - Offline: harmony, concordance index and topics index are cached on install. Other files are cached when first opened.
+
+## Search round 2 (December 19, 2026)
+- Autofocus: `goTab('search')` calls `xFocusSearch()`. The X button calls `xRefocus()` and ignores pointer down so the keyboard stays up.
+- `xRefRes(ref, q)`: for a verse or chapter reference, groups for section, parallels, notes, people and places, original words, topics, commentary, your books.
+- Headings: `data/heads.json` from the BSB USFM (public domain), built by `build/heads.py`.
+- Strong's: `^[gh]?\d{1,4}[a-z]?$` opens the dictionary entry.
+- Word forms: `data/conc/f/<letter>.json`, key is the STEPBible transliteration, built by `build/forms.py`.
+- Menus and tools: `xTools()` list, each with name, where, keywords and a go function. Add new screens here.
+- People, places, events: name match first, then definition text match.
+- Known gaps: spelling suggestion can still be loose; profile screen redesign is only a mockup.
