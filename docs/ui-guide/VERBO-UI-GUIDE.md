@@ -390,3 +390,17 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 - Events timeline (`.st-tl`): 2px `--line` spine, this chapter's events with filled `--primary` dots and a `--tint` halo, before and after events hollow and grey. Date line 12px `--muted`, name 16 600, range in `--ref`.
 - Notes tab: dashed "New note on …" button, verse group labels in `--ref` 13 600, note cards (`.card`).
 - Every data tab ends with a source line in `--muted` 12.
+
+## Word by word Greek and Hebrew (Compare)
+
+Added December 18, 2026. Mockup: John 10:1 to 3 and Genesis 1:1 to 2.
+
+- Entry: Compare, right version "Greek and Hebrew". Header label reads Greek or Hebrew by testament.
+- Control bar under the version names, 44px row: a segmented control with three levels (Greek or Hebrew, Meaning, Grammar; each adds to the one before) and a Sound chip. Sound on uses `--word` fill.
+- Phone: English verse first (reading font, reading size), then the original words below at full width. Words wrap like text. Do not use one word per row.
+- Word block: original word in `--word`, 1.1em of the reading size (Hebrew 1.25em). Sound line 12px italic `--muted`. Meaning 13px `--ink2`. Grammar 10.5px `--muted`, one line, short tags.
+- Greek only level: plain flowing text, each word still tappable.
+- Tapped word: tint and 2px ring in `--word` mix. The Words panel opens with an "In <ref>" card above the dictionary form.
+- Hebrew: right to left. Glosses inside stay left to right (bidi isolate).
+- Wide reading area (620px and up): English and original side by side, top aligned per verse.
+- Credit line at the end of the chapter: STEPBible.org, Tyndale House Cambridge, CC BY 4.0.
