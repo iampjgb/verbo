@@ -22,6 +22,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 - Study drawer at verse and chapter level: Notes, People, Places, Events, Media tabs (`stVix`, `stNotesFor`).
 - Data files: `data/fact.json`, `data/vix.json`, both listed in `sw.js`.
 - Reader top bar (added December 19, 2026): tabs button only when 2+ passages are open, passage pill, version chip (hidden in Compare, which has its own version row), view icon that shows the current layout, Aa, Study. Top and bottom bars slide away while reading in Single view (`.rtop`, `.rver`, `.rtabs`, `data-bars-off`).
+- Split view lower pane (added December 19, 2026): drawer-style header with a grab handle, drag to resize with snaps at one third, half and two thirds, tap the handle to step sizes, drag down to tuck it into a slim bar, drag down again to close. No border line beside commentary blocks (`spBarMount`, `spCycle`, `.spbar`, `.sptuck`).
 - Word by word Greek and Hebrew in Compare (added December 18, 2026): three on/off chips Transliteration, Meaning, Grammar (first two on by default), tap a word for the Words panel (`ilxNeed`, `ilBuild`, `ilWord`, `.ilbar`). Data: `data/ilx/0.json` to `data/ilx/65.json`, one file per book, STEPBible CC BY 4.0.
 
 ## Quick check
@@ -29,6 +30,6 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 Run in the v3 folder. Every line must print 1 or more.
 
 ```
-for k in nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study; do printf "%s " $k; grep -c "$k" index.html; done
+for k in nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck; do printf "%s " $k; grep -c "$k" index.html; done
 grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # last one must print 66
 ```

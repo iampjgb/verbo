@@ -159,3 +159,14 @@ Tested in Chromium on John 3: chapter Notes 2, People 5, Places 4, Events 2; ver
 - Narrow bars (345px or less): the small arrows in the passage pill and version chip are hidden so the passage name fits.
 - Screen reader labels: "2 passages open. Switch passage", "Bible version, Berean Standard Bible. Change", "View: Single. Change".
 - Test: /home/claude/test/t24.py.
+
+
+## Split view lower pane (December 19, 2026)
+
+- Header looks like a drawer: rounded top, shadow, grab handle, title 17px with a 13px line under it, "Linked" as a tinted on/off chip, close. The ↕ button is gone.
+- Drag the handle or header: the pane follows the finger and snaps to 1/3, 1/2 or 2/3 of the reading area (state `spFrac`). A short vibration on snap where the phone supports it.
+- Tap the handle: steps 1/3 → 1/2 → 2/3. Screen reader label says the current size.
+- Drag below about 1/5: tucks into a slim bar ("Matthew Henry · Verse 1 · Tap or drag up to open"). Tap or drag up to reopen. Drag down from the tucked bar to close Split view (state `spTuck`).
+- A click right after a drag is ignored, so dragging over the title or Linked does not open them.
+- Commentary blocks no longer have the border line on the left.
+- Test: /home/claude/test/t27.py.
