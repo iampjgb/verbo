@@ -355,3 +355,12 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 - Tool bar (`.ned-bar`): Aa, Checklist, Link a verse (`--ref`), space, Redo, Hide keyboard. Active buttons use `--tint` and `--primary`. It rides above the keyboard (`--ned-kb` from visualViewport).
 - Aa panel (`.ned-pan`): replaces the keyboard. Rows: styles; B I U S + Quote, Divider; Bullet, Numbered, Checklist + Outdent, Indent; Left, Center, Right + highlight dots (none and five colours). Grouped buttons 44 high, 12 radius.
 - ⋯ menu (`.ned-menu`): Template, Share, Copy text, Export as Markdown, divider, Delete note in `--danger`. Delete has no confirm. Toast with an Undo action (`.toast-act`) for 6 seconds.
+
+## Notes step 2 (branch notes-step1, December 18, 2026)
+- Names in notes: `span.ent` uses `--ent` with a dashed underline. An unclear name is `span.amb`: text colour stays, grey dotted underline in `--muted`. Never a link colour until confirmed.
+- "Which John?" sheet: `.sheet`, label PERSON (or PLACE) in `--ent`, title "Which John?". Radio rows 60px: name in `--ent`, one-line description, "Likely" on the right when one candidate clearly leads. Last row "Not a person here" in `--ink`. Buttons: Leave unlinked (or Unlink) and Link (or Open).
+- Recently deleted: a row at the end of the Notes list with the trash icon and a count. Page lists cards with "N days left", Delete forever (`--danger` text) and Restore (`.pill.pri`). Delete all in the header.
+- Tool bar order: Aa, Checklist, +, Pen, Link a verse, space, Redo, Hide keyboard.
+- Add to note sheet: 3-column tiles (`--chip`, 16 radius, icon in `--primary`): Photos, Camera, Video, Voice note, File. A storage line below.
+- Media blocks: `figure.natt`, 12 radius, `--chip` fill, × in the top right (44px, translucent surface).
+- Drawing page: full screen over the note. Header: close, "Drawing", undo, Done. Dotted grid canvas on `--surface`. Tray: Pen, Marker, Eraser; colours ink, primary, ref, ent, word, gold; width slider. Saved drawings are SVG with token colours, so they switch with the theme.
