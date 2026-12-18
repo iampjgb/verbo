@@ -147,3 +147,15 @@ Tested in Chromium on John 3: chapter Notes 2, People 5, Places 4, Events 2; ver
 - Offline and not yet downloaded: a message says so, with Try again. It reloads by itself when the phone comes back online.
 - Grammar tags: Greek from Robinson codes ("pres act ind 1s", "noun gsf"); Hebrew from OSHB codes ("qal perf 3ms", "conj + noun fs"). Full words in the Words panel.
 - Tests: /home/claude/test t17 to t20.
+
+
+## Reader top bar (December 19, 2026)
+
+- Order: tabs (only when 2 or more passages are open; icon with the count), passage pill, version chip ("BSB ⌄", outlined), view icon, Aa, Study.
+- The view icon shows the current layout: one page (Single), two pages side by side (Compare), two stacked (Split). It opens the existing layout menu with names and hints.
+- In Compare the version chip is hidden; the Compare row below holds both versions and the swap.
+- Study uses a new icon (book with a magnifying glass, symbol `i-study`). The open book read as Library.
+- Hide on scroll: the existing `data-bars-off` rule (bottom bar) now also slides the top bar up and moves the reading area to the top. Single view only; turned off when the layout changes or you leave Read. Reduced motion: no animation.
+- Narrow bars (345px or less): the small arrows in the passage pill and version chip are hidden so the passage name fits.
+- Screen reader labels: "2 passages open. Switch passage", "Bible version, Berean Standard Bible. Change", "View: Single. Change".
+- Test: /home/claude/test/t24.py.
