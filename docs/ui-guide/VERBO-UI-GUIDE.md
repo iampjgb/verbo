@@ -381,3 +381,12 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 - Preview: back arrow, name, star; the template drawn as it will look, not editable; buttons Duplicate or Edit, and Use template.
 - Builder page: close (×), title, Save (`.pill.pri`). Name field, "Show for" segmented control, part cards (12 radius, `--line` border; open card has a `--primary` border; sub-parts indented 24px). Card: grip (drag), 32px type tile on `--chip`, title and a muted line with type, hint and item count. Open card: Title, Hint, Items stepper, chips Sub-part, ↑, ↓, Remove (`--danger`). "Add part" is a dashed 48px button. Delete template at the bottom for your own templates.
 - Manage page: Defaults (two menus), My templates (cards with Edit), Import and Share mine, then "Show in the list" with a switch per template.
+
+## Study drawer tabs (verse and chapter)
+- This verse: Words · Cross-refs · Commentary · Notes · People · Places · Events · Media · Library. Whole chapter: Outline · Notes · People · Places · Events · Background · Media.
+- Tab labels carry a count ("People 5"). Empty People, Places, Events and Media tabs are hidden; Notes always shows. The tab bar scrolls sideways and keeps the selected tab in view. The selected shared tab stays selected when switching scope.
+- Rows (`.st-row`, 60px): 36px `--chip` tile with the icon in `--ent`, name in `--ent` 600, one-line description in `--muted`, verses on the right in `--ref`.
+- Places map (`.st-map`): `--chip` panel with a light grid, pins 12px `--ent` with a `--surface` ring, labels Inter 12 600, north arrow and scale in `--muted`, Jerusalem as a grey reference pin.
+- Events timeline (`.st-tl`): 2px `--line` spine, this chapter's events with filled `--primary` dots and a `--tint` halo, before and after events hollow and grey. Date line 12px `--muted`, name 16 600, range in `--ref`.
+- Notes tab: dashed "New note on …" button, verse group labels in `--ref` 13 600, note cards (`.card`).
+- Every data tab ends with a source line in `--muted` 12.
