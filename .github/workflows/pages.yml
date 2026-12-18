@@ -192,6 +192,8 @@ jobs:
           PY
           rm -rf site/ephesians-pilot/.git site/ephesians-pilot/.github site/ephesians-pilot/tools site/ephesians-pilot/src
       - run: rm -rf site/.git site/.github site/v2/.git site/v2/.github site/v2/tools site/v2/src site/v3/.git
+      # Import test samples (docs/review/test-samples) are for testing only; keep them off the live site.
+      - run: rm -rf site/docs/review/test-samples
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
