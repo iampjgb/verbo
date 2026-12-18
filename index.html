@@ -204,6 +204,12 @@ body{margin:0}
 .ntpl-n{font-size:16px;font-weight:600;color:var(--ink)}
 .ntpl-d{font-size:13px;color:var(--muted)}
 .ntpl-on .ntpl-ti{background:var(--primary);color:var(--on-primary)}
+.ned section.ntpl{display:block;border:1px solid var(--line);border-radius:12px;padding:0 12px 6px;margin:4px 0 12px;background:var(--surface)}.ned-dark .ned section.ntpl{background:transparent}
+.ned .ntpl-h{display:flex;align-items:center;gap:8px;margin:0 -8px 2px 0;min-height:44px;-webkit-user-select:none;user-select:none}
+.ned .ntpl-hn{flex:1;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ned .ntpl-x{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;font-size:22px;line-height:1;color:var(--muted)}
+.ned .ntpl-x:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.ned section.ntpl > h2:first-of-type{margin-top:4px}
 .toast-act{all:unset;cursor:pointer;color:var(--primary);font-weight:600;margin-left:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
 @media (prefers-reduced-motion:reduce){.ned-bar{transition:none}}
 
@@ -577,7 +583,7 @@ body{margin:0}
 </div></sc-if>
 </div></sc-if>
 <sc-if value="{{ tourOn }}"><div style="position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:80"></div><div role="dialog" aria-label="Quick tour" style="position:absolute;left:16px;right:16px;bottom:90px;z-index:81;background:var(--surface);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:vbup .2s ease-out"><p class="lbl">{{ tourStep }}</p><p class="h1" style="margin:0;font-size:22px">{{ tourT }}</p><p style="margin:0;font-size:15px;line-height:1.55;color:var(--ink2)">{{ tourD }}</p><div style="display:flex;justify-content:space-between;margin-top:6px"><button type="button" class="pill" style="border:0;background:transparent" onClick="{{ tourSkip }}">Skip</button><button type="button" class="pill pri" onClick="{{ tourNext }}">{{ tourNextLabel }}</button></div></div></sc-if>
-<sc-if value="{{ hasToast }}"><div role="status" style="position:absolute;left:50%;transform:translateX(-50%);bottom:140px;z-index:90;background:var(--bar);color:var(--on-bar);padding:12px 18px;border-radius:22px;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:vbfade .15s ease-out;display:flex;align-items:center">{{ toast }}<sc-if value="{{ hasToastAct }}"><button type="button" class="toast-act" onClick="{{ toastActGo }}">{{ toastActLabel }}</button></sc-if></div></sc-if>
+<sc-if value="{{ hasToast }}"><div role="status" style="position:absolute;left:50%;transform:translateX(-50%);bottom:140px;z-index:90;background:var(--bar);color:var(--on-bar);padding:12px 18px;border-radius:22px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:vbfade .15s ease-out;display:flex;align-items:center">{{ toast }}<sc-if value="{{ hasToastAct }}"><button type="button" class="toast-act" onClick="{{ toastActGo }}">{{ toastActLabel }}</button></sc-if></div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
@@ -2227,7 +2233,7 @@ class Component extends DCLogic {
     this._nedSaveT = setTimeout(() => this.nedSave(), 450);
   }
   nedText(el){
-    const out = []; el.querySelectorAll('h1,h2,h3,p,li,blockquote,div').forEach(b => { if (b.querySelector('p,li,h1,h2,h3,blockquote,div')) return; const t = (b.textContent || '').trim(); if (t) out.push(t); });
+    const out = []; el.querySelectorAll('h1,h2,h3,p,li,blockquote,div').forEach(b => { if (b.closest('.ntpl-h') || b.querySelector('p,li,h1,h2,h3,blockquote,div')) return; const t = (b.textContent || '').trim(); if (t) out.push(t); });
     return out.join('\n');
   }
   nedSave(fin){
@@ -2309,13 +2315,14 @@ class Component extends DCLogic {
     if (sc && sc.isConnected && el.contains(sc)) { try { const r = document.createRange(); r.setStart(sc, Math.min(so, sc.nodeType === 3 ? sc.length : sc.childNodes.length)); r.collapse(true); sel0.removeAllRanges(); sel0.addRange(r); this._nedRange = r.cloneRange(); } catch (x) {} }
     return true;
   }
-  nedTidyChk(){ const el = this._nedEl; if (!el) return; el.querySelectorAll('ul.chk li:not([data-done])').forEach(li => li.setAttribute('data-done', '0')); }
+  nedTidyChk(){ const el = this._nedEl; if (!el) return; el.querySelectorAll('[data-hint]').forEach(h => { if ((h.textContent || '').trim()) h.removeAttribute('data-hint'); }); el.querySelectorAll('ul.chk li:not([data-done])').forEach(li => li.setAttribute('data-done', '0')); }
   nedKey(ev){
     if (ev.key === 'Tab') { ev.preventDefault(); this.nedCmd(ev.shiftKey ? 'outdent' : 'indent'); return; }
     if ((ev.metaKey || ev.ctrlKey) && !ev.altKey) { const k = ev.key.toLowerCase(); if (k === 'z') { ev.preventDefault(); this.nedUndoRedo(ev.shiftKey ? 1 : -1); } else if (k === 'y') { ev.preventDefault(); this.nedUndoRedo(1); } else if (k === 'b' || k === 'i' || k === 'u') { ev.preventDefault(); this.nedCmd(k === 'b' ? 'bold' : k === 'i' ? 'italic' : 'underline'); } }
   }
   nedClick(ev){
     const t = ev.target, el = this._nedEl;
+    const xb = t.closest && t.closest('[data-act="del"]'); if (xb && el.contains(xb)) { ev.preventDefault(); this.nedTplRemove(xb.closest('section.ntpl')); return; }
     const rf = t.closest && t.closest('span.ref'); if (rf && el.contains(rf)) { ev.preventDefault(); const q = rf.getAttribute('data-r') || rf.textContent; el.blur(); this.lkOpen('ref', q); return; }
     const li = t.closest && t.closest('ul.chk > li'); if (li && el.contains(li)) { const b = li.getBoundingClientRect(); if (ev.clientX - b.left < 30) { ev.preventDefault(); this.nedRecord(); li.setAttribute('data-done', li.getAttribute('data-done') === '1' ? '0' : '1'); this.nedRecord(); this.nedDirty(true); } }
   }
@@ -2339,20 +2346,48 @@ class Component extends DCLogic {
   }
   nedApplyTpl(t){
     const e = this.state.edit, el = this._nedEl; if (!e) return;
-    const html = t.id === 'b:blank' ? '' : this.nedFill(t.html, e);
-    const empty = !el || !(el.textContent || '').trim();
     this.setState({ nedTplSheet: false });
     if (!el) return;
     this.nedRecord();
-    if (empty) { el.innerHTML = html; this.setState({ edit: Object.assign({}, this.state.edit, { method: t.name, title: this.state.edit.title || (t.id === 'b:blank' ? '' : t.name) }) }); }
-    else if (html) { el.insertAdjacentHTML('beforeend', '<hr>' + html); this.setState({ edit: Object.assign({}, this.state.edit, { method: t.name }) }); this.toast('Added ' + t.name + ' at the end of your note'); }
+    const secs = [].slice.call(el.querySelectorAll('section.ntpl'));
+    const touched = secs.filter(x => this.nedTplTouched(x)), fresh = secs.filter(x => !this.nedTplTouched(x));
+    fresh.forEach(x => { const nx = x.nextElementSibling; x.remove(); if (nx && nx.nodeName === 'P' && !(nx.textContent || '').trim() && !nx.querySelector('img')) { const nn = nx.nextElementSibling; if (!nn || nn.nodeName === 'SECTION') nx.remove(); } });
+    const outside = (() => { const c = el.cloneNode(true); c.querySelectorAll('section.ntpl').forEach(x => x.remove()); return (c.textContent || '').trim(); })();
+    const oldName = e.method || '';
+    let msg = '';
+    if (t.id !== 'b:blank') {
+      const sec = document.createElement('section'); sec.className = 'ntpl'; sec.setAttribute('data-tpl', t.id);
+      sec.innerHTML = '<div class="ntpl-h" contenteditable="false"><span class="ntpl-hn">' + this.nedEsc(t.name) + '</span><button type="button" class="ntpl-x" data-act="del" aria-label="Remove the ' + this.nedEsc(t.name) + ' block">\u00D7</button></div>' + this.nedFill(t.html, e);
+      sec.setAttribute('data-base', this.nedTplText(sec));
+      const after = touched.length ? touched[touched.length - 1] : null;
+      if (after) { el.insertBefore(sec, after.nextSibling); msg = t.name + ' added as its own block. Tap \u00D7 on a block to remove it.'; }
+      else if (outside) { el.appendChild(sec); msg = t.name + ' added below your text as its own block.'; }
+      else { el.innerHTML = ''; el.appendChild(sec); }
+      if (!sec.nextElementSibling) { const p = document.createElement('p'); p.innerHTML = '<br>'; el.appendChild(p); }
+      setTimeout(() => { try { sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }, 60);
+    } else if (touched.length) msg = 'Blocks you wrote in stay. Tap \u00D7 on a block to remove it.';
+    if (!el.firstChild) el.innerHTML = '<p><br></p>';
+    const cur = this.state.edit, keepTitle = (cur.title || '').trim() && cur.title !== oldName;
+    this.setState({ edit: Object.assign({}, cur, { method: t.name, title: keepTitle ? cur.title : (t.id === 'b:blank' ? '' : t.name) }) });
+    if (msg) this.toast(msg);
     this.nedLinkify(true); this.nedRecord(); this.nedDirty(true);
+  }
+  nedTplText(sec){ const c = sec.cloneNode(true); c.querySelectorAll('.ntpl-h').forEach(x => x.remove()); return (c.textContent || '').replace(/\s+/g, ' ').trim(); }
+  nedTplTouched(sec){ const base = sec.getAttribute('data-base'); if (base == null) return !!this.nedTplText(sec); return this.nedTplText(sec) !== base; }
+  nedTplRemove(sec){
+    const el = this._nedEl; if (!el || !sec) return; this.nedRecord();
+    const name = (sec.querySelector('.ntpl-hn') || {}).textContent || 'Template', html0 = el.innerHTML;
+    sec.remove(); if (!el.firstChild || !(el.textContent || '').trim() && !el.querySelector('section,ul,ol,hr')) el.innerHTML = '<p><br></p>';
+    const left = el.querySelector('section.ntpl .ntpl-hn'); this.setState({ edit: Object.assign({}, this.state.edit, { method: left ? left.textContent : 'Blank' }) });
+    this.nedRecord(); this.nedDirty(true);
+    this.toastAct(name + ' block removed', 'Undo', () => { if (!this._nedEl) return; this.nedRecord(); this._nedEl.innerHTML = html0; this.nedRecord(); this.nedDirty(true); });
   }
   nedMd(){
     const el = this._nedEl, e = this.state.edit || {}; if (!el) return '';
     const inl = n => { let o = ''; n.childNodes.forEach(c => { if (c.nodeType === 3) o += c.nodeValue; else if (c.nodeType === 1) { const t = inl(c); const tg = c.nodeName; o += tg === 'B' || tg === 'STRONG' ? '**' + t + '**' : tg === 'I' || tg === 'EM' ? '*' + t + '*' : tg === 'S' || tg === 'STRIKE' ? '~~' + t + '~~' : tg === 'MARK' ? '==' + t + '==' : tg === 'BR' ? '' : t; } }); return o; };
     const out = []; if (e.title) out.push('# ' + e.title, ''); if (e.ref && e.ref !== 'No passage') out.push('_' + e.ref + '_', ''); if (e.quote) out.push('> ' + e.quote, '');
     const walk = (node, depth) => { node.childNodes.forEach(b => { if (b.nodeType !== 1) { const t = (b.nodeValue || '').trim(); if (t) out.push(t); return; } const tg = b.nodeName;
+      if (tg === 'SECTION') { walk(b, depth); return; } if (b.classList && b.classList.contains('ntpl-h')) return;
       if (tg === 'H1') out.push('## ' + inl(b)); else if (tg === 'H2') out.push('### ' + inl(b)); else if (tg === 'H3') out.push('#### ' + inl(b));
       else if (tg === 'BLOCKQUOTE') out.push('> ' + inl(b)); else if (tg === 'HR') out.push('---');
       else if (tg === 'UL' || tg === 'OL') { let k = 1; b.childNodes.forEach(li => { if (li.nodeName === 'LI') { const sub = li.querySelector('ul,ol'); const c2 = li.cloneNode(true); c2.querySelectorAll('ul,ol').forEach(x => x.remove()); const mk = b.classList.contains('chk') ? (li.getAttribute('data-done') === '1' ? '- [x] ' : '- [ ] ') : tg === 'OL' ? (k++) + '. ' : '- '; out.push('  '.repeat(depth) + mk + inl(c2).trim()); if (sub) walk({ childNodes: [sub] }, depth + 1); } else if (li.nodeName === 'UL' || li.nodeName === 'OL') walk({ childNodes: [li] }, depth + 1); }); }

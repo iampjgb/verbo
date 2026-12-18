@@ -8,7 +8,9 @@ The note page was a title field, three type chips and a plain text box. It is no
 
 - Header: Back, "Note" with a live status (Saving… / Saved), Undo, ⋯ menu, Done. Trash moved into the ⋯ menu.
 - Source card: book name (or verse) and the quote in one card. Tap it to open the book at that place, or the verse drawer for a Bible note. Replaces the "Open in the book" button.
-- Template chip: shows the note's template. Tap it to pick one. On an empty note the template fills the page. On a note with text it is added at the end, after a divider line. Your text is never removed.
+- Template chip: shows the note's template. Tap it to pick one.
+- Each template sits in its own block: a bordered box with the template name and a × button. × removes the whole block, with Undo for 6 seconds.
+- Switching template replaces a block you have not written in. A block you have written in is kept, and the new template comes in as a separate block under it, so either one is easy to remove. Text outside blocks is never touched. Blank removes untouched blocks only.
 - Templates (from v2): Blank, SOAP, Inductive, Lectio Divina, HEAR, Swedish method, Word study, Character study, Book overview, Sermon notes, Prayer (ACTS). Grey prompt lines are hints and never become note text.
 - Title is optional. A note without a title uses its first line in the list.
 - Editor: paragraphs, Title, Heading, Subheading, Body, Small, bold, italic, underline, strikethrough, quote, divider line, bullet list, numbered list, checklist (tap the box), indent and outdent (nested lists, also Tab and Shift+Tab), left, center and right alignment, and five highlight colours that match the reader (they switch in Dark).
