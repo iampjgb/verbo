@@ -7,7 +7,8 @@ Nothing in the app was changed. This branch adds this report and one line to the
 ## What was checked
 
 - **App commit:** `806f6a8` on `v3` (2026-12-19 00:49 +08:00, "Split view: drawer-style pane...").
-- **Later commits:** `v3` moved to `e1b55fd` while this ran. That commit only adds files (concordance, Nave's topics, parallels, harmony, money charts) and edits `index.html`. None of the data files checked here changed, and the date code in finding H3 is the same. The new Nave's, concordance, parallels and harmony data were not checked. The new money and weights table was checked (see "Correct").
+- **Later commits:** `v3` moved to `e1b55fd` while this ran. That commit only adds files (concordance, Nave's topics, parallels, harmony, money charts) and edits `index.html`. None of the data files checked at `806f6a8` changed, and the date code in finding H3 is the same.
+- **Second pass at `e1b55fd`:** the new Nave's topics (`data/topics/`), concordance (`data/conc/`), Gospel harmony and parallels (`data/harmony.json`) and money and weights table were checked against their sources. Findings H4, M9 to M11 and L12 come from this pass.
 - **Rating:** each finding is rated **correct**, **wrong**, **unsupported** (no source given or the source could not be found) or **disputed** (sources or scholars differ).
 - **Severity:** high means a reader sees wrong Bible text or a wrong fact. Medium means a wrong label, a missing credit or a data flaw a reader can meet. Low means cosmetic or rare.
 
@@ -22,6 +23,8 @@ Nothing in the app was changed. This branch adds this report and one line to the
 | People, places, events, verse tags, family links | robertrouse/theographic-bible-metadata CSV and `data-quality/issues.yaml` | `4886c5a` (2026-11-28) |
 | Pilgrim's Progress | standardebooks/john-bunyan_the-pilgrims-progress | `f004dee` (2026-12-07) |
 | Tagalog licences | YouVersion page for Biblica Open Ang Salita ng Diyos (version 1264); Bible Gateway page for ADB1905 | read 2026-12-19 |
+| Nave's topics | BradyStephenson/bible-data `NavesTopicalDictionary.csv` (CC BY 4.0) | `720a8da` (2026-10-03) |
+| Gospel harmony | Theographic `Events.csv` (same version as above) | `4886c5a` |
 | Genealogies | The Bible text itself (Gen 5, 10, 11; Ruth 4; 1 Chr 1 to 9; Ezra 3; Hag 1; Matt 1; Luke 3) | BSB and KJV above |
 
 bereanbible.com, openbible.com, ebible.org and gutenberg.org could not be reached from the checking environment, so they were not used.
@@ -38,6 +41,9 @@ bereanbible.com, openbible.com, ebible.org and gutenberg.org could not be reache
 | Genealogy | Main lines from Adam to Jesus | Gen 5, Gen 10, Gen 11 dates, Abraham to David, the kings of Judah | 1 missing child link, 1 one-sided spouse link, 1 merged person | 0 | Cainan, Zerubbabel's father, Heli |
 | Library (`data/books/`, embedded texts) | 2 books, 4 research or commentary sets, 848 cross-references | Both books; all 848 references point to real verses; 144 quoted cross-references match the BSB | 0 | Ephesians and Deuteronomy notes cite a bibliography the app does not ship | 0 |
 | Stated facts (About and credits) | 17 claims | 9 | 2 | 5 | 1 |
+| Nave's topics (`data/topics/`, `e1b55fd`) | 5,319 topics, 29,006 entry lines, 74,341 linked references | All topic names; 28,499 lines match the source exactly; every linked reference points to a real verse | About 262 Song of Songs and Jude references dropped; 33 references put in the wrong book | 0 | 0 |
+| Concordance (`data/conc/`, `e1b55fd`) | 12,461 English words, 13,940 Strong's entries | Every English verse list and count matches the KJV; every Strong's verse list and count matches the interlinear | Inherits the 10 verses with lost Greek words (H1) | "How the KJV translates it" covers 42% of uses but is called close | 0 |
+| Gospel harmony (`data/harmony.json`, `e1b55fd`) | 121 events | Titles and years match Theographic; 86 events have the same passages | 35 events cut short; 20 of them lose a Gospel | In-app note blames Theographic for the gap | 0 |
 
 The BSB row counts places, not single verses, so it does not add up to 31,102. The 21 Psalm 119 letter headings differ only in how the source marks them and are counted as correct.
 
@@ -62,6 +68,15 @@ The BSB row counts places, not single verses, so it does not add up to 31,102. T
 - Where: `index.html`, function `stYear` (line 2796 at `806f6a8`). Used for people's birth and death years and for event dates.
 - What: Theographic stores years in astronomical numbering, where year 0 is 1 BC. Its own docs (`docs/chronology-and-dates.md`) say to convert with `1 - value`. The app shows `-value`. So creation (`-4003`) shows as "about 4003 BC" instead of 4004 BC, the Exodus as 1490 BC instead of 1491 BC, and David's birth as 1084 BC instead of 1085 BC. AD dates are fine.
 - Fix idea: for a value of 0 or less, show `1 - n` BC.
+
+**H4. The Gospel harmony and parallels cut 35 of 121 events short.** Wrong.
+- Where: `data/harmony.json`, used by Charts, Harmony, the "Compare accounts" page and the parallels line in the reader and Study drawer.
+- What: each event's passages were built from the event verse lists in `data/fact.json`, which stop at 30 verses (see L9). Theographic's own `Events.csv` has the full lists. So any event longer than 30 verses is cut. 35 events are shorter than in Theographic, and 20 of them lose a whole Gospel (35 Gospel links in all). Examples:
+  - Sermon on the Mount: the app shows Matthew 5:1-30 only. Theographic has Matthew 5:1 to 7:29 and Luke 6:20-49.
+  - Feeding of the five thousand: the app shows Luke 9:10-15 and no John. Theographic has Luke 9:10-17 and John 6:1-14.
+  - The Samaritan woman: John 4:5-34. Theographic has John 4:5-42.
+- The note under the harmony says "Some events are linked to fewer Gospels than other harmonies list", and `NOTES-STEP1.md` says John 6 is not tied to the feeding. Theographic does tie John 6:1-14 to it. The gap comes from the 30-verse cut, not from Theographic.
+- Source: Theographic `Events.csv`, `4886c5a`. Fix idea: build the harmony from `Events.csv`, not from `fact.json`.
 
 ### Medium
 
@@ -105,6 +120,25 @@ Theographic keeps a public list of known problems. 37 are open and 24 need resea
 - Where: `index.html`, `L.eph` and `L.deut`, shown as "Ephesians exegesis" and "Deuteronomy research draft" in the Library.
 - What: six Ephesians notes cite sources by number, [1], [4], [5], [6] and [8], and the status line says "Bracketed numbers refer to the bibliography". No bibliography ships in the app. The Deuteronomy status mentions a "Source list" that is also not there. Both drafts already say they are AI-assisted or not peer reviewed, which is good.
 
+**M9. Nave's topics drop every Song of Songs and Jude reference.** Wrong.
+- Where: `data/topics/`.
+- What: the source writes these two books as `So` and `Jude`, not as three capital letters like the other books. The app skips them. About 262 references on 212 lines in 168 topics are gone (124 Song of Songs, 138 Jude). No topic links to either book. Examples: Angel has lost Jude 1:6, 1:9 and 1:14; Rose has lost Song 2:1; Church has lost its Song of Songs entries such as "Dove" and "Spouse of Christ". 57 lines that cite only these books show as text with no link.
+- Source: `NavesTopicalDictionary.csv`, `720a8da`.
+
+**M10. 33 Nave's references point to the wrong book.** Wrong.
+- Where: `data/topics/`.
+- What: after a skipped `So` or `Jude`, or after "with" and a book name, the next chapter numbers are filed under the book before. Examples:
+  - Apple: the source has "PRO 25:11; So 2:3,5; 7:8; 8:5". The app links Proverbs 7:8 and 8:5. They should be Song 7:8 and 8:5.
+  - Anointing and Ointment: Song 4:10 becomes Ecclesiastes 4:10. Gold: Song 5:14 becomes Numbers 5:14. Goat and Gilead: Song 6:5 becomes Deuteronomy 6:5 and Judges 6:5.
+  - Quotations and Allusions: "MAT 4:10; with DEU 6:13; 10:20" links Matthew 10:20 instead of Deuteronomy 10:20. That topic has 11 such links and Prophecy has 9.
+  - Also Salome (Mark 16:1 shown as Matthew 16:1), Seir (Genesis 33:14, 16 shown as Deuteronomy), Saul (2 Samuel 2 shown as 1 Samuel 2) and Types (Hebrews 8:2 shown as Zechariah 8:2).
+- A reader who taps one of these opens a verse that has nothing to do with the topic.
+
+**M11. "How the KJV translates it" lists 42% of uses but says the numbers are close.** Unsupported.
+- Where: `data/conc/s/`, shown on the Hebrew and Greek dictionary pages.
+- What: of 447,353 Hebrew and Greek word uses, 186,650 are matched to a KJV English word. 3,740 of 13,940 entries have no English word at all. The note under the list says "Counted by the app from matched verses, so the numbers are close but not exact". For many words they are not close. Example: agape (G26) is used 116 times. The app lists "love 74, loved 4" and leaves out "charity". The KJV uses "charity" in 24 New Testament verses, and the interlinear has G26 in all 24.
+- Fix idea: say how many uses are matched ("78 of 116 uses matched"), or drop the counts.
+
 ### Low
 
 **L1. A stray space after a dash in 307 verses.** Wrong (cosmetic). Example: Genesis 3:19 "ground— because". This happens where the BSB breaks a poetry line after a dash. Judges 16:14 has the opposite problem, a missing space: "web.Then".
@@ -146,6 +180,10 @@ Theographic keeps a public list of known problems. 37 are open and 24 need resea
 
 **L11. Easton's 1897 text carries dated scholarship.** Interpretation, not fact. For example, the Moses entry calls the native Egyptians "an African race" and makes claims about the Hyksos. The credit names Easton and 1897, which is fair. A word such as "historic dictionary, 1897" would help readers weigh it.
 
+**L12. Some Nave's references show as plain text or are dropped.** Unsupported (minor).
+- 50 lines, with 558 references, show the references as text with no link. They are lines where the label ends in capitals, such as "BENEFITS OF 1KI 8:33..." under Afflictions or "OF GOD 1SA 3:3..." under Ark. 41 "See ..." lines also keep their references as text, which looks like a choice.
+- 189 lines lose their "with" cross-references (231 references), such as "1SA 22:20-23; with 22:6-19" under Abiathar.
+
 ## Correct
 
 These were checked and found correct.
@@ -157,6 +195,9 @@ These were checked and found correct.
 - **Gen 5 and Gen 11 lifespans:** 26 of the 27 lifetime events match the ages in the Bible (Hebrew text numbers). Job is the exception (L10). Birth intervals from Adam to Jacob match Gen 5, 11, 21 and 25, except Abram's birth (L10).
 - **Cross-references:** all 848 references in the cross-references, the Ephesians notes and the Deuteronomy notes point to real chapters and verses. All 144 quoted cross-reference texts match the BSB.
 - **Money and weights table** (added at `e1b55fd`): every coin ratio and weight matches the standard values and the cited verses. Examples: lepton 1/128 of a denarius (Mark 12:42), talent 6,000 denarii (Matt 18:24), talent 3,000 shekels (Exod 38:25-26), Ezekiel's 60-shekel mina (Ezek 45:12). The gram weights are the usual estimates, and the app marks them as estimates.
+- **Concordance** (added at `e1b55fd`): every English word's verse list and verse count match the KJV text in the app, for all 12,461 words. The 41 most common words list a count only, as the app says. Every Strong's entry's verse list and use count match the interlinear, for all 13,940 entries. The verse map matches the KJV chapter lengths.
+- **Nave's topics** (added at `e1b55fd`): all 5,319 topic names and their order match the source. 28,499 of 29,006 entry lines match it exactly. All 74,341 linked references point to real chapters and verses. The credit "Nave's Topical Bible by Orville J. Nave (public domain), as data from BradyStephenson/bible-data (CC BY 4.0)" is right; the repo's README and LICENSE say CC BY 4.0.
+- **Gospel harmony titles and years** (added at `e1b55fd`): all 121 titles are Theographic events, and the years match. The harmony credit "Theographic Bible Metadata (CC BY-SA 4.0)" is right.
 - **Pilgrim's Progress:** the text matches Standard Ebooks word for word. The only differences are invisible joining characters around dashes. The metadata matches.
 - **Confessions:** the EPUB is Project Gutenberg ebook 3296, has all 13 books, and its metadata matches the app's description.
 - **Licences:** BSB public domain; KJV public domain (outside the UK, where the Crown holds rights); STEPBible CC BY 4.0; Theographic CC BY-SA 4.0; OpenBible.info cross-references CC BY; Easton 1897 public domain; ADB 1905 public domain.
@@ -205,7 +246,6 @@ Notes on the disputed rows. These are known differences between Bible passages, 
 
 ## Not checked
 
-- The Nave's topics, concordance, parallels and Gospel harmony data added at `e1b55fd`.
 - The ADB and ASD text word for word. The publisher sites could not be reached from the checking environment.
 - The wording of the Catena Aurea, church fathers and Matthew Henry quotes against a printed edition.
 - How the app links names in the text to people (`scanEnts`, `ENT_ALIAS`). Name matching can pick the wrong person when several share a name.
