@@ -404,3 +404,16 @@ Added December 18, 2026. Mockup: John 10:1 to 3 and Genesis 1:1 to 2.
 - Hebrew: right to left. Glosses inside stay left to right (bidi isolate).
 - Wide reading area (620px and up): English and original side by side, top aligned per verse.
 - Credit line at the end of the chapter: STEPBible.org, Tyndale House Cambridge, CC BY 4.0.
+
+## Reader top bar
+
+Added December 19, 2026.
+
+- Order, left to right: tabs, passage pill, version chip, view, Aa, Study. All touch targets 44px; the version chip is 40px tall.
+- Tabs: shown only when 2 or more passages are open. Tabs icon with the count inside.
+- Passage pill: `--chip` fill, reading font, chevron. Takes the leftover width.
+- Version chip: outlined (`--line`), `--surface` fill, 13px bold, chevron. Hidden in Compare; the Compare row holds both versions.
+- View: the icon shows the current layout (one page, two side by side, two stacked). Tapping opens the layout menu with a name and one-line hint per view.
+- Study: book with a magnifying glass. Do not use an open book here; it reads as Library.
+- While reading in Single view, the top and bottom bars slide away on scroll down and return on a small scroll up, a tap on the text, or near the top or end of the chapter.
+- At 345px or narrower, drop the small arrows in the pill and version chip before shrinking anything else.
