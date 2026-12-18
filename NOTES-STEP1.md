@@ -48,3 +48,32 @@ Not tested on a real iPhone or with VoiceOver. The Aa panel uses `inputmode="non
 1. Review on the branch preview, or run `python3 -m http.server` in this folder.
 2. If approved, merge `notes-step1` into `v3`.
 3. Add the "Note editor" section in `docs/ui-guide/VERBO-UI-GUIDE.md` (already on the `docs/ui-guide` branch).
+
+# Notes step 2 (same branch): people, trash, media, drawing
+
+## What changed
+
+- People, places and events: `data/fact.json` (copied from v2's Theographic pack: 3,068 people, 1,296 places, 501 events; Easton's descriptions). Loaded on first note open and cached for offline use by `sw.js` (`v3-proto-33-notes2`).
+- Names in notes link by themselves when you move on from the line or leave the note. Clear matches use `--ent` with a dashed underline. A name with several matches (John, Mary, Simon) gets a grey dotted underline. Tap it for "Which John?": candidates ranked by the verses in the note and the note's passage, plus the books each person wrote (1 John points to John the Apostle). "Likely" shows when one clearly leads. Choices are kept per note. "Not a person here" or "Leave unlinked" keeps that name plain in the note.
+- A name followed by a chapter number stays part of the verse reference (John 3:16). Delete the 3:16 and "John" is matched as a name again.
+- Common English words that are also names (On, So, Field, Rock and others) are never linked. God is not linked, as in the book reader.
+- Tap a linked name to open the person, place or event drawer. Entries are added to `D.facts` only when opened, after the book reader's name list is built, so the book reader is unchanged.
+- Recently deleted: deleting a note moves it to Recently deleted (row at the end of the Notes list). Restore or Delete forever, Delete all. Kept 30 days. Undo on every step. Stored as `meta/ntrash`.
+- Add to note (+): Photos, Camera, Video, Voice note (up to 10 minutes), File. Stored on the phone in a new IndexedDB store `files` (database `verbo-lib` now version 2; existing stores are kept). Large photos are made smaller (2048 px, JPEG). Files over 100 MB are refused. The sheet shows how much space Verbo uses.
+- Drawing (pen): full-screen canvas with Pen, Marker, Eraser, six colours from the theme, width, undo. Apple Pencil pressure is used and finger touches are ignored once a pencil is seen. Saved into the note as a vector drawing that follows Paper and Dark. Tap a drawing to edit it again.
+- Every photo, video, voice note, file and drawing is one block with a × to remove it (Undo for 6 seconds). Files of notes deleted for good are cleaned up.
+- Export as Markdown writes [Photo: name], [Voice note: name], [Drawing].
+
+## Tested (Chromium, 390 x 844)
+
+- Names: Nicodemus, Jesus, Jerusalem linked. John and Mary grey. Which John? picks John the Apostle as Likely from John 3:2 and 1 John 5:1. Drawer opens.
+- Recently deleted: delete, reload, restore.
+- Photo from a file, voice note with a fake microphone, drawing with two colours, reload: all still there.
+- Offline: service worker in control, network off, names still link.
+
+## Not tested or not done
+
+- Real iPhone and VoiceOver. Camera and microphone permission prompts on iPhone.
+- Scan page (from the mockup) is not built.
+- Voice notes have no transcript.
+- Files are not in any backup yet. They stay on this phone only.

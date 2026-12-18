@@ -210,6 +210,39 @@ body{margin:0}
 .ned .ntpl-x{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;font-size:22px;line-height:1;color:var(--muted)}
 .ned .ntpl-x:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .ned section.ntpl > h2:first-of-type{margin-top:4px}
+.ned span.ent{color:var(--ent);text-decoration:underline dashed;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ned span.amb{text-decoration:underline dotted var(--muted);text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ned mark span.ent{color:inherit;text-decoration-color:var(--ent)}
+.npk-row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 20px;border-top:1px solid var(--line)}.npk-row:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}.npk-rd{width:22px;height:22px;border-radius:99px;border:2px solid var(--line);box-sizing:border-box;flex:none}.npk-row[aria-checked=true] .npk-rd{border:7px solid var(--primary)}.npk-n{display:block;font-size:16px;font-weight:600;color:var(--ent)}.npk-d{display:block;font-size:13px;color:var(--muted)}.npk-m{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:8px}.npk-row.plain .npk-n{color:var(--ink)}.npk-btns{display:flex;gap:10px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.npk-btns .pill{flex:1}
+.ntr-open{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px;margin-top:18px;padding:0 4px;border-top:1px solid var(--line);color:var(--ink2);font-size:16px}.ntr-open:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ned figure.natt,.ned figure.ndraw{position:relative;margin:8px 0 12px;border-radius:12px;overflow:hidden;background:var(--chip);-webkit-user-select:none;user-select:none}
+.ned figure.natt img,.ned figure.natt video{display:block;width:100%;max-height:420px;object-fit:contain;background:var(--chip)}
+.ned figure.natt audio{display:block;width:100%;margin:10px 0}
+.ned figure.natt[data-kind=aud]{padding:8px 52px 8px 12px}
+.ned .natt-file{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 52px 8px 14px;font-size:15px;color:var(--ink);cursor:pointer}
+.ned .natt-file small{display:block;color:var(--muted);font-size:13px}
+.ned figure.ndraw{background:var(--surface);border:1px solid var(--line);cursor:pointer}
+.ned figure.ndraw svg{display:block;width:100%;height:auto}
+.ned .natt-x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:4px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;font-size:22px;line-height:1;color:var(--ink);background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.ned .natt-x:focus-visible{outline:3px solid var(--accent)}
+.k-ink{stroke:var(--ink)}.k-primary{stroke:var(--primary)}.k-ref{stroke:var(--ref)}.k-ent{stroke:var(--ent)}.k-word{stroke:var(--word)}.k-gold{stroke:#D9B65C}
+.natt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 16px 8px}
+.natt-tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--chip);border-radius:16px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--ink);text-align:center}
+.natt-tile .ic{color:var(--primary)}.natt-tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.nrec{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 20px calc(18px + env(safe-area-inset-bottom))}
+.nrec-t{font:600 40px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--primary)}
+.ndraw-page{position:absolute;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+.ndraw-host{flex:1;position:relative;background:var(--surface);background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:22px 22px;touch-action:none;overflow:hidden}
+.ndraw-host canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ndraw-tray{flex:none;border-top:1px solid var(--line);padding:10px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.ndraw-tools{display:flex;gap:8px;justify-content:space-around}
+.ndraw-tool{all:unset;box-sizing:border-box;cursor:pointer;width:64px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;color:var(--muted)}
+.ndraw-tool .tp{display:block;width:22px;border-radius:6px 6px 2px 2px}
+.ndraw-tool[aria-checked=true]{color:var(--primary);font-weight:600}.ndraw-tool[aria-checked=true] .tp{box-shadow:0 0 0 2px var(--primary)}
+.ndraw-cols{display:flex;gap:6px;justify-content:space-between}
+.ndraw-col{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px}
+.ndraw-col i{display:block;width:28px;height:28px;border-radius:99px}
+.ndraw-col[aria-checked=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--primary)}
+.ndraw-tool:focus-visible,.ndraw-col:focus-visible{outline:3px solid var(--accent)}
+.ndraw-w{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);min-height:44px}.ndraw-w input{flex:1;accent-color:var(--primary)}
 .toast-act{all:unset;cursor:pointer;color:var(--primary);font-weight:600;margin-left:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
 @media (prefers-reduced-motion:reduce){.ned-bar{transition:none}}
 
@@ -224,7 +257,7 @@ body{margin:0}
 @media (prefers-reduced-motion:no-preference){.vcv{transition:transform .15s}.vcb:active .vcv{transform:scale(.97)}}
 .updbar{transition:bottom .25s}[data-bars-off] .updbar{bottom:20px!important}[data-upd] .xbchip{bottom:146px!important}[data-bars-off][data-upd] .xbchip{bottom:82px!important}@keyframes vbspin{to{transform:rotate(360deg)}}html,body{overscroll-behavior-y:none}@media (prefers-reduced-motion:reduce){.updbar{transition:none}}.xbchip{transition:bottom .25s}[data-bars-off] .xbchip{bottom:20px!important}@media (prefers-reduced-motion:reduce){.xbchip{transition:none}}.rnav{transition:transform .25s}[data-bars-off] .rnav{transform:translateY(110%)}[data-bars-off] .rscroll{bottom:0!important}[data-bars-off] .rplay{bottom:8px!important}[data-bars-off] :has(.rplay) .rscroll{bottom:68px!important}@media (prefers-reduced-motion:reduce){.rnav{transition:none}}.vtxt[data-cut][aria-expanded="false"] .vmore-open,.vtxt[data-cut][aria-expanded="true"] .vmore-close{display:block!important}.grab{width:44px;height:5px;cursor:grab}.sheet{overscroll-behavior:contain}</style></helmet>
 <div class="vb" style="{{ themeVars }};width:100%;max-width:540px;margin:0 auto;height:100dvh;min-height:560px;position:relative;overflow:hidden;box-sizing:border-box">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-n-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-n-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol><symbol id="i-n-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></symbol><symbol id="i-n-book" viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 0-2 1.5zM20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 1 2 1.5z"/></symbol><symbol id="i-n-tpl" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 9v11"/></symbol><symbol id="i-n-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-n-chk" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-n-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-n-kbd" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M7 9h.01M11 9h.01M15 9h.01M8 12.5h8M9 19l3 2 3-2"/></symbol><symbol id="i-n-b" viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/></symbol><symbol id="i-n-i" viewBox="0 0 24 24"><path d="M14 5h-4M14 19h-4M13 5l-2 14"/></symbol><symbol id="i-n-u" viewBox="0 0 24 24"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></symbol><symbol id="i-n-s" viewBox="0 0 24 24"><path d="M4 12h16M16 7a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 1"/></symbol><symbol id="i-n-q" viewBox="0 0 24 24"><path d="M5 6v12M10 8h10M10 12h10M10 16h7"/></symbol><symbol id="i-n-hr" viewBox="0 0 24 24"><path d="M4 12h16M8 6h8M8 18h8"/></symbol><symbol id="i-n-ul" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></symbol><symbol id="i-n-ol" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 5h1.5v4M4 9h3M4 15h2.5a1 1 0 0 1 0 2L4 19h3"/></symbol><symbol id="i-n-out" viewBox="0 0 24 24"><path d="M11 6h9M11 12h9M11 18h9M7 9l-3 3 3 3"/></symbol><symbol id="i-n-in" viewBox="0 0 24 24"><path d="M11 6h9M11 12h9M11 18h9M4 9l3 3-3 3"/></symbol><symbol id="i-n-al" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol><symbol id="i-n-ac" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol><symbol id="i-n-ar" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol><symbol id="i-n-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol><symbol id="i-n-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="i-n-exp" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-i4" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-i5" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol><symbol id="i-i6" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M19 19v2H6"/></symbol><symbol id="i-i7" viewBox="0 0 24 24"><path d="M2 6c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1v13c-3-1.5-6-1.5-10 1-4-2.5-7-2.5-10-1z"/><path d="M12 7v13"/></symbol><symbol id="i-i8" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-i10" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/></symbol><symbol id="i-i11" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="m9.5 13 2 2 3.5-3.5"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-i13" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="i-i14" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol><symbol id="i-i15" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.5-1 3 15.5-3.5 1z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-i17" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="i-i18" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol><symbol id="i-i19" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="i-i20" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></symbol><symbol id="i-i21" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16"/></symbol><symbol id="i-i22" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 13h16"/></symbol><symbol id="i-i23" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></symbol><symbol id="i-i24" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></symbol><symbol id="i-i25" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-i26" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol><symbol id="i-i27" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></symbol><symbol id="i-i28" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol><symbol id="i-i29" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-i30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol><symbol id="i-i31" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-n-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol><symbol id="i-n-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></symbol><symbol id="i-n-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-n-vid" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></symbol><symbol id="i-n-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol><symbol id="i-n-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></symbol><symbol id="i-n-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-n-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol><symbol id="i-n-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></symbol><symbol id="i-n-book" viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 0-2 1.5zM20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 1 2 1.5z"/></symbol><symbol id="i-n-tpl" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 9v11"/></symbol><symbol id="i-n-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-n-chk" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-n-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-n-kbd" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M7 9h.01M11 9h.01M15 9h.01M8 12.5h8M9 19l3 2 3-2"/></symbol><symbol id="i-n-b" viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/></symbol><symbol id="i-n-i" viewBox="0 0 24 24"><path d="M14 5h-4M14 19h-4M13 5l-2 14"/></symbol><symbol id="i-n-u" viewBox="0 0 24 24"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></symbol><symbol id="i-n-s" viewBox="0 0 24 24"><path d="M4 12h16M16 7a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 1"/></symbol><symbol id="i-n-q" viewBox="0 0 24 24"><path d="M5 6v12M10 8h10M10 12h10M10 16h7"/></symbol><symbol id="i-n-hr" viewBox="0 0 24 24"><path d="M4 12h16M8 6h8M8 18h8"/></symbol><symbol id="i-n-ul" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></symbol><symbol id="i-n-ol" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 5h1.5v4M4 9h3M4 15h2.5a1 1 0 0 1 0 2L4 19h3"/></symbol><symbol id="i-n-out" viewBox="0 0 24 24"><path d="M11 6h9M11 12h9M11 18h9M7 9l-3 3 3 3"/></symbol><symbol id="i-n-in" viewBox="0 0 24 24"><path d="M11 6h9M11 12h9M11 18h9M4 9l3 3-3 3"/></symbol><symbol id="i-n-al" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol><symbol id="i-n-ac" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol><symbol id="i-n-ar" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol><symbol id="i-n-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol><symbol id="i-n-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="i-n-exp" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-i4" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-i5" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol><symbol id="i-i6" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M19 19v2H6"/></symbol><symbol id="i-i7" viewBox="0 0 24 24"><path d="M2 6c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1v13c-3-1.5-6-1.5-10 1-4-2.5-7-2.5-10-1z"/><path d="M12 7v13"/></symbol><symbol id="i-i8" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-i10" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/></symbol><symbol id="i-i11" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="m9.5 13 2 2 3.5-3.5"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-i13" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="i-i14" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol><symbol id="i-i15" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.5-1 3 15.5-3.5 1z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-i17" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="i-i18" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol><symbol id="i-i19" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="i-i20" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></symbol><symbol id="i-i21" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16"/></symbol><symbol id="i-i22" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 13h16"/></symbol><symbol id="i-i23" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></symbol><symbol id="i-i24" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></symbol><symbol id="i-i25" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-i26" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol><symbol id="i-i27" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></symbol><symbol id="i-i28" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol><symbol id="i-i29" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-i30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol><symbol id="i-i31" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol></svg>
 <sc-if value="{{ isHome }}">
 <div class="scroll" style="bottom:{{ readBottom }}px">
 <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px 0"><button type="button" class="ib" aria-label="Open menu" onClick="{{ openMenu }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg></button><span style="font-size:13px;color:var(--muted);font-weight:500">{{ dateLine }}</span><button type="button" class="ib" aria-label="Search" onClick="{{ goSearch }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i4"/></svg></button></div>
@@ -303,6 +336,7 @@ body{margin:0}
 <div style="padding:8px 20px 32px;display:flex;flex-direction:column;gap:6px">
 <sc-for list="{{ noteGroups }}" as="g" hint-placeholder-count="2"><h2 class="lbl" style="margin-top:16px">{{ g.name }}</h2><sc-for list="{{ g.items }}" as="n" hint-placeholder-count="2"><button type="button" class="card" onClick="{{ n.open }}" style="text-align:left;padding:14px 16px;display:flex;flex-direction:column;gap:4px;width:100%;margin-top:6px"><span style="font-weight:600;font-size:16px">{{ n.title }}</span><span style="font-size:13px;color:var(--primary);font-weight:500">{{ n.ref }} · {{ n.method }} · {{ n.when }}</span><span class="clip2 muted" style="font-size:14px;line-height:1.45">{{ n.body }}</span></button></sc-for></sc-for>
 <sc-if value="{{ noNotes }}"><p class="muted" style="margin:24px 0;text-align:center">No notes yet. Tap a verse and choose Note.</p></sc-if>
+<sc-if value="{{ hasNTrash }}"><button type="button" class="ntr-open" onClick="{{ openNTrash }}"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-i28"/></svg><span style="flex:1">Recently deleted</span><span class="muted">{{ nTrashCount }}</span><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg></button></sc-if>
 </div></div></sc-if>
 <sc-if value="{{ showNav }}">
 <sc-if value="{{ playing }}"><div class="rplay" style="position:absolute;left:8px;right:8px;bottom:68px;z-index:20;background:var(--surface);border-radius:16px;box-shadow:var(--sh2);display:flex;align-items:center;padding-right:4px;overflow:hidden"><span style="position:absolute;left:0;bottom:0;height:3px;background:var(--primary);width:{{ playPct }}"></span><button type="button" onClick="{{ openPlayer }}" aria-label="Open player" style="flex:1;min-width:0;min-height:52px;border:0;background:transparent;text-align:left;padding:0 14px;display:flex;flex-direction:column;justify-content:center"><span style="font-weight:600;font-size:14px">{{ playTitle }}</span><span class="muted" style="font-size:12px">{{ playSub }}</span></button><sc-if value="{{ isPlaying }}"><button type="button" class="ib" aria-label="Pause" onClick="{{ togglePlay }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i23"/></svg></button></sc-if><sc-if value="{{ isPaused }}"><button type="button" class="ib" aria-label="Play" onClick="{{ togglePlay }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i24"/></svg></button></sc-if><button type="button" class="ib" aria-label="Stop listening" onClick="{{ stopPlay }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div></sc-if>
@@ -390,7 +424,7 @@ body{margin:0}
 <input class="ned-title" aria-label="Note title" placeholder="Title (optional)" value="{{ eTitle }}" onChange="{{ onETitle }}">
 <div class="ned-host" ref="{{ setNed }}"></div>
 </div>
-<div class="ned-bar" role="toolbar" aria-label="Note tools"><button type="button" class="ib aa" aria-label="Text format" aria-pressed="{{ nedPanAa }}" onMouseDown="{{ nedKeep }}" onClick="{{ nedAa }}">Aa</button><button type="button" class="ib" aria-label="Checklist" aria-pressed="{{ nedOnChk }}" onMouseDown="{{ nedKeep }}" onClick="{{ nedChk }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-chk"/></svg></button><button type="button" class="ib" aria-label="Link a verse" style="color:var(--ref)" onMouseDown="{{ nedKeep }}" onClick="{{ nedLink }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-link"/></svg></button><span class="gap"></span><button type="button" class="ib" aria-label="Redo" disabled="{{ nedNoRedo }}" onMouseDown="{{ nedKeep }}" onClick="{{ nedRedo }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-redo"/></svg></button><sc-if value="{{ nedShowKb }}"><button type="button" class="ib" aria-label="Hide keyboard" onMouseDown="{{ nedKeep }}" onClick="{{ nedHideKb }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-kbd"/></svg></button></sc-if></div>
+<div class="ned-bar" role="toolbar" aria-label="Note tools"><button type="button" class="ib aa" aria-label="Text format" aria-pressed="{{ nedPanAa }}" onMouseDown="{{ nedKeep }}" onClick="{{ nedAa }}">Aa</button><button type="button" class="ib" aria-label="Checklist" aria-pressed="{{ nedOnChk }}" onMouseDown="{{ nedKeep }}" onClick="{{ nedChk }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-chk"/></svg></button><button type="button" class="ib" aria-label="Add photo, video, voice note or file" onMouseDown="{{ nedKeep }}" onClick="{{ nedAttOpen }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="ib" aria-label="Draw or write by hand" onMouseDown="{{ nedKeep }}" onClick="{{ nedDrawNew }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-pen"/></svg></button><button type="button" class="ib" aria-label="Link a verse" style="color:var(--ref)" onMouseDown="{{ nedKeep }}" onClick="{{ nedLink }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-link"/></svg></button><span class="gap"></span><button type="button" class="ib" aria-label="Redo" disabled="{{ nedNoRedo }}" onMouseDown="{{ nedKeep }}" onClick="{{ nedRedo }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-redo"/></svg></button><sc-if value="{{ nedShowKb }}"><button type="button" class="ib" aria-label="Hide keyboard" onMouseDown="{{ nedKeep }}" onClick="{{ nedHideKb }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-kbd"/></svg></button></sc-if></div>
 <sc-if value="{{ nedPanAa }}"><div class="ned-pan" role="group" aria-label="Text format">
 <div class="ned-sty" role="group" aria-label="Text style"><sc-for list="{{ nedStyles }}" as="b" hint-placeholder-count="5"><button type="button" aria-pressed="{{ b.on }}" onMouseDown="{{ nedKeep }}" onClick="{{ b.go }}" style="{{ b.st }}">{{ b.name }}</button></sc-for></div>
 <div class="ned-row"><div class="ned-grp"><sc-for list="{{ nedInl }}" as="b" hint-placeholder-count="4"><button type="button" aria-label="{{ b.name }}" aria-pressed="{{ b.on }}" onMouseDown="{{ nedKeep }}" onClick="{{ b.go }}"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="{{ b.ic }}"/></svg></button></sc-for></div><div class="ned-grp" style="flex:.55"><sc-for list="{{ nedBlk }}" as="b" hint-placeholder-count="2"><button type="button" aria-label="{{ b.name }}" aria-pressed="{{ b.on }}" onMouseDown="{{ nedKeep }}" onClick="{{ b.go }}"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="{{ b.ic }}"/></svg></button></sc-for></div></div>
@@ -399,7 +433,12 @@ body{margin:0}
 </div></sc-if>
 <sc-if value="{{ nedMenuOpen }}"><button type="button" class="ned-mscr" aria-label="Close menu" onClick="{{ nedMenuT }}"></button><div class="ned-menu" role="menu" aria-label="Note actions"><button type="button" role="menuitem" onClick="{{ nedTplOpen }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-tpl"/></svg>Template</button><button type="button" role="menuitem" onClick="{{ nedShare }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-share"/></svg>Share</button><button type="button" role="menuitem" onClick="{{ nedCopy }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-copy"/></svg>Copy text</button><button type="button" role="menuitem" onClick="{{ nedExport }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-exp"/></svg>Export as Markdown</button><div class="sep"></div><button type="button" role="menuitem" class="dg" onClick="{{ noteDelete }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i28"/></svg>Delete note</button></div></sc-if>
 <sc-if value="{{ nedTplSheet }}"><button type="button" class="scrim" aria-label="Close templates" onClick="{{ nedTplClose }}"></button><div class="sheet" role="dialog" aria-label="Templates"><span class="grab" aria-hidden="true"></span><div class="sh-head"><h2 class="sh-title h1">Templates</h2><button type="button" class="ib" aria-label="Close" onClick="{{ nedTplClose }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div><p class="muted" style="margin:-6px 20px 8px;font-size:13px">{{ nedTplCtx }}</p><div class="ntpl-list"><sc-for list="{{ nedTplGroups }}" as="g" hint-placeholder-count="3"><h3 class="lbl" style="margin:14px 20px 4px">{{ g.name }}</h3><sc-for list="{{ g.items }}" as="t" hint-placeholder-count="4"><button type="button" class="ntpl-row {{ t.cls }}" aria-pressed="{{ t.on }}" onClick="{{ t.go }}"><span class="ntpl-ti" aria-hidden="true">{{ t.ab }}</span><span style="flex:1;min-width:0"><span class="ntpl-n" style="display:block">{{ t.name }}</span><span class="ntpl-d" style="display:block">{{ t.desc }}</span></span></button></sc-for></sc-for></div></div></sc-if>
+<sc-if value="{{ nedAttOn }}"><button type="button" class="scrim" aria-label="Close" onClick="{{ nedAttClose }}"></button><div class="sheet" role="dialog" aria-label="Add to note"><span class="grab" aria-hidden="true"></span><div class="sh-head"><h2 class="sh-title h1">Add to note</h2><button type="button" class="ib" aria-label="Close" onClick="{{ nedAttClose }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="natt-grid"><sc-for list="{{ nedAttTiles }}" as="a" hint-placeholder-count="5"><button type="button" class="natt-tile" onClick="{{ a.go }}"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="{{ a.ic }}"/></svg>{{ a.name }}</button></sc-for></div><p class="muted" style="margin:4px 20px calc(18px + env(safe-area-inset-bottom));font-size:13px">{{ nedStoreLine }}</p></div></sc-if>
+<sc-if value="{{ nedRecOn }}"><div class="scrim" aria-hidden="true"></div><div class="sheet" role="dialog" aria-label="Voice note"><span class="grab" aria-hidden="true"></span><div class="sh-head"><h2 class="sh-title h1">Voice note</h2></div><div class="nrec"><div class="nrec-t" role="timer" aria-live="off">{{ nedRecTime }}</div><p class="muted" style="margin:0;font-size:14px">{{ nedRecMsg }}</p><div class="npk-btns" style="border:0;padding:8px 0 0;width:100%"><button type="button" class="pill" onClick="{{ nedRecCancel }}">Cancel</button><button type="button" class="pill pri" onClick="{{ nedRecStop }}">{{ nedRecStopLabel }}</button></div></div></div></sc-if>
+<sc-if value="{{ nedDrawOn }}"><div class="ndraw-page {{ nedDarkCls }}" role="dialog" aria-label="Drawing"><div class="hd"><button type="button" class="ib" aria-label="Close without saving" onClick="{{ nedDrawCancel }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button><h2 class="pg-title h1" style="flex:1">Drawing</h2><button type="button" class="ib" aria-label="Undo stroke" onClick="{{ nedDrawUndo }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-undo"/></svg></button><button type="button" class="pill pri ned-done" onClick="{{ nedDrawDone }}">Done</button></div><div class="ndraw-host" ref="{{ setDrawHost }}"></div><div class="ndraw-tray"><div class="ndraw-tools" role="radiogroup" aria-label="Tool"><sc-for list="{{ nedDrawTools }}" as="t" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ t.on }}" class="ndraw-tool" onClick="{{ t.go }}"><span class="tp" style="height:{{ t.h }};background:{{ t.bg }}"></span>{{ t.name }}</button></sc-for></div><div class="ndraw-cols" role="radiogroup" aria-label="Colour"><sc-for list="{{ nedDrawCols }}" as="c" hint-placeholder-count="6"><button type="button" role="radio" aria-checked="{{ c.on }}" aria-label="{{ c.name }}" class="ndraw-col" onClick="{{ c.go }}"><i style="background:{{ c.bg }}"></i></button></sc-for></div><label class="ndraw-w"><span>Width</span><input type="range" min="1" max="12" step="1" value="{{ nedDrawW }}" onInput="{{ nedDrawWSet }}" onChange="{{ nedDrawWSet }}" aria-label="Pen width"><span>{{ nedDrawW }}</span></label></div></div></sc-if>
+<sc-if value="{{ nedPickOn }}"><button type="button" class="scrim" aria-label="Close" onClick="{{ nedPickClose }}"></button><div class="sheet" role="dialog" aria-label="{{ nedPickTitle }}"><span class="grab" aria-hidden="true"></span><div class="sh-head"><div style="flex:1;min-width:0"><span class="lbl" style="color:var(--ent)">{{ nedPickKind }}</span><h2 class="sh-title h1" style="margin:0">{{ nedPickTitle }}</h2></div><button type="button" class="ib" aria-label="Close" onClick="{{ nedPickClose }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div><div role="radiogroup" aria-label="{{ nedPickTitle }}" style="overflow-y:auto"><sc-for list="{{ nedPickRows }}" as="r" hint-placeholder-count="4"><button type="button" role="radio" class="npk-row {{ r.cls }}" aria-checked="{{ r.on }}" onClick="{{ r.go }}"><span class="npk-rd" aria-hidden="true"></span><span style="flex:1;min-width:0"><span class="npk-n">{{ r.name }}</span><span class="npk-d">{{ r.desc }}</span></span><span class="npk-m">{{ r.tag }}</span></button></sc-for></div><div class="npk-btns"><button type="button" class="pill" onClick="{{ nedPickNo }}">{{ nedPickNoLabel }}</button><button type="button" class="pill pri" onClick="{{ nedPickYes }}">{{ nedPickYesLabel }}</button></div></div></sc-if>
 </div></sc-if>
+<sc-if value="{{ onNTrash }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1" style="flex:1">Recently deleted</h2><sc-if value="{{ hasNTrash }}"><button type="button" class="pill" style="margin-right:6px;color:var(--danger)" onClick="{{ nTrashEmpty }}">Delete all</button></sc-if></div><div class="pbody"><p class="muted" style="margin:0;font-size:14px">Deleted notes stay here for 30 days, then they are removed for good. Everything stays on this phone.</p><sc-for list="{{ nTrashRows }}" as="t" hint-placeholder-count="2"><div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-weight:600;font-size:16px">{{ t.title }}</span><span class="muted" style="font-size:13px">{{ t.meta }}</span><span class="clip2 muted" style="font-size:14px;line-height:1.45">{{ t.body }}</span><div style="display:flex;gap:10px;margin-top:8px"><button type="button" class="pill" style="flex:1;color:var(--danger)" onClick="{{ t.kill }}">Delete forever</button><button type="button" class="pill pri" style="flex:1" onClick="{{ t.restore }}">Restore</button></div></div></sc-for><sc-if value="{{ noNTrash }}"><p class="muted" style="margin:24px 0;text-align:center">Nothing here. Deleted notes show up here for 30 days.</p></sc-if></div></div></sc-if>
 <sc-if value="{{ onPlayer }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">Listen</h2></div><div class="pbody" style="gap:22px">
 <p class="lbl" style="text-align:center;margin-top:12px">{{ playTitle }}</p>
 <p class="lit" style="margin:0;font-size:22px;line-height:1.6;text-align:center;min-height:180px">{{ playText }}</p>
@@ -722,7 +761,7 @@ async function readDocx(buf){
 // ---- keep imported books on the phone (IndexedDB, works offline) ----
 const VDB = {
   db: null,
-  open(){ if (!this.db) this.db = new Promise((res, rej) => { const r = indexedDB.open('verbo-lib', 1); r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('works'); d.createObjectStore('meta'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return this.db; },
+  open(){ if (!this.db) this.db = new Promise((res, rej) => { const r = indexedDB.open('verbo-lib', 2); r.onupgradeneeded = () => { const d = r.result; ['works', 'meta', 'files'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return this.db; },
   async get(st, k){ const d = await this.open(); return new Promise((res, rej) => { const q = d.transaction(st).objectStore(st).get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
   async put(st, k, v){ const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'); t.objectStore(st).put(v, k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Not enough space')); }); },
   async del(st, k){ const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'); t.objectStore(st).delete(k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
@@ -1229,6 +1268,7 @@ class Component extends DCLogic {
   async loadLib(){
     try { const list = await VDB.get('meta', 'libUser'); if (list && list.length) { const have = {}; (this.state.libUser || []).forEach(x => { have[x.id] = 1; }); this.setState({ libUser: list.filter(x => !have[x.id]).concat(this.state.libUser || []) }); } } catch (e) {}
     try { const hh = await VDB.get('meta', 'hls'); if (hh && hh.length) { const have = {}; (this.state.hls || []).forEach(x => { have[x.id] = 1; }); this.setState({ hls: hh.filter(x => !have[x.id]).concat(this.state.hls || []) }); } } catch (e) {}
+    try { const tt = await VDB.get('meta', 'ntrash'); if (Array.isArray(tt)) this.setState({ ntrash: tt.filter(x => Date.now() - (x.deletedAt || 0) < 30 * 864e5) }); } catch (e) {}
     let allN = null; try { allN = await VDB.get('meta', 'notes'); if (Array.isArray(allN)) this.setState({ notes: allN }); } catch (e) {}
     if (!Array.isArray(allN)) try { const nn = await VDB.get('meta', 'wnotes'); if (nn && nn.length) { const have = {}; this.state.notes.forEach(x => { have[x.id] = 1; }); this.setState({ notes: nn.filter(x => !have[x.id]).concat(this.state.notes) }); } } catch (e) {}
     try { const bb = await VDB.get('meta', 'bms'); if (bb && bb.length) { const have = {}; (this.state.bms || []).forEach(x => { have[x.id] = 1; }); this.setState({ bms: bb.filter(x => !have[x.id]).concat(this.state.bms || []) }); } } catch (e) {}
@@ -1258,6 +1298,7 @@ class Component extends DCLogic {
     const s = this.state; if (!this._luLoaded) return;
     if (s.hls !== this._lastHL) { this._lastHL = s.hls; VDB.put('meta', 'hls', s.hls).catch(() => this.toast('Could not save your highlights')); }
     if (s.bms !== this._lastBM) { this._lastBM = s.bms; VDB.put('meta', 'bms', s.bms).catch(() => {}); }
+    if (s.ntrash !== this._lastNT && s.ntrash) { this._lastNT = s.ntrash; VDB.put('meta', 'ntrash', s.ntrash).catch(() => {}); }
     if (s.notes !== this._lastN) { this._lastN = s.notes; VDB.put('meta', 'notes', s.notes).catch(() => this.toast('Could not save your notes on this phone')); VDB.put('meta', 'wnotes', s.notes.filter(n => n.work)).catch(() => {}); }
     if (s.libUser === this._lastLU) return; this._lastLU = s.libUser; clearTimeout(this._luT);
     this._luT = setTimeout(() => { VDB.put('meta', 'libUser', this.state.libUser || []).catch(() => this.toast('Could not save your library on this phone')); }, 300);
@@ -2175,18 +2216,21 @@ class Component extends DCLogic {
     el.innerHTML = this.nedHtmlOf(e);
     if (!el.innerHTML.trim()) el.innerHTML = '<p><br></p>';
     host.appendChild(el); this._nedEl = el;
-    setTimeout(() => this.setState({ nedStatus: (e.html || e.body) ? 'Saved' : '', nedAa: false, nedMenu: false, nedTplSheet: false, nedAct: {}, nedHistAt: '0:1' }), 0);
+    if (e.autoTitle) setTimeout(() => { const ed = this.state.edit; if (ed && ed.id === e.id && ed.autoTitle) this.setState({ edit: Object.assign({}, ed, { title: '', autoTitle: false }) }); }, 0);
+    setTimeout(() => this.setState({ nedStatus: (e.html || e.body) ? 'Saved' : '', nedAa: false, nedMenu: false, nedTplSheet: false, nedAct: {}, nedHistAt: '0:1', nedPick: null }), 0);
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (x) {}
     this._nedHist = { list: [{ html: el.innerHTML, off: 0 }], at: 0 };
     this._nedLast = el.innerHTML;
-    el.addEventListener('input', () => { this.nedWrap(); this.nedRefSync(); this.nedLinkCaret(); this.nedTidyChk(); this.nedDirty(); });
+    el.addEventListener('input', () => { this.nedWrap(); this.nedRefSync(); this.nedEntSync(); this.nedLinkCaret(); this.nedTidyChk(); this.nedDirty(); clearTimeout(this._nedEntT); this._nedEntT = setTimeout(() => this.nedEntLink(false), 500); });
     el.addEventListener('keydown', ev => this.nedKey(ev));
     el.addEventListener('click', ev => this.nedClick(ev));
     el.addEventListener('focus', () => { if (!this.state.nedFocus) this.setState({ nedFocus: true }); });
-    el.addEventListener('blur', () => { const sl = window.getSelection(); if (sl && sl.rangeCount && el.contains(sl.getRangeAt(0).startContainer)) this._nedRange = sl.getRangeAt(0).cloneRange(); setTimeout(() => { if (document.activeElement !== el && this.state.nedFocus) this.setState({ nedFocus: false }); }, 120); this.nedLinkify(true); });
+    el.addEventListener('blur', () => { const sl = window.getSelection(); if (sl && sl.rangeCount && el.contains(sl.getRangeAt(0).startContainer)) this._nedRange = sl.getRangeAt(0).cloneRange(); setTimeout(() => { if (document.activeElement !== el && this.state.nedFocus) this.setState({ nedFocus: false }); }, 120); this.nedLinkify(true); this.nedEntLink(true); });
     if (!this._nedSel) { this._nedSel = () => { const el2 = this._nedEl, sel = window.getSelection(); if (el2 && sel && sel.rangeCount && el2.contains(sel.getRangeAt(0).startContainer)) { this._nedRange = sel.getRangeAt(0).cloneRange(); this.nedState(); } }; document.addEventListener('selectionchange', this._nedSel); }
     if (!this._nedVV && window.visualViewport) { this._nedVV = () => { const vv = window.visualViewport, kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); document.documentElement.style.setProperty('--ned-kb', (kb > 60 ? kb : 0) + 'px'); }; window.visualViewport.addEventListener('resize', this._nedVV); window.visualViewport.addEventListener('scroll', this._nedVV); }
     this.nedLinkify(true);
+    this.nedFact().then(fx => { if (fx && this._nedEl === el) this.nedEntLink(true); });
+    this.nedHydrate();
   }
   nedKeep(ev){ if (ev && ev.preventDefault) ev.preventDefault(); }
   nedFocus(){
@@ -2239,12 +2283,12 @@ class Component extends DCLogic {
   nedSave(fin){
     const el = this._nedEl, s = this.state, e = s.edit; if (!e) return;
     let html = e.html || '', body = e.body || '';
-    if (el && this._nedId === e.id) { html = el.innerHTML; if (html === '<br>') html = ''; body = this.nedText(el); }
+    if (el && this._nedId === e.id) { if (el.querySelector('figure.natt [src]')) { const cl = el.cloneNode(true); cl.querySelectorAll('figure.natt [src]').forEach(m => m.removeAttribute('src')); cl.querySelectorAll('.natt-miss').forEach(m => m.remove()); html = cl.innerHTML; } else html = el.innerHTML; if (html === '<br>') html = ''; body = this.nedText(el); }
     clearTimeout(this._nedSaveT);
-    const exists = s.notes.some(n => n.id === e.id), blank = !body.trim() && !(e.title || '').trim() && !e.quote && !(el && el.querySelector('hr,ul.chk,ol'));
+    const exists = s.notes.some(n => n.id === e.id), blank = !body.trim() && !(e.title || '').trim() && !e.quote && !(el && el.querySelector('hr,ul.chk,ol,figure'));
     if (blank) { if (exists) this.setState({ notes: s.notes.filter(n => n.id !== e.id), nedStatus: '' }); else if (s.nedStatus) this.setState({ nedStatus: '' }); return; }
     const ed = Object.assign({}, e, { html: html, body: body });
-    const note = Object.assign({}, ed, { title: (e.title || '').trim() || body.split('\n')[0].slice(0, 60) || 'Untitled note', when: 'Just now' });
+    const own = (e.title || '').trim(), note = Object.assign({}, ed, { title: own || body.split('\n')[0].slice(0, 60) || 'Untitled note', autoTitle: !own, when: 'Just now' });
     const notes = exists ? s.notes.map(n => n.id === e.id ? note : n) : [note].concat(s.notes);
     this.setState({ edit: ed, notes: notes, nedStatus: 'Saved' });
   }
@@ -2323,6 +2367,10 @@ class Component extends DCLogic {
   nedClick(ev){
     const t = ev.target, el = this._nedEl;
     const xb = t.closest && t.closest('[data-act="del"]'); if (xb && el.contains(xb)) { ev.preventDefault(); this.nedTplRemove(xb.closest('section.ntpl')); return; }
+    const fx0 = t.closest && t.closest('[data-act="fdel"]'); if (fx0 && el.contains(fx0)) { ev.preventDefault(); this.nedBlockRemove(fx0.closest('figure')); return; }
+    const fo = t.closest && t.closest('[data-act="fopen"]'); if (fo && el.contains(fo)) { ev.preventDefault(); this.nedFileOpen(fo.closest('figure')); return; }
+    const dr = t.closest && t.closest('figure.ndraw'); if (dr && el.contains(dr)) { ev.preventDefault(); this.nedDrawOpen(dr); return; }
+    const en = t.closest && t.closest('span.ent,span.amb'); if (en && el.contains(en)) { ev.preventDefault(); if (en.classList.contains('amb') || en.getAttribute('data-amb')) this.nedPickOpen(en); else { const id = en.getAttribute('data-id'); el.blur(); if (this.nedFactPut(id)) this.lkOpen('ent', id); else this.nedFact().then(() => { if (this.nedFactPut(id)) this.lkOpen('ent', id); }); } return; }
     const rf = t.closest && t.closest('span.ref'); if (rf && el.contains(rf)) { ev.preventDefault(); const q = rf.getAttribute('data-r') || rf.textContent; el.blur(); this.lkOpen('ref', q); return; }
     const li = t.closest && t.closest('ul.chk > li'); if (li && el.contains(li)) { const b = li.getBoundingClientRect(); if (ev.clientX - b.left < 30) { ev.preventDefault(); this.nedRecord(); li.setAttribute('data-done', li.getAttribute('data-done') === '1' ? '0' : '1'); this.nedRecord(); this.nedDirty(true); } }
   }
@@ -2354,6 +2402,220 @@ class Component extends DCLogic {
     hits.forEach(h => { if (h.i < at) return; frag.appendChild(document.createTextNode(txt.slice(at, h.i))); const sp = document.createElement('span'); sp.className = 'ref'; sp.setAttribute('data-r', h.q); sp.textContent = h.t; frag.appendChild(sp); at = h.i + h.t.length; });
     last = document.createTextNode(txt.slice(at)); frag.appendChild(last); pe.replaceChild(frag, tn);
     this.nedPutCaret(last, co - at); return true;
+  }
+  // ---------- media and drawing in notes ----------
+  nedGcLater(notes){
+    const ids = []; (notes || []).forEach(n => { String(n.html || '').replace(/data-file="([^"]+)"/g, (m, id) => { ids.push(id); return m; }); }); if (!ids.length) return;
+    setTimeout(() => { const live = JSON.stringify((this.state.notes || []).concat(this.state.ntrash || []).map(n => n.html || '')); ids.forEach(id => { if (live.indexOf(id) < 0) VDB.del('files', id).catch(() => {}); }); }, 7000);
+  }
+  nedFileId(){ return 'nf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  nedSize(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  nedInsertBlock(node){
+    const el = this.nedFocus(); if (!el) return; this.nedRecord();
+    const sel = window.getSelection(); let blk = sel.rangeCount ? this.nedBlockOf(sel.getRangeAt(0).startContainer) : null;
+    while (blk && blk.parentNode !== el && !(blk.parentNode && blk.parentNode.nodeName === 'SECTION')) blk = blk.parentNode;
+    if (blk && blk.parentNode) { const empty = !(blk.textContent || '').trim() && blk.nodeName === 'P'; blk.parentNode.insertBefore(node, blk.nextSibling); if (empty) blk.remove(); }
+    else el.appendChild(node);
+    if (!node.nextElementSibling || node.nextElementSibling.nodeName !== 'P') { const p = document.createElement('p'); p.innerHTML = '<br>'; node.parentNode.insertBefore(p, node.nextSibling); }
+    const p2 = node.nextElementSibling; const r = document.createRange(); r.setStart(p2, 0); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); this._nedRange = r.cloneRange();
+    this.nedRecord(); this.nedDirty(true);
+  }
+  nedFigure(kind, id, name, size, type){
+    const f = document.createElement('figure'); f.className = 'natt'; f.contentEditable = 'false'; f.setAttribute('data-kind', kind); f.setAttribute('data-file', id); f.setAttribute('data-name', name || ''); f.setAttribute('data-size', String(size || 0)); f.setAttribute('data-type', type || '');
+    const lab = kind === 'img' ? 'photo' : kind === 'vid' ? 'video' : kind === 'aud' ? 'voice note' : 'file';
+    f.innerHTML = (kind === 'img' ? '<img alt="Photo">' : kind === 'vid' ? '<video controls playsinline preload="metadata"></video>' : kind === 'aud' ? '<audio controls preload="metadata"></audio>' : '<div class="natt-file" data-act="fopen" role="button" tabindex="0"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-n-file"/></svg><span>' + this.nedEsc(name || 'File') + '<small>' + this.nedSize(size || 0) + ' · tap to open</small></span></div>') + '<button type="button" class="natt-x" data-act="fdel" aria-label="Remove this ' + lab + '">\u00D7</button>';
+    return f;
+  }
+  async nedHydrate(){
+    const el = this._nedEl; if (!el) return; this._nedUrls = this._nedUrls || {};
+    for (const f of [].slice.call(el.querySelectorAll('figure.natt[data-file]'))) {
+      const id = f.getAttribute('data-file'), m = f.querySelector('img,video,audio'); if (!m || m.getAttribute('src')) continue;
+      let u = this._nedUrls[id]; if (!u) { try { const b = await VDB.get('files', id); if (b) { u = URL.createObjectURL(b); this._nedUrls[id] = u; } } catch (x) {} }
+      if (u) m.setAttribute('src', u); else if (!f.querySelector('.natt-miss')) f.insertAdjacentHTML('afterbegin', '<p class="natt-miss muted" style="margin:0;padding:12px 52px 12px 14px;font-size:14px">This file is not on this phone.</p>');
+    }
+  }
+  nedPickFiles(accept, capture, multi){
+    const i = document.createElement('input'); i.type = 'file'; if (accept) i.accept = accept; if (capture) i.setAttribute('capture', capture); if (multi) i.multiple = true;
+    i.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(i);
+    i.addEventListener('change', () => { const fs = [].slice.call(i.files || []); i.remove(); this.nedAddFiles(fs); }, { once: true });
+    this.setState({ nedAtt: false }); i.click();
+  }
+  async nedShrink(file){
+    if (!/^image\/(jpeg|png|webp|heic|heif)/i.test(file.type) || file.size < 600000) return file;
+    try { const bmp = await createImageBitmap(file); const k = Math.min(1, 2048 / Math.max(bmp.width, bmp.height)); if (k >= 1 && file.size < 2500000) return file;
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); return b || file; } catch (x) { return file; }
+  }
+  async nedAddFiles(fs){
+    for (const f0 of fs) {
+      if (f0.size > 100 * 1048576) { this.toast(f0.name + ' is over 100 MB. It was not added.'); continue; }
+      const kind = /^image\//.test(f0.type) ? 'img' : /^video\//.test(f0.type) ? 'vid' : /^audio\//.test(f0.type) ? 'aud' : 'file';
+      const f = kind === 'img' ? await this.nedShrink(f0) : f0, id = this.nedFileId();
+      try { await VDB.put('files', id, f); } catch (x) { this.toast('Not enough space on this phone to add ' + (f0.name || 'this file') + '.'); continue; }
+      const fig = this.nedFigure(kind, id, f0.name, f.size, f.type || f0.type); this.nedInsertBlock(fig);
+    }
+    this.nedHydrate();
+  }
+  async nedFileOpen(fig){ const id = fig.getAttribute('data-file'); try { const b = await VDB.get('files', id); if (!b) { this.toast('This file is not on this phone.'); return; } const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } catch (x) { this.toast('Could not open the file'); } }
+  nedBlockRemove(fig){
+    const el = this._nedEl; if (!el || !fig) return; this.nedRecord(); const html0 = el.innerHTML, lab = fig.classList.contains('ndraw') ? 'Drawing' : ({ img: 'Photo', vid: 'Video', aud: 'Voice note' })[fig.getAttribute('data-kind')] || 'File';
+    fig.remove(); this.nedRecord(); this.nedDirty(true);
+    this.toastAct(lab + ' removed', 'Undo', () => { if (!this._nedEl) return; this.nedRecord(); this._nedEl.innerHTML = html0; this.nedHydrate(); this.nedRecord(); this.nedDirty(true); });
+  }
+  async nedStoreLine(){ try { const e = await navigator.storage.estimate(); this.setState({ nedStore: 'Verbo uses ' + this.nedSize(e.usage || 0) + ' on this phone. Photos are made smaller. Files over 100 MB are not added.' }); } catch (x) { this.setState({ nedStore: 'Everything you add stays on this phone.' }); } }
+  // voice
+  async nedRecStart(){
+    this.setState({ nedAtt: false });
+    if (!navigator.mediaDevices || !window.MediaRecorder) { this.toast('Voice notes are not available in this browser'); return; }
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (x) { this.toast('Verbo needs microphone access to record. You can allow it in Settings.'); return; }
+    const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    const rec = new MediaRecorder(st, mime ? { mimeType: mime } : undefined), chunks = []; this._nedRec = { rec: rec, st: st, chunks: chunks, t0: Date.now(), keep: true };
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = async () => { st.getTracks().forEach(t => t.stop()); clearInterval(this._nedRecT); const R = this._nedRec; this._nedRec = null; this.setState({ nedRec: null }); if (!R || !R.keep || !chunks.length) return; const type = rec.mimeType || mime || 'audio/webm'; const b = new Blob(chunks, { type: type }); const d = new Date(); const name = 'Voice note ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + (/mp4/.test(type) ? '.m4a' : '.webm'); const f = new File([b], name, { type: type }); await this.nedAddFiles([f]); };
+    rec.start(1000); this.setState({ nedRec: { s: 0 } }); this._nedRecT = setInterval(() => { const R = this._nedRec; if (!R) return; const sec = Math.floor((Date.now() - R.t0) / 1000); this.setState({ nedRec: { s: sec } }); if (sec >= 600) this.nedRecEnd(true); }, 500);
+  }
+  nedRecEnd(keep){ const R = this._nedRec; if (!R) { this.setState({ nedRec: null }); return; } R.keep = keep; try { R.rec.stop(); } catch (x) { this.setState({ nedRec: null }); } }
+  // drawing
+  nedDrawOpen(fig){
+    const id = fig ? fig.getAttribute('data-file') : this.nedFileId(); this._nedDrawFig = fig || null;
+    const go = strokes => { this._nedDraw = { id: id, strokes: strokes || [], tool: 'pen', col: 'ink', w: 3 }; if (this._nedEl) this._nedEl.blur(); this.setState({ nedDraw: { tool: 'pen', col: 'ink', w: 3, n: 0 } }); };
+    if (fig) VDB.get('files', id).then(j => go(j && j.strokes)).catch(() => go([])); else go([]);
+  }
+  nedDrawMount(host){
+    if (!host || this._nedDrawHost === host) return; this._nedDrawHost = host; const D0 = this._nedDraw; if (!D0) return;
+    const c = document.createElement('canvas'); host.appendChild(c); this._nedDrawC = c;
+    const fit = () => { const r = host.getBoundingClientRect(), dp = window.devicePixelRatio || 1; c.width = Math.round(r.width * dp); c.height = Math.round(r.height * dp); this._nedDrawW = r.width; this._nedDrawH = r.height; this.nedDrawPaint(); };
+    fit(); this._nedDrawFit = fit; window.addEventListener('resize', fit);
+    let cur = null, penSeen = false;
+    const pt = e => { const r = c.getBoundingClientRect(); return [+(e.clientX - r.left).toFixed(1), +(e.clientY - r.top).toFixed(1), e.pressure && e.pressure !== 0.5 ? +e.pressure.toFixed(2) : 0.5]; };
+    c.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penSeen = true; else if (penSeen && e.pointerType === 'touch') return; e.preventDefault(); c.setPointerCapture(e.pointerId); const d = this._nedDraw; cur = { t: d.tool, c: d.col, w: d.w, p: [pt(e)] }; d.strokes.push(cur); this.nedDrawPaint(); });
+    c.addEventListener('pointermove', e => { if (!cur) return; e.preventDefault(); (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(x => cur.p.push(pt(x))); this.nedDrawPaint(); });
+    const end = () => { if (cur) { cur = null; this.setState({ nedDraw: Object.assign({}, this.state.nedDraw, { n: this._nedDraw.strokes.length }) }); } };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  }
+  nedDrawColor(k){ const v = getComputedStyle(this._nedDrawHost || document.body).getPropertyValue('--' + k).trim(); return k === 'gold' ? '#D9B65C' : (v || '#222'); }
+  nedDrawPaint(){
+    const c = this._nedDrawC, d = this._nedDraw; if (!c || !d) return; const g = c.getContext('2d'), dp = window.devicePixelRatio || 1;
+    g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, c.width, c.height); g.lineCap = 'round'; g.lineJoin = 'round';
+    d.strokes.forEach(st => { g.globalCompositeOperation = st.t === 'eraser' ? 'destination-out' : 'source-over'; g.globalAlpha = st.t === 'marker' ? 0.35 : 1; g.strokeStyle = this.nedDrawColor(st.c);
+      const P = st.p; if (P.length === 1) { g.beginPath(); g.arc(P[0][0], P[0][1], st.w / 2, 0, 7); g.fillStyle = g.strokeStyle; g.fill(); return; }
+      for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; g.lineWidth = st.t === 'marker' ? st.w * 4 : st.t === 'eraser' ? st.w * 5 : st.w * (0.6 + b[2] * 0.8); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } });
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+  nedDrawSvg(strokes, W, H){
+    const pen = strokes.filter(s => s.t !== 'eraser'); if (!pen.length) return '';
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; pen.forEach(s => s.p.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }));
+    const pad = 16; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad);
+    const path = P => P.map((p, i) => (i ? 'L' : 'M') + (p[0] - x0).toFixed(1) + ' ' + (p[1] - y0).toFixed(1)).join('') + (P.length === 1 ? 'l0.1 0' : '');
+    const mask = strokes.some(s => s.t === 'eraser') ? '<mask id="m' + Date.now().toString(36) + '"><rect width="100%" height="100%" fill="#fff"/>' + strokes.filter(s => s.t === 'eraser').map(s => '<path d="' + path(s.p) + '" stroke="#000" stroke-width="' + s.w * 5 + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>').join('') + '</mask>' : '';
+    const mid = mask ? mask.match(/id="([^"]+)"/)[1] : '';
+    return '<svg viewBox="0 0 ' + Math.round(x1 - x0) + ' ' + Math.round(y1 - y0) + '" role="img" aria-label="Drawing">' + (mask ? '<defs>' + mask + '</defs><g mask="url(#' + mid + ')">' : '<g>') + pen.map(s => '<path class="k-' + s.c + '" d="' + path(s.p) + '" stroke-width="' + (s.t === 'marker' ? s.w * 4 : s.w) + '"' + (s.t === 'marker' ? ' stroke-opacity="0.35"' : '') + ' fill="none" stroke-linecap="round" stroke-linejoin="round"/>').join('') + '</g></svg>';
+  }
+  async nedDrawSave(){
+    const d = this._nedDraw; if (!d) return; const svg = this.nedDrawSvg(d.strokes, this._nedDrawW || 390, this._nedDrawH || 500);
+    this.nedDrawClose();
+    const fig0 = this._nedDrawFig; this._nedDrawFig = null;
+    if (!svg) { if (fig0) this.nedBlockRemove(fig0); return; }
+    try { await VDB.put('files', d.id, { strokes: d.strokes }); } catch (x) {}
+    const f = document.createElement('figure'); f.className = 'ndraw'; f.contentEditable = 'false'; f.setAttribute('data-file', d.id); f.innerHTML = svg + '<button type="button" class="natt-x" data-act="fdel" aria-label="Remove this drawing">\u00D7</button>';
+    if (fig0 && fig0.isConnected) { this.nedRecord(); fig0.parentNode.replaceChild(f, fig0); this.nedRecord(); this.nedDirty(true); } else this.nedInsertBlock(f);
+  }
+  nedDrawClose(){ if (this._nedDrawFit) window.removeEventListener('resize', this._nedDrawFit); this._nedDrawHost = null; this._nedDrawC = null; this.setState({ nedDraw: null }); }
+  // ---------- people, places and events in notes ----------
+  nedFact(){
+    if (this._fx) return Promise.resolve(this._fx);
+    if (!this._fxP) this._fxP = fetch('data/fact.json').then(r => r.json()).then(d => {
+      const STOP = { On:1, So:1, There:1, Place:1, Put:1, God:1, South:1, Media:1, Field:1, East:1, Rock:1, River:1, Beer:1, Forest:1, Pool:1, Salt:1, Tower:1, Highway:1, Plain:1, Rocks:1, Angle:1, Sin:1, Destruction:1, Er:1, Ram:1, Ham:1, Throne:1, Skull:1, Ar:1, Mortar:1, Tidal:1, Sur:1, Ir:1, Nun:1, Pillars:1, Pavement:1, Mash:1, Ain:1, Ether:1, Hara:1, Nod:1, Judgment:1, Jose:1, West:1, North:1, Sea:1, Valley:1, Mount:1, Gate:1, City:1, House:1, Well:1, Hill:1 };
+      const list = [], by = {}, add = (n, i) => { if (!n || STOP[n] || n.length < 2) return; (by[n] = by[n] || []).indexOf(i) < 0 && by[n].push(i); };
+      (d.p || []).forEach((x, k) => list.push({ id: 'fp' + k, kind: 'Person', name: x[0], desc: x[1] || '', count: +x[2] || 0, verses: x[3] || [] }));
+      (d.pl || []).forEach((x, k) => list.push({ id: 'fl' + k, kind: 'Place', name: x[0], desc: x[1] || '', count: +x[2] || 0, verses: x[3] || [] }));
+      (d.ev || []).forEach((x, k) => list.push({ id: 'fe' + k, kind: 'Event', name: x[0], desc: '', count: (x[2] || []).length, verses: x[2] || [] }));
+      list.forEach((f, i) => {
+        if (f.kind === 'Event') { if (f.name.split(' ').length >= 2) add(f.name, i); return; }
+        const base = f.name.replace(/\s*\(.*\)\s*$/, '').trim(); add(base, i);
+        if (f.kind === 'Person') { const w = base.split(' '); if (w.length > 1 && /^[A-Z]/.test(w[0])) add(w[0], i); if (w.length === 2 && /^[A-Z]/.test(w[1])) add(w[1], i); }
+      });
+      const names = Object.keys(by).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      this._fx = { list: list, by: by, rx: new RegExp('(^|[^A-Za-z\u00C0-\u024F\'\u2019-])(' + names.join('|') + ')(?![A-Za-z\u00C0-\u024F-])', 'g') };
+      this._fxIx = {}; list.forEach((f, i) => { this._fxIx[f.id] = i; });
+      return this._fx;
+    }).catch(() => { this._fxP = null; return null; });
+    return this._fxP;
+  }
+  nedFactPut(id){
+    const fx = this._fx; if (!fx) return null; const f = fx.list[this._fxIx[id]]; if (!f) return null;
+    if (!this._fxFrozen) { try { entRx(); } catch (x) {} this._fxFrozen = true; }
+    if (!D.facts[id]) D.facts[id] = { kind: f.kind, name: f.name, paras: f.desc ? [f.desc] : [f.name + ' appears in ' + f.count + ' verses.'] };
+    return f;
+  }
+  get NED_AUTH(){ const R = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; }; return { 'John the Apostle': [42, 61, 62, 63, 65], 'Paul': R(44, 56), 'Peter': [59, 60], 'Simon Peter': [59, 60], 'Moses': R(0, 4), 'David': [18], 'Solomon': [19, 20, 21], 'Luke': [41, 43], 'John Mark': [40], 'Mark': [40], 'Matthew': [39], 'James (Brother of Jesus)': [58], 'Jude': [64], 'Isaiah': [22], 'Jeremiah': [23, 24], 'Ezekiel': [25], 'Daniel': [26] }; }
+  nedCtxRefs(){
+    const el = this._nedEl, e = this.state.edit || {}, out = [], add = q => { const m = /^(.*\S)\s+(\d+)(?::(\d+))?/.exec(q || ''); if (!m) return; const b = D.books.findIndex(x => x[0] === m[1]); if (b >= 0) out.push([b, +m[2]]); };
+    if (e.ref && e.ref !== 'No passage') add(e.ref);
+    if (el) el.querySelectorAll('span.ref').forEach(sp => add(sp.getAttribute('data-r')));
+    return out;
+  }
+  nedCands(name){
+    const fx = this._fx; if (!fx) return []; const ctx = this.nedCtxRefs();
+    const c = (fx.by[name] || []).map(i => fx.list[i]).map(f => {
+      let sc = Math.log(1 + f.count) / 4; const au = this.NED_AUTH[f.name];
+      if (au) ctx.forEach(r => { if (au.indexOf(r[0]) >= 0) sc += 4; });
+      ctx.forEach(r => { let hit = 0; f.verses.forEach(v => { const p = v.split('.'); if (+p[0] === r[0]) { hit = Math.max(hit, +p[1] === r[1] ? 5 : 2); } }); sc += hit; });
+      const d0 = (f.desc || '').replace(/\s*\([^)]*\)?/g, '').replace(/\s+/g, ' ').trim(), cut = d0.split(/(?<=[.;])\s/)[0] || '';
+      return { id: f.id, name: f.name, kind: f.kind, desc: (cut.length > 96 ? cut.slice(0, 94).replace(/\s+\S*$/, '') + '\u2026' : cut) || (f.kind + ', ' + f.count + ' verses'), score: sc };
+    }).sort((a, b) => b.score - a.score);
+    return c;
+  }
+  nedEntLink(all){
+    const el = this._nedEl, fx = this._fx; if (!el || !fx) return false;
+    const picks = (this.state.edit || {}).entPick || {}, isBook = n => D.books.some(b => b[0] === n);
+    const c0 = this.nedCaret(), cur = c0 && c0.n;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+    let changed = false;
+    nodes.forEach(tn => {
+      if (!all && tn === cur) return; const pe = tn.parentNode; if (!pe || (pe.closest && pe.closest('span.ref,span.ent,span.amb,[data-hint],.ntpl-h,h1,h2,h3,b,strong'))) return;
+      const txt = tn.nodeValue || ''; fx.rx.lastIndex = 0; let m, at = 0; const frag = document.createDocumentFragment(); let any = false;
+      while ((m = fx.rx.exec(txt))) {
+        const name = m[2], i0 = m.index + m[1].length, after = txt.slice(i0 + name.length);
+        if (isBook(name) && /^\s?\d/.test(after)) continue;
+        const pick = picks[name]; if (pick === '-') continue;
+        const ids = fx.by[name] || []; if (!ids.length) continue;
+        const sp = document.createElement('span'); sp.textContent = name; sp.setAttribute('data-name', name);
+        if (pick && this._fxIx[pick] != null) { sp.className = 'ent'; sp.setAttribute('data-id', pick); if (ids.length > 1) sp.setAttribute('data-amb', '1'); }
+        else if (ids.length === 1 && !isBook(name)) { sp.className = 'ent'; sp.setAttribute('data-id', fx.list[ids[0]].id); }
+        else if (ids.length > 1 && !isBook(name) && (() => { const cs = ids.map(i => fx.list[i].count).sort((a, b) => b - a); return cs[0] >= 50 && cs[0] >= 10 * (cs[1] || 0); })()) { const top = ids.slice().sort((a, b) => fx.list[b].count - fx.list[a].count)[0]; sp.className = 'ent'; sp.setAttribute('data-id', fx.list[top].id); }
+        else sp.className = 'amb';
+        frag.appendChild(document.createTextNode(txt.slice(at, i0))); frag.appendChild(sp); at = i0 + name.length; any = true;
+      }
+      if (!any) return; frag.appendChild(document.createTextNode(txt.slice(at))); pe.replaceChild(frag, tn); changed = true;
+    });
+    if (changed) { this.nedRecord(); this.nedDirty(true); }
+    return changed;
+  }
+  nedEntSync(){
+    const el = this._nedEl; if (!el) return false; let changed = false, off = null;
+    el.querySelectorAll('span.ent,span.amb').forEach(sp => {
+      const nm = sp.getAttribute('data-name') || '', txt = sp.textContent || '', nx = sp.nextSibling;
+      const intoRef = D.books.some(b => b[0] === txt) && nx && nx.nodeType === 3 && /^\s?\d/.test(nx.nodeValue || '');
+      if (txt !== nm || intoRef) { if (off == null) off = this.nedGetOff(); const p = sp.parentNode; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); changed = true; }
+    });
+    if (changed && off != null) this.nedSetOff(off);
+    return changed;
+  }
+  nedPickOpen(sp){
+    const name = sp.getAttribute('data-name') || sp.textContent; const go = () => { const c = this.nedCands(name); if (!c.length) return; const cur = sp.getAttribute('data-id') || ''; this._nedPickSp = sp; this.setState({ nedPick: { name: name, cands: c, sel: cur || c[0].id, cur: cur, likely: c.length > 1 && c[0].score - c[1].score >= 1.5 ? c[0].id : '' } }); };
+    if (this._nedEl) this._nedEl.blur(); if (this._fx) go(); else this.nedFact().then(go);
+  }
+  nedPickDo(link){
+    const pk = this.state.nedPick, el = this._nedEl; if (!pk || !el) { this.setState({ nedPick: null }); return; }
+    const picks = Object.assign({}, (this.state.edit || {}).entPick || {});
+    this.nedRecord();
+    const spans = [].slice.call(el.querySelectorAll('span.ent,span.amb')).filter(x => x.getAttribute('data-name') === pk.name);
+    if (link && pk.sel === pk.cur && pk.cur) { this.setState({ nedPick: null }); this.nedFactPut(pk.cur); this.lkOpen('ent', pk.cur); return; }
+    if (link && pk.sel && pk.sel !== '-') { spans.forEach(x => { x.className = 'ent'; x.setAttribute('data-id', pk.sel); x.setAttribute('data-amb', '1'); }); picks[pk.name] = pk.sel; }
+    else { spans.forEach(x => { const p = x.parentNode; while (x.firstChild) p.insertBefore(x.firstChild, x); p.removeChild(x); p.normalize(); }); picks[pk.name] = '-'; }
+    this.setState({ nedPick: null, edit: Object.assign({}, this.state.edit, { entPick: picks }) });
+    this.nedRecord(); this.nedDirty(true);
   }
   nedLinkify(all){
     const el = this._nedEl; if (!el || typeof scanRefs !== 'function') return; const sel = window.getSelection(), cur = sel && sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
@@ -2445,6 +2707,7 @@ class Component extends DCLogic {
     const inl = n => { let o = ''; n.childNodes.forEach(c => { if (c.nodeType === 3) o += c.nodeValue; else if (c.nodeType === 1) { const t = inl(c); const tg = c.nodeName; o += tg === 'B' || tg === 'STRONG' ? '**' + t + '**' : tg === 'I' || tg === 'EM' ? '*' + t + '*' : tg === 'S' || tg === 'STRIKE' ? '~~' + t + '~~' : tg === 'MARK' ? '==' + t + '==' : tg === 'BR' ? '' : t; } }); return o; };
     const out = []; if (e.title) out.push('# ' + e.title, ''); if (e.ref && e.ref !== 'No passage') out.push('_' + e.ref + '_', ''); if (e.quote) out.push('> ' + e.quote, '');
     const walk = (node, depth) => { node.childNodes.forEach(b => { if (b.nodeType !== 1) { const t = (b.nodeValue || '').trim(); if (t) out.push(t); return; } const tg = b.nodeName;
+      if (tg === 'FIGURE') { out.push(b.classList.contains('ndraw') ? '[Drawing]' : '[' + (({ img: 'Photo', vid: 'Video', aud: 'Voice note' })[b.getAttribute('data-kind')] || 'File') + ': ' + (b.getAttribute('data-name') || '') + ']'); return; }
       if (tg === 'SECTION') { walk(b, depth); return; } if (b.classList && b.classList.contains('ntpl-h')) return;
       if (tg === 'H1') out.push('## ' + inl(b)); else if (tg === 'H2') out.push('### ' + inl(b)); else if (tg === 'H3') out.push('#### ' + inl(b));
       else if (tg === 'BLOCKQUOTE') out.push('> ' + inl(b)); else if (tg === 'HR') out.push('---');
@@ -2463,8 +2726,9 @@ class Component extends DCLogic {
   nedDelete(){
     const s = this.state, e = s.edit; if (!e) return; clearTimeout(this._nedSaveT);
     const idx = s.notes.findIndex(n => n.id === e.id), kept = idx >= 0 ? s.notes[idx] : null;
-    this.setState({ notes: s.notes.filter(n => n.id !== e.id), nedMenu: false }); this._nedId = null; this.back();
-    if (kept) this.toastAct('Note deleted', 'Undo', () => { const cur = this.state.notes.slice(); cur.splice(Math.min(idx, cur.length), 0, kept); this.setState({ notes: cur }); this.toast('Note restored'); });
+    const tr = kept ? [Object.assign({}, kept, { deletedAt: Date.now() })].concat((s.ntrash || []).filter(x => x.id !== kept.id)) : (s.ntrash || []);
+    this.setState({ notes: s.notes.filter(n => n.id !== e.id), ntrash: tr, nedMenu: false }); this._nedId = null; this.back();
+    if (kept) this.toastAct('Moved to Recently deleted', 'Undo', () => { const cur = this.state.notes.slice(); cur.splice(Math.min(idx, cur.length), 0, kept); this.setState({ notes: cur, ntrash: (this.state.ntrash || []).filter(x => x.id !== kept.id) }); this.toast('Note restored'); });
     else this.toast('Note deleted');
   }
   toastAct(msg, label, fn){ clearTimeout(this._toastT); this.setState({ toast: msg, toastAct: { label: label, fn: fn } }); this._toastT = setTimeout(() => this.setState({ toast: null, toastAct: null }), 6000); }
@@ -2779,7 +3043,7 @@ class Component extends DCLogic {
       showNav: !top, navItems: navItems,
       // pages
       onLexicon: pg('lexicon'), onProfile: pg('profile'), onOffline: pg('offline'), onPlans: pg('plans'), onCalendar: pg('calendar'), onAbout: pg('about'),
-      onNote: pg('note'), onPlayer: pg('player'), onMemorize: pg('memorize'), onExplore: pg('explore'),
+      onNote: pg('note'), onNTrash: pg('ntrash'), onPlayer: pg('player'), onMemorize: pg('memorize'), onExplore: pg('explore'),
       goBack: () => { if (top === 'note') { if (this._nedEl) this.nedSave(true); else this.saveNote(); this.setState({ nedAa: false, nedMenu: false, nedTplSheet: false }); } this.back(); },
       // overlays
       ovMenu: ov === 'menu', ovSettings: ov === 'settings', ovPassage: ov === 'passage', ovVersion: ov === 'version', ovDisplay: ov === 'display',
@@ -2974,6 +3238,31 @@ class Component extends DCLogic {
           nedTplCtx: refOk ? 'For ' + (srcName || e.ref) : 'Pick a layout. Your text stays.',
           nedTplGroups: [grp('Start with', 'start'), grp('Study methods', 'study'), grp('Prayer and sermons', 'pray')],
           nedShare: () => this.nedShare(), nedCopy: () => { this.setState({ nedMenu: false }); this.nedCopyText(this.nedMd(), 'Copied the note'); }, nedExport: () => this.nedExport(),
+          ...(() => { const pk = s.nedPick; if (!pk) return { nedPickOn: false, nedPickRows: [], nedPickTitle: '', nedPickKind: '', nedPickClose: () => {}, nedPickNo: () => {}, nedPickYes: () => {}, nedPickNoLabel: '', nedPickYesLabel: '' };
+            const kinds = {}; pk.cands.forEach(c => { kinds[c.kind] = 1; }); const kind = Object.keys(kinds).length === 1 ? Object.keys(kinds)[0].toUpperCase() : 'PERSON OR PLACE';
+            const sel = id => () => this.setState({ nedPick: Object.assign({}, this.state.nedPick, { sel: id }) });
+            const rows = pk.cands.map(c => ({ name: c.name, desc: c.desc, tag: c.id === pk.likely ? 'Likely' : (c.id === pk.cur ? 'Linked' : (Object.keys(kinds).length > 1 ? c.kind : '')), on: pk.sel === c.id ? 'true' : 'false', cls: '', go: sel(c.id) }))
+              .concat([{ name: 'Not a ' + (kind === 'PLACE' ? 'place' : kind === 'PERSON' ? 'person' : 'name') + ' here', desc: 'A book name, or plain text. It stays unlinked in this note.', tag: '', on: pk.sel === '-' ? 'true' : 'false', cls: 'plain', go: sel('-') }]);
+            const isOpen = pk.cur && pk.sel === pk.cur;
+            return { nedPickOn: true, nedPickRows: rows, nedPickTitle: 'Which ' + pk.name + '?', nedPickKind: kind, nedPickClose: () => this.setState({ nedPick: null }),
+              nedPickNo: () => this.nedPickDo(false), nedPickYes: () => this.nedPickDo(pk.sel !== '-'), nedPickNoLabel: pk.cur ? 'Unlink' : 'Leave unlinked', nedPickYesLabel: pk.sel === '-' ? 'Done' : (isOpen ? 'Open' : 'Link') }; })(),
+          ...(() => { const tr = (s.ntrash || []), D0 = 864e5; return { hasNTrash: tr.length > 0, noNTrash: tr.length === 0, nTrashCount: String(tr.length), openNTrash: () => this.push('ntrash'),
+            nTrashEmpty: () => { const all = this.state.ntrash || []; this.setState({ ntrash: [] }); this.nedGcLater(all); this.toastAct('Deleted ' + all.length + (all.length === 1 ? ' note' : ' notes') + ' for good', 'Undo', () => this.setState({ ntrash: all.concat(this.state.ntrash || []) })); },
+            nTrashRows: tr.map(n => { const left = Math.max(1, 30 - Math.floor((Date.now() - (n.deletedAt || Date.now())) / D0)); return { title: n.title || 'Untitled note', meta: (n.ref && n.ref !== 'No passage' ? n.ref + ' · ' : '') + left + (left === 1 ? ' day' : ' days') + ' left', body: n.body || n.quote || '',
+              restore: () => { const r = Object.assign({}, n); delete r.deletedAt; this.setState({ ntrash: (this.state.ntrash || []).filter(x => x.id !== n.id), notes: [r].concat(this.state.notes.filter(x => x.id !== n.id)) }); this.toast('Note restored'); },
+              kill: () => { const all = this.state.ntrash || [], i = all.findIndex(x => x.id === n.id); this.setState({ ntrash: all.filter(x => x.id !== n.id) }); this.nedGcLater([n]); this.toastAct('Deleted for good', 'Undo', () => { const c = (this.state.ntrash || []).slice(); c.splice(Math.min(i, c.length), 0, n); this.setState({ ntrash: c }); }); } }; }) }; })(),
+          nedAttOn: !!s.nedAtt, nedAttOpen: () => { this.setState({ nedAtt: true, nedAa: false }); this.nedStoreLine(); }, nedAttClose: () => this.setState({ nedAtt: false }), nedStoreLine: s.nedStore || ' ',
+          nedAttTiles: [{ name: 'Photos', ic: '#i-n-photo', go: () => this.nedPickFiles('image/*', null, true) }, { name: 'Camera', ic: '#i-n-cam', go: () => this.nedPickFiles('image/*', 'environment', false) }, { name: 'Video', ic: '#i-n-vid', go: () => this.nedPickFiles('video/*', null, false) }, { name: 'Voice note', ic: '#i-n-mic', go: () => this.nedRecStart() }, { name: 'File', ic: '#i-n-file', go: () => this.nedPickFiles('', null, true) }],
+          nedRecOn: !!s.nedRec, nedRecTime: s.nedRec ? Math.floor(s.nedRec.s / 60) + ':' + String(s.nedRec.s % 60).padStart(2, '0') : '0:00', nedRecMsg: 'Recording. Up to 10 minutes.', nedRecStopLabel: 'Stop and add', nedRecStop: () => this.nedRecEnd(true), nedRecCancel: () => this.nedRecEnd(false),
+          nedDrawNew: () => { this.setState({ nedAa: false }); this.nedDrawOpen(null); },
+          ...(() => { const dw = s.nedDraw; if (!dw) return { nedDrawOn: false, nedDrawTools: [], nedDrawCols: [], nedDrawW: 3, setDrawHost: () => {}, nedDrawCancel: () => {}, nedDrawDone: () => {}, nedDrawUndo: () => {}, nedDrawWSet: () => {} };
+            const setD = o => { Object.assign(this._nedDraw, o); this.setState({ nedDraw: Object.assign({}, this.state.nedDraw, o) }); };
+            const cols = [['ink', 'Ink'], ['primary', 'Rose'], ['ref', 'Blue'], ['ent', 'Green'], ['word', 'Plum'], ['gold', 'Gold']];
+            return { nedDrawOn: true, setDrawHost: h => this.nedDrawMount(h), nedDrawCancel: () => { this._nedDrawFig = null; this.nedDrawClose(); }, nedDrawDone: () => this.nedDrawSave(),
+              nedDrawUndo: () => { const d = this._nedDraw; if (d && d.strokes.length) { d.strokes.pop(); this.nedDrawPaint(); this.setState({ nedDraw: Object.assign({}, this.state.nedDraw, { n: d.strokes.length }) }); } },
+              nedDrawTools: [['pen', 'Pen', '52px', 'var(--ink)'], ['marker', 'Marker', '40px', '#F2DC7A'], ['eraser', 'Eraser', '32px', '#F2C6CF']].map(t => ({ name: t[1], h: t[2], bg: t[3], on: dw.tool === t[0] ? 'true' : 'false', go: () => setD({ tool: t[0] }) })),
+              nedDrawCols: cols.map(c => ({ name: c[1], bg: c[0] === 'gold' ? '#D9B65C' : 'var(--' + c[0] + ')', on: dw.col === c[0] ? 'true' : 'false', go: () => setD({ col: c[0], tool: dw.tool === 'eraser' ? 'pen' : dw.tool }) })),
+              nedDrawW: dw.w, nedDrawWSet: ev => setD({ w: +ev.target.value || 3 }) }; })(),
           hasToastAct: !!s.toastAct, toastActLabel: s.toastAct ? s.toastAct.label : '', toastActGo: () => { const a = this.state.toastAct; clearTimeout(this._toastT); this.setState({ toast: null, toastAct: null }); if (a && a.fn) a.fn(); }
         };
       })(),
