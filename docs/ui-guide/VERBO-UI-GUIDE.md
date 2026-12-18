@@ -375,3 +375,9 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 - Book drawer: label BOOK in `--primary`, book title, "Chapter · page N of T", the paragraph as a `--tint` mark with a 3px `--primary` left edge, text before and after, Unlink and Open in book.
 - Reader mark: 8px `--primary` dot at the end of a linked paragraph, count in 11px `--primary` when more than one note. 28px button, labelled "N notes link here".
 - Add to note (reader): New note first (filled `--primary` badge), then the five latest notes.
+
+## Template builder (notes step 5)
+- Templates sheet (86% high): header with ⋯ (Manage templates) and close, context line, search field, groups Pinned, My templates, then built-in groups. Row: badge, name, tags "Default" (`--ok` on `--ok-tint`) and "Mine" (`--primary` on `--tint`), parts line, and a 44px star (filled `--primary` when pinned). "New template" row at the end in `--primary`.
+- Preview: back arrow, name, star; the template drawn as it will look, not editable; buttons Duplicate or Edit, and Use template.
+- Builder page: close (×), title, Save (`.pill.pri`). Name field, "Show for" segmented control, part cards (12 radius, `--line` border; open card has a `--primary` border; sub-parts indented 24px). Card: grip (drag), 32px type tile on `--chip`, title and a muted line with type, hint and item count. Open card: Title, Hint, Items stepper, chips Sub-part, ↑, ↓, Remove (`--danger`). "Add part" is a dashed 48px button. Delete template at the bottom for your own templates.
+- Manage page: Defaults (two menus), My templates (cards with Edit), Import and Share mine, then "Show in the list" with a switch per template.
