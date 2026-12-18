@@ -1415,7 +1415,7 @@ class Component extends DCLogic {
       book:'John', ch:3, sel:null, flash:null,
       studyScope:'verse', studyTab:'words', studyV:16, chapTab:'outline',
       pStep:'books', pBook:null, pTest:'all', pQuery:'',
-      query:'', sFilter:'all', recent:['jn 3:16','Nicodemus','love'],
+      query:'', qSet:'', sFilter:'all', recent:['jn 3:16','Nicodemus','love'],
       libFilter:'All', libQ:'', libView:'grid', libSort:'Recent', libRecent:['bsb'], libUser:[], libImp:null, hls:[], urSel:null, urHlId:null, urTab:'toc', urPage:true, urProg:'page', hap:(function () { try { return localStorage.getItem('verbo-hap') !== '0'; } catch (e) { return true; } })(), shBg:'s:sea', shShape:'1:1', shTxt:'auto', shMark:true, shPage:'main', shTab:'scenes', shDim:42, urBar:false, urScr:false, bms:[], urListen:false, urStudyQ:'', ur:null, urBack:null, urQ:'', urOpen:{}, urFull:null, libItem:null, owned:{bsb:true,kjv:false,eph:true,deut:false,mh:true,fathers:true,strongs:true}, getting:null,
       notes:[
         {id:1,title:'Born from above',ref:'John 3:3',book:'John',method:'Study note',body:'What does it mean to be born again, or born from above? Jesus answers Nicodemus with water and Spirit in verse 5.',when:'Today',tags:['New birth']},
@@ -2880,13 +2880,13 @@ class Component extends DCLogic {
       // Section headings
       const HD = xdGet('data/heads.json');
       if (HD) { const terms = exact ? [qq] : qq.split(/\s+/).filter(Boolean);
-        D.books.forEach(bk => { if (s.sFilter !== 'all' && bk[2] !== s.sFilter) return; const hb = HD[bk[0]]; if (!hb) return; Object.keys(hb).forEach(c => hb[c].forEach(h => { const t = h[1].toLowerCase(); if (R.heads.length < 60 && terms.every(w => t.indexOf(w) >= 0)) R.heads.push({ name: h[1], sub: bk[0] + ' ' + c + ':' + h[0], open: () => { this.xHistAdd(q); this.openPassage(bk[0], parseInt(c, 10), h[0]); } }); })); }); }
+        D.books.forEach(bk => { const hb = HD[bk[0]]; if (!hb) return; Object.keys(hb).forEach(c => hb[c].forEach(h => { const t = h[1].toLowerCase(); if (R.heads.length < 60 && terms.every(w => t.indexOf(w) >= 0)) R.heads.push({ name: h[1], sub: bk[0] + ' ' + c + ':' + h[0], open: () => { this.xHistAdd(q); this.openPassage(bk[0], parseInt(c, 10), h[0]); } }); })); }); }
       // Inflected Hebrew and Greek forms by transliteration, like tetelestai
       const fq = qq.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
-      if (!exact && fq.length >= 3 && !/\s/.test(qq.trim())) { const FF = xdGet('data/conc/f/' + fq.charAt(0) + '.json'), row = FF ? FF[fq] : null, cv = cvMap();
-        if (row && cv) { lexLoad(); row.slice(0, 4).forEach(x => { const L = x[0].charAt(0), LX = LEX[L], k = LX ? xLexKey(x[0]) : null, e = k ? LX[k] : null, gs = undelta(x[1]);
+      if (!exact && fq.length >= 3 && !/\s/.test(qq.trim())) { const FF = xdGet('data/conc/f/' + fq.charAt(0) + '.json'), cv = cvMap(); let fkeys = []; if (FF) { if (FF[fq]) fkeys.push(fq); if (!whole) fkeys = fkeys.concat(Object.keys(FF).filter(k => k !== fq && k.indexOf(fq) === 0).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).slice(0, 6)); }
+        if (fkeys.length && cv) { lexLoad(); fkeys.forEach(fk => (FF[fk] || []).slice(0, fk === fq ? 4 : 1).forEach(x => { const L = x[0].charAt(0), LX = LEX[L], k = LX ? xLexKey(x[0]) : null, e = k ? LX[k] : null, gs = undelta(x[1]);
           const refs = gs.slice(0, 3).map(g => { const r = cvRef(g); return D.books[r[0]][0] + ' ' + r[1] + ':' + r[2]; }).join(', ') + (gs.length > 3 ? ' and ' + (gs.length - 3) + ' more' : '');
-          R.words.push({ a: fq, b: x[0], c: (e ? xTr(e[1]) + ' \u00B7 ' + e[3] + ' \u00B7 ' : '') + refs, open: () => { this.xHistAdd(q); if (gs.length === 1) { const r = cvRef(gs[0]); this.openPassage(D.books[r[0]][0], r[1], r[2]); } else this.push('concS', { concS:x[0], ccMore:0 }); } }); }); } }
+          R.words.push({ a: fk, b: x[0], c: (e ? xTr(e[1]) + ' \u00B7 ' + e[3] + ' \u00B7 ' : '') + refs, open: () => { this.xHistAdd(q); if (gs.length === 1) { const r = cvRef(gs[0]); this.openPassage(D.books[r[0]][0], r[1], r[2]); } else this.push('concS', { concS:x[0], ccMore:0 }); } }); })); } }
       // Bible
       if (qq.length >= 3) { needAll(CUR); const T = src(), terms = exact ? [qq] : qq.split(/\s+/).filter(Boolean), rxs = terms.map(t => new RegExp((exact ? '' : '\\b') + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (whole ? '\\b' : ''), 'i'));
         D.books.forEach(bk => { const b = bk[0]; if (!T[b]) return; if (s.sFilter !== 'all' && bk[2] !== s.sFilter) return;
@@ -2919,10 +2919,10 @@ class Component extends DCLogic {
     };
     let R = run(ql), fixed = '';
     const total = r => r.tools.length + r.heads.length + r.vTotal + r.words.length + r.people.length + r.topics.length + r.notes.length + r.books.length + r.comm.length + r.libs.length;
-    if (!ref && !exact && total(R) === 0 && /^[a-z]{4,}$/.test(ql)) {
+    if (!ref && !exact && (s.qSet === s.query || !this._qt) && total(R) === 0 && /^[a-z]{5,}$/.test(ql)) {
       const IX = xdGet('data/conc/en-index.json'); let best = null;
       const cands = (IX || []).map(w => [w[0], w[1]]).concat(Object.keys(D.facts).map(id => [D.facts[id].name.toLowerCase(), 99999]));
-      cands.forEach(c => { if (c[0].charAt(0) !== ql.charAt(0) && c[0].charAt(1) !== ql.charAt(1)) return; const d = xEdit(ql, c[0]); if (d <= 2 && (!best || d < best[1] || (d === best[1] && c[1] > best[2]))) best = [c[0], d, c[1]]; });
+      cands.forEach(c => { if (c[0].slice(0, 2) !== ql.slice(0, 2) || c[0].length < ql.length - 1) return; const d = xEdit(ql, c[0]); if (d <= (ql.length >= 8 ? 2 : 1) && (!best || d < best[1] || (d === best[1] && c[1] > best[2]))) best = [c[0], d, c[1]]; });
       if (best) { fixed = best[0]; R = run(fixed, true); }
     }
     o.gsFixed = !!fixed; o.gsFixedText = fixed ? fixed.charAt(0).toUpperCase() + fixed.slice(1) : ''; o.gsOrig = q;
@@ -2943,7 +2943,7 @@ class Component extends DCLogic {
     const T = src(), have = D.books.filter(b => T[b[0]]).length, off = typeof navigator !== 'undefined' && navigator.onLine === false;
     o.gsPartial = !ref && ql.length >= 3 && have < 66; o.gsPartialText = off ? 'You\u2019re offline. Searched the ' + have + ' of 66 books on this phone.' : 'Getting the rest of the Bible\u2026 searched ' + have + ' of 66 books so far.';
     o.gsFails = [['data/conc/en-index.json', 'Words'], ['data/topics/index.json', 'Topics']].filter(f => xdFail(f[0])).map(f => ({ name: f[1] + ' couldn\u2019t load.', retry: () => xdRetry() })); o.gsHasFails = o.gsFails.length > 0;
-    o.gsNone = !ref && ql.length >= 2 && total(R) === 0 && !o.gsPartial;
+    o.gsNone = !ref && ql.length >= 2 && total(R) === 0 && !o.gsPartial && (s.qSet === s.query || !this._qt);
     o.gsShort = !ref && ql.length < 2;
     o.gsAny = total(R) > 0;
     return o;
@@ -4249,8 +4249,8 @@ class Component extends DCLogic {
           this.toast('Backup restored. Reloading'); setTimeout(() => location.reload(), 900);
         } catch (e) { this.toast('This is not a Verbo backup file'); } inp.value = ''; },
       // search
-      query: s.query, onQuery: (ev) => this.setState({query: ev.target.value}),
-      xKeepFocus: ev => { if (ev && ev.preventDefault) ev.preventDefault(); }, clearQuery: () => { this.setState({query:''}); this.xRefocus(); }, hasQuery: q.length > 0, noQuery: q.length === 0,
+      query: s.query, onQuery: (ev) => { const v = ev.target.value; clearTimeout(this._qt); this._qt = setTimeout(() => { this._qt = null; this.setState({ qSet: v }); }, 900); this.setState({query: v}); },
+      xKeepFocus: ev => { if (ev && ev.preventDefault) ev.preventDefault(); }, clearQuery: () => { clearTimeout(this._qt); this._qt = null; this.setState({query:'', qSet:''}); this.xRefocus(); }, hasQuery: q.length > 0, noQuery: q.length === 0,
       submitQuery: () => this.xHistAdd(q),
       sChips: sChips, recent: recent, tries: tries,
       hasRef: !!ref, refTitle: ref ? ref.book + ' ' + ref.ch + (ref.v ? ':' + ref.v : '') : '', refText: ref ? (refHas ? verseText(ref.book, ref.ch, refV) : 'This chapter’s text isn’t in the prototype. The full app opens it.') : '',

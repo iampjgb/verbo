@@ -1,5 +1,5 @@
 // Verbo v3 prototype service worker. Shell is cached on install. Bible data files are cached the first time each book is opened.
-const VERSION = 'v3-proto-45-offline1';
+const VERSION = 'v3-proto-46-search4';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 2;
 const DATA = 'verbo-v3-data-v' + DATA_V;
