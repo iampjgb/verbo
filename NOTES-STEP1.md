@@ -10,12 +10,12 @@ The note page was a title field, three type chips and a plain text box. It is no
 - Source card: book name (or verse) and the quote in one card. Tap it to open the book at that place, or the verse drawer for a Bible note. Replaces the "Open in the book" button.
 - Template chip: shows the note's template. Tap it to pick one.
 - Each template sits in its own block: a bordered box with the template name and a × button. × removes the whole block, with Undo for 6 seconds.
-- Switching template replaces a block you have not written in. A block you have written in is kept, and the new template comes in as a separate block under it, so either one is easy to remove. Text outside blocks is never touched. Blank removes untouched blocks only.
+- Switching template replaces a block you have not written in. If you have written in it, your writing moves into the matching parts of the new template (same heading, or a close match: Scripture/Passage/Highlight/Text, Observation/Light/Read, Interpretation/Explain/Meaning/Reflect, Application/Apply/Arrow, Prayer/Respond). Parts with no match are kept at the end of the new block under their own heading, and the toast names them. Text outside blocks is never touched. Blank removes untouched blocks only.
 - Templates (from v2): Blank, SOAP, Inductive, Lectio Divina, HEAR, Swedish method, Word study, Character study, Book overview, Sermon notes, Prayer (ACTS). Grey prompt lines are hints and never become note text.
 - Title is optional. A note without a title uses its first line in the list.
 - Editor: paragraphs, Title, Heading, Subheading, Body, Small, bold, italic, underline, strikethrough, quote, divider line, bullet list, numbered list, checklist (tap the box), indent and outdent (nested lists, also Tab and Shift+Tab), left, center and right alignment, and five highlight colours that match the reader (they switch in Dark).
 - Tool bar above the keyboard: Aa, Checklist, Link a verse, Redo, Hide keyboard. Aa opens the format panel in place of the keyboard.
-- Verse references link by themselves (John 3:16, 1 John 5:1, Ezek 36:26). Tap one to open the verse drawer. Links use `--ref` with a dotted underline, as in the guide.
+- Verse references link by themselves as soon as you type a space or punctuation after them (John 3:16, 1 John 5:1, Ezek 36:26). Tap one to open the verse drawer. Edit a linked reference and the link follows: John 3:16 to John 3:1 updates the link, and deleting the chapter and verse leaves plain "John" with no link. Links use `--ref` with a dotted underline, as in the guide.
 - Undo and redo: its own history, 200 steps per note. Cmd or Ctrl + Z and Shift + Z also work.
 - ⋯ menu: Template, Share, Copy text, Export as Markdown, Delete note. Delete has no confirm. A toast says "Note deleted" with Undo for 6 seconds.
 - An empty new note is not saved.

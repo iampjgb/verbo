@@ -2179,7 +2179,7 @@ class Component extends DCLogic {
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (x) {}
     this._nedHist = { list: [{ html: el.innerHTML, off: 0 }], at: 0 };
     this._nedLast = el.innerHTML;
-    el.addEventListener('input', () => { this.nedWrap(); this.nedTidyChk(); this.nedDirty(); });
+    el.addEventListener('input', () => { this.nedWrap(); this.nedRefSync(); this.nedLinkCaret(); this.nedTidyChk(); this.nedDirty(); });
     el.addEventListener('keydown', ev => this.nedKey(ev));
     el.addEventListener('click', ev => this.nedClick(ev));
     el.addEventListener('focus', () => { if (!this.state.nedFocus) this.setState({ nedFocus: true }); });
@@ -2326,6 +2326,35 @@ class Component extends DCLogic {
     const rf = t.closest && t.closest('span.ref'); if (rf && el.contains(rf)) { ev.preventDefault(); const q = rf.getAttribute('data-r') || rf.textContent; el.blur(); this.lkOpen('ref', q); return; }
     const li = t.closest && t.closest('ul.chk > li'); if (li && el.contains(li)) { const b = li.getBoundingClientRect(); if (ev.clientX - b.left < 30) { ev.preventDefault(); this.nedRecord(); li.setAttribute('data-done', li.getAttribute('data-done') === '1' ? '0' : '1'); this.nedRecord(); this.nedDirty(true); } }
   }
+  nedCaret(){ const sel = window.getSelection(); if (!sel || !sel.rangeCount) return null; const r = sel.getRangeAt(0); return { n: r.startContainer, o: r.startOffset, c: r.collapsed }; }
+  nedPutCaret(n, o){ if (!n || !n.isConnected) return; try { const r = document.createRange(); r.setStart(n, Math.min(o, n.nodeType === 3 ? n.length : n.childNodes.length)); r.collapse(true); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); this._nedRange = r.cloneRange(); } catch (x) {} }
+  // keep each verse link true to its text: unlink it when the text is no longer a reference, update it when the reference changes
+  nedRefSync(){
+    const el = this._nedEl; if (!el || typeof scanRefs !== 'function') return false;
+    const c0 = this.nedCaret(); let cn = c0 && c0.n, co = c0 ? c0.o : 0, changed = false;
+    el.querySelectorAll('span.ref').forEach(sp => {
+      const txt = sp.textContent || '', h = scanRefs(txt).find(x => x.i === 0);
+      if (!h || !/\d/.test(h.t)) { const p = sp.parentNode; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); changed = true; return; }
+      if (sp.getAttribute('data-r') !== h.q) { sp.setAttribute('data-r', h.q); changed = true; }
+      const tn = sp.firstChild;
+      if (h.t.length < txt.length && sp.childNodes.length === 1 && tn.nodeType === 3) { const tail = tn.splitText(h.t.length); sp.parentNode.insertBefore(tail, sp.nextSibling); if (cn === tn && co > h.t.length) { cn = tail; co -= h.t.length; } changed = true; }
+    });
+    if (changed) this.nedPutCaret(cn && cn.isConnected ? cn : null, co);
+    return changed;
+  }
+  // link a reference as soon as it is finished (followed by a space or punctuation), without moving the caret
+  nedLinkCaret(){
+    const el = this._nedEl; if (!el || typeof scanRefs !== 'function') return false;
+    const c0 = this.nedCaret(); if (!c0 || !c0.c || c0.n.nodeType !== 3) return false;
+    const tn = c0.n, pe = tn.parentNode; if (!pe || !el.contains(pe) || (pe.closest && pe.closest('span.ref,[data-hint],.ntpl-h'))) return false;
+    const txt = tn.nodeValue || '', co = c0.o;
+    const hits = scanRefs(txt).filter(h => { const end = h.i + h.t.length; return end < co && /\d/.test(h.t) && !/[\d:\-\u2010-\u2015,;]/.test(txt[end] || ''); });
+    if (!hits.length) return false;
+    const frag = document.createDocumentFragment(); let at = 0, last = null;
+    hits.forEach(h => { if (h.i < at) return; frag.appendChild(document.createTextNode(txt.slice(at, h.i))); const sp = document.createElement('span'); sp.className = 'ref'; sp.setAttribute('data-r', h.q); sp.textContent = h.t; frag.appendChild(sp); at = h.i + h.t.length; });
+    last = document.createTextNode(txt.slice(at)); frag.appendChild(last); pe.replaceChild(frag, tn);
+    this.nedPutCaret(last, co - at); return true;
+  }
   nedLinkify(all){
     const el = this._nedEl; if (!el || typeof scanRefs !== 'function') return; const sel = window.getSelection(), cur = sel && sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
@@ -2359,8 +2388,8 @@ class Component extends DCLogic {
       const sec = document.createElement('section'); sec.className = 'ntpl'; sec.setAttribute('data-tpl', t.id);
       sec.innerHTML = '<div class="ntpl-h" contenteditable="false"><span class="ntpl-hn">' + this.nedEsc(t.name) + '</span><button type="button" class="ntpl-x" data-act="del" aria-label="Remove the ' + this.nedEsc(t.name) + ' block">\u00D7</button></div>' + this.nedFill(t.html, e);
       sec.setAttribute('data-base', this.nedTplText(sec));
-      const after = touched.length ? touched[touched.length - 1] : null;
-      if (after) { el.insertBefore(sec, after.nextSibling); msg = t.name + ' added as its own block. Tap \u00D7 on a block to remove it.'; }
+      const src = touched.length ? touched[touched.length - 1] : null;
+      if (src) { const left = this.nedTplCarry(src, sec); src.parentNode.replaceChild(sec, src); msg = 'Your writing moved into ' + t.name + '.' + (left.length ? ' Kept at the end: ' + left.join(', ') + '.' : ''); }
       else if (outside) { el.appendChild(sec); msg = t.name + ' added below your text as its own block.'; }
       else { el.innerHTML = ''; el.appendChild(sec); }
       if (!sec.nextElementSibling) { const p = document.createElement('p'); p.innerHTML = '<br>'; el.appendChild(p); }
@@ -2371,6 +2400,35 @@ class Component extends DCLogic {
     this.setState({ edit: Object.assign({}, cur, { method: t.name, title: keepTitle ? cur.title : (t.id === 'b:blank' ? '' : t.name) }) });
     if (msg) this.toast(msg);
     this.nedLinkify(true); this.nedRecord(); this.nedDirty(true);
+  }
+  nedTplCarry(src, dst){
+    const norm = t => String(t || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const GR = [['scripture','passage','text','highlight','verse'],['observation','light','read'],['interpretation','explain','meaning','reflect'],['application','apply','arrow'],['prayer','respond']];
+    const grp = k => GR.findIndex(g => g.indexOf(k) >= 0);
+    const isHead = c => /^H[1-3]$/.test(c.nodeName);
+    const fieldOf = c => { if (c.nodeName !== 'P') return null; const b = c.firstElementChild; if (!b || b.nodeName !== 'B' || c.firstChild !== b || !/:\s*$/.test(b.textContent || '')) return null; return b.textContent.replace(/:\s*$/, ''); };
+    const parts = []; let cur = null;
+    [].slice.call(src.children).forEach(c => {
+      if (c.classList && c.classList.contains('ntpl-h')) return;
+      if (isHead(c)) { cur = { key: norm(c.textContent), label: (c.textContent || '').trim(), head: c, nodes: [] }; parts.push(cur); return; }
+      const f = fieldOf(c); if (f != null) { const val = (c.textContent || '').slice(c.firstElementChild.textContent.length).trim(); parts.push({ key: norm(f), label: f, field: true, val: val, nodes: [c] }); cur = null; return; }
+      if (!(c.textContent || '').trim() && !(c.querySelector && c.querySelector('img,hr,li[data-done="1"]'))) return;
+      if (!cur) { cur = { key: '', label: '', nodes: [] }; parts.push(cur); }
+      cur.nodes.push(c);
+    });
+    const targets = []; [].slice.call(dst.children).forEach(c => { if (isHead(c)) targets.push({ key: norm(c.textContent), el: c }); else { const f = fieldOf(c); if (f != null) targets.push({ key: norm(f), el: c, field: true }); } });
+    const used = [], left = [];
+    parts.filter(p => p.field ? p.val : p.nodes.length).forEach(p => {
+      const free = targets.filter(t => used.indexOf(t) < 0), g = grp(p.key);
+      const t = (p.key && free.find(x => x.key === p.key)) || (g >= 0 && free.find(x => grp(x.key) === g)) || null;
+      if (!t) { left.push(p); return; } used.push(t);
+      if (t.field) { const txt = p.field ? p.val : p.nodes.map(n => (n.textContent || '').trim()).filter(Boolean).join(' '); while (t.el.lastChild && t.el.lastChild !== t.el.firstChild) t.el.removeChild(t.el.lastChild); t.el.appendChild(document.createTextNode(' ' + txt)); return; }
+      let n = t.el.nextElementSibling; while (n && !isHead(n) && fieldOf(n) == null && (n.hasAttribute('data-hint') || !(n.textContent || '').trim())) { const nx = n.nextElementSibling; n.remove(); n = nx; }
+      let at = t.el; const add = p.field ? [(() => { const q = document.createElement('p'); q.textContent = p.val; return q; })()] : p.nodes;
+      add.forEach(x => { at.parentNode.insertBefore(x, at.nextSibling); at = x; });
+    });
+    left.forEach(p => { if (p.field) dst.appendChild(p.nodes[0]); else { if (p.head) dst.appendChild(p.head); p.nodes.forEach(x => dst.appendChild(x)); } });
+    return left.map(p => p.label || 'your other notes');
   }
   nedTplText(sec){ const c = sec.cloneNode(true); c.querySelectorAll('.ntpl-h').forEach(x => x.remove()); return (c.textContent || '').replace(/\s+/g, ' ').trim(); }
   nedTplTouched(sec){ const base = sec.getAttribute('data-base'); if (base == null) return !!this.nedTplText(sec); return this.nedTplText(sec) !== base; }
