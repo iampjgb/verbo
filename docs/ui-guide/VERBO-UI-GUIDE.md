@@ -464,3 +464,25 @@ Added December 19, 2026.
 - Results: "Search in" chips with counts, then sections in this order: Bible, Words, People and places, Topics, My notes, Commentary, In your books, In the catalog. Each section shows a few rows and "See all N".
 - Spelling help line at the top: "Nothing matched ... Showing results for ...".
 - Banner on chip color while books download or when offline. No results card with four tips.
+
+## Search round 2 (December 19, 2026)
+
+- The Search tab puts the cursor in the search box. The X clears the box and keeps the cursor there.
+- Results show while typing. Spelling help waits for a pause of about a second and only suggests close matches.
+- A reference shows a Go to card, then every resource for that verse or chapter. An ambiguous code like G43 also shows "Or the Strong's number".
+- "Menus and tools" results open settings, pages and tools, such as Dark mode.
+
+## Profiles: people, places and events (December 19, 2026)
+
+- Header card: kind chip (Person in primary tint, Place in `--ent` on `--ok-tint`, Event in `--word` on `--chip`), then up to four fact tiles on `--chip`. A place name in a tile is `--ent` and opens that place.
+- Tabs are chips in one scrolling row with a faded right edge. Every tab with more than one item shows its count: "Family · 14". About has no count.
+- AI text always carries the "Made with AI" pill (`--word` on `--chip`) and a source line under it. Easton's entry sits in its own card, closed by default.
+- Family: parents, then the person among brothers and sisters (the person has a 2 px primary border), then a card per wife with her children. Names drop the bracketed note, such as "(brother of Abraham)".
+- Life and Events use a timeline: a 2 px `--line` rail and hollow primary dots.
+
+## Map (December 19, 2026)
+
+- Ancient style: parchment land, blue-grey water with wave marks, italic serif labels, the selected place in deep red with a halo, a compass, and a two-line scale bar (km and mi). These map colors are fixed art colors and do not follow the theme.
+- Distances always show both units: "5.6 km · 3.5 mi". Miles come first when the phone language is en-US or en-GB.
+- Full map: tools as pills at top left (Distance rings, Measure), zoom and "back to the place" buttons at the right, a bottom sheet with the place, its three nearest places with distance and walking time, Open profile and Google Maps. The map keeps the selected place above the sheet.
+- Measure is a straight line and says so. Walking assumes 4.5 km/h (2.8 mph); a day's journey is about 30 km (19 mi).
