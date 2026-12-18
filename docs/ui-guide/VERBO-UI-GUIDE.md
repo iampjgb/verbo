@@ -427,3 +427,40 @@ Added December 19, 2026.
 - Resize by dragging the handle or header. Snap points: 1/3, 1/2, 2/3. No resize button.
 - Below 1/5: tuck into a slim bar with title, "Tap or drag up to open", chevron up and close.
 - Content blocks have no side border line; the red "Verses 1–21" label marks each block.
+
+## Study tools (December 19, 2026)
+
+### Parallels in the reader
+- Under a Gospel chapter title: one pill, "Parallels: Mark 6 · Luke 9 ...". Chip color, ref color text. Tap opens the Study drawer on the Parallels tab.
+- At the verse where a shared event starts: a small line "Also in" in muted 13px sans, then each reference as an underlined ref-color link. It sits after the section heading and before the verse.
+- A parallel opens in the Split view lower pane. Title is the reference, subtitle "Parallel account · BSB". Panes are not linked. The Link chip says why if tapped.
+
+### Library study tools
+- Three equal cards under the library search box: Concordance, Topics, Study charts. Icon in primary color, label in 14px semibold.
+
+### Shared page parts
+- Search field: chip background, 46px tall, 14px radius.
+- Letter strip: 34px square keys, chip background, selected key in primary.
+- List rows: 48px minimum, line below, name in 15px semibold, count or number in muted 13px.
+- Verse lines: reference in ref color 13px sans, verse in the reading serif at 15px, the matched word bold on the tint color.
+- Error box: chip background, message, then a "Try again" pill. Loading text in muted 14px.
+- Sources line at the bottom of each page in muted 12px.
+
+### Concordance
+- Tabs English, Hebrew, Greek as chips. English: A–Z strip, rows "WORD {count}". Word entry: big uppercase word with the count in braces, filter chips by original word, then verse lines with a Strong's chip on the right in word color.
+- Hebrew and Greek: chips "By number" (ranges of 500) and "A–Z". Dictionary entry: Strong's label, the word large in word color, transliteration and gloss, Meaning card, "How the KJV translates it" chips, "Every use" list.
+
+### Topics
+- Search, Recent chips, A–Z strip, rows with topic name and "N subtopics · N refs".
+- Topic page: title, Open all and Close all pills, subtopic cards that open to verse lines, "See ..." links in ref color.
+
+### Study charts
+- Harmony: filter chips, one card per event with a four-cell row (Matt, Mark, Luke, John). Cells with a reference use the tint color; empty cells show a dash on chip color.
+- Compare accounts: one card per Gospel with the passage text, Read, and "With Mark below" to open Split view.
+- Money and weights: Coins or Weights chips, amount box, unit chips, result card with "About N days' wages", then a Reference list with KJV names and verse notes.
+
+### Global search
+- Empty state: Recent list with a clock icon, pin and remove buttons, "Clear all" (pins stay), Try chips, one help paragraph.
+- Results: "Search in" chips with counts, then sections in this order: Bible, Words, People and places, Topics, My notes, Commentary, In your books, In the catalog. Each section shows a few rows and "See all N".
+- Spelling help line at the top: "Nothing matched ... Showing results for ...".
+- Banner on chip color while books download or when offline. No results card with four tips.
