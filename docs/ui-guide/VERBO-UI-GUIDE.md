@@ -396,9 +396,9 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 Added December 18, 2026. Mockup: John 10:1 to 3 and Genesis 1:1 to 2.
 
 - Entry: Compare, right version "Greek and Hebrew". Header label reads Greek or Hebrew by testament.
-- Control bar under the version names, 44px row: a segmented control with three levels (Greek or Hebrew, Meaning, Grammar; each adds to the one before) and a Sound chip. Sound on uses `--word` fill.
+- Control bar under the version names, 44px row: a segmented control with three levels (Greek or Hebrew, Meaning, Grammar; each adds to the one before) and a Romanized chip, on by default. Romanized on: `--word` tint at 14%, `--word` text, no icon (it plays no audio).
 - Phone: English verse first (reading font, reading size), then the original words below at full width. Words wrap like text. Do not use one word per row.
-- Word block: original word in `--word`, 1.1em of the reading size (Hebrew 1.25em). Sound line 12px italic `--muted`. Meaning 13px `--ink2`. Grammar 10.5px `--muted`, one line, short tags.
+- Word block: original word in `--word`, 1.1em of the reading size (Hebrew 1.25em). Romanized line 13px italic `--ink2`, right under the word. Meaning 13px `--ink`. Romanized ranks above grammar. Grammar 10.5px `--muted`, one line, short tags.
 - Greek only level: plain flowing text, each word still tappable.
 - Tapped word: tint and 2px ring in `--word` mix. The Words panel opens with an "In <ref>" card above the dictionary form.
 - Hebrew: right to left. Glosses inside stay left to right (bidi isolate).
