@@ -106,3 +106,16 @@ Not tested on a real iPhone or with VoiceOver. The Aa panel uses `inputmode="non
 Tested in Chromium: search "great burden" (14 paragraphs in two books), link from a result, verse link from "John 3:16", chip drawer, Open in book and Back to the note, the margin dot and its list, Add to note from the reader into an existing note. Earlier tests still pass.
 
 Limits: page numbers are estimates, as in the reader. Search matches words, not meaning. Audio and video are not in the Library yet, so they are not searched.
+
+# Notes step 5 (same branch): template builder
+
+- Templates sheet: search field, then Pinned, My templates, and the built-in groups. Each row has a star to pin or unpin it (SOAP and Inductive start pinned). "Default" and "Mine" tags. "New template" at the end. ⋯ opens Manage templates.
+- Tapping a template opens a preview of its parts first (hints shown in grey). Buttons: Duplicate (built-in) or Edit (mine), and Use template. Blank still applies at once.
+- Builder page (New template / Edit template): name, Show for (Bible, Books, Both), and parts. Drag a part by its grip to reorder, or use the up and down buttons. Tap a part to edit its title, hint and number of list items, make it a sub-part, or remove it (Undo for 6 seconds). Add part offers: Heading with hint, Short field, Verse fill-in, Date fill-in, Bullet list, Numbered list, Checklist, Drawing, Divider. A Drawing part puts a "Tap to draw" space in the note.
+- Duplicate turns a built-in template into editable parts. Save as template (in the note ⋯ menu) turns the note's headings, fields and lists into a new template.
+- Manage templates: default template for new Bible notes and for new book notes (Blank and Reading reflection to start), My templates with Edit, Import (a .json file) and Share mine (share sheet or download), and a switch per template to show or hide it in the list.
+- New notes now start with the default template, in its own block, so it can still be switched or removed.
+- Stored on the phone: `meta/ntpls` (my templates) and `meta/ntplPrefs` (pins, hidden, defaults).
+- `sw.js` is now `v3-proto-35-notes5`.
+
+Tested in Chromium: duplicate Verse mapping, rename, edit a part, add a checklist, drag it to the top, save, use it in a note, set SOAP as the default and see it on a new note, reload and find the template and pins still there. Earlier tests updated for the preview step and passing.
