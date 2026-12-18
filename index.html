@@ -38,6 +38,74 @@ html[data-vbt=dark] #vb-boot .bar i{background:#FF7A90}
 #vb-boot .msg{position:absolute;left:24px;right:24px;top:calc(50% + 104px);text-align:center;font-size:14px;line-height:1.45;opacity:.75;margin:0}
 #vb-boot .rl{position:absolute;left:50%;top:calc(50% + 150px);transform:translateX(-50%);min-height:44px;padding:0 22px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:600 15px -apple-system,Inter,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){#vb-boot,#vb-boot svg,#vb-boot .nm{transition:none}#vb-boot.out svg,#vb-boot.out .nm{transform:none}html.vb-in x-dc{animation:none}#vb-boot .bar i{animation:none;width:100%;opacity:.5}}
+
+/* profiles and map */
+.pgb{gap:12px}
+.pgb>*{flex:none}
+.pgb .pgmore{color:var(--primary)}
+.pgb .pgref{color:var(--ref)}
+.pgb .lit{font-family:Literata,Georgia,serif}
+.pgh{padding:14px 16px}
+.pgtags{display:flex;gap:6px;flex-wrap:wrap}
+.pgk{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.pgk.kp{background:var(--tint);color:var(--primary)}.pgk.kl{background:var(--ok-tint);color:var(--ent)}.pgk.ke{background:var(--chip);color:var(--word)}
+.pgtag{font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink2)}
+.pgfacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pgfact{background:var(--chip);border:0;border-radius:12px;padding:8px 12px;text-align:left;min-height:52px;color:var(--ink)}
+.pgfact small{display:block;font-size:12px;color:var(--muted)}.pgfact b{font-size:15px;font-weight:600}.pgfact b.pgfl{color:var(--ent)}
+.pgtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.pgtabs::-webkit-scrollbar{display:none}
+.pgc{padding:14px 16px}
+.pgc-l{text-align:center;margin:4px 0 6px}
+.pgai-h{display:flex;align-items:center;gap:8px}
+.pgai{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--word);background:var(--chip);padding:2px 8px;border-radius:999px}
+.pgsum{margin:6px 0 0}
+.pgmore{border:0;background:none;color:var(--primary);font-weight:600;font-size:14px;padding:8px 0 0;min-height:36px}
+.pgnote{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.pgrowh{display:flex;align-items:center;justify-content:space-between}.pgrowh .pgmore{padding:0}
+.pgrefs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pgref{border:0;font-size:14px;font-weight:500;color:var(--ref);background:var(--chip);padding:8px 10px;border-radius:10px;min-height:36px}
+.pglink{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:left;font-size:15px;color:var(--ink);min-height:48px}
+.pgfam{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:96px;min-height:52px;box-shadow:var(--sh1);color:var(--ink)}
+.pp b{display:block;font-size:15px;font-weight:600}.pp small{font-size:12px;color:var(--muted)}
+.pp.me{border:2px solid var(--primary);background:var(--tint)}.pp.me b{color:var(--primary)}
+.pgline{width:2px;height:14px;background:var(--line);margin:0 auto}
+.pggh{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.pgwho{border:0;background:none;padding:0;font:inherit;color:var(--ent);font-weight:600}
+.pgkids{display:flex;gap:6px;flex-wrap:wrap}.pgc-k{justify-content:center}
+.kid{border:0;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--chip);color:var(--ink);min-height:36px}
+.pgtl{display:flex;flex-direction:column;position:relative;padding-left:20px}
+.pgtl:before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.pgev{position:relative;border:0;background:none;text-align:left;padding:6px 0 10px;color:var(--ink);min-height:44px}
+.pgev:before{content:'';position:absolute;left:-18px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--primary)}
+.pgev b{display:block;font-size:15px;font-weight:600}.pgev small{font-size:13px;color:var(--muted)}
+.pgli{display:flex;align-items:center;width:100%;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:15px;color:var(--ink)}
+.pgli:last-child{border-bottom:0}.pgli span{flex:1}.pgli small{color:var(--muted);font-size:13px}
+.pgvs{display:flex;flex-direction:column;gap:3px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:10px 0;color:var(--ink)}
+.pgvs b{font-size:14px;color:var(--primary)}.pgvs span{font-size:15px;line-height:1.5}
+.pgmap{position:relative;border-radius:16px;overflow:hidden;box-shadow:var(--sh1);height:220px}
+.pgmapsvg{width:100%;height:100%}
+.mopen{position:absolute;right:10px;bottom:10px;border:0;background:var(--surface);box-shadow:var(--sh1);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;font-size:13px;color:var(--primary)}
+.pgnear{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.nb{flex:none;font-size:13px;padding:0 12px;min-height:36px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ent);font-weight:500}.nb i{font-style:normal;color:var(--muted);font-weight:400;margin-left:4px}
+.mapp .mapwrap{position:absolute;top:64px;left:0;right:0;bottom:0;overflow:hidden}
+.mapcanvas{position:absolute;inset:0}
+.maptools{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.mtool{border:0;min-height:40px;padding:0 14px;border-radius:999px;background:var(--surface);box-shadow:var(--sh1);font-weight:600;font-size:13px;color:var(--ink2)}
+.mtool.on{background:var(--primary);color:var(--on-primary)}
+.mapzoom{position:absolute;right:12px;top:64px;display:flex;flex-direction:column;gap:8px}
+.mapzoom .rb{width:44px;height:44px;border:0;border-radius:12px;background:var(--surface);box-shadow:var(--sh1);font:600 20px Inter,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.mapsheet{position:absolute;left:0;right:0;bottom:0;max-height:44%;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:var(--sh3);padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+.mapsheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.mhead{display:flex;align-items:baseline;gap:8px}.mhead b{font:600 20px Literata,Georgia,serif}.mhead small{color:var(--muted);font-size:13px}
+.mnr{display:flex;align-items:center;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:15px;color:var(--ink)}
+.mnr span{flex:1}.mnr i{font-style:normal;font-weight:600;font-size:14px;color:var(--ink2)}.mnr small{width:84px;text-align:right;color:var(--muted);font-size:12.5px}
+.mft{display:flex;align-items:center;gap:8px;min-height:40px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+.mft .dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--primary);background:var(--surface)}.mft .dot.on{background:var(--primary)}
+.mdist{font-size:24px;font-weight:600;margin:10px 0 6px}
+.mstat{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mstat div{background:var(--chip);border-radius:12px;padding:8px 10px}.mstat small{display:block;font-size:12px;color:var(--muted)}.mstat b{font-size:14px}
+.mbtns{display:flex;gap:8px;margin-top:12px}.mbtns .pill{flex:1}
 </style>
 <script>(function(){var d=document.documentElement,t='paper';try{t=localStorage.getItem('verbo-theme')||'paper'}catch(e){}d.setAttribute('data-vbt',t);var done=false,T;
 function show(s,b){var m=document.getElementById('vb-msg'),r=document.getElementById('vb-reload');if(m){m.textContent=s;m.hidden=false}if(r)r.hidden=!b}
@@ -517,7 +585,43 @@ body{margin:0}
 <sc-if value="{{ hasRelated }}"><section style="display:flex;flex-direction:column;gap:8px"><h3 class="lbl">Words built from it</h3><div class="wrap8"><sc-for list="{{ related }}" as="r" hint-placeholder-count="2"><button type="button" class="chip" onClick="{{ r.open }}"><span class="lit">{{ r.lemma }}</span> · {{ r.tr }}</button></sc-for></div></section></sc-if>
 <p class="muted" style="margin:6px 0 0;font-size:12.5px;line-height:1.5">Meanings, pronunciation and word roots: Strong’s Greek Dictionary (James Strong, 1890, public domain). Word forms, English glosses, grammar and counts: STEPBible.org data, CC BY 4.0.</p>
 </div></div></sc-if>
-<sc-if value="{{ onProfile }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">{{ pfName }}</h2></div><div class="pbody">
+<sc-if value="{{ pgOn }}"><div class="page pgp"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">{{ pgTitle }}</h2></div><div class="pbody pgb">
+<sc-if value="{{ pgLoading }}"><p class="muted" style="margin:0">Getting the details…</p></sc-if>
+<section class="card pgh"><div class="pgtags"><span class="{{ pgKindCls }}">{{ pgKind }}</span><sc-for list="{{ pgTags }}" as="t" hint-placeholder-count="2"><span class="pgtag">{{ t.t }}</span></sc-for></div>
+<div class="pgfacts"><sc-for list="{{ pgFacts }}" as="x" hint-placeholder-count="4"><button type="button" class="pgfact" onClick="{{ x.go }}"><small>{{ x.l }}</small><b class="{{ x.cls }}">{{ x.v }}</b></button></sc-for></div></section>
+<div class="pgtabs" role="tablist" aria-label="Sections"><sc-for list="{{ pgTabs }}" as="t" hint-placeholder-count="5"><button type="button" role="tab" class="{{ t.cls }}" aria-selected="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div>
+<sc-if value="{{ pgT_about }}">
+<sc-if value="{{ pgHasMap }}"><section class="pgmap"><div class="pgmapsvg" ref="{{ pgMapSet }}"></div><button type="button" class="mopen" onClick="{{ pgMapOpen }}">{{ pgMapLabel }} ›</button></section></sc-if>
+<sc-if value="{{ pgHasNear }}"><div class="pgnear"><sc-for list="{{ pgNear }}" as="n" hint-placeholder-count="4"><button type="button" class="nb" onClick="{{ n.go }}">{{ n.name }} <i>{{ n.d }}</i></button></sc-for></div></sc-if>
+<sc-if value="{{ pgHasSum }}"><section class="card pgc"><p class="lbl pgai-h">Summary <span class="pgai">Made with AI</span></p><p class="lit pgsum">{{ pgSum }}</p><sc-if value="{{ pgSumMore }}"><button type="button" class="pgmore" onClick="{{ pgSumToggle }}">{{ pgSumMoreL }} ›</button></sc-if><p class="pgnote">{{ pgSumSrc }}</p></section></sc-if>
+<sc-if value="{{ pgHasEaston }}"><section class="card pgc"><div class="pgrowh"><span class="lbl">Easton’s Bible Dictionary</span><button type="button" class="pgmore" onClick="{{ pgEastonToggle }}">{{ pgEastonL }} ›</button></div><sc-if value="{{ pgEastonOpen }}"><p class="lit pgsum" style="margin-top:8px">{{ pgEaston }}</p></sc-if></section></sc-if>
+<sc-if value="{{ pgHasKeys }}"><section class="card pgc"><p class="lbl">Key verses</p><div class="pgrefs"><sc-for list="{{ pgKeys }}" as="r" hint-placeholder-count="4"><button type="button" class="pgref" onClick="{{ r.open }}">{{ r.t }}</button></sc-for></div></section></sc-if>
+<sc-if value="{{ pgHasTopic }}"><button type="button" class="card pgc pglink" onClick="{{ pgTopic }}"><span>{{ pgTopicL }}</span><span aria-hidden="true">›</span></button></sc-if>
+</sc-if>
+<sc-if value="{{ pgT_family }}">
+<sc-if value="{{ pgHasPar }}"><p class="lbl pgc-l">Parents</p><div class="pgfam"><sc-for list="{{ pgPar }}" as="p" hint-placeholder-count="2"><button type="button" class="{{ p.cls }}" onClick="{{ p.go }}"><b>{{ p.name }}</b><small>{{ p.n }}</small></button></sc-for></div><div class="pgline"></div></sc-if>
+<p class="lbl pgc-l">{{ pgSibL }}</p><div class="pgfam"><sc-for list="{{ pgSibs }}" as="p" hint-placeholder-count="3"><button type="button" class="{{ p.cls }}" onClick="{{ p.go }}"><b>{{ p.name }}</b><small>{{ p.n }}</small></button></sc-for></div>
+<sc-if value="{{ pgHasHalf }}"><p class="lbl pgc-l">Half brothers and sisters</p><div class="pgkids pgc-k"><sc-for list="{{ pgHalf }}" as="k" hint-placeholder-count="2"><button type="button" class="kid" onClick="{{ k.go }}">{{ k.name }}</button></sc-for></div></sc-if>
+<sc-if value="{{ pgHasFam }}"><div class="pgline"></div><sc-for list="{{ pgFam }}" as="g" hint-placeholder-count="2"><section class="card pgc"><p class="pggh"><sc-if value="{{ g.hasWho }}">With <button type="button" class="pgwho" onClick="{{ g.whoGo }}">{{ g.whoName }}</button></sc-if><sc-if value="{{ g.hasKids }}"><span></span></sc-if></p><sc-if value="{{ g.hasKids }}"><div class="pgkids"><sc-for list="{{ g.kids }}" as="k" hint-placeholder-count="2"><button type="button" class="kid" onClick="{{ k.go }}">{{ k.name }}</button></sc-for></div></sc-if></section></sc-for></sc-if>
+<p class="pgnote" style="text-align:center">Tap a name to see their family.</p>
+</sc-if>
+<sc-if value="{{ pgT_life }}"><section class="card pgc"><div class="pgtl"><sc-for list="{{ pgEvents }}" as="e" hint-placeholder-count="4"><button type="button" class="pgev" onClick="{{ e.go }}"><b>{{ e.t }}</b><small>{{ e.sub }}</small></button></sc-for></div><sc-if value="{{ pgEvMore }}"><button type="button" class="pgmore" onClick="{{ pgEvAll }}">{{ pgEvMoreL }} ›</button></sc-if></section></sc-if>
+<sc-if value="{{ pgT_events }}"><section class="card pgc"><div class="pgtl"><sc-for list="{{ pgEvents }}" as="e" hint-placeholder-count="4"><button type="button" class="pgev" onClick="{{ e.go }}"><b>{{ e.t }}</b><small>{{ e.sub }}</small></button></sc-for></div><sc-if value="{{ pgEvMore }}"><button type="button" class="pgmore" onClick="{{ pgEvAll }}">{{ pgEvMoreL }} ›</button></sc-if></section></sc-if>
+<sc-if value="{{ pgT_people }}"><section class="card pgc" style="padding-top:4px;padding-bottom:4px"><sc-for list="{{ pgPeople }}" as="p" hint-placeholder-count="4"><button type="button" class="pgli" onClick="{{ p.go }}"><span>{{ p.name }}</span><small>{{ p.n }} ›</small></button></sc-for></section></sc-if>
+<sc-if value="{{ pgT_places }}"><section class="card pgc" style="padding-top:4px;padding-bottom:4px"><sc-for list="{{ pgPlaces }}" as="p" hint-placeholder-count="2"><button type="button" class="pgli" onClick="{{ p.go }}"><span>{{ p.name }}</span><small>{{ p.n }} ›</small></button></sc-for></section></sc-if>
+<sc-if value="{{ pgT_verses }}"><section class="card pgc" style="padding-top:4px;padding-bottom:4px"><sc-for list="{{ pgVerses }}" as="v" hint-placeholder-count="4"><button type="button" class="pgvs" onClick="{{ v.open }}"><b>{{ v.ref }}</b><span class="lit clip2">{{ v.t }}</span></button></sc-for><sc-if value="{{ pgVMore }}"><button type="button" class="pgmore" style="margin:10px 0" onClick="{{ pgVAll }}">{{ pgVMoreL }} ›</button></sc-if></section></sc-if>
+<p class="pgnote">{{ pgSrc }}</p>
+</div></div></sc-if>
+<sc-if value="{{ mapOn }}"><div class="page mapp"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">{{ mapTitle }}</h2></div>
+<div class="mapwrap"><div class="mapcanvas" ref="{{ mapSet }}"></div>
+<div class="maptools" role="group" aria-label="Map tools"><sc-for list="{{ mapTools }}" as="t" hint-placeholder-count="2"><button type="button" class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div>
+<div class="mapzoom"><button type="button" class="rb" aria-label="Zoom in" onClick="{{ mapZoomIn }}">+</button><button type="button" class="rb" aria-label="Zoom out" onClick="{{ mapZoomOut }}">−</button><button type="button" class="rb" aria-label="Back to the place" onClick="{{ mapCenter }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+<div class="mapsheet"><div class="grab"></div>
+<sc-if value="{{ mapMeasure }}"><p class="lbl">Measure · straight line</p><div class="mft"><span class="dot"></span><span>{{ mapFrom }}</span></div><div class="mft"><span class="dot on"></span><span>{{ mapToName }}</span></div><sc-if value="{{ mapHasTo }}"><p class="mdist">{{ mapKm }}</p><div class="mstat"><div><small>Walking</small><b>{{ mapWalk }}</b></div><div><small>In Bible times</small><b>{{ mapDays }}</b></div></div><p class="pgnote">Walking at 4.5 km/h (2.8 mph). A day’s journey was about 30 km (19 mi). Real roads are longer than a straight line.</p></sc-if></sc-if>
+<sc-if value="{{ mapHasNear }}"><div class="mhead"><b>{{ mapTitle }}</b><small>{{ mapSub }}</small></div><p class="pgnote" style="margin:2px 0 6px">{{ mapCoord }}</p><sc-for list="{{ mapNear }}" as="n" hint-placeholder-count="4"><button type="button" class="mnr" onClick="{{ n.go }}"><span>{{ n.name }}</span><i>{{ n.d }}</i><small>{{ n.w }}</small></button></sc-for></sc-if>
+<div class="mbtns"><button type="button" class="pill pri" onClick="{{ mapProfile }}">Open profile</button><button type="button" class="pill" onClick="{{ mapGoogle }}">Google Maps</button></div>
+<p class="pgnote">Ancient-style map. Coastlines and rivers: Natural Earth, public domain. Places: OpenBible.info and Theographic. Locations of some sites are uncertain.</p></div></div></div></sc-if>
+<sc-if value="{{ pfOld }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">{{ pfName }}</h2></div><div class="pbody">
 <span style="align-self:flex-start;font-size:12px;font-weight:600;background:var(--tint);color:var(--primary);padding:4px 10px;border-radius:10px">{{ pfKind }}</span>
 <sc-for list="{{ pfParas }}" as="p" hint-placeholder-count="2"><p style="margin:0;font-size:16px;line-height:1.6;color:var(--ink2)">{{ p.p }}</p></sc-for>
 <sc-if value="{{ hasPfVerses }}"><section style="display:flex;flex-direction:column;gap:6px"><h3 class="lbl">In John 3</h3><div class="card" style="overflow:hidden"><sc-for list="{{ pfVerses }}" as="v" hint-placeholder-count="3"><button type="button" class="row" onClick="{{ v.open }}" style="border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:3px;padding:12px 16px"><span style="font-weight:600;color:var(--primary);font-size:14px">{{ v.ref }}</span><span class="lit clip2" style="font-size:15px;line-height:1.5">{{ v.t }}</span></button></sc-for></div></section></sc-if>
@@ -1643,6 +1747,209 @@ class Component extends DCLogic {
   }
   goTab(t){ if (t === 'search') this.xFocusSearch(); this.setState({tab:t, stack:[], overlay:null, xBack:null, sel: t === 'read' ? this.state.sel : null}); }
   xRefocus(){ const el = document.querySelector('input[aria-label="Search"]'); if (el) el.focus(); [0, 60, 200].forEach(d => setTimeout(() => { const e2 = document.querySelector('input[aria-label="Search"]'); if (e2 && document.activeElement !== e2) e2.focus(); }, d)); }
+  // ---------- profiles: people, places and events (Theographic, Easton, AI summaries labeled) ----------
+  pgUnits(km){ const mi = km * 0.621371, f = n => n >= 100 ? Math.round(n).toLocaleString('en-US') : (n >= 10 ? n.toFixed(1).replace(/\.0$/, '') : n.toFixed(1)); let us = false; try { us = /^en-(US|GB|LR|MM)$/i.test(navigator.language || ''); } catch (e) {} return us ? f(mi) + ' mi \u00B7 ' + f(km) + ' km' : f(km) + ' km \u00B7 ' + f(mi) + ' mi'; }
+  pgWalk(km){ const h = km / 4.5; if (h < 1) return Math.max(5, Math.round(h * 60 / 5) * 5) + ' min'; if (h < 10) { const q = Math.round(h * 4) / 4, w = Math.floor(q), r = q - w; return (w ? w : '') + (r === 0.25 ? '\u00BC' : r === 0.5 ? '\u00BD' : r === 0.75 ? '\u00BE' : '') + (q === 1 ? ' hour' : ' hours'); } const d = km / 30; return 'about ' + (d < 1.5 ? 1 : Math.round(d)) + (d < 1.5 ? ' day' : ' days') + ' on foot'; }
+  pgKm(a, b){ const R = 6371, r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]), h = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+  pgYear(y){ if (y == null || isNaN(y)) return ''; return y < 0 ? (-y) + ' BC' : 'AD ' + y; }
+  pgSpan(b, d){ if (b == null && d == null) return ''; if (b != null && d != null) { if (b < 0 && d < 0) return (-b) + '\u2013' + (-d) + ' BC'; if (b > 0 && d > 0) return 'AD ' + b + '\u2013' + d; return (-b) + ' BC\u2013AD ' + d; } return b != null ? 'born about ' + this.pgYear(b) : 'died about ' + this.pgYear(d); }
+  pgRef(v){ const p = String(v).split('.').map(Number); const b = D.books[p[0]]; return b ? { b: b[0], c: p[1], v: p[2], t: b[0] + ' ' + p[1] + ':' + p[2] } : null; }
+  pgGeo(k){ const g = (this._fxGeo || [])[k]; return g ? g : null; }
+  pgOpen(id){ this.stLoad(); this.push('profile', { profId: id, pgTab: 'about', pgMore: false, pgEaston: false, pgAll: false }); }
+  pgVals(top){
+    const s = this.state, o = { pgOn: false };
+    if (top !== 'profile') return o;
+    const id = s.profId || ''; const m = /^f([ple])(\d+)$/.exec(id); if (!m) return o;
+    this.stLoad(); const FX = this._fx, PR = xdGet('data/prof.json');
+    o.pgOn = true; o.pgOld = false;
+    if (!FX) { Object.assign(o, { pgLoading: true, pgTitle: '' }); return o; }
+    const kind = m[1], k = +m[2], f = FX.list[this._fxIx[id]] || { name: '', desc: '', count: 0, verses: [] };
+    const pr = PR ? ((kind === 'p' ? PR.p : kind === 'l' ? PR.pl : PR.ev)[k] || {}) : {};
+    const ent = (t, i) => { const e = FX.list[this._fxIx['f' + t + i]]; return e ? { id: 'f' + t + i, name: e.name, n: e.count } : null; };
+    const go = x => () => this.pgOpen(x.id);
+    const L = (f.name || 'x').toLowerCase().replace(/[^a-z]/g, '').charAt(0) || 'x', SM = xdGet('data/sum/' + L + '.json'), sm = SM ? SM[id] : null;
+    const tab = s.pgTab || 'about';
+    Object.assign(o, { pgLoading: false, pgTitle: f.name, pgKind: kind === 'p' ? 'Person' : kind === 'l' ? (pr.t || 'Place') : 'Event', pgKindCls: 'pgk ' + (kind === 'p' ? 'kp' : kind === 'l' ? 'kl' : 'ke') });
+    // tags and facts
+    const tags = [], facts = [];
+    if (kind === 'p') {
+      const a = pr.a || []; if (a.length) tags.push({ t: 'Also called ' + a.slice(0, 2).join(', ') + (a.length > 2 ? ' +' + (a.length - 2) : '') });
+      if ((pr.g || []).indexOf('Genealogy of Jesus') >= 0 && f.name !== 'Jesus Christ') tags.push({ t: 'Ancestor of Jesus' });
+      const span = this.pgSpan(pr.b, pr.d); if (span) facts.push({ l: 'Lived', v: span, cls: '' });
+      if (pr.b != null && pr.d != null && pr.d - pr.b > 0 && pr.d - pr.b < 1000) { const age = pr.d - pr.b - (pr.b < 0 && pr.d > 0 ? 1 : 0); facts.push({ l: 'Age', v: 'about ' + age + ' years', cls: '' }); }
+      if (pr.bp != null) { const p = ent('l', pr.bp); if (p) facts.push({ l: 'Born', v: p.name, cls: 'pgfl', go: go(p) }); }
+      if (pr.dp != null) { const p = ent('l', pr.dp); if (p) facts.push({ l: 'Died', v: p.name, cls: 'pgfl', go: go(p) }); }
+    } else if (kind === 'l') {
+      if (pr.today) facts.push({ l: 'Today', v: pr.today.split('/')[0], cls: '' });
+      const g = this.pgGeo(k); if (g) facts.push({ l: 'Location', v: Math.abs(g[0]).toFixed(3) + '\u00B0 ' + (g[0] >= 0 ? 'N' : 'S') + ', ' + Math.abs(g[1]).toFixed(3) + '\u00B0 ' + (g[1] >= 0 ? 'E' : 'W'), cls: '' });
+    } else {
+      const y = pr.y; if (y != null) facts.push({ l: 'When', v: 'about ' + this.pgYear(y), cls: '' });
+      if ((pr.pl || []).length) { const p = ent('l', pr.pl[0]); if (p) facts.push({ l: 'Where', v: p.name, cls: 'pgfl', go: go(p) }); }
+    }
+    facts.push({ l: 'In the Bible', v: (f.count || 0).toLocaleString('en-US') + (f.count === 1 ? ' verse' : ' verses'), cls: '' });
+    o.pgTags = tags; o.pgHasTags = tags.length > 0; o.pgFacts = facts.slice(0, 4).map(x => Object.assign({ go: x.go || (() => {}) }, x));
+    // tabs with counts
+    const fam = kind === 'p' ? [].concat(pr.f || [], pr.m || [], pr.s || [], pr.sib || [], pr.hs || [], pr.c || []) : [];
+    const evs = kind === 'p' ? (pr.e || []) : kind === 'l' ? (pr.e || []) : [];
+    const peopleOf = () => { const seen = {}, out = []; (pr.e || []).forEach(e => ((PR && PR.ev[e] && PR.ev[e].pp) || []).forEach(p => { if (!seen[p]) { seen[p] = 1; out.push(p); } })); return out; };
+    const topicIx = xdGet('data/topics/index.json'), tName = (f.name || '').replace(/\s*\(.*\)\s*$/, ''), tHit = topicIx ? (topicIx.find(t => t[0] === tName) || (f.name === 'Jesus Christ' ? topicIx.find(t => t[0] === 'Jesus, the Christ') : null)) : null;
+    const T = [['about', 'About', 0]];
+    if (kind === 'p') T.push(['family', 'Family', fam.length], ['life', 'Life', evs.length]);
+    if (kind === 'l') T.push(['events', 'Events', evs.length], ['people', 'People', peopleOf().length]);
+    if (kind === 'e') T.push(['people', 'People', (pr.pp || []).length], ['places', 'Places', (pr.pl || []).length]);
+    const allV = (pr.v && cvMap()) ? undelta(pr.v).map(g => { const r = cvRef(g); return r[0] + '.' + r[1] + '.' + r[2]; }) : (f.verses || []);
+    T.push(['verses', 'Verses', allV.length]); if (tHit) T.push(['topics', 'Topics', tHit[1] || 1]);
+    o.pgTabs = T.filter(t => t[0] === 'about' || t[2] > 0).map(t => ({ label: t[1] + (t[2] > 1 ? ' \u00B7 ' + t[2].toLocaleString('en-US') : ''), cls: tab === t[0] ? 'chip on' : 'chip', pressed: tab === t[0] ? 'true' : 'false', pick: () => this.setState({ pgTab: t[0], pgAll: false }) }));
+    ['about', 'family', 'life', 'events', 'people', 'places', 'verses'].forEach(t => { o['pgT_' + t] = tab === t; });
+    // about
+    const sum = sm ? sm[0] : '', srcs = sm ? (sm[1] || []).join(', ') : '';
+    const cut = (t, n) => { if (!t || t.length <= n) return t; const c = t.slice(0, n), p = c.lastIndexOf('. '); return (p > n * 0.5 ? c.slice(0, p + 1) : c.replace(/\s+\S*$/, '') + '\u2026'); };
+    o.pgHasSum = !!sum; o.pgSum = s.pgMore ? sum : cut(sum, 260); o.pgSumMore = sum.length > 260; o.pgSumMoreL = s.pgMore ? 'Show less' : 'Read more'; o.pgSumToggle = () => this.setState({ pgMore: !s.pgMore });
+    o.pgSumSrc = srcs ? 'Made with AI from ' + srcs.replace(/,(?=[^,]*$)/, ' and') + '. Check the verses it cites.' : 'Made with AI. Check the verses it cites.';
+    o.pgSumLoading = !SM && !xdFail('data/sum/' + L + '.json');
+    const eas = f.desc || ''; o.pgHasEaston = !!eas; o.pgEastonOpen = !!s.pgEaston; o.pgEaston = eas; o.pgEastonToggle = () => this.setState({ pgEaston: !s.pgEaston }); o.pgEastonL = s.pgEaston ? 'Hide' : 'Full entry';
+    o.pgEastonSrc = kind === 'e' ? '' : 'Easton\u2019s Bible Dictionary (1897, public domain)';
+    const kv = (pr.kv || []).length ? pr.kv : allV.slice(0, 6).map(v => (this.pgRef(v) || {}).t).filter(Boolean);
+    o.pgKeys = kv.slice(0, 6).map(r => ({ t: r, open: () => { const h = scanRefs(r)[0]; if (h) this.openPassage(h.b, h.c, h.v); } })); o.pgHasKeys = o.pgKeys.length > 0;
+    // map for places (and the first place of an event)
+    const geoK = kind === 'l' ? k : (kind === 'e' && (pr.pl || []).length ? pr.pl[0] : (kind === 'p' && pr.bp != null ? pr.bp : null)), geo = geoK != null ? this.pgGeo(geoK) : null;
+    o.pgHasMap = !!geo && !!xdGet('data/map/base.json');
+    if (geo) { xdGet('data/map/base.json'); o.pgMapHtml = this.mapSvg({ W: 358, H: 220, lat: geo[0], lon: geo[1], span: 0.2, main: geoK, uid: 'pm' }); o.pgMapOpen = () => this.push('map', { mapC: geoK, mapLat: geo[0], mapLon: geo[1], mapSpan: 0.35, mapTool: null, mapTo: null }); o.pgMapLabel = kind === 'l' ? 'Open map' : 'Map \u00B7 ' + ((FX.list[this._fxIx['fl' + geoK]] || {}).name || ''); }
+    o.pgMapSet = el => { if (el && o.pgMapHtml && el.__h !== o.pgMapHtml) { el.innerHTML = o.pgMapHtml; el.__h = o.pgMapHtml; } };
+    const near = geo ? this.mapNear(geoK, 4) : []; o.pgNear = near.map(n => ({ name: n.name, d: this.pgUnits(n.km), go: () => this.pgOpen('fl' + n.k) })); o.pgHasNear = near.length > 0 && kind === 'l';
+    // family
+    if (kind === 'p') {
+      const row = (ids) => ids.map(i => ent('p', i)).filter(Boolean).map(x => ({ name: x.name.replace(/\s*\(.*\)\s*$/, ''), n: x.n + (x.n === 1 ? ' verse' : ' verses'), go: go(x), cls: 'pp' }));
+      o.pgPar = row([].concat(pr.f || [], pr.m || [])); o.pgHasPar = o.pgPar.length > 0;
+      const me = { name: f.name, n: f.count + ' verses', go: () => {}, cls: 'pp me' };
+      const sib = row(pr.sib || []); o.pgSibs = sib.slice(0, 1).concat([me], sib.slice(1)); o.pgSibL = sib.length ? 'Brothers and sisters' : '';
+      o.pgHalf = row(pr.hs || []); o.pgHasHalf = o.pgHalf.length > 0;
+      // children grouped by mother, when the data says who the mother is
+      const kids = pr.c || [], groups = [], used = {};
+      (pr.s || []).forEach(sp => { const mine = kids.filter(c => { const cp = PR && PR.p[c]; return cp && ((cp.m || []).indexOf(sp) >= 0 || (cp.f || []).indexOf(sp) >= 0); }); mine.forEach(c => { used[c] = 1; }); const sx = ent('p', sp); if (sx) groups.push({ h: '', who: { name: sx.name.replace(/\s*\(.*\)\s*$/, ''), go: go(sx) }, kids: row(mine) }); });
+      const rest = kids.filter(c => !used[c]); if (rest.length) groups.push({ h: groups.length ? 'Other children' : 'Children', who: null, kids: row(rest) });
+      o.pgFam = groups.map(g => ({ h: g.h, hasWho: !!g.who, whoName: g.who ? g.who.name : '', whoGo: g.who ? g.who.go : () => {}, kids: g.kids, hasKids: g.kids.length > 0 })); o.pgHasFam = o.pgFam.length > 0;
+      o.pgFamEmpty = !fam.length;
+    }
+    // life and events lists
+    const evRow = e => { const x = FX.list[this._fxIx['fe' + e]], pe = PR && PR.ev[e]; if (!x) return null; const pl = pe && (pe.pl || []).length ? (FX.list[this._fxIx['fl' + pe.pl[0]]] || {}).name : ''; return { t: x.name, sub: [pe && pe.y != null ? 'about ' + this.pgYear(pe.y) : '', pl, (this.pgRef((x.verses || [])[0]) || {}).t || ''].filter(Boolean).join(' \u00B7 '), go: () => this.pgOpen('fe' + e) }; };
+    const lim = s.pgAll ? 400 : 30;
+    o.pgEvents = evs.slice(0, lim).map(evRow).filter(Boolean); o.pgEvMore = evs.length > lim; o.pgEvMoreL = 'Show all ' + evs.length; o.pgEvAll = () => this.setState({ pgAll: true });
+    // people (for places and events)
+    const pp = kind === 'l' ? peopleOf() : (pr.pp || []);
+    o.pgPeople = pp.slice(0, 60).map(i => ent('p', i)).filter(Boolean).map(x => ({ name: x.name, n: x.n + ' verses', go: go(x) }));
+    o.pgPlaces = (pr.pl || []).map(i => ent('l', i)).filter(Boolean).map(x => ({ name: x.name, n: x.n + ' verses', go: go(x) }));
+    // verses
+    const vv = allV, vl = s.pgAll ? 300 : 40;
+    o.pgVerses = vv.slice(0, vl).map(v => { const r = this.pgRef(v); if (!r) return null; need(CUR, r.b); return { ref: r.t, t: verseText(r.b, r.c, r.v) || '', open: () => this.openPassage(r.b, r.c, r.v) }; }).filter(Boolean);
+    o.pgVMore = vv.length > vl; o.pgVMoreL = 'Show ' + Math.min(vv.length, 300) + ' verses'; o.pgVAll = () => this.setState({ pgAll: true });
+    o.pgTopic = () => { if (tHit) this.xTopOpen(topicIx.indexOf(tHit)); }; o.pgHasTopic = !!tHit; o.pgTopicL = tHit ? 'Nave\u2019s Topical Bible \u00B7 ' + tHit[0] : '';
+    o.pgSrc = 'Family, dates, places and events: Theographic Bible Metadata, CC BY-SA 4.0. Dates are estimates.' + (o.pgHasMap ? ' Map: Natural Earth (public domain) and OpenBible.info.' : '');
+    return o;
+  }
+  // ---------- ancient-style map (offline) ----------
+  mapNear(k, n){ const g = this.pgGeo(k); if (!g || !this._fx) return []; const out = []; (this._fxGeo || []).forEach((h, i) => { if (!h || i === k) return; const km = this.pgKm(g, h); if (km < 40) { const e = this._fx.list[this._fxIx['fl' + i]]; if (e && e.count > 0) out.push({ k: i, km: km, name: e.name, n: e.count }); } }); const seen = {}; return out.sort((a, b) => a.km - b.km).filter(x => { const key = x.name.replace(/\s*\(.*\)$/, ''); if (seen[key] || key === (this._fx.list[this._fxIx['fl' + k]] || {}).name) return false; seen[key] = 1; return true; }).slice(0, n); }
+  mapSvg(op){
+    const B = xdGet('data/map/base.json'); if (!B) return '';
+    const W = op.W, H = op.H, K = Math.cos(op.lat * Math.PI / 180), sx = H / op.span, lat1 = op.lat + op.span / 2, lon0 = op.lon - (W / sx) / K / 2, lat0 = op.lat - op.span / 2, lon1 = lon0 + (W / sx) / K;
+    const P = (la, lo) => [(lo - lon0) * K * sx, (lat1 - la) * sx], u = op.uid || 'm', zoom = sx / 1500;
+    const inb = (x, y, m) => x > m && x < W - m && y > m && y < H - m;
+    const path = (pts, close) => { let d = ''; for (let i = 0; i < pts.length; i++) { const q = P(pts[i][1], pts[i][0]); d += (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); } return d + (close ? 'Z' : ''); };
+    const bbHit = pts => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of pts) { if (p[0] < a) a = p[0]; if (p[0] > b) b = p[0]; if (p[1] < c) c = p[1]; if (p[1] > d) d = p[1]; } return !(b < lon0 || a > lon1 || d < lat0 || c > lat1); };
+    const o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Map" style="display:block;width:100%;height:100%">'];
+    o.push('<defs><filter id="pap' + u + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .15  0 0 0 .11 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><radialGradient id="vig' + u + '" cx="50%" cy="50%" r="72%"><stop offset="58%" stop-color="#6B4A22" stop-opacity="0"/><stop offset="100%" stop-color="#6B4A22" stop-opacity=".3"/></radialGradient><pattern id="wav' + u + '" width="16" height="9" patternUnits="userSpaceOnUse"><path d="M1 5 q2.5 -2.5 5 0 t5 0" fill="none" stroke="#56788C" stroke-width=".7" opacity=".45"/></pattern></defs>');
+    o.push('<rect width="' + W + '" height="' + H + '" fill="#B6C9CE"/><rect width="' + W + '" height="' + H + '" fill="url(#wav' + u + ')"/>');
+    let land = ''; B.land.forEach(poly => { if (!bbHit(poly[0])) return; land += poly.map(r => path(r, true)).join(''); });
+    o.push('<path d="' + land + '" fill="#EBDDBE" fill-rule="evenodd" stroke="#3F5F72" stroke-width="1.2"/>');
+    o.push('<path d="' + land + '" fill="#000" fill-rule="evenodd" filter="url(#pap' + u + ')" opacity="1"/>');
+    let rv = ''; B.rivers.forEach(r => { if (bbHit(r.l)) rv += path(r.l, false); });
+    if (rv) o.push('<path d="' + rv + '" fill="none" stroke="#4E6E80" stroke-width="' + (zoom > 1 ? 2 : 1.4) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+    let lk = ''; B.lakes.forEach(l => { if (bbHit(l.p[0])) lk += l.p.map(r => path(r, true)).join(''); });
+    if (lk) o.push('<path d="' + lk + '" fill="#B6C9CE" fill-rule="evenodd"/><path d="' + lk + '" fill="url(#wav' + u + ')" fill-rule="evenodd"/><path d="' + lk + '" fill="none" stroke="#3F5F72" stroke-width="1.2"/>');
+    // places from the Bible data
+    const FX = this._fx, G = this._fxGeo || [], R = (window.__vbF && window.__vbF.pl) || null, boxes = [];
+    const free = (x, y, w, h) => { for (const b of boxes) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return false; boxes.push([x, y, w, h]); return true; };
+    const items = [];
+    if (FX) G.forEach((g, i) => { if (!g || g[0] < lat0 || g[0] > lat1 || g[1] < lon0 || g[1] > lon1) return; const e = FX.list[this._fxIx['fl' + i]]; if (!e) return; items.push({ i: i, g: g, e: e, t: (this._fxType || [])[i] || '' }); });
+    items.sort((a, b) => (b.i === op.main) - (a.i === op.main) || b.e.count - a.e.count);
+    boxes.push([0, H - 52, 150, 52], [W - 140, H - 56, 140, 56], [W - 56, 0, 56, 56]);
+    const main = items.find(x => x.i === op.main);
+    if (main) { const q = P(main.g[0], main.g[1]); boxes.push([q[0] - 10, q[1] - 10, 20, 20]); }
+    if (op.rings && main) { const q = P(main.g[0], main.g[1]); op.rings.forEach(r => { const rr = r.km * sx / 111; o.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="#7A1F33" fill-opacity=".05" stroke="#7A1F33" stroke-width="1.2" stroke-dasharray="4 4"/>'); const w = r.label.length * 5.5 + 14; o.push('<g transform="translate(' + (q[0] - w / 2).toFixed(1) + ' ' + (q[1] - rr - 9).toFixed(1) + ')"><rect width="' + w.toFixed(0) + '" height="18" rx="9" fill="#7A1F33"/><text x="' + (w / 2).toFixed(1) + '" y="12.5" text-anchor="middle" style="font:600 9.5px Inter,sans-serif;fill:#fff">' + ilEsc(r.label) + '</text></g>'); boxes.push([q[0] - w / 2, q[1] - rr - 9, w, 18]); }); }
+    if (op.line) { const a = P(op.line[0][0], op.line[0][1]), b = P(op.line[1][0], op.line[1][1]); o.push('<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="#F4E9D2" stroke-width="7" stroke-linecap="round"/><path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="#C93458" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 0"/>'); [a, b].forEach(p => o.push('<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="6" fill="#fff" stroke="#C93458" stroke-width="3"/>')); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, w = op.line[2].length * 6.3 + 18; o.push('<g transform="translate(' + (mx - w / 2).toFixed(1) + ' ' + (my - 32).toFixed(1) + ')"><rect width="' + w.toFixed(0) + '" height="24" rx="12" fill="#222" opacity=".92"/><text x="' + (w / 2).toFixed(1) + '" y="16" text-anchor="middle" style="font:600 11.5px Inter,sans-serif;fill:#fff">' + ilEsc(op.line[2]) + '</text></g>'); boxes.push([mx - w / 2, my - 32, w, 24]); }
+    const maxN = op.max || 40; let shown = 0;
+    items.filter(x => x.t !== 'Region').forEach(x => {
+      if (shown >= maxN && x.i !== op.main) return;
+      const q = P(x.g[0], x.g[1]); if (!inb(q[0], q[1], 4)) return;
+      const nm = x.e.name.replace(/\s*\(.*\)$/, ''), isMain = x.i === op.main, w = nm.length * (isMain ? 8.2 : 6.2) + 4, h = isMain ? 16 : 13;
+      const right = q[0] + 8 + w < W - 6, lx = right ? q[0] + 8 : q[0] - 8 - w;
+      if (!isMain && !free(lx, q[1] - h + 4, w, h)) { if (x.e.count < 20) return; }
+      else if (isMain) boxes.push([lx, q[1] - h + 4, w, h]);
+      shown++;
+      if (x.t === 'Mountain') o.push('<g transform="translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')"><path d="M-11 5 q11 -18 22 0" fill="#DCC495" stroke="#6B4A22" stroke-width="1"/><path d="M-4 -3 l-3 7 M0 -6 l-3 10 M4 -3 l-3 7" stroke="#6B4A22" stroke-width=".6"/></g>');
+      else if (isMain) o.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="15" fill="#7A1F33" opacity=".15"/><circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="7" fill="#7A1F33" stroke="#F4E9D2" stroke-width="2"/><circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.3" fill="#F4E9D2"/>');
+      else if (x.t === 'Water') o.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.5" fill="#3F5F72"/>');
+      else if (x.e.count >= 40) o.push('<g transform="translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')"><rect x="-5" y="-4" width="10" height="7" fill="#33240F"/><path d="M-5 -4 v-3 h2 v2 h2 v-2 h2 v2 h2 v-2 h2 v3" fill="#33240F"/></g>');
+      else o.push('<rect x="' + (q[0] - 3.3).toFixed(1) + '" y="' + (q[1] - 3.3).toFixed(1) + '" width="6.6" height="6.6" fill="#33240F" transform="rotate(45 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')"/>');
+      o.push('<text data-k="' + x.i + '" x="' + (right ? lx : lx + w).toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="' + (right ? 'start' : 'end') + '" style="font:italic ' + (isMain ? '700 14px' : (x.e.count >= 40 ? '600 12px' : '500 11px')) + ' Literata,Georgia,serif;fill:' + (isMain ? '#7A1F33' : (x.t === 'Water' ? '#34556A' : '#33240F')) + ';paint-order:stroke;stroke:' + (x.t === 'Water' ? '#B6C9CE' : '#EBDDBE') + ';stroke-width:3.5px;stroke-linejoin:round">' + ilEsc(nm) + '</text>');
+    });
+    // compass and a two-line scale (km and mi)
+    if (op.compass !== false) o.push('<g transform="translate(' + (W - 30) + ',' + (op.compassY || 34) + ')"><circle r="17" fill="#F4E9D2" stroke="#6B4A22" stroke-width=".8"/><path d="M0 -15 L4 0 L0 15 L-4 0Z" fill="#7A1F33"/><path d="M-15 0 L0 4 L15 0 L0 -4Z" fill="#8C6A3F" opacity=".7"/><text y="-20" text-anchor="middle" style="font:600 9px Literata,Georgia,serif;fill:#33240F">N</text></g>');
+    const kmPx = sx / 111, nice = [1, 2, 5, 10, 20, 50, 100, 200, 500], L = nice.find(n => n * kmPx > 50) || 500, M = nice.find(n => n * 1.609344 * kmPx > 40) || 500;
+    o.push('<g transform="translate(14,' + (H - (op.scaleY || 34)) + ')"><rect x="-6" y="-12" width="' + (Math.max(L * kmPx, M * 1.609344 * kmPx) + 48).toFixed(0) + '" height="38" rx="4" fill="#F4E9D2" opacity=".9"/><path d="M0 0 h' + (L * kmPx).toFixed(1) + ' M0 -4 v4 M' + (L * kmPx).toFixed(1) + ' -4 v4" stroke="#33240F" stroke-width="1.5" fill="none"/><text x="' + (L * kmPx + 6).toFixed(1) + '" y="3" style="font:italic 400 10px Literata,Georgia,serif;fill:#33240F">' + L + ' km</text><path d="M0 14 h' + (M * 1.609344 * kmPx).toFixed(1) + ' M0 14 v4 M' + (M * 1.609344 * kmPx).toFixed(1) + ' 14 v4" stroke="#33240F" stroke-width="1.5" fill="none"/><text x="' + (M * 1.609344 * kmPx + 6).toFixed(1) + '" y="18" style="font:italic 400 10px Literata,Georgia,serif;fill:#33240F">' + M + ' mi</text></g>');
+    o.push('<rect width="' + W + '" height="' + H + '" fill="url(#vig' + u + ')" pointer-events="none"/><rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" fill="none" stroke="#6B4A22" stroke-width="1" opacity=".55" pointer-events="none"/></svg>');
+    return o.join('');
+  }
+  mapVals(top){
+    const s = this.state, o = { mapOn: top === 'map' };
+    if (top !== 'map') return o;
+    this.stLoad(); const FX = this._fx, B = xdGet('data/map/base.json');
+    const main = s.mapC, g = main != null ? this.pgGeo(main) : null, e = FX && main != null ? FX.list[this._fxIx['fl' + main]] : null;
+    const tool = s.mapTool || null, to = s.mapTo != null ? this.pgGeo(s.mapTo) : null, toE = FX && s.mapTo != null ? FX.list[this._fxIx['fl' + s.mapTo]] : null;
+    o.mapReady = !!(FX && B); o.mapTitle = e ? e.name : 'Map';
+    const rings = tool === 'rings' ? [{ km: 1.1, label: 'Sabbath walk \u00B7 ' + this.pgUnits(1.1) }, { km: 4.5, label: '1 hour on foot \u00B7 ' + this.pgUnits(4.5) }, { km: 30, label: 'A day\u2019s journey \u00B7 ' + this.pgUnits(30) }].filter(r => r.km * (this._mapH || 600) / (s.mapSpan || 0.35) / 111 < 1400) : null;
+    const km = g && to ? this.pgKm(g, to) : 0;
+    const line = g && to ? [g, to, this.pgUnits(km)] : null;
+    o.mapSet = el => { if (!el) return; this._mapEl = el; this.mapDraw(); };
+    o.mapLine = line; o.mapRings = rings;
+    o.mapTools = [['rings', 'Distance rings'], ['measure', 'Measure']].map(t => ({ label: t[1], cls: tool === t[0] ? 'mtool on' : 'mtool', pressed: tool === t[0] ? 'true' : 'false', pick: () => this.setState({ mapTool: tool === t[0] ? null : t[0], mapTo: null }) }));
+    o.mapMeasure = tool === 'measure'; o.mapHasTo = !!to; o.mapToName = toE ? toE.name : 'Tap a place on the map';
+    o.mapFrom = e ? e.name : ''; o.mapKm = km ? this.pgUnits(km) : ''; o.mapWalk = km ? this.pgWalk(km) : ''; o.mapDays = km ? (km / 30 < 1 ? 'under a day\u2019s journey' : 'about ' + Math.round(km / 30 * 2) / 2 + ' days\u2019 journey') : '';
+    const near = main != null ? this.mapNear(main, 3) : [];
+    o.mapNear = near.map(n => ({ name: n.name, d: this.pgUnits(n.km), w: this.pgWalk(n.km), go: () => this.setState({ mapTool: 'measure', mapTo: n.k }) })); o.mapHasNear = near.length > 0 && tool !== 'measure';
+    o.mapSub = e ? ((this._fxType || [])[main] || 'Place') + ' \u00B7 ' + e.count + ' verses' : '';
+    o.mapCoord = g ? Math.abs(g[0]).toFixed(3) + '\u00B0 N, ' + g[1].toFixed(3) + '\u00B0 E' : '';
+    o.mapProfile = () => { if (main != null) this.pgOpen('fl' + main); };
+    o.mapGoogle = () => { if (g) window.open('https://www.google.com/maps/search/?api=1&query=' + g[0] + ',' + g[1], '_blank'); };
+    o.mapZoomIn = () => this.setState({ mapSpan: Math.max(0.03, (s.mapSpan || 0.35) / 1.6) }); o.mapZoomOut = () => this.setState({ mapSpan: Math.min(14, (s.mapSpan || 0.35) * 1.6) });
+    o.mapCenter = () => { if (g) this.setState({ mapLat: g[0], mapLon: g[1] }); };
+    return o;
+  }
+  mapDraw(){
+    const el = this._mapEl, s = this.state; if (!el || !el.isConnected) return;
+    const W = el.clientWidth || 390, H = el.clientHeight || 600; this._mapH = H; const sh = ((el.parentNode && el.parentNode.querySelector('.mapsheet')) || {}).offsetHeight || 0; this._mapOff = Math.max(0, sh - 60) / 2 / (H / (s.mapSpan || 0.35));
+    const g = s.mapC != null ? this.pgGeo(s.mapC) : null, to = s.mapTo != null ? this.pgGeo(s.mapTo) : null, v = this.mapVals('map');
+    const html = this.mapSvg({ W: W, H: H, lat: (s.mapLat != null ? s.mapLat : (g ? g[0] : 31.8)) - (this._mapOff || 0), lon: s.mapLon != null ? s.mapLon : (g ? g[1] : 35.2), span: s.mapSpan || 0.35, main: s.mapC, uid: 'mf', rings: v.mapRings, line: v.mapLine, max: 70, compassY: 30, scaleY: 34 });
+    if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
+    if (!el.__wired) { el.__wired = true; this.mapWire(el); }
+    if (!this._mapRO && window.ResizeObserver) { const sht = el.parentNode && el.parentNode.querySelector('.mapsheet'); if (sht) { this._mapRO = new ResizeObserver(() => { if (this._mapEl && this._mapEl.isConnected) this.mapDraw(); else { this._mapRO.disconnect(); this._mapRO = null; } }); this._mapRO.observe(sht); } }
+  }
+  mapWire(el){
+    const pts = new Map(); let start = null;
+    const st = () => this.state, geo = () => { const s = st(), g = s.mapC != null ? this.pgGeo(s.mapC) : null; return { lat: s.mapLat != null ? s.mapLat : (g ? g[0] : 31.8), lon: s.mapLon != null ? s.mapLon : (g ? g[1] : 35.2), span: s.mapSpan || 0.35 }; };
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); try { el.setPointerCapture(e.pointerId); } catch (x) {} const g = geo(); const tk = e.target && e.target.closest ? e.target.closest('text[data-k]') : null; start = { g: g, p: Array.from(pts.values()).map(a => a.slice()), moved: false, k: tk ? +tk.getAttribute('data-k') : null }; });
+    el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId) || !start) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const H = el.clientHeight || 600, now = Array.from(pts.values()), g = start.g, K = Math.cos(g.lat * Math.PI / 180), sx = H / g.span;
+      if (now.length === 1 && start.p.length === 1) { const dx = now[0][0] - start.p[0][0], dy = now[0][1] - start.p[0][1]; if (Math.abs(dx) + Math.abs(dy) > 6) start.moved = true; if (!start.moved) return; this._mapPend = { mapLat: g.lat + dy / sx, mapLon: g.lon - dx / sx / K }; }
+      else if (now.length >= 2 && start.p.length >= 2) { const d0 = Math.hypot(start.p[0][0] - start.p[1][0], start.p[0][1] - start.p[1][1]), d1 = Math.hypot(now[0][0] - now[1][0], now[0][1] - now[1][1]); if (d0 > 10) { start.moved = true; this._mapPend = { mapSpan: Math.max(0.03, Math.min(14, g.span * d0 / d1)) }; } }
+      if (this._mapPend && !this._mapRaf) this._mapRaf = requestAnimationFrame(() => { this._mapRaf = null; const p = this._mapPend; this._mapPend = null; if (p) this.setState(p); }); });
+    const up = e => { const was = start; pts.delete(e.pointerId); if (!pts.size) start = null; else { const g = geo(); start = { g: g, p: Array.from(pts.values()).map(a => a.slice()), moved: true }; }
+      if (was && !was.moved && e.type === 'pointerup') { const k = was.k != null ? was.k : this.mapHit(el, e); if (k != null && !isNaN(k)) { const s = st(); if (s.mapTool === 'measure' && s.mapC != null && k !== s.mapC) this.setState({ mapTo: k }); else this.setState({ mapC: k, mapTo: null }); } } };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', e => { e.preventDefault(); const g = geo(); this.setState({ mapSpan: Math.max(0.03, Math.min(14, g.span * (e.deltaY > 0 ? 1.2 : 1 / 1.2))) }); }, { passive: false });
+  }
+  mapHit(el, e){ const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = this.state, H = el.clientHeight, W = el.clientWidth, g0 = s.mapC != null ? this.pgGeo(s.mapC) : null, lat = (s.mapLat != null ? s.mapLat : (g0 ? g0[0] : 31.8)) - (this._mapOff || 0), lon = s.mapLon != null ? s.mapLon : (g0 ? g0[1] : 35.2), span = s.mapSpan || 0.35, K = Math.cos(lat * Math.PI / 180), sx = H / span, lat1 = lat + span / 2, lon0 = lon - (W / sx) / K / 2; let best = null, bd = 22;
+    (this._fxGeo || []).forEach((g, i) => { if (!g) return; const px = (g[1] - lon0) * K * sx, py = (lat1 - g[0]) * sx, d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = i; } }); return best; }
   xFocusSearch(){
     // iPhone only opens the keyboard for a focus() made inside the tap. Focus a hidden box now, then hand focus to the real box as soon as it exists.
     let tmp = null, done = false, mo = null;
@@ -3571,6 +3878,7 @@ class Component extends DCLogic {
       const STOP = { On:1, So:1, There:1, Place:1, Put:1, God:1, South:1, Media:1, Field:1, East:1, Rock:1, River:1, Beer:1, Forest:1, Pool:1, Salt:1, Tower:1, Highway:1, Plain:1, Rocks:1, Angle:1, Sin:1, Destruction:1, Er:1, Ram:1, Ham:1, Throne:1, Skull:1, Ar:1, Mortar:1, Tidal:1, Sur:1, Ir:1, Nun:1, Pillars:1, Pavement:1, Mash:1, Ain:1, Ether:1, Hara:1, Nod:1, Judgment:1, Jose:1, West:1, North:1, Sea:1, Valley:1, Mount:1, Gate:1, City:1, House:1, Well:1, Hill:1 };
       const list = [], by = {}, add = (n, i) => { if (!n || STOP[n] || n.length < 2) return; (by[n] = by[n] || []).indexOf(i) < 0 && by[n].push(i); };
       (d.p || []).forEach((x, k) => list.push({ id: 'fp' + k, kind: 'Person', name: x[0], desc: x[1] || '', count: +x[2] || 0, verses: x[3] || [] }));
+      this._fxType = (d.pl || []).map(x => x[4] || '');
       this._fxGeo = (d.pl || []).map(x => { const la = parseFloat(x[5]), lo = parseFloat(x[6]); return isNaN(la) || isNaN(lo) ? null : [la, lo]; });
       (d.pl || []).forEach((x, k) => list.push({ id: 'fl' + k, kind: 'Place', name: x[0], desc: x[1] || '', count: +x[2] || 0, verses: x[3] || [] }));
       (d.ev || []).forEach((x, k) => list.push({ id: 'fe' + k, kind: 'Event', name: x[0], desc: '', count: (x[2] || []).length, verses: x[2] || [] }));
@@ -4431,7 +4739,7 @@ class Component extends DCLogic {
       })(),
 
       // readers
-      ...this.urVals(top), ...this.urX(top), ...this.xVals(top), ...(s.tab === 'search' && !top ? this.xSearch(q) : {}), hasImp: !!s.libImp, impTitle: s.libImp ? s.libImp.title : '', impText: s.libImp ? (s.libImp.total ? 'Preparing sections · ' + s.libImp.done + ' of ' + s.libImp.total : 'Reading the file…') : '', impPct: s.libImp && s.libImp.total ? Math.round(s.libImp.done / s.libImp.total * 100) : 4, onReader: pg('reader'), onLexBrowse: pg('lexbrowse'), rTitle: rTitle, rSub: rSub, rSrc: rSrc, hasRSrc: !!rSrc, rStatus: rStatus, hasStatus: !!rStatus, rChips: rChips, rBlocks: rBlocks,
+      ...this.urVals(top), ...this.urX(top), ...this.xVals(top), ...this.pgVals(top), ...this.mapVals(top), pfOld: top === 'profile' && !/^f[ple]\d+$/.test(s.profId || ''), ...(s.tab === 'search' && !top ? this.xSearch(q) : {}), hasImp: !!s.libImp, impTitle: s.libImp ? s.libImp.title : '', impText: s.libImp ? (s.libImp.total ? 'Preparing sections · ' + s.libImp.done + ' of ' + s.libImp.total : 'Reading the file…') : '', impPct: s.libImp && s.libImp.total ? Math.round(s.libImp.done / s.libImp.total * 100) : 4, onReader: pg('reader'), onLexBrowse: pg('lexbrowse'), rTitle: rTitle, rSub: rSub, rSrc: rSrc, hasRSrc: !!rSrc, rStatus: rStatus, hasStatus: !!rStatus, rChips: rChips, rBlocks: rBlocks,
       lexQ: s.lexQ, onLexQ: (ev) => this.setState({lexQ: ev.target.value}), lexList: lexList, lexCount: Object.keys(D.strongs).length, noLex: lexList.length === 0,
       // lexicon
       lxLemma: lx.lemma, lxTr: lx.tr, lxPr: lx.pr, lxDef: lxDefT, lxKjv: lx.kjv, lxDer: lxDerT, hasLxDer: !!lxDerT, hasPr: !!lx.pr, canSpeak: this._greek(), speak: () => this.speakGreek(lx.lemma), hasStats: !!lxSt, chapNote: chapNote, hasChapNote: !!chapNote, updOn: !!s.updOn, applyUpd: () => this.applyUpdate(), checkUpd: () => this.checkUpdate(true), buildLabel: 'Version ' + BUILD, hasBooks: hasBooks, bGroups: bGroups, bookSummary: bookSummary, perOff: !s.lxPer, cBg: s.lxPer ? 'var(--surface)' : 'var(--primary)', cFg: s.lxPer ? 'var(--ink)' : 'var(--on-primary)', pBg: s.lxPer ? 'var(--primary)' : 'var(--surface)', pFg: s.lxPer ? 'var(--on-primary)' : 'var(--ink)', perOn: !!s.lxPer, setCount: () => this.setState({lxPer:false}), setPer: () => this.setState({lxPer:true}), statsLine: statsLine, statTop: statTop, lxS: (s.lexS === 'G6063' ? 'G1492' : (s.lexS || '')),

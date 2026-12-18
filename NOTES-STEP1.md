@@ -199,3 +199,12 @@ Built from the approved mockups (parallels, concordance, charts, topics, global 
 - O12: a verse with no original-language words says so.
 - O14: voice note file type follows what the recorder produced.
 - Not done: O5 (404 for `{{ }}` image placeholders, needs a template engine change), PDF text reading, splitting the 1.8 MB file.
+
+## Profiles and map (December 19, 2026)
+- Data built by `build/prof.py` from Theographic Bible Metadata (CC BY-SA 4.0). `data/prof.json` lists people (`p`), places (`pl`) and events (`ev`) in the same order as `data/fact.json`. Fields: also called, birth and death year, birth and death place, father, mother, partners, siblings, half siblings, children, events, groups, key verses (from Easton's references), and all verses (`v`, delta-encoded global verse numbers, decode with `undelta` and `cvRef`).
+- `data/sum/<letter>.json`: Theographic's AI-written summaries (draft status). Shown with a "Made with AI" label and their sources. Summaries that failed Theographic's own citation check are left out.
+- Profile page: `pgVals(top)`. Ids `fp<n>`, `fl<n>`, `fe<n>`. Older ids keep the old page (`pfOld`).
+- Map: `build/basemap.py` makes `data/map/base.json` from Natural Earth (public domain): land, lakes, rivers, clipped to the Bible lands, finer around Israel. Modern reservoirs and canals are left out. `mapSvg(op)` draws the ancient style; places come from `data/fact.json` coordinates (OpenBible.info and Theographic). Region labels are not drawn, since their names change by era.
+- Map page `map`: drag to pan, pinch or wheel to zoom, tap a place to select it. Tools: Distance rings (Sabbath walk 1.1 km, 1 hour 4.5 km, a day's journey 30 km) and Measure (straight line). Units: km first, miles first when the phone language is en-US or en-GB.
+- Not done: ancient roads, hill shading, event pins on the full map, Today layer inside the app (the Google Maps button opens the spot instead).
+- Bug fixes: Offline Save counts a book only after it is downloaded and in the cache (`DL.ok`, `dlScan`), retries failures, and stops with a message when offline. New note moves the cursor into the note body.
