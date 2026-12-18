@@ -524,9 +524,9 @@ body{margin:0}
 <p class="muted" style="margin:6px 0 0;font-size:12.5px;line-height:1.5">Description: Easton’s Bible Dictionary (1897, public domain). People and places: Theographic Bible Metadata by Robert Rouse, CC BY-SA 4.0, with OpenBible.info place data.</p>
 </div></div></sc-if>
 <sc-if value="{{ onOffline }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">Offline and backup</h2></div><div class="pbody">
-<section style="background:var(--ok-tint);color:var(--ok);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i11"/></svg><p style="margin:0;font-size:15px;line-height:1.45;font-weight:500">Verbo works without internet. Everything marked Saved is on this phone.</p></section>
+<section style="background:var(--ok-tint);color:var(--ok);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i11"/></svg><p style="margin:0;font-size:15px;line-height:1.45;font-weight:500">Verbo works without internet for everything marked Saved. Books you have not opened yet need a connection once.</p></section>
 <section><h3 class="lbl" style="margin-bottom:6px">On this phone</h3><div class="card" style="overflow:hidden"><sc-for list="{{ offRows }}" as="o" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 8px 4px 16px;border-bottom:1px solid var(--line)"><span style="flex:1;font-size:15px;font-weight:500">{{ o.title }}</span><sc-if value="{{ o.on }}"><span style="font-size:13px;color:var(--ok);font-weight:600">Saved</span><button type="button" class="ib" aria-label="Remove from this phone" onClick="{{ o.remove }}" style="color:var(--muted)"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-i28"/></svg></button></sc-if><sc-if value="{{ o.off }}"><button type="button" class="pill" style="min-height:40px;color:var(--primary)" onClick="{{ o.get }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i13"/></svg>Save</button></sc-if><sc-if value="{{ o.getting }}"><span class="muted" style="font-size:13px;padding-right:10px">Saving…</span></sc-if></div></sc-for></div></section>
-<section style="display:flex;flex-direction:column;gap:8px"><h3 class="lbl">Your notes, highlights and bookmarks</h3><p class="muted" style="margin:0;font-size:14px;line-height:1.5">They stay on this phone. Save a backup file now and then so you can move them to a new phone.</p><div style="display:flex;gap:8px"><button type="button" class="pill pri" onClick="{{ saveBackup }}">Save a backup</button><button type="button" class="pill" onClick="{{ restoreBackup }}">Restore</button></div></section>
+<section style="display:flex;flex-direction:column;gap:8px"><input id="vb-in-restore" type="file" accept=".json,application/json" onChange="{{ onRestoreFile }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1"><h3 class="lbl">Your notes, highlights and bookmarks</h3><p class="muted" style="margin:0;font-size:14px;line-height:1.5">They stay on this phone. Save a backup file now and then so you can move them to a new phone.</p><div style="display:flex;gap:8px"><button type="button" class="pill pri" onClick="{{ saveBackup }}">Save a backup</button><button type="button" class="pill" onClick="{{ restoreBackup }}">Restore</button></div></section>
 </div></div></sc-if>
 <sc-if value="{{ onPlans }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="h1" style="margin:0;font-size:19px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Reading plans</h2></div><div class="pbody">
 <p class="muted" style="margin:0;font-size:14px">A little every day, with a reminder.</p>
@@ -1286,7 +1286,7 @@ const SH_CO = {
 const SH_AR = { '1:1': [1, 1], '4:5': [4, 5], '9:16': [9, 16] };
 function verseText(b, c, v){ return hasText(b,c) ? (src()[b][String(c)][v-1] || '') : ''; }
 function parseRef(q){
-  const m = q.trim().toLowerCase().match(/^([1-3]?\s*[a-z]+)\.?\s*(\d+)(?:\s*[:.\s]\s*(\d+))?$/);
+  const m = q.trim().toLowerCase().match(/^([1-3]?\s*[a-z]+)\.?\s*(\d+)(?:\s*[:.\s]\s*(\d+)(?:\s*[-\u2010-\u2015]\s*\d+)?)?$/);
   if (!m) return null;
   const tok = m[1].replace(/\s+/g,'');
   let name = ABBR[tok];
@@ -1318,6 +1318,10 @@ function scanRefs(text){
       }
     }
   }
+  const RM = { i:1, v:5, x:10, l:50, c:100 }, rn = t => { let n = 0; for (let k = 0; k < t.length; k++) { const a = RM[t[k]], b = RM[t[k + 1]] || 0; n += a < b ? -a : a; } return n; };
+  const rx2 = /\b([1-3]\s?)?([A-Z][a-z]{1,13})\.?\s([ivxlc]{1,8})\.\s?(\d{1,3})(?:[\u2010-\u2015-](\d{1,3}))?(?![\w])/g; let m2;
+  while ((m2 = rx2.exec(text))) { if (out.some(o => m2.index < o.i + o.t.length && o.i < m2.index + m2[0].length)) continue; const low = (m2[1] || '').replace(/\s/g, '') + m2[2].toLowerCase(); const p = parseRef(low + ' ' + rn(m2[3]) + ':' + m2[4]); if (!p) continue; out.push({ i: m2.index, t: m2[0], q: p.book + ' ' + p.ch + ':' + p.v, ft: m2[0], b: p.book, c: p.ch, v: p.v, v2: m2[5] ? parseInt(m2[5], 10) : null }); }
+  out.sort((a, b) => a.i - b.i);
   return out;
 }
 const PR2 = b => b ? 'true' : 'false';
@@ -2462,12 +2466,12 @@ class Component extends DCLogic {
       try {
         const ext = (f.name.split('.').pop() || '').toLowerCase(), base = f.name.replace(/\.[^.]+$/, ''); let meta = { title:'', author:'', cover:null }, tag = ext.toUpperCase(), sub = '', wk = null, saveFail = false;
         if (ext === 'epub') { const wid = 'u' + Date.now() + '_' + added.length; this.setState({ libImp: { title: f.name.replace(/\.[^.]+$/, ''), done: 0, total: 0 } }); const w = await convertEpub(await f.arrayBuffer(), (d, t) => this.setState({ libImp: { title: f.name.replace(/\.[^.]+$/, ''), done: d, total: t } })); WORKS[wid] = w; keepStorage(); try { await VDB.put('works', wid, w); } catch (e) { saveFail = true; } meta = { title: w.title, author: w.author, cover: w.cover, chapters: w.nsec }; wk = wid; sub = (w.author || 'Your file') + ' · EPUB'; }
-        else if (ext === 'pdf') { sub = 'PDF · ' + fmtSize(f.size); }
+        else if (ext === 'pdf') { sub = 'PDF · ' + fmtSize(f.size); wk = null; const pid = 'u' + Date.now() + '_' + added.length; try { await VDB.put('files', pid, f); keepStorage(); meta.fileId = pid; } catch (e) { saveFail = true; } }
         else if (ext === 'docx') { meta = await readDocx(await f.arrayBuffer()); sub = (meta.author || 'Your file') + ' · Word · ' + (meta.words || 0).toLocaleString() + ' words'; }
         else if (ext === 'txt' || ext === 'md') { const t = await f.text(); meta = { title:'', author:'' }; sub = (ext === 'md' ? 'Markdown' : 'Text') + ' · ' + t.trim().split(/\s+/).length.toLocaleString() + ' words'; }
         else throw new Error('Unsupported file type');
         const title = (meta.title || base).trim();
-        if (saveFail) failed.push(f.name + ' (not saved)'); added.push({ id: wk || ('u' + Date.now() + '_' + added.length), work: !!wk, user:true, init: title.slice(0, 2), title:title, sub: sub, type: kind, tag: tag, cover: meta.cover || null, size: fmtSize(f.size), desc: 'Added from your files. It stays on this phone.' + (meta.chapters ? ' ' + meta.chapters + ' sections' + (wk ? ', ' + WORKS[wk].nimg + ' images, ' + WORKS[wk].ntab + ' tables' : '') + '.' : '') + ' Size ' + fmtSize(f.size) + '.' });
+        if (saveFail) failed.push(f.name + ' (not saved)'); added.push({ id: wk || meta.fileId || ('u' + Date.now() + '_' + added.length), work: !!wk, file: !!meta.fileId, user:true, init: title.slice(0, 2), title:title, sub: sub, type: kind, tag: tag, cover: meta.cover || null, size: fmtSize(f.size), desc: 'Added from your files. It stays on this phone.' + (meta.chapters ? ' ' + meta.chapters + ' sections' + (wk ? ', ' + WORKS[wk].nimg + ' images, ' + WORKS[wk].ntab + ' tables' : '') + '.' : '') + ' Size ' + fmtSize(f.size) + '.' });
       } catch (e) { failed.push(f.name); }
     }
     try { inp.value = ''; } catch (e) {}
@@ -2511,11 +2515,12 @@ class Component extends DCLogic {
     this._backTop = b.top;
     this.setState({overlay:'study', studyScope:'verse', studyTab:b.tab, studyV:b.v, sel:b.v, xBack:null}); }
   // the phone's back gesture steps back one level: a drawer or a page opened on top of the reader
-  depth(){ const s = this.state; return s.stack.length + (s.overlay ? 1 : 0) + ((s.xBack && s.tab === 'read' && !s.overlay && !s.stack.length) ? 1 : 0); }
+  depth(){ const s = this.state; return (s.tab !== 'home' ? 1 : 0) + s.stack.length + (s.overlay ? 1 : 0) + ((s.xBack && s.tab === 'read' && !s.overlay && !s.stack.length) ? 1 : 0); }
   hardBack(){ const s = this.state;
     if (s.overlay) this.setState({overlay:null, sel: (s.overlay === 'verse' || s.overlay === 'share' || s.overlay === 'study') ? null : s.sel});
     else if (s.stack.length) this.back();
-    else if (s.xBack && s.tab === 'read') this.xrefBack(); }
+    else if (s.xBack && s.tab === 'read') this.xrefBack();
+    else if (s.tab !== 'home') this.goTab('home'); }
   initHistory(){
     try { if (window.top !== window || !window.history || !history.pushState) return; } catch (e) { return; }
     this._hd = 0; this._hgo = 0;
@@ -3994,9 +3999,10 @@ class Component extends DCLogic {
     let contPct = 0; { let tot = 0, before = 0, seen = false; D.books.forEach(b => { tot += b[1]; if (b[0] === 'John') seen = true; else if (!seen) before += b[1]; }); contPct = Math.round((before + 3) / tot * 100); }
     const li = allLib.find(l => l.id === s.libItem) || LIB[0];
     const liOwned = !!li.user || !!s.owned[li.id];
-    const offRows = LIB.map(l => ({ title:l.title, on: !!s.owned[l.id], off: !s.owned[l.id] && s.getting !== l.id, getting: s.getting === l.id,
+    const bibleHave = k => D.books.filter(b => VERS[k].t[b[0]]).length;
+    const offRows = LIB.map(l => { const bk = l.id === 'bsb' ? 'BSB' : (l.id === 'kjv' ? 'KJV' : null), have = bk ? bibleHave(bk) : 0; if (bk) { const full = have >= 66; return { title: l.title + (full ? '' : ' · ' + have + ' of 66 books'), on: full, off: !full && s.getting !== l.id, getting: s.getting === l.id, get: () => { this.setState({ getting:l.id }); keepStorage(); needAll(bk); const t = setInterval(() => { if (bibleHave(bk) >= 66) { clearInterval(t); const o = Object.assign({}, this.state.owned); o[l.id] = true; this.setState({ owned:o, getting:null }); this.toast(l.title + ' is saved on this phone'); } else this.setState({ _dl: (this.state._dl || 0) + 1 }); }, 800); }, remove: () => this.toast('The Bible text stays so Verbo keeps working offline') }; } return ({ title:l.title, on: !!s.owned[l.id], off: !s.owned[l.id] && s.getting !== l.id, getting: s.getting === l.id,
       get: () => { this.setState({getting:l.id}); setTimeout(() => { const o = Object.assign({}, this.state.owned); o[l.id] = true; this.setState({owned:o, getting:null}); }, 1200); },
-      remove: () => { const o = Object.assign({}, s.owned); o[l.id] = false; this.setState({owned:o}); this.toast('Removed ' + l.title + ' from this phone'); } }));
+      remove: () => { const o = Object.assign({}, s.owned); o[l.id] = false; this.setState({owned:o}); this.toast('Removed ' + l.title + ' from this phone'); } }); });
     const ownedCount = LIB.filter(l => s.owned[l.id]).length;
 
     // ---------- notes ----------
@@ -4230,11 +4236,18 @@ class Component extends DCLogic {
       // library
       liRemoveLabel: li.user ? 'Remove from library' : 'Remove from phone', ovLibAdd: ov === 'libAdd', openAdd: () => this.setState({overlay:'libAdd'}), pickBook: () => { const e = document.getElementById('vb-in-book'); if (e) e.click(); }, pickDoc: () => { const e = document.getElementById('vb-in-doc'); if (e) e.click(); }, onBookFiles: ev => this.importFiles(ev, 'Books'), onDocFiles: ev => this.importFiles(ev, 'Documents'), libChips: libChips, libRows: libRows, libQ: s.libQ, onLibQ: ev => this.setState({libQ: ev.target.value}), gridView: s.libView === 'grid' && libRows.length > 0, listView: s.libView === 'list' && libRows.length > 0, libEmpty: libRows.length === 0, gridOn: s.libView === 'grid' ? ' on' : '', listOn: s.libView === 'list' ? ' on' : '', gridPress: s.libView === 'grid' ? 'true' : 'false', listPress: s.libView === 'list' ? 'true' : 'false', setGrid: () => this.setState({libView:'grid'}), setList: () => this.setState({libView:'list'}), sortName: s.libSort, cycleSort: () => this.setState({libSort: SORTS[(SORTS.indexOf(s.libSort) + 1) % SORTS.length]}), libCount: libRows.length + (libRows.length === 1 ? ' item' : ' items'), showCont: showCont, contCov: { bg: covBg('bsb'), label: 'BIBLE', title: 'Berean Standard Bible', cvt: 'Berean Standard Bible' }, contPos: 'John 3 · verse 16', contPct: contPct, openOffline: () => this.push('offline'), ownedCount: ownedCount,
       liTitle: li.title, liSub: li.sub, liDesc: li.desc, liInit: li.init, liOwned: liOwned, liNotOwned: !liOwned && s.getting !== li.id, liGetting: s.getting === li.id,
-      liOpen: () => { if (li.user) { this.setState({overlay:null}); if (li.work) this.openWork(li.id); else this.toast('This kind of file opens in a later step'); } else if (li.id === 'bsb' || li.id === 'kjv') { this.libRead(() => { this.setState({ver: li.id === 'kjv' ? 'KJV' : 'BSB'}); this.openPassage(s.book, s.ch); }); this.toast('Reading the ' + li.init); } else { const sc0 = document.querySelector('.scroll'); this._libTop = sc0 ? sc0.scrollTop : 0; if (li.id === 'strongs') this.push('lexbrowse', {lexQ:''}); else this.push('reader', {reader:li.id}); } },
+      liOpen: () => { if (li.user) { this.setState({overlay:null}); if (li.work) this.openWork(li.id); else if (li.file) { VDB.get('files', li.id).then(b => { if (!b) { this.toast('This file is not on this phone.'); return; } const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); this.toast('Opening in your PDF viewer. Reading PDFs inside Verbo comes later.'); } else this.toast('This kind of file opens in a later step'); } else if (li.id === 'bsb' || li.id === 'kjv') { this.libRead(() => { this.setState({ver: li.id === 'kjv' ? 'KJV' : 'BSB'}); this.openPassage(s.book, s.ch); }); this.toast('Reading the ' + li.init); } else { const sc0 = document.querySelector('.scroll'); this._libTop = sc0 ? sc0.scrollTop : 0; if (li.id === 'strongs') this.push('lexbrowse', {lexQ:''}); else this.push('reader', {reader:li.id}); } },
       liGet: () => { this.setState({getting:li.id}); setTimeout(() => { const o = Object.assign({}, this.state.owned); o[li.id] = true; this.setState({owned:o, getting:null}); }, 1200); },
       liRemove: () => { if (li.user) { delete WORKS[li.id]; VDB.del('works', li.id).catch(() => {}); this.setState({ bms: (s.bms || []).filter(x => x.work !== li.id), hls: (s.hls || []).filter(x => x.work !== li.id), notes: s.notes.filter(n => !(n.work && n.work.id === li.id)), libUser: (s.libUser || []).filter(x => x.id !== li.id), overlay:null}); this.toast('Removed from your library'); return; } const o = Object.assign({}, s.owned); o[li.id] = false; this.setState({owned:o, overlay:null}); this.toast('Removed from this phone'); },
       offRows: offRows,
-      saveBackup: () => this.toast('Backup saved to Files'), restoreBackup: () => this.toast('Choose a backup file to restore'),
+      saveBackup: async () => { const out = { app:'verbo', kind:'backup', v:1, at:new Date().toISOString(), meta:{}, local:{} }; for (const k of ['notes','hls','bms','wnotes','ntpls','ntplPrefs','ntrash','libUser']) { try { const v = await VDB.get('meta', k); if (v !== undefined) out.meta[k] = v; else if (this.state[k] !== undefined) out.meta[k] = this.state[k]; } catch (e) {} } try { Object.keys(localStorage).filter(k => k.indexOf('verbo-') === 0).forEach(k => { out.local[k] = localStorage.getItem(k); }); } catch (e) {} keepStorage(); const name = 'verbo-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; const u = URL.createObjectURL(new Blob([JSON.stringify(out)], { type:'application/json' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); this.toast('Saved ' + name + ' (' + (out.meta.notes || []).length + ' notes)'); }, restoreBackup: () => { const e = document.getElementById('vb-in-restore'); if (e) e.click(); },
+      onRestoreFile: async ev => { const inp = ev.target, f = inp.files && inp.files[0]; if (!f) return; try {
+          const j = JSON.parse(await f.text()); if (!j || j.app !== 'verbo' || j.kind !== 'backup' || !j.meta) throw new Error('bad');
+          const n = (j.meta.notes || []).length; if (!window.confirm('Restore ' + n + ' notes and your settings from this backup? Items already on this phone stay. Verbo will reload.')) { inp.value = ''; return; }
+          for (const k of Object.keys(j.meta)) { const inc = j.meta[k]; let cur; try { cur = await VDB.get('meta', k); } catch (e) {} if (Array.isArray(inc) && Array.isArray(cur)) { const have = {}; cur.forEach(x => { if (x && x.id != null) have[x.id] = 1; }); await VDB.put('meta', k, cur.concat(inc.filter(x => !(x && x.id != null && have[x.id])))); } else await VDB.put('meta', k, inc); }
+          Object.keys(j.local || {}).forEach(k => { if (k.indexOf('verbo-') === 0 && j.local[k] != null) { try { localStorage.setItem(k, j.local[k]); } catch (e) {} } });
+          this.toast('Backup restored. Reloading'); setTimeout(() => location.reload(), 900);
+        } catch (e) { this.toast('This is not a Verbo backup file'); } inp.value = ''; },
       // search
       query: s.query, onQuery: (ev) => this.setState({query: ev.target.value}),
       xKeepFocus: ev => { if (ev && ev.preventDefault) ev.preventDefault(); }, clearQuery: () => { this.setState({query:''}); this.xRefocus(); }, hasQuery: q.length > 0, noQuery: q.length === 0,

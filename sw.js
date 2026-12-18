@@ -1,12 +1,18 @@
 // Verbo v3 prototype service worker. Shell is cached on install. Bible data files are cached the first time each book is opened.
-const VERSION = 'v3-proto-44-search3';
+const VERSION = 'v3-proto-45-offline1';
 const SHELL = 'verbo-v3-shell-' + VERSION;
-const DATA = 'verbo-v3-data-v1';
+const DATA_V = 2;
+const DATA = 'verbo-v3-data-v' + DATA_V;
 const FILES = ['./', './index.html', './support.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const BOOKS = ['./data/fact.json', './data/vix.json', './data/books/pilgrims-progress.epub', './data/books/confessions.epub', './data/lex/G.json', './data/lex/H.json', './data/lex/GF.json', './data/harmony.json', './data/conc/vmap.json', './data/conc/en-index.json', './data/topics/index.json', './data/heads.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => caches.open(DATA).then(c => Promise.allSettled(BOOKS.map(u => c.add(u)))))); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('verbo-v3-shell-') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(async keys => {
+    // keep what the person already saved: copy older data caches into the current one (never over a fresh copy), then drop them
+    const cur = await caches.open(DATA);
+    for (const k of keys.filter(k => k.startsWith('verbo-v3-data-') && k !== DATA)) { try { const old = await caches.open(k); for (const rq of await old.keys()) { if (!(await cur.match(rq))) { const rs = await old.match(rq); if (rs) await cur.put(rq, rs); } } await caches.delete(k); } catch (err) {} }
+    await Promise.all(keys.filter(k => k.startsWith('verbo-v3-shell-') && k !== SHELL).map(k => caches.delete(k)));
+  }).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
