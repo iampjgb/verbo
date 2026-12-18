@@ -972,22 +972,24 @@ function ilBuild(book, ch, op, verses, tapK){
   return h;
 }
 function src(v){ return (VERS[v || CUR] || VERS.BSB).t; }
-const DL = { got:{}, timer:null, refresh:null };
+const DL = { got:{}, ok:{}, timer:null, refresh:null };
 Object.keys(D.words).forEach(k => D.words[k].forEach(w => { w[0] = (w[0] || '').replace(/[\s.,;:·\u0387\u037e?!¶"“”‘’\u2014\u2013…]+$/, ''); w[2] = (w[2] || '').replace(/^[“‘"'\u2014\u2013]+/, '').replace(/[\s.,;:¶?!”’"'\u2014\u2013…]+$/, '').replace(/^<(.+)>$/, '($1)'); }));
 if (D.strongs.G611 && /\band\s*;?$/.test(D.strongs.G611.der)) D.strongs.G611.der = 'from G575 (ἀπό) and G2919 (κρίνω);'; if (!D.strongs.G6063 && D.strongs.G1492) D.strongs.G6063 = Object.assign({}, D.strongs.G1492, {lemma:'οἶδα', tr:'oida', pr:'OY-dah'});
 function need(v, b){
   const k = v || CUR; if (k === 'GRK') { ilxNeed(b); return; } if (k !== 'BSB' && k !== 'KJV') return;
-  const key = k + '|' + b; if (DL.got[key]) return; DL.got[key] = 1;
+  const key = k + '|' + b; if (DL.got[key]) return; DL.got[key] = 1; DL.ok = DL.ok || {};
   const i = D.books.findIndex(x => x[0] === b); if (i < 0) return;
   const rel = 'data/' + k.toLowerCase() + '/' + i + '.json';
   const tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel];
   const go = n => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => n + 1 < tries.length ? go(n + 1) : Promise.reject(e));
   go(0).then(j => {
-    const T = VERS[k].t; T[b] = Object.assign({}, j, T[b] || {});
+    const T = VERS[k].t; T[b] = Object.assign({}, j, T[b] || {}); DL.ok[key] = 1;
     if (DL.refresh && !DL.timer) DL.timer = setTimeout(() => { DL.timer = null; DL.refresh(); }, 60);
-  }).catch(() => {});
+  }).catch(() => { delete DL.got[key]; });
 }
 function needAll(v){ D.books.forEach(x => need(v, x[0])); }
+// which books are already in the offline copy (checked in the service worker cache, not just in memory)
+function dlScan(v){ if (!('caches' in window)) return Promise.resolve(0); const k = v || CUR; return Promise.all(D.books.map((x, i) => caches.match(new URL('data/' + k.toLowerCase() + '/' + i + '.json', location.href).href).then(r => { if (r) DL.ok[k + '|' + x[0]] = 1; }).catch(() => {}))).then(() => { if (DL.refresh) DL.refresh(); return D.books.filter(x => DL.ok[k + '|' + x[0]]).length; }); }
 // ---------- study tools data (parallels, concordance, topics) ----------
 const XD = { j:{}, st:{} };
 function xdGet(rel){
@@ -3136,6 +3138,8 @@ class Component extends DCLogic {
     const el = document.createElement('div');
     el.className = 'ned'; el.contentEditable = 'true'; el.setAttribute('role', 'textbox'); el.setAttribute('aria-multiline', 'true'); el.setAttribute('aria-label', 'Note text'); el.spellcheck = true;
     el.innerHTML = this.nedHtmlOf(e);
+    if (!e.body && !e.html && !e.title && !this._nedFocused) { this._nedFocused = e.id; setTimeout(() => { if (!el.isConnected) return; try { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (err) {} const t = document.getElementById('vb-kb'); if (t) t.remove(); }, 60); }
+    if (this._nedFocused && this._nedFocused !== e.id) this._nedFocused = null;
     if (!el.innerHTML.trim()) el.innerHTML = '<p><br></p>';
     host.appendChild(el); this._nedEl = el;
     if (e.autoTitle) setTimeout(() => { const ed = this.state.edit; if (ed && ed.id === e.id && ed.autoTitle) this.setState({ edit: Object.assign({}, ed, { title: '', autoTitle: false }) }); }, 0);
@@ -4048,8 +4052,8 @@ class Component extends DCLogic {
     let contPct = 0; { let tot = 0, before = 0, seen = false; D.books.forEach(b => { tot += b[1]; if (b[0] === 'John') seen = true; else if (!seen) before += b[1]; }); contPct = Math.round((before + 3) / tot * 100); }
     const li = allLib.find(l => l.id === s.libItem) || LIB[0];
     const liOwned = !!li.user || !!s.owned[li.id];
-    const bibleHave = k => D.books.filter(b => VERS[k].t[b[0]]).length;
-    const offRows = LIB.map(l => { const bk = l.id === 'bsb' ? 'BSB' : (l.id === 'kjv' ? 'KJV' : null), have = bk ? bibleHave(bk) : 0; if (bk) { const full = have >= 66; return { title: l.title + (full ? '' : ' · ' + have + ' of 66 books'), on: full, off: !full && s.getting !== l.id, getting: s.getting === l.id, get: () => { this.setState({ getting:l.id }); keepStorage(); needAll(bk); const t = setInterval(() => { if (bibleHave(bk) >= 66) { clearInterval(t); const o = Object.assign({}, this.state.owned); o[l.id] = true; this.setState({ owned:o, getting:null }); this.toast(l.title + ' is saved on this phone'); } else this.setState({ _dl: (this.state._dl || 0) + 1 }); }, 800); }, remove: () => this.toast('The Bible text stays so Verbo keeps working offline') }; } return ({ title:l.title, on: !!s.owned[l.id], off: !s.owned[l.id] && s.getting !== l.id, getting: s.getting === l.id,
+    const bibleHave = k => D.books.filter(b => DL.ok[k + '|' + b[0]]).length;
+    const offRows = LIB.map(l => { const bk = l.id === 'bsb' ? 'BSB' : (l.id === 'kjv' ? 'KJV' : null), have = bk ? bibleHave(bk) : 0; if (bk) { const full = have >= 66; return { title: l.title + (full ? '' : ' · ' + have + ' of 66 books'), on: full, off: !full && s.getting !== l.id, getting: s.getting === l.id, get: () => { this.setState({ getting:l.id }); keepStorage(); needAll(bk); let tries = 0; const t = setInterval(() => { tries++; if (tries % 5 === 0) needAll(bk); if (navigator.onLine === false && bibleHave(bk) < 66) { clearInterval(t); this.setState({ getting:null }); this.toast('You\u2019re offline. ' + bibleHave(bk) + ' of 66 books are saved. Connect to finish.'); return; } if (tries > 150 && bibleHave(bk) < 66) { clearInterval(t); this.setState({ getting:null }); this.toast(bibleHave(bk) + ' of 66 books are saved. Tap Save to try the rest.'); return; } if (bibleHave(bk) >= 66) { clearInterval(t); const o = Object.assign({}, this.state.owned); o[l.id] = true; this.setState({ owned:o, getting:null }); this.toast(l.title + ' is saved on this phone'); } else this.setState({ _dl: (this.state._dl || 0) + 1 }); }, 800); }, remove: () => this.toast('The Bible text stays so Verbo keeps working offline') }; } return ({ title:l.title, on: !!s.owned[l.id], off: !s.owned[l.id] && s.getting !== l.id, getting: s.getting === l.id,
       get: () => { this.setState({getting:l.id}); setTimeout(() => { const o = Object.assign({}, this.state.owned); o[l.id] = true; this.setState({owned:o, getting:null}); }, 1200); },
       remove: () => { const o = Object.assign({}, s.owned); o[l.id] = false; this.setState({owned:o}); this.toast('Removed ' + l.title + ' from this phone'); } }); });
     const ownedCount = LIB.filter(l => s.owned[l.id]).length;
@@ -4153,7 +4157,7 @@ class Component extends DCLogic {
       tiles: tiles, hasTiles: tiles.length > 0, noTiles: tiles.length === 0, openWidgets: () => this.setState({overlay:'widgets'}), wToggles: wToggles,
       goSearch: () => this.goTab('search'),
       // menu
-      menuPlans: () => this.push('plans'), menuCalendar: () => this.push('calendar'), menuOffline: () => this.push('offline'),
+      menuPlans: () => this.push('plans'), menuCalendar: () => this.push('calendar'), menuOffline: () => { this.push('offline'); dlScan('BSB'); dlScan('KJV'); },
       menuSettings: () => this.setState({overlay:'settings'}), menuTour: () => this.setState({overlay:null, tour:1}), menuAbout: () => this.push('about'),
       // read
       book: s.book, ch: s.ch, verses: verses, hasText: vs.length > 0, noText: vs.length === 0, tabCount: s.tabs.length, tabMany: s.tabs.length > 1, tabAria: s.tabs.length + ' passages open. Switch passage',
@@ -4310,7 +4314,7 @@ class Component extends DCLogic {
       noHits: q.length > 0 && !ref && !wordHits.length && !verseHits.length && !peopleHits.length && !libHits.length && !bookHits.length && !noteHits.length, showFilters: q.length > 0 && !ref,
       // notes
       noteGroups: noteGroups, hasNotes: s.notes.length > 0, noNotes: s.notes.length === 0, noteSeg: noteSeg,
-      newNote: () => this.push('note', {edit:{id:'n' + Date.now().toString(36), title:'', body:'', html:'', ref:'', book:'Other', method:'Blank', tags:[], when:'Just now', tplAuto: this.ntbPrefs().defBible}, nextId:s.nextId + 1, nedStatus:'', nedAa:false, nedMenu:false}),
+      newNote: () => { try { if (document.activeElement) document.activeElement.blur(); const t = document.createElement('input'); t.id = 'vb-kb'; t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1; t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0'; document.body.appendChild(t); t.focus(); setTimeout(() => { if (t.isConnected) t.remove(); }, 3000); } catch (e) {} this.push('note', {edit:{id:'n' + Date.now().toString(36), title:'', body:'', html:'', ref:'', book:'Other', method:'Blank', tags:[], when:'Just now', tplAuto: this.ntbPrefs().defBible}, nextId:s.nextId + 1, nedStatus:'', nedAa:false, nedMenu:false}); },
       eTitle: e.title, eBody: e.body, hasEQuote: !!e.quote, eQuote: e.quote || '', eOpenBook: () => this.noteOpenBook(e), eRef: e.ref || 'No passage', methods: methods,
       onETitle: (ev) => { this.setState({edit:Object.assign({}, this.state.edit, {title: ev.target.value})}); this.nedDirty(true); },
       onEBody: (ev) => this.setState({edit:Object.assign({}, this.state.edit, {body: ev.target.value})}),
