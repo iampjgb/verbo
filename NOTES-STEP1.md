@@ -191,3 +191,11 @@ Built from the approved mockups (parallels, concordance, charts, topics, global 
 - Menus and tools: `xTools()` list, each with name, where, keywords and a go function. Add new screens here.
 - People, places, events: name match first, then definition text match.
 - Known gaps: spelling suggestion can still be loose; profile screen redesign is only a mockup.
+
+## Audit fixes, more non-UI (December 19, 2026)
+- Word, text and Markdown files become readable books (`convertDocx`, `convertText`, `xBuildWork`). Markdown and Word headings split sections; plain text splits about every 6000 characters. Not read yet: Word tables, images and footnotes.
+- O4: About reads the version from `sw.js`.
+- O8: Greek and Hebrew letters search the lexicon (accents and vowel points ignored).
+- O12: a verse with no original-language words says so.
+- O14: voice note file type follows what the recorder produced.
+- Not done: O5 (404 for `{{ }}` image placeholders, needs a template engine change), PDF text reading, splitting the 1.8 MB file.
