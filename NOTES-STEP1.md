@@ -77,3 +77,13 @@ Not tested on a real iPhone or with VoiceOver. The Aa panel uses `inputmode="non
 - Scan page (from the mockup) is not built.
 - Voice notes have no transcript.
 - Files are not in any backup yet. They stay on this phone only.
+
+# Notes step 3 (same branch): more templates
+
+- 19 templates in four groups: Start with (Blank), Study methods, Prayer and sermons, For books. In a book note, For books comes first.
+- New: Verse mapping, COMA, Discovery Bible Study, Topical study, Chapter summary, Parable study, Memory verse (with practice days), Reading reflection (fills the book and section).
+- Inductive is now the full study: Observation (5 W's and H, repeated words, contrasts and comparisons, lists and timeline), Interpretation (context, cross references, key words, meaning), Application (two checklist items).
+- Hints now also work in list items, checklist items and quotes.
+- Switching templates: more close matches (Summary/Retell/The story, Context/Setting, Cross references/Key verses/Scripture, Obey with Application). A sub-part such as "Repeated words" goes under its parent section in the new template when the parent exists, instead of the end.
+- Each template has its own short badge in the picker.
+- Tested: every template applies in a block, switching with writing moves it into the right place, no errors.

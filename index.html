@@ -166,6 +166,8 @@ body{margin:0}
 .ned mark span.ref{color:inherit;text-decoration-color:var(--ref)}
 .ned [data-hint]:empty::before,.ned [data-hint]:has(> br:only-child)::before{content:attr(data-hint);color:var(--muted);font-style:italic;pointer-events:none}
 .ned [data-hint]:has(> br:only-child) br{display:none}
+.ned ul.chk li[data-hint]::before{content:'';font-style:normal}.ned ul.chk li[data-hint]:has(> br:only-child)::after{content:attr(data-hint);color:var(--muted);font-style:italic;pointer-events:none}
+.ned h3 + p, .ned h3 + ul, .ned h3 + ol{margin-top:2px}
 /* tool bar */
 .ned-bar{flex:none;display:flex;align-items:center;gap:2px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);transform:translateY(calc(-1 * var(--ned-kb,0px)));position:relative;z-index:3}
 .ned-bar .ib{color:var(--ink2)}
@@ -2178,19 +2180,28 @@ class Component extends DCLogic {
 
   // ---------- note editor (notes step 1) ----------
   nedTpls(){
-    const H = t => '<h2>' + t + '</h2>', P = (hint, body) => '<p data-hint="' + hint + '">' + (body || '<br>') + '</p>', L = (k, v) => '<p><b>' + k + ':</b> ' + (v || '') + '</p>';
+    const H = t => '<h2>' + t + '</h2>', S = t => '<h3>' + t + '</h3>', P = (hint, body) => '<p data-hint="' + hint + '">' + (body || '<br>') + '</p>', L = (k, v) => '<p><b>' + k + ':</b> ' + (v || '') + '</p>';
+    const UL = (...h) => '<ul>' + h.map(x => '<li data-hint="' + x + '"><br></li>').join('') + '</ul>', OL = (...h) => '<ol>' + h.map(x => '<li data-hint="' + x + '"><br></li>').join('') + '</ol>', CK = (...h) => '<ul class="chk">' + h.map(x => '<li data-done="0" data-hint="' + x + '"><br></li>').join('') + '</ul>', Q = h => '<blockquote data-hint="' + h + '"><br></blockquote>';
     return [
-      { id: 'b:blank', g: 'start', name: 'Blank', desc: 'An empty page', html: '<p><br></p>' },
-      { id: 'b:soap', g: 'study', name: 'SOAP', desc: 'Scripture · Observation · Application · Prayer', html: H('Scripture') + P('Write the verse or passage that spoke to you.', '{verse}') + H('Observation') + P('What does it say? Who, what, where, when?') + H('Application') + P('How does this apply to my life today?') + H('Prayer') + P('Write a short prayer in response.') },
-      { id: 'b:ind', g: 'study', name: 'Inductive', desc: 'Observation · Interpretation · Application', html: L('Passage', '{verse}') + H('Observation') + P('What does the text say? Repeated words, people, places.') + H('Interpretation') + P('What does it mean? Context, cross references, key words.') + H('Application') + P('How should this change what I believe or do?') },
-      { id: 'b:lectio', g: 'study', name: 'Lectio Divina', desc: 'Read · Reflect · Respond · Rest', html: L('Passage', '{verse}') + H('Read') + P('Read the passage slowly. Which word or phrase stands out?') + H('Reflect') + P('Read it again. What might God be saying to you through it?') + H('Respond') + P('Talk to God about it in prayer.') + H('Rest') + P('Sit quietly with God. Write anything that stays with you.') },
-      { id: 'b:hear', g: 'study', name: 'HEAR', desc: 'Highlight · Explain · Apply · Respond', html: H('Highlight') + P('Which verse stands out?', '{verse}') + H('Explain') + P('What did it mean to the first readers?') + H('Apply') + P('What does it mean for me now?') + H('Respond') + P('How will I respond, in prayer or action?') },
-      { id: 'b:swed', g: 'study', name: 'Swedish method', desc: 'Light · Arrow · Question', html: L('Passage', '{verse}') + H('Light') + P('What shines out or stands out to you?') + H('Arrow') + P('What points at your own life?') + H('Question') + P('What don’t you understand, or want to ask?') },
-      { id: 'b:word', g: 'study', name: 'Word study', desc: 'Word, original, meaning, uses', html: L('Word') + L('Original') + L('Strong’s') + H('Meaning') + P('What does the word mean in its original language?') + H('Other uses') + P('Where else does it appear? List references like Jn 1:14.') + H('Insight') + P('What does this add to my understanding?') },
-      { id: 'b:char', g: 'study', name: 'Character study', desc: 'Background, events, lessons', html: L('Person') + H('Background') + P('Family, place, time.') + H('Key events') + '<ul><li><br></li></ul>' + H('Strengths') + P('') + H('Failures') + P('') + H('Lessons') + P('What can I learn from their life?') },
-      { id: 'b:book', g: 'study', name: 'Book overview', desc: 'Author, audience, purpose, outline', html: L('Book', '{reading}') + L('Author') + L('Audience') + L('Date written') + H('Purpose') + P('Why was this book written?') + H('Outline') + '<ol><li><br></li></ol>' + H('Key verses') + P('List references like Rom 1:16-17.') },
-      { id: 'b:sermon', g: 'pray', name: 'Sermon notes', desc: 'Speaker, text, points, takeaways', html: L('Speaker') + L('Date', '{date}') + L('Text', '{verse}') + H('Main points') + '<ol><li><br></li></ol>' + H('Takeaways') + '<ul class="chk"><li data-done="0"><br></li></ul>' },
-      { id: 'b:acts', g: 'pray', name: 'Prayer (ACTS)', desc: 'Adoration · Confession · Thanksgiving · Supplication', html: L('Date', '{date}') + H('Adoration') + P('Praise God for who he is.') + H('Confession') + P('What do I need to bring to God?') + H('Thanksgiving') + P('What am I thankful for?') + H('Supplication') + P('Requests for myself and others.') + H('Answered') + '<ul class="chk"><li data-done="0"><br></li></ul>' }
+      { id: 'b:blank', ab: 'Bl', g: 'start', name: 'Blank', desc: 'An empty page', html: '<p><br></p>' },
+      { id: 'b:soap', ab: 'S', g: 'study', name: 'SOAP', desc: 'Scripture · Observation · Application · Prayer', html: H('Scripture') + P('Write the verse or passage that spoke to you.', '{verse}') + H('Observation') + P('What does it say? Who, what, where, when?') + H('Application') + P('How does this apply to my life today?') + H('Prayer') + P('Write a short prayer in response.') },
+      { id: 'b:ind', ab: 'In', g: 'study', name: 'Inductive', desc: 'Observe · Interpret · Apply, step by step', html: L('Passage', '{verse}') + H('Observation') + P('What does the text say? Read it slowly, more than once.') + S('Who · What · Where · When · Why · How') + P('One line for each question the text answers.') + S('Repeated words') + UL('Words or ideas that come back') + S('Contrasts and comparisons') + UL('Look for but, like, as') + S('Lists and timeline') + OL('What happens, in order') + H('Interpretation') + S('Context') + P('What comes before and after? Who first heard it?') + S('Cross references') + UL('Other passages that explain this one, like Rom 8:28') + S('Key words') + P('Pick one word and look it up in a word study.') + S('Meaning') + P('What does the passage mean, in one or two sentences?') + H('Application') + CK('What should I believe?', 'What should I do?') },
+      { id: 'b:map', ab: 'VM', g: 'study', name: 'Verse mapping', desc: 'Versions · Words · Cross refs · Context · Summary', html: L('Verse', '{verse}') + H('Versions') + P('Write the verse in two or three versions. What changes?') + H('Key words') + P('Which words carry the meaning? Look up the original word.') + H('Cross references') + UL('Verses that say the same thing, like Jn 1:14') + H('Context') + P('Who wrote it, to whom, and why? What comes before and after?') + H('Summary') + P('Say the verse in your own words.') + H('Application') + P('What will you do with it?') },
+      { id: 'b:coma', ab: 'Co', g: 'study', name: 'COMA', desc: 'Context · Observation · Meaning · Application', html: L('Passage', '{verse}') + H('Context') + P('What is happening around this passage? Who, where, when?') + H('Observation') + P('What stands out? What does the passage say?') + H('Meaning') + P('What does it teach about God and about people?') + H('Application') + P('What will you do because of it?') },
+      { id: 'b:lectio', ab: 'LD', g: 'study', name: 'Lectio Divina', desc: 'Read · Reflect · Respond · Rest', html: L('Passage', '{verse}') + H('Read') + P('Read the passage slowly. Which word or phrase stands out?') + H('Reflect') + P('Read it again. What might God be saying to you through it?') + H('Respond') + P('Talk to God about it in prayer.') + H('Rest') + P('Sit quietly with God. Write anything that stays with you.') },
+      { id: 'b:hear', ab: 'He', g: 'study', name: 'HEAR', desc: 'Highlight · Explain · Apply · Respond', html: H('Highlight') + P('Which verse stands out?', '{verse}') + H('Explain') + P('What did it mean to the first readers?') + H('Apply') + P('What does it mean for me now?') + H('Respond') + P('How will I respond, in prayer or action?') },
+      { id: 'b:swed', ab: 'Sw', g: 'study', name: 'Swedish method', desc: 'Light · Arrow · Question', html: L('Passage', '{verse}') + H('Light') + P('What shines out or stands out to you?') + H('Arrow') + P('What points at your own life?') + H('Question') + P('What don’t you understand, or want to ask?') },
+      { id: 'b:dbs', ab: 'DB', g: 'study', name: 'Discovery Bible Study', desc: 'Retell · About God · About people · Obey · Share', html: L('Passage', '{verse}') + H('Retell') + P('Tell the passage in your own words.') + H('About God') + P('What does this teach about God?') + H('About people') + P('What does this teach about people?') + H('Obey') + CK('What will I do this week?') + H('Share') + P('Who will I tell, and what will I say?') },
+      { id: 'b:word', ab: 'WS', g: 'study', name: 'Word study', desc: 'Word, original, meaning, uses', html: L('Word') + L('Original') + L('Strong’s') + H('Meaning') + P('What does the word mean in its original language?') + H('Other uses') + P('Where else does it appear? List references like Jn 1:14.') + H('Insight') + P('What does this add to my understanding?') },
+      { id: 'b:char', ab: 'Ch', g: 'study', name: 'Character study', desc: 'Background, events, lessons', html: L('Person') + H('Background') + P('Family, place, time.') + H('Key events') + UL('An event, with its reference') + H('Strengths') + P('What did they do well?') + H('Failures') + P('Where did they fall short?') + H('Lessons') + P('What can I learn from their life?') },
+      { id: 'b:topic', ab: 'To', g: 'study', name: 'Topical study', desc: 'Topic · Key verses · What they say · Summary', html: L('Topic') + H('Key verses') + UL('A reference, like Rom 5:8') + H('What the verses say') + P('Note what each verse adds.') + H('Summary') + P('Sum up what the Bible says on this topic.') + H('Questions') + UL('Something still to look into') },
+      { id: 'b:chap', ab: 'Su', g: 'study', name: 'Chapter summary', desc: 'Title · Main idea · People and places · Key verse', html: L('Chapter', '{reading}') + H('Title') + P('Give the chapter a short title of your own.') + H('Main event or idea') + P('What happens, or what is taught?') + H('People and places') + P('Who and where? Names link by themselves.') + H('Key verse') + P('The verse that sums it up.', '{verse}') + H('Lesson') + P('What is the lesson for you?') },
+      { id: 'b:parable', ab: 'Pa', g: 'study', name: 'Parable study', desc: 'Story · Setting · Point · Application', html: L('Parable') + L('Passage', '{verse}') + H('The story') + P('Retell it in a few lines.') + H('Setting') + P('Who was Jesus speaking to, and why?') + H('The point') + P('What is the one main point?') + H('Application') + P('What does it ask of you?') },
+      { id: 'b:mem', ab: 'Me', g: 'study', name: 'Memory verse', desc: 'Verse · Why it matters · Practice days', html: L('Verse', '{verse}') + L('Started', '{date}') + H('Write it from memory') + P('Cover the verse and write it out.') + H('Why it matters') + P('Why do you want to keep this verse?') + H('Practice') + '<ul class="chk"><li data-done="0">Day 1</li><li data-done="0">Day 2</li><li data-done="0">Day 3</li><li data-done="0">Day 7</li></ul>' },
+      { id: 'b:book', ab: 'BO', g: 'study', name: 'Book overview', desc: 'Author, audience, purpose, outline', html: L('Book', '{reading}') + L('Author') + L('Audience') + L('Date written') + H('Purpose') + P('Why was this book written?') + H('Outline') + OL('A section and its verses') + H('Key verses') + P('List references like Rom 1:16-17.') },
+      { id: 'b:sermon', ab: 'SN', g: 'pray', name: 'Sermon notes', desc: 'Speaker, text, points, takeaways', html: L('Speaker') + L('Date', '{date}') + L('Text', '{verse}') + H('Main points') + OL('A main point') + H('Takeaways') + CK('Something to do') },
+      { id: 'b:acts', ab: 'AC', g: 'pray', name: 'Prayer (ACTS)', desc: 'Adoration · Confession · Thanksgiving · Supplication', html: L('Date', '{date}') + H('Adoration') + P('Praise God for who he is.') + H('Confession') + P('What do I need to bring to God?') + H('Thanksgiving') + P('What am I thankful for?') + H('Supplication') + P('Requests for myself and others.') + H('Answered') + CK('A prayer God answered') },
+      { id: 'b:read', ab: 'RR', g: 'books', name: 'Reading reflection', desc: 'For books: Summary · Quotes · Scripture · Response', html: L('Book', '{book}') + L('Section', '{section}') + H('Summary') + P('What happened, or what did the author argue?') + H('Quotes') + Q('A line worth keeping') + H('Scripture') + P('Verses this brings to mind, like Heb 12:1.') + H('Response') + P('What will you take from this?') }
     ];
   }
   nedEsc(t){ return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -2203,7 +2214,7 @@ class Component extends DCLogic {
     const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'], d = new Date();
     const verse = e.quote ? e.quote + (e.ref ? ' (' + e.ref + ')' : '') : (e.ref && e.ref !== 'No passage' ? e.ref : '');
     const reading = (this.state.book || '') + ' ' + (this.state.ch || '');
-    return html.replace(/\{date\}/g, d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear()).replace(/\{reading\}/g, this.nedEsc(reading.trim())).replace(/\{verse\}/g, this.nedEsc(verse));
+    return html.replace(/\{date\}/g, d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear()).replace(/\{reading\}/g, this.nedEsc(reading.trim())).replace(/\{verse\}/g, this.nedEsc(verse)).replace(/\{book\}/g, this.nedEsc(e.work ? (e.book || '') : '')).replace(/\{section\}/g, this.nedEsc(e.work ? (e.ref || '').split(' \u00B7 ').slice(1).join(' \u00B7 ') : ''));
   }
   nedMount(host){
     if (!host) return;
@@ -2665,14 +2676,14 @@ class Component extends DCLogic {
   }
   nedTplCarry(src, dst){
     const norm = t => String(t || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
-    const GR = [['scripture','passage','text','highlight','verse'],['observation','light','read'],['interpretation','explain','meaning','reflect'],['application','apply','arrow'],['prayer','respond']];
+    const GR = [['scripture','passage','text','highlight','verse'],['observation','light','read'],['interpretation','explain','meaning','reflect'],['application','apply','arrow','obey'],['prayer','respond','response'],['summary','retell','the story','main event or idea'],['context','setting'],['cross references','key verses','scripture links','other uses']];
     const grp = k => GR.findIndex(g => g.indexOf(k) >= 0);
     const isHead = c => /^H[1-3]$/.test(c.nodeName);
     const fieldOf = c => { if (c.nodeName !== 'P') return null; const b = c.firstElementChild; if (!b || b.nodeName !== 'B' || c.firstChild !== b || !/:\s*$/.test(b.textContent || '')) return null; return b.textContent.replace(/:\s*$/, ''); };
-    const parts = []; let cur = null;
+    const parts = []; let cur = null, h2k = '';
     [].slice.call(src.children).forEach(c => {
       if (c.classList && c.classList.contains('ntpl-h')) return;
-      if (isHead(c)) { cur = { key: norm(c.textContent), label: (c.textContent || '').trim(), head: c, nodes: [] }; parts.push(cur); return; }
+      if (isHead(c)) { if (c.nodeName !== 'H3') h2k = norm(c.textContent); cur = { key: norm(c.textContent), label: (c.textContent || '').trim(), head: c, nodes: [], parent: c.nodeName === 'H3' ? h2k : '' }; parts.push(cur); return; }
       const f = fieldOf(c); if (f != null) { const val = (c.textContent || '').slice(c.firstElementChild.textContent.length).trim(); parts.push({ key: norm(f), label: f, field: true, val: val, nodes: [c] }); cur = null; return; }
       if (!(c.textContent || '').trim() && !(c.querySelector && c.querySelector('img,hr,li[data-done="1"]'))) return;
       if (!cur) { cur = { key: '', label: '', nodes: [] }; parts.push(cur); }
@@ -2689,8 +2700,15 @@ class Component extends DCLogic {
       let at = t.el; const add = p.field ? [(() => { const q = document.createElement('p'); q.textContent = p.val; return q; })()] : p.nodes;
       add.forEach(x => { at.parentNode.insertBefore(x, at.nextSibling); at = x; });
     });
-    left.forEach(p => { if (p.field) dst.appendChild(p.nodes[0]); else { if (p.head) dst.appendChild(p.head); p.nodes.forEach(x => dst.appendChild(x)); } });
-    return left.map(p => p.label || 'your other notes');
+    const kept = [];
+    left.forEach(p => {
+      let home = null;
+      if (p.parent) { const g2 = grp(p.parent); const t = targets.find(x => !x.field && x.el.nodeName === 'H2' && (x.key === p.parent || (g2 >= 0 && grp(x.key) === g2))); if (t) { let n = t.el.nextElementSibling, last = t.el; while (n && n.nodeName !== 'H2') { last = n; n = n.nextElementSibling; } home = last; } }
+      const add = p.field ? [p.nodes[0]] : (p.head ? [p.head] : []).concat(p.nodes);
+      if (home) { let at = home; add.forEach(x => { at.parentNode.insertBefore(x, at.nextSibling); at = x; }); }
+      else { add.forEach(x => dst.appendChild(x)); kept.push(p.label || 'your other notes'); }
+    });
+    return kept;
   }
   nedTplText(sec){ const c = sec.cloneNode(true); c.querySelectorAll('.ntpl-h').forEach(x => x.remove()); return (c.textContent || '').replace(/\s+/g, ' ').trim(); }
   nedTplTouched(sec){ const base = sec.getAttribute('data-base'); if (base == null) return !!this.nedTplText(sec); return this.nedTplText(sec) !== base; }
@@ -3212,7 +3230,7 @@ class Component extends DCLogic {
         const isWork = !!e.work, refOk = !!(e.ref && e.ref !== 'No passage');
         const srcName = isWork ? (e.book || (e.ref || '').split(' · ')[0]) : (e.ref || ''), srcSub = isWork ? ((e.ref || '').split(' · ').slice(1).join(' · ')) : '';
         const tplName = e.method || 'Blank', tpls = this.nedTpls();
-        const grp = (name, g) => ({ name: name, items: tpls.filter(t => t.g === g).map(t => ({ name: t.name, desc: t.desc, ab: t.name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase(), on: pr(tplName === t.name), cls: tplName === t.name ? 'ntpl-on' : '', go: () => this.nedApplyTpl(t) })) });
+        const grp = (name, g) => ({ name: name, items: tpls.filter(t => t.g === g).map(t => ({ name: t.name, desc: t.desc, ab: t.ab || t.name.slice(0, 2), on: pr(tplName === t.name), cls: tplName === t.name ? 'ntpl-on' : '', go: () => this.nedApplyTpl(t) })) });
         const st = s.nedStatus || '';
         return {
           nedDarkCls: dark ? 'ned-dark' : '', nedStatus: st, nedStCls: st === 'Saved' ? 'ok' : '',
@@ -3236,7 +3254,7 @@ class Component extends DCLogic {
           nedHls: [{ name: 'No highlight', cls: 'none', bg: '', go: cmd('hl', null) }].concat(['gold','green','blue','pink','purple'].map(k => ({ name: 'Highlight ' + k, cls: '', bg: hlP[k], go: cmd('hl', k) }))),
           nedTplSheet: !!s.nedTplSheet, nedTplOpen: () => this.setState({ nedTplSheet: true, nedMenu: false }), nedTplClose: () => this.setState({ nedTplSheet: false }),
           nedTplCtx: refOk ? 'For ' + (srcName || e.ref) : 'Pick a layout. Your text stays.',
-          nedTplGroups: [grp('Start with', 'start'), grp('Study methods', 'study'), grp('Prayer and sermons', 'pray')],
+          nedTplGroups: (isWork ? [grp('For books', 'books'), grp('Start with', 'start'), grp('Study methods', 'study'), grp('Prayer and sermons', 'pray')] : [grp('Start with', 'start'), grp('Study methods', 'study'), grp('Prayer and sermons', 'pray'), grp('For books', 'books')]),
           nedShare: () => this.nedShare(), nedCopy: () => { this.setState({ nedMenu: false }); this.nedCopyText(this.nedMd(), 'Copied the note'); }, nedExport: () => this.nedExport(),
           ...(() => { const pk = s.nedPick; if (!pk) return { nedPickOn: false, nedPickRows: [], nedPickTitle: '', nedPickKind: '', nedPickClose: () => {}, nedPickNo: () => {}, nedPickYes: () => {}, nedPickNoLabel: '', nedPickYesLabel: '' };
             const kinds = {}; pk.cands.forEach(c => { kinds[c.kind] = 1; }); const kind = Object.keys(kinds).length === 1 ? Object.keys(kinds)[0].toUpperCase() : 'PERSON OR PLACE';
