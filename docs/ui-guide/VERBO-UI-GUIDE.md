@@ -417,3 +417,13 @@ Added December 19, 2026.
 - Study: book with a magnifying glass. Do not use an open book here; it reads as Library.
 - While reading in Single view, the top and bottom bars slide away on scroll down and return on a small scroll up, a tap on the text, or near the top or end of the chapter.
 - At 345px or narrower, drop the small arrows in the pill and version chip before shrinking anything else.
+
+## Split view lower pane
+
+Added December 19, 2026.
+
+- The lower pane is docked (both panes scroll, Linked keeps them together) but looks like a drawer: `--surface`, 22px top corners, shadow upward, the standard grab handle.
+- Header: title 17px bold with chevron (opens what shows below), a 13px `--muted` line under it, "Linked" as a tinted on/off chip (`--primary` at 12%), close.
+- Resize by dragging the handle or header. Snap points: 1/3, 1/2, 2/3. No resize button.
+- Below 1/5: tuck into a slim bar with title, "Tap or drag up to open", chevron up and close.
+- Content blocks have no side border line; the red "Verses 1–21" label marks each block.
