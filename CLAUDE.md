@@ -54,6 +54,8 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
   - Side by side keeps transliteration, meaning and grammar on phones, in smaller type.
   - Opening a Search result in another version says so, with a way back (`toastAct`).
   - Swipe left or right turns the chapter in compare, side by side and split views (`chSwipeBind`); single view keeps its page curl.
+  - Side by side with transliteration, meaning or grammar on (`.ilv.side.det`): English 40%, original 60%; Hebrew words sit in an even grid, two per row on phones, with labels wrapping under each word; Greek keeps its natural spacing.
+  - Switching the version, the compare version, the layout, word by word, side by side or the word-by-word lines keeps the verse that was at the top (`vwTrack`, `vwKeep`, `vwApply`; a touch, wheel or key stops the restore). Opening a passage at a verse also lands on it in compare and split views. Compare rows carry `data-v`.
 
 - Bible text and date fixes (added December 19, 2026).
   - Years from Theographic (`data/fact.json`, `data/prof.json`, `data/harmony.json`) are astronomical: 0 is 1 BC, -4003 is 4004 BC. Show them with `pgYear`, `pgSpan` or `stYear`, never as `-y` with BC.
@@ -64,7 +66,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 Run in the v3 folder. Every line must print 1 or more.
 
 ```
-for k in wsRows wsId lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
+for k in vwKeep wsRows wsId lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
 grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # must print 66
 ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb | wc -l; ls data/conc/g | wc -l; grep -c "data/heads.json" sw.js; grep -c "data/prof.json" sw.js; grep -c "data/map/base.json" sw.js; grep -c "data/map/anc.json" sw.js; ls data/sum | wc -l; ls data/topics/v | wc -l; ls data/conc/en | wc -l; grep -c "data/harmony.json" sw.js   # 66, 66, 66, 46, 25 or more, 1
 ```
