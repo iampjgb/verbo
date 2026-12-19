@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-68-word-sheet-height",
+   "date": "2026-12-19",
+   "title": "Word study sheet keeps one height",
+   "items": [
+    "The Word study sheet stays the same height on every tab, so it no longer jumps when you switch tabs.",
+    "Drag it down to half the screen, and it stays there as you switch tabs.",
+    "Its tabs show a fade and arrows when there are more to see."
+   ]
+  },
+  {
    "v": "v3-proto-67-study-tabs",
    "date": "2026-12-19",
    "title": "Study drawer tabs and height",
