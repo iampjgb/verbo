@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-74-endless-reading",
+   "date": "2026-12-19",
+   "title": "Keep scrolling from chapter to chapter",
+   "items": [
+    "The Bible reader scrolls on into the next chapter, and back into the one before, with no buttons to tap. It carries on across books, like Genesis 50 into Exodus 1.",
+    "The chapter name at the top follows the chapter you are reading, and Continue reading remembers it.",
+    "Works in Single, Compare and Split view. Swiping left or right still turns the page."
+   ]
+  },
+  {
    "v": "v3-proto-73-matthew-henry",
    "date": "2026-12-19",
    "title": "Matthew Henry on every chapter",
