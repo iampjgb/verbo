@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-89-sugtap",
+   "date": "2026-12-20",
+   "title": "Search suggestions open with one tap",
+   "items": [
+    "Tapping a person, topic or other suggestion under the search box while you type now opens it. Before, the tap only closed the keyboard and showed all results."
+   ]
+  },
+  {
    "v": "v3-proto-88-tabs",
    "date": "2026-12-20",
    "title": "Tabs for any page",

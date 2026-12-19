@@ -108,6 +108,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 - Word study sheet (December 19, 2026): one height on every tab, 88% open and 50% when lowered (`lkH`, `L2.half`); its tabs sit in `.tbw.wsw` with the same fade and arrows (`wsTbLeft`, `wsTbRight`).
 - Cross-ref and event drawer (December 19, 2026): a cross-ref or event in the Study drawer opens the lookup sheet's verse view over it (`xrOpen`, `xrStep`, item `xr`), at the same 88% / 50% height as the other drawers (`lkH`), with ‹ › through the list, an Open chapter button pinned at the bottom (`.lkpin`) that keeps a way back (`xBack`), and Back or the phone's back to the same Study tab and scroll (`ret:'study'`, `hardBack`).
 - The running version comes from the service worker (`verGet`, message `{type:'version'}`); `sw.js` fetches `whatsnew.json` and itself from the network first.
+- Search suggestions (December 20, 2026): rows open on touchend (`xSugTap`, `g.tstart`, `g.tend`), not only on click. On a phone the tap blurs the search box first, and its onBlur closes the list before the click arrives. Click still works for mouse and keyboard; a 700 ms guard stops a double open.
 
 ## Quick check
 
