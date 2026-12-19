@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-72-search-words-dates",
+   "date": "2026-12-19",
+   "title": "Search finds Greek and Hebrew words and dates",
+   "items": [
+    "Type a Greek or Hebrew word in English letters, like ezer, agape or logos, and it shows first with its meaning and how often it is used. Spellings like 'ezer, ēzer, hesed or a small typo still find it.",
+    "Greek and Hebrew words have their own Original words chip. The English concordance is now KJV words.",
+    "Type a year like 30 BC, 30 B.C., BC 30, AD 30 or 30 A.D. to see the events and people of that time under a Timeline chip.",
+    "The search button at the top of Home is gone. Use the Search tab at the bottom."
+   ]
+  },
+  {
    "v": "v3-proto-71-page-turn",
    "date": "2026-12-19",
    "title": "Page turn in Compare and Split view",
