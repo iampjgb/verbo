@@ -170,4 +170,246 @@ async function generated(){
   assert.match(runtime,/app\.fPut\("bible:"\+id,app\.bibleMetaBlob\(record,payload\),true\)/);
   console.log('generated scripture import: failure leaves existing items unchanged; committed write registers one item');
 }
-(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded()})().catch(e=>{console.error(e);process.exitCode=1});
+// #61 manual restore: failure must not mutate metadata, replace a committed
+// attachment, advance the preview, or populate the volatile file cache.
+async function backupRestore(s,min){
+  const methods=between(s,'backupFileId(id) {',min?'inkPng(a){':'inkPng(pg) {')+between(s,'async bkCollect(sync = false) {','syName()');
+  const app=vm.runInNewContext('new (class { '+methods+' })()', {Blob,atob,verboBuiltinRecords:[{id:'verbo-actual-preload-v1'}]});
+  let outcome='success', commits=0, beforeWrite=null;
+  const old=new Blob(['prior'],{type:'text/plain'}), oldId='f-prior';
+  const db=new Map([[oldId,old]]), state={nl:[{id:'prior',updated:1}],imports:[{id:'prior-book'}],bkRestore:{notes:1}};
+  const input=(id,data)=>({id,type:'text/plain',data:Buffer.from(data).toString('base64')});
+  const snap=()=>JSON.stringify(state);
+  app._bibReady=Promise.resolve();app._fmem={[oldId]:old};app._furl={[oldId]:'old-url'};
+  app.say=m=>app.message=m;app.setState=p=>Object.assign(state,p);app.st=()=>state;
+  app.bkKeys=()=>['nl','imports','trash'];
+  app.fdb=async()=>({transaction(store,mode){
+    assert.equal(store,'f');
+    let aborted=false,scheduled=false;const pending=new Map();
+    const tx={error:null,abort(){aborted=true;tx.error=Error('aborted');queueMicrotask(()=>tx.onabort?.());},
+      objectStore(){return {
+        get(id){const rq={};queueMicrotask(()=>{rq.result=db.get(id);rq.onsuccess()});return rq},
+        add(blob,id){
+          if(outcome==='throw')throw Error('quota');
+          if(!scheduled){scheduled=true;queueMicrotask(()=>{
+            if(aborted)return;
+            if(beforeWrite){const fn=beforeWrite;beforeWrite=null;fn();}
+            if(outcome==='abort'||[...pending.keys()].some(k=>db.has(k))){tx.error=Error('aborted');tx.onabort();return;}
+            for(const [k,v] of pending)db.set(k,v);
+            commits++;tx.oncomplete();
+          });}
+          pending.set(id,blob);return {};
+        }
+      }}
+    };return tx;
+  }});
+  const restore=(files,mode='merge',data={nl:[{id:'incoming',updated:2}]})=>{
+    const j={data,files};
+    app._bkIn=j;return {j,promise:app.backupApply(mode)};
+  };
+  const rejectRestore=async(files,mode='merge',data)=>{
+    const before=snap(),cache=Object.keys(app._fmem).sort().join(',');
+    const {j,promise}=restore(files,mode,data);await promise;
+    assert.equal(snap(),before);assert.equal(app._bkIn,j);assert.equal(Object.keys(app._fmem).sort().join(','),cache);
+    assert.match(app.message,/Backup not applied/);assert.equal(await db.get(oldId).text(),'prior');assert.equal(app._bkRestoring,false);
+  };
+  await rejectRestore([input('new','new'),{id:'bad',type:'text/plain',data:'*bad*'}]);
+  await rejectRestore([input('__bkdir','invalid')]);
+  await rejectRestore([input('duplicate','one'),input('duplicate','different')]);
+  await rejectRestore([input(oldId,'replacement')],'replace');
+  assert.equal(commits,0);assert.equal(db.size,1);assert.equal(app._furl[oldId],'old-url');
+  app._fmem['volatile']=new Blob(['unsaved'],{type:'text/plain'});
+  await rejectRestore([input('volatile','different')]);assert.equal(db.size,1);
+  outcome='throw';await rejectRestore([input('one','one'),input('two','two')]);
+  outcome='abort';await rejectRestore([input('one','one'),input('two','two')]);assert.equal(db.size,1);
+  outcome='success';beforeWrite=()=>db.set('race',new Blob(['racing file'],{type:'text/plain'}));
+  await rejectRestore([input('race','incoming'),input('other','other')]);assert.equal(await db.get('race').text(),'racing file');assert.ok(!db.has('other'));
+  // Missing user-owned files cannot be silently registered, even with
+  // legacy metadata-only backups or a claimed builtin flag.
+  for(const data of [
+    {nl:[{id:'incoming',html:'<img data-file="missing-image">'}]},
+    {nl:[{id:'incoming',files:[{id:'missing-hand'}]}]},
+    {trash:[{id:'trash-note',kind:'note',note:{id:'deleted',html:"<img data-file='missing-trash'>"}}]},
+    {imports:[{id:'missing-ebook',builtin:true}]},
+    {imports:[{id:'f-prior',imgs:['missing-illustration']}]},
+    {myBibles:[{id:'missing-local-translation'}]}
+  ]){
+    await rejectRestore([input('unrelated','not committed')],'merge',data);
+    assert.match(app.message,/Referenced files are missing/);
+    assert.ok(!db.has('unrelated'),'validation must precede staging');
+  }
+  app._fmem['volatile-only']=new Blob(['session only']);
+  await rejectRestore([],'replace',{nl:[{id:'incoming',files:[{id:'volatile-only'}]}]});
+  assert.match(app.message,/Referenced files are missing/);
+  await rejectRestore([],'replace',{nl:[{id:'incoming'}],tab:'read'});
+  // Retry valid identical files, including historical duplicate IDs; merge must
+  // incorporate a newer local note saved while the write is in flight.
+  beforeWrite=()=>state.nl.push({id:'concurrent',updated:3});
+  const retry=restore([input(oldId,'prior'),input('one','one'),input('one','one'),input('two','two')]);
+  await retry.promise;
+  assert.equal(commits,1);assert.equal(app._bkIn,null);assert.equal(state.bkRestore,null);
+  assert.equal(state.nl.map(x=>x.id).sort().join(','),'concurrent,incoming,prior');
+  assert.equal(await db.get('one').text(),'one');assert.equal(await app._fmem.two.text(),'two');
+  assert.equal(await db.get(oldId).text(),'prior');assert.match(app.message,/Backup added/);
+  // A file omitted from the archive may reuse a committed original on this
+  // device, and actual generated preloads do not require user-IDB payloads.
+  const omitted=restore([],'merge',{nl:[{id:'omitted',files:[{id:oldId}]}],imports:[{id:'verbo-actual-preload-v1',imgs:['release-image']}]});
+  await omitted.promise;assert.equal(app._bkIn,null);assert.ok(state.nl.some(n=>n.id==='omitted'));assert.match(app.message,/Backup added/);
+  // Backup collection uses real committed dependencies, including trash;
+  // recoverable indexes are optional, and builtin metadata is retained.
+  const savedState=app.st;
+  const backupState={nl:[{id:'active',files:[{id:oldId}]}],trash:[{id:'trash-note',kind:'note',note:{id:'deleted',files:[{id:'one'}]}}],imports:[{id:'two',imgs:['f-prior']},{id:'verbo-actual-preload-v1',imgs:['release-image']}],myBibles:[],bkBooks:true,bkFiles:true};
+  app.bkKeys=()=>['nl','trash'];app.st=()=>backupState;app.b64=async b=>Buffer.from(await b.arrayBuffer()).toString('base64');
+  const collected=await app.bkCollect();assert.equal(collected.files.map(x=>x.id).sort().join(','),'f-prior,one,two');assert.equal(collected.data.imports.length,2);
+  backupState.trash[0].note.files=[{id:'volatile-only'}];
+  await assert.rejects(app.bkCollect(),/missing backup file/);
+  backupState.bkFiles=false;backupState.bkBooks=false;
+  const metadataOnly=await app.bkCollect();assert.equal(metadataOnly.files.length,0);assert.equal(metadataOnly.data.trash.length,1);
+  backupState.trash[0].note.files=[{id:'one'}];
+  const syncArchive=await app.bkCollect(true);assert.equal(syncArchive.files.map(f=>f.id).sort().join(','),'f-prior,one');
+  app.st=savedState;app.bkKeys=()=>['nl','imports'];
+  // A text-only legacy backup remains compatible without opening a file DB.
+  app.fdb=async()=>{throw Error('no database')};
+  const textOnly=restore(undefined);await textOnly.promise;assert.equal(app._bkIn,null);assert.match(app.message,/Backup added/);
+  console.log((min?'bundle':'source')+': manual backup validates files, atomic add abort, missing dependency checks, collection of committed trash files, retry, identical reuse and concurrent local note retention passed');
+}
+
+async function backupFolderGuard(s,min){
+  const methods=between(s,'async syFolderRead(quiet) {',min?'bkDirty(){':'bkDirty() {')+
+    between(s,'async bkFolderWrite(loud) {',min?'b64(a){':'b64(blob) {');
+  const A=vm.runInNewContext('new (class { '+methods+' })()',{Blob,TextEncoder,crypto:require('node:crypto').webcrypto,window:{localStorage:{setItem(){}}}});
+  const valid=JSON.stringify({app:'Verbo',kind:'backup-enc',ct:'old encrypted bytes'}), replacement={app:'Verbo',kind:'backup-enc',ct:'new encrypted bytes'};
+  const key={},data={nl:[]},ls=new Map();let body=valid,modified=100,exists=true,permission=true,deny=false,wrong=false,failedApply=false,changeDuringCollect=false,changeDuringOpen=false,failAfterClose=false,writes=0,aborts=0,saves=0;
+  const f=()=>({lastModified:modified,size:Buffer.byteLength(body),text:async()=>body});
+  const fh={getFile:async()=>f(),createWritable:async()=>{
+    let candidate;
+    if(changeDuringOpen){body='changed by another writer';modified++;}
+    return {write:async b=>{candidate=await b.text();},close:async()=>{writes++;body=failAfterClose?'changed after close':candidate;modified++;},abort:async()=>{aborts++;}};
+  }};
+  const h={name:'Disposable mock folder',queryPermission:async()=>permission?'granted':'denied',getFileHandle:async(name,opts)=>{
+    if(deny)throw Object.assign(Error('denied'),{name:'NotAllowedError'});
+    if(!exists){if(opts?.create){exists=true;body='';modified++;}else throw Object.assign(Error('missing'),{name:'NotFoundError'});}
+    return fh;
+  }};
+  Object.assign(A,{_bkDir:h,bkKey:()=>key,syName:()=>'backup.verbo',syLS:(k,v)=>v===undefined?ls.get(k):ls.set(k,v),syOpenKey:async()=>wrong?null:{data},syApply:async()=>failedApply?null:{added:0,changed:0,removed:0,ahead:false},bkDirty(){},say(m){this.message=m},setState(){},bkCollect:async()=>{if(changeDuringCollect){body='changed during collection';modified++;}return{data}},bkSealFile:async()=>replacement,sySaved:()=>{saves++;return true}});
+  const blocked=async()=>{const previous=body,before=writes,prior=saves;await A.bkFolderWrite(true);assert.equal(writes,before);assert.equal(saves,prior);assert.equal(body,previous);assert.match(A.message,/not overwritten/);};
+  wrong=true;await blocked();wrong=false;
+  body='not a backup';await blocked();body=valid;
+  deny=true;await blocked();deny=false;
+  failedApply=true;await blocked();failedApply=false;
+  permission=false;await A.bkFolderWrite(true);assert.equal(writes,0);permission=true;
+  changeDuringCollect=true;await A.bkFolderWrite(true);assert.equal(writes,0);assert.equal(body,'changed during collection');assert.match(A.message,/not overwritten/);changeDuringCollect=false;body=valid;modified++;
+  changeDuringOpen=true;await A.bkFolderWrite(true);assert.equal(writes,0);assert.equal(aborts,1);assert.equal(body,'changed by another writer');changeDuringOpen=false;body=valid;modified++;
+  await A.bkFolderWrite(true);assert.equal(writes,1);assert.equal(saves,1);assert.deepEqual(JSON.parse(body),replacement);
+  exists=false;await A.bkFolderWrite(true);assert.equal(writes,2);assert.equal(saves,2);assert.deepEqual(JSON.parse(body),replacement);
+  failAfterClose=true;await A.bkFolderWrite(true);assert.equal(writes,3);assert.equal(saves,2);assert.match(A.message,/Couldn’t confirm/);
+  // Guard against replacing the only archived original when folder sync
+  // omits books, local translations, or removed note payloads.
+  const original={id:'original',type:'application/pdf',data:'YWJj'},remoteBook={id:'book',kind:'pdf'},remoteBib={id:'local:fixture',abbr:'LOCAL'};
+  const proof={missing:false,obj:{data:{imports:[remoteBook],myBibles:[remoteBib],shelf:['prior']},files:[original]}};
+  assert.equal(A.bkFolderRetains(proof,{data:{},files:[original]}),false);
+  assert.equal(A.bkFolderRetains(proof,{data:{imports:[remoteBook],myBibles:[remoteBib]},files:[]}),false);
+  assert.equal(A.bkFolderRetains(proof,{data:{imports:[remoteBook],myBibles:[remoteBib]},files:[{...original,data:'ZGVm'}]}),false);
+  const retained={data:{imports:[remoteBook],myBibles:[remoteBib],shelf:['current']},files:[original]};
+  assert.equal(A.bkFolderRetains(proof,retained),true);assert.equal(retained.data.shelf[0],'prior');
+  console.log((min?'bundle':'source')+': folder unreadable/wrong-key/failed-apply guard, changed while preparing/writer-open, explicit absence and committed-byte confirmation passed');
+}
+
+async function syncGuard(s,min){
+  const methods=between(s,min?'syName(){':'syName() {',min?'async syOpenKey(a){':'async syOpenKey(f)')+
+    between(s,'async backupConfirmMetadata(keys)',min?'syGet(){':'syGet() {')+
+    between(s,'backupFileId(id) {','async backupApply(mode)')+
+    between(s,'marksSnapshot(n, imports','lsPut(k,js)');
+  const values=new Map(), files=new Map(),state={nl:[{id:'local',updated:1}],bm:{kept:true},plans:[{id:'local-plan'}]};
+  const key={dk:'old-key'},nextKey={dk:'new-key'};
+  let failFiles=false,failLS=false,failIDB=false,failPen=false,waitFile=null,idb=null;
+  const localStorage={
+    getItem:k=>values.get(k)??null,
+    setItem(k,v){if((failLS&&k==='verbo2.marks.v1')||(failPen&&k==='verbo.pen.v1'))throw Error('quota');values.set(k,String(v));},
+    removeItem:k=>values.delete(k)
+  };
+  const A=vm.runInNewContext('new (class { '+methods+' })()',{window:{localStorage},Blob,atob});
+  const markKeys=['nl','bm'];
+  Object.assign(A,{_bkKey:key,bkKey:()=>A._bkKey,st:()=>state,bkKeys:()=>['nl','bm','plans'],say(m){A.message=m},
+    setState(p){Object.assign(state,p);if(markKeys.some(k=>k in p))A.marksSave(A.marksSnapshot(state));if('plans' in p)try{localStorage.setItem('verbo.pen.v1',JSON.stringify({plans:state.plans}))}catch(e){}},
+    keepData(){},saveWarn(){},dGet:async()=>idb,dPut:async(k,v)=>{if(failIDB)throw Error('aborted');idb=v;return true;},
+    fdb:async()=>({transaction(store){let staged=new Map(),queued=false,aborted=false;const tx={abort(){aborted=true;queueMicrotask(()=>tx.onabort?.());},objectStore(){return {
+      get(id){const req={};queueMicrotask(()=>{req.result=files.get(id);req.onsuccess();});return req;},
+      add(blob,id){staged.set(id,blob);if(!queued){queued=true;queueMicrotask(async()=>{if(waitFile)await waitFile;if(aborted)return;if(failFiles||[...staged.keys()].some(k=>files.has(k))){tx.onabort();return;}for(const [k,v] of staged)files.set(k,v);tx.oncomplete();});}}
+    };}};return tx;}})
+  });
+  const input=(id,text)=>({id,type:'text/plain',data:Buffer.from(text).toString('base64')});
+  const remote={data:{nl:[{id:'remote',updated:2,files:[{id:'attachment'}]}]},files:[input('attachment','fixture')]};
+  await A.marksSave(A.marksSnapshot(state));
+  const priorBase=A.syBaseOf({nl:state.nl,bm:state.bm,plans:state.plans});assert.ok(A.syBaseSet(priorBase));
+  A.syMarker('verbo2.sylast',10);A.syMarker('verbo2.sydirty',11);
+  const markers=()=>[values.get('verbo2.sybase.v1'),values.get('verbo2.sylast'),values.get('verbo2.sydirty'),values.get('verbo2.bkkey.v1')];
+  const before=markers(),old=JSON.stringify(state);
+  assert.equal(await A.syApply({...remote,files:[]},false,()=>true,nextKey),null);
+  assert.equal(JSON.stringify(state),old);assert.deepEqual(markers(),before);assert.equal(A._bkKey,key);
+  failFiles=true;
+  assert.equal(await A.syApply(remote,false,()=>true,nextKey),null);
+  assert.equal(JSON.stringify(state),old);assert.deepEqual(markers(),before);assert.equal(A._bkKey,key);assert.equal(files.size,0);
+  failFiles=false;
+  // Wait for file stage, then add a new local note. The post-stage merge must
+  // keep it and leave the local-only bookmark/plan (omitted remote fields).
+  let resume;waitFile=new Promise(r=>resume=r);
+  const syncing=A.syApply(remote,false,()=>true,nextKey);
+  await new Promise(r=>setImmediate(r));
+  assert.equal(await A.syApply(remote),null,'overlapping read must be refused');
+  state.nl.push({id:'concurrent',updated:3});failLS=failIDB=true;resume();await syncing;
+  waitFile=null;
+  assert.equal(A._bkKey,key);assert.deepEqual(markers(),before);assert.equal(await files.get('attachment').text(),'fixture');
+  assert.ok(A._syUnconfirmedKeys.has('nl'));assert.match(A.message,/Could not confirm sync/);
+  assert.equal(state.nl.map(x=>x.id).sort().join(','),'concurrent,local,remote');
+  // Retry with the IDB copy as the only durable marks store; re-save fields
+  // even if the failed attempt left matching data visible in memory.
+  failIDB=false;
+  const success=await A.syApply(remote,false,()=>true,nextKey);
+  assert.ok(success&&success.ahead);assert.equal(A._bkKey,nextKey);assert.equal(JSON.parse(idb.js).nl.map(n=>n.id).sort().join(','),'concurrent,local,remote');
+  assert.ok(state.bm.kept);assert.equal(state.plans[0].id,'local-plan');assert.ok(A._syUnconfirmedKeys===null);
+  failLS=false;
+  // Non-IDB metadata store failure must not be mistaken for an all-store
+  // success; keep the previous baseline and retry the exact merged state.
+  const saved=markers();failPen=true;
+  const plans={data:{plans:[{id:'remote-plan'}]},files:[]};
+  assert.equal(await A.syApply(plans),null);assert.deepEqual(markers(),saved);
+  failPen=false;assert.ok(await A.syApply(plans));assert.ok(JSON.parse(values.get('verbo.pen.v1')).plans.some(p=>p.id==='remote-plan'));
+  // A cancelled selection after hydration may not stage or replace anything.
+  const preCancel=markers(),snapshot=JSON.stringify(state);let release;A._bibReady=new Promise(r=>release=r);
+  let active=true;const cancelled=A.syApply({data:{nl:[{id:'cancel',files:[{id:'cancelled-file'}]}]},files:[input('cancelled-file','cancel')]},true,()=>active);
+  active=false;release();assert.equal(await cancelled,null);assert.equal(JSON.stringify(state),snapshot);assert.deepEqual(markers(),preCancel);assert.ok(!files.has('cancelled-file'));
+  console.log((min?'bundle':'source')+': sync missing/aborted files, overlapping selection, concurrent local edit, dual-store failure, IDB-only retry, pen-store failure, unchanged baseline/key and cancellation passed');
+}
+
+async function outgoingSyncGuard(s,min){
+  const methods=between(s,'bkSnapshot() {',min?'syName(){':'syName() {')+
+    between(s,min?'syName(){':'syName() {',min?'async syOpenKey(a){':'async syOpenKey(f)')+
+    between(s,'syReadyValid(R) {','async syFolderRead(quiet) {')+
+    between(s,'syMarker(k,v) {','// Bring in another');
+  const stored=new Map(),state={nl:[{id:'first',updated:1}],bkBooks:false},key={dk:'one'};
+  const window={localStorage:{getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.set(k,String(v)),removeItem:k=>stored.delete(k)}};
+  let shared=0,downloads=0,hold=null,collectFlag=null;
+  const navigator={canShare:()=>true,share:async()=>{shared++;}};
+  const A=vm.runInNewContext('new (class { '+methods+' })()',{window,navigator,File});
+  Object.assign(A,{_bkKey:key,bkKey:()=>A._bkKey,st:()=>state,bkKeys:()=>['nl'],setState:p=>Object.assign(state,p),say(m){A.message=m;},
+    bkCollect:async flag=>{collectFlag=flag;return {data:A.bkSnapshot(),files:[]};},
+    bkSealFile:async obj=>{if(hold)await hold;return {data:obj.data};},fileOut(){downloads++;},bkDirty(){A.dirtyScheduled=true;}});
+  let release;hold=new Promise(r=>release=r);const pending=A.syPrepare();await new Promise(r=>setImmediate(r));
+  state.nl.push({id:'new-while-preparing'});release();await pending;hold=null;
+  assert.equal(A._syReady,null);assert.equal(collectFlag,true);
+  await A.syPrepare();assert.ok(A.syReadyValid(A._syReady));
+  const original=A._syReady.data;A.syMarker('verbo2.sydirty',17);
+  state.nl.push({id:'latest'});
+  assert.equal(A.syReadyValid(A._syReady),false);
+  A.sySave();assert.equal(shared,0);assert.equal(downloads,0);assert.equal(stored.get('verbo2.sydirty'),'17');
+  await new Promise(r=>setImmediate(r));assert.ok(A.syReadyValid(A._syReady));
+  A.sySave();await new Promise(r=>setImmediate(r));assert.equal(shared,1);assert.equal(stored.get('verbo2.sydirty'),'17');assert.equal(stored.has('verbo2.sybase.v1'),false);
+  A._syReady.share=false;A.sySave();assert.equal(downloads,1);assert.equal(stored.get('verbo2.sydirty'),'17');
+  assert.ok(A.sySaved(original));assert.ok(Number(stored.get('verbo2.sydirty'))>Number(stored.get('verbo2.sylast')));assert.ok(A.dirtyScheduled);
+  const newest=A.bkSnapshot();assert.ok(A.sySaved(newest));assert.equal(stored.has('verbo2.sydirty'),false);
+  await A.syPrepare();assert.ok(A.syReadyValid(A._syReady));A._bkKey={dk:'different'};assert.equal(A.syReadyValid(A._syReady),false);
+  console.log((min?'bundle':'source')+': outbound stale preparation/key, no unconfirmed share/download acknowledgement, and newer edits remain dirty after confirmed older snapshot passed');
+}
+
+(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await backupFolderGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupFolderGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await syncGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await syncGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await outgoingSyncGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await outgoingSyncGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});

@@ -339,7 +339,7 @@ input:focus,textarea:focus{outline:2px solid var(--ring,#2B59C3);outline-offset:
 </div></div>
 <div role="dialog" aria-label="Backup and export" aria-hidden="{{bkV.hidden}}" style="display:{{bkV.disp}};position:absolute;inset:0;z-index:23;flex-direction:column;justify-content:flex-end"><button class="vb" onClick="{{bkV.close}}" aria-label="Close" style="position:absolute;inset:0;background:{{scrim}}"></button><div class="scroll" style="position:relative;max-height:88%;overflow-y:auto;padding:10px 16px 22px;border-radius:18px 18px 0 0;background:{{th.surf}};color:{{th.ink}};box-shadow:0 -8px 30px rgba(0,0,0,.2)"><div style="display:flex;align-items:center;margin:4px 0 6px"><h2 style="flex:1;margin:0;font-size:18px;font-weight:700">{{bkV.title}}</h2><button class="vb" onClick="{{bkV.close}}" aria-label="Close backup and export" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;background:{{th.sub}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
 <sc-if value="{{bkV.restoring}}" hint-placeholder-val="{{false}}"><div style="margin:8px 0 4px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:15px;font-weight:700">Restore this backup?</div><div style="margin-top:4px;font-size:13.5px;line-height:1.45;color:{{th.chipInk}}">{{bkV.rsum}}</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><button class="vb" onClick="{{bkV.merge}}" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">Add to what&#39;s here</button><button class="vb" onClick="{{bkV.replace}}" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;box-shadow:inset 0 0 0 1.5px {{th.red}};font-size:14px;font-weight:700;color:{{th.red}}">Replace everything on this device</button><button class="vb" onClick="{{bkV.cancelRestore}}" style="display:flex;align-items:center;justify-content:center;height:40px;font-size:14px;font-weight:600;color:{{th.muted}}">Cancel</button></div></div></sc-if>
-<sc-if value="{{bkV.showAll}}" hint-placeholder-val="{{true}}"><div style="margin:10px 2px 4px;display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Backup</span><span style="font-size:12.5px;font-weight:600;color:{{bkV.statusFg}}">{{bkV.status}}</span></div><p style="margin:0 0 8px;font-size:13.5px;line-height:1.45;color:{{th.chipInk}}">Notes, highlights, margins, plans, memory verses and templates, in one file. {{bkV.lockNote}}</p><sc-if value="{{bkV.noKey}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:8px;margin-top:6px"><button class="vb" onClick="{{bkV.startSetup}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">Set a backup password</button><button class="vb" onClick="{{bkV.pick}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.sub}};font-size:14px;font-weight:700">Restore…</button></div><button class="vb" onClick="{{bkV.syGet}}" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:8px;border-radius:12px;border:1px solid {{th.line}};font-size:14px;font-weight:700;color:{{acc}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"></path></svg>Get changes from another device…</button><p style="margin:6px 4px 0;font-size:12.5px;line-height:1.45;color:{{th.muted}}">Pick the “Verbo backup latest.verbo” file your other device saved, then type its backup password.</p></sc-if><sc-if value="{{bkV.stepSetup}}" hint-placeholder-val="{{false}}"><div style="margin-top:6px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:15px;font-weight:700">{{bkV.setupTitle}}</div><input type="password" autocomplete="new-password" aria-label="Backup password" placeholder="Backup password" value="{{bkV.pw}}" onInput="{{bkV.onPw}}" style="display:block;width:100%;box-sizing:border-box;height:46px;margin-top:8px;padding:0 12px;border-radius:12px;border:1px solid {{th.line}};background:{{th.bg}};color:{{th.ink}};font-size:16px"><input type="password" autocomplete="new-password" aria-label="Type it again" placeholder="Type it again" value="{{bkV.pw2}}" onInput="{{bkV.onPw2}}" style="display:block;width:100%;box-sizing:border-box;height:46px;margin-top:8px;padding:0 12px;border-radius:12px;border:1px solid {{th.line}};background:{{th.bg}};color:{{th.ink}};font-size:16px"><p style="margin:8px 2px 0;font-size:12.5px;line-height:1.4;color:{{bkV.pwHintFg}}">{{bkV.pwHint}}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="vb" onClick="{{bkV.cancelStep}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.surf}};font-size:14px;font-weight:700">Cancel</button><button class="vb" onClick="{{bkV.setupGo}}" aria-disabled="{{bkV.okPw}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700;opacity:{{bkV.setupOp}}">{{bkV.setupLabel}}</button></div></div></sc-if><sc-if value="{{bkV.stepRec}}" hint-placeholder-val="{{false}}"><div role="status" style="margin-top:6px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:15px;font-weight:700">Save your recovery key</div><p style="margin:4px 0 10px;font-size:13px;line-height:1.45;color:{{th.chipInk}}">If you forget your backup password, this key is the only way to open your backups. It is shown only now.</p><div style="padding:12px;border-radius:12px;background:{{th.surf}};border:1px dashed {{th.line}};font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;line-height:1.6;font-weight:700;letter-spacing:.06em;text-align:center;white-space:pre-line;user-select:all">{{bkV.rec}}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="vb" onClick="{{bkV.recCopy}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.surf}};font-size:14px;font-weight:700">Copy</button><button class="vb" onClick="{{bkV.recSave}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.surf}};font-size:14px;font-weight:700">Save as file</button></div><button class="vb" onClick="{{bkV.recDone}}" style="display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin-top:8px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">I’ve saved it</button></div></sc-if><sc-if value="{{bkV.stepUnlock}}" hint-placeholder-val="{{false}}"><div style="margin-top:6px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:15px;font-weight:700">Open this backup</div><p style="margin:4px 0 0;font-size:13px;line-height:1.45;color:{{th.chipInk}}">Type the backup password, or the recovery key.</p><input type="password" autocomplete="current-password" aria-label="Backup password or recovery key" placeholder="Password or recovery key" value="{{bkV.secret}}" onInput="{{bkV.onSecret}}" style="display:block;width:100%;box-sizing:border-box;height:46px;margin-top:8px;padding:0 12px;border-radius:12px;border:1px solid {{th.line}};background:{{th.bg}};color:{{th.ink}};font-size:16px"><sc-if value="{{bkV.hasErr}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:8px 2px 0;font-size:12.5px;color:{{th.red}}">{{bkV.err}}</p></sc-if><div style="display:flex;gap:8px;margin-top:10px"><button class="vb" onClick="{{bkV.cancelStep}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.surf}};font-size:14px;font-weight:700">Cancel</button><button class="vb" onClick="{{bkV.unlock}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">{{bkV.unlockLabel}}</button></div></div></sc-if><sc-if value="{{bkV.hasKey}}" hint-placeholder-val="{{false}}"><button class="vb" role="switch" aria-checked="{{bkV.filesOn}}" onClick="{{bkV.toggleFiles}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:600">Include photos and files</span><span style="font-size:12.5px;color:{{th.muted}}">Pictures, drawings and files in your notes</span></span><span aria-hidden="true" style="flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:{{bkV.filesTrack}}"><span style="position:absolute;top:3px;left:{{bkV.filesKnob}}px;width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></span></button><button class="vb" role="switch" aria-checked="{{bkV.booksOn}}" onClick="{{bkV.toggleBooks}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:600">Include imported Bibles and books</span><span style="font-size:12.5px;color:{{th.muted}}">Can make the backup much larger</span></span><span aria-hidden="true" style="flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:{{bkV.booksTrack}}"><span style="position:absolute;top:3px;left:{{bkV.booksKnob}}px;width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></span></button><div style="display:flex;gap:8px;margin-top:8px"><button class="vb" onClick="{{bkV.make}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">Back up now</button><button class="vb" onClick="{{bkV.pick}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.sub}};font-size:14px;font-weight:700">Restore…</button></div><sc-if value="{{bkV.canDir}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid {{th.line}}"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Sync with a folder</span><span style="font-size:12.5px;color:{{th.muted}}">{{bkV.dirSub}}</span></span><sc-if value="{{bkV.dirOn}}" hint-placeholder-val="{{false}}"><sc-if value="{{bkV.dirPaused}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{bkV.dirResume}}" style="flex:none;height:36px;padding:0 12px;border-radius:18px;background:{{acc}};color:{{accInk}};font-size:13px;font-weight:700">Resume</button></sc-if><button class="vb" onClick="{{bkV.dirStop}}" style="flex:none;height:36px;padding:0 12px;border-radius:18px;background:{{th.sub}};font-size:13px;font-weight:700">Stop</button></sc-if><sc-if value="{{bkV.dirOff}}" hint-placeholder-val="{{true}}"><button class="vb" onClick="{{bkV.dirPick}}" style="flex:none;height:36px;padding:0 12px;border-radius:18px;background:{{th.sub}};font-size:13px;font-weight:700">Choose folder</button></sc-if></div></sc-if><sc-if value="{{bkV.syManual}}" hint-placeholder-val="{{false}}"><div style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid {{th.line}}"><div style="display:flex;align-items:center;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:{{acc}}"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"></path></svg><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Sync with your other devices</span><span style="font-size:12.5px;color:{{bkV.syFg}}">{{bkV.syStatus}}</span></span></div><div style="display:flex;gap:8px;margin-top:10px"><button class="vb" onClick="{{bkV.syGet}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;background:{{th.sub}};font-size:14px;font-weight:700">1. Get changes</button><button class="vb" onClick="{{bkV.sySave}}" style="flex:1;opacity:{{bkV.sySaveOp}};display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">2. {{bkV.sySaveLabel}}</button></div><p style="margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:{{th.muted}}">{{bkV.syHelp}}</p></div></sc-if><button class="vb" onClick="{{bkV.startChange}}" style="display:block;margin:10px auto 0;height:36px;padding:0 10px;font-size:13px;font-weight:600;color:{{acc}}">Change backup password</button></sc-if></sc-if>
+<sc-if value="{{bkV.showAll}}" hint-placeholder-val="{{true}}"><div style="margin:10px 2px 4px;display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Backup</span><span style="font-size:12.5px;font-weight:600;color:{{bkV.statusFg}}">{{bkV.status}}</span></div><p style="margin:0 0 8px;font-size:13.5px;line-height:1.45;color:{{th.chipInk}}">Notes, highlights, margins, plans, memory verses and templates, in one file. {{bkV.lockNote}}</p><sc-if value="{{bkV.noKey}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:8px;margin-top:6px"><button class="vb" onClick="{{bkV.startSetup}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">Set a backup password</button><button class="vb" onClick="{{bkV.pick}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.sub}};font-size:14px;font-weight:700">Restore…</button></div><button class="vb" onClick="{{bkV.syGet}}" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:8px;border-radius:12px;border:1px solid {{th.line}};font-size:14px;font-weight:700;color:{{acc}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"></path></svg>Get changes from another device…</button><p style="margin:6px 4px 0;font-size:12.5px;line-height:1.45;color:{{th.muted}}">Pick the “Verbo backup latest.verbo” file your other device saved, then type its backup password.</p></sc-if><sc-if value="{{bkV.stepSetup}}" hint-placeholder-val="{{false}}"><div style="margin-top:6px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:15px;font-weight:700">{{bkV.setupTitle}}</div><input type="password" autocomplete="new-password" aria-label="Backup password" placeholder="Backup password" value="{{bkV.pw}}" onInput="{{bkV.onPw}}" style="display:block;width:100%;box-sizing:border-box;height:46px;margin-top:8px;padding:0 12px;border-radius:12px;border:1px solid {{th.line}};background:{{th.bg}};color:{{th.ink}};font-size:16px"><input type="password" autocomplete="new-password" aria-label="Type it again" placeholder="Type it again" value="{{bkV.pw2}}" onInput="{{bkV.onPw2}}" style="display:block;width:100%;box-sizing:border-box;height:46px;margin-top:8px;padding:0 12px;border-radius:12px;border:1px solid {{th.line}};background:{{th.bg}};color:{{th.ink}};font-size:16px"><p style="margin:8px 2px 0;font-size:12.5px;line-height:1.4;color:{{bkV.pwHintFg}}">{{bkV.pwHint}}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="vb" onClick="{{bkV.cancelStep}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.surf}};font-size:14px;font-weight:700">Cancel</button><button class="vb" onClick="{{bkV.setupGo}}" aria-disabled="{{bkV.okPw}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700;opacity:{{bkV.setupOp}}">{{bkV.setupLabel}}</button></div></div></sc-if><sc-if value="{{bkV.stepRec}}" hint-placeholder-val="{{false}}"><div role="status" style="margin-top:6px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:15px;font-weight:700">Save your recovery key</div><p style="margin:4px 0 10px;font-size:13px;line-height:1.45;color:{{th.chipInk}}">If you forget your backup password, this key is the only way to open your backups. It is shown only now.</p><div style="padding:12px;border-radius:12px;background:{{th.surf}};border:1px dashed {{th.line}};font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;line-height:1.6;font-weight:700;letter-spacing:.06em;text-align:center;white-space:pre-line;user-select:all">{{bkV.rec}}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="vb" onClick="{{bkV.recCopy}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.surf}};font-size:14px;font-weight:700">Copy</button><button class="vb" onClick="{{bkV.recSave}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.surf}};font-size:14px;font-weight:700">Save as file</button></div><button class="vb" onClick="{{bkV.recDone}}" style="display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin-top:8px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">I’ve saved it</button></div></sc-if><sc-if value="{{bkV.stepUnlock}}" hint-placeholder-val="{{false}}"><div style="margin-top:6px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:15px;font-weight:700">Open this backup</div><p style="margin:4px 0 0;font-size:13px;line-height:1.45;color:{{th.chipInk}}">Type the backup password, or the recovery key.</p><input type="password" autocomplete="current-password" aria-label="Backup password or recovery key" placeholder="Password or recovery key" value="{{bkV.secret}}" onInput="{{bkV.onSecret}}" style="display:block;width:100%;box-sizing:border-box;height:46px;margin-top:8px;padding:0 12px;border-radius:12px;border:1px solid {{th.line}};background:{{th.bg}};color:{{th.ink}};font-size:16px"><sc-if value="{{bkV.hasErr}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:8px 2px 0;font-size:12.5px;color:{{th.red}}">{{bkV.err}}</p></sc-if><div style="display:flex;gap:8px;margin-top:10px"><button class="vb" onClick="{{bkV.cancelStep}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.surf}};font-size:14px;font-weight:700">Cancel</button><button class="vb" onClick="{{bkV.unlock}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">{{bkV.unlockLabel}}</button></div></div></sc-if><sc-if value="{{bkV.hasKey}}" hint-placeholder-val="{{false}}"><button class="vb" role="switch" aria-checked="{{bkV.filesOn}}" onClick="{{bkV.toggleFiles}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:600">Include photos and files</span><span style="font-size:12.5px;color:{{th.muted}}">Photos and attachments in current and recently deleted notes. Without these, restore needs the originals on the receiving device.</span></span><span aria-hidden="true" style="flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:{{bkV.filesTrack}}"><span style="position:absolute;top:3px;left:{{bkV.filesKnob}}px;width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></span></button><button class="vb" role="switch" aria-checked="{{bkV.booksOn}}" onClick="{{bkV.toggleBooks}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:600">Include imported Bibles and books</span><span style="font-size:12.5px;color:{{th.muted}}">Can make the backup much larger</span></span><span aria-hidden="true" style="flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:{{bkV.booksTrack}}"><span style="position:absolute;top:3px;left:{{bkV.booksKnob}}px;width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></span></button><div style="display:flex;gap:8px;margin-top:8px"><button class="vb" onClick="{{bkV.make}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">Back up now</button><button class="vb" onClick="{{bkV.pick}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:{{th.sub}};font-size:14px;font-weight:700">Restore…</button></div><sc-if value="{{bkV.canDir}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid {{th.line}}"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Sync with a folder</span><span style="font-size:12.5px;color:{{th.muted}}">{{bkV.dirSub}}</span></span><sc-if value="{{bkV.dirOn}}" hint-placeholder-val="{{false}}"><sc-if value="{{bkV.dirPaused}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{bkV.dirResume}}" style="flex:none;height:36px;padding:0 12px;border-radius:18px;background:{{acc}};color:{{accInk}};font-size:13px;font-weight:700">Resume</button></sc-if><button class="vb" onClick="{{bkV.dirStop}}" style="flex:none;height:36px;padding:0 12px;border-radius:18px;background:{{th.sub}};font-size:13px;font-weight:700">Stop</button></sc-if><sc-if value="{{bkV.dirOff}}" hint-placeholder-val="{{true}}"><button class="vb" onClick="{{bkV.dirPick}}" style="flex:none;height:36px;padding:0 12px;border-radius:18px;background:{{th.sub}};font-size:13px;font-weight:700">Choose folder</button></sc-if></div></sc-if><sc-if value="{{bkV.syManual}}" hint-placeholder-val="{{false}}"><div style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid {{th.line}}"><div style="display:flex;align-items:center;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:{{acc}}"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"></path></svg><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Sync with your other devices</span><span style="font-size:12.5px;color:{{bkV.syFg}}">{{bkV.syStatus}}</span></span></div><div style="display:flex;gap:8px;margin-top:10px"><button class="vb" onClick="{{bkV.syGet}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;background:{{th.sub}};font-size:14px;font-weight:700">1. Get changes</button><button class="vb" onClick="{{bkV.sySave}}" style="flex:1;opacity:{{bkV.sySaveOp}};display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;background:{{acc}};color:{{accInk}};font-size:14px;font-weight:700">2. {{bkV.sySaveLabel}}</button></div><p style="margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:{{th.muted}}">{{bkV.syHelp}}</p></div></sc-if><button class="vb" onClick="{{bkV.startChange}}" style="display:block;margin:10px auto 0;height:36px;padding:0 10px;font-size:13px;font-weight:600;color:{{acc}}">Change backup password</button></sc-if></sc-if>
 <div style="margin:20px 2px 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">{{bkV.expHead}}</div><div role="radiogroup" aria-label="Export format" style="display:flex;flex-direction:column;gap:4px"><sc-for list="{{bkV.fmts}}" as="f" hint-placeholder-count="3"><button class="vb" role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}" style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 10px;border-radius:12px;background:{{f.bg}};text-align:left"><span style="flex:none;width:20px;height:20px;border-radius:10px;box-shadow:{{f.ring}}"></span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:600">{{f.label}}</span><span style="font-size:12.5px;color:{{th.muted}}">{{f.sub}}</span></span></button></sc-for></div><button class="vb" onClick="{{bkV.exp}}" style="width:100%;display:flex;align-items:center;justify-content:center;height:46px;margin-top:10px;border-radius:12px;background:{{th.ink}};color:{{th.bg}};font-size:14.5px;font-weight:700">{{bkV.expLabel}}</button></div></div>
 <div role="dialog" aria-label="Practice" aria-hidden="{{pr.hidden}}" style="display:{{pr.disp}};position:absolute;inset:0;z-index:21;flex-direction:column;background:{{th.bg}};color:{{th.ink}}"><div style="flex:none;display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 12px 4px 4px"><sc-if value="{{pr.noBack}}" hint-placeholder-val="{{true}}"><button class="vb" onClick="{{pr.close}}" aria-label="Back" style="display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:20px;color:{{acc}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button></sc-if><sc-if value="{{pr.hasBack}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.back}}" aria-label="Back to Practice" style="display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:20px;color:{{acc}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button></sc-if><div style="flex:1;min-width:0;padding-left:10px"><h2 style="margin:0;font-family:{{font}};font-size:20px;font-weight:600;line-height:1.25">{{pr.title}}</h2><div style="margin-top:1px;font-size:12.5px;color:{{th.muted}}">{{pr.sub}}</div></div><button class="vb" onClick="{{pr.close}}" aria-label="Close Practice" style="display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:18px;background:{{th.sub}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><sc-if value="{{pr.vHub}}" hint-placeholder-val="{{false}}"><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:6px 16px 40px"><div style="padding:16px;border-radius:16px;border:1px solid {{th.line}};background:{{th.surf}}"><sc-if value="{{pr.hasDue}}" hint-placeholder-val="{{false}}"><div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Today</div><div style="margin:2px 0 12px;font-family:{{font}};font-size:24px;font-weight:600">{{pr.dueBig}}</div><div style="display:flex;flex-direction:column;gap:8px"><sc-if value="{{pr.hasMemDue}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.goMemDue}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;background:{{acc}};color:{{accInk}}">Review {{pr.memDueLabel}}</button></sc-if><sc-if value="{{pr.hasCardDue}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.goCardDue}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;border:1px solid {{th.line}};color:{{th.ink}}">Review {{pr.cardDueLabel}}</button></sc-if></div></sc-if><sc-if value="{{pr.noDue}}" hint-placeholder-val="{{true}}"><div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Today</div><p style="margin:4px 0 0;font-size:15px;line-height:1.5">{{pr.caughtUp}}</p></sc-if><sc-if value="{{pr.hasLearnNext}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.goLearnNext}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;border:1px solid {{th.line}};color:{{th.ink}};margin-top:10px">{{pr.learnNextLabel}}</button></sc-if></div><h3 style="display:flex;align-items:baseline;margin:22px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}"><span style="flex:1">Memory verses</span><span>{{pr.memCount}}</span></h3><sc-if value="{{pr.noMem}}" hint-placeholder-val="{{false}}"><p style="margin:0 2px 10px;font-size:14px;line-height:1.5;color:{{th.chipInk}}">Tap the lightbulb in the bar above a selected verse, choose Memorize on the verse of the day, or start with a set below.</p></sc-if><sc-for list="{{pr.mem}}" as="pm" hint-placeholder-count="2"><div style="display:flex;align-items:flex-start;gap:4px;padding:12px 0;border-bottom:1px solid {{th.line2}}"><button class="vb" onClick="{{pm.go}}" style="flex:1;min-width:0;text-align:left"><span style="display:flex;align-items:center;gap:8px"><span style="font-size:15px;font-weight:700">{{pm.ref}}</span><span style="padding:2px 8px;border-radius:9px;background:{{pm.stageBg}};font-size:11px;font-weight:700">{{pm.stage}}</span></span><span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-family:{{font}};font-size:14.5px;line-height:1.45;color:{{th.chipInk}}">{{pm.text}}</span><span style="display:flex;gap:8px;margin-top:5px;font-size:12.5px;color:{{th.muted}}"><span style="flex:1">{{pm.due}}</span><span style="font-weight:700;color:{{acc}}">{{pm.act}} ›</span></span></button><button class="vb" onClick="{{pm.remove}}" aria-label="{{pm.removeLabel}}" style="display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;color:{{th.muted}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></sc-for><div style="margin:14px 2px 6px;font-size:13px;font-weight:700;color:{{th.muted}}">Starter sets (BSB)</div><div class="scroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px"><sc-for list="{{pr.sets}}" as="ps" hint-placeholder-count="3"><button class="vb" onClick="{{ps.add}}" style="flex:none;display:flex;flex-direction:column;align-items:flex-start;padding:10px 14px;border-radius:14px;border:1px solid {{th.line}};text-align:left"><span style="font-size:14px;font-weight:600;white-space:nowrap">+ {{ps.label}}</span><span style="font-size:12px;color:{{th.muted}}">{{ps.sub}}</span></button></sc-for></div><h3 style="margin:22px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Tests</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><sc-for list="{{pr.tests}}" as="tt" hint-placeholder-count="4"><button class="vb" onClick="{{tt.go}}" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:132px;padding:14px;border-radius:16px;border:1px solid {{th.line}};background:{{th.surf}};text-align:left"><span style="color:{{acc}}"><sc-if value="{{tt.iMap}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"></path><path d="M9 4v14M15 6v14"></path></svg></sc-if><sc-if value="{{tt.iTl}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><circle cx="7" cy="12" r="2"></circle><circle cx="17" cy="12" r="2"></circle><path d="M12 6v12"></path></svg></sc-if><sc-if value="{{tt.iCc}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4-4"></path><rect x="4" y="3" width="16" height="18" rx="2"></rect></svg></sc-if><sc-if value="{{tt.iGk}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"></rect><path d="M7 3h12a2 2 0 0 1 2 2v12"></path></svg></sc-if></span><span style="font-size:15px;font-weight:700;line-height:1.25">{{tt.t}}</span><span style="font-size:12.5px;line-height:1.35;color:{{th.chipInk}}">{{tt.d}}</span><span style="margin-top:auto;font-size:11.5px;font-weight:600;color:{{th.muted}}">{{tt.b}}</span></button></sc-for></div><p style="margin:18px 2px 0;font-size:12px;line-height:1.45;color:{{th.muted}}">Progress is saved on this device. Reviews come back after 1, 3, 7, 14, 30 days and longer as you remember them.</p></div></sc-if><sc-if value="{{pr.vMapSets}}" hint-placeholder-val="{{false}}"><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:0 16px 40px"><sc-for list="{{pr.rows}}" as="pw" hint-placeholder-count="4"><button class="vb" onClick="{{pw.go}}" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-bottom:1px solid {{th.line2}};text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{pw.t}}</span><span style="display:block;margin-top:2px;font-size:13px;color:{{th.muted}}">{{pw.d}}</span></span><span aria-hidden="true" style="color:{{th.muted}};font-size:20px">›</span></button></sc-for></div></sc-if><sc-if value="{{pr.vTlSets}}" hint-placeholder-val="{{false}}"><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:0 16px 40px"><sc-if value="{{pr.loading}}" hint-placeholder-val="{{false}}"><p style="margin:20px 0;text-align:center;color:{{th.muted}}">Loading…</p></sc-if><sc-for list="{{pr.rows}}" as="pw" hint-placeholder-count="4"><button class="vb" onClick="{{pw.go}}" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-bottom:1px solid {{th.line2}};text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{pw.t}}</span><span style="display:block;margin-top:2px;font-size:13px;color:{{th.muted}}">{{pw.d}}</span></span><span aria-hidden="true" style="color:{{th.muted}};font-size:20px">›</span></button></sc-for></div></sc-if><sc-if value="{{pr.vCcSets}}" hint-placeholder-val="{{false}}"><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:0 16px 40px"><sc-for list="{{pr.rows}}" as="pw" hint-placeholder-count="4"><button class="vb" onClick="{{pw.go}}" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-bottom:1px solid {{th.line2}};text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{pw.t}}</span><span style="display:block;margin-top:2px;font-size:13px;color:{{th.muted}}">{{pw.d}}</span></span><span aria-hidden="true" style="color:{{th.muted}};font-size:20px">›</span></button></sc-for></div></sc-if><sc-if value="{{pr.vMap}}" hint-placeholder-val="{{false}}"><div style="flex:none;padding:0 16px 10px"><div style="font-family:{{font}};font-size:22px;font-weight:600">{{pr.ask}}</div></div><div style="position:relative;flex:1;min-height:0;border-top:1px solid {{th.line}}"><div ref="{{pr.setHost}}" role="application" aria-label="Map. Tap where you think the place is, or choose from a list below." style="position:absolute;inset:0"></div><div style="position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:14px;background:{{th.surf}};box-shadow:0 4px 14px rgba(0,0,0,.15);overflow:hidden"><button class="vb" onClick="{{pr.zIn}}" aria-label="Zoom in" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:20px;font-weight:600">+</button><button class="vb" onClick="{{pr.zOut}}" aria-label="Zoom out" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-top:1px solid {{th.line}};font-size:20px;font-weight:600">−</button></div><sc-if value="{{pr.loading}}" hint-placeholder-val="{{false}}"><p style="position:absolute;left:0;right:0;top:40%;text-align:center;color:{{th.muted}}">Loading the map…</p></sc-if></div><div style="flex:none;padding:12px 16px 16px;border-top:1px solid {{th.line}};background:{{th.bg}}"><sc-if value="{{pr.notAnswered}}" hint-placeholder-val="{{true}}"><sc-if value="{{pr.listMode}}" hint-placeholder-val="{{false}}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{pr.listOpts}}" as="lo" hint-placeholder-count="4"><button class="vb" onClick="{{lo.pick}}" style="display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border-radius:12px;border:1px solid {{th.line}};font-size:14px;font-weight:600;text-align:center">{{lo.t}}</button></sc-for></div><p style="margin:8px 0 0;font-size:13px;color:{{th.muted}}">Which of these is the place? The map shows where your choice lies.</p></sc-if><sc-if value="{{pr.mapMode}}" hint-placeholder-val="{{true}}"><p style="margin:4px 0;font-size:14px;color:{{th.muted}}">Tap the map where you think it is. Pinch or use two fingers to zoom.</p></sc-if><button class="vb" onClick="{{pr.toggleList}}" style="margin-top:6px;height:32px;font-size:13.5px;font-weight:700;color:{{acc}}">{{pr.listLabel}}</button></sc-if><sc-if value="{{pr.answered}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:18px;font-weight:700;color:{{pr.verdictFg}}">{{pr.verdict}}</span><span style="flex:1;font-size:14px;color:{{th.chipInk}}">{{pr.km}}</span><button class="vb" onClick="{{pr.about}}" style="font-size:13px;font-weight:700;color:{{acc}}">About</button></div><button class="vb" onClick="{{pr.next}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;background:{{acc}};color:{{accInk}};margin-top:10px">{{pr.nextLabel}}</button></sc-if></div></sc-if><sc-if value="{{pr.vTl}}" hint-placeholder-val="{{false}}"><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:0 16px 30px"><p style="margin:0 2px 12px;font-size:14px;line-height:1.45;color:{{th.chipInk}}">{{pr.hint}}</p><sc-if value="{{pr.loading}}" hint-placeholder-val="{{false}}"><p style="margin:20px 0;text-align:center;color:{{th.muted}}">Loading the timeline…</p></sc-if><sc-for list="{{pr.items}}" as="ti" hint-placeholder-count="5"><button class="vb" onClick="{{ti.tap}}" aria-pressed="{{ti.pressed}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-bottom:8px;padding:10px 14px;border-radius:14px;border:1.5px solid {{ti.bd}};background:{{th.surf}};text-align:left"><span style="display:flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:15px;border:1.5px dashed {{th.line}};overflow:hidden"><sc-if value="{{ti.hasBadge}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;background:{{ti.badgeBg}};color:#fff;font-size:14px;font-weight:700">{{ti.badge}}</span></sc-if></span><span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:600;line-height:1.3">{{ti.t}}</span><sc-if value="{{ti.hasYear}}" hint-placeholder-val="{{false}}"><span style="display:block;margin-top:2px;font-size:12.5px;color:{{th.muted}}">{{ti.year}}</span></sc-if></span></button></sc-for><sc-if value="{{pr.notChecked}}" hint-placeholder-val="{{true}}"><div style="display:flex;gap:8px;margin-top:6px"><button class="vb" onClick="{{pr.clear}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;border:1px solid {{th.line}}">Clear</button><button class="vb" onClick="{{pr.check}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:2;background:{{pr.checkBg}};color:{{pr.checkFg}}">Check order</button></div></sc-if><sc-if value="{{pr.checked}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.again}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;background:{{acc}};color:{{accInk}};margin-top:6px">New round</button></sc-if></div></sc-if><sc-if value="{{pr.vCc}}" hint-placeholder-val="{{false}}"><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:4px 16px 30px"><div style="margin:0 2px 16px;font-family:{{font}};font-size:21px;font-weight:600;line-height:1.35">{{pr.q}}</div><sc-for list="{{pr.opts}}" as="po" hint-placeholder-count="4"><button class="vb" onClick="{{po.pick}}" aria-pressed="{{po.pressed}}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-bottom:8px;padding:10px 16px;border-radius:14px;border:1.5px solid {{po.bd}};background:{{po.bg}};font-size:16px;text-align:left"><span style="flex:1">{{po.t}}</span><span style="font-weight:700">{{po.mark}}</span></button></sc-for><sc-if value="{{pr.answered}}" hint-placeholder-val="{{false}}"><div style="margin-top:8px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:15px;font-weight:700">{{pr.verdict}}</div><p style="margin:6px 0 0;font-family:{{font}};font-size:15px;line-height:1.55">{{pr.verse}}</p><button class="vb" onClick="{{pr.read}}" style="margin-top:6px;font-size:13px;font-weight:700;color:{{acc}}">{{pr.ref}} · Read the chapter</button></div><button class="vb" onClick="{{pr.next}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;background:{{acc}};color:{{accInk}};margin-top:12px">{{pr.nextLabel}}</button></sc-if></div></sc-if><sc-if value="{{pr.vCards}}" hint-placeholder-val="{{false}}"><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:4px 16px 40px"><sc-if value="{{pr.noCards}}" hint-placeholder-val="{{false}}"><p style="margin:0 2px 14px;font-size:14.5px;line-height:1.5;color:{{th.chipInk}}">Each card shows a Greek word; tap to see its meaning. Add the starter deck, or save any word from the Words tab in Study.</p></sc-if><div style="display:flex;flex-direction:column;gap:8px"><sc-if value="{{pr.canReview}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.review}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;background:{{acc}};color:{{accInk}}">{{pr.reviewLabel}}</button></sc-if><sc-if value="{{pr.canAdd}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.add}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;border:1px solid {{th.line}};color:{{th.ink}}">{{pr.addLabel}}</button></sc-if></div><sc-if value="{{pr.hasCards}}" hint-placeholder-val="{{false}}"><h3 style="margin:22px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Your cards</h3><sc-for list="{{pr.cards}}" as="pk" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid {{th.line2}}"><span lang="grc" style="flex:none;min-width:96px;font-family:Literata,Georgia,serif;font-size:20px;font-weight:600">{{pk.lemma}}</span><span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:600">{{pk.gloss}}</span><span style="display:block;font-size:12px;color:{{th.muted}}"><i>{{pk.tr}}</i> · {{pk.stage}} · {{pk.due}}</span></span><button class="vb" onClick="{{pk.remove}}" aria-label="{{pk.removeLabel}}" style="display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;color:{{th.muted}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></sc-for></sc-if></div></sc-if><sc-if value="{{pr.vCardRev}}" hint-placeholder-val="{{false}}"><div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 16px 16px"><button class="vb" onClick="{{pr.flip}}" aria-label="Show meaning" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:20px;border:1px solid {{th.line}};background:{{th.surf}};box-shadow:0 6px 20px rgba(0,0,0,.08)"><span lang="grc" style="font-family:Literata,Georgia,serif;font-size:46px;font-weight:600">{{pr.c.lemma}}</span><sc-if value="{{pr.front}}" hint-placeholder-val="{{true}}"><span style="font-size:14px;color:{{th.muted}}">Tap to see the meaning</span></sc-if><sc-if value="{{pr.flipped}}" hint-placeholder-val="{{false}}"><span style="font-size:16px;font-style:italic;color:{{th.chipInk}}">{{pr.c.tr}}</span><span style="font-size:24px;font-weight:700;text-align:center;padding:0 16px">{{pr.c.gloss}}</span><span style="font-size:13px;color:{{th.muted}}">{{pr.c.id}} · {{pr.refTxt}}</span></sc-if></button><div style="display:flex;justify-content:center;gap:18px;margin:10px 0"><button class="vb" onClick="{{pr.say}}" style="font-size:13.5px;font-weight:700;color:{{acc}}">Hear it</button><button class="vb" onClick="{{pr.lex}}" style="font-size:13.5px;font-weight:700;color:{{acc}}">Open in lexicon</button></div><sc-if value="{{pr.flipped}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:8px"><button class="vb" onClick="{{pr.miss}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;border:1px solid {{th.line}}">Didn’t know</button><button class="vb" onClick="{{pr.got}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;background:{{acc}};color:{{accInk}}">Knew it</button></div></sc-if></div></sc-if><sc-if value="{{pr.vLearn}}" hint-placeholder-val="{{false}}"><div style="flex:none;display:flex;gap:6px;padding:0 16px 10px"><sc-for list="{{pr.dots}}" as="pd" hint-placeholder-count="3"><button class="vb" onClick="{{pd.go}}" aria-label="{{pd.label}}" aria-current="{{pd.cur}}" style="flex:1;display:flex;align-items:center;height:24px"><span style="display:block;width:100%;height:4px;border-radius:2px;background:{{pd.bg}}"></span></button></sc-for></div><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:6px 18px 30px"><sc-if value="{{pr.noText}}" hint-placeholder-val="{{false}}"><p style="margin:20px 0;text-align:center;color:{{th.muted}}">Loading the verse…</p></sc-if><sc-if value="{{pr.s1}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-family:{{font}};font-size:20px;line-height:1.75">{{pr.text}}</p><div style="margin-top:10px;font-size:14px;font-weight:700;color:{{th.muted}}">{{pr.ref}} · {{pr.ver}}</div><p style="margin:14px 0 0;font-size:14px;line-height:1.5;color:{{th.chipInk}}">Read it aloud two or three times.</p><div style="display:flex;gap:8px;margin-top:16px"><button class="vb" onClick="{{pr.listen}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;border:1px solid {{th.line}}">Listen</button><button class="vb" onClick="{{pr.next}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:2;background:{{acc}};color:{{accInk}}">Next</button></div></sc-if><sc-if value="{{pr.s2}}" hint-placeholder-val="{{false}}"><div style="display:flex;margin-bottom:10px;font-size:12.5px;font-weight:700;color:{{th.muted}}"><span style="flex:1">{{pr.ref}}</span><span>{{pr.levelTxt}}</span></div><p style="margin:0;font-family:{{font}};font-size:20px;line-height:1.75"><sc-for list="{{pr.hideToks}}" as="tk" hint-placeholder-count="6"><span style="color:{{tk.fg}};background:{{tk.bg}};border-radius:4px;white-space:pre-wrap">{{tk.t}}</span></sc-for></p><p style="margin:14px 0 0;font-size:14px;line-height:1.5;color:{{th.chipInk}}">{{pr.hideTxt}}</p><div style="display:flex;gap:8px;margin-top:16px"><sc-if value="{{pr.canPeek}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.togglePeek}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;border:1px solid {{th.line}}">{{pr.peekLabel}}</button></sc-if><sc-if value="{{pr.canHide}}" hint-placeholder-val="{{true}}"><button class="vb" onClick="{{pr.hideMore}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:2;background:{{acc}};color:{{accInk}}">{{pr.hideLabel}}</button></sc-if><sc-if value="{{pr.allHidden}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.next}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:2;background:{{acc}};color:{{accInk}}">I can say it</button></sc-if></div></sc-if><sc-if value="{{pr.s3}}" hint-placeholder-val="{{false}}"><div style="font-family:{{font}};font-size:26px;font-weight:600">{{pr.ref}}</div><p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:{{th.chipInk}}">Say the whole verse without looking, then check.</p><sc-if value="{{pr.notRevealed}}" hint-placeholder-val="{{true}}"><button class="vb" onClick="{{pr.reveal}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;margin-top:18px;background:{{acc}};color:{{accInk}}">Show the verse</button></sc-if><sc-if value="{{pr.revealed}}" hint-placeholder-val="{{false}}"><p style="margin:16px 0 0;padding:14px;border-radius:14px;background:{{th.sub}};font-family:{{font}};font-size:20px;line-height:1.75;font-size:18px">{{pr.text}}</p><p style="margin:14px 2px 8px;font-size:14px;color:{{th.chipInk}}">Did you get it?</p><div style="display:flex;gap:8px"><button class="vb" onClick="{{pr.notYet}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;border:1px solid {{th.line}}">Not yet</button><button class="vb" onClick="{{pr.gotIt}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;background:{{acc}};color:{{accInk}}">Got it</button></div></sc-if></sc-if></div></sc-if><sc-if value="{{pr.vReview}}" hint-placeholder-val="{{false}}"><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:6px 18px 30px"><div style="font-family:{{font}};font-size:26px;font-weight:600">{{pr.ref}}</div><div style="margin:2px 0 14px;font-size:13px;color:{{th.muted}}">{{pr.ver}} · {{pr.hint}}</div><sc-if value="{{pr.asking}}" hint-placeholder-val="{{true}}"><textarea ref="{{pr.setTa}}" aria-label="Type the verse" rows="5" placeholder="Type the verse from memory" style="display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid {{th.line}};background:{{th.surf}};color:{{th.ink}};font-family:{{font}};font-size:17px;line-height:1.5;resize:vertical"></textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="vb" onClick="{{pr.reveal}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;border:1px solid {{th.line}}">Just show me</button><button class="vb" onClick="{{pr.check}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;background:{{acc}};color:{{accInk}}">Check</button></div></sc-if><sc-if value="{{pr.hasRes}}" hint-placeholder-val="{{false}}"><div style="margin-top:12px;padding:14px;border-radius:14px;background:{{th.sub}}"><div style="font-size:14px;font-weight:700">{{pr.scoreTxt}}</div><p style="margin:8px 0 0;font-family:{{font}};font-size:16px;line-height:1.6"><sc-for list="{{pr.diff}}" as="tk" hint-placeholder-count="6"><span style="color:{{tk.fg}};background:{{tk.bg}};box-shadow:inset 0 -2px 0 {{tk.bd}};border-radius:4px;white-space:pre-wrap">{{tk.t}}</span></sc-for></p></div></sc-if><sc-if value="{{pr.revealed}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:14px;border-radius:14px;background:{{th.sub}};font-family:{{font}};font-size:20px;line-height:1.65;font-size:18px">{{pr.text}}</p></sc-if><sc-if value="{{pr.graded}}" hint-placeholder-val="{{false}}"><p style="margin:16px 2px 8px;font-size:14px;color:{{th.chipInk}}">How did you do?</p><div style="display:flex;gap:8px"><button class="vb" onClick="{{pr.miss}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;border:1px solid {{th.line}}">Missed some</button><button class="vb" onClick="{{pr.got}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;flex:1;background:{{pr.gotBg}};color:{{pr.gotFg}}">Got it</button></div></sc-if></div></sc-if><sc-if value="{{pr.vDone}}" hint-placeholder-val="{{false}}"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">{{pr.title}}</div><div style="font-family:{{font}};font-size:40px;font-weight:600">{{pr.big}}</div><p style="margin:0;max-width:300px;font-size:15px;line-height:1.5;color:{{th.chipInk}}">{{pr.msg}}</p><div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin-top:14px"><sc-if value="{{pr.hasAgain}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{pr.again}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;background:{{acc}};color:{{accInk}}">Try again</button></sc-if><button class="vb" onClick="{{pr.hubGo}}" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:15px;font-weight:700;width:100%;border:1px solid {{th.line}};color:{{th.ink}}">Back to Practice</button></div></div></sc-if></div>
 <div role="dialog" aria-label="Every verse with {{wc.title}}" aria-hidden="{{wc.hidden}}" style="display:{{wc.disp}};position:absolute;inset:0;z-index:23;flex-direction:column;background:{{th.bg}};color:{{th.ink}}"><div style="flex:none;display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 12px 4px 4px"><button class="vb" onClick="{{wc.close}}" aria-label="Back" style="display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:20px;color:{{acc}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">{{wc.kind}}</div><h2 lang="{{wc.lang}}" style="margin:1px 0 0;font-family:{{font}};font-size:20px;font-weight:600;line-height:1.25">{{wc.title}}</h2></div></div><sc-if value="{{wc.loading}}" hint-placeholder-val="{{false}}"><p style="margin:20px;font-size:14px;color:{{th.muted}}">Loading every verse…</p></sc-if><div style="flex:none;padding:2px 18px 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Translated as</div><div class="scroll" style="display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px"><sc-for list="{{wc.gls}}" as="cg" hint-placeholder-count="4"><button class="vb" role="radio" aria-checked="{{cg.on}}" onClick="{{cg.go}}" style="flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;background:{{cg.bg}};color:{{cg.fg}};font-size:13px;font-weight:600;white-space:nowrap">{{cg.label}}</button></sc-for></div><div style="flex:none;padding:4px 18px 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{th.muted}}">Books</div><div class="scroll" style="display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px"><sc-for list="{{wc.bks}}" as="cb" hint-placeholder-count="4"><button class="vb" role="radio" aria-checked="{{cb.on}}" onClick="{{cb.go}}" style="flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;background:{{cb.bg}};color:{{cb.fg}};font-size:13px;font-weight:600;white-space:nowrap">{{cb.label}}</button></sc-for></div><div class="scroll" style="flex:1;min-height:0;overflow-y:auto;padding:4px 16px 40px"><div style="margin:4px 2px 8px;font-size:13px;color:{{th.muted}}">{{wc.count}}</div><div style="border-radius:16px;background:{{th.surf}};border:1px solid {{th.line}};overflow:hidden;padding:0 14px"><sc-for list="{{wc.rows}}" as="cr" hint-placeholder-count="4"><button class="vb" onClick="{{cr.go}}" style="display:block;width:100%;padding:11px 0;border-top:{{cr.border}};text-align:left"><span style="display:flex;gap:8px;align-items:baseline"><span style="font-size:12.5px;font-weight:700;color:{{acc}}">{{cr.ref}}</span><span style="font-size:12.5px;font-weight:600;color:{{th.muted}}">{{cr.g}}</span></span><span style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-family:{{font}};font-size:15px;line-height:1.5">{{cr.t}}</span></button></sc-for></div><sc-if value="{{wc.more}}" hint-placeholder-val="{{false}}"><button class="vb" onClick="{{wc.showMore}}" style="display:block;width:100%;height:46px;margin-top:8px;font-size:14px;font-weight:700;color:{{acc}}">{{wc.moreLabel}}</button></sc-if><p style="margin:14px 4px 0;font-size:12px;line-height:1.5;color:{{th.muted}}">Word-by-word renderings and Strong’s numbers: STEPBible tagged Hebrew and Greek texts (Tyndale House, CC BY 4.0). Verse text: Berean Standard Bible.</p></div></div>
@@ -995,7 +995,7 @@ class Component extends DCLogic {
     let pr = {};
     try { pr = JSON.parse(window.localStorage.getItem('verbo.home.v1') || '{}') || {}; } catch (e) {}
     super.setState({ openOn: pr.openOn || 'home', onboarded: !!pr.onboarded, recentStudy: pr.recentStudy || [], shelf: pr.shelf || [] });
-    try { const m = JSON.parse(window.localStorage.getItem('verbo.marks.v1') || 'null'); if (m && m.nl) { this._mkAt = m.savedAt || 0; this.marksApply(m); } } catch (e) {}
+    try { const m = JSON.parse(window.localStorage.getItem('verbo2.marks.v1') || window.localStorage.getItem('verbo.marks.v1') || 'null'); if (m && m.nl) { this._mkAt = m.savedAt || 0; this.marksApply(m); } } catch (e) {}
     this._mkReady = this.marksIdbLoad();
     this.chmLoad();
     this.hwLoad();
@@ -3461,13 +3461,32 @@ class Component extends DCLogic {
   bkAgo(ms) { if (!ms) return ''; const d = Math.floor((Date.now() - ms) / 864e5), h = Math.floor((Date.now() - ms) / 36e5), m = Math.floor((Date.now() - ms) / 6e4); return d >= 2 ? d + ' days ago' : d === 1 ? 'yesterday' : h >= 1 ? h + (h === 1 ? ' hour ago' : ' hours ago') : m >= 1 ? m + ' min ago' : 'just now'; }
   // Everything in one object; imported Bibles and books only when asked (they can be large).
   bkKeys() { return ['nl', 'hl', 'hlT', 'ph', 'bm', 'markT', 'ink', 'mem', 'cards', 'prBest', 'tpls', 'tplDefault', 'plans', 'shelf', 'recentStudy', 'jpPen', 'jpHi', 'jpEr', 'jpFav', 'mkColor', 'mkStyle', 'marks', 'marginNotes', 'folders', 'jpLay', 'jpPaper', 'inkDays', 'hlKey', 'topics', 'hlTop', 'trash']; }
-  async bkCollect() { await this._bibReady; const s0 = this.st(), keys = this.bkKeys(), data = {}, books = !!s0.bkBooks;
-    keys.forEach((k) => { if (s0[k] !== undefined) data[k] = s0[k]; }); if (books) { data.imports = s0.imports || []; data.myBibles = s0.myBibles || []; }
-    const ids = (s0.bkFiles !== false ? this.noteFileIds(s0.nl) : []).concat(books ? [].concat(...(s0.imports || []).map((r) => [r.id, 'cx:' + r.id].concat(r.imgs || [])), (s0.myBibles || []).map((x) => 'bible:' + x.id)) : []);
-    const files = (await Promise.all(ids.map((id) => this.fGet(id).then((b) => (b ? this.b64(b).then((d64) => ({ id: id, type: b.type || '', data: d64 })) : null))))).filter(Boolean);
-    return { app: 'Verbo', kind: 'backup', v: 1, at: new Date().toISOString(), data: data, files: files }; }
+  async bkCollect(sync = false) {
+    await this._bibReady; await this._mkReady;
+    const s0 = this.st(), books = !!s0.bkBooks, notes = sync || s0.bkFiles !== false;
+    const snapshot = this.bkSnapshot(), required = this.backupReferenceIds(snapshot,notes,books);
+    const optional = books ? (snapshot.imports || []).filter(r => required.has(r.id)).map(r => 'cx:' + r.id) : [];
+    const files = [];
+    if (required.size || optional.length) {
+      const db = await this.fdb();
+      for (const id of new Set([...required,...optional])) {
+        const blob = await this.backupReadCommitted(db,id);
+        if (!(blob instanceof Blob)) { if (required.has(id)) throw Error('missing backup file'); continue; }
+        const data64 = await this.b64(blob);
+        if (blob.size && !data64) throw Error('unreadable backup file');
+        files.push({id,type:blob.type || '',data:data64});
+      }
+    }
+    return {app:'Verbo',kind:'backup',v:1,at:new Date().toISOString(),data:snapshot,files};
+  }
   // ---- Sync between devices through one encrypted file ("Verbo backup latest.verbo").
   // Three-way merge: what this device has, what the file has, and what the file had when this device last read or wrote it.
+  bkSnapshot() {
+    const s0=this.st(),data={};
+    this.bkKeys().forEach(k=>{if(s0[k]!==undefined)data[k]=s0[k];});
+    if(s0.bkBooks){data.imports=s0.imports||[];data.myBibles=s0.myBibles||[];}
+    return JSON.parse(JSON.stringify(data));
+  }
   syName() { return 'Verbo backup latest.verbo'; }
   syLS(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, String(v)); } catch (e) {} return null; }
   syHash(v) { const s = JSON.stringify(v === undefined ? null : v); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length.toString(36); }
@@ -3475,7 +3494,8 @@ class Component extends DCLogic {
   syBaseOf(d) { const b = {}; Object.keys(d || {}).forEach((k) => { const v = d[k], sh = this.syShape(v); if (sh === 'l') { const m = {}; v.forEach((x) => { m[x.id] = this.syHash(x); }); b[k] = { t: 'l', m: m }; } else if (sh === 'o') { const m = {}; Object.keys(v).forEach((x) => { m[x] = this.syHash(v[x]); }); b[k] = { t: 'o', m: m }; } else b[k] = { t: 'v', h: this.syHash(v) }; }); return b; }
   syBaseEq(a, b) { const ks = new Set(Object.keys(a).concat(Object.keys(b))); for (const k of ks) { const x = a[k], y = b[k]; if (!x || !y || x.t !== y.t) return false; if (x.t === 'v') { if (x.h !== y.h) return false; continue; } const mk = Object.keys(x.m); if (mk.length !== Object.keys(y.m).length) return false; for (const i of mk) if (x.m[i] !== y.m[i]) return false; } return true; }
   syBaseGet() { try { return JSON.parse(window.localStorage.getItem('verbo2.sybase.v1') || 'null'); } catch (e) { return null; } }
-  syBaseSet(b) { try { window.localStorage.setItem('verbo2.sybase.v1', JSON.stringify(b)); } catch (e) {} }
+  syBaseSet(b) { return this.syMarker('verbo2.sybase.v1',JSON.stringify(b)); }
+
   syMerge(L, R, B) {
     const out = {}, st = { added: 0, changed: 0, removed: 0, both: 0 };
     const ts = (x) => (x && typeof x === 'object' ? Number(x.updated || x.at || x.created || x.t || 0) : 0);
@@ -3512,23 +3532,110 @@ class Component extends DCLogic {
   syKeys() { return this.bkKeys().filter((k) => k !== 'recentStudy' && k !== 'shelf'); }
   syLocal() { const s0 = this.st(), d = {}; this.syKeys().forEach((k) => { if (s0[k] !== undefined) d[k] = s0[k]; }); return d; }
   async syOpenKey(f) { const k = this.bkKey(); if (!k || !f || f.kind !== 'backup-enc') return null; try { const dkey = await crypto.subtle.importKey('raw', this.ckU8(k.dk), 'AES-GCM', false, ['decrypt']); let u8 = await this.ckOpen(dkey, { iv: f.iv, ct: f.ct }); if (f.z) u8 = new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return JSON.parse(new TextDecoder().decode(u8)); } catch (e) { return null; } }
-  // Bring the other device's changes in. Returns the counts, or null if nothing could be read.
-  async syApply(obj, quiet) {
-    if (!obj || !obj.data) return null;
-    const L = this.syLocal(), R = {}, B = this.syBaseGet(); this.syKeys().forEach((k) => { if (obj.data[k] !== undefined) R[k] = obj.data[k]; }); const m = this.syMerge(L, R, B), p = {};
-    Object.keys(m.data).forEach((k) => { if (JSON.stringify(m.data[k]) !== JSON.stringify(L[k])) p[k] = m.data[k]; });
-    const have = new Set(); await Promise.all((obj.files || []).map((f) => this.fGet(f.id).then((x) => { if (x) have.add(f.id); })));
-    await Promise.all((obj.files || []).filter((f) => !have.has(f.id)).map((f) => { try { const bin = atob(f.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return this.fPut(f.id, new Blob([u8], { type: f.type })); } catch (e) { return null; } }));
-    this._syApplying = true; if (Object.keys(p).length) this.setState(p); this._syApplying = false;
-    this.syBaseSet(this.syBaseOf(R));
-    const now = Date.now(); this.syLS('verbo2.sylast', now); this.syLS('verbo2.syon', 1);
-    // anything here the file doesn't have yet still needs saving
-    const ahead = !this.syBaseEq(this.syBaseOf(m.data), this.syBaseOf(R)); this.syLS('verbo2.sydirty', ahead ? now + 1 : null);
-    this.setState({ syTick: now });
-    const st = m.st, n = st.added + st.changed + st.removed;
-    if (!quiet) { const parts = []; if (st.added) parts.push(st.added + ' added'); if (st.changed) parts.push(st.changed + ' changed'); if (st.removed) parts.push(st.removed + ' removed');
-      this.say(n ? 'Synced: ' + parts.join(', ') : 'Already up to date', ahead && !this._bkDir ? { label: 'Save to file', fn: () => this.sySave() } : null); }
-    return Object.assign({ ahead: ahead }, st);
+    // Read back the affected storage groups. A successful setState is not
+  // proof that quota/transaction failures left a durable sync snapshot.
+  async backupConfirmMetadata(keys) {
+    const marks = ['nl','hl','bm','markT','folders','hlKey','topics','hlTop','trash','imports'];
+    const groups = [
+      ['verbo.practice.v1',['mem','cards','prBest']],
+      ['verbo.tpls.v1',['tpls','tplDefault']],
+      ['verbo.pen.v1',['hlT','ph','ink','plans','jpPen','jpHi','jpEr','jpFav','mkColor','mkStyle','marks','marginNotes','jpLay','jpPaper','inkDays','myBibles']],
+      ['verbo.home.v1',['shelf','recentStudy']]
+    ];
+    const expected = Object.fromEntries([...keys].map(k=>[k,JSON.stringify(this.st()[k])]));
+    const matches = (record,ks) => !!record && ks.every(k=>JSON.stringify(record[k])===expected[k]);
+    const read = k => { try { return JSON.parse(window.localStorage.getItem(k)||'null'); } catch(e) { return null; } };
+    const mk = marks.filter(k=>keys.has(k));
+    if (mk.length) {
+      if (!(await this._mkWritePromise)) return false;
+      const ls = read('verbo2.marks.v1');
+      let idb = null, at = 0;
+      try { const rec = await this.dGet('marks'); if(rec&&rec.js){idb=JSON.parse(rec.js);at=Number(rec.at)||0;} } catch(e) {}
+      // The startup loader selects the newest persisted snapshot.
+      const latest = idb && (!ls || at > (Number(ls.savedAt)||0)) ? idb : ls;
+      if(!matches(latest,mk)) return false;
+    }
+    const covered = new Set(marks);
+    for (const [store,fields] of groups) {
+      fields.forEach(k=>covered.add(k));
+      const ks=fields.filter(k=>keys.has(k));
+      if(ks.length&&!matches(read(store),ks)) return false;
+    }
+    return [...keys].every(k=>covered.has(k)&&JSON.stringify(this.st()[k])===expected[k]);
+  }
+  syMarker(k,v) {
+    try {
+      const ls=window.localStorage;
+      if(v==null)ls.removeItem(k);else ls.setItem(k,String(v));
+      return ls.getItem(k)===(v==null?null:String(v));
+    } catch(e) {return false;}
+  }
+  // Bring in another device's changes only after referenced files have
+  // committed. Do not advance the sync base on an unconfirmed metadata write.
+  async syApply(obj, quiet, stillCurrent = () => true, adoptKey = null) {
+    if (!obj || !obj.data || this._syApplyingBusy || this._bkRestoring) return null;
+    this._syApplyingBusy = true;
+    let applying = false;
+    try {
+      await this._bibReady; await this._mkReady;
+      if(!stillCurrent()) return null;
+      this.backupValidateData(obj.data);
+      const R={};
+      this.syKeys().forEach(k=>{if(Object.prototype.hasOwnProperty.call(obj.data,k))R[k]=obj.data[k];});
+      if(!Object.keys(R).length) throw Error('empty sync data');
+      await this.backupStageFiles(obj.files,this.backupReferenceIds(R));
+      if(!stillCurrent()) return null;
+      // Read local state only after staging, so edits made during file IO
+      // participate in the merge. Omitted legacy fields do not mean deletion.
+      const L=this.syLocal(), selected={};
+      Object.keys(R).forEach(k=>{if(L[k]!==undefined)selected[k]=L[k];});
+      if(L.markT!==undefined)selected.markT=L.markT; // local conflict timestamps, even in old partial backups
+      const priorKey=this.bkKey(), base0=adoptKey&&(!priorKey||adoptKey.dk!==priorKey.dk)?null:this.syBaseGet();
+      const m=this.syMerge(selected,R,base0),p={};
+      // Re-save each explicit remote field, even if its in-memory value
+      // already matches: the previous attempt or user edit may not be durable.
+      Object.keys(m.data).forEach(k=>{if(Object.prototype.hasOwnProperty.call(R,k))p[k]=m.data[k];});
+      const pending=new Set(this._syUnconfirmedKeys||[]);
+      Object.keys(p).forEach(k=>pending.add(k));
+      pending.forEach(k=>{if(!(k in p))p[k]=L[k];});
+      if ('markT' in p && !['hl','bm','nl','folders','hlKey','topics','hlTop','trash'].some(k=>k in p)) p.nl=L.nl||[];
+      if (('hl' in p || 'bm' in p) && L.markT!==undefined) pending.add('markT');
+      this._syUnconfirmedKeys=pending;
+      if(Object.keys(p).length) {
+        applying=true;
+        this._syApplying=true;
+        try {this.setState(p);} finally {this._syApplying=false;}
+      }
+      const snapshot=JSON.stringify(this.syLocal());
+      if(pending.size && !(await this.backupConfirmMetadata(pending)))throw Error('metadata not confirmed');
+      if(!stillCurrent()||snapshot!==JSON.stringify(this.syLocal()))throw Error('sync changed during save');
+      this._syUnconfirmedKeys=null;
+      // Opening a different device's encrypted backup must not replace this
+      // device's existing key on a failed file or metadata transaction.
+      if(adoptKey) {
+        if(!this.syMarker('verbo2.bkkey.v1',JSON.stringify(adoptKey)))throw Error('key not confirmed');
+        this._bkKey=adoptKey;this._syReady=null;this._syFolderHash=null;
+      }
+      const now=Date.now(),base=this.syBaseOf(R),ahead=!this.syBaseEq(this.syBaseOf(this.syLocal()),base);
+      if(!this.syBaseSet(base) || !this.syMarker('verbo2.sylast',now) || !this.syMarker('verbo2.syon',1) || !this.syMarker('verbo2.sydirty',ahead?now+1:null))throw Error('sync markers not confirmed');
+      this._syReady=null;
+      this.setState({syTick:now});
+      const st=m.st,n=st.added+st.changed+st.removed;
+      if(!quiet) {
+        const parts=[];
+        if(st.added)parts.push(st.added+' added');
+        if(st.changed)parts.push(st.changed+' changed');
+        if(st.removed)parts.push(st.removed+' removed');
+        this.say(n?'Synced: '+parts.join(', '):'Already up to date',ahead&&!this._bkDir?{label:'Save to file',fn:()=>this.sySave()}:null);
+      }
+      return Object.assign({ahead},st);
+    } catch(e) {
+      // Keep the previous sync baseline when file or metadata validation
+      // fails. Do not overwrite the remote copy or claim data was synced.
+      this._syReady=null;
+      if(!quiet)this.say(applying ? 'Could not confirm sync. Some changes may be visible here; keep both devices and the original backup, then retry.' : 'Sync not confirmed. Check the original backup and available storage, then retry.');
+      return null;
+    } finally {this._syApplying=false;this._syApplyingBusy=false;}
   }
   // Phones and browsers without folder access: pick the file, then save it back with the share sheet (or a download).
   syGet() {
@@ -3537,35 +3644,106 @@ class Component extends DCLogic {
       const obj = await this.syOpenKey(j); if (obj) { this.syApply(obj); return; }
       this._bkLocked = j; this._sySync = true; this.setState({ bkStep: 'unlock', bkSecret: '', bkErr: '' }); }); });
   }
+  // Prepared exports are immutable snapshots; the dirty timestamp alone
+  // cannot detect edits made within its throttle window or key changes.
+  syReadyValid(R) {
+    return !!(R&&R.file&&R.key===this.bkKey()&&!this._syUnconfirmedKeys?.size&&!this._syApplyingBusy&&!this._bkRestoring&&R.sig===JSON.stringify(this.bkSnapshot()));
+  }
   async syPrepare() {
-    if (!this.bkKey() || this._syPrep) return; const d0 = Number(this.syLS('verbo2.sydirty') || 0), pr = this._syReady;
-    if (pr && pr.at >= d0 && pr.key === (this.bkKey() || {}).wrapP) return;
-    this._syPrep = true;
-    try { const at = Date.now(), obj = await this.bkCollect(), sealed = await this.bkSealFile(obj), body = JSON.stringify(sealed);
-      let file = null; for (const ty of ['application/octet-stream', 'text/plain']) { try { const f = new File([body], this.syName(), { type: ty }); if (!file) file = f; if (navigator.canShare && navigator.canShare({ files: [f] })) { file = f; file._share = true; break; } } catch (e) {} }
-      this._syReady = { at: at, key: (this.bkKey() || {}).wrapP, file: file, data: obj.data, share: !!(file && file._share) }; } catch (e) {}
-    this._syPrep = false; this.setState({ syTick: Date.now() });
+    const key=this.bkKey();
+    if(!key||this._syPrep||this._syApplyingBusy||this._bkRestoring||this._syUnconfirmedKeys?.size)return;
+    if(this.syReadyValid(this._syReady))return;
+    this._syReady=null;this._syPrep=true;
+    try {
+      const at=Date.now(),obj=await this.bkCollect(true),sig=JSON.stringify(obj.data);
+      if(this.bkKey()!==key)return;
+      const sealed=await this.bkSealFile(obj),body=JSON.stringify(sealed);
+      if(this.bkKey()!==key||sig!==JSON.stringify(this.bkSnapshot())||this._syApplyingBusy||this._bkRestoring)return;
+      let file=null;
+      for(const ty of ['application/octet-stream','text/plain']){
+        try {const f=new File([body],this.syName(),{type:ty});if(!file)file=f;if(navigator.canShare&&navigator.canShare({files:[f]})){file=f;file._share=true;break;}}catch(e){}
+      }
+      if(file)this._syReady={at,key,file,data:obj.data,sig,share:!!file._share};
+    } catch(e) {} finally { this._syPrep=false;this.setState({syTick:Date.now()}); }
   }
-  sySaved(data0) { const data = {}; this.syKeys().forEach((k) => { if (data0[k] !== undefined) data[k] = data0[k]; }); this.syBaseSet(this.syBaseOf(data)); const now = Date.now(); this.syLS('verbo2.sylast', now); this.syLS('verbo2.syon', 1); this.syLS('verbo2.sydirty', null); try { window.localStorage.setItem('verbo2.bklast', String(now)); } catch (e) {} this.setState({ syTick: now }); }
+  sySaved(data0) {
+    const data={};this.syKeys().forEach(k=>{if(data0[k]!==undefined)data[k]=data0[k];});
+    const base=this.syBaseOf(data),now=Date.now(),ahead=!this.syBaseEq(this.syBaseOf(this.syLocal()),base);
+    // A confirmed folder snapshot can be older than current local edits.
+    // Keep the later edits dirty rather than blindly acknowledging them.
+    if(!this.syBaseSet(base)||!this.syMarker('verbo2.sylast',now)||!this.syMarker('verbo2.syon',1)||!this.syMarker('verbo2.sydirty',ahead?now+1:null)||!this.syMarker('verbo2.bklast',now))return false;
+    this._syReady=null;
+    if(ahead)this.bkDirty();
+    this.setState({syTick:now});return true;
+  }
   sySave() {
-    if (!this.bkKey()) { this.setState({ bkStep: 'setup' }); this.say('First set a backup password'); return; }
-    const R = this._syReady, d0 = Number(this.syLS('verbo2.sydirty') || 0);
-    if (!R || R.at < d0) { this.say('Getting the file ready… tap again in a moment'); this.syPrepare(); return; }
-    if (R.share && navigator.share) { navigator.share({ files: [R.file], title: 'Verbo sync' }).then(() => { this.sySaved(R.data); this.say('Saved. Your other devices can get these changes from that file.'); }).catch(() => {}); return; }
-    this.fileOut(R.file, this.syName()); this.sySaved(R.data); this.say('Saved to Downloads. Move it to the folder your other devices use.');
+    if(!this.bkKey()){this.setState({bkStep:'setup'});this.say('First set a backup password');return;}
+    const R=this._syReady;
+    if(!this.syReadyValid(R)){this._syReady=null;this.say('Getting the latest file ready… tap again in a moment');this.syPrepare();return;}
+    // A share sheet or download request cannot prove a durable file in the
+    // chosen folder. Do not clear the baseline/dirty markers until readback.
+    if(R.share&&navigator.share){
+      navigator.share({files:[R.file],title:'Verbo sync'}).then(()=>this.say('File shared. Confirm it in your sync folder using Get changes.')).catch(()=>{});return;
+    }
+    this.say('Download requested. Save the file in your sync folder, then use Get changes to confirm it.');
+    this.fileOut(R.file,this.syName());
   }
-  // Computers with folder access: read the folder's file when Verbo opens or comes back, and before writing it.
+    // Computers with folder access: read the folder's file when Verbo opens or comes back, and before writing it.
+  // Return proof of the precise remote snapshot, not a false value that
+  // conflates absent, unreadable, denied, wrong-password and failed sync.
   async syFolderRead(quiet) {
-    const h = this._bkDir; if (!h || !this.bkKey()) return false;
-    try { if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted') return false;
-      let fh = null; try { fh = await h.getFileHandle(this.syName()); } catch (e) { return false; }
-      const f = await fh.getFile(), seen = Number(this.syLS('verbo2.sydirseen') || 0); if (f.lastModified <= seen) return false;
-      let j = null; try { j = JSON.parse(await f.text()); } catch (e) {} if (!j || j.kind !== 'backup-enc') return false;
-      const obj = await this.syOpenKey(j); if (!obj) { if (!quiet) this.say('The file in “' + h.name + '” uses a different backup password'); return false; }
-      const r = await this.syApply(obj, true); this.syLS('verbo2.sydirseen', f.lastModified);
-      if (r && r.added + r.changed + r.removed) this.say('Synced from “' + h.name + '”: ' + [r.added ? r.added + ' added' : '', r.changed ? r.changed + ' changed' : '', r.removed ? r.removed + ' removed' : ''].filter(Boolean).join(', '));
-      if (r && r.ahead) this.bkDirty();
-      return true; } catch (e) { return false; }
+    const h = this._bkDir, key = this.bkKey(); if (!h || !key || this._syApplyingBusy || this._bkRestoring) return null;
+    try {
+      if ((await h.queryPermission({mode:'readwrite'})) !== 'granted') return null;
+      let fh;
+      try { fh = await h.getFileHandle(this.syName()); }
+      catch(e) { if (e && e.name === 'NotFoundError') return {h,key,missing:true}; throw e; }
+      const f = await fh.getFile(), text = await f.text(), seen = Number(this.syLS('verbo2.sydirseen') || 0);
+      const hash = await this.bkFolderHash(text);
+      let j; try { j = JSON.parse(text); } catch(e) { return null; }
+      if (!j || j.app !== 'Verbo' || j.kind !== 'backup-enc') return null;
+      const obj = await this.syOpenKey(j); if (!obj || !obj.data) { if (!quiet) this.say('The backup file could not be opened with this password'); return null; }
+      if (this._bkDir !== h || this.bkKey() !== key) return null;
+      if (f.lastModified > seen || this._syFolderHash !== hash || this._syUnconfirmedKeys?.size) {
+        const r = await this.syApply(obj,true,()=>this._bkDir===h&&this.bkKey()===key);
+        if (!r) return null;
+        if (this._bkDir !== h || this.bkKey() !== key) return null;
+        this.syLS('verbo2.sydirseen',f.lastModified);this._syFolderHash=hash;
+        if (r.added+r.changed+r.removed) this.say('Synced from “'+h.name+'”');
+        if (r.ahead) this.bkDirty();
+      }
+      return {h,key,missing:false,hash,modified:f.lastModified,obj};
+    } catch(e) { return null; }
+  }
+    // Legacy folder archives can also contain user-owned books/translations
+  // outside the sync merge's scope. Never replace an archive with a copy
+  // that drops one of its original payloads or unmerged book records.
+  bkFolderRetains(proof,next) {
+    if(proof.missing)return true;
+    const old=proof.obj;if(!old||!old.data||!next||!next.data)return false;
+    for(const k of ['imports','myBibles']){
+      const before=old.data[k]||[],after=next.data[k]||[];
+      if(!Array.isArray(before)||!Array.isArray(after))return false;
+      for(const record of before)if(!after.some(r=>r&&record&&r.id===record.id&&JSON.stringify(r)===JSON.stringify(record)))return false;
+    }
+    for(const f of old.files||[]){
+      if(!(next.files||[]).some(n=>n&&f&&n.id===f.id&&(n.type||'')===(f.type||'')&&n.data===f.data))return false;
+    }
+    // Recent reading lists are device-local, not part of the sync merge.
+    // Carry the existing archive's copies forward instead of erasing them.
+    for(const k of ['shelf','recentStudy'])if(Object.prototype.hasOwnProperty.call(old.data,k))next.data[k]=old.data[k];
+    return true;
+  }
+  async bkFolderHash(text) {
+    const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)));
+    return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  async bkFolderProofMatches(proof) {
+    if (!proof || this._bkDir !== proof.h || this.bkKey() !== proof.key) return false;
+    try {
+      const fh=await proof.h.getFileHandle(this.syName()), f=await fh.getFile();
+      return !proof.missing && f.lastModified===proof.modified && await this.bkFolderHash(await f.text())===proof.hash;
+    } catch(e) { return !!(proof.missing && e && e.name==='NotFoundError'); }
   }
   bkDirty() { if (!this._bkDir) return; clearTimeout(this._bkDirT); this._bkDirT = setTimeout(() => this.bkFolderWrite(), 45000); }
   bkDirGet() { return this.fdb().then((db) => new Promise((res) => { const rq = db.transaction('f').objectStore('f').get('__bkdir'); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); })).catch(() => null); }
@@ -3573,11 +3751,40 @@ class Component extends DCLogic {
   async bkFolderPick() { if (!window.showDirectoryPicker) return; if (!this.bkKey()) { this.say('Set a backup password first'); return; } try { const h = await window.showDirectoryPicker({ id: 'verbo-backup', mode: 'readwrite' }); await this.bkDirSet(h); this._bkDir = h; this.setState({ bkDirName: h.name, bkDirOk: true }); await this.syFolderRead(); await this.bkFolderWrite(true); } catch (e) {} }
   async bkFolderResume() { const h = this._bkDir || (await this.bkDirGet()); if (!h) return; try { const p = await h.requestPermission({ mode: 'readwrite' }); if (p === 'granted') { this._bkDir = h; this.setState({ bkDirOk: true }); this.bkFolderWrite(true); } } catch (e) {} }
   async bkFolderStop() { await this.bkDirSet(null); this._bkDir = null; this.setState({ bkDirName: null, bkDirOk: false, bkDirAt: null }); }
-  async bkFolderWrite(loud) { const h = this._bkDir; if (!h || !this.bkKey()) return; try { if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted') { this.setState({ bkDirOk: false }); return; }
-      await this.syFolderRead(true);
-      const obj = await this.bkCollect(), sealed = await this.bkSealFile(obj), fh = await h.getFileHandle(this.syName(), { create: true }), w = await fh.createWritable(); await w.write(new Blob([JSON.stringify(sealed)], { type: 'application/octet-stream' })); await w.close();
-      try { this.syLS('verbo2.sydirseen', (await fh.getFile()).lastModified); } catch (e) {} this.sySaved(obj.data);
-      const now = Date.now(); try { window.localStorage.setItem('verbo2.bklast', String(now)); } catch (e) {} this.setState({ bkDirAt: now, bkDirOk: true }); if (loud) this.say('Encrypted copy saved in “' + h.name + '”'); } catch (e) { if (loud) this.say('Couldn’t write to that folder'); } }
+  async bkFolderWrite(loud) {
+    const h=this._bkDir, key=this.bkKey(); if(!h||!key||this._bkFolderWriting)return;
+    this._bkFolderWriting=true;
+    let w;
+    try {
+      if ((await h.queryPermission({mode:'readwrite'}))!=='granted') { this.setState({bkDirOk:false});return; }
+      const proof=await this.syFolderRead(true);
+      if (!proof || this._syUnconfirmedKeys?.size) throw Error('remote backup unreadable');
+      const obj=await this.bkCollect(true);
+      if (!this.bkFolderRetains(proof,obj)) throw Error('remote backup contains unmerged files or books');
+      const sealed=await this.bkSealFile(obj);
+      const body=JSON.stringify(sealed);
+      // The existing file may have changed while encryption/collection was
+      // running. Never use an unreadable/newer remote file as a write target.
+      if (!(await this.bkFolderProofMatches(proof))) throw Error('remote backup changed');
+      const fh=await h.getFileHandle(this.syName(),{create:true});
+      w=await fh.createWritable({mode:'exclusive'});
+      const current=await fh.getFile();
+      if (this._bkDir!==h||this.bkKey()!==key|| (proof.missing?current.size!==0:current.lastModified!==proof.modified||await this.bkFolderHash(await current.text())!==proof.hash)) throw Error('remote backup changed');
+      await w.write(new Blob([body],{type:'application/octet-stream'}));await w.close();w=null;
+      const confirmed=await fh.getFile(), expected=await this.bkFolderHash(body);
+      if(await this.bkFolderHash(await confirmed.text())!==expected)throw Error('could not confirm folder bytes');
+      if(this._bkDir!==h||this.bkKey()!==key||!this.sySaved(obj.data))throw Error('could not confirm sync markers');
+      this._syFolderHash=expected;this.syLS('verbo2.sydirseen',confirmed.lastModified);
+      const now=Date.now();try{window.localStorage.setItem('verbo2.bklast',String(now));}catch(e){}
+      this.setState({bkDirAt:now,bkDirOk:true});if(loud)this.say('Encrypted copy saved in “'+h.name+'”');
+    } catch(e) {
+      if(w)try{await w.abort();}catch(_){}
+      if(loud||Date.now()-(this._bkFolderWarnAt||0)>60000){
+        this._bkFolderWarnAt=Date.now();
+        this.say(e&&String(e.message).startsWith('remote backup')?'Folder backup not overwritten: the existing copy could not be verified or changed. Check the password or folder and retry.':'Couldn’t confirm the folder backup; keep your existing copies and retry.');
+      }
+    } finally {this._bkFolderWriting=false;}
+  }
   b64(blob) { return new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => res(''); r.readAsDataURL(blob); }); }
   fGet(id) { if (this._fmem && this._fmem[id]) return Promise.resolve(this._fmem[id]); return this.fdb().then((db) => new Promise((res) => { const rq = db.transaction('f').objectStore('f').get(id); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); })).catch(() => null); }
   noteFileIds(nl) { const ids = new Set(); (nl || []).forEach((n) => { String(n.html || '').replace(/data-file="([^"]+)"/g, (m, id) => { ids.add(id); return m; }); (n.files || []).forEach((f) => ids.add(f.id)); }); return Array.from(ids); }
@@ -3587,27 +3794,165 @@ class Component extends DCLogic {
     this.bkCollect().then((obj) => this.bkSealFile(obj).then((sealed) => {
       this.fileOut(new Blob([JSON.stringify(sealed)], { type: 'application/octet-stream' }), 'Verbo backup ' + this.dayKey() + '.verbo');
       try { window.localStorage.setItem('verbo2.bklast', String(Date.now())); } catch (e) {} this.setState({ bkTick: Date.now() });
-      const n = (obj.data.nl || []).length; this.say('Encrypted backup saved: ' + n + (n === 1 ? ' note' : ' notes') + (obj.files.length ? ', ' + obj.files.length + ' files' : '')); })).catch(() => this.say('Couldn’t make the backup'));
+      const n = (obj.data.nl || []).length; this.say('Encrypted backup saved: ' + n + (n === 1 ? ' note' : ' notes') + (obj.files.length ? ', ' + obj.files.length + ' files' : '')); })).catch(e => this.say(e && ['missing backup file','unreadable backup file'].includes(e.message) ? "Couldn’t make a complete backup because a referenced file is missing or unreadable. Your existing data was not changed. Keep your originals and try again." : 'Couldn’t make the backup'));
   }
   backupPick() {
-    this.fPick('.verbo,application/json,.json,application/octet-stream', (fs) => { const f = fs[0]; f.text().then((tx) => { let j = null; try { j = JSON.parse(tx); } catch (e) {} if (j && j.app === 'Verbo' && j.kind === 'backup-enc') { this._bkLocked = j; this.setState({ bkStep: 'unlock', bkSecret: '', bkErr: '' }); return; } if (!j || j.app !== 'Verbo' || !j.data) { this.say('That file is not a Verbo backup'); return; } this.bkReady(j); }); }); }
+    this.fPick('.verbo,application/json,.json,application/octet-stream', (fs) => { const f = fs[0]; f.text().then((tx) => { let j = null; try { j = JSON.parse(tx); } catch (e) {} if (j && j.app === 'Verbo' && j.kind === 'backup-enc') { this._bkLocked = j; this._sySync = false; this.setState({ bkStep: 'unlock', bkSecret: '', bkErr: '', bkBusy: false }); return; } if (!j || j.app !== 'Verbo' || !j.data) { this.say('That file is not a Verbo backup'); return; } this.bkReady(j); }); }); }
   bkReady(j) { { this._bkIn = j; const d = j.data; this.setState({ bkStep: null, bkRestore: { notes: (d.nl || []).length, marks: Object.keys(d.hl || {}).length + Object.keys(d.bm || {}).length, plans: (d.plans || []).length, files: (j.files || []).length, at: j.at } }); }
   }
-  async bkUnlock() { const f = this._bkLocked, sec = this.st().bkSecret || ''; if (!f || !sec) return; this.setState({ bkErr: '', bkBusy: true });
-    let r = null; try { r = await this.bkOpenFile(f, sec); } catch (e) { r = null; }
-    if (!r) { this.setState({ bkBusy: false, bkErr: 'That password or recovery key doesn’t open this backup.' }); return; }
-    if (this._sySync) { const had = !!this.bkKey(); this._sySync = false; this.bkKeySave(r.key); this._syReady = null; this._bkLocked = null; this.setState({ bkBusy: false, bkSecret: '', bkStep: null }); await this.syApply(r.obj); if (had) this.say('This device now uses the backup password from your other device'); return; }
-    if (!this.bkKey()) this.bkKeySave(r.key); this._bkLocked = null; this.setState({ bkBusy: false, bkSecret: '' }); this.bkReady(r.obj); }
+  async bkUnlock() {
+    const f=this._bkLocked,sec=this.st().bkSecret||'',sync=!!this._sySync,priorKey=this.bkKey();
+    if(!f||!sec||this.st().bkBusy)return;
+    this.setState({bkErr:'',bkBusy:true});
+    const active=()=>this._bkLocked===f&&!!this._sySync===sync&&this.bkKey()===priorKey;
+    let r=null;try{r=await this.bkOpenFile(f,sec);}catch(e){}
+    if(!active())return;
+    if(!r){this.setState({bkBusy:false,bkErr:'That password or recovery key doesn’t open this backup.'});return;}
+    if(sync){
+      const result=await this.syApply(r.obj,true,active,r.key);
+      if(this._bkLocked!==f||!this._sySync)return;
+      if(!result){this.setState({bkBusy:false,bkErr:'Sync could not be confirmed. Keep the original backup and retry.'});return;}
+      this._sySync=false;this._bkLocked=null;
+      this.setState({bkBusy:false,bkSecret:'',bkStep:null});
+      this.say('Synced from the encrypted backup');
+      return;
+    }
+    if(!this.bkKey())this.bkKeySave(r.key);
+    this._bkLocked=null;this.setState({bkBusy:false,bkSecret:''});this.bkReady(r.obj);
+  }
+    // Manual backup restore must not register an attachment that never committed
+  // or overwrite a different file already owned by this device.
+  // Only actual storage dependencies are required; regenerated concordance
+  // indexes and the current release's immutable preloads are not user files.
+  backupFileId(id) {
+    if (typeof id !== 'string' || !id || ['__bkdir','__proto__','constructor','prototype'].includes(id)) throw Error('invalid file ID');
+    return id;
+  }
+  backupReferenceIds(data, includeNotes = true, includeBooks = true) {
+    const ids = new Set(), add = id => ids.add(this.backupFileId(id));
+    const list = (value) => {
+      if (value == null) return [];
+      if (!Array.isArray(value)) throw Error('invalid backup records');
+      return value;
+    };
+    const note = n => {
+      if (!n || typeof n !== 'object' || Array.isArray(n)) throw Error('invalid note');
+      String(n.html || '').replace(/\bdata-file\s*=\s*(["'])(.*?)\1/g, (m,q,id) => { add(id); return m; });
+      list(n.files).forEach(f => add(f && f.id));
+    };
+    if (includeNotes) {
+      list(data.nl).forEach(note);
+      list(data.trash).forEach(t => { if (t && t.kind === 'note') note(t.note); });
+    }
+    if (includeBooks) {
+      list(data.imports).forEach(r => {
+        const id = this.backupFileId(r && r.id);
+        // Do not trust the backup's builtin flag. Match only an actual
+        // immutable catalog ID, which the generated release supplies itself.
+        if (typeof verboBuiltinRecords !== 'undefined' && verboBuiltinRecords.some(b => b.id === id)) return;
+        add(id); list(r.imgs).forEach(add);
+      });
+      list(data.myBibles).forEach(r => add('bible:' + this.backupFileId(r && r.id)));
+    }
+    return ids;
+  }
+  backupValidateData(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error('invalid backup data');
+    const allowed = new Set(this.bkKeys().concat(['imports','myBibles']));
+    for (const k of Object.keys(d)) if (!allowed.has(k)) throw Error('unknown backup field');
+    for (const k of ['nl','tpls','mem','cards','plans','imports','myBibles','trash','folders','topics']) {
+      if (d[k] == null) { if (Object.prototype.hasOwnProperty.call(d,k)) throw Error('invalid backup records'); continue; }
+      if (!Array.isArray(d[k]) || d[k].some(r => !r || typeof r !== 'object' || Array.isArray(r) || !['string','number'].includes(typeof r.id) || r.id === '')) throw Error('invalid backup records');
+    }
+  }
+  async backupReadCommitted(db, id) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('f'), rq = tx.objectStore('f').get(id);
+      rq.onsuccess = () => resolve(rq.result); rq.onerror = () => reject(rq.error); tx.onabort = () => reject(tx.error);
+    });
+  }
+  async backupStageFiles(files, required = new Set()) {
+    if (files == null) files = [];
+    if (!Array.isArray(files)) throw Error('invalid files');
+    const same = async (a, b) => {
+      if (!(a instanceof Blob) || a.size !== b.size || a.type !== b.type) return false;
+      for (let off = 0; off < a.size; off += 1048576) {
+        const x = new Uint8Array(await a.slice(off, off + 1048576).arrayBuffer()), y = new Uint8Array(await b.slice(off, off + 1048576).arrayBuffer());
+        if (x.some((v, i) => v !== y[i])) return false;
+      }
+      return true;
+    };
+    const staged = new Map();
+    // Decode/validate the whole input before opening a write transaction.
+    for (const f of files) {
+      if (!f || typeof f.id !== 'string' || typeof f.data !== 'string' || (f.type != null && typeof f.type !== 'string')) throw Error('invalid file');
+      this.backupFileId(f.id);
+      const bin = atob(f.data), bytes = Uint8Array.from(bin, c => c.charCodeAt(0)), blob = new Blob([bytes], { type: f.type || '' });
+      if (staged.has(f.id) && !(await same(staged.get(f.id), blob))) throw Error('conflicting files in backup');
+      staged.set(f.id, blob);
+    }
+    if (!staged.size && !required.size) return;
+    const db = await this.fdb(), missing = new Map();
+    // Read the committed database, not fGet's volatile fallback cache.
+    const read = id => this.backupReadCommitted(db, id);
+    // A legacy or deliberately files-excluded backup can reuse a durable
+    // original on the same device, but must not register a ghost on a new one.
+    const omitted = new Map();
+    for (const id of required) if (!staged.has(id)) {
+      const existing = await read(id);
+      if (!(existing instanceof Blob)) throw Error('missing backup file');
+      if (this._fmem && Object.prototype.hasOwnProperty.call(this._fmem,id) && !(await same(this._fmem[id],existing))) throw Error('existing session file differs');
+      omitted.set(id,existing);
+    }
+    for (const [id, blob] of staged) {
+      const existing = await read(id);
+      if (existing !== undefined && !(await same(existing, blob))) throw Error('existing file differs');
+      if (this._fmem && Object.prototype.hasOwnProperty.call(this._fmem, id) && !(await same(this._fmem[id], blob))) throw Error('existing session file differs');
+      if (existing === undefined) missing.set(id, blob);
+    }
+    if (missing.size) await new Promise((resolve, reject) => {
+      const tx = db.transaction('f', 'readwrite');
+      tx.oncomplete = resolve; tx.onerror = tx.onabort = () => reject(tx.error || Error('file transaction failed'));
+      try {
+        // add (not put) is deliberate: a concurrent insert aborts the entire
+        // batch instead of replacing an existing file.
+        for (const [id, blob] of missing) tx.objectStore('f').add(blob, id);
+      } catch (e) { try { tx.abort(); } catch (_) {} reject(e); }
+    });
+    // Confirm actual durable bytes, including reused identical files.
+    for (const [id, blob] of staged) if (!(await same(await read(id), blob))) throw Error('file confirmation failed');
+    for (const [id, blob] of omitted) if (!(await same(await read(id),blob))) throw Error('missing backup file');
+    this._fmem = this._fmem || {};
+    for (const [id, blob] of staged) { this._fmem[id] = blob; if (this._furl) delete this._furl[id]; }
+  }
   async backupApply(mode) {
-    await this._bibReady;
-    const j = this._bkIn; if (!j) return; const d = j.data, s0 = this.st(), p = {};
-    const byId = (a, b) => { const m = {}; (a || []).forEach((x) => { m[x.id] = x; }); (b || []).forEach((x) => { if (!m[x.id] || (x.updated || 0) >= (m[x.id].updated || 0)) m[x.id] = x; }); return Object.values(m); };
+    const j = this._bkIn; if (!j || this._bkRestoring) return;
+    if (this._syApplyingBusy || this._bkFolderWriting) { this.say('Sync is running. Try restoring again after it finishes.'); return; }
+    this._bkRestoring = true;
+    let applying = false;
+    try {
+      // Capture the selected backup before waiting; closing/changing the preview
+      // must never apply another backup or continue into record replacement.
+      await this._bibReady; await this._mkReady;
+      if (this._bkIn !== j) return;
+      const d = j.data;
+      this.backupValidateData(d);
+      const before = mode === 'replace' ? JSON.stringify(this.bkKeys().concat(['imports', 'myBibles']).map(k => this.st()[k])) : null;
+      await this.backupStageFiles(j.files, this.backupReferenceIds(d));
+      if (this._bkIn !== j) return;
+      if (before !== null && before !== JSON.stringify(this.bkKeys().concat(['imports', 'myBibles']).map(k => this.st()[k]))) throw Error('local data changed');
+      const s0 = this.st(), p = {};
+    const byId = (a, b) => { const m = new Map(); (a || []).forEach(x => m.set(String(x.id),x)); (b || []).forEach(x => { const id=String(x.id), prior=m.get(id); if (!prior || (x.updated || 0) >= (prior.updated || 0)) m.set(id,x); }); return Array.from(m.values()); };
     if (mode === 'replace') Object.keys(d).forEach((k) => { p[k] = d[k]; });
     else { p.nl = byId(s0.nl, d.nl); p.tpls = byId(s0.tpls, d.tpls); p.mem = byId(s0.mem, d.mem); p.cards = byId(s0.cards, d.cards); p.plans = byId((s0.plans || []).map((x) => Object.assign({}, x)), d.plans);
       ['hl', 'hlT', 'ph', 'bm', 'markT', 'ink', 'prBest', 'hlTop', 'inkDays'].forEach((k) => { p[k] = Object.assign({}, s0[k] || {}, d[k] || {}); }); p.imports = byId(s0.imports, d.imports); if (d.myBibles) p.myBibles = byId(s0.myBibles, d.myBibles); if (d.trash) p.trash = byId(s0.trash, d.trash); p.folders = byId(s0.folders, d.folders); p.topics = byId(s0.topics, d.topics); }
-    Promise.all((j.files || []).map((f) => { try { const bin = atob(f.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return this.fPut(f.id, new Blob([u8], { type: f.type })); } catch (e) { return null; } })).then(() => {
-      p.bkRestore = null; this._bkIn = null; this.setState(p); this.say(mode === 'replace' ? 'Restored from backup' : 'Backup added to what was here');
-    });
+      p.bkRestore = null; applying = true; this.setState(p); this._bkIn = null;
+      this.say(mode === 'replace' ? 'Restored from backup' : 'Backup added to what was here');
+    } catch (e) {
+      // Keep the selected backup and preview for retry/cancel; do not apply
+      // notes/import metadata or report a successful restore on failure.
+      if (this._bkIn === j) this.say(applying ? 'Could not confirm restore. Keep your backup and check your saved data before retrying.' : e && e.message === 'missing backup file' ? 'Backup not applied. Referenced files are missing from this backup and this device. Make a backup with photos and files or imported books included, then retry. Existing records were not replaced.' : 'Backup not applied. A file is unreadable, conflicts with an existing file, or could not be saved. Existing records were not replaced; keep the backup and retry.');
+    } finally { this._bkRestoring = false; }
   }
   inkPng(pg) {
     return new Promise((res) => { const svg = this.inkDoc(pg, true, ' width="720" height="' + pg.h * 2 + '" style="color:#22201C;background:#FFFFFF"'), im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = 720; cv.height = pg.h * 2; const g = cv.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); try { res(cv.toDataURL('image/png')); } catch (e) { res(''); } }; im.onerror = () => res(''); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg ')); });
@@ -6975,7 +7320,7 @@ class Component extends DCLogic {
           cat: defs.map((d) => { const has = plans.some((p) => p.id === d.id); return { has: has, name: d.name, desc: d.desc, len: d.days.length + ' days', btn: has ? 'Open' : 'Start', bg: has ? th.sub : acc, fg: has ? th.ink : accInk, go: () => (has ? this.setState({ rp: { v: 'plan', id: d.id } }) : this.planStart(d.id)) }; }),
           p: pv };
         const B0 = s.bk, bOpen = !!B0, only = B0 && B0.only ? (s.nl || []).find((n) => n.id === B0.only) : null, fmt = s.bkFmt || 'doc', rs = s.bkRestore;
-        const bkV = { disp: bOpen ? 'flex' : 'none', hidden: bOpen ? 'false' : 'true', title: only ? 'Export note' : 'Backup & sync', close: () => this.setState({ bk: null, bkRestore: null }), showAll: !only && !rs, restoring: !!rs,
+        const bkV = { disp: bOpen ? 'flex' : 'none', hidden: bOpen ? 'false' : 'true', title: only ? 'Export note' : 'Backup & sync', close: () => { this._bkIn = null; this.setState({ bk: null, bkRestore: null }); }, showAll: !only && !rs, restoring: !!rs,
           rsum: rs ? 'Made ' + new Date(rs.at).toLocaleString() + ': ' + rs.notes + (rs.notes === 1 ? ' note, ' : ' notes, ') + rs.marks + ' highlights and bookmarks, ' + rs.plans + (rs.plans === 1 ? ' plan' : ' plans') + (rs.files ? ', ' + rs.files + ' attachments' : '') + '.' : '',
           merge: () => this.backupApply('merge'), replace: () => this.backupApply('replace'), cancelRestore: () => { this._bkIn = null; this.setState({ bkRestore: null }); },
           filesOn: s.bkFiles !== false ? 'true' : 'false', filesTrack: s.bkFiles !== false ? acc : th.line, filesKnob: s.bkFiles !== false ? 23 : 3, toggleFiles: () => this.setState({ bkFiles: this.st().bkFiles === false }),
@@ -6988,7 +7333,7 @@ class Component extends DCLogic {
               pw: pw, pw2: pw2, onPw: (e) => this.setState({ bkPw: e.target.value, bkErr: '' }), onPw2: (e) => this.setState({ bkPw2: e.target.value, bkErr: '' }),
               pwHint: pw && pw.length < 8 ? 'Use at least 8 characters' : pw2 && pw !== pw2 ? 'The passwords don’t match' : 'If you forget it, only your recovery key can open your backups.', pwHintFg: (pw && pw.length < 8) || (pw2 && pw !== pw2) ? th.red : th.muted,
               okPw: okPw, setupOp: okPw ? 1 : 0.45, setupGo: () => { if (!okPw || this.st().bkBusy) return; this.setState({ bkBusy: true }); if (step === 'change') { this.bkChangePw(pw).then(() => { this.setState({ bkBusy: false, bkStep: null, bkPw: '', bkPw2: '' }); this.say('Backup password changed'); }); return; } this.bkSetup(pw).then((rec) => this.setState({ bkBusy: false, bkStep: rec ? 'rec' : null, bkRec: rec || '', bkPw: '', bkPw2: '' })); },
-              setupLabel: s.bkBusy ? 'Working…' : step === 'change' ? 'Change password' : 'Set password', cancelStep: () => { this._bkLocked = null; this._sySync = false; this.setState({ bkStep: null, bkPw: '', bkPw2: '', bkSecret: '', bkErr: '' }); },
+              setupLabel: s.bkBusy ? 'Working…' : step === 'change' ? 'Change password' : 'Set password', cancelStep: () => { this._bkLocked = null; this._sySync = false; this.setState({ bkStep: null, bkPw: '', bkPw2: '', bkSecret: '', bkErr: '', bkBusy: false }); },
               rec: (s.bkRec || '').replace(/^((?:[A-Z2-9]{4}-){2}[A-Z2-9]{4})-/, '$1\n'), recCopy: () => { try { navigator.clipboard.writeText(s.bkRec || ''); this.say('Recovery key copied'); } catch (e) {} }, recSave: () => this.fileOut(new Blob(['Verbo backup recovery key\n\n' + (s.bkRec || '') + '\n\nKeep this somewhere safe. It opens your Verbo backups if you forget your backup password.\n'], { type: 'text/plain' }), 'Verbo recovery key.txt'),
               recDone: () => this.setState({ bkStep: null, bkRec: '' }),
               secret: s.bkSecret || '', onSecret: (e) => this.setState({ bkSecret: e.target.value, bkErr: '' }), unlock: () => this.bkUnlock(), unlockLabel: s.bkBusy ? 'Opening…' : this._sySync ? 'Open and sync' : 'Open backup', hasErr: !!s.bkErr, err: s.bkErr || '',
