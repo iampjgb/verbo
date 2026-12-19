@@ -12,7 +12,7 @@ Tested on `v3` at `076e83e`, simulated iPhone 14, with a fake microphone and cam
 
 ## Works well
 
-- Photos are made smaller: 9.3 MB at 4000 × 3000 became 1.6 MB at 2048 px, and still look sharp in the note.
+- Photos are made smaller: 9.3 MB at 4000 × 3000 became 1.6 MB at 2048 px.
 - Video plays in the note with its own controls. PDFs and other files show as a card that opens them.
 - A file over 100 MB is refused with a clear message, and the attach sheet says how much space Verbo uses.
 - The voice recorder shows a timer, the 10-minute limit, Cancel and "Stop and add". The recording plays back in the note.
