@@ -486,3 +486,10 @@ Added December 19, 2026.
 - Distances always show both units: "5.6 km · 3.5 mi". Miles come first when the phone language is en-US or en-GB.
 - Full map: tools as pills at top left (Distance rings, Measure), zoom and "back to the place" buttons at the right, a bottom sheet with the place, its three nearest places with distance and walking time, Open profile and Google Maps. The map keeps the selected place above the sheet.
 - Measure is a straight line and says so. Walking assumes 4.5 km/h (2.8 mph); a day's journey is about 30 km (19 mi).
+
+## Harmony and Concordance (December 19, 2026)
+
+- Harmony: search box, then group chips with counts (Timeline first). Events sit on a timeline under period headers in primary caps with the date range and count on the right. Each event: title (opens the side-by-side accounts), a group tag on `--chip` in the Timeline view, "All four" in `--ok`, a muted line with year and place, then plain reference links in `--ref` separated by a middle dot. No boxes.
+- Reference links from Harmony, profiles and Concordance open the reader with a Back button to where you were.
+- Concordance: no letter grid. A right-edge index (A–Z, or number range starts for Hebrew and Greek) in primary at 10.5 px; the current letter is a filled pill. Sliding shows a 76 px round letter bubble on `--bar`. A pinned letter header sits above the list, and a "Next: B" link ends each letter.
+- Dictionary words show in proper case (Aaron, Abase), not capitals.
