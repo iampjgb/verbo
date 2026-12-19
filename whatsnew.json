@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-70-study-verse",
+   "date": "2026-12-19",
+   "title": "More room for the verse in the Study drawer",
+   "items": [
+    "The Study drawer shows the verse in up to 5 lines, in the same type as the Bible text, so most verses show whole.",
+    "Read more appears only for longer verses.",
+    "The This verse and Whole chapter switch is smaller."
+   ]
+  },
+  {
    "v": "v3-proto-69-xref-drawer",
    "date": "2026-12-19",
    "title": "Cross-refs and events open in a small drawer",
