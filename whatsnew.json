@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-79-hebrew-offline",
+   "date": "2026-12-19",
+   "title": "Hebrew names in Search, and a sign when Verbo is ready offline",
+   "items": [
+    "Search knows the Hebrew names of the Old Testament books. Type Bereshit, Shemot or Tehillim to open Genesis, Exodus or Psalms.",
+    "Hebrew words are found even with a small word joined to the front, like be- (in) or ha- (the), or with other vowels, like Berishit for bereshit.",
+    "The first time you open Verbo, it starts saving the Bible and commentaries right away. Home shows how far it has got, and a note says when it's ready to use offline."
+   ]
+  },
+  {
    "v": "v3-proto-78-tags",
    "date": "2026-12-19",
    "title": "More highlight colors and tags",

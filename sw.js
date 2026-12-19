@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-78-tags';
+const VERSION = 'v3-proto-79-hebrew-offline';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -17,7 +17,11 @@ const save = (cache, u) => fetch(new Request(u, { cache:'reload' })).then(r => r
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => Promise.all(FILES.map(u => fetch(new Request(u, { cache:'reload' })).then(r => { if (!r.ok) throw new Error(u); return plain(r).then(x => c.put(u, x)); }))).then(() => Promise.allSettled(FONTS.map(u => save(c, u)))))); });
 // the data files: the ones already saved stay; the missing ones are fetched a few at a time
 let warming = null;
-function warm(){ if (warming) return warming; warming = caches.open(DATA).then(async c => { const list = BOOKS.concat(WARM); for (let i = 0; i < list.length; i += 6) { await Promise.allSettled(list.slice(i, i + 6).map(async u => { if (!(await c.match(u))) return save(c, u); })); } }).catch(() => {}).then(() => { warming = null; }); return warming; }
+// tell open pages how much is saved, so they can show when the app is ready to use offline
+const tell = m => self.clients.matchAll({ includeUncontrolled: true }).then(cs => cs.forEach(c => c.postMessage(m))).catch(() => {});
+function warm(){ if (warming) return warming; warming = caches.open(DATA).then(async c => { const list = BOOKS.concat(WARM), n = list.length; let done = 0, last = 0;
+  for (let i = 0; i < n; i += 6) { const r = await Promise.allSettled(list.slice(i, i + 6).map(async u => { if (await c.match(u)) return true; try { const r = await fetch(new Request(u, { cache:'reload' })); if (r.ok) { await c.put(u, await plain(r)); return true; } return r.status === 404; } catch (err) { return false; } })); done += r.filter(x => x.status === 'fulfilled' && x.value).length; if (Date.now() - last > 700) { last = Date.now(); tell({ type: 'warm', done: done, total: n }); } }
+  tell({ type: 'warm', done: done, total: n, end: true }); }).catch(() => {}).then(() => { warming = null; }); return warming; }
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(async keys => {
     // keep what the person already saved: copy older data caches into the current one (never over a fresh copy), then drop them
