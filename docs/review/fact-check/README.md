@@ -8,6 +8,7 @@ Nothing in the app was changed. This branch adds this report and one line to the
 
 - **App commit:** `806f6a8` on `v3` (2026-12-19 00:49 +08:00, "Split view: drawer-style pane...").
 - **Later commits:** `v3` moved to `e1b55fd` while this ran. That commit only adds files (concordance, Nave's topics, parallels, harmony, money charts) and edits `index.html`. None of the data files checked at `806f6a8` changed, and the date code in finding H3 is the same.
+- **Recheck at `54ca5da`** (2026-12-19 16:02 +08:00, "Merge PR 93: Word study..."): every finding below was checked again, and the data added since `e1b55fd` was checked too. See "Recheck at 54ca5da" for what is fixed and what is new. Counts in "Counts by area" are from the first two passes.
 - **Second pass at `e1b55fd`:** the new Nave's topics (`data/topics/`), concordance (`data/conc/`), Gospel harmony and parallels (`data/harmony.json`) and money and weights table were checked against their sources. Findings H4, M9 to M11 and L12 come from this pass.
 - **Rating:** each finding is rated **correct**, **wrong**, **unsupported** (no source given or the source could not be found) or **disputed** (sources or scholars differ).
 - **Severity:** high means a reader sees wrong Bible text or a wrong fact. Medium means a wrong label, a missing credit or a data flaw a reader can meet. Low means cosmetic or rare.
@@ -25,9 +26,75 @@ Nothing in the app was changed. This branch adds this report and one line to the
 | Tagalog licences | YouVersion page for Biblica Open Ang Salita ng Diyos (version 1264); Bible Gateway page for ADB1905 | read 2026-12-19 |
 | Nave's topics | BradyStephenson/bible-data `NavesTopicalDictionary.csv` (CC BY 4.0) | `720a8da` (2026-10-03) |
 | Gospel harmony | Theographic `Events.csv` (same version as above) | `4886c5a` |
+| Cross-references, Ang Dating Biblia (recheck) | scrollmapper/bible_databases `sources/extras/cross_references.txt` (OpenBible.info, CC BY) and `sources/tl/TagAngBiblia` | `59b18c5` (2026-10-24) |
+| Strong's dictionary entries (recheck) | openscriptures/strongs `strongs-greek-dictionary.js` | `0acd2f2` |
 | Genealogies | The Bible text itself (Gen 5, 10, 11; Ruth 4; 1 Chr 1 to 9; Ezra 3; Hag 1; Matt 1; Luke 3) | BSB and KJV above |
 
 bereanbible.com, openbible.com, ebible.org and gutenberg.org could not be reached from the checking environment, so they were not used.
+
+## Recheck at 54ca5da
+
+`v3` moved from `e1b55fd` to `54ca5da` (30 commits). One commit, `6b3c2e2`, fixed data named in this report. The same scripts were run again on the new data.
+
+### Status of each finding
+
+| Finding | Status at `54ca5da` |
+|---|---|
+| H1 Greek words lost in 10 verses | **Fixed.** All 10 verses now have their Greek, and the Strong's concordance counts include them. Two small leftovers: L13 and L14. |
+| H2 Text under the wrong verse number | **Open.** The same 64 places. |
+| H3 BC dates one year late | **Open, and now in more places.** The same rule is used on person pages (`pgYear`, `pgSpan`) and in the harmony timeline. Jesus' life shows as 3 BC to AD 30; Theographic's `-3` is 4 BC. The espousal of Mary shows as 5 BC; Theographic's `-5` is 6 BC. |
+| H4 Gospel harmony cut short | **Fixed.** All 120 Theographic events in the harmony now have the same passages as Theographic. The Sermon on the Mount shows Matthew 5:1 to 7:29 and Luke 6:20-49. The feeding of the five thousand includes Luke 9:10-17 and John 6:1-14. One new event is not from Theographic (L15). |
+| M1 Psalm titles merged into verse 1 | **Fixed.** All 116 titles are now headings above verse 1, and each matches the BSB word for word. The 22 Psalm 119 letters were added. |
+| M2 Omitted verses shown blank | **Fixed.** The 16 verses now show "The BSB leaves this verse out, following the oldest manuscripts. Some later manuscripts include it." That matches the BSB's footnotes. |
+| M3 Lexicon credit names Strong's | **Fixed.** Entries from STEP now credit STEP and Abbott-Smith. The 165 entries credited to Strong's match the openscriptures Strong's Greek text for lemma, meaning, KJV usage and root. |
+| M4 ASD licence missing | **Open.** The ASD still shows "Tagalog · Biblica Open 2025" with no CC BY-SA 4.0. |
+| M5 Merged references in descriptions | **Open.** People and place descriptions did not change. |
+| M6 Inherited Theographic errors | **Open.** Now also shown in the family view (M12). |
+| M7 Chronology not named | **Open.** The harmony now says "Dates are estimates", which helps, but no page names the chronology. |
+| M8 Bibliography missing | **Open.** The Ephesians and Deuteronomy notes still cite a bibliography and a source list that are not in the app. |
+| M9 Song of Songs and Jude dropped from topics | **Open.** `data/topics/` did not change. |
+| M10 Topic references in the wrong book | **Open.** |
+| M11 "How the KJV translates it" | **Open.** Still 42% of uses, and the note still says "close". |
+| L1 to L4 | **Open.** Spacing, other BSB revisions, crasis codes and lexicon differences are unchanged. |
+| L5 "Events are not in this prototype yet" | **Open.** The line is still in Settings, but the app now has event pages and a harmony. |
+| L6 Red letters | **Open.** Still only John 3. The credit now says "CrossWire KJV module", which suggests full coverage. |
+| L7 Matthew Henry edition | **Partly fixed.** The commentary is now labeled "Concise commentary". The lyteword source is still not confirmed. |
+| L8 Confessions translator | **Open.** Pusey is still not named. |
+| L9 Verse lists cut short | **Partly fixed.** All 501 event verse lists now match Theographic in full. People's lists still stop at 60 verses (41 people). |
+| L10, L11, L12 | **Open.** Unchanged. |
+
+### New data checked
+
+- **Cross-references (`data/xref/`):** rebuilding with the app's own `build/xref.py` from OpenBible.info's list (scrollmapper copy, `59b18c5`) gives the same 66 files byte for byte. All 250,323 links point to real verses. The credit "OpenBible.info, CC BY, ranked by reader votes" is right. Correct.
+- **Ang Dating Biblia (`data/adb/`):** rebuilding with `build/adb.py` from the scrollmapper TagAngBiblia file gives the same 66 files. It has all 31,102 verses with KJV numbering and no blank verses. The 1,037 verses the app shipped before are unchanged. "1905, public domain" matches the source's README. The text was not compared with a printed edition. Correct to its source.
+- **Person, place and event profiles (`data/prof.json`):** birth and death years, birth and death places, other names, and father, mother, spouse, sibling, half-sibling and child links match Theographic for all 3,068 people. Correct to the source, with the inherited problems in M12.
+- **AI summaries (`data/sum/`):** 4,840 summaries (3,063 people, 1,283 places, 494 events). All 11,606 verse references in them point to real verses. Ages and family details checked in a sample match the Bible. The app labels them "Made with AI" and asks readers to check the verses, which is good. See L17 on the source.
+- **Aramaic labels:** the verses marked Aramaic are Ezra 4:8 to 6:18 and 7:12-26, Jeremiah 10:11, and Daniel 2:4 to 7:28 (2:4 marked as Hebrew, then Aramaic). That matches the standard division. Correct.
+- **Word forms (`data/conc/f/`):** 67,313 of 67,380 form links match the interlinear. The rest is L14.
+- **Map credits:** Natural Earth (public domain) and the Ancient World Mapping Center (Barrington Atlas, ODbL) are named correctly. The road lines and ancient names were not compared with the source data.
+
+### New findings
+
+**M12. The family view shows disputed links as fact.** Disputed.
+- Where: person pages, Family tab and "Family tree" (`data/prof.json`), added since `e1b55fd`.
+- What: the app now has the family view this report asked about. It uses Theographic's links as they are, with no note. So a reader sees Cainan as Salah's father, Pedaiah as Zerubbabel's only father, and Heli as Mary's father. Jesse's daughters Zeruiah and Abigail are missing, and Eliasaph's father Deuel is merged into Jethro. The genealogy section explains each one. A short note on these people, or "Some lines differ between passages", would keep readers from taking one reading as settled.
+
+**L13. Seven restored Greek glosses start with a verse tag.** Wrong (cosmetic).
+- Where: `data/ilx/`, first word of John 7:53, Romans 16:25, 16:26 and 16:27, Ephesians 1:10, Colossians 1:11 and 1 Timothy 6:21.
+- What: the English gloss keeps STEP's alternate verse number, for example "{8.1} And" in John 7:53 and "{14.24} To Him" in Romans 16:25. It should read "And" and "To Him".
+
+**L14. The word-form search misses the 10 restored verses.** Wrong (minor).
+- Where: `data/conc/f/`.
+- What: this index was not rebuilt after the H1 fix. 67 form and Strong's pairs lack one or two of the restored verses. For example, "dia" (G1223) lists 493 verses; the interlinear has 495.
+
+**L15. One harmony event is not from Theographic.** Unsupported (minor).
+- "Parable of the Wineskins" (Matthew 9:16-17, Mark 2:21-22, Luke 5:36-39) is not a Theographic event. The passages are the right parallels. The credit says the events come from Theographic, so this one needs its own source or a note.
+
+**L16. The Strong's credit covers pronunciations that are not from Strong's.** Unsupported (minor).
+- The credit says "Meanings, pronunciation and roots: Strong's Greek Dictionary". The pronunciation guides, such as "foh-NAY" for G5456, are not in the openscriptures Strong's text. The meanings and roots are.
+
+**L17. The source of the AI summaries could not be found.** Unsupported.
+- `NOTES-STEP1.md` says they are Theographic's AI-written summaries in draft status. They are not in the public Theographic repository at `4886c5a`, on any branch. The app labels them as AI and lists the dictionaries each one drew on. Naming where the file came from would let a reader trace it.
 
 ## Counts by area
 
@@ -51,7 +118,7 @@ The BSB row counts places, not single verses, so it does not add up to 31,102. T
 
 ### High
 
-**H1. The interlinear drops Greek words in 10 verses.** Wrong.
+**H1. The interlinear drops Greek words in 10 verses.** Wrong. Fixed at `54ca5da`.
 - Where: `data/ilx/44.json` (Romans), `42.json` (John), `39.json` (Matthew), `53.json` (1 Timothy), `46.json` (2 Corinthians), `52.json` (2 Thessalonians), `50.json` (Colossians), `48.json` (Ephesians).
 - What: about 115 words in STEP's TAGNT are missing. Romans 16:25-27 has no Greek at all (66 words). John 7:53 is missing (7 words). Matthew 15:6 loses its first half (11 words). Also 1 Tim 6:21 (17), 2 Cor 1:7 (7), 2 Thess 1:8 (3), Col 1:11 (2) and Eph 1:10 (2).
 - Cause: every lost word sits on a TAGNT line whose reference carries an alternate versification in braces, such as `Rom.16.25{16.27}`. The importer seems to skip those lines.
@@ -64,12 +131,12 @@ The BSB row counts places, not single verses, so it does not add up to 31,102. T
 - Full list: NUM 1:32-33, 2:3-4, 2:10-11, 2:18-19, 2:25-26, 31:36-37; DEU 14:7-8; JOS 13:2-3, 15:5-6, 15:21-22, 15:33-34, 15:48-49, 15:61-62, 18:21-22, 19:1-2, 19:10-11, 21:20-21, 21:34-35; 2SA 23:32-33; 1CH 1:29-30, 2:1-2, 2:25-26, 2:28-29, 2:43-44, 2:50-51, 2:52-53, 2:54-55, 3:10-11, 3:17-18, 3:19-20, 4:17-18, 4:21-22, 5:4-5, 5:6-8, 5:24-25, 6:20-21, 6:22-23, 6:25-26, 6:29-30, 6:33-34, 6:39-40, 6:44-45, 6:50-51, 7:3-4, 7:8-9, 7:10-11, 7:17-18, 7:20-21, 7:36-37, 8:3-4, 8:9-10, 8:12-13, 8:39-40, 9:17-18, 23:21-22; EZR 8:2-3, 10:18-19, 10:31-32, 10:34-35, 10:38-39; NEH 11:10-11, 11:12-14; EZK 47:15-16, 48:30-31.
 - Source: BSB USFM in HelloAOLab/bible-api `fd5acbb`. The 2024 examples.bsb copy places these lines the same way, so this is not a change between BSB revisions.
 
-**H3. Every BC date shows one year late.** Wrong.
+**H3. Every BC date shows one year late.** Wrong. Still open at `54ca5da`, and now also on person pages and the harmony timeline.
 - Where: `index.html`, function `stYear` (line 2796 at `806f6a8`). Used for people's birth and death years and for event dates.
 - What: Theographic stores years in astronomical numbering, where year 0 is 1 BC. Its own docs (`docs/chronology-and-dates.md`) say to convert with `1 - value`. The app shows `-value`. So creation (`-4003`) shows as "about 4003 BC" instead of 4004 BC, the Exodus as 1490 BC instead of 1491 BC, and David's birth as 1084 BC instead of 1085 BC. AD dates are fine.
 - Fix idea: for a value of 0 or less, show `1 - n` BC.
 
-**H4. The Gospel harmony and parallels cut 35 of 121 events short.** Wrong.
+**H4. The Gospel harmony and parallels cut 35 of 121 events short.** Wrong. Fixed at `54ca5da`.
 - Where: `data/harmony.json`, used by Charts, Harmony, the "Compare accounts" page and the parallels line in the reader and Study drawer.
 - What: each event's passages were built from the event verse lists in `data/fact.json`, which stop at 30 verses (see L9). Theographic's own `Events.csv` has the full lists. So any event longer than 30 verses is cut. 35 events are shorter than in Theographic, and 20 of them lose a whole Gospel (35 Gospel links in all). Examples:
   - Sermon on the Mount: the app shows Matthew 5:1-30 only. Theographic has Matthew 5:1 to 7:29 and Luke 6:20-49.
@@ -80,15 +147,15 @@ The BSB row counts places, not single verses, so it does not add up to 31,102. T
 
 ### Medium
 
-**M1. 116 Psalm titles are merged into verse 1.** Wrong placement.
+**M1. 116 Psalm titles are merged into verse 1.** Wrong placement. Fixed at `54ca5da`.
 - Where: `data/bsb/18.json` and the Hebrew in `data/ilx/18.json`.
 - What: titles such as "A Psalm of David, when he fled from his son Absalom" are printed as the start of verse 1. In the BSB and in English verse numbering they are a heading, not verse text. The words are correct. Only the placement is wrong.
 
-**M2. 16 verses that the BSB leaves out show as blank, with no note.** Unsupported.
+**M2. 16 verses that the BSB leaves out show as blank, with no note.** Unsupported. Fixed at `54ca5da`.
 - Where: `data/bsb/`. MAT 17:21, 18:11, 23:14; MRK 7:16, 9:44, 9:46, 11:26, 15:28; LUK 17:36, 23:17; JHN 5:4; ACT 8:37, 15:34, 24:7, 28:29; ROM 16:24.
 - What: the BSB omits these from its main text and explains why in a footnote. The app stores an empty string and I found no footnote shown. A reader may think the app lost the verse. The interlinear does show Greek for several of them (for example Matthew 17:21 has 12 words), so the two panes disagree.
 
-**M3. The lexicon credit names the wrong source.** Wrong label.
+**M3. The lexicon credit names the wrong source.** Wrong label. Fixed at `54ca5da`.
 - Where: `index.html` About page and lexicon footer: "Meanings, pronunciation and word roots: Strong's Greek Dictionary (James Strong, 1890, public domain)".
 - What: the definitions in `data/lex/G.json` match STEP's TBESG, which is based on Abbott-Smith and marked "(AS)". The Hebrew definitions match STEP's TBESH. The lexicon popup itself says "Greek entries draw on Abbott-Smith", so two screens disagree.
 
@@ -206,7 +273,9 @@ These were checked and found correct.
 
 ### Does the app have a family view?
 
-No. There is no family tree, genealogy screen or parent and child link anywhere in `index.html` at `806f6a8` or `e1b55fd`. The people data in `data/fact.json` holds name, description, verse count, verses, gender, birth year and death year. It holds no parent, child or spouse fields.
+At `54ca5da`, yes. Person pages have a Family tab and a "Family tree" button, built from `data/prof.json`. Its links match Theographic for all 3,068 people, so the problems in the table below now show in the app (see M12).
+
+At `806f6a8` and `e1b55fd`, no. There was no family tree, genealogy screen or parent and child link anywhere in `index.html`. The people data in `data/fact.json` holds name, description, verse count, verses, gender, birth year and death year. It holds no parent, child or spouse fields.
 
 ### What data could power one
 
@@ -246,7 +315,9 @@ Notes on the disputed rows. These are known differences between Bible passages, 
 
 ## Not checked
 
-- The ADB and ASD text word for word. The publisher sites could not be reached from the checking environment.
+- The ADB and ASD text against a printed edition. The publisher sites could not be reached from the checking environment. The ADB does match the public-domain file it was built from.
+- The map's road lines and ancient names against the Ancient World Mapping Center data.
+- Every claim in the 4,840 AI summaries. Their verse references were all checked; their wording was only sampled.
 - The wording of the Catena Aurea, church fathers and Matthew Henry quotes against a printed edition.
 - How the app links names in the text to people (`scanEnts`, `ENT_ALIAS`). Name matching can pick the wrong person when several share a name.
 - The CCEL test samples on branch `add-ccel-test-samples`. They are UI test files, not part of the app's library.
