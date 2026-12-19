@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-97-clearall",
+   "date": "2026-12-20",
+   "title": "Clearing a search starts fresh",
+   "items": [
+    "Tapping the X in Search also puts the filters back to All, with the Bible version, books and order reset.",
+    "The Library search has its own X, which also puts its filter back to All.",
+    "Clearing the search when adding a link to a note puts its filter back to All."
+   ]
+  },
+  {
    "v": "v3-proto-96-easton",
    "date": "2026-12-20",
    "title": "Easton's entries in full, and tidier Bible results",
