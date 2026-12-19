@@ -1150,7 +1150,7 @@ function xStrongId(L, n){ return L + n; }
 function xTr(t){ return String(t || '').replace(/\./g, ''); }
 function xSegs(t, words, pre){ t = String(t || ''); const ws = (words || []).map(w => pre ? w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : w.replace(/[^a-z\u00C0-\u024F]/gi, '')).filter(Boolean); if (!ws.length) return [{ t: t, m: false, p: true }]; const rx = new RegExp(pre ? '(' + ws.join('|') + ')' : '\\b(' + ws.join('|') + ')(?:\u2019s|\'s)?\\b', 'gi'); const out = []; let at = 0, m, first = -1; while ((m = rx.exec(t))) { if (!m[0]) { rx.lastIndex++; continue; } if (first < 0) first = m.index; if (m.index > at) out.push({ t: t.slice(at, m.index), m: false, p: true }); out.push({ t: m[0], m: true, p: false }); at = m.index + m[0].length; } if (at < t.length) out.push({ t: t.slice(at), m: false, p: true }); if (first > 90 && out.length && !out[0].m) out[0].t = '\u2026' + out[0].t.slice(-90); return out; }
 function xHit(t, word, pre){ const rx = pre ? new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') : new RegExp('\\b(' + word.replace(/[^a-z]/gi, '') + ')(?:\u2019s|\'s)?\\b', 'i'), m = t ? t.match(rx) : null; if (!m) return { pre: t || '', hit: '', post: '' }; return { pre: t.slice(0, m.index), hit: m[0], post: t.slice(m.index + m[0].length) }; }
-function xEdit(a, b){ if (Math.abs(a.length - b.length) > 2) return 9; const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; }
+function xEdit(a, b){ if (Math.abs(a.length - b.length) > 2) return 9; const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1); } return d[a.length][b.length]; }
 const MONEY = {
   coins: [
     ['lepton', 'Lepton', 'mite', 1/128, 'The smallest coin. The widow put in two (Mark 12:42).'],
@@ -3443,7 +3443,7 @@ class Component extends DCLogic {
     if (!same && !ref && !exact && (s.qSet === s.query || !this._qt) && total(R) === 0 && /^[a-z]{5,}$/.test(ql)) {
       const IX = xdGet('data/conc/en-index.json'); let best = null;
       const cands = (IX || []).map(w => [w[0], w[1]]).concat(Object.keys(D.facts).map(id => [D.facts[id].name.toLowerCase(), 99999]));
-      cands.forEach(c => { if (c[0].slice(0, 2) !== ql.slice(0, 2) || c[0].length < ql.length - 1) return; const d = xEdit(ql, c[0]); if (d <= (ql.length >= 8 ? 2 : 1) && (!best || d < best[1] || (d === best[1] && c[1] > best[2]))) best = [c[0], d, c[1]]; });
+      cands.forEach(c => { if (c[0][0] !== ql[0] || c[0].length < ql.length - 1) return; const d = xEdit(ql, c[0]); if (d <= (ql.length >= 8 ? 2 : 1) && (!best || d < best[1] || (d === best[1] && c[1] > best[2]))) best = [c[0], d, c[1]]; });
       if (best) { fixed = best[0]; R = run(fixed, true); }
     }
     if (!same) this._runMemo = { k: rk, R: R, fixed: fixed };
