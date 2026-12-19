@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-94-lifeparts",
+   "date": "2026-12-20",
+   "title": "Topics grouped by the parts of a life",
+   "items": [
+    "On a person's Topics tab, long Nave's lists are grouped by the events of their life, like Sold to Egypt and Imprisoned for Joseph, each closed with a count.",
+    "Headings are shorter, and verses show as one blue line with + more.",
+    "Other people with the same name are in one small list, one line each.",
+    "The person's own entry is found by which entry holds the most of their verses."
+   ]
+  },
+  {
    "v": "v3-proto-93-pinfilters",
    "date": "2026-12-20",
    "title": "Search filters stay at the top",
