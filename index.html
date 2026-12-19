@@ -105,7 +105,8 @@ html[data-vbt=dark] #vb-boot .bar i{background:#FF7A90}
 .mft .dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--primary);background:var(--surface)}.mft .dot.on{background:var(--primary)}
 .mdist{font-size:24px;font-weight:600;margin:10px 0 6px}
 .mstat{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mstat div{background:var(--chip);border-radius:12px;padding:8px 10px}.mstat small{display:block;font-size:12px;color:var(--muted)}.mstat b{font-size:14px}
-.mbtns{display:flex;gap:8px;margin-top:12px}.mbtns .pill{flex:1}
+.mbtns{display:flex;gap:8px;margin-top:12px}
+.mapera{display:flex;gap:6px;margin:0 0 10px}.mapera .chip{min-height:36px;padding:0 12px;font-size:13px}.mbtns .pill{flex:1}
 </style>
 <script>(function(){var d=document.documentElement,t='paper';try{t=localStorage.getItem('verbo-theme')||'paper'}catch(e){}d.setAttribute('data-vbt',t);var done=false,T;
 function show(s,b){var m=document.getElementById('vb-msg'),r=document.getElementById('vb-reload');if(m){m.textContent=s;m.hidden=false}if(r)r.hidden=!b}
@@ -616,11 +617,11 @@ body{margin:0}
 <div class="mapwrap"><div class="mapcanvas" ref="{{ mapSet }}"></div>
 <div class="maptools" role="group" aria-label="Map tools"><sc-for list="{{ mapTools }}" as="t" hint-placeholder-count="2"><button type="button" class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div>
 <div class="mapzoom"><button type="button" class="rb" aria-label="Zoom in" onClick="{{ mapZoomIn }}">+</button><button type="button" class="rb" aria-label="Zoom out" onClick="{{ mapZoomOut }}">−</button><button type="button" class="rb" aria-label="Back to the place" onClick="{{ mapCenter }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
-<div class="mapsheet"><div class="grab"></div>
+<div class="mapsheet"><div class="grab"></div><div class="mapera" role="group" aria-label="Time period"><sc-for list="{{ mapEras }}" as="t" hint-placeholder-count="2"><button type="button" class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div>
 <sc-if value="{{ mapMeasure }}"><p class="lbl">Measure · straight line</p><div class="mft"><span class="dot"></span><span>{{ mapFrom }}</span></div><div class="mft"><span class="dot on"></span><span>{{ mapToName }}</span></div><sc-if value="{{ mapHasTo }}"><p class="mdist">{{ mapKm }}</p><div class="mstat"><div><small>Walking</small><b>{{ mapWalk }}</b></div><div><small>In Bible times</small><b>{{ mapDays }}</b></div></div><p class="pgnote">Walking at 4.5 km/h (2.8 mph). A day’s journey was about 30 km (19 mi). Real roads are longer than a straight line.</p></sc-if></sc-if>
 <sc-if value="{{ mapHasNear }}"><div class="mhead"><b>{{ mapTitle }}</b><small>{{ mapSub }}</small></div><p class="pgnote" style="margin:2px 0 6px">{{ mapCoord }}</p><sc-for list="{{ mapNear }}" as="n" hint-placeholder-count="4"><button type="button" class="mnr" onClick="{{ n.go }}"><span>{{ n.name }}</span><i>{{ n.d }}</i><small>{{ n.w }}</small></button></sc-for></sc-if>
-<div class="mbtns"><button type="button" class="pill pri" onClick="{{ mapProfile }}">Open profile</button><button type="button" class="pill" onClick="{{ mapGoogle }}">Google Maps</button></div>
-<p class="pgnote">Ancient-style map. Coastlines and rivers: Natural Earth, public domain. Places: OpenBible.info and Theographic. Locations of some sites are uncertain.</p></div></div></div></sc-if>
+<sc-if value="{{ mapHasEvents }}"><p class="lbl" style="margin:12px 0 2px">{{ mapEvH }}</p><sc-for list="{{ mapEvents }}" as="e" hint-placeholder-count="3"><button type="button" class="mnr" onClick="{{ e.go }}"><span>{{ e.t }}</span><small style="width:auto">{{ e.y }}</small></button></sc-for><sc-if value="{{ mapEvMore }}"><button type="button" class="pgmore" style="color:var(--primary)" onClick="{{ mapEvAll }}">All events ›</button></sc-if></sc-if><p class="pgnote">{{ mapEraNote }}</p><div class="mbtns"><button type="button" class="pill pri" onClick="{{ mapProfile }}">Open profile</button><button type="button" class="pill" onClick="{{ mapGoogle }}">Google Maps</button></div>
+<p class="pgnote">Ancient-style map. Coastlines and rivers: Natural Earth, public domain. Roads and ancient names: Ancient World Mapping Center (Barrington Atlas), ODbL. Places: OpenBible.info and Theographic. Some sites and road routes are uncertain.</p></div></div></div></sc-if>
 <sc-if value="{{ pfOld }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">{{ pfName }}</h2></div><div class="pbody">
 <span style="align-self:flex-start;font-size:12px;font-weight:600;background:var(--tint);color:var(--primary);padding:4px 10px;border-radius:10px">{{ pfKind }}</span>
 <sc-for list="{{ pfParas }}" as="p" hint-placeholder-count="2"><p style="margin:0;font-size:16px;line-height:1.6;color:var(--ink2)">{{ p.p }}</p></sc-for>
@@ -1812,9 +1813,10 @@ class Component extends DCLogic {
     const kv = (pr.kv || []).length ? pr.kv : allV.slice(0, 6).map(v => (this.pgRef(v) || {}).t).filter(Boolean);
     o.pgKeys = kv.slice(0, 6).map(r => ({ t: r, open: () => { const h = scanRefs(r)[0]; if (h) this.openPassage(h.b, h.c, h.v); } })); o.pgHasKeys = o.pgKeys.length > 0;
     // map for places (and the first place of an event)
+    const yr0 = kind === 'p' ? (pr.b != null ? pr.b : pr.d) : kind === 'e' ? pr.y : ((pr.e || []).length && PR ? (PR.ev[pr.e[pr.e.length - 1]] || {}).y : null), era = yr0 != null && yr0 < -330 ? 'ot' : 'nt';
     const geoK = kind === 'l' ? k : (kind === 'e' && (pr.pl || []).length ? pr.pl[0] : (kind === 'p' && pr.bp != null ? pr.bp : null)), geo = geoK != null ? this.pgGeo(geoK) : null;
     o.pgHasMap = !!geo && !!xdGet('data/map/base.json');
-    if (geo) { xdGet('data/map/base.json'); o.pgMapHtml = this.mapSvg({ W: 358, H: 220, lat: geo[0], lon: geo[1], span: 0.2, main: geoK, uid: 'pm' }); o.pgMapOpen = () => this.push('map', { mapC: geoK, mapLat: geo[0], mapLon: geo[1], mapSpan: 0.35, mapTool: null, mapTo: null }); o.pgMapLabel = kind === 'l' ? 'Open map' : 'Map \u00B7 ' + ((FX.list[this._fxIx['fl' + geoK]] || {}).name || ''); }
+    if (geo) { xdGet('data/map/base.json'); xdGet('data/map/anc.json'); o.pgMapHtml = this.mapSvg({ W: 358, H: 220, lat: geo[0], lon: geo[1], span: 0.2, main: geoK, uid: 'pm', era: era, compass: false }); o.pgMapOpen = () => this.push('map', { mapC: geoK, mapLat: geo[0], mapLon: geo[1], mapSpan: 0.35, mapTool: null, mapTo: null, mapEra: era }); o.pgMapLabel = kind === 'l' ? 'Open map' : 'Map \u00B7 ' + ((FX.list[this._fxIx['fl' + geoK]] || {}).name || ''); }
     o.pgMapSet = el => { if (el && o.pgMapHtml && el.__h !== o.pgMapHtml) { el.innerHTML = o.pgMapHtml; el.__h = o.pgMapHtml; } };
     const near = geo ? this.mapNear(geoK, 4) : []; o.pgNear = near.map(n => ({ name: n.name, d: this.pgUnits(n.km), go: () => this.pgOpen('fl' + n.k) })); o.pgHasNear = near.length > 0 && kind === 'l';
     // family
@@ -1844,11 +1846,11 @@ class Component extends DCLogic {
     o.pgVerses = vv.slice(0, vl).map(v => { const r = this.pgRef(v); if (!r) return null; need(CUR, r.b); return { ref: r.t, t: verseText(r.b, r.c, r.v) || '', open: () => this.openPassage(r.b, r.c, r.v) }; }).filter(Boolean);
     o.pgVMore = vv.length > vl; o.pgVMoreL = 'Show ' + Math.min(vv.length, 300) + ' verses'; o.pgVAll = () => this.setState({ pgAll: true });
     o.pgTopic = () => { if (tHit) this.xTopOpen(topicIx.indexOf(tHit)); }; o.pgHasTopic = !!tHit; o.pgTopicL = tHit ? 'Nave\u2019s Topical Bible \u00B7 ' + tHit[0] : '';
-    o.pgSrc = 'Family, dates, places and events: Theographic Bible Metadata, CC BY-SA 4.0. Dates are estimates.' + (o.pgHasMap ? ' Map: Natural Earth (public domain) and OpenBible.info.' : '');
+    o.pgSrc = 'Family, dates, places and events: Theographic Bible Metadata, CC BY-SA 4.0. Dates are estimates.' + (o.pgHasMap ? ' Map: Natural Earth (public domain), Ancient World Mapping Center (ODbL) and OpenBible.info.' : '');
     return o;
   }
   // ---------- ancient-style map (offline) ----------
-  mapNear(k, n){ const g = this.pgGeo(k); if (!g || !this._fx) return []; const out = []; (this._fxGeo || []).forEach((h, i) => { if (!h || i === k) return; const km = this.pgKm(g, h); if (km < 40) { const e = this._fx.list[this._fxIx['fl' + i]]; if (e && e.count > 0) out.push({ k: i, km: km, name: e.name, n: e.count }); } }); const seen = {}; return out.sort((a, b) => a.km - b.km).filter(x => { const key = x.name.replace(/\s*\(.*\)$/, ''); if (seen[key] || key === (this._fx.list[this._fxIx['fl' + k]] || {}).name) return false; seen[key] = 1; return true; }).slice(0, n); }
+  mapNear(k, n){ const g = this.pgGeo(k); if (!g || !this._fx) return []; const out = []; (this._fxGeo || []).forEach((h, i) => { if (!h || i === k || (this._fxType || [])[i] === 'Region') return; const km = this.pgKm(g, h); if (km < 40 && km > 0.3) { const e = this._fx.list[this._fxIx['fl' + i]]; if (e && e.count > 0) out.push({ k: i, km: km, name: e.name, n: e.count }); } }); const seen = {}; return out.sort((a, b) => a.km - b.km).filter(x => { const key = x.name.replace(/\s*\(.*\)$/, ''); if (seen[key] || key === (this._fx.list[this._fxIx['fl' + k]] || {}).name) return false; seen[key] = 1; return true; }).slice(0, n); }
   mapSvg(op){
     const B = xdGet('data/map/base.json'); if (!B) return '';
     const W = op.W, H = op.H, K = Math.cos(op.lat * Math.PI / 180), sx = H / op.span, lat1 = op.lat + op.span / 2, lon0 = op.lon - (W / sx) / K / 2, lat0 = op.lat - op.span / 2, lon1 = lon0 + (W / sx) / K;
@@ -1866,6 +1868,26 @@ class Component extends DCLogic {
     if (rv) o.push('<path d="' + rv + '" fill="none" stroke="#4E6E80" stroke-width="' + (zoom > 1 ? 2 : 1.4) + '" stroke-linecap="round" stroke-linejoin="round"/>');
     let lk = ''; B.lakes.forEach(l => { if (bbHit(l.p[0])) lk += l.p.map(r => path(r, true)).join(''); });
     if (lk) o.push('<path d="' + lk + '" fill="#B6C9CE" fill-rule="evenodd"/><path d="' + lk + '" fill="url(#wav' + u + ')" fill-rule="evenodd"/><path d="' + lk + '" fill="none" stroke="#3F5F72" stroke-width="1.2"/>');
+    const AN = xdGet('data/map/anc.json'), era = op.era || 'nt';
+    if (AN) {
+      if (era === 'nt') { let mj = '', mn = ''; AN.roads.forEach(r => { if (!bbHit(r[2])) return; const d = path(r[2], false); if (r[0]) mj += d; else mn += d; });
+        if (mn && zoom > 0.25) o.push('<path d="' + mn + '" fill="none" stroke="#9A5B2E" stroke-width="1" stroke-dasharray="3 3" opacity=".75"/>');
+        if (mj) o.push('<path d="' + mj + '" fill="none" stroke="#9A5B2E" stroke-width="' + (zoom > 1 ? 2 : 1.5) + '" stroke-dasharray="7 3" opacity=".9"/>'); }
+      const ok = l => era === 'nt' ? ((l[2] === 0 && l[3] === 0) || (l[2] <= 100 && l[3] >= -30)) : (!(l[2] === 0 && l[3] === 0) && l[2] < -330);
+      let defs = '', txt = '', hills = '';
+      AN.labels.forEach((l, li) => { if (!ok(l) || !bbHit(l[4])) return; let all = l[4].map(p => P(p[1], p[0])), runs = [], cur = []; all.forEach(p => { if (p[0] > -10 && p[0] < W + 10 && p[1] > 10 && p[1] < H - 10) cur.push(p); else { if (cur.length > 1) runs.push(cur); cur = []; } }); if (cur.length > 1) runs.push(cur);
+        if (!runs.length) return; const rl = r => { let n = 0; for (let i = 1; i < r.length; i++) n += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return n; }; let pts = runs.reduce((a, r) => rl(r) > rl(a) ? r : a, runs[0]); if (pts[pts.length - 1][0] < pts[0][0]) pts = pts.slice().reverse();
+        let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        const nm = l[0].replace(/\s*\(.*?\)/g, ''), fs = l[1] === 'r' ? 11 : 10, need = nm.length * fs * (l[1] === 'r' ? 1.05 : 0.6);
+        if (len < need * 0.9) return;
+        const id = 'al' + u + li; defs += '<path id="' + id + '" d="M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + '"/>';
+        const st = l[1] === 'r' ? 'font:600 ' + fs + 'px Literata,Georgia,serif;letter-spacing:.3em;fill:#8C6A3F;opacity:.85' : 'font:italic 500 ' + fs + 'px Literata,Georgia,serif;fill:#6B4A22;letter-spacing:.06em';
+        txt += '<text style="' + st + '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + ilEsc(l[1] === 'r' ? nm.toUpperCase() : nm) + '</textPath></text>';
+        if (l[1] === 'm') { let acc = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], seg = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < seg; t += 22) { acc++; if (acc % 2) continue; const x = a[0] + (b[0] - a[0]) * t / seg, y = a[1] + (b[1] - a[1]) * t / seg - 9; if (inb(x, y, 4)) hills += '<path d="M' + (x - 9).toFixed(1) + ' ' + (y + 4).toFixed(1) + ' q9 -14 18 0" fill="#E2CDA2" stroke="#8C6A3F" stroke-width=".9"/><path d="M' + (x - 3).toFixed(1) + ' ' + (y - 3).toFixed(1) + ' l-3 6 M' + (x + 1).toFixed(1) + ' ' + (y - 4).toFixed(1) + ' l-3 8" stroke="#8C6A3F" stroke-width=".55"/>'; } } }
+      });
+      if (hills) o.push(hills);
+      if (defs) o.push('<defs>' + defs + '</defs>' + txt);
+    }
     // places from the Bible data
     const FX = this._fx, G = this._fxGeo || [], R = (window.__vbF && window.__vbF.pl) || null, boxes = [];
     const free = (x, y, w, h) => { for (const b of boxes) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return false; boxes.push([x, y, w, h]); return true; };
@@ -1883,7 +1905,7 @@ class Component extends DCLogic {
       const q = P(x.g[0], x.g[1]); if (!inb(q[0], q[1], 4)) return;
       const nm = x.e.name.replace(/\s*\(.*\)$/, ''), isMain = x.i === op.main, w = nm.length * (isMain ? 8.2 : 6.2) + 4, h = isMain ? 16 : 13;
       const right = q[0] + 8 + w < W - 6, lx = right ? q[0] + 8 : q[0] - 8 - w;
-      if (!isMain && !free(lx, q[1] - h + 4, w, h)) { if (x.e.count < 20) return; }
+      if (!isMain && !free(lx, q[1] - h + 4, w, h)) return;
       else if (isMain) boxes.push([lx, q[1] - h + 4, w, h]);
       shown++;
       if (x.t === 'Mountain') o.push('<g transform="translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')"><path d="M-11 5 q11 -18 22 0" fill="#DCC495" stroke="#6B4A22" stroke-width="1"/><path d="M-4 -3 l-3 7 M0 -6 l-3 10 M4 -3 l-3 7" stroke="#6B4A22" stroke-width=".6"/></g>');
@@ -1891,6 +1913,8 @@ class Component extends DCLogic {
       else if (x.t === 'Water') o.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.5" fill="#3F5F72"/>');
       else if (x.e.count >= 40) o.push('<g transform="translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')"><rect x="-5" y="-4" width="10" height="7" fill="#33240F"/><path d="M-5 -4 v-3 h2 v2 h2 v-2 h2 v2 h2 v-2 h2 v3" fill="#33240F"/></g>');
       else o.push('<rect x="' + (q[0] - 3.3).toFixed(1) + '" y="' + (q[1] - 3.3).toFixed(1) + '" width="6.6" height="6.6" fill="#33240F" transform="rotate(45 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')"/>');
+      const PRd = op.events ? xdGet('data/prof.json') : null, nev = PRd && PRd.pl[x.i] && PRd.pl[x.i].e ? PRd.pl[x.i].e.length : 0;
+      if (nev && x.t !== 'Mountain') o.push('<g transform="translate(' + (q[0] - 9).toFixed(1) + ' ' + (q[1] - 13).toFixed(1) + ')"><circle r="7.5" fill="#C93458" stroke="#F4E9D2" stroke-width="1.5"/><text y="3.3" text-anchor="middle" style="font:700 9px Inter,sans-serif;fill:#fff">' + (nev > 99 ? '99' : nev) + '</text></g>');
       o.push('<text data-k="' + x.i + '" x="' + (right ? lx : lx + w).toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="' + (right ? 'start' : 'end') + '" style="font:italic ' + (isMain ? '700 14px' : (x.e.count >= 40 ? '600 12px' : '500 11px')) + ' Literata,Georgia,serif;fill:' + (isMain ? '#7A1F33' : (x.t === 'Water' ? '#34556A' : '#33240F')) + ';paint-order:stroke;stroke:' + (x.t === 'Water' ? '#B6C9CE' : '#EBDDBE') + ';stroke-width:3.5px;stroke-linejoin:round">' + ilEsc(nm) + '</text>');
     });
     // compass and a two-line scale (km and mi)
@@ -1912,6 +1936,12 @@ class Component extends DCLogic {
     const line = g && to ? [g, to, this.pgUnits(km)] : null;
     o.mapSet = el => { if (!el) return; this._mapEl = el; this.mapDraw(); };
     o.mapLine = line; o.mapRings = rings;
+    const era = s.mapEra || 'nt';
+    o.mapEras = [['nt', 'Time of Jesus'], ['ot', 'Old Testament']].map(t => ({ label: t[1], cls: era === t[0] ? 'chip on' : 'chip', pressed: era === t[0] ? 'true' : 'false', pick: () => this.setState({ mapEra: t[0] }) }));
+    o.mapEraNote = era === 'ot' ? 'Old Testament view: Roman roads are hidden. Most ancient names in this atlas data come from Greek and Roman times, so fewer names show.' : 'Roads and region names from the Roman period.';
+    const PRm = xdGet('data/prof.json'), evs = PRm && main != null && PRm.pl[main] ? (PRm.pl[main].e || []) : [];
+    o.mapEvents = evs.slice(0, 4).map(i => { const x = FX ? FX.list[this._fxIx['fe' + i]] : null, pe = PRm.ev[i] || {}; return x ? { t: x.name, y: pe.y != null ? 'about ' + this.pgYear(pe.y) : '', go: () => this.pgOpen('fe' + i) } : null; }).filter(Boolean);
+    o.mapHasEvents = o.mapEvents.length > 0 && tool !== 'measure'; o.mapEvH = 'Events here \u00B7 ' + evs.length; o.mapEvMore = evs.length > 4; o.mapEvAll = () => { if (main != null) { this.pgOpen('fl' + main); this.setState({ pgTab: 'events' }); } };
     o.mapTools = [['rings', 'Distance rings'], ['measure', 'Measure']].map(t => ({ label: t[1], cls: tool === t[0] ? 'mtool on' : 'mtool', pressed: tool === t[0] ? 'true' : 'false', pick: () => this.setState({ mapTool: tool === t[0] ? null : t[0], mapTo: null }) }));
     o.mapMeasure = tool === 'measure'; o.mapHasTo = !!to; o.mapToName = toE ? toE.name : 'Tap a place on the map';
     o.mapFrom = e ? e.name : ''; o.mapKm = km ? this.pgUnits(km) : ''; o.mapWalk = km ? this.pgWalk(km) : ''; o.mapDays = km ? (km / 30 < 1 ? 'under a day\u2019s journey' : 'about ' + Math.round(km / 30 * 2) / 2 + ' days\u2019 journey') : '';
@@ -1929,7 +1959,7 @@ class Component extends DCLogic {
     const el = this._mapEl, s = this.state; if (!el || !el.isConnected) return;
     const W = el.clientWidth || 390, H = el.clientHeight || 600; this._mapH = H; const sh = ((el.parentNode && el.parentNode.querySelector('.mapsheet')) || {}).offsetHeight || 0; this._mapOff = Math.max(0, sh - 60) / 2 / (H / (s.mapSpan || 0.35));
     const g = s.mapC != null ? this.pgGeo(s.mapC) : null, to = s.mapTo != null ? this.pgGeo(s.mapTo) : null, v = this.mapVals('map');
-    const html = this.mapSvg({ W: W, H: H, lat: (s.mapLat != null ? s.mapLat : (g ? g[0] : 31.8)) - (this._mapOff || 0), lon: s.mapLon != null ? s.mapLon : (g ? g[1] : 35.2), span: s.mapSpan || 0.35, main: s.mapC, uid: 'mf', rings: v.mapRings, line: v.mapLine, max: 70, compassY: 30, scaleY: 34 });
+    const html = this.mapSvg({ W: W, H: H, lat: (s.mapLat != null ? s.mapLat : (g ? g[0] : 31.8)) - (this._mapOff || 0), lon: s.mapLon != null ? s.mapLon : (g ? g[1] : 35.2), span: s.mapSpan || 0.35, main: s.mapC, uid: 'mf', rings: v.mapRings, line: v.mapLine, max: 70, compassY: 30, scaleY: 34, era: s.mapEra || 'nt', events: true });
     if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
     if (!el.__wired) { el.__wired = true; this.mapWire(el); }
     if (!this._mapRO && window.ResizeObserver) { const sht = el.parentNode && el.parentNode.querySelector('.mapsheet'); if (sht) { this._mapRO = new ResizeObserver(() => { if (this._mapEl && this._mapEl.isConnected) this.mapDraw(); else { this._mapRO.disconnect(); this._mapRO = null; } }); this._mapRO.observe(sht); } }

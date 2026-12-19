@@ -1,10 +1,10 @@
 // Verbo v3 prototype service worker. Shell is cached on install. Bible data files are cached the first time each book is opened.
-const VERSION = 'v3-proto-49-profiles';
+const VERSION = 'v3-proto-50-maproads';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 2;
 const DATA = 'verbo-v3-data-v' + DATA_V;
 const FILES = ['./', './index.html', './support.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
-const BOOKS = ['./data/fact.json', './data/vix.json', './data/books/pilgrims-progress.epub', './data/books/confessions.epub', './data/lex/G.json', './data/lex/H.json', './data/lex/GF.json', './data/harmony.json', './data/prof.json', './data/map/base.json', './data/conc/vmap.json', './data/conc/en-index.json', './data/topics/index.json', './data/heads.json'];
+const BOOKS = ['./data/fact.json', './data/vix.json', './data/books/pilgrims-progress.epub', './data/books/confessions.epub', './data/lex/G.json', './data/lex/H.json', './data/lex/GF.json', './data/harmony.json', './data/prof.json', './data/map/base.json', './data/map/anc.json', './data/conc/vmap.json', './data/conc/en-index.json', './data/topics/index.json', './data/heads.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => Promise.all(FILES.map(u => fetch(new Request(u, { cache:'reload' })).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); }))).then(() => caches.open(DATA).then(c => Promise.allSettled(BOOKS.map(u => fetch(new Request(u, { cache:'reload' })).then(r => { if (r.ok) return c.put(u, r); }))))))); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(async keys => {

@@ -208,3 +208,9 @@ Built from the approved mockups (parallels, concordance, charts, topics, global 
 - Map page `map`: drag to pan, pinch or wheel to zoom, tap a place to select it. Tools: Distance rings (Sabbath walk 1.1 km, 1 hour 4.5 km, a day's journey 30 km) and Measure (straight line). Units: km first, miles first when the phone language is en-US or en-GB.
 - Not done: ancient roads, hill shading, event pins on the full map, Today layer inside the app (the Google Maps button opens the spot instead).
 - Bug fixes: Offline Save counts a book only after it is downloaded and in the cache (`DL.ok`, `dlScan`), retries failures, and stops with a message when offline. New note moves the cursor into the note body.
+
+## Map roads, names, hills and event pins (December 19, 2026)
+- `build/anc.py` makes `data/map/anc.json` from the Ancient World Mapping Center geodata (ODC Open Database License, from the Barrington Atlas): Roman-period roads (major and minor) and region, mountain and plain names along their atlas lines, with date ranges.
+- Era switch on the map: Time of Jesus shows Roman roads and names dated to that time (or undated). Old Testament hides the roads and shows only names dated before 330 BC, which are few in this data. Profiles open the map in the era of the person, event or place.
+- Mountain names get hill marks along their line. Places with events get a red pin with the count; the map sheet lists the first four events.
+- Limits: road routes are approximate; the Dead Sea and coasts are today's outlines (Natural Earth).
