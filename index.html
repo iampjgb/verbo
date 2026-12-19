@@ -341,6 +341,13 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .ilv.side .ilen{margin-bottom:0}
 @container (max-width:619px){.ilv.side .ilw{min-height:0;max-width:100%}.ilv.side .ilg.blk{gap:8px 12px}.ilv.side .ilw i{font-size:11px}.ilv.side .ilw em{font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}.ilv.side .ilw small{font-size:10px;white-space:normal}}
 .ilv.side .iltag{grid-column:2;justify-self:start;margin:0}.ilv.side .ilr:has(.iltag) .ilen{grid-row:span 2}
+.ilv.side.det .ilr{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
+.ilv.side.det .ilen{font-size:.92em;line-height:1.5}
+.ilv.side.det .ilg.blk.rtl{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:12px 10px;align-items:start}
+.ilv.side.det .ilg.rtl .ilw{margin:0;padding:2px 3px;width:100%;max-width:none;box-sizing:border-box}
+.ilv.side.det .ilg.rtl .ilw i,.ilv.side.det .ilg.rtl .ilw em,.ilv.side.det .ilg.rtl .ilw small{overflow-wrap:break-word}
+.ilv.side.det .ilw small{white-space:normal;line-height:1.3}
+.ilv.side.det .ilg.rtl .ilw{align-items:stretch}.ilv.side.det .ilg.rtl .ilw>*{display:block;text-align:right}
 .ilw small{font-size:10.5px;font-weight:500;color:var(--muted);margin-top:1px;white-space:nowrap}
 .ilw.on,.ilw0.on{background:color-mix(in srgb,var(--word) 16%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--word) 40%,transparent)}
 .ilmsg{font-family:Inter,sans-serif;font-size:14px;line-height:1.5;color:var(--muted);padding:6px 0 10px}
@@ -2497,7 +2504,7 @@ class Component extends DCLogic {
     } else {
       const e = D.strongs[top.id] || {}, roots = [], rsn = {}; (String(e.der || '').match(/[GH]\d{1,5}/g) || []).forEach(k => { const x = D.strongs[k]; if (x && !rsn[k] && k !== top.id) { rsn[k] = 1; roots.push({ label: k + ' ' + x.lemma, open: () => this.lkOpen('word', k) }); } });
       const cx = top.ctx; Object.assign(o, { lkHasForm: !!cx, lkFormRef: cx ? 'In ' + cx.ref : '', lkFormF: cx ? cx.f : '', lkFormDir: cx && cx.ot ? 'rtl' : 'ltr', lkFormLine: cx ? [cx.tr, cx.g].filter(Boolean).join(' \u00B7 ') : '', lkFormP: cx ? cx.p : '' });
-      Object.assign(o, { lkEvery: () => { const m = String(top.id).match(/^([GH])0*(\d+)/); if (!m) return; this.setState({ overlay:null, lk:null }); this.push('concS', { concS: m[1] + m[2], ccMore:0 }); }, lkIsWord: true, lkAria: e.tr || e.lemma || top.id, lkTitle: e.lemma || e.tr || top.id, lkTitleCls: e.lemma ? 'lkword' : '', hasLkSub: true, lkSub: [e.tr, e.gl || '', (top.id.charAt(0) === 'H' ? 'Hebrew ' : 'Greek ') + top.id].filter(Boolean).join(' \u00B7 '), lkTag: (e.lang || (top.id.charAt(0) === 'H' ? 'HEBREW' : 'GREEK')) + ' \u00B7 ' + top.id, lkCredit: e.step ? 'Definition: STEP Bible (STEPBible.org), Tyndale House, CC BY 4.0. Greek entries draw on Abbott-Smith.' : '', hasLkCredit: !!e.step, lkLemma: e.lemma || '', lkTr: e.pr ? 'Say it: ' + e.pr : '', lkDef: e.def || '', lkKjv: e.kjv || '', hasLkKjv: !!e.kjv, lkDer: e.der || '', hasLkDer: !!e.der,
+      Object.assign(o, { lkEvery: () => { const m = String(top.id).match(/^([GH])0*(\d+)/); if (!m) return; this.setState({ overlay:null, lk:null }); this.push('concS', { concS: m[1] + m[2], ccMore:0 }); }, lkIsWord: true, lkAria: e.tr || e.lemma || top.id, lkTitle: e.lemma || e.tr || top.id, lkTitleCls: e.lemma ? 'lkword' : '', hasLkSub: true, lkSub: [e.tr, e.gl || '', (top.id.charAt(0) === 'H' ? 'Hebrew ' : 'Greek ') + top.id].filter(Boolean).join(' \u00B7 '), lkTag: (e.lang || (top.id.charAt(0) === 'H' ? 'HEBREW' : 'GREEK')) + ' \u00B7 ' + top.id, lkCredit: e.step ? 'Definition: STEP Bible (STEPBible.org), Tyndale House, CC BY 4.0.' + (top.id.charAt(0) === 'G' ? ' Greek entries draw on Abbott-Smith.' : '') : '', hasLkCredit: !!e.step, lkLemma: e.lemma || '', lkTr: e.pr ? 'Say it: ' + e.pr : '', lkDef: e.def || '', lkKjv: e.kjv || '', hasLkKjv: !!e.kjv, lkDer: e.der || '', hasLkDer: !!e.der,
         hasLkRoots: roots.length > 0, lkRoots: roots, lkLex: () => { close(); this.push('lexicon', { lexS: top.id }); } });
     }
     return o;
@@ -5083,7 +5090,7 @@ class Component extends DCLogic {
       verA: s.ver, verB: s.ver2 === 'GRK' ? (ilOT(s.book) ? (ilChLang(s.book, s.ch) === 'Hebrew and Aramaic' ? 'Hebrew, Aramaic' : ilChLang(s.book, s.ch)) : 'Greek') : s.ver2, cmpRows: cmpRows, cmpMissing: cmpMissing && !ilOn,
       ilOn: ilOn, ilShow: ilOn && vs.length > 0, cmpPlain: !ilOn && vs.length > 0, cmpTop: ilOn ? 157 : 101, ilFs: s.fs, ilLang: ilChLang(s.book, s.ch),
       ilPT: PR2(!!s.ilSay), ilPM: PR2(!!s.ilM), ilPG: PR2(!!s.ilG),
-      ilTT: () => this.ilSet({ ilSay: !s.ilSay }), ilPS: PR2(!!s.ilSide), ilTS: () => this.ilSet({ ilSide: !s.ilSide }), ilCls: 'ilv' + (s.ilSide ? ' side' : ''), ilTM: () => this.ilSet({ ilM: !s.ilM }), ilTG: () => this.ilSet({ ilG: !s.ilG }),
+      ilTT: () => this.ilSet({ ilSay: !s.ilSay }), ilPS: PR2(!!s.ilSide), ilTS: () => this.ilSet({ ilSide: !s.ilSide }), ilCls: 'ilv' + (s.ilSide ? ' side' : '') + (s.ilSide && (s.ilM || s.ilG || s.ilSay) ? ' det' : ''), ilTM: () => this.ilSet({ ilM: !s.ilM }), ilTG: () => this.ilSet({ ilG: !s.ilG }),
       setIl: el => { this._ilEl = el; this.ilPaint(); }, ilClick: ev => this.ilClick(ev), cmpHasText: !cmpMissing, cmpMissingText: v2.name + ' for ' + key + ' isn’t on this phone yet.',
       pickVerA: () => this.setState({overlay:'version', pickFor:'main'}), pickVerB: () => this.setState({overlay:'version', pickFor:'b'}),
       swapVers: () => { if (VERS[s.ver2].partial) { this.toast('Greek can be compared, not read on its own'); return; } this.setState({ver:s.ver2, ver2:s.ver}); },

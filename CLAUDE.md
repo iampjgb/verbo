@@ -53,6 +53,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
   - Side by side keeps transliteration, meaning and grammar on phones, in smaller type.
   - Opening a Search result in another version says so, with a way back (`toastAct`).
   - Swipe left or right turns the chapter in compare, side by side and split views (`chSwipeBind`); single view keeps its page curl.
+  - Side by side with transliteration, meaning or grammar on (`.ilv.side.det`): English 40%, original 60%; Hebrew words sit in an even grid, two per row on phones, with labels wrapping under each word; Greek keeps its natural spacing.
 
 ## Quick check
 
