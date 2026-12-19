@@ -161,6 +161,29 @@ body{margin:0}
 .vb button:active{opacity:.7}
 .vb button:focus-visible,.vb input:focus-visible,.vb textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent;color:var(--ink);border-radius:22px;flex:none}
+.vbdots{display:flex;align-items:flex-start;justify-content:space-between;padding:0 4px}
+.dot.vbdot{flex-direction:column;justify-content:flex-start;height:auto;min-height:44px;width:auto;flex:1;min-width:0;gap:7px;padding:4px 0}
+.dot.vbdot small{font-size:11px;line-height:1.2;color:var(--on-bar);opacity:.85;max-width:100%;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
+.dot.vbdot small span{width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;display:inline}
+.dot.vbmore span{display:flex;align-items:center;justify-content:center;border:1.5px dashed rgba(255,255,255,.6);background:transparent;color:var(--on-bar);font-size:20px;line-height:1}
+.hpgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 4px}
+.hpsw{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;padding:4px 0;min-height:44px;color:var(--ink2)}
+.hpc{width:44px;height:44px;border-radius:22px;display:block;position:relative}
+.hpst{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:10px;background:var(--surface);color:var(--accent);font-size:12px;line-height:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.hpn{font-size:12px;line-height:1.25;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.hped{margin-top:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.hpfav{display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:transparent;padding:0;font-size:15px;color:var(--ink)}
+.hpfav .sw{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.hpfav .sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.hpfav .sw[data-on="true"]{background:var(--primary)}.hpfav .sw[data-on="true"] i{transform:translateX(18px)}
+.tgrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 0;font-size:16px;color:var(--ink)}
+.tgdot{width:22px;height:22px;border-radius:11px;flex:none;box-sizing:border-box;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.tgdot.sm{width:12px;height:12px}.tgdot.xs{width:10px;height:10px}
+.tgck{width:26px;height:26px;border-radius:7px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;color:transparent;flex:none;box-sizing:border-box}
+.tgck[data-on="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.ntchips{display:flex;gap:8px;overflow-x:auto;padding:0 20px 10px;scrollbar-width:none}.ntchips::-webkit-scrollbar{display:none}.ntchips .chip{display:inline-flex;align-items:center;gap:6px}
+.ntcard{text-align:left;padding:14px 16px;display:flex;flex-direction:column;gap:6px;width:100%}
+.ntk{font-size:13px;color:var(--primary);font-weight:600}.ntx{font-size:16px;line-height:1.6;color:var(--ink)}
+.nttags{display:flex;flex-wrap:wrap;gap:6px}.nttg{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink2);background:var(--raised);border-radius:10px;padding:3px 9px}
 .ib.vbbm[aria-pressed="true"]{width:auto;gap:6px;padding:0 14px 0 10px;background:rgba(255,255,255,.12)}
 .vbbmt{font:600 14px Inter,sans-serif;color:var(--on-bar)}
 .lbl{font-size:14px;font-weight:600;color:var(--muted);margin:0}
@@ -637,10 +660,11 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <div class="scroll" style="bottom:{{ readBottom }}px">
 <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px 0"><button type="button" class="ib" aria-label="Open menu" onClick="{{ openMenu }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg></button><button type="button" class="pill pri" style="min-height:40px" onClick="{{ newNote }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg>New note</button></div>
 <h1 class="h1" style="margin:4px 20px 12px;font-size:30px">Notes</h1>
-<div style="padding:0 20px"><div class="seg" role="group" aria-label="Group notes"><sc-for list="{{ noteSeg }}" as="g" hint-placeholder-count="3"><button type="button" aria-pressed="{{ g.pressed }}" onClick="{{ g.pick }}" style="background:{{ g.bg }};color:{{ g.fg }}">{{ g.name }}</button></sc-for></div></div>
+<sc-if value="{{ ntHasTags }}"><div class="ntchips" role="group" aria-label="Filter by tag"><sc-for list="{{ ntTagChips }}" as="c" hint-placeholder-count="4"><button type="button" class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}"><sc-if value="{{ c.hasDot }}"><span class="tgdot sm" style="{{ c.dot }}" aria-hidden="true"></span></sc-if>{{ c.name }}</button></sc-for></div></sc-if><div class="ntchips" role="group" aria-label="Show"><sc-for list="{{ ntKindChips }}" as="c" hint-placeholder-count="4"><button type="button" class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}">{{ c.name }}</button></sc-for></div>
+<sc-if value="{{ ntPlain }}"><div style="padding:0 20px"><div class="seg" role="group" aria-label="Group notes"><sc-for list="{{ noteSeg }}" as="g" hint-placeholder-count="3"><button type="button" aria-pressed="{{ g.pressed }}" onClick="{{ g.pick }}" style="background:{{ g.bg }};color:{{ g.fg }}">{{ g.name }}</button></sc-for></div></div>
 <div style="padding:8px 20px 32px;display:flex;flex-direction:column;gap:6px">
 <sc-for list="{{ noteGroups }}" as="g" hint-placeholder-count="2"><h2 class="lbl" style="margin-top:16px">{{ g.name }}</h2><sc-for list="{{ g.items }}" as="n" hint-placeholder-count="2"><button type="button" class="card" onClick="{{ n.open }}" style="text-align:left;padding:14px 16px;display:flex;flex-direction:column;gap:4px;width:100%;margin-top:6px"><span style="font-weight:600;font-size:16px;overflow-wrap:anywhere">{{ n.title }}</span><span style="font-size:13px;color:var(--primary);font-weight:500">{{ n.ref }} · {{ n.method }} · {{ n.when }}</span><span class="clip2 muted" style="font-size:14px;line-height:1.45">{{ n.body }}</span></button></sc-for></sc-for>
-<sc-if value="{{ noteMore }}"><button type="button" class="pill" style="align-self:center;margin-top:12px" onClick="{{ noteMoreGo }}">{{ noteMoreL }}</button></sc-if><sc-if value="{{ noNotes }}"><p class="muted" style="margin:24px 0;text-align:center">No notes yet. Tap a verse and choose Note.</p></sc-if>
+<sc-if value="{{ noteMore }}"><button type="button" class="pill" style="align-self:center;margin-top:12px" onClick="{{ noteMoreGo }}">{{ noteMoreL }}</button></sc-if><sc-if value="{{ noNotes }}"><p class="muted" style="margin:24px 0;text-align:center">No notes yet. Tap a verse and choose Note.</p></sc-if></div></sc-if><sc-if value="{{ ntPlainOff }}"><div style="padding:4px 20px 32px;display:flex;flex-direction:column;gap:8px"><h2 class="lbl" style="margin-top:8px">{{ ntCap }}</h2><sc-for list="{{ ntItems }}" as="n" hint-placeholder-count="3"><button type="button" class="card ntcard" onClick="{{ n.open }}"><span class="ntk">{{ n.head }}</span><sc-if value="{{ n.hasTitle }}"><span style="font-weight:600;font-size:16px;overflow-wrap:anywhere">{{ n.title }}</span></sc-if><sc-if value="{{ n.hasText }}"><span class="lit ntx"><span style="background:{{ n.tbg }};border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone">{{ n.text }}</span></span></sc-if><sc-if value="{{ n.hasTags }}"><span class="nttags"><sc-for list="{{ n.tags }}" as="t" hint-placeholder-count="2"><span class="nttg"><span class="tgdot xs" style="{{ t.dot }}" aria-hidden="true"></span>{{ t.name }}</span></sc-for></span></sc-if></button></sc-for><sc-if value="{{ ntEmpty }}"><p class="muted" style="margin:24px 0;text-align:center;line-height:1.5">{{ ntEmptyTxt }}</p></sc-if></div></sc-if><div style="padding:0 20px 32px;display:flex;flex-direction:column">
 <sc-if value="{{ hasNTrash }}"><button type="button" class="ntr-open" onClick="{{ openNTrash }}"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-i28"/></svg><span style="flex:1">Recently deleted</span><span class="muted">{{ nTrashCount }}</span><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg></button></sc-if>
 </div></div></sc-if>
 <sc-if value="{{ showNav }}">
@@ -651,16 +675,16 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <sc-if value="{{ ovVerse }}">
 <div role="toolbar" class="vbar" aria-label="Verse tools" style="position:absolute;left:8px;right:8px;bottom:72px;z-index:50;background:var(--bar);color:var(--on-bar);border-radius:18px;box-shadow:var(--sh2);padding:6px 6px 4px;animation:vbup .18s ease-out">
 <div style="display:flex;align-items:center;padding-left:12px"><span style="flex:1;font-weight:600;font-size:15px">{{ selRef }}</span><button type="button" class="ib vbbm" aria-label="Bookmark" aria-pressed="{{ markPressed }}" onClick="{{ toggleMark }}" style="color:var(--on-bar)"><sc-if value="{{ isMarked }}"><svg class="ic" width="22" height="22" aria-hidden="true" style="color:var(--accent)"><use href="#i-i10"/></svg><span class="vbbmt">Saved</span></sc-if><sc-if value="{{ notMarked }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i25"/></svg></sc-if></button><button type="button" class="ib" aria-label="Close verse tools" onClick="{{ clearSel }}" style="color:var(--on-bar)"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-<div style="display:flex;align-items:center;justify-content:space-between;padding:0 6px"><sc-for list="{{ hlDots }}" as="d" hint-placeholder-count="5"><button type="button" class="dot" aria-label="{{ d.label }}" onClick="{{ d.pick }}"><span style="background:{{ d.color }};box-shadow:{{ d.ring }}"></span></button></sc-for></div>
+<div class="vbdots"><sc-for list="{{ hlDots }}" as="d" hint-placeholder-count="5"><button type="button" class="dot vbdot" aria-label="{{ d.label }}" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}"><span style="background:{{ d.color }};box-shadow:{{ d.ring }}"></span><sc-if value="{{ d.name }}"><small aria-hidden="true">{{ d.name }}</small></sc-if></button></sc-for><button type="button" class="dot vbdot vbmore" aria-label="More highlight colors" onClick="{{ hpOpen }}"><span aria-hidden="true">+</span><small aria-hidden="true">Colors</small></button></div>
 <div style="display:flex;border-top:1px solid rgba(255,255,255,.12);margin-top:2px">
 <button type="button" class="act" onClick="{{ studySel }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i7"/></svg>Study</button>
 <button type="button" class="act" onClick="{{ noteSel }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i17"/></svg>Note</button>
 <button type="button" class="act" onClick="{{ listenSel }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i18"/></svg>Listen</button>
-<button type="button" class="act" onClick="{{ memorizeSel }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i26"/></svg>Memorize</button>
+<button type="button" class="act" onClick="{{ tagsOpen }}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5V4h8.5L21 13.5 13.5 21z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Tags</button>
 <button type="button" class="act" onClick="{{ copySel }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i19"/></svg>Copy</button>
 <button type="button" class="act" onClick="{{ shareSel }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i8"/></svg>Share</button>
 <button type="button" class="act" aria-expanded="{{ vMoreOn }}" onClick="{{ vMoreToggle }}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>{{ vMoreLbl }}</button>
-</div><sc-if value="{{ vMoreOn }}"><div style="display:flex;border-top:1px solid rgba(255,255,255,.12)"><button type="button" class="act" onClick="{{ extendSel }}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>Extend</button><button type="button" class="act" onClick="{{ refsSel }}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Cross refs</button><button type="button" class="act" onClick="{{ compareSel }}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Compare</button><sc-if value="{{ hlCur }}"><button type="button" class="act" onClick="{{ removeHlSel }}" style="color:#FF8FA0"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Remove</button></sc-if></div></sc-if></div></sc-if>
+</div><sc-if value="{{ vMoreOn }}"><div style="display:flex;border-top:1px solid rgba(255,255,255,.12)"><button type="button" class="act" onClick="{{ extendSel }}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>Extend</button><button type="button" class="act" onClick="{{ refsSel }}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Cross refs</button><button type="button" class="act" onClick="{{ compareSel }}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Compare</button><button type="button" class="act" onClick="{{ memorizeSel }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i26"/></svg>Memorize</button><sc-if value="{{ hlCur }}"><button type="button" class="act" onClick="{{ removeHlSel }}" style="color:#FF8FA0"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Remove</button></sc-if></div></sc-if></div></sc-if>
 <sc-if value="{{ onLexicon }}"><div class="page"><div class="hd"><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">Word study</h2></div><div class="pbody">
 <div style="display:flex;flex-direction:column;gap:4px"><span class="lit" style="font-size:40px;line-height:1.2">{{ lxLemma }}</span><span style="font-size:17px"><span style="font-weight:600">{{ lxTr }}</span> </span><span style="align-self:flex-start;margin-top:6px;font-size:12px;font-weight:600;background:var(--tint);color:var(--primary);padding:4px 10px;border-radius:10px">Strong’s {{ lxS }}{{ lxLangLbl }}</span></div>
 <sc-if value="{{ hasPr }}"><section class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><h3 class="lbl">How to say it</h3><p style="margin:4px 0 0;font-size:22px;font-weight:600;letter-spacing:.01em">{{ lxPr }}</p><p class="muted" style="margin:2px 0 0;font-size:13px;line-height:1.4">Say the capital letters louder.</p></div><sc-if value="{{ canSpeak }}"><button type="button" class="pill" onClick="{{ speak }}" aria-label="Hear it spoken" style="flex:none"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i27"/></svg>Hear it</button></sc-if></section></sc-if>
@@ -934,6 +958,8 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <sc-if value="{{ liNotOwned }}"><button type="button" class="pill pri" onClick="{{ liGet }}" style="align-self:flex-start"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i13"/></svg>Save to this phone</button></sc-if>
 <sc-if value="{{ liGetting }}"><p class="muted" style="margin:0">Saving to this phone…</p></sc-if>
 </div></div></sc-if>
+<sc-if value="{{ ovHlPick }}"><div class="sheet" role="dialog" aria-label="Highlight colors" style="max-height:90%"><div class="grab"></div><div class="sh-head"><h2 class="h1 sh-title" style="flex:1">Highlight colors</h2><button type="button" class="pill" aria-pressed="{{ hpEditP }}" onClick="{{ hpEditT }}" style="min-height:40px">{{ hpEditL }}</button><button type="button" class="ib" aria-label="Close" onClick="{{ hpClose }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="sbody" style="padding:0 20px 24px"><p class="muted" style="margin:0 0 4px;font-size:14px;line-height:1.45">{{ hpHint }}</p><sc-for list="{{ hpPals }}" as="p" hint-placeholder-count="3"><h3 class="lbl" style="margin:16px 0 8px">{{ p.name }}</h3><div class="hpgrid"><sc-for list="{{ p.cols }}" as="c" hint-placeholder-count="5"><button type="button" class="hpsw" aria-label="{{ c.label }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}"><span class="hpc" style="background:{{ c.color }};box-shadow:{{ c.ring }}"><sc-if value="{{ c.fav }}"><span class="hpst" aria-hidden="true">★</span></sc-if></span><span class="hpn" style="color:{{ c.nc }}">{{ c.cap }}</span></button></sc-for></div></sc-for><sc-if value="{{ hpEdOn }}"><div class="card hped"><div style="display:flex;align-items:center;gap:12px"><span class="hpc" style="background:{{ hpEdColor }};flex:none"></span><input class="field" type="text" maxlength="30" enterkeyhint="done" aria-label="{{ hpEdAria }}" placeholder="Name, for example Promises" value="{{ hpEdName }}" onChange="{{ hpEdSet }}" onKeyDown="{{ hpEdKey }}"></div><button type="button" class="hpfav" role="switch" aria-checked="{{ hpEdFavP }}" onClick="{{ hpEdFav }}"><span style="flex:1;text-align:left">Show in the verse bar</span><span class="sw" data-on="{{ hpEdFavP }}" aria-hidden="true"><i></i></span></button><p class="muted" style="margin:0;font-size:13px;line-height:1.4">{{ hpFavNote }}</p></div></sc-if><p class="muted" style="margin:18px 0 0;font-size:13px;line-height:1.45">Each color has a darker match for dark mode, so the words stay easy to read.</p></div></div></sc-if>
+<sc-if value="{{ ovTags }}"><div class="sheet" role="dialog" aria-label="{{ tgTitle }}" style="max-height:90%"><div class="grab"></div><div class="sh-head"><h2 class="h1 sh-title" style="flex:1">{{ tgTitle }}</h2><button type="button" class="ib" aria-label="Close" onClick="{{ tgClose }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="sbody" style="padding:0 20px 24px"><p class="muted" style="margin:0 0 6px;font-size:14px;line-height:1.45">A tag with a color also highlights the verse. A tag without a color just sorts it.</p><sc-if value="{{ tgNone }}"><p class="muted" style="margin:16px 0;font-size:15px;line-height:1.5">No tags yet. Add one below, or name a highlight color with More in the verse bar.</p></sc-if><div role="group" aria-label="Tags"><sc-for list="{{ tgRows }}" as="t" hint-placeholder-count="4"><button type="button" class="tgrow" role="checkbox" aria-checked="{{ t.on }}" onClick="{{ t.toggle }}"><span class="tgdot" style="{{ t.dot }}" aria-hidden="true"></span><span style="flex:1;min-width:0;text-align:left;overflow-wrap:anywhere">{{ t.name }}<span class="muted" style="font-size:13px"> · {{ t.n }}</span></span><span class="tgck" data-on="{{ t.on }}" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></button></sc-for></div><div style="display:flex;gap:8px;margin-top:14px"><input class="field" type="text" maxlength="30" enterkeyhint="done" aria-label="New tag" placeholder="New tag, for example Journeys" value="{{ tagNew }}" onChange="{{ tgNewSet }}" onKeyDown="{{ tgNewKey }}" style="flex:1;min-width:0"><button type="button" class="pill" onClick="{{ tgAdd }}" style="min-height:48px">Add</button></div><button type="button" class="pill pri" onClick="{{ tgClose }}" style="width:100%;min-height:48px;margin-top:14px;justify-content:center">Done</button></div></div></sc-if>
 <sc-if value="{{ ovShare }}"><div class="sheet" role="dialog" aria-label="Share verse" style="max-height:92%"><div class="grab"></div><input type="file" accept="image/*" id="sh-file" onChange="{{ shFile }}" style="display:none" aria-hidden="true" tabindex="-1">
 <sc-if value="{{ shMain }}"><div class="sh-head"><h2 class="h1 sh-title">{{ shTitle }}</h2><button type="button" class="ib" aria-label="Close" onClick="{{ closeOverlay }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="sbody" style="padding:0 20px 22px;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;justify-content:center;padding-top:2px"><canvas id="sh-cv" role="img" aria-label="{{ shAlt }}" style="border-radius:14px;box-shadow:var(--sh1);max-width:100%"></canvas></div>
@@ -1319,8 +1345,11 @@ const THEMES = {
   white: Object.assign({flash:'rgba(34,34,34,.07)',link:'#1D4E89',ref:'#1D4E89',ent:'#1F6B5A',word:'#55257A',danger:'#B3261E',bg:'#FFFFFF',surface:'#FFFFFF',ink:'#222222',ink2:'#3D3D3D',muted:'#6A6A6A',line:'#EBEBEB',chip:'#F7F7F7',primary:'#C2304F','on-primary':'#FFFFFF',accent:'#D23C5E',tint:'#FFF0F3',ok:'#1E7A46','ok-tint':'#EAF6EF',red:'#C2304F',bar:'#222222','on-bar':'#FFFFFF',sea:'#D7E7F2',land:'#F6F3EE',paper:'#FFFFFF',warn:'#B54708',hero:'#C2304F','on-hero':'#FFFFFF','hero-btn':'#FFFFFF','hero-btn-ink':'#C2304F',raised:'#FFFFFF'}, SH_L),
   dark: Object.assign({flash:'rgba(255,255,255,.14)',link:'#8DB7F5',ref:'#8DB7F5',ent:'#6FCBB5',word:'#D6B8FF',danger:'#FF8A80',bg:'#121212',surface:'#1E1E1E',ink:'#F2F2F2',ink2:'#DADADA',muted:'#B0B0B0',line:'#3A3A3A',chip:'#262626',primary:'#FF7A90','on-primary':'#121212',accent:'#FF7A90',tint:'#3A1D24',ok:'#7DD3A0','ok-tint':'#15291D',red:'#FF7A90',bar:'#2C2C2C','on-bar':'#F2F2F2',sea:'#16232E',land:'#26231F',paper:'#1A1A1A',warn:'#F5A35C',hero:'#4A1F2B','on-hero':'#F2F2F2','hero-btn':'#FF7A90','hero-btn-ink':'#121212',raised:'#3A3A3A'}, SH_D)
 };
-const HL = { light: {gold:'#FDF0B8',green:'#D9F0DC',blue:'#DCE8F8',pink:'#F9DDE6',purple:'#E8DFF5'}, dark: {gold:'#4A3F12',green:'#1D3A24',blue:'#1D2E47',pink:'#45202D',purple:'#33264A'} };
-const HL_NAMES = {gold:'Gold',green:'Green',blue:'Blue',pink:'Pink',purple:'Purple'};
+const HL = { light: {gold:'#FDF0B8',green:'#D9F0DC',blue:'#DCE8F8',pink:'#F9DDE6',purple:'#E8DFF5',amber:'#FFC97A',teal:'#8FDCCB',coral:'#FFB3A0',violet:'#C9BAFF',sand:'#EADBC0',sage:'#CFDCC4',clay:'#E8C8B4',slate:'#CDD5DE'}, dark: {gold:'#4A3F12',green:'#1D3A24',blue:'#1D2E47',pink:'#45202D',purple:'#33264A',amber:'#5C3A06',teal:'#0E4038',coral:'#5A2418',violet:'#35286A',sand:'#423723',sage:'#2C3826',clay:'#4A2C20',slate:'#28323F'} }
+const HL_DOTD = {gold:'#E3C14B',green:'#5DBB7A',blue:'#6E9EF0',pink:'#EE7FA0',purple:'#A98BE3',amber:'#F0A830',teal:'#3FBFA8',coral:'#F08A70',violet:'#9C86F0',sand:'#C9B48A',sage:'#93AD84',clay:'#C98E70',slate:'#8FA0B4'};
+const HL_PAL = [['Soft',['gold','green','blue','pink','purple']],['Bold',['amber','teal','coral','violet']],['Earth',['sand','sage','clay','slate']]];
+const HL_FAV0 = ['gold','green','blue','pink','purple'];;
+const HL_NAMES = {gold:'Gold',green:'Green',blue:'Blue',pink:'Pink',purple:'Purple',amber:'Amber',teal:'Teal',coral:'Coral',violet:'Violet',sand:'Sand',sage:'Sage',clay:'Clay',slate:'Slate'};
 const RED = {'John 3': [3,5,6,7,8,10,11,12,13,14,15,16,17,18,19,20,21]};
 const FAM_NOTE = {"1924": "Luke 3:23 names Heli. Many read Luke's list as Mary's line, so this tree shows Heli as her father. Others read it as Joseph's line.", "1152": "Luke 3:23 says Joseph was the son of Heli; Matthew 1:16 says Jacob. Many read Luke's list as Mary's line, so this tree shows Heli as her father. Others read it as Joseph's line.", "1701": "Matthew 1:16 says Joseph's father was Jacob; Luke 3:23 says Heli. This tree follows Matthew for Joseph and shows Heli as Mary's father. Others read both lists as Joseph's.", "1356": "Matthew 1:16 says Joseph's father was Jacob; Luke 3:23 says Heli.", "591": "Cainan is in Luke 3:36 and the Greek Genesis 11, but not in the Hebrew Genesis 11 or 1 Chronicles 1. There, Arphaxad is Salah's father.", "2440": "The Hebrew Genesis 11:12 and 1 Chronicles 1:18 make Arphaxad Salah's father. Luke 3:36 and the Greek Genesis 11 put Cainan between them, as this tree does.", "312": "The Hebrew Genesis 11:12 and 1 Chronicles 1:18 make Arphaxad Salah's father. Luke 3:36 and the Greek Genesis 11 put Cainan between them, as this tree does.", "3009": "Ezra 3:2, Haggai 1:1 and Matthew 1:12 call him the son of Shealtiel; 1 Chronicles 3:19 calls him the son of Pedaiah, Shealtiel's brother. This tree follows 1 Chronicles.", "2549": "Ezra 3:2, Haggai 1:1 and Matthew 1:12 call Zerubbabel his son; 1 Chronicles 3:19 makes Zerubbabel the son of his brother Pedaiah, which this tree follows.", "2278": "1 Chronicles 3:19 makes Zerubbabel his son, as this tree does. Ezra 3:2, Haggai 1:1 and Matthew 1:12 call Zerubbabel the son of Shealtiel.", "1574": "1 Chronicles 2:16 names Zeruiah and Abigail as sisters of Jesse's sons. 2 Samuel 17:25 calls Abigail a daughter of Nahash, so this tree lists them under Nahash.", "3010": "1 Chronicles 2:16 calls Zeruiah a sister of Jesse's sons, including David. 2 Samuel 17:25 names Nahash as her sister Abigail's father, which this tree follows.", "24": "1 Chronicles 2:16 calls Abigail a sister of Jesse's sons, including David. 2 Samuel 17:25 calls her a daughter of Nahash, which this tree follows.", "671": "1 Chronicles 2:16 names Zeruiah and Abigail as his sisters. 2 Samuel 17:25 calls Abigail a daughter of Nahash, so this tree does not list them under Jesse."};
 const FONTS = {Literata:'Literata,Georgia,serif', Lora:'Lora,Georgia,serif', Atkinson:"'Atkinson Hyperlegible',Inter,sans-serif"};
@@ -1838,7 +1867,7 @@ class Component extends DCLogic {
       ],
       noteGroup:'book', edit:null, nextId:4,
       theme:(function () { try { const t = localStorage.getItem('verbo-theme'); return t && THEMES[t] ? t : 'paper'; } catch (e) { return 'paper'; } })(), fs:18, spacing:'comfortable', red:true, vnums:true, font:'Literata', orig:'both',
-      hl:{'John 3:16':'gold'}, marks:{}, mem:{},
+      hl:{'John 3:16':'gold'}, marks:{}, mem:{}, hlNames:{}, hlFav:null, tagList:[], vtags:{}, ntTag:null, ntKind:'notes', hpEdit:false, hpEd:null, tagNew:'',
       playing:false, playV:14, speed:1, repeat:'off',
       welcome:(function () { try { return localStorage.getItem('verbo-welcomed') !== '1'; } catch (e) { return true; } })(), widgets:{memorize:true,person:true,map:true,timeline:true,parallels:false,plan:false},
       tabs:[{book:'John',ch:3},{book:'Romans',ch:8}],
@@ -3314,10 +3343,10 @@ class Component extends DCLogic {
     const sc = {}; ['.rscroll','.page .pbody','.sheet[aria-label="Study"] .sbody'].forEach(q => { const e = document.querySelector(q); if (e) sc[q] = e.scrollTop; });
     sessionStorage.setItem('vb-restore', JSON.stringify({ t:Date.now(), st:st, sc:sc })); } catch (e) {} }
   rdLoad(){ try { const d = JSON.parse(localStorage.getItem('verbo-read') || 'null'); if (!d) return; const up = {};
-    ['fs','font','spacing','vnums','red','hl','marks'].forEach(k => { if (d[k] !== undefined) up[k] = d[k]; });
+    ['fs','font','spacing','vnums','red','hl','marks','hlNames','hlFav','tagList','vtags'].forEach(k => { if (d[k] !== undefined && d[k] !== null) up[k] = d[k]; });
     if (d.book && d.ch) { up.book = d.book; up.ch = d.ch; this._rdV = d.v || 1; this._rdKey = d.book + d.ch; if (d.v > 1) this._rdJump = { key: d.book + d.ch, v: d.v }; }
     this._rdLast = JSON.stringify(d); this.setState(up); } catch (e) {} }
-  rdSave(){ try { const s = this.state, d = { fs:s.fs, font:s.font, spacing:s.spacing, vnums:s.vnums, red:s.red, hl:s.hl, marks:s.marks, book:s.book, ch:s.ch, v: this._rdKey === s.book + s.ch ? (this._rdV || 1) : 1 };
+  rdSave(){ try { const s = this.state, d = { fs:s.fs, font:s.font, spacing:s.spacing, vnums:s.vnums, red:s.red, hl:s.hl, marks:s.marks, hlNames:s.hlNames, hlFav:s.hlFav, tagList:s.tagList, vtags:s.vtags, book:s.book, ch:s.ch, v: this._rdKey === s.book + s.ch ? (this._rdV || 1) : 1 };
     const j = JSON.stringify(d); if (j !== this._rdLast) { this._rdLast = j; localStorage.setItem('verbo-read', j); } } catch (e) {} }
   rdTrack(sc){ const s = this.state; if (s.tab !== 'read' || s.layout !== 'single') return; const top = sc.getBoundingClientRect().top + 8;
     const vs = sc.querySelectorAll('button.verse[data-v]'); let v = 1; for (const el of vs) { if (el.getBoundingClientRect().bottom > top) { v = +el.getAttribute('data-v') || 1; break; } }
@@ -3363,6 +3392,7 @@ class Component extends DCLogic {
   depth(){ const s = this.state; return (s.tab !== 'home' ? 1 : 0) + s.stack.length + (s.overlay ? 1 : 0) + ((s.xBack && s.tab === 'read' && !s.overlay && !s.stack.length) ? 1 : 0); }
   hardBack(){ const s = this.state;
     if (s.overlay === 'lk' && s.lk && (s.lk.stack.length > 1 || s.lk.ret)) { this.lkBack(); return; }
+    if ((s.overlay === 'hlpick' || s.overlay === 'tags') && s.sel) { this.setState({overlay:'verse', hpEdit:false, hpEd:null, tagNew:''}); return; }
     if (s.overlay) this.setState({overlay:null, sel: (s.overlay === 'verse' || s.overlay === 'share' || s.overlay === 'study') ? null : s.sel});
     else if (s.stack.length) this.back();
     else if (s.xBack && s.tab === 'read') this.xrefBack();
@@ -3974,9 +4004,12 @@ class Component extends DCLogic {
       const vparse = r => /^(.*\S)\s+(\d+):(\d+)$/.exec(r), vtx = r => { const m = vparse(r); if (!m) return ''; const a = chapOf(CUR, m[1], +m[2]); return a ? (a[+m[3] - 1] || '') : ''; };
       const vrow = (r, lab) => { const m = vparse(r), t = vtx(r); return { title: r + (lab ? ' \u00B7 ' + lab : ''), sub: t.length > 120 ? t.slice(0, 118).replace(/\s+\S*$/, '') + '\u2026' : t, open: () => { this.xHistAdd(q); if (m) this.openPassage(m[1], +m[2], +m[3]); } }; };
       const vhit = (r, extra) => r.toLowerCase().indexOf(qq) >= 0 || vtx(r).toLowerCase().indexOf(qq) >= 0 || (!!extra && extra.toLowerCase() === qq);
-      Object.keys(s.hl || {}).forEach(r => { const c = HL_NAMES[s.hl[r]] || ''; if (R.hls.length < 30 && vhit(r, c)) R.hls.push(vrow(r, c + ' highlight')); });
+      const hnm = s.hlNames || {}, tnm = {}; (s.tagList || []).forEach(t => { tnm['t:' + String(t).toLowerCase()] = String(t); }); Object.keys(hnm).forEach(c => { tnm['c:' + c] = hnm[c]; });
+      const vtg = r => { const a = []; if (s.hl[r] && hnm[s.hl[r]]) a.push(hnm[s.hl[r]]); ((s.vtags || {})[r] || []).forEach(x => { if (tnm[x]) a.push(tnm[x]); }); return a; };
+      const thit = r => vtg(r).some(n => n.toLowerCase() === qq);
+      Object.keys(s.hl || {}).forEach(r => { const c = HL_NAMES[s.hl[r]] || '', n = hnm[s.hl[r]] || ''; if (R.hls.length < 30 && (vhit(r, c) || thit(r))) R.hls.push(vrow(r, (n ? n + ' \u00B7 ' : '') + c + ' highlight')); });
       (s.hls || []).forEach(x => { const w = WORKS[x.work]; if (R.hls.length < 30 && String(x.q || '').toLowerCase().indexOf(qq) >= 0) R.hls.push({ title: (w ? w.title : 'Book') + ' \u00B7 ' + (HL_NAMES[x.c] || 'Highlight'), sub: '\u201C' + x.q + '\u201D', open: () => { this.xHistAdd(q); this.openWork(x.work, x.sec, null, x.q, 0); } }); });
-      Object.keys(s.marks || {}).forEach(r => { if (R.marks.length < 30 && vhit(r)) R.marks.push(vrow(r, '')); });
+      Object.keys(s.marks || {}).forEach(r => { if (R.marks.length < 30 && (vhit(r) || thit(r))) R.marks.push(vrow(r, '')); });
       (s.bms || []).forEach(x => { const w = WORKS[x.work]; if (R.marks.length < 30 && ((x.q || '') + ' ' + (x.label || '') + ' ' + (w ? w.title : '')).toLowerCase().indexOf(qq) >= 0) R.marks.push({ title: (w ? w.title : 'Book') + ' \u00B7 ' + (x.label || 'Bookmark'), sub: x.q ? '\u201C' + x.q + '\u2026\u201D' : '', open: () => { this.xHistAdd(q); this.openWork(x.work, x.sec, null, x.q, 0); } }); });
       { const MK = { image: 'Photo', photo: 'Photo', audio: 'Voice note', voice: 'Voice note', video: 'Video', draw: 'Drawing', pdf: 'PDF' };
         this.stMediaFor((s.notes || []).map(n => ({ n: n, at: '' }))).forEach(m => { const n = m.note, nt = ((n.title || '') + ' ' + (n.body || '') + ' ' + String(n.html || '').replace(/<[^>]+>/g, ' ')).toLowerCase(); if (R.media.length < 30 && (String(m.name).toLowerCase().indexOf(qq) >= 0 || nt.indexOf(qq) >= 0)) R.media.push({ title: m.name, sub: (MK[m.kind] || 'File') + ' \u00B7 in \u201C' + (n.title || 'Untitled note') + '\u201D', open: () => { this.xHistAdd(q); this.push('note', { edit: Object.assign({}, n) }); } }); }); }
@@ -3987,7 +4020,7 @@ class Component extends DCLogic {
       LIB.forEach(l => { if (l.title.toLowerCase().indexOf(qq) >= 0) R.libs.push({ title: l.title, sub: l.sub, open: () => this.setState({ overlay:'libItem', libItem:l.id }) }); });
       return R;
     };
-    const rk = [ql, exact, ref, s.sFilter, s.notes, s.libUser, s.hl, s.marks, s.hls, s.bms, CUR, s._dl, Object.keys(XD.j).length, Object.keys(DL.ok || {}).length, Object.keys(WORKS).length, s.qSet === s.query, !!this._qt, !!this._fx, !!LEX.done];
+    const rk = [ql, exact, ref, s.sFilter, s.notes, s.libUser, s.hl, s.marks, s.hlNames, s.vtags, s.tagList, s.hls, s.bms, CUR, s._dl, Object.keys(XD.j).length, Object.keys(DL.ok || {}).length, Object.keys(WORKS).length, s.qSet === s.query, !!this._qt, !!this._fx, !!LEX.done];
     const rm = this._runMemo, same = rm && rm.k.length === rk.length && rm.k.every((x, i) => x === rk[i]);
     let R = same ? rm.R : run(ql), fixed = same ? rm.fixed : '';
     const total = r => r.tools.length + r.heads.length + r.vTotal + r.words.length + r.ow.length + r.tl.length + r.people.length + r.topics.length + r.notes.length + r.books.length + r.comm.length + r.libs.length + r.hls.length + r.marks.length + r.media.length;
@@ -4856,7 +4889,15 @@ class Component extends DCLogic {
     CUR = s.ver;
     const dark = s.theme === 'dark';
     const hlSet = dark ? HL.dark : HL.light;
-    const hlDot = dark ? {gold:'#E3C14B',green:'#5DBB7A',blue:'#6E9EF0',pink:'#EE7FA0',purple:'#A98BE3'} : HL.light;
+    const hlDot = dark ? HL_DOTD : HL.light;
+    const hlNm = s.hlNames || {}, hlLbl = c => hlNm[c] || HL_NAMES[c] || '';
+    const hlFav = Array.isArray(s.hlFav) && s.hlFav.length ? s.hlFav.filter(c => HL_NAMES[c]).slice(0, 5) : HL_FAV0;
+    const tgAll = (() => { const out = [], seen = {}; HL_PAL.forEach(p => p[1].forEach(c => { const n = (hlNm[c] || '').trim(); if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; out.push({ id: 'c:' + c, name: n, color: c }); } }));
+      const pl = []; (s.tagList || []).concat(...(s.notes || []).map(n => n.tags || [])).forEach(t => { const n = String(t || '').trim(); if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; pl.push({ id: 't:' + n.toLowerCase(), name: n, color: null }); } });
+      pl.sort((a, b) => a.name.localeCompare(b.name)); return out.concat(pl); })();
+    const tgById = {}; tgAll.forEach(t => { tgById[t.id] = t; });
+    const tgOf = r => { const a = []; if (s.hl[r] && hlNm[s.hl[r]]) a.push('c:' + s.hl[r]); ((s.vtags || {})[r] || []).forEach(x => { if (a.indexOf(x) < 0 && tgById[x]) a.push(x); }); return a; };
+    const tgNote = (n, t) => (n.tags || []).some(x => String(x).trim().toLowerCase() === t.name.toLowerCase());
     const top = s.stack.length ? s.stack[s.stack.length-1] : null;
     const go = (fn) => () => fn();
     const pg = (name) => top === name;
@@ -4877,7 +4918,7 @@ class Component extends DCLogic {
         color: (s.red && reds.indexOf(n) >= 0) ? 'var(--red)' : 'var(--ink)',
         ring: 'none', cls: isFlash && !isSel ? 'verse vflash' : 'verse',
         sel: isSel ? 'true' : 'false', mark: !!s.marks[ref],
-        label: 'Verse ' + n + (h ? ', highlighted ' + HL_NAMES[h] : ''),
+        label: 'Verse ' + n + (h ? ', highlighted ' + hlLbl(h) : ''),
         tap: () => { const st = this.state, a = st.sel, open = st.overlay === 'verse' && a != null; const rb = (st.selR && st.selR.a === a && st.selR.b > a) ? st.selR.b : null;
           if (!open) this.setState({sel:n, selR:null, overlay:'verse', flash:null, studyScope:'verse', studyV:n, vmore:false});
           else if (!rb && n === a) this.setState({overlay:null, sel:null, selR:null});
@@ -4945,7 +4986,46 @@ class Component extends DCLogic {
     const selNs = []; if (selN) for (let q = selN; q <= selEnd; q++) selNs.push(key + ':' + q);
     const selRef = selN ? key + ':' + selN + (selEnd > selN ? '\u2013' + selEnd : '') : '';
     const selAll = (map, val) => selNs.length > 0 && selNs.every(r => val === undefined ? !!map[r] : map[r] === val);
-    const hlDots = Object.keys(HL_NAMES).map(c => ({ label: 'Highlight ' + HL_NAMES[c], color: hlDot[c], ring: selAll(s.hl, c) ? '0 0 0 3px var(--on-bar)' : 'none',
+
+    const hpPick = c => { const hl = Object.assign({}, s.hl); if (selAll(hl, c)) selNs.forEach(r => delete hl[r]); else selNs.forEach(r => { hl[r] = c; }); this.setState({hl:hl}); };
+    const hpFavSet = (c, on) => { let f = hlFav.slice(); if (on) { if (f.indexOf(c) >= 0) return; if (f.length >= 5) { this.toast('The verse bar holds 5 colors. Turn one off first.'); return; } f.push(c); } else { if (f.length <= 1) { this.toast('Keep at least one color in the verse bar'); return; } f = f.filter(x => x !== c); } this.setState({hlFav:f}); };
+    const hpVals = {
+      hpOpen: () => this.setState({overlay:'hlpick', hpEdit:false, hpEd:null}),
+      hpClose: () => this.setState({overlay:'verse', hpEdit:false, hpEd:null}),
+      hpEditP: s.hpEdit ? 'true' : 'false', hpEditL: s.hpEdit ? 'Done' : 'Edit',
+      hpEditT: () => this.setState({hpEdit:!s.hpEdit, hpEd: s.hpEdit ? null : (s.hpEd || hlFav[0])}),
+      hpHint: s.hpEdit ? 'Pick a color to name it or to show it in the verse bar.' : 'Tap a color to highlight ' + selRef + '. A star marks the colors in the verse bar.',
+      hpPals: HL_PAL.map(p => ({ name: p[0], cols: p[1].map(c => { const ed = s.hpEdit && s.hpEd === c, on = s.hpEdit ? ed : selAll(s.hl, c);
+        return { label: (s.hpEdit ? 'Edit ' : 'Highlight ') + hlLbl(c) + (hlNm[c] ? ' (' + HL_NAMES[c] + ')' : ''), color: hlSet[c], cap: hlNm[c] || (s.hpEdit ? HL_NAMES[c] : 'Add name'), nc: hlNm[c] ? 'var(--ink2)' : 'var(--muted)', fav: hlFav.indexOf(c) >= 0, on: on ? 'true' : 'false',
+          ring: on ? '0 0 0 2px var(--surface),0 0 0 4px var(--ink)' : 'inset 0 0 0 1px rgba(0,0,0,.08)',
+          pick: () => { if (s.hpEdit) this.setState({hpEd:c}); else { hpPick(c); this.setState({overlay:'verse'}); } } }; }) })),
+      hpEdOn: !!(s.hpEdit && s.hpEd), hpEdColor: s.hpEd ? hlSet[s.hpEd] : 'transparent', hpEdName: s.hpEd ? (hlNm[s.hpEd] || '') : '', hpEdAria: 'Name for ' + (s.hpEd ? HL_NAMES[s.hpEd] : '') + ' highlights',
+      hpEdSet: ev => { const v = String(ev.target.value || '').slice(0, 30), c = this.state.hpEd; if (!c) return; const m = Object.assign({}, this.state.hlNames || {}); if (v.trim()) m[c] = v; else delete m[c]; this.setState({hlNames:m}); },
+      hpEdKey: ev => { if (ev.key === 'Enter') { ev.preventDefault(); const m = Object.assign({}, this.state.hlNames || {}), c = this.state.hpEd; if (c && m[c]) { m[c] = m[c].trim(); if (!m[c]) delete m[c]; } this.setState({hlNames:m}); ev.target.blur(); } },
+      hpEdFavP: s.hpEd && hlFav.indexOf(s.hpEd) >= 0 ? 'true' : 'false', hpEdFav: () => { if (s.hpEd) hpFavSet(s.hpEd, hlFav.indexOf(s.hpEd) < 0); },
+      hpFavNote: hlFav.length + ' of 5 colors are in the verse bar.',
+    };
+    const tgCount = t => { let n = 0; Object.keys(s.hl || {}).concat(Object.keys(s.vtags || {})).filter((r, i, a) => a.indexOf(r) === i).forEach(r => { if (tgOf(r).indexOf(t.id) >= 0) n++; }); (s.notes || []).forEach(x => { if (tgNote(x, t)) n++; }); return n; };
+    const tgHas = (r, t) => t.color ? (s.hl[r] === t.color || ((s.vtags || {})[r] || []).indexOf(t.id) >= 0) : ((s.vtags || {})[r] || []).indexOf(t.id) >= 0;
+    const tgToggle = t => { const hl = Object.assign({}, s.hl), vt = Object.assign({}, s.vtags || {}), on = selNs.every(r => tgHas(r, t));
+      selNs.forEach(r => { let a = (vt[r] || []).slice();
+        if (on) { a = a.filter(x => x !== t.id); if (t.color && hl[r] === t.color) { delete hl[r]; const nx = a.find(x => /^c:/.test(x)); if (nx) { hl[r] = nx.slice(2); a = a.filter(x => x !== nx); } } }
+        else if (t.color && !hl[r]) hl[r] = t.color;
+        else if (!(t.color && hl[r] === t.color) && a.indexOf(t.id) < 0) a.push(t.id);
+        if (a.length) vt[r] = a; else delete vt[r]; });
+      this.setState({hl:hl, vtags:vt}); };
+    const tgAdd = () => { const v = String(this.state.tagNew || '').trim().slice(0, 30); if (!v) return; const lo = v.toLowerCase();
+      const ex = tgAll.find(t => t.name.toLowerCase() === lo); const list = (s.tagList || []).slice(); if (!ex) list.push(v);
+      const t = ex || { id: 't:' + lo, name: v, color: null }; const vt = Object.assign({}, s.vtags || {}), hl = Object.assign({}, s.hl);
+      selNs.forEach(r => { if (t.color && !hl[r]) { hl[r] = t.color; return; } if (t.color && hl[r] === t.color) return; const a = (vt[r] || []).slice(); if (a.indexOf(t.id) < 0) a.push(t.id); vt[r] = a; });
+      this.setState({tagList:list, vtags:vt, hl:hl, tagNew:''}); this.toast('Tagged ' + selRef + ' ' + v); };
+    const tgVals = {
+      tagsOpen: () => this.setState({overlay:'tags', tagNew:''}), tgClose: () => this.setState({overlay:'verse', tagNew:''}),
+      tgTitle: 'Tags on ' + selRef, tgNone: tgAll.length === 0,
+      tgRows: tgAll.map(t => ({ name: t.name, n: tgCount(t), on: selNs.length && selNs.every(r => tgHas(r, t)) ? 'true' : 'false', dot: t.color ? 'background:' + hlSet[t.color] : 'background:transparent;border:1.5px dashed var(--muted)', toggle: () => tgToggle(t) })),
+      tagNew: s.tagNew || '', tgNewSet: ev => this.setState({tagNew: String(ev.target.value || '').slice(0, 30)}), tgNewKey: ev => { if (ev.key === 'Enter') { ev.preventDefault(); tgAdd(); } }, tgAdd: tgAdd,
+    };
+    const hlDots = hlFav.map(c => ({ label: 'Highlight ' + hlLbl(c), name: hlNm[c] || '', color: hlDot[c], on: selAll(s.hl, c) ? 'true' : 'false', ring: selAll(s.hl, c) ? '0 0 0 3px var(--on-bar)' : 'none',
       pick: () => { const hl = Object.assign({}, s.hl); if (selAll(hl, c)) selNs.forEach(r => delete hl[r]); else selNs.forEach(r => { hl[r] = c; }); this.setState({hl:hl}); } }));
 
     // ---------- study ----------
@@ -5143,6 +5223,29 @@ class Component extends DCLogic {
     const ownedCount = LIB.filter(l => s.owned[l.id]).length;
 
     // ---------- notes ----------
+
+    const ntVals = (() => { const o = {}; const vp = r => /^(.*\S)\s+(\d+):(\d+)$/.exec(r); const bIx = b => { const i = D.books.findIndex(x => x[0] === b); return i < 0 ? 99 : i; };
+      const ord = r => { const m = vp(r || ''); return m ? bIx(m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 9e9; };
+      const vtx = r => { const m = vp(r); if (!m) return ''; const a = chapOf(CUR, m[1], +m[2]); return a ? (a[+m[3] - 1] || '') : ''; };
+      const T = s.ntTag ? tgAll.find(t => t.id === s.ntTag) : null, K = s.ntKind || 'notes';
+      const tchips = r => tgOf(r).map(id => tgById[id]).filter(Boolean).map(t => ({ name: t.name, dot: t.color ? 'background:' + hlSet[t.color] : 'background:transparent;border:1px dashed var(--muted)' }));
+      const vItem = r => { const m = vp(r), h = s.hl[r], bm = !!(s.marks || {})[r], t = vtx(r), ks = (h ? ['hl'] : []).concat(bm ? ['bm'] : []); return { kind: 'v', ks: ks.length ? ks : ['tv'], key: r, sort: ord(r), head: r + ' \u00B7 ' + (h && bm ? 'Highlight and bookmark' : h ? (hlNm[h] ? 'Highlight' : HL_NAMES[h] + ' highlight') : bm ? 'Bookmark' : 'Tagged verse'), text: t.length > 180 ? t.slice(0, 178).replace(/\s+\S*$/, '') + '\u2026' : t, title: '', tbg: h ? hlSet[h] : 'transparent', tags: tchips(r), open: () => { if (m) this.openPassage(m[1], +m[2], +m[3]); } }; };
+      const all = [], seen = {};
+      Object.keys(s.hl || {}).concat(Object.keys(s.marks || {})).forEach(r => { if (seen[r]) return; seen[r] = 1; all.push(vItem(r)); });
+      Object.keys(s.vtags || {}).forEach(r => { if (!seen[r] && tgOf(r).length) { seen[r] = 1; all.push(vItem(r)); } });
+      (s.notes || []).forEach(n => all.push({ kind: 'nt', ks: ['nt'], key: 'n' + n.id, sort: ord(n.ref), head: (n.ref ? n.ref + ' \u00B7 ' : '') + 'Note', title: n.title || 'Untitled note', text: String(n.body || '').slice(0, 180), tbg: 'transparent', tags: (n.tags || []).map(x => { const t = tgAll.find(y => y.name.toLowerCase() === String(x).trim().toLowerCase()); return { name: String(x), dot: t && t.color ? 'background:' + hlSet[t.color] : 'background:transparent;border:1px dashed var(--muted)' }; }), open: () => this.push('note', { edit: Object.assign({}, n) }) }));
+      const inTag = it => !T || (it.kind === 'nt' ? (s.notes || []).some(n => 'n' + n.id === it.key && tgNote(n, T)) : tgOf(it.key).indexOf(T.id) >= 0);
+      const pool = all.filter(inTag), cnt = k => k === 'all' ? pool.length : pool.filter(it => it.ks.indexOf(k) >= 0).length;
+      o.ntHasTags = tgAll.length > 0;
+      o.ntTagChips = [{ id: null, name: 'All', dot: '', hasDot: false }].concat(tgAll.map(t => ({ id: t.id, name: t.name, dot: t.color ? 'background:' + hlSet[t.color] : 'background:transparent;border:1.5px dashed var(--muted)', hasDot: true }))).map(t => ({ name: t.name, dot: t.dot, hasDot: t.hasDot, cls: (s.ntTag || null) === t.id ? 'chip on' : 'chip', pressed: (s.ntTag || null) === t.id ? 'true' : 'false', pick: () => this.setState({ ntTag: t.id, ntKind: t.id && (s.ntKind || 'notes') === 'notes' && !s.ntTag ? 'all' : (s.ntKind || 'notes') }) }));
+      o.ntKindChips = [['all','Everything'],['nt','Notes'],['hl','Highlights'],['bm','Bookmarks']].map(k => { const key = k[0] === 'nt' ? 'notes' : k[0]; return { name: k[1] + ' \u00B7 ' + cnt(k[0]), cls: K === key ? 'chip on' : 'chip', pressed: K === key ? 'true' : 'false', pick: () => this.setState({ ntKind: key }) }; });
+      o.ntPlain = K === 'notes' && !T;
+      const kf = K === 'notes' ? 'nt' : K;
+      o.ntItems = o.ntPlain ? [] : pool.filter(it => kf === 'all' || it.ks.indexOf(kf) >= 0).sort((a, b) => a.sort - b.sort).slice(0, 300).map(it => Object.assign({}, it, { hasTitle: !!it.title, hasText: !!it.text, hasTags: it.tags.length > 0 }));
+      o.ntCap = T ? 'Tagged ' + T.name : (K === 'all' ? 'Everything you saved' : K === 'hl' ? 'Your highlights' : K === 'bm' ? 'Your bookmarks' : 'Your notes');
+      o.ntEmpty = !o.ntPlain && o.ntItems.length === 0;
+      o.ntEmptyTxt = T ? 'Nothing here is tagged ' + T.name + ' yet.' : K === 'hl' ? 'No highlights yet. Tap a verse and pick a color.' : K === 'bm' ? 'No bookmarks yet. Tap a verse and tap the bookmark.' : 'Nothing saved yet.';
+      return o; })();
     const groupsOf = () => {
       if (s.noteGroup === 'all') return [{name:'All notes', items:s.notes}];
       if (s.noteGroup === 'book') { const bks = []; s.notes.forEach(n => { if (bks.indexOf(n.book) < 0) bks.push(n.book); }); return bks.map(b => ({name:b, items:s.notes.filter(n => n.book === b)})); }
@@ -5231,9 +5334,9 @@ class Component extends DCLogic {
       goBack: () => { if (top === 'note' && this._nedRec) { this._nedRecThen = () => { if (this._nedEl) this.nedSave(true); else this.saveNote(); this.setState({ nedAa: false, nedMenu: false, nedTplSheet: false }); this.back(); }; this.nedRecEnd(true); return; } if (top === 'note') { if (this._nedEl) this.nedSave(true); else this.saveNote(); this.setState({ nedAa: false, nedMenu: false, nedTplSheet: false }); } this.back(); },
       // overlays
       ovMenu: ov === 'menu', ovSettings: ov === 'settings', ovPassage: ov === 'passage', ovVersion: ov === 'version', ovDisplay: ov === 'display',
-      ovVerse: ov === 'verse' && !!s.sel && s.tab === 'read' && !top, ovStudy: ov === 'study', ovTabs: ov === 'tabs', ovWidgets: ov === 'widgets', ovLibItem: ov === 'libItem', ovShare: ov === 'share',
+      ovVerse: ov === 'verse' && !!s.sel && s.tab === 'read' && !top, ovStudy: ov === 'study', ovTabs: ov === 'tabs', ovWidgets: ov === 'widgets', ovLibItem: ov === 'libItem', ovShare: ov === 'share', ovHlPick: ov === 'hlpick' && selNs.length > 0, ovTags: ov === 'tags' && selNs.length > 0,
       anyScrim: !!ov && ov !== 'verse' && ov !== 'layout',
-      closeOverlay: () => this.setState({overlay:null, sel: ov === 'verse' || ov === 'share' || ov === 'study' ? null : s.sel}),
+      closeOverlay: () => (ov === 'hlpick' || ov === 'tags') && s.sel ? this.setState({overlay:'verse', hpEdit:false, hpEd:null, tagNew:''}) : this.setState({overlay:null, sel: ov === 'verse' || ov === 'share' || ov === 'study' ? null : s.sel}),
       openMenu: () => this.setState({overlay:'menu'}),
       // home
       greeting: (() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; })(), dateLine: (() => { const d = new Date(); return d.toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + d.getDate() + ' ' + d.toLocaleDateString('en-US', { month: 'long' }); })(),
@@ -5266,6 +5369,7 @@ class Component extends DCLogic {
       prevCh: () => this.openPassage(s.book, s.ch - 1), nextCh: () => this.openPassage(s.book, s.ch + 1), pvPrev: this.chPv(-1), pvNext: this.chPv(1),
       backToJohn: () => this.openPassage('John', 3), missSave: () => { this.push('offline'); try { dlScan('BSB'); dlScan('KJV'); } catch (e) {} },
       // verse bar
+      ...hpVals, ...tgVals, ...ntVals,
       selRef: selRef, hlDots: hlDots, hlDots2: hlDots.map(d => Object.assign({}, d, {ring: d.ring === 'none' ? 'inset 0 0 0 1px rgba(0,0,0,.08)' : '0 0 0 2px var(--surface),0 0 0 4px var(--ink)'})), hlCur: selNs.some(r => !!s.hl[r]), isMarked: selAll(s.marks), notMarked: !selAll(s.marks), markPressed: selAll(s.marks) ? 'true' : 'false', markLabel: selAll(s.marks) ? 'Remove bookmark' : 'Bookmark',
       vMoreOn: !!s.vmore, vMoreLbl: s.vmore ? 'Less' : 'More', vMoreToggle: () => this.setState({vmore: !s.vmore}),
       extendSel: () => { if (selN && selEnd < vs.length) this.setState({selR:{a:selN, b:selEnd + 1}}); },
@@ -5413,7 +5517,7 @@ class Component extends DCLogic {
           for (const id of Object.keys(j.works || {})) { const w = j.works[id]; if (!w || !Array.isArray(w.secs) || !/^[\w-]{1,64}$/.test(id)) continue; w.secs.forEach(sc => { if (Array.isArray(sc.parts)) sc.parts = sc.parts.map(p => typeof p === 'string' ? nedClean(p) : ''); if (typeof sc.title !== 'string') sc.title = ''; if (typeof sc.txt !== 'string') sc.txt = ''; }); if (w.cover && !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+$/.test(w.cover)) w.cover = null; try { await VDB.put('works', id, w); } catch (e) {} }
           Object.keys(j.local || {}).forEach(k => { if (k.indexOf('verbo-') !== 0 || j.local[k] == null) return; let have = null; try { have = localStorage.getItem(k); } catch (e) {}
             if (k === 'verbo-read' && have) { try { const a = JSON.parse(have) || {}, b = JSON.parse(j.local[k]) || {}, DEF = { fs: 18, font: 'Literata', spacing: 'comfortable', vnums: true, red: true };
-              a.hl = Object.assign({}, b.hl || {}, a.hl || {}); a.marks = Object.assign({}, b.marks || {}, a.marks || {});
+              a.hl = Object.assign({}, b.hl || {}, a.hl || {}); a.marks = Object.assign({}, b.marks || {}, a.marks || {}); a.hlNames = Object.assign({}, b.hlNames || {}, a.hlNames || {}); a.vtags = Object.assign({}, b.vtags || {}, a.vtags || {}); a.tagList = (Array.isArray(a.tagList) ? a.tagList : []).concat((Array.isArray(b.tagList) ? b.tagList : []).filter(t => !(a.tagList || []).some(x => String(x).toLowerCase() === String(t).toLowerCase()))); if (!Array.isArray(a.hlFav) && Array.isArray(b.hlFav)) a.hlFav = b.hlFav;
               Object.keys(DEF).forEach(f => { if ((a[f] === undefined || a[f] === DEF[f]) && b[f] !== undefined) a[f] = b[f]; });
               if ((!a.book || (a.book === 'John' && +a.ch === 3)) && b.book) { a.book = b.book; a.ch = b.ch; a.v = b.v; }
               localStorage.setItem(k, JSON.stringify(a)); } catch (e) {} return; }
@@ -5432,7 +5536,7 @@ class Component extends DCLogic {
       peopleHits: peopleHits, hasPeopleHits: peopleHits.length > 0, bookHits: bookHits, hasBookHits: bookHits.length > 0, noteHits: noteHits, hasNoteHits: noteHits.length > 0, libHits: libHits, hasLibHits: libHits.length > 0,
       noHits: q.length > 0 && !ref && !wordHits.length && !verseHits.length && !peopleHits.length && !libHits.length && !bookHits.length && !noteHits.length, showFilters: q.length > 0 && !ref,
       // notes
-      noteGroups: noteGroups, noteMore: noteMore, noteMoreL: noteMoreL, noteMoreGo: noteMoreGo, hasNotes: s.notes.length > 0, noNotes: s.notes.length === 0, noteSeg: noteSeg,
+      noteGroups: noteGroups, ntPlainOff: !ntVals.ntPlain, noteMore: noteMore, noteMoreL: noteMoreL, noteMoreGo: noteMoreGo, hasNotes: s.notes.length > 0, noNotes: s.notes.length === 0, noteSeg: noteSeg,
       newNote: () => { try { if (document.activeElement) document.activeElement.blur(); const t = document.createElement('input'); t.id = 'vb-kb'; t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1; t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0'; document.body.appendChild(t); t.focus(); setTimeout(() => { if (t.isConnected) t.remove(); }, 3000); } catch (e) {} this.push('note', {edit:{id:'n' + Date.now().toString(36), title:'', body:'', html:'', ref:'', book:'Other', method:'Blank', tags:[], when:'Just now', tplAuto: this.ntbPrefs().defBible}, nextId:s.nextId + 1, nedStatus:'', nedAa:false, nedMenu:false}); },
       eTitle: e.title, eBody: e.body, hasEQuote: !!e.quote, eQuote: e.quote || '', eOpenBook: () => this.noteOpenBook(e), eRef: e.ref || 'No passage', methods: methods,
       onETitle: (ev) => { this.setState({edit:Object.assign({}, this.state.edit, {title: ev.target.value})}); this.nedDirty(true); },

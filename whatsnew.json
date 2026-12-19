@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-78-tags",
+   "date": "2026-12-19",
+   "title": "More highlight colors and tags",
+   "items": [
+    "13 highlight colors in three sets: Soft, Bold and Earth. Tap Colors in the verse bar to see them all.",
+    "Give a color a name, like Promises or Prayer, and pick the 5 colors that show in the verse bar.",
+    "Tags: tap Tags in the verse bar to tag a verse. A tag with a color also highlights the verse.",
+    "Notes now shows your highlights and bookmarks too, and you can filter everything by tag.",
+    "Memorize is now under More in the verse bar."
+   ]
+  },
+  {
    "v": "v3-proto-77-bookmark",
    "date": "2026-12-19",
    "title": "Easier to see a bookmark",
