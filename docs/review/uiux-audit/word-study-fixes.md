@@ -94,3 +94,9 @@ After: a fade and an arrow on each side that has more tabs, and the selected tab
 Before: the sheet changed height with each tab (Meaning 59%, Related 34%). After: 88% on every tab, 50% when lowered, with tab arrows.
 
 ![Before and after](img/word-sheet/height-before-after.png)
+
+## Cross-ref and event drawer (PR into v3)
+
+Before: tapping a cross-ref or an event closed the Study drawer and jumped to the chapter; an event had no way back. After: a small verse drawer over the Study drawer, with arrows through the list, Open chapter, and Back to the same tab.
+
+![Cross-ref drawer](img/xref/xref-drawer.png) ![Event drawer](img/xref/event-drawer.png)
