@@ -73,7 +73,7 @@ Contrast (checked): ref 8.15 and 9.12, ent 6.16 and 9.71, word 10.6 and 10.8, on
 | Role | Font | Size and weight |
 |---|---|---|
 | UI text | Inter | 14 regular for body rows, 15 for pills, 16 for list rows |
-| Labels | Inter | 12, 600, letter-spacing .06em, uppercase, `muted` |
+| Labels | Inter | 14, 600, proper case (never uppercase), `muted` |
 | Page and sheet titles | Literata | 600, 19 to 22. Hero title 30 |
 | Reading text (Bible) | Literata (also Lora, Atkinson Hyperlegible, set by the user) | User sized |
 | Reading text (books) | `readFont` from Aa settings, Literata default | User sized, line height about 1.6 |
@@ -447,7 +447,7 @@ Added December 19, 2026.
 - Sources line at the bottom of each page in muted 12px.
 
 ### Concordance
-- Tabs English, Hebrew, Greek as chips. English: A–Z strip, rows "WORD {count}". Word entry: big uppercase word with the count in braces, filter chips by original word, then verse lines with a Strong's chip on the right in word color.
+- Tabs English, Hebrew, Greek as chips. English: A–Z strip, rows "Word {count}". Word entry: big word in proper case with the count in braces, filter chips by original word, then verse lines with a Strong's chip on the right in word color.
 - Hebrew and Greek: chips "By number" (ranges of 500) and "A–Z". Dictionary entry: Strong's label, the word large in word color, transliteration and gloss, Meaning card, "How the KJV translates it" chips, "Every use" list.
 
 ### Topics
@@ -493,3 +493,11 @@ Added December 19, 2026.
 - Reference links from Harmony, profiles and Concordance open the reader with a Back button to where you were.
 - Concordance: no letter grid. A right-edge index (A–Z, or number range starts for Hebrew and Greek) in primary at 10.5 px; the current letter is a filled pill. Sliding shows a 76 px round letter bubble on `--bar`. A pinned letter header sits above the list, and a "Next: B" link ends each letter.
 - Dictionary words show in proper case (Aaron, Abase), not capitals.
+
+## Search round 3 (December 19, 2026)
+- No uppercase text anywhere. Labels and section names use proper case, such as "Section headings · 13".
+- Suggestions: a white card under the box, 20 px corners, rows 60 px with a round 38 px icon. Person `primary` on `tint`, place `ent`, event `link`, topic `word`, heading and search on `chip`. The typed letters are bold. The last row "See all results for …" sits on `chip`. The results behind are covered by `bg` until the list closes.
+- Best match card: label "Best match" in `primary`, name in Literata 24, kind line muted, two fact tiles on `chip`, pills Open profile (primary), Family · n, Map. One line of buttons, no wrapping.
+- Did you mean card: same card, label "Did you mean Elijah?", one plain sentence, Search pill (primary), profile pill, then a link "Every use of Elias in the KJV ›".
+- Empty Search: the Pick up where you left off card (#B42D4E, white text, white Read pill), Recent, From <chapter>, Try. Chips wrap.
+- Bible results: a two-part switch Best match or Bible order, then book group chips with counts. One X in the search box.
