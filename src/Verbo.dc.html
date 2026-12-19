@@ -3461,14 +3461,10 @@ class Component extends DCLogic {
   bkAgo(ms) { if (!ms) return ''; const d = Math.floor((Date.now() - ms) / 864e5), h = Math.floor((Date.now() - ms) / 36e5), m = Math.floor((Date.now() - ms) / 6e4); return d >= 2 ? d + ' days ago' : d === 1 ? 'yesterday' : h >= 1 ? h + (h === 1 ? ' hour ago' : ' hours ago') : m >= 1 ? m + ' min ago' : 'just now'; }
   // Everything in one object; imported Bibles and books only when asked (they can be large).
   bkKeys() { return ['nl', 'hl', 'hlT', 'ph', 'bm', 'markT', 'ink', 'mem', 'cards', 'prBest', 'tpls', 'tplDefault', 'plans', 'shelf', 'recentStudy', 'jpPen', 'jpHi', 'jpEr', 'jpFav', 'mkColor', 'mkStyle', 'marks', 'marginNotes', 'folders', 'jpLay', 'jpPaper', 'inkDays', 'hlKey', 'topics', 'hlTop', 'trash']; }
-  async bkCollect() {
+  async bkCollect(sync = false) {
     await this._bibReady; await this._mkReady;
-    const s0 = this.st(), keys = this.bkKeys(), data = {}, books = !!s0.bkBooks, notes = s0.bkFiles !== false;
-    keys.forEach(k => { if (s0[k] !== undefined) data[k] = s0[k]; });
-    if (books) { data.imports = s0.imports || []; data.myBibles = s0.myBibles || []; }
-    // Keep a consistent snapshot as file reads yield, and include files
-    // belonging to recently deleted notes as well as active notes.
-    const snapshot = JSON.parse(JSON.stringify(data)), required = this.backupReferenceIds(snapshot,notes,books);
+    const s0 = this.st(), books = !!s0.bkBooks, notes = sync || s0.bkFiles !== false;
+    const snapshot = this.bkSnapshot(), required = this.backupReferenceIds(snapshot,notes,books);
     const optional = books ? (snapshot.imports || []).filter(r => required.has(r.id)).map(r => 'cx:' + r.id) : [];
     const files = [];
     if (required.size || optional.length) {
@@ -3485,6 +3481,12 @@ class Component extends DCLogic {
   }
   // ---- Sync between devices through one encrypted file ("Verbo backup latest.verbo").
   // Three-way merge: what this device has, what the file has, and what the file had when this device last read or wrote it.
+  bkSnapshot() {
+    const s0=this.st(),data={};
+    this.bkKeys().forEach(k=>{if(s0[k]!==undefined)data[k]=s0[k];});
+    if(s0.bkBooks){data.imports=s0.imports||[];data.myBibles=s0.myBibles||[];}
+    return JSON.parse(JSON.stringify(data));
+  }
   syName() { return 'Verbo backup latest.verbo'; }
   syLS(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, String(v)); } catch (e) {} return null; }
   syHash(v) { const s = JSON.stringify(v === undefined ? null : v); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length.toString(36); }
@@ -3642,24 +3644,51 @@ class Component extends DCLogic {
       const obj = await this.syOpenKey(j); if (obj) { this.syApply(obj); return; }
       this._bkLocked = j; this._sySync = true; this.setState({ bkStep: 'unlock', bkSecret: '', bkErr: '' }); }); });
   }
+  // Prepared exports are immutable snapshots; the dirty timestamp alone
+  // cannot detect edits made within its throttle window or key changes.
+  syReadyValid(R) {
+    return !!(R&&R.file&&R.key===this.bkKey()&&!this._syUnconfirmedKeys?.size&&!this._syApplyingBusy&&!this._bkRestoring&&R.sig===JSON.stringify(this.bkSnapshot()));
+  }
   async syPrepare() {
-    if (!this.bkKey() || this._syPrep) return; const d0 = Number(this.syLS('verbo2.sydirty') || 0), pr = this._syReady;
-    if (pr && pr.at >= d0 && pr.key === (this.bkKey() || {}).wrapP) return;
-    this._syPrep = true;
-    try { const at = Date.now(), obj = await this.bkCollect(), sealed = await this.bkSealFile(obj), body = JSON.stringify(sealed);
-      let file = null; for (const ty of ['application/octet-stream', 'text/plain']) { try { const f = new File([body], this.syName(), { type: ty }); if (!file) file = f; if (navigator.canShare && navigator.canShare({ files: [f] })) { file = f; file._share = true; break; } } catch (e) {} }
-      this._syReady = { at: at, key: (this.bkKey() || {}).wrapP, file: file, data: obj.data, share: !!(file && file._share) }; } catch (e) {}
-    this._syPrep = false; this.setState({ syTick: Date.now() });
+    const key=this.bkKey();
+    if(!key||this._syPrep||this._syApplyingBusy||this._bkRestoring||this._syUnconfirmedKeys?.size)return;
+    if(this.syReadyValid(this._syReady))return;
+    this._syReady=null;this._syPrep=true;
+    try {
+      const at=Date.now(),obj=await this.bkCollect(true),sig=JSON.stringify(obj.data);
+      if(this.bkKey()!==key)return;
+      const sealed=await this.bkSealFile(obj),body=JSON.stringify(sealed);
+      if(this.bkKey()!==key||sig!==JSON.stringify(this.bkSnapshot())||this._syApplyingBusy||this._bkRestoring)return;
+      let file=null;
+      for(const ty of ['application/octet-stream','text/plain']){
+        try {const f=new File([body],this.syName(),{type:ty});if(!file)file=f;if(navigator.canShare&&navigator.canShare({files:[f]})){file=f;file._share=true;break;}}catch(e){}
+      }
+      if(file)this._syReady={at,key,file,data:obj.data,sig,share:!!file._share};
+    } catch(e) {} finally { this._syPrep=false;this.setState({syTick:Date.now()}); }
   }
-  sySaved(data0) { const data = {}; this.syKeys().forEach((k) => { if (data0[k] !== undefined) data[k] = data0[k]; }); this.syBaseSet(this.syBaseOf(data)); const now = Date.now(); this.syLS('verbo2.sylast', now); this.syLS('verbo2.syon', 1); this.syLS('verbo2.sydirty', null); try { window.localStorage.setItem('verbo2.bklast', String(now)); } catch (e) {} this.setState({ syTick: now }); }
+  sySaved(data0) {
+    const data={};this.syKeys().forEach(k=>{if(data0[k]!==undefined)data[k]=data0[k];});
+    const base=this.syBaseOf(data),now=Date.now(),ahead=!this.syBaseEq(this.syBaseOf(this.syLocal()),base);
+    // A confirmed folder snapshot can be older than current local edits.
+    // Keep the later edits dirty rather than blindly acknowledging them.
+    if(!this.syBaseSet(base)||!this.syMarker('verbo2.sylast',now)||!this.syMarker('verbo2.syon',1)||!this.syMarker('verbo2.sydirty',ahead?now+1:null)||!this.syMarker('verbo2.bklast',now))return false;
+    this._syReady=null;
+    if(ahead)this.bkDirty();
+    this.setState({syTick:now});return true;
+  }
   sySave() {
-    if (!this.bkKey()) { this.setState({ bkStep: 'setup' }); this.say('First set a backup password'); return; }
-    const R = this._syReady, d0 = Number(this.syLS('verbo2.sydirty') || 0);
-    if (!R || R.at < d0) { this.say('Getting the file ready… tap again in a moment'); this.syPrepare(); return; }
-    if (R.share && navigator.share) { navigator.share({ files: [R.file], title: 'Verbo sync' }).then(() => { this.sySaved(R.data); this.say('Saved. Your other devices can get these changes from that file.'); }).catch(() => {}); return; }
-    this.fileOut(R.file, this.syName()); this.sySaved(R.data); this.say('Saved to Downloads. Move it to the folder your other devices use.');
+    if(!this.bkKey()){this.setState({bkStep:'setup'});this.say('First set a backup password');return;}
+    const R=this._syReady;
+    if(!this.syReadyValid(R)){this._syReady=null;this.say('Getting the latest file ready… tap again in a moment');this.syPrepare();return;}
+    // A share sheet or download request cannot prove a durable file in the
+    // chosen folder. Do not clear the baseline/dirty markers until readback.
+    if(R.share&&navigator.share){
+      navigator.share({files:[R.file],title:'Verbo sync'}).then(()=>this.say('File shared. Confirm it in your sync folder using Get changes.')).catch(()=>{});return;
+    }
+    this.say('Download requested. Save the file in your sync folder, then use Get changes to confirm it.');
+    this.fileOut(R.file,this.syName());
   }
-  // Computers with folder access: read the folder's file when Verbo opens or comes back, and before writing it.
+    // Computers with folder access: read the folder's file when Verbo opens or comes back, and before writing it.
   // Return proof of the precise remote snapshot, not a false value that
   // conflates absent, unreadable, denied, wrong-password and failed sync.
   async syFolderRead(quiet) {
@@ -3683,8 +3712,27 @@ class Component extends DCLogic {
         if (r.added+r.changed+r.removed) this.say('Synced from “'+h.name+'”');
         if (r.ahead) this.bkDirty();
       }
-      return {h,key,missing:false,hash,modified:f.lastModified};
+      return {h,key,missing:false,hash,modified:f.lastModified,obj};
     } catch(e) { return null; }
+  }
+    // Legacy folder archives can also contain user-owned books/translations
+  // outside the sync merge's scope. Never replace an archive with a copy
+  // that drops one of its original payloads or unmerged book records.
+  bkFolderRetains(proof,next) {
+    if(proof.missing)return true;
+    const old=proof.obj;if(!old||!old.data||!next||!next.data)return false;
+    for(const k of ['imports','myBibles']){
+      const before=old.data[k]||[],after=next.data[k]||[];
+      if(!Array.isArray(before)||!Array.isArray(after))return false;
+      for(const record of before)if(!after.some(r=>r&&record&&r.id===record.id&&JSON.stringify(r)===JSON.stringify(record)))return false;
+    }
+    for(const f of old.files||[]){
+      if(!(next.files||[]).some(n=>n&&f&&n.id===f.id&&(n.type||'')===(f.type||'')&&n.data===f.data))return false;
+    }
+    // Recent reading lists are device-local, not part of the sync merge.
+    // Carry the existing archive's copies forward instead of erasing them.
+    for(const k of ['shelf','recentStudy'])if(Object.prototype.hasOwnProperty.call(old.data,k))next.data[k]=old.data[k];
+    return true;
   }
   async bkFolderHash(text) {
     const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)));
@@ -3711,7 +3759,9 @@ class Component extends DCLogic {
       if ((await h.queryPermission({mode:'readwrite'}))!=='granted') { this.setState({bkDirOk:false});return; }
       const proof=await this.syFolderRead(true);
       if (!proof || this._syUnconfirmedKeys?.size) throw Error('remote backup unreadable');
-      const obj=await this.bkCollect(), sealed=await this.bkSealFile(obj);
+      const obj=await this.bkCollect(true);
+      if (!this.bkFolderRetains(proof,obj)) throw Error('remote backup contains unmerged files or books');
+      const sealed=await this.bkSealFile(obj);
       const body=JSON.stringify(sealed);
       // The existing file may have changed while encryption/collection was
       // running. Never use an unreadable/newer remote file as a write target.
@@ -3723,8 +3773,8 @@ class Component extends DCLogic {
       await w.write(new Blob([body],{type:'application/octet-stream'}));await w.close();w=null;
       const confirmed=await fh.getFile(), expected=await this.bkFolderHash(body);
       if(await this.bkFolderHash(await confirmed.text())!==expected)throw Error('could not confirm folder bytes');
+      if(this._bkDir!==h||this.bkKey()!==key||!this.sySaved(obj.data))throw Error('could not confirm sync markers');
       this._syFolderHash=expected;this.syLS('verbo2.sydirseen',confirmed.lastModified);
-      this.sySaved(obj.data);
       const now=Date.now();try{window.localStorage.setItem('verbo2.bklast',String(now));}catch(e){}
       this.setState({bkDirAt:now,bkDirOk:true});if(loud)this.say('Encrypted copy saved in “'+h.name+'”');
     } catch(e) {

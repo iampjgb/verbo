@@ -173,7 +173,7 @@ async function generated(){
 // #61 manual restore: failure must not mutate metadata, replace a committed
 // attachment, advance the preview, or populate the volatile file cache.
 async function backupRestore(s,min){
-  const methods=between(s,'backupFileId(id) {',min?'inkPng(a){':'inkPng(pg) {')+between(s,'async bkCollect() {','syName()');
+  const methods=between(s,'backupFileId(id) {',min?'inkPng(a){':'inkPng(pg) {')+between(s,'async bkCollect(sync = false) {','syName()');
   const app=vm.runInNewContext('new (class { '+methods+' })()', {Blob,atob,verboBuiltinRecords:[{id:'verbo-actual-preload-v1'}]});
   let outcome='success', commits=0, beforeWrite=null;
   const old=new Blob(['prior'],{type:'text/plain'}), oldId='f-prior';
@@ -265,6 +265,8 @@ async function backupRestore(s,min){
   await assert.rejects(app.bkCollect(),/missing backup file/);
   backupState.bkFiles=false;backupState.bkBooks=false;
   const metadataOnly=await app.bkCollect();assert.equal(metadataOnly.files.length,0);assert.equal(metadataOnly.data.trash.length,1);
+  backupState.trash[0].note.files=[{id:'one'}];
+  const syncArchive=await app.bkCollect(true);assert.equal(syncArchive.files.map(f=>f.id).sort().join(','),'f-prior,one');
   app.st=savedState;app.bkKeys=()=>['nl','imports'];
   // A text-only legacy backup remains compatible without opening a file DB.
   app.fdb=async()=>{throw Error('no database')};
@@ -289,7 +291,7 @@ async function backupFolderGuard(s,min){
     if(!exists){if(opts?.create){exists=true;body='';modified++;}else throw Object.assign(Error('missing'),{name:'NotFoundError'});}
     return fh;
   }};
-  Object.assign(A,{_bkDir:h,bkKey:()=>key,syName:()=>'backup.verbo',syLS:(k,v)=>v===undefined?ls.get(k):ls.set(k,v),syOpenKey:async()=>wrong?null:{data},syApply:async()=>failedApply?null:{added:0,changed:0,removed:0,ahead:false},bkDirty(){},say(m){this.message=m},setState(){},bkCollect:async()=>{if(changeDuringCollect){body='changed during collection';modified++;}return{data}},bkSealFile:async()=>replacement,sySaved:()=>{saves++}});
+  Object.assign(A,{_bkDir:h,bkKey:()=>key,syName:()=>'backup.verbo',syLS:(k,v)=>v===undefined?ls.get(k):ls.set(k,v),syOpenKey:async()=>wrong?null:{data},syApply:async()=>failedApply?null:{added:0,changed:0,removed:0,ahead:false},bkDirty(){},say(m){this.message=m},setState(){},bkCollect:async()=>{if(changeDuringCollect){body='changed during collection';modified++;}return{data}},bkSealFile:async()=>replacement,sySaved:()=>{saves++;return true}});
   const blocked=async()=>{const previous=body,before=writes,prior=saves;await A.bkFolderWrite(true);assert.equal(writes,before);assert.equal(saves,prior);assert.equal(body,previous);assert.match(A.message,/not overwritten/);};
   wrong=true;await blocked();wrong=false;
   body='not a backup';await blocked();body=valid;
@@ -301,6 +303,15 @@ async function backupFolderGuard(s,min){
   await A.bkFolderWrite(true);assert.equal(writes,1);assert.equal(saves,1);assert.deepEqual(JSON.parse(body),replacement);
   exists=false;await A.bkFolderWrite(true);assert.equal(writes,2);assert.equal(saves,2);assert.deepEqual(JSON.parse(body),replacement);
   failAfterClose=true;await A.bkFolderWrite(true);assert.equal(writes,3);assert.equal(saves,2);assert.match(A.message,/Couldn’t confirm/);
+  // Guard against replacing the only archived original when folder sync
+  // omits books, local translations, or removed note payloads.
+  const original={id:'original',type:'application/pdf',data:'YWJj'},remoteBook={id:'book',kind:'pdf'},remoteBib={id:'local:fixture',abbr:'LOCAL'};
+  const proof={missing:false,obj:{data:{imports:[remoteBook],myBibles:[remoteBib],shelf:['prior']},files:[original]}};
+  assert.equal(A.bkFolderRetains(proof,{data:{},files:[original]}),false);
+  assert.equal(A.bkFolderRetains(proof,{data:{imports:[remoteBook],myBibles:[remoteBib]},files:[]}),false);
+  assert.equal(A.bkFolderRetains(proof,{data:{imports:[remoteBook],myBibles:[remoteBib]},files:[{...original,data:'ZGVm'}]}),false);
+  const retained={data:{imports:[remoteBook],myBibles:[remoteBib],shelf:['current']},files:[original]};
+  assert.equal(A.bkFolderRetains(proof,retained),true);assert.equal(retained.data.shelf[0],'prior');
   console.log((min?'bundle':'source')+': folder unreadable/wrong-key/failed-apply guard, changed while preparing/writer-open, explicit absence and committed-byte confirmation passed');
 }
 
@@ -371,4 +382,34 @@ async function syncGuard(s,min){
   console.log((min?'bundle':'source')+': sync missing/aborted files, overlapping selection, concurrent local edit, dual-store failure, IDB-only retry, pen-store failure, unchanged baseline/key and cancellation passed');
 }
 
-(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await backupFolderGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupFolderGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await syncGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await syncGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});
+async function outgoingSyncGuard(s,min){
+  const methods=between(s,'bkSnapshot() {',min?'syName(){':'syName() {')+
+    between(s,min?'syName(){':'syName() {',min?'async syOpenKey(a){':'async syOpenKey(f)')+
+    between(s,'syReadyValid(R) {','async syFolderRead(quiet) {')+
+    between(s,'syMarker(k,v) {','// Bring in another');
+  const stored=new Map(),state={nl:[{id:'first',updated:1}],bkBooks:false},key={dk:'one'};
+  const window={localStorage:{getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.set(k,String(v)),removeItem:k=>stored.delete(k)}};
+  let shared=0,downloads=0,hold=null,collectFlag=null;
+  const navigator={canShare:()=>true,share:async()=>{shared++;}};
+  const A=vm.runInNewContext('new (class { '+methods+' })()',{window,navigator,File});
+  Object.assign(A,{_bkKey:key,bkKey:()=>A._bkKey,st:()=>state,bkKeys:()=>['nl'],setState:p=>Object.assign(state,p),say(m){A.message=m;},
+    bkCollect:async flag=>{collectFlag=flag;return {data:A.bkSnapshot(),files:[]};},
+    bkSealFile:async obj=>{if(hold)await hold;return {data:obj.data};},fileOut(){downloads++;},bkDirty(){A.dirtyScheduled=true;}});
+  let release;hold=new Promise(r=>release=r);const pending=A.syPrepare();await new Promise(r=>setImmediate(r));
+  state.nl.push({id:'new-while-preparing'});release();await pending;hold=null;
+  assert.equal(A._syReady,null);assert.equal(collectFlag,true);
+  await A.syPrepare();assert.ok(A.syReadyValid(A._syReady));
+  const original=A._syReady.data;A.syMarker('verbo2.sydirty',17);
+  state.nl.push({id:'latest'});
+  assert.equal(A.syReadyValid(A._syReady),false);
+  A.sySave();assert.equal(shared,0);assert.equal(downloads,0);assert.equal(stored.get('verbo2.sydirty'),'17');
+  await new Promise(r=>setImmediate(r));assert.ok(A.syReadyValid(A._syReady));
+  A.sySave();await new Promise(r=>setImmediate(r));assert.equal(shared,1);assert.equal(stored.get('verbo2.sydirty'),'17');assert.equal(stored.has('verbo2.sybase.v1'),false);
+  A._syReady.share=false;A.sySave();assert.equal(downloads,1);assert.equal(stored.get('verbo2.sydirty'),'17');
+  assert.ok(A.sySaved(original));assert.ok(Number(stored.get('verbo2.sydirty'))>Number(stored.get('verbo2.sylast')));assert.ok(A.dirtyScheduled);
+  const newest=A.bkSnapshot();assert.ok(A.sySaved(newest));assert.equal(stored.has('verbo2.sydirty'),false);
+  await A.syPrepare();assert.ok(A.syReadyValid(A._syReady));A._bkKey={dk:'different'};assert.equal(A.syReadyValid(A._syReady),false);
+  console.log((min?'bundle':'source')+': outbound stale preparation/key, no unconfirmed share/download acknowledgement, and newer edits remain dirty after confirmed older snapshot passed');
+}
+
+(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await backupFolderGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupFolderGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await syncGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await syncGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await outgoingSyncGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await outgoingSyncGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});
