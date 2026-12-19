@@ -2,6 +2,25 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-67-study-tabs",
+   "date": "2026-12-19",
+   "title": "Study drawer tabs and height",
+   "items": [
+    "The Study tabs fade at the edge, with arrows, when there are more tabs to see.",
+    "The tab you're on always scrolls into view.",
+    "Drag the Study drawer down to half the screen, with the colors still there. Drag further to close it."
+   ]
+  },
+  {
+   "v": "v3-proto-66-update-switch",
+   "date": "2026-12-19",
+   "title": "Update switches over every time",
+   "items": [
+    "Update shows Updating straight away.",
+    "If your phone does not switch to the new version within a few seconds, Verbo loads it fresh. Your notes and saved books stay."
+   ]
+  },
+  {
    "v": "v3-proto-65-updates",
    "date": "2026-12-19",
    "title": "Updates you can always reach",
