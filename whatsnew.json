@@ -2,6 +2,36 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-75-commentaries",
+   "date": "2026-12-19",
+   "title": "Two more commentaries",
+   "items": [
+    "Scofield Reference Notes (1917): short notes on key verses and words in every book.",
+    "Spurgeon's Treasury of David on every psalm, with his exposition and notes from older writers.",
+    "Pick them in Split view, find them in the Study drawer's Commentary tab, or read them in the Library."
+   ]
+  },
+  {
+   "v": "v3-proto-74-endless-reading",
+   "date": "2026-12-19",
+   "title": "Keep scrolling from chapter to chapter",
+   "items": [
+    "The Bible reader scrolls on into the next chapter, and back into the one before, with no buttons to tap. It carries on across books, like Genesis 50 into Exodus 1.",
+    "The chapter name at the top follows the chapter you are reading, and Continue reading remembers it.",
+    "Works in Single, Compare and Split view. Swiping left or right still turns the page."
+   ]
+  },
+  {
+   "v": "v3-proto-73-matthew-henry",
+   "date": "2026-12-19",
+   "title": "Matthew Henry on every chapter",
+   "items": [
+    "Matthew Henry's Concise Commentary now covers every chapter of the Bible, in Split view, in the Study drawer's Commentary tab and in the Library.",
+    "The Strong's list in the Library now has every Greek and Hebrew word, most used first. Search it by spelling, meaning or number.",
+    "Removed leftover test wording from a few screens."
+   ]
+  },
+  {
    "v": "v3-proto-72-search-words-dates",
    "date": "2026-12-19",
    "title": "Search finds Greek and Hebrew words and dates",
