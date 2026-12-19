@@ -1,6 +1,6 @@
 # P3 items and fact-check data: before and after
 
-Pull request #89 into `v3` (branch `audit-p3-data`). Not merged and not published.
+Pull request #89 into `v3` (branch `audit-p3-data`). Merged and published on Dec 19.
 
 Before is `v3` at `86d6133` (PR #88 merged). After is the branch. Every check used the same steps on both, in a simulated iPhone 14. A crawl of the 42 main screens on iPhone 14 and Pixel 7 sizes found no page errors and no sideways scrolling.
 
