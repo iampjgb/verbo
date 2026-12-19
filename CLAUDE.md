@@ -61,12 +61,18 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
   - Years from Theographic (`data/fact.json`, `data/prof.json`, `data/harmony.json`) are astronomical: 0 is 1 BC, -4003 is 4004 BC. Show them with `pgYear`, `pgSpan` or `stYear`, never as `-y` with BC.
   - 64 places in `data/bsb/` had words under the wrong verse number (Numbers, Joshua, 1 Chronicles, Ezra and others). `build/bsb_verses.py` checks a rebuilt `data/bsb` against the BSB USFM and must print `runs 0`.
 
+## Updates and What's new (added December 19, 2026)
+
+- Every time `VERSION` in `sw.js` changes, add an entry at the top of `whatsnew.json`: `v` (the new VERSION), `date`, `title` and `items`, in plain words for the person using the app. About and sources shows the newest three under Updates, and the update bar shows the newest title.
+- The update bar (`updBar`, `.updbar`) sits at z-index 88, above pages (40) and drawers (60 to 81), and below the toast (90). Keep it above them, or Update can't be tapped from About and sources or with a drawer open.
+- The running version comes from the service worker (`verGet`, message `{type:'version'}`); `sw.js` fetches `whatsnew.json` and itself from the network first.
+
 ## Quick check
 
 Run in the v3 folder. Every line must print 1 or more.
 
 ```
-for k in vwKeep wsRows wsId lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
-grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # must print 66
+for k in verGet wnLoad updBar vwKeep wsRows wsId lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
+grep -c "whatsnew.json" sw.js; grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # must print 66
 ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb | wc -l; ls data/conc/g | wc -l; grep -c "data/heads.json" sw.js; grep -c "data/prof.json" sw.js; grep -c "data/map/base.json" sw.js; grep -c "data/map/anc.json" sw.js; ls data/sum | wc -l; ls data/topics/v | wc -l; ls data/conc/en | wc -l; grep -c "data/harmony.json" sw.js   # 66, 66, 66, 46, 25 or more, 1
 ```
