@@ -226,3 +226,13 @@ Built from the approved mockups (parallels, concordance, charts, topics, global 
 ## UI round 1 (December 19, 2026)
 - Applied from branch `ui-proposals` (spec in `docs/ui-proposals/README.md` there), merged on top of PR 88 to 90. Where PR 88 to 90 already fixed an item (Home date and greeting, Continue reading, missing-verse note, "John has 21 chapters"), their version was kept.
 - Added: welcome card remembered (`verbo-welcomed`), Calendar date (`calToday`), Continue card `#B42D4E` at full white, verse bar hides Memorize and Copy under 375 px, long note titles wrap, one rounded search focus ring (`.srchbox`), template pickers at 16 px, "NT coins" and "OT weights", verse step in Go to passage (`pVerseStep`), "Save all books for offline" in the offline search banner, search tip apostrophes fixed.
+
+## Search round 3 (December 19, 2026)
+- Suggestions while typing: after 2 letters a list drops under the box. Order: the top person, place or event, a topic, the other names, one section heading, then See all results. Tapping a name opens its profile. Enter, the background, the X or See all closes it (`xSearchMore`, state `gsSug`).
+- Best match card: shows only for an exact full name, or an alias that one person has, so "john" shows no card. Facts: Lived or When, In the Bible. Buttons: Open profile, Family with count, Map (birth place for people, place itself for places). People and places then moves to the top and leaves out that name.
+- Greek spellings in the KJV New Testament (Elias, Esaias, Eliseus, Jeremias, Osee, Noe, Sara, Agar, Rachab, Booz, Ozias, Ezekias, Josias, Achaz, Manasses, Roboam, Gedeon, Jephthae, Melchisedec, Thara, Phares, Esrom, Naasson, Messias): a "Did you mean" card with the KJV count from `data/conc/en-index.json`, Search, profile and every use in the KJV.
+- Empty screen: Pick up where you left off (reader book and chapter), Recent, From <chapter> (top people and places from `data/vix.json` and the chapter's section headings), Try. The long help text is gone.
+- Bible results (Bible chip): Best match or Bible order, book groups Law, History, Poetry, Prophets, Gospels, Acts, Paul's letters, Other letters, Revelation with counts; "Whole phrase first" when the phrase leads. Highlight marks only word starts, and only the whole phrase when a verse has it. The testament chips were replaced by the book groups.
+- The browser's own clear button in the search box is hidden, so there is one X.
+- Proper case: `.lbl`, `.hmph`, `.hmg b` and `.ntpl-hn` no longer use uppercase.
+- Known: test t7 (note editor undo toast) also fails on the version before this change.
