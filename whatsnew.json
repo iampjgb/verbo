@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-95-pillsall",
+   "date": "2026-12-20",
+   "title": "Search filters work while you type",
+   "items": [
+    "The filter pills under the search bar now stay in view while you type, above the suggestions.",
+    "Picking a pill, like People or Topics, narrows the suggestions to that kind too.",
+    "In the Library, the search box and its filters stay at the top as you scroll.",
+    "When adding a link to a note, the All and This book filters sit right under the search box."
+   ]
+  },
+  {
    "v": "v3-proto-94-lifeparts",
    "date": "2026-12-20",
    "title": "Topics grouped by the parts of a life",
