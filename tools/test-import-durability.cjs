@@ -271,4 +271,37 @@ async function backupRestore(s,min){
   const textOnly=restore(undefined);await textOnly.promise;assert.equal(app._bkIn,null);assert.match(app.message,/Backup added/);
   console.log((min?'bundle':'source')+': manual backup validates files, atomic add abort, missing dependency checks, collection of committed trash files, retry, identical reuse and concurrent local note retention passed');
 }
-(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});
+
+async function backupFolderGuard(s,min){
+  const methods=between(s,'async syFolderRead(quiet) {',min?'bkDirty(){':'bkDirty() {')+
+    between(s,'async bkFolderWrite(loud) {',min?'b64(a){':'b64(blob) {');
+  const A=vm.runInNewContext('new (class { '+methods+' })()',{Blob,TextEncoder,crypto:require('node:crypto').webcrypto,window:{localStorage:{setItem(){}}}});
+  const valid=JSON.stringify({app:'Verbo',kind:'backup-enc',ct:'old encrypted bytes'}), replacement={app:'Verbo',kind:'backup-enc',ct:'new encrypted bytes'};
+  const key={},data={nl:[]},ls=new Map();let body=valid,modified=100,exists=true,permission=true,deny=false,wrong=false,failedApply=false,changeDuringCollect=false,changeDuringOpen=false,failAfterClose=false,writes=0,aborts=0,saves=0;
+  const f=()=>({lastModified:modified,size:Buffer.byteLength(body),text:async()=>body});
+  const fh={getFile:async()=>f(),createWritable:async()=>{
+    let candidate;
+    if(changeDuringOpen){body='changed by another writer';modified++;}
+    return {write:async b=>{candidate=await b.text();},close:async()=>{writes++;body=failAfterClose?'changed after close':candidate;modified++;},abort:async()=>{aborts++;}};
+  }};
+  const h={name:'Disposable mock folder',queryPermission:async()=>permission?'granted':'denied',getFileHandle:async(name,opts)=>{
+    if(deny)throw Object.assign(Error('denied'),{name:'NotAllowedError'});
+    if(!exists){if(opts?.create){exists=true;body='';modified++;}else throw Object.assign(Error('missing'),{name:'NotFoundError'});}
+    return fh;
+  }};
+  Object.assign(A,{_bkDir:h,bkKey:()=>key,syName:()=>'backup.verbo',syLS:(k,v)=>v===undefined?ls.get(k):ls.set(k,v),syOpenKey:async()=>wrong?null:{data},syApply:async()=>failedApply?null:{added:0,changed:0,removed:0,ahead:false},bkDirty(){},say(m){this.message=m},setState(){},bkCollect:async()=>{if(changeDuringCollect){body='changed during collection';modified++;}return{data}},bkSealFile:async()=>replacement,sySaved:()=>{saves++}});
+  const blocked=async()=>{const previous=body,before=writes,prior=saves;await A.bkFolderWrite(true);assert.equal(writes,before);assert.equal(saves,prior);assert.equal(body,previous);assert.match(A.message,/not overwritten/);};
+  wrong=true;await blocked();wrong=false;
+  body='not a backup';await blocked();body=valid;
+  deny=true;await blocked();deny=false;
+  failedApply=true;await blocked();failedApply=false;
+  permission=false;await A.bkFolderWrite(true);assert.equal(writes,0);permission=true;
+  changeDuringCollect=true;await A.bkFolderWrite(true);assert.equal(writes,0);assert.equal(body,'changed during collection');assert.match(A.message,/not overwritten/);changeDuringCollect=false;body=valid;modified++;
+  changeDuringOpen=true;await A.bkFolderWrite(true);assert.equal(writes,0);assert.equal(aborts,1);assert.equal(body,'changed by another writer');changeDuringOpen=false;body=valid;modified++;
+  await A.bkFolderWrite(true);assert.equal(writes,1);assert.equal(saves,1);assert.deepEqual(JSON.parse(body),replacement);
+  exists=false;await A.bkFolderWrite(true);assert.equal(writes,2);assert.equal(saves,2);assert.deepEqual(JSON.parse(body),replacement);
+  failAfterClose=true;await A.bkFolderWrite(true);assert.equal(writes,3);assert.equal(saves,2);assert.match(A.message,/Couldn’t confirm/);
+  console.log((min?'bundle':'source')+': folder unreadable/wrong-key/failed-apply guard, changed while preparing/writer-open, explicit absence and committed-byte confirmation passed');
+}
+
+(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await backupFolderGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupFolderGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});

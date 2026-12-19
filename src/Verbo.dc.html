@@ -3572,17 +3572,42 @@ class Component extends DCLogic {
     this.fileOut(R.file, this.syName()); this.sySaved(R.data); this.say('Saved to Downloads. Move it to the folder your other devices use.');
   }
   // Computers with folder access: read the folder's file when Verbo opens or comes back, and before writing it.
+  // Return proof of the precise remote snapshot, not a false value that
+  // conflates absent, unreadable, denied, wrong-password and failed sync.
   async syFolderRead(quiet) {
-    const h = this._bkDir; if (!h || !this.bkKey()) return false;
-    try { if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted') return false;
-      let fh = null; try { fh = await h.getFileHandle(this.syName()); } catch (e) { return false; }
-      const f = await fh.getFile(), seen = Number(this.syLS('verbo2.sydirseen') || 0); if (f.lastModified <= seen) return false;
-      let j = null; try { j = JSON.parse(await f.text()); } catch (e) {} if (!j || j.kind !== 'backup-enc') return false;
-      const obj = await this.syOpenKey(j); if (!obj) { if (!quiet) this.say('The file in “' + h.name + '” uses a different backup password'); return false; }
-      const r = await this.syApply(obj, true); this.syLS('verbo2.sydirseen', f.lastModified);
-      if (r && r.added + r.changed + r.removed) this.say('Synced from “' + h.name + '”: ' + [r.added ? r.added + ' added' : '', r.changed ? r.changed + ' changed' : '', r.removed ? r.removed + ' removed' : ''].filter(Boolean).join(', '));
-      if (r && r.ahead) this.bkDirty();
-      return true; } catch (e) { return false; }
+    const h = this._bkDir, key = this.bkKey(); if (!h || !key) return null;
+    try {
+      if ((await h.queryPermission({mode:'readwrite'})) !== 'granted') return null;
+      let fh;
+      try { fh = await h.getFileHandle(this.syName()); }
+      catch(e) { if (e && e.name === 'NotFoundError') return {h,key,missing:true}; throw e; }
+      const f = await fh.getFile(), text = await f.text(), seen = Number(this.syLS('verbo2.sydirseen') || 0);
+      const hash = await this.bkFolderHash(text);
+      let j; try { j = JSON.parse(text); } catch(e) { return null; }
+      if (!j || j.app !== 'Verbo' || j.kind !== 'backup-enc') return null;
+      const obj = await this.syOpenKey(j); if (!obj || !obj.data) { if (!quiet) this.say('The backup file could not be opened with this password'); return null; }
+      if (this._bkDir !== h || this.bkKey() !== key) return null;
+      if (f.lastModified > seen || this._syFolderHash !== hash) {
+        const r = await this.syApply(obj,true);
+        if (!r) return null;
+        if (this._bkDir !== h || this.bkKey() !== key) return null;
+        this.syLS('verbo2.sydirseen',f.lastModified);this._syFolderHash=hash;
+        if (r.added+r.changed+r.removed) this.say('Synced from “'+h.name+'”');
+        if (r.ahead) this.bkDirty();
+      }
+      return {h,key,missing:false,hash,modified:f.lastModified};
+    } catch(e) { return null; }
+  }
+  async bkFolderHash(text) {
+    const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)));
+    return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  async bkFolderProofMatches(proof) {
+    if (!proof || this._bkDir !== proof.h || this.bkKey() !== proof.key) return false;
+    try {
+      const fh=await proof.h.getFileHandle(this.syName()), f=await fh.getFile();
+      return !proof.missing && f.lastModified===proof.modified && await this.bkFolderHash(await f.text())===proof.hash;
+    } catch(e) { return !!(proof.missing && e && e.name==='NotFoundError'); }
   }
   bkDirty() { if (!this._bkDir) return; clearTimeout(this._bkDirT); this._bkDirT = setTimeout(() => this.bkFolderWrite(), 45000); }
   bkDirGet() { return this.fdb().then((db) => new Promise((res) => { const rq = db.transaction('f').objectStore('f').get('__bkdir'); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); })).catch(() => null); }
@@ -3590,11 +3615,38 @@ class Component extends DCLogic {
   async bkFolderPick() { if (!window.showDirectoryPicker) return; if (!this.bkKey()) { this.say('Set a backup password first'); return; } try { const h = await window.showDirectoryPicker({ id: 'verbo-backup', mode: 'readwrite' }); await this.bkDirSet(h); this._bkDir = h; this.setState({ bkDirName: h.name, bkDirOk: true }); await this.syFolderRead(); await this.bkFolderWrite(true); } catch (e) {} }
   async bkFolderResume() { const h = this._bkDir || (await this.bkDirGet()); if (!h) return; try { const p = await h.requestPermission({ mode: 'readwrite' }); if (p === 'granted') { this._bkDir = h; this.setState({ bkDirOk: true }); this.bkFolderWrite(true); } } catch (e) {} }
   async bkFolderStop() { await this.bkDirSet(null); this._bkDir = null; this.setState({ bkDirName: null, bkDirOk: false, bkDirAt: null }); }
-  async bkFolderWrite(loud) { const h = this._bkDir; if (!h || !this.bkKey()) return; try { if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted') { this.setState({ bkDirOk: false }); return; }
-      await this.syFolderRead(true);
-      const obj = await this.bkCollect(), sealed = await this.bkSealFile(obj), fh = await h.getFileHandle(this.syName(), { create: true }), w = await fh.createWritable(); await w.write(new Blob([JSON.stringify(sealed)], { type: 'application/octet-stream' })); await w.close();
-      try { this.syLS('verbo2.sydirseen', (await fh.getFile()).lastModified); } catch (e) {} this.sySaved(obj.data);
-      const now = Date.now(); try { window.localStorage.setItem('verbo2.bklast', String(now)); } catch (e) {} this.setState({ bkDirAt: now, bkDirOk: true }); if (loud) this.say('Encrypted copy saved in “' + h.name + '”'); } catch (e) { if (loud) this.say('Couldn’t write to that folder'); } }
+  async bkFolderWrite(loud) {
+    const h=this._bkDir, key=this.bkKey(); if(!h||!key||this._bkFolderWriting)return;
+    this._bkFolderWriting=true;
+    let w;
+    try {
+      if ((await h.queryPermission({mode:'readwrite'}))!=='granted') { this.setState({bkDirOk:false});return; }
+      const proof=await this.syFolderRead(true);
+      if (!proof) throw Error('remote backup unreadable');
+      const obj=await this.bkCollect(), sealed=await this.bkSealFile(obj);
+      const body=JSON.stringify(sealed);
+      // The existing file may have changed while encryption/collection was
+      // running. Never use an unreadable/newer remote file as a write target.
+      if (!(await this.bkFolderProofMatches(proof))) throw Error('remote backup changed');
+      const fh=await h.getFileHandle(this.syName(),{create:true});
+      w=await fh.createWritable({mode:'exclusive'});
+      const current=await fh.getFile();
+      if (this._bkDir!==h||this.bkKey()!==key|| (proof.missing?current.size!==0:current.lastModified!==proof.modified||await this.bkFolderHash(await current.text())!==proof.hash)) throw Error('remote backup changed');
+      await w.write(new Blob([body],{type:'application/octet-stream'}));await w.close();w=null;
+      const confirmed=await fh.getFile(), expected=await this.bkFolderHash(body);
+      if(await this.bkFolderHash(await confirmed.text())!==expected)throw Error('could not confirm folder bytes');
+      this._syFolderHash=expected;this.syLS('verbo2.sydirseen',confirmed.lastModified);
+      this.sySaved(obj.data);
+      const now=Date.now();try{window.localStorage.setItem('verbo2.bklast',String(now));}catch(e){}
+      this.setState({bkDirAt:now,bkDirOk:true});if(loud)this.say('Encrypted copy saved in “'+h.name+'”');
+    } catch(e) {
+      if(w)try{await w.abort();}catch(_){}
+      if(loud||Date.now()-(this._bkFolderWarnAt||0)>60000){
+        this._bkFolderWarnAt=Date.now();
+        this.say(e&&String(e.message).startsWith('remote backup')?'Folder backup not overwritten: the existing copy could not be verified or changed. Check the password or folder and retry.':'Couldn’t confirm the folder backup; keep your existing copies and retry.');
+      }
+    } finally {this._bkFolderWriting=false;}
+  }
   b64(blob) { return new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => res(''); r.readAsDataURL(blob); }); }
   fGet(id) { if (this._fmem && this._fmem[id]) return Promise.resolve(this._fmem[id]); return this.fdb().then((db) => new Promise((res) => { const rq = db.transaction('f').objectStore('f').get(id); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); })).catch(() => null); }
   noteFileIds(nl) { const ids = new Set(); (nl || []).forEach((n) => { String(n.html || '').replace(/data-file="([^"]+)"/g, (m, id) => { ids.add(id); return m; }); (n.files || []).forEach((f) => ids.add(f.id)); }); return Array.from(ids); }
