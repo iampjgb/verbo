@@ -1943,8 +1943,8 @@ class Component extends DCLogic {
   pgUnits(km){ const mi = km * 0.621371, f = n => n >= 100 ? Math.round(n).toLocaleString('en-US') : (n >= 10 ? n.toFixed(1).replace(/\.0$/, '') : n.toFixed(1)); let us = false; try { us = /^en-(US|GB|LR|MM)$/i.test(navigator.language || ''); } catch (e) {} return us ? f(mi) + ' mi \u00B7 ' + f(km) + ' km' : f(km) + ' km \u00B7 ' + f(mi) + ' mi'; }
   pgWalk(km){ const h = km / 4.5; if (h < 1) return Math.max(5, Math.round(h * 60 / 5) * 5) + ' min'; if (h < 10) { const q = Math.round(h * 4) / 4, w = Math.floor(q), r = q - w; return (w ? w : '') + (r === 0.25 ? '\u00BC' : r === 0.5 ? '\u00BD' : r === 0.75 ? '\u00BE' : '') + (q === 1 ? ' hour' : ' hours'); } const d = km / 30; return 'about ' + (d < 1.5 ? 1 : Math.round(d)) + (d < 1.5 ? ' day' : ' days') + ' on foot'; }
   pgKm(a, b){ const R = 6371, r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]), h = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
-  pgYear(y){ if (y == null || isNaN(y)) return ''; return y < 0 ? (-y) + ' BC' : 'AD ' + y; }
-  pgSpan(b, d){ if (b == null && d == null) return ''; if (b != null && d != null) { if (b < 0 && d < 0) return (-b) + '\u2013' + (-d) + ' BC'; if (b > 0 && d > 0) return 'AD ' + b + '\u2013' + d; return (-b) + ' BC\u2013AD ' + d; } return b != null ? 'born about ' + this.pgYear(b) : 'died about ' + this.pgYear(d); }
+  pgYear(y){ if (y == null || y === '') return ''; const n = parseInt(y, 10); if (isNaN(n)) return ''; return n <= 0 ? (1 - n) + ' BC' : 'AD ' + n; } // Theographic years are astronomical: 0 is 1 BC, -4003 is 4004 BC
+  pgSpan(b, d){ if (b == null && d == null) return ''; if (b != null && d != null) { if (b <= 0 && d <= 0) return (1 - b) + '\u2013' + (1 - d) + ' BC'; if (b > 0 && d > 0) return 'AD ' + b + '\u2013' + d; return (1 - b) + ' BC\u2013AD ' + d; } return b != null ? 'born about ' + this.pgYear(b) : 'died about ' + this.pgYear(d); }
   pgRef(v){ const p = String(v).split('.').map(Number); const b = D.books[p[0]]; return b ? { b: b[0], c: p[1], v: p[2], t: b[0] + ' ' + p[1] + ':' + p[2] } : null; }
   pgGeo(k){ const g = (this._fxGeo || [])[k]; return g ? g : null; }
   pgOpen(id){ this.stLoad(); this.push('profile', { profId: id, pgTab: 'about', pgMore: false, pgEaston: false, pgAll: false }); }
@@ -3422,12 +3422,12 @@ class Component extends DCLogic {
       o.hmChips = groups.map(g => { const n = all.filter(x => inG(x.e, g[0])).length; return { name: g[1] + ' \u00B7 ' + n, cls: f === g[0] ? 'chip on' : 'chip', pressed: f === g[0] ? 'true' : 'false', pick: () => this.setState({ harmF: g[0] }) }; });
       const list = all.filter(x => inG(x.e, f) && hit(x.e));
       const PH = [['birth', 'Birth and childhood'], ['early', 'Early ministry'], ['galilee', 'Ministry in Galilee'], ['judea', 'Journey to Jerusalem'], ['week', 'The last week'], ['after', 'After the resurrection']];
-      const yr = y => y == null ? '' : (y < 0 ? 'about ' + (-y) + ' BC' : 'about AD ' + y);
+      const yr = y => y == null ? '' : 'about ' + this.pgYear(y);
       const row = x => { const e = x.e; return { name: e.n, tag: f === 'tl' && TN[e.t] ? TN[e.t] : '', hasTag: f === 'tl' && !!TN[e.t], four: Object.keys(e.g).length === 4, meta: [yr(e.y), (e.p || [])[0] || ''].filter(Boolean).join(' \u00B7 '),
         links: GOS.filter(g => e.g[g]).map((g, k) => ({ t: AB[g] + ' ' + e.g[g], sep: k > 0, go: () => { const r = (e.r && e.r[g]) ? e.r[g][0] : e.s[g]; this.pageGo(r[1], 'Harmony', g, r[0]); } })),
         open: () => this.push('harmEv', { harmE: x.i }) }; };
       o.hmSecs = PH.map(p => { const rows = list.filter(x => x.e.ph === p[0]); if (!rows.length) return null; const ys = rows.map(x => x.e.y).filter(y => y != null), a = Math.min.apply(null, ys), b = Math.max.apply(null, ys);
-        return { h: p[1], sub: (ys.length ? (a === b ? yr(a).replace('about ', '') : (a < 0 ? (-a) + ' BC' : 'AD ' + a) + '\u2013' + (b < 0 ? (-b) + ' BC' : (a < 0 ? 'AD ' : '') + b)) + ' \u00B7 ' : '') + rows.length + (rows.length === 1 ? ' event' : ' events'), rows: rows.map(row) }; }).filter(Boolean);
+        return { h: p[1], sub: (ys.length ? (a === b ? yr(a).replace('about ', '') : (a <= 0 ? (1 - a) + ' BC' : 'AD ' + a) + '\u2013' + (b <= 0 ? (1 - b) + ' BC' : (a <= 0 ? 'AD ' : '') + b)) + ' \u00B7 ' : '') + rows.length + (rows.length === 1 ? ' event' : ' events'), rows: rows.map(row) }; }).filter(Boolean);
       o.hmQ = s.harmQ || ''; o.onHmQ = ev => this.setState({ harmQ: ev.target.value }); o.hasHmQ = !!q; o.clearHmQ = () => this.setState({ harmQ: '' });
       o.hmCount = H ? (q ? list.length + (list.length === 1 ? ' event matches' : ' events match') + ' \u201C' + (s.harmQ || '').trim() + '\u201D' : '') : ''; o.hasHmCount = !!o.hmCount;
       o.hmNone = !!H && !list.length; o.hmWait = !H && !xdFail('data/harmony.json'); o.hmFail = xdFail('data/harmony.json');
@@ -4122,7 +4122,7 @@ class Component extends DCLogic {
   stVix(){ if (this._vix) return Promise.resolve(this._vix); if (!this._vixP) this._vixP = fetch('data/vix.json').then(r => r.json()).then(d => { this._vix = d; this.setState({ _vixAt: Date.now() }); return d; }).catch(() => { this._vixP = null; return null; }); return this._vixP; }
   stLoad(){ if (!this._vix) this.stVix(); if (!this._fx) this.nedFact().then(() => this.setState({ _fxAt: Date.now() })); }
   stEnt(id){ if (this._histLast) { const f = this._fx ? this._fx.list.find(e => e.id === id) : null; if (f) this.xHistTag(f.name + ' \u00B7 ' + f.kind, { k: 'ent', id: id }); } if (this.nedFactPut(id)) { const s = this.state; this.setState({ overlay: 'lk', lk: { stack: [{ k: 'ent', id: id }], ver: s.ver === 'KJV' ? 'KJV' : 'BSB', full: false, ret: 'study' } }); } }
-  stYear(y){ const n = parseInt(y, 10); if (isNaN(n)) return ''; return n < 0 ? 'about ' + (-n) + ' BC' : 'about AD ' + n; }
+  stYear(y){ const s = this.pgYear(y); return s ? 'about ' + s : ''; }
   stRangeOf(verses){ if (!verses || !verses.length) return ''; const P = verses.map(v => v.split('.').map(Number)), a = P[0], b = P[P.length - 1], bk = D.books[a[0]] ? D.books[a[0]][0] : ''; if (!bk) return ''; if (a[0] !== b[0]) return bk + ' ' + a[1] + ':' + a[2]; return bk + ' ' + a[1] + ':' + a[2] + (a[1] === b[1] ? (b[2] !== a[2] ? '\u2013' + b[2] : '') : '\u2013' + b[1] + ':' + b[2]); }
   stShort(t){ const d = String(t || '').replace(/\s*\([^)]*\)?/g, '').replace(/\s+/g, ' ').trim(), c = d.split(/(?<=[.;])\s/)[0] || ''; return c.length > 90 ? c.slice(0, 88).replace(/\s+\S*$/, '') + '\u2026' : c; }
   stNotesFor(book, ch, v){
