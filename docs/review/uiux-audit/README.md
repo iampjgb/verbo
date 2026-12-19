@@ -12,6 +12,8 @@
 
 **Fixes:** the 20 open P1 and P2 bugs, plus one new note bug, are fixed in a pull request into `v3` (branch `audit-fixes`). Before and after pictures: [fixes.md](fixes.md). Open items: [open-non-ui.md](open-non-ui.md).
 
+**P3 and data:** the P3 items and four data problems from the fact-check are fixed in #89 into `v3` (branch `audit-p3-data`), not merged. Before and after pictures and results: [p3data.md](p3data.md).
+
 This report reviews the Verbo v3 prototype on phones. It scores each part of the app, lists what is broken or hard to use, and proposes fixes. Each fix has a before and after screenshot. The after screenshots come from a local copy of the app with the fix applied. Nothing in `v3` or `main` was changed.
 
 Scope for this round: mobile only (320 px to 430 px wide), light and dark, iPhone and Android sizes. Tablet and desktop come later.
