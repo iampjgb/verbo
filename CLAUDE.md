@@ -109,6 +109,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 - Cross-ref and event drawer (December 19, 2026): a cross-ref or event in the Study drawer opens the lookup sheet's verse view over it (`xrOpen`, `xrStep`, item `xr`), at the same 88% / 50% height as the other drawers (`lkH`), with ‹ › through the list, an Open chapter button pinned at the bottom (`.lkpin`) that keeps a way back (`xBack`), and Back or the phone's back to the same Study tab and scroll (`ret:'study'`, `hardBack`).
 - The running version comes from the service worker (`verGet`, message `{type:'version'}`); `sw.js` fetches `whatsnew.json` and itself from the network first.
 - Search suggestions (December 20, 2026): rows open on touchend (`xSugTap`, `g.tstart`, `g.tend`), not only on click. On a phone the tap blurs the search box first, and its onBlur closes the list before the click arrives. Click still works for mouse and keyboard; a 700 ms guard stops a double open.
+- Profile page (December 20, 2026): Topics tab (`pgT_topics`, `pgTopG`, `pgTopSee`) lists the Nave's entries, grouped by Nave's numbered names, with this one marked when exactly one group has its verses. One reference card (`pgHasRefs`, `.pgrc`) holds the Nave's row (opens the Topics tab) and Easton's (opens in place). Underline tabs (`.pgtab`), summary clamp (`pgSumCls`, 3 lines), header facts Father, First mention, Key passage when there is room, sources in a closed Sources and dates line on About only (`pgSrcOpen`). In-place open uses a down arrow, close an up arrow.
 
 ## Quick check
 
