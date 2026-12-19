@@ -220,3 +220,5 @@ Built from the approved mockups (parallels, concordance, charts, topics, global 
 - Groups come from event titles; each event is in one group.
 - Harmony page: search filters by words, or by reference when the text is a reference (John 6). Links open the passage with a Back button to the Harmony (`pageGo`). Profile verse links now come back to the profile the same way.
 - Concordance: the A–Z grid is replaced by a right-edge index (`ccAzMount`). Hebrew and Greek by number show range starts (1, 501, 1001...). Letter view shows the whole letter (up to 3,000 English words, 1,500 Hebrew or Greek) and a Next button.
+
+- Topics uses the same right-edge index as the Concordance (`ccAzMount` takes a setter; `.azpage`). The letter grid is gone. Whole letter shows (up to 3,000), with Next.
