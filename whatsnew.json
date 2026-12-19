@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-73-matthew-henry",
+   "date": "2026-12-19",
+   "title": "Matthew Henry on every chapter",
+   "items": [
+    "Matthew Henry's Concise Commentary now covers every chapter of the Bible, in Split view, in the Study drawer's Commentary tab and in the Library.",
+    "The Strong's list in the Library now has every Greek and Hebrew word, most used first. Search it by spelling, meaning or number.",
+    "Removed leftover test wording from a few screens."
+   ]
+  },
+  {
    "v": "v3-proto-72-search-words-dates",
    "date": "2026-12-19",
    "title": "Search finds Greek and Hebrew words and dates",
