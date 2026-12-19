@@ -55,6 +55,10 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
   - Swipe left or right turns the chapter in compare, side by side and split views (`chSwipeBind`); single view keeps its page curl.
   - Side by side with transliteration, meaning or grammar on (`.ilv.side.det`): English 40%, original 60%; Hebrew words sit in an even grid, two per row on phones, with labels wrapping under each word; Greek keeps its natural spacing.
 
+- Bible text and date fixes (added December 19, 2026).
+  - Years from Theographic (`data/fact.json`, `data/prof.json`, `data/harmony.json`) are astronomical: 0 is 1 BC, -4003 is 4004 BC. Show them with `pgYear`, `pgSpan` or `stYear`, never as `-y` with BC.
+  - 64 places in `data/bsb/` had words under the wrong verse number (Numbers, Joshua, 1 Chronicles, Ezra and others). `build/bsb_verses.py` checks a rebuilt `data/bsb` against the BSB USFM and must print `runs 0`.
+
 ## Quick check
 
 Run in the v3 folder. Every line must print 1 or more.
