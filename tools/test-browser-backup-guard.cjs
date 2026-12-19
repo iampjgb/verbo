@@ -7,7 +7,8 @@ const {chromium}=require('playwright');
 const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 const start=app.indexOf('backupFileId(id) {'),end=app.indexOf('inkPng(a){',start);
 assert.ok(start>=0&&end>start);
-const methods=app.slice(start,end);
+function extract(a,b){const i=app.indexOf(a),j=app.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,a);return app.slice(i,j);}
+const methods=app.slice(start,end)+'\n'+extract('syName(){','async syOpenKey(a){')+'\n'+extract('async backupConfirmMetadata(keys)','syGet(){')+'\n'+extract('ddb(){','mkCounts(')+'\n'+extract('marksSnapshot(n, imports','lsPut(k,js)');
 const root=path.resolve(__dirname,'..');
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
@@ -182,11 +183,41 @@ async function restoreUI(browser,base,width,height){
       check(A._bkIn===null&&state.bkRestore===null&&A.message.includes('Backup added'),'valid retry did not apply');
       check(state.nl.map(n=>n.id).sort().join(',')==='incoming,prior','retained prior note');
       check(await read('one')==='one'&&await read('two')==='two'&&await read('old')==='prior bytes','committed bytes mismatch');
+      // Exercise the real sync method and marks IDB transactions on this
+      // disposable origin, including a failed dual-store metadata write.
+      A._mkIdb=true;A.keepData=()=>{};A.saveWarn=()=>{};A._bkKey={dk:'disposable-old'};
+      A.bkKey=()=>A._bkKey;A.bkKeys=()=>['nl','bm'];state.bm={prior:true};
+      A.setState=p=>{Object.assign(state,p);if('nl'in p||'bm'in p)A.marksSave(A.marksSnapshot(state));};
+      await A.marksSave(A.marksSnapshot(state));await A.dGet('marks');
+      A.syBaseSet(A.syBaseOf(A.syLocal()));A.syMarker('verbo2.sylast',100);A.syMarker('verbo2.sydirty',101);
+      const markers=()=>['verbo2.sybase.v1','verbo2.sylast','verbo2.sydirty','verbo2.bkkey.v1'].map(k=>localStorage.getItem(k)).join('|');
+      const saved=markers(), priorKey=A.bkKey(), nextKey={dk:'disposable-new'};
+      const incoming={data:{nl:[{id:'sync-incoming',updated:3,files:[{id:'sync-file'}]}]},files:[file('sync-file','sync attachment')]};
+      const before=JSON.stringify(state);
+      check(await A.syApply({...incoming,files:[]},true,()=>true,nextKey)===null,'missing sync dependency accepted');
+      check(JSON.stringify(state)===before&&markers()===saved&&A.bkKey()===priorKey,'missing sync dependency changed state/base/key');
+      IDBObjectStore.prototype.add=function(value,key){const req=orig.call(this,value,key);if(key==='sync-file')this.transaction.abort();return req;};
+      try{check(await A.syApply(incoming,true,()=>true,nextKey)===null,'aborted sync file accepted');}finally{IDBObjectStore.prototype.add=orig;}
+      check(JSON.stringify(state)===before&&markers()===saved&&await read('sync-file')===null,'aborted sync changed state/base');
+      const oldSet=Storage.prototype.setItem,oldPut=IDBObjectStore.prototype.put;
+      Storage.prototype.setItem=function(k,v){if(k==='verbo2.marks.v1')throw new DOMException('Disposable quota','QuotaExceededError');return oldSet.call(this,k,v);};
+      IDBObjectStore.prototype.put=function(value,key){const req=oldPut.call(this,value,key);if(this.name==='kv'&&key==='marks')this.transaction.abort();return req;};
+      try{
+        check(await A.syApply(incoming,false,()=>true,nextKey)===null,'dual-store metadata abort marked synced');
+        check(markers()===saved&&A.bkKey()===priorKey&&await read('sync-file')==='sync attachment','metadata abort advanced sync markers/key or lost committed bytes');
+        check(!JSON.parse((await A.dGet('marks')).js).nl.some(n=>n.id==='sync-incoming'),'metadata unexpectedly committed');
+        IDBObjectStore.prototype.put=oldPut;
+        const retried=await A.syApply(incoming,false,()=>true,nextKey);
+        check(!!retried&&A.bkKey()===nextKey,'IDB-only retry failed');
+        const stored=JSON.parse((await A.dGet('marks')).js);
+        check(stored.nl.some(n=>n.id==='sync-incoming')&&stored.nl.some(n=>n.id==='prior')&&stored.bm.prior,'retry lost existing note/bookmark');
+        check(await read('sync-file')==='sync attachment','retry changed bytes');
+      }finally{Storage.prototype.setItem=oldSet;IDBObjectStore.prototype.put=oldPut;}
       db.close();
-      return {abortRolledBack:true,conflictPreserved:true,validRetryCommitted:true};
+      return {abortRolledBack:true,conflictPreserved:true,validRetryCommitted:true,syncConfirmed:true};
     },methods);
-    assert.deepEqual(result,{abortRolledBack:true,conflictPreserved:true,validRetryCommitted:true});
-    console.log('Real Chromium IndexedDB: manual backup conflicting/corrupt file rejection, transaction abort rollback, unchanged prior note/bytes and valid retry passed');
+    assert.deepEqual(result,{abortRolledBack:true,conflictPreserved:true,validRetryCommitted:true,syncConfirmed:true});
+    console.log('Real Chromium IndexedDB: manual backup and sync missing/conflicting file rejection, transaction abort rollback, dual-store sync metadata failure, unchanged base/key, IDB-only retry and committed bytes passed');
     await context.close();
     const base='http://127.0.0.1:'+server.address().port;
     await restoreUI(browser,base,1363,936);await restoreUI(browser,base,390,844);

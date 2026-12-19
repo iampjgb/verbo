@@ -304,4 +304,71 @@ async function backupFolderGuard(s,min){
   console.log((min?'bundle':'source')+': folder unreadable/wrong-key/failed-apply guard, changed while preparing/writer-open, explicit absence and committed-byte confirmation passed');
 }
 
-(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await backupFolderGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupFolderGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});
+async function syncGuard(s,min){
+  const methods=between(s,min?'syName(){':'syName() {',min?'async syOpenKey(a){':'async syOpenKey(f)')+
+    between(s,'async backupConfirmMetadata(keys)',min?'syGet(){':'syGet() {')+
+    between(s,'backupFileId(id) {','async backupApply(mode)')+
+    between(s,'marksSnapshot(n, imports','lsPut(k,js)');
+  const values=new Map(), files=new Map(),state={nl:[{id:'local',updated:1}],bm:{kept:true},plans:[{id:'local-plan'}]};
+  const key={dk:'old-key'},nextKey={dk:'new-key'};
+  let failFiles=false,failLS=false,failIDB=false,failPen=false,waitFile=null,idb=null;
+  const localStorage={
+    getItem:k=>values.get(k)??null,
+    setItem(k,v){if((failLS&&k==='verbo2.marks.v1')||(failPen&&k==='verbo.pen.v1'))throw Error('quota');values.set(k,String(v));},
+    removeItem:k=>values.delete(k)
+  };
+  const A=vm.runInNewContext('new (class { '+methods+' })()',{window:{localStorage},Blob,atob});
+  const markKeys=['nl','bm'];
+  Object.assign(A,{_bkKey:key,bkKey:()=>A._bkKey,st:()=>state,bkKeys:()=>['nl','bm','plans'],say(m){A.message=m},
+    setState(p){Object.assign(state,p);if(markKeys.some(k=>k in p))A.marksSave(A.marksSnapshot(state));if('plans' in p)try{localStorage.setItem('verbo.pen.v1',JSON.stringify({plans:state.plans}))}catch(e){}},
+    keepData(){},saveWarn(){},dGet:async()=>idb,dPut:async(k,v)=>{if(failIDB)throw Error('aborted');idb=v;return true;},
+    fdb:async()=>({transaction(store){let staged=new Map(),queued=false,aborted=false;const tx={abort(){aborted=true;queueMicrotask(()=>tx.onabort?.());},objectStore(){return {
+      get(id){const req={};queueMicrotask(()=>{req.result=files.get(id);req.onsuccess();});return req;},
+      add(blob,id){staged.set(id,blob);if(!queued){queued=true;queueMicrotask(async()=>{if(waitFile)await waitFile;if(aborted)return;if(failFiles||[...staged.keys()].some(k=>files.has(k))){tx.onabort();return;}for(const [k,v] of staged)files.set(k,v);tx.oncomplete();});}}
+    };}};return tx;}})
+  });
+  const input=(id,text)=>({id,type:'text/plain',data:Buffer.from(text).toString('base64')});
+  const remote={data:{nl:[{id:'remote',updated:2,files:[{id:'attachment'}]}]},files:[input('attachment','fixture')]};
+  await A.marksSave(A.marksSnapshot(state));
+  const priorBase=A.syBaseOf({nl:state.nl,bm:state.bm,plans:state.plans});assert.ok(A.syBaseSet(priorBase));
+  A.syMarker('verbo2.sylast',10);A.syMarker('verbo2.sydirty',11);
+  const markers=()=>[values.get('verbo2.sybase.v1'),values.get('verbo2.sylast'),values.get('verbo2.sydirty'),values.get('verbo2.bkkey.v1')];
+  const before=markers(),old=JSON.stringify(state);
+  assert.equal(await A.syApply({...remote,files:[]},false,()=>true,nextKey),null);
+  assert.equal(JSON.stringify(state),old);assert.deepEqual(markers(),before);assert.equal(A._bkKey,key);
+  failFiles=true;
+  assert.equal(await A.syApply(remote,false,()=>true,nextKey),null);
+  assert.equal(JSON.stringify(state),old);assert.deepEqual(markers(),before);assert.equal(A._bkKey,key);assert.equal(files.size,0);
+  failFiles=false;
+  // Wait for file stage, then add a new local note. The post-stage merge must
+  // keep it and leave the local-only bookmark/plan (omitted remote fields).
+  let resume;waitFile=new Promise(r=>resume=r);
+  const syncing=A.syApply(remote,false,()=>true,nextKey);
+  await new Promise(r=>setImmediate(r));
+  assert.equal(await A.syApply(remote),null,'overlapping read must be refused');
+  state.nl.push({id:'concurrent',updated:3});failLS=failIDB=true;resume();await syncing;
+  waitFile=null;
+  assert.equal(A._bkKey,key);assert.deepEqual(markers(),before);assert.equal(await files.get('attachment').text(),'fixture');
+  assert.ok(A._syUnconfirmedKeys.has('nl'));assert.match(A.message,/Could not confirm sync/);
+  assert.equal(state.nl.map(x=>x.id).sort().join(','),'concurrent,local,remote');
+  // Retry with the IDB copy as the only durable marks store; re-save fields
+  // even if the failed attempt left matching data visible in memory.
+  failIDB=false;
+  const success=await A.syApply(remote,false,()=>true,nextKey);
+  assert.ok(success&&success.ahead);assert.equal(A._bkKey,nextKey);assert.equal(JSON.parse(idb.js).nl.map(n=>n.id).sort().join(','),'concurrent,local,remote');
+  assert.ok(state.bm.kept);assert.equal(state.plans[0].id,'local-plan');assert.ok(A._syUnconfirmedKeys===null);
+  failLS=false;
+  // Non-IDB metadata store failure must not be mistaken for an all-store
+  // success; keep the previous baseline and retry the exact merged state.
+  const saved=markers();failPen=true;
+  const plans={data:{plans:[{id:'remote-plan'}]},files:[]};
+  assert.equal(await A.syApply(plans),null);assert.deepEqual(markers(),saved);
+  failPen=false;assert.ok(await A.syApply(plans));assert.ok(JSON.parse(values.get('verbo.pen.v1')).plans.some(p=>p.id==='remote-plan'));
+  // A cancelled selection after hydration may not stage or replace anything.
+  const preCancel=markers(),snapshot=JSON.stringify(state);let release;A._bibReady=new Promise(r=>release=r);
+  let active=true;const cancelled=A.syApply({data:{nl:[{id:'cancel',files:[{id:'cancelled-file'}]}]},files:[input('cancelled-file','cancel')]},true,()=>active);
+  active=false;release();assert.equal(await cancelled,null);assert.equal(JSON.stringify(state),snapshot);assert.deepEqual(markers(),preCancel);assert.ok(!files.has('cancelled-file'));
+  console.log((min?'bundle':'source')+': sync missing/aborted files, overlapping selection, concurrent local edit, dual-store failure, IDB-only retry, pen-store failure, unchanged baseline/key and cancellation passed');
+}
+
+(async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await backupFolderGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupFolderGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await syncGuard(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await syncGuard(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});

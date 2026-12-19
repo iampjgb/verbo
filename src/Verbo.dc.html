@@ -995,7 +995,7 @@ class Component extends DCLogic {
     let pr = {};
     try { pr = JSON.parse(window.localStorage.getItem('verbo.home.v1') || '{}') || {}; } catch (e) {}
     super.setState({ openOn: pr.openOn || 'home', onboarded: !!pr.onboarded, recentStudy: pr.recentStudy || [], shelf: pr.shelf || [] });
-    try { const m = JSON.parse(window.localStorage.getItem('verbo.marks.v1') || 'null'); if (m && m.nl) { this._mkAt = m.savedAt || 0; this.marksApply(m); } } catch (e) {}
+    try { const m = JSON.parse(window.localStorage.getItem('verbo2.marks.v1') || window.localStorage.getItem('verbo.marks.v1') || 'null'); if (m && m.nl) { this._mkAt = m.savedAt || 0; this.marksApply(m); } } catch (e) {}
     this._mkReady = this.marksIdbLoad();
     this.chmLoad();
     this.hwLoad();
@@ -3492,7 +3492,8 @@ class Component extends DCLogic {
   syBaseOf(d) { const b = {}; Object.keys(d || {}).forEach((k) => { const v = d[k], sh = this.syShape(v); if (sh === 'l') { const m = {}; v.forEach((x) => { m[x.id] = this.syHash(x); }); b[k] = { t: 'l', m: m }; } else if (sh === 'o') { const m = {}; Object.keys(v).forEach((x) => { m[x] = this.syHash(v[x]); }); b[k] = { t: 'o', m: m }; } else b[k] = { t: 'v', h: this.syHash(v) }; }); return b; }
   syBaseEq(a, b) { const ks = new Set(Object.keys(a).concat(Object.keys(b))); for (const k of ks) { const x = a[k], y = b[k]; if (!x || !y || x.t !== y.t) return false; if (x.t === 'v') { if (x.h !== y.h) return false; continue; } const mk = Object.keys(x.m); if (mk.length !== Object.keys(y.m).length) return false; for (const i of mk) if (x.m[i] !== y.m[i]) return false; } return true; }
   syBaseGet() { try { return JSON.parse(window.localStorage.getItem('verbo2.sybase.v1') || 'null'); } catch (e) { return null; } }
-  syBaseSet(b) { try { window.localStorage.setItem('verbo2.sybase.v1', JSON.stringify(b)); } catch (e) {} }
+  syBaseSet(b) { return this.syMarker('verbo2.sybase.v1',JSON.stringify(b)); }
+
   syMerge(L, R, B) {
     const out = {}, st = { added: 0, changed: 0, removed: 0, both: 0 };
     const ts = (x) => (x && typeof x === 'object' ? Number(x.updated || x.at || x.created || x.t || 0) : 0);
@@ -3529,23 +3530,110 @@ class Component extends DCLogic {
   syKeys() { return this.bkKeys().filter((k) => k !== 'recentStudy' && k !== 'shelf'); }
   syLocal() { const s0 = this.st(), d = {}; this.syKeys().forEach((k) => { if (s0[k] !== undefined) d[k] = s0[k]; }); return d; }
   async syOpenKey(f) { const k = this.bkKey(); if (!k || !f || f.kind !== 'backup-enc') return null; try { const dkey = await crypto.subtle.importKey('raw', this.ckU8(k.dk), 'AES-GCM', false, ['decrypt']); let u8 = await this.ckOpen(dkey, { iv: f.iv, ct: f.ct }); if (f.z) u8 = new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return JSON.parse(new TextDecoder().decode(u8)); } catch (e) { return null; } }
-  // Bring the other device's changes in. Returns the counts, or null if nothing could be read.
-  async syApply(obj, quiet) {
-    if (!obj || !obj.data) return null;
-    const L = this.syLocal(), R = {}, B = this.syBaseGet(); this.syKeys().forEach((k) => { if (obj.data[k] !== undefined) R[k] = obj.data[k]; }); const m = this.syMerge(L, R, B), p = {};
-    Object.keys(m.data).forEach((k) => { if (JSON.stringify(m.data[k]) !== JSON.stringify(L[k])) p[k] = m.data[k]; });
-    const have = new Set(); await Promise.all((obj.files || []).map((f) => this.fGet(f.id).then((x) => { if (x) have.add(f.id); })));
-    await Promise.all((obj.files || []).filter((f) => !have.has(f.id)).map((f) => { try { const bin = atob(f.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return this.fPut(f.id, new Blob([u8], { type: f.type })); } catch (e) { return null; } }));
-    this._syApplying = true; if (Object.keys(p).length) this.setState(p); this._syApplying = false;
-    this.syBaseSet(this.syBaseOf(R));
-    const now = Date.now(); this.syLS('verbo2.sylast', now); this.syLS('verbo2.syon', 1);
-    // anything here the file doesn't have yet still needs saving
-    const ahead = !this.syBaseEq(this.syBaseOf(m.data), this.syBaseOf(R)); this.syLS('verbo2.sydirty', ahead ? now + 1 : null);
-    this.setState({ syTick: now });
-    const st = m.st, n = st.added + st.changed + st.removed;
-    if (!quiet) { const parts = []; if (st.added) parts.push(st.added + ' added'); if (st.changed) parts.push(st.changed + ' changed'); if (st.removed) parts.push(st.removed + ' removed');
-      this.say(n ? 'Synced: ' + parts.join(', ') : 'Already up to date', ahead && !this._bkDir ? { label: 'Save to file', fn: () => this.sySave() } : null); }
-    return Object.assign({ ahead: ahead }, st);
+    // Read back the affected storage groups. A successful setState is not
+  // proof that quota/transaction failures left a durable sync snapshot.
+  async backupConfirmMetadata(keys) {
+    const marks = ['nl','hl','bm','markT','folders','hlKey','topics','hlTop','trash','imports'];
+    const groups = [
+      ['verbo.practice.v1',['mem','cards','prBest']],
+      ['verbo.tpls.v1',['tpls','tplDefault']],
+      ['verbo.pen.v1',['hlT','ph','ink','plans','jpPen','jpHi','jpEr','jpFav','mkColor','mkStyle','marks','marginNotes','jpLay','jpPaper','inkDays','myBibles']],
+      ['verbo.home.v1',['shelf','recentStudy']]
+    ];
+    const expected = Object.fromEntries([...keys].map(k=>[k,JSON.stringify(this.st()[k])]));
+    const matches = (record,ks) => !!record && ks.every(k=>JSON.stringify(record[k])===expected[k]);
+    const read = k => { try { return JSON.parse(window.localStorage.getItem(k)||'null'); } catch(e) { return null; } };
+    const mk = marks.filter(k=>keys.has(k));
+    if (mk.length) {
+      if (!(await this._mkWritePromise)) return false;
+      const ls = read('verbo2.marks.v1');
+      let idb = null, at = 0;
+      try { const rec = await this.dGet('marks'); if(rec&&rec.js){idb=JSON.parse(rec.js);at=Number(rec.at)||0;} } catch(e) {}
+      // The startup loader selects the newest persisted snapshot.
+      const latest = idb && (!ls || at > (Number(ls.savedAt)||0)) ? idb : ls;
+      if(!matches(latest,mk)) return false;
+    }
+    const covered = new Set(marks);
+    for (const [store,fields] of groups) {
+      fields.forEach(k=>covered.add(k));
+      const ks=fields.filter(k=>keys.has(k));
+      if(ks.length&&!matches(read(store),ks)) return false;
+    }
+    return [...keys].every(k=>covered.has(k)&&JSON.stringify(this.st()[k])===expected[k]);
+  }
+  syMarker(k,v) {
+    try {
+      const ls=window.localStorage;
+      if(v==null)ls.removeItem(k);else ls.setItem(k,String(v));
+      return ls.getItem(k)===(v==null?null:String(v));
+    } catch(e) {return false;}
+  }
+  // Bring in another device's changes only after referenced files have
+  // committed. Do not advance the sync base on an unconfirmed metadata write.
+  async syApply(obj, quiet, stillCurrent = () => true, adoptKey = null) {
+    if (!obj || !obj.data || this._syApplyingBusy || this._bkRestoring) return null;
+    this._syApplyingBusy = true;
+    let applying = false;
+    try {
+      await this._bibReady; await this._mkReady;
+      if(!stillCurrent()) return null;
+      this.backupValidateData(obj.data);
+      const R={};
+      this.syKeys().forEach(k=>{if(Object.prototype.hasOwnProperty.call(obj.data,k))R[k]=obj.data[k];});
+      if(!Object.keys(R).length) throw Error('empty sync data');
+      await this.backupStageFiles(obj.files,this.backupReferenceIds(R));
+      if(!stillCurrent()) return null;
+      // Read local state only after staging, so edits made during file IO
+      // participate in the merge. Omitted legacy fields do not mean deletion.
+      const L=this.syLocal(), selected={};
+      Object.keys(R).forEach(k=>{if(L[k]!==undefined)selected[k]=L[k];});
+      if(L.markT!==undefined)selected.markT=L.markT; // local conflict timestamps, even in old partial backups
+      const priorKey=this.bkKey(), base0=adoptKey&&(!priorKey||adoptKey.dk!==priorKey.dk)?null:this.syBaseGet();
+      const m=this.syMerge(selected,R,base0),p={};
+      // Re-save each explicit remote field, even if its in-memory value
+      // already matches: the previous attempt or user edit may not be durable.
+      Object.keys(m.data).forEach(k=>{if(Object.prototype.hasOwnProperty.call(R,k))p[k]=m.data[k];});
+      const pending=new Set(this._syUnconfirmedKeys||[]);
+      Object.keys(p).forEach(k=>pending.add(k));
+      pending.forEach(k=>{if(!(k in p))p[k]=L[k];});
+      if ('markT' in p && !['hl','bm','nl','folders','hlKey','topics','hlTop','trash'].some(k=>k in p)) p.nl=L.nl||[];
+      if (('hl' in p || 'bm' in p) && L.markT!==undefined) pending.add('markT');
+      this._syUnconfirmedKeys=pending;
+      if(Object.keys(p).length) {
+        applying=true;
+        this._syApplying=true;
+        try {this.setState(p);} finally {this._syApplying=false;}
+      }
+      const snapshot=JSON.stringify(this.syLocal());
+      if(pending.size && !(await this.backupConfirmMetadata(pending)))throw Error('metadata not confirmed');
+      if(!stillCurrent()||snapshot!==JSON.stringify(this.syLocal()))throw Error('sync changed during save');
+      this._syUnconfirmedKeys=null;
+      // Opening a different device's encrypted backup must not replace this
+      // device's existing key on a failed file or metadata transaction.
+      if(adoptKey) {
+        if(!this.syMarker('verbo2.bkkey.v1',JSON.stringify(adoptKey)))throw Error('key not confirmed');
+        this._bkKey=adoptKey;this._syReady=null;this._syFolderHash=null;
+      }
+      const now=Date.now(),base=this.syBaseOf(R),ahead=!this.syBaseEq(this.syBaseOf(this.syLocal()),base);
+      if(!this.syBaseSet(base) || !this.syMarker('verbo2.sylast',now) || !this.syMarker('verbo2.syon',1) || !this.syMarker('verbo2.sydirty',ahead?now+1:null))throw Error('sync markers not confirmed');
+      this._syReady=null;
+      this.setState({syTick:now});
+      const st=m.st,n=st.added+st.changed+st.removed;
+      if(!quiet) {
+        const parts=[];
+        if(st.added)parts.push(st.added+' added');
+        if(st.changed)parts.push(st.changed+' changed');
+        if(st.removed)parts.push(st.removed+' removed');
+        this.say(n?'Synced: '+parts.join(', '):'Already up to date',ahead&&!this._bkDir?{label:'Save to file',fn:()=>this.sySave()}:null);
+      }
+      return Object.assign({ahead},st);
+    } catch(e) {
+      // Keep the previous sync baseline when file or metadata validation
+      // fails. Do not overwrite the remote copy or claim data was synced.
+      this._syReady=null;
+      if(!quiet)this.say(applying ? 'Could not confirm sync. Some changes may be visible here; keep both devices and the original backup, then retry.' : 'Sync not confirmed. Check the original backup and available storage, then retry.');
+      return null;
+    } finally {this._syApplying=false;this._syApplyingBusy=false;}
   }
   // Phones and browsers without folder access: pick the file, then save it back with the share sheet (or a download).
   syGet() {
@@ -3575,7 +3663,7 @@ class Component extends DCLogic {
   // Return proof of the precise remote snapshot, not a false value that
   // conflates absent, unreadable, denied, wrong-password and failed sync.
   async syFolderRead(quiet) {
-    const h = this._bkDir, key = this.bkKey(); if (!h || !key) return null;
+    const h = this._bkDir, key = this.bkKey(); if (!h || !key || this._syApplyingBusy || this._bkRestoring) return null;
     try {
       if ((await h.queryPermission({mode:'readwrite'})) !== 'granted') return null;
       let fh;
@@ -3587,8 +3675,8 @@ class Component extends DCLogic {
       if (!j || j.app !== 'Verbo' || j.kind !== 'backup-enc') return null;
       const obj = await this.syOpenKey(j); if (!obj || !obj.data) { if (!quiet) this.say('The backup file could not be opened with this password'); return null; }
       if (this._bkDir !== h || this.bkKey() !== key) return null;
-      if (f.lastModified > seen || this._syFolderHash !== hash) {
-        const r = await this.syApply(obj,true);
+      if (f.lastModified > seen || this._syFolderHash !== hash || this._syUnconfirmedKeys?.size) {
+        const r = await this.syApply(obj,true,()=>this._bkDir===h&&this.bkKey()===key);
         if (!r) return null;
         if (this._bkDir !== h || this.bkKey() !== key) return null;
         this.syLS('verbo2.sydirseen',f.lastModified);this._syFolderHash=hash;
@@ -3622,7 +3710,7 @@ class Component extends DCLogic {
     try {
       if ((await h.queryPermission({mode:'readwrite'}))!=='granted') { this.setState({bkDirOk:false});return; }
       const proof=await this.syFolderRead(true);
-      if (!proof) throw Error('remote backup unreadable');
+      if (!proof || this._syUnconfirmedKeys?.size) throw Error('remote backup unreadable');
       const obj=await this.bkCollect(), sealed=await this.bkSealFile(obj);
       const body=JSON.stringify(sealed);
       // The existing file may have changed while encryption/collection was
@@ -3659,15 +3747,30 @@ class Component extends DCLogic {
       const n = (obj.data.nl || []).length; this.say('Encrypted backup saved: ' + n + (n === 1 ? ' note' : ' notes') + (obj.files.length ? ', ' + obj.files.length + ' files' : '')); })).catch(e => this.say(e && ['missing backup file','unreadable backup file'].includes(e.message) ? "Couldn’t make a complete backup because a referenced file is missing or unreadable. Your existing data was not changed. Keep your originals and try again." : 'Couldn’t make the backup'));
   }
   backupPick() {
-    this.fPick('.verbo,application/json,.json,application/octet-stream', (fs) => { const f = fs[0]; f.text().then((tx) => { let j = null; try { j = JSON.parse(tx); } catch (e) {} if (j && j.app === 'Verbo' && j.kind === 'backup-enc') { this._bkLocked = j; this.setState({ bkStep: 'unlock', bkSecret: '', bkErr: '' }); return; } if (!j || j.app !== 'Verbo' || !j.data) { this.say('That file is not a Verbo backup'); return; } this.bkReady(j); }); }); }
+    this.fPick('.verbo,application/json,.json,application/octet-stream', (fs) => { const f = fs[0]; f.text().then((tx) => { let j = null; try { j = JSON.parse(tx); } catch (e) {} if (j && j.app === 'Verbo' && j.kind === 'backup-enc') { this._bkLocked = j; this._sySync = false; this.setState({ bkStep: 'unlock', bkSecret: '', bkErr: '', bkBusy: false }); return; } if (!j || j.app !== 'Verbo' || !j.data) { this.say('That file is not a Verbo backup'); return; } this.bkReady(j); }); }); }
   bkReady(j) { { this._bkIn = j; const d = j.data; this.setState({ bkStep: null, bkRestore: { notes: (d.nl || []).length, marks: Object.keys(d.hl || {}).length + Object.keys(d.bm || {}).length, plans: (d.plans || []).length, files: (j.files || []).length, at: j.at } }); }
   }
-  async bkUnlock() { const f = this._bkLocked, sec = this.st().bkSecret || ''; if (!f || !sec) return; this.setState({ bkErr: '', bkBusy: true });
-    let r = null; try { r = await this.bkOpenFile(f, sec); } catch (e) { r = null; }
-    if (!r) { this.setState({ bkBusy: false, bkErr: 'That password or recovery key doesn’t open this backup.' }); return; }
-    if (this._sySync) { const had = !!this.bkKey(); this._sySync = false; this.bkKeySave(r.key); this._syReady = null; this._bkLocked = null; this.setState({ bkBusy: false, bkSecret: '', bkStep: null }); await this.syApply(r.obj); if (had) this.say('This device now uses the backup password from your other device'); return; }
-    if (!this.bkKey()) this.bkKeySave(r.key); this._bkLocked = null; this.setState({ bkBusy: false, bkSecret: '' }); this.bkReady(r.obj); }
-  // Manual backup restore must not register an attachment that never committed
+  async bkUnlock() {
+    const f=this._bkLocked,sec=this.st().bkSecret||'',sync=!!this._sySync,priorKey=this.bkKey();
+    if(!f||!sec||this.st().bkBusy)return;
+    this.setState({bkErr:'',bkBusy:true});
+    const active=()=>this._bkLocked===f&&!!this._sySync===sync&&this.bkKey()===priorKey;
+    let r=null;try{r=await this.bkOpenFile(f,sec);}catch(e){}
+    if(!active())return;
+    if(!r){this.setState({bkBusy:false,bkErr:'That password or recovery key doesn’t open this backup.'});return;}
+    if(sync){
+      const result=await this.syApply(r.obj,true,active,r.key);
+      if(this._bkLocked!==f||!this._sySync)return;
+      if(!result){this.setState({bkBusy:false,bkErr:'Sync could not be confirmed. Keep the original backup and retry.'});return;}
+      this._sySync=false;this._bkLocked=null;
+      this.setState({bkBusy:false,bkSecret:'',bkStep:null});
+      this.say('Synced from the encrypted backup');
+      return;
+    }
+    if(!this.bkKey())this.bkKeySave(r.key);
+    this._bkLocked=null;this.setState({bkBusy:false,bkSecret:''});this.bkReady(r.obj);
+  }
+    // Manual backup restore must not register an attachment that never committed
   // or overwrite a different file already owned by this device.
   // Only actual storage dependencies are required; regenerated concordance
   // indexes and the current release's immutable preloads are not user files.
@@ -3774,6 +3877,7 @@ class Component extends DCLogic {
   }
   async backupApply(mode) {
     const j = this._bkIn; if (!j || this._bkRestoring) return;
+    if (this._syApplyingBusy || this._bkFolderWriting) { this.say('Sync is running. Try restoring again after it finishes.'); return; }
     this._bkRestoring = true;
     let applying = false;
     try {
@@ -7179,7 +7283,7 @@ class Component extends DCLogic {
               pw: pw, pw2: pw2, onPw: (e) => this.setState({ bkPw: e.target.value, bkErr: '' }), onPw2: (e) => this.setState({ bkPw2: e.target.value, bkErr: '' }),
               pwHint: pw && pw.length < 8 ? 'Use at least 8 characters' : pw2 && pw !== pw2 ? 'The passwords don’t match' : 'If you forget it, only your recovery key can open your backups.', pwHintFg: (pw && pw.length < 8) || (pw2 && pw !== pw2) ? th.red : th.muted,
               okPw: okPw, setupOp: okPw ? 1 : 0.45, setupGo: () => { if (!okPw || this.st().bkBusy) return; this.setState({ bkBusy: true }); if (step === 'change') { this.bkChangePw(pw).then(() => { this.setState({ bkBusy: false, bkStep: null, bkPw: '', bkPw2: '' }); this.say('Backup password changed'); }); return; } this.bkSetup(pw).then((rec) => this.setState({ bkBusy: false, bkStep: rec ? 'rec' : null, bkRec: rec || '', bkPw: '', bkPw2: '' })); },
-              setupLabel: s.bkBusy ? 'Working…' : step === 'change' ? 'Change password' : 'Set password', cancelStep: () => { this._bkLocked = null; this._sySync = false; this.setState({ bkStep: null, bkPw: '', bkPw2: '', bkSecret: '', bkErr: '' }); },
+              setupLabel: s.bkBusy ? 'Working…' : step === 'change' ? 'Change password' : 'Set password', cancelStep: () => { this._bkLocked = null; this._sySync = false; this.setState({ bkStep: null, bkPw: '', bkPw2: '', bkSecret: '', bkErr: '', bkBusy: false }); },
               rec: (s.bkRec || '').replace(/^((?:[A-Z2-9]{4}-){2}[A-Z2-9]{4})-/, '$1\n'), recCopy: () => { try { navigator.clipboard.writeText(s.bkRec || ''); this.say('Recovery key copied'); } catch (e) {} }, recSave: () => this.fileOut(new Blob(['Verbo backup recovery key\n\n' + (s.bkRec || '') + '\n\nKeep this somewhere safe. It opens your Verbo backups if you forget your backup password.\n'], { type: 'text/plain' }), 'Verbo recovery key.txt'),
               recDone: () => this.setState({ bkStep: null, bkRec: '' }),
               secret: s.bkSecret || '', onSecret: (e) => this.setState({ bkSecret: e.target.value, bkErr: '' }), unlock: () => this.bkUnlock(), unlockLabel: s.bkBusy ? 'Opening…' : this._sySync ? 'Open and sync' : 'Open backup', hasErr: !!s.bkErr, err: s.bkErr || '',
