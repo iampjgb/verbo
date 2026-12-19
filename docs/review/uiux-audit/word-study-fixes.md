@@ -58,3 +58,13 @@ With transliteration, meaning or grammar on, side by side showed one Hebrew word
 Switching the version or the reading view now keeps the verse that was at the top, in every view. Opening a passage at a verse also lands on it in compare and split views.
 
 ![Keep the verse](img/side-by-side/b7-keepverse.png)
+
+# One Word study sheet (December 19, 2026)
+
+Tapping a word opened a sheet, then a Dictionary page and a Word study page that repeated the same word, gloss and meaning; Back from those pages closed the sheet. Now one sheet holds it all, in tabs: This verse, Meaning, Stats, Every use and Related. Back steps back inside the sheet.
+
+![Before](img/word-sheet/before.png)
+
+![After, Hebrew](img/word-sheet/after-hebrew.png)
+
+![After, Greek, Aramaic, Related](img/word-sheet/after-more.png)
