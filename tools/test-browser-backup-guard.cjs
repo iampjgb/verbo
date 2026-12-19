@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
-const start=app.indexOf('async backupStageFiles(files) {'),end=app.indexOf('inkPng(a){',start);
+const start=app.indexOf('backupFileId(id) {'),end=app.indexOf('inkPng(a){',start);
 assert.ok(start>=0&&end>start);
 const methods=app.slice(start,end);
 const root=path.resolve(__dirname,'..');
@@ -88,6 +88,11 @@ async function restoreUI(browser,base,width,height){
     await merge();await fail.waitFor();await checkOld();
     await dialog.getByRole('button',{name:'Cancel',exact:true}).click();await preview.waitFor({state:'hidden'});
     await fail.waitFor({state:'hidden',timeout:15000});
+    await choose(backup([file('abort-restore-file',bytes)])); // referenced restore-file is omitted
+    await merge();const missing=page.getByText(/Backup not applied\. Referenced files are missing/);
+    await missing.waitFor();await checkOld();
+    await dialog.getByRole('button',{name:'Cancel',exact:true}).click();await preview.waitFor({state:'hidden'});
+    await missing.waitFor({state:'hidden',timeout:15000});
     const valid=backup([file(oldId,bytes),file('restore-file',bytes),file('abort-restore-file',bytes)]);
     await choose(valid);await page.evaluate(()=>{window.__abortRestore=true;});
     await merge();await fail.waitFor();assert.equal(await page.evaluate(()=>window.__restoreAborted),true);
@@ -102,7 +107,7 @@ async function restoreUI(browser,base,width,height){
     await editor.locator('figure[data-name="incoming.pdf"][data-file="restore-file"]').waitFor();
     assert.deepEqual(Buffer.from(await readFile('restore-file')),bytes);
     assert.deepEqual(errors,[]);
-    console.log(width+'x'+height+': actual manual restore picker, conflicting ID rejected, atomic write abort preserved prior note and bytes, real retry, incoming note/attachment reopened after reload');
+    console.log(width+'x'+height+': actual manual restore picker, missing reference and conflicting ID rejected, atomic write abort preserved prior note and bytes, real retry, incoming note/attachment reopened after reload');
   }finally{await context.close();}
 }
 
@@ -137,7 +142,7 @@ async function restoreUI(browser,base,width,height){
       await put('old',prior);
       const state={nl:[{id:'prior',updated:1}],imports:[{id:'prior-library'}],bkRestore:{notes:1}};
       A._bibReady=Promise.resolve();A._fmem={old:prior};A.st=()=>state;A.setState=p=>Object.assign(state,p);A.say=m=>A.message=m;A.bkKeys=()=>['nl','imports'];A.fdb=async()=>db;
-      const select=files=>A._bkIn={data:{nl:[{id:'incoming',updated:2}],imports:[{id:'new-library'}]},files};
+      const select=files=>A._bkIn={data:{nl:[{id:'incoming',updated:2}]},files};
       const reject=async files=>{
         const before=JSON.stringify(state),backup=select(files);
         await A.backupApply('merge');
@@ -154,6 +159,13 @@ async function restoreUI(browser,base,width,height){
       try{await reject([file('one','one'),file('abort','abort')]);}finally{IDBObjectStore.prototype.add=orig;}
       check(await read('one')===null&&await read('abort')===null,'atomic rollback failed');
       check(!A._fmem.one&&!A._fmem.abort,'failed payload visible in memory');
+      // Omitted reference is not satisfied by a volatile cache. A second
+      // unrelated attachment must not commit before this check.
+      A._fmem['not-durable']=new Blob(['session']);
+      const bad=A._bkIn={data:{nl:[{id:'incoming',files:[{id:'not-durable'}]}]},files:[file('unrelated','not staged')]};
+      await A.backupApply('merge');
+      check(A._bkIn===bad&&A.message.includes('Referenced files are missing')&&state.nl.length===1,'missing reference accepted');
+      check(await read('unrelated')===null,'unrelated payload staged before reference check');
       // A stale apply click must not apply another selected backup after hydration.
       let resume;A._bibReady=new Promise(r=>{resume=r});
       select([file('not-started','cancelled')]);const stale=A.backupApply('replace');

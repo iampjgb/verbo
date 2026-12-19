@@ -173,8 +173,8 @@ async function generated(){
 // #61 manual restore: failure must not mutate metadata, replace a committed
 // attachment, advance the preview, or populate the volatile file cache.
 async function backupRestore(s,min){
-  const methods=between(s,'async backupStageFiles(files) {',min?'inkPng(a){':'inkPng(pg) {');
-  const app=vm.runInNewContext('new (class { '+methods+' })()', {Blob,atob});
+  const methods=between(s,'backupFileId(id) {',min?'inkPng(a){':'inkPng(pg) {')+between(s,'async bkCollect() {','syName()');
+  const app=vm.runInNewContext('new (class { '+methods+' })()', {Blob,atob,verboBuiltinRecords:[{id:'verbo-actual-preload-v1'}]});
   let outcome='success', commits=0, beforeWrite=null;
   const old=new Blob(['prior'],{type:'text/plain'}), oldId='f-prior';
   const db=new Map([[oldId,old]]), state={nl:[{id:'prior',updated:1}],imports:[{id:'prior-book'}],bkRestore:{notes:1}};
@@ -182,7 +182,7 @@ async function backupRestore(s,min){
   const snap=()=>JSON.stringify(state);
   app._bibReady=Promise.resolve();app._fmem={[oldId]:old};app._furl={[oldId]:'old-url'};
   app.say=m=>app.message=m;app.setState=p=>Object.assign(state,p);app.st=()=>state;
-  app.bkKeys=()=>['nl','imports'];
+  app.bkKeys=()=>['nl','imports','trash'];
   app.fdb=async()=>({transaction(store,mode){
     assert.equal(store,'f');
     let aborted=false,scheduled=false;const pending=new Map();
@@ -203,13 +203,13 @@ async function backupRestore(s,min){
       }}
     };return tx;
   }});
-  const restore=(files,mode='merge')=>{
-    const j={data:{nl:[{id:'incoming',updated:2}],imports:[{id:'incoming-book'}]},files};
+  const restore=(files,mode='merge',data={nl:[{id:'incoming',updated:2}]})=>{
+    const j={data,files};
     app._bkIn=j;return {j,promise:app.backupApply(mode)};
   };
-  const rejectRestore=async(files,mode='merge')=>{
+  const rejectRestore=async(files,mode='merge',data)=>{
     const before=snap(),cache=Object.keys(app._fmem).sort().join(',');
-    const {j,promise}=restore(files,mode);await promise;
+    const {j,promise}=restore(files,mode,data);await promise;
     assert.equal(snap(),before);assert.equal(app._bkIn,j);assert.equal(Object.keys(app._fmem).sort().join(','),cache);
     assert.match(app.message,/Backup not applied/);assert.equal(await db.get(oldId).text(),'prior');assert.equal(app._bkRestoring,false);
   };
@@ -224,6 +224,24 @@ async function backupRestore(s,min){
   outcome='abort';await rejectRestore([input('one','one'),input('two','two')]);assert.equal(db.size,1);
   outcome='success';beforeWrite=()=>db.set('race',new Blob(['racing file'],{type:'text/plain'}));
   await rejectRestore([input('race','incoming'),input('other','other')]);assert.equal(await db.get('race').text(),'racing file');assert.ok(!db.has('other'));
+  // Missing user-owned files cannot be silently registered, even with
+  // legacy metadata-only backups or a claimed builtin flag.
+  for(const data of [
+    {nl:[{id:'incoming',html:'<img data-file="missing-image">'}]},
+    {nl:[{id:'incoming',files:[{id:'missing-hand'}]}]},
+    {trash:[{id:'trash-note',kind:'note',note:{id:'deleted',html:"<img data-file='missing-trash'>"}}]},
+    {imports:[{id:'missing-ebook',builtin:true}]},
+    {imports:[{id:'f-prior',imgs:['missing-illustration']}]},
+    {myBibles:[{id:'missing-local-translation'}]}
+  ]){
+    await rejectRestore([input('unrelated','not committed')],'merge',data);
+    assert.match(app.message,/Referenced files are missing/);
+    assert.ok(!db.has('unrelated'),'validation must precede staging');
+  }
+  app._fmem['volatile-only']=new Blob(['session only']);
+  await rejectRestore([],'replace',{nl:[{id:'incoming',files:[{id:'volatile-only'}]}]});
+  assert.match(app.message,/Referenced files are missing/);
+  await rejectRestore([],'replace',{nl:[{id:'incoming'}],tab:'read'});
   // Retry valid identical files, including historical duplicate IDs; merge must
   // incorporate a newer local note saved while the write is in flight.
   beforeWrite=()=>state.nl.push({id:'concurrent',updated:3});
@@ -233,9 +251,24 @@ async function backupRestore(s,min){
   assert.equal(state.nl.map(x=>x.id).sort().join(','),'concurrent,incoming,prior');
   assert.equal(await db.get('one').text(),'one');assert.equal(await app._fmem.two.text(),'two');
   assert.equal(await db.get(oldId).text(),'prior');assert.match(app.message,/Backup added/);
+  // A file omitted from the archive may reuse a committed original on this
+  // device, and actual generated preloads do not require user-IDB payloads.
+  const omitted=restore([],'merge',{nl:[{id:'omitted',files:[{id:oldId}]}],imports:[{id:'verbo-actual-preload-v1',imgs:['release-image']}]});
+  await omitted.promise;assert.equal(app._bkIn,null);assert.ok(state.nl.some(n=>n.id==='omitted'));assert.match(app.message,/Backup added/);
+  // Backup collection uses real committed dependencies, including trash;
+  // recoverable indexes are optional, and builtin metadata is retained.
+  const savedState=app.st;
+  const backupState={nl:[{id:'active',files:[{id:oldId}]}],trash:[{id:'trash-note',kind:'note',note:{id:'deleted',files:[{id:'one'}]}}],imports:[{id:'two',imgs:['f-prior']},{id:'verbo-actual-preload-v1',imgs:['release-image']}],myBibles:[],bkBooks:true,bkFiles:true};
+  app.bkKeys=()=>['nl','trash'];app.st=()=>backupState;app.b64=async b=>Buffer.from(await b.arrayBuffer()).toString('base64');
+  const collected=await app.bkCollect();assert.equal(collected.files.map(x=>x.id).sort().join(','),'f-prior,one,two');assert.equal(collected.data.imports.length,2);
+  backupState.trash[0].note.files=[{id:'volatile-only'}];
+  await assert.rejects(app.bkCollect(),/missing backup file/);
+  backupState.bkFiles=false;backupState.bkBooks=false;
+  const metadataOnly=await app.bkCollect();assert.equal(metadataOnly.files.length,0);assert.equal(metadataOnly.data.trash.length,1);
+  app.st=savedState;app.bkKeys=()=>['nl','imports'];
   // A text-only legacy backup remains compatible without opening a file DB.
   app.fdb=async()=>{throw Error('no database')};
   const textOnly=restore(undefined);await textOnly.promise;assert.equal(app._bkIn,null);assert.match(app.message,/Backup added/);
-  console.log((min?'bundle':'source')+': manual backup validates files, atomic add abort, conflicting IDs, retry, identical reuse and concurrent local note retention passed');
+  console.log((min?'bundle':'source')+': manual backup validates files, atomic add abort, missing dependency checks, collection of committed trash files, retry, identical reuse and concurrent local note retention passed');
 }
 (async()=>{await exercise(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await exercise(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await metadata(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await metadata(fs.readFileSync(path.join(root,'app.js'),'utf8'),true);await generated();await preloaded();await backupRestore(fs.readFileSync(path.join(root,'src/Verbo.dc.html'),'utf8'),false);await backupRestore(fs.readFileSync(path.join(root,'app.js'),'utf8'),true)})().catch(e=>{console.error(e);process.exitCode=1});
