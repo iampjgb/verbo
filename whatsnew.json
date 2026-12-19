@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-99-tabsq",
+   "date": "2026-12-20",
+   "title": "Tabs moved to the top right",
+   "items": [
+    "The bottom bar is back to Home, Read, Library, Search and Devotion.",
+    "A tabs square with the number of open tabs sits at the top right of every page. Tap it to see your tabs.",
+    "Hold the square for New tab, Close this tab and Show all tabs."
+   ]
+  },
+  {
    "v": "v3-proto-98-topicsrc",
    "date": "2026-12-20",
    "title": "Topics from both sources, by the parts of a life",
