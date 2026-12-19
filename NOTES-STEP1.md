@@ -222,3 +222,7 @@ Built from the approved mockups (parallels, concordance, charts, topics, global 
 - Concordance: the A–Z grid is replaced by a right-edge index (`ccAzMount`). Hebrew and Greek by number show range starts (1, 501, 1001...). Letter view shows the whole letter (up to 3,000 English words, 1,500 Hebrew or Greek) and a Next button.
 
 - Topics uses the same right-edge index as the Concordance (`ccAzMount` takes a setter; `.azpage`). The letter grid is gone. Whole letter shows (up to 3,000), with Next.
+
+## UI round 1 (December 19, 2026)
+- Applied from branch `ui-proposals` (spec in `docs/ui-proposals/README.md` there), merged on top of PR 88 to 90. Where PR 88 to 90 already fixed an item (Home date and greeting, Continue reading, missing-verse note, "John has 21 chapters"), their version was kept.
+- Added: welcome card remembered (`verbo-welcomed`), Calendar date (`calToday`), Continue card `#B42D4E` at full white, verse bar hides Memorize and Copy under 375 px, long note titles wrap, one rounded search focus ring (`.srchbox`), template pickers at 16 px, "NT coins" and "OT weights", verse step in Go to passage (`pVerseStep`), "Save all books for offline" in the offline search banner, search tip apostrophes fixed.
