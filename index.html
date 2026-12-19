@@ -1278,12 +1278,14 @@ function needAll(v){ D.books.forEach(x => need(v, x[0])); }
 // which books are already in the offline copy (checked in the service worker cache, not just in memory)
 function dlScan(v){ if (!('caches' in window)) return Promise.resolve(0); const k = v || CUR; return Promise.all(D.books.map((x, i) => caches.match(new URL('data/' + k.toLowerCase() + '/' + i + '.json', location.href).href).then(r => { if (r) DL.ok[k + '|' + x[0]] = 1; }).catch(() => {}))).then(() => { if (DL.refresh) DL.refresh(); return D.books.filter(x => DL.ok[k + '|' + x[0]]).length; }); }
 // ---------- study tools data (parallels, concordance, topics) ----------
-const XD = { j:{}, st:{} };
+const XD = { j:{}, st:{}, at:{} };
 function xdGet(rel){
-  if (XD.j[rel]) return XD.j[rel]; if (XD.st[rel]) return null; XD.st[rel] = 'wait';
+  if (XD.j[rel]) return XD.j[rel]; if (XD.st[rel] === 'fail' && XD.at[rel] && Date.now() - XD.at[rel] > 6000) delete XD.st[rel]; if (XD.st[rel]) return null; XD.st[rel] = 'wait';
   const tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel];
-  const go = n => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => n + 1 < tries.length ? go(n + 1) : Promise.reject(e));
-  go(0).then(j => { XD.j[rel] = j; XD.st[rel] = 'ok'; if (DL.refresh) DL.refresh(); }).catch(() => { XD.st[rel] = 'fail'; if (DL.refresh) DL.refresh(); });
+  const go = (n, e0) => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => { const f = e0 === undefined ? e : e0; return n + 1 < tries.length ? go(n + 1, f) : Promise.reject(f); });
+  // a weak signal can drop one request, so it tries twice more, a little later, before it says the file isn't on this phone
+  const again = (k) => go(0).catch(e => k > 0 && typeof e !== 'number' ? new Promise(r => setTimeout(r, k === 2 ? 1200 : 3000)).then(() => again(k - 1)) : Promise.reject(e));
+  again(2).then(j => { XD.j[rel] = j; XD.st[rel] = 'ok'; if (DL.refresh) DL.refresh(); }).catch(e => { XD.st[rel] = 'fail'; XD.at[rel] = typeof e === 'number' ? 0 : Date.now(); if (DL.refresh) DL.refresh(); });
   return null;
 }
 function xdFail(rel){ return XD.st[rel] === 'fail'; }
@@ -3279,7 +3281,7 @@ class Component extends DCLogic {
     if (Math.abs(t - (s.auPos || 0)) >= 0.5) this.setState({ auPos: t });
     const n = this.auVerses().length;
     if (s.repeat === 'verse') { const lv = this._auLoop || (this._auLoop = this._auV || 1), end = lv < n ? this.auVT(lv + 1) : (a.duration || 1e9); if (t >= end - 0.15) { try { a.currentTime = this.auVT(lv); } catch (e) {} return; } }
-    const v = this.auVAt(t); if (v !== this._auV) { this._auV = v; this.setState({ playV: v }); this.auMeta(); }
+    const v = this.auVAt(t); if (v !== this._auV) { this._auV = v; this.setState({ playV: v }); this.auMeta(v); } else if (!this._auPs || Date.now() - this._auPs > 5000) this.auMeta(v);
   }
   auEnd(){
     const s = this.state;
@@ -3294,12 +3296,16 @@ class Component extends DCLogic {
     const s = this.state, n = vs.length; v = Math.min(Math.max(1, v), n); this._auV = v; this._auRate = s.speed || 1; const id = this._auSay = (this._auSay || 0) + 1;
     ss.cancel(); const u = new SpeechSynthesisUtterance(vs[v - 1]); const vo = this.auVoice(); if (vo) { u.voice = vo; u.lang = vo.lang; } u.rate = Math.min(2, Math.max(0.5, this._auRate));
     u.onend = () => { if (id !== this._auSay || !this.state.playing) return; const st = this.state; if (st.repeat === 'verse') return this.auSpeak(v); if (v < n) { this._auV = v + 1; this.setState({ playV: v + 1 }); this.auSpeak(v + 1); } else this.auEnd(); };
-    if (s.playV !== v) this.setState({ playV: v }); this.auMeta(); try { ss.speak(u); } catch (e) {}
+    if (s.playV !== v) this.setState({ playV: v }); this.auMeta(v); try { ss.speak(u); } catch (e) {}
   }
-  auMeta(){
+  auMeta(v){
     try {
       if (!('mediaSession' in navigator)) return; const s = this.state, ms = navigator.mediaSession;
-      ms.metadata = new MediaMetadata({ title: s.book + ' ' + s.ch + ':' + (s.playV || 1), artist: (VERS[s.ver] || VERS.BSB).name, album: 'Verbo', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+      // the lock screen shows the verse being read now: its words on top (a long verse scrolls or is cut there), then its reference and version
+      // v comes from the caller, because the state may not have changed yet
+      const vv = v || this._auV || s.playV || 1, mk = s.book + '|' + s.ch + '|' + vv + '|' + s.ver; CUR = s.ver; const vt = String(verseText(s.book, s.ch, vv) || '').replace(/\s+/g, ' ').trim();
+      if (this._auMk !== mk) { this._auMk = mk; ms.metadata = new MediaMetadata({ title: vt || s.book + ' ' + s.ch + ':' + vv, artist: s.book + ' ' + s.ch + ':' + vv + ' \u00B7 ' + (VERS[s.ver] || VERS.BSB).ab, album: (VERS[s.ver] || VERS.BSB).name, artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] }); }
+      try { const a = this._au; if (a && this.auMode() === 'rec' && a.duration && isFinite(a.duration) && ms.setPositionState) { ms.setPositionState({ duration: a.duration, playbackRate: a.playbackRate || 1, position: Math.min(a.currentTime, a.duration) }); this._auPs = Date.now(); } } catch (e) {}
       ms.playbackState = s.playing ? 'playing' : 'paused';
       if (!this._auMs) { this._auMs = 1;
         ms.setActionHandler('play', () => this.setState({ playing: true }));
@@ -4497,7 +4503,7 @@ class Component extends DCLogic {
           const ti = f.kind === 'Person' ? this.xPersonTopic(f) : null, tag = f.kind === 'Person' ? this.xPersonTag(f) : '', TIx = xdGet('data/topics/index.json');
           if (f.kind === 'Person' && inName) sn = tag || sn;
           if (ti != null && TIx) sn += (sn ? ' \u00B7 ' : '') + 'Topic: ' + TIx[ti][1] + ' subtopics';
-          R.people.push({ id: f.id, ti: ti, name: f.name, kind: f.kind, sub: sn || f.kind, open: () => { this.xHistAdd(q); this.stEnt(f.id); } }); }); }
+          R.people.push({ id: f.id, ti: ti, name: f.name, kind: f.kind, sub: sn || f.kind, open: () => { this.xHistAdd(q); this.pgOpen(f.id); } }); }); }
       // Topics: an empty entry like "Anxiety, see Care" shows the topic it points to
       const TI = xdGet('data/topics/index.json');
       if (TI) { const tix = this.xTopIx(TI), tseen = {};
@@ -4562,7 +4568,7 @@ class Component extends DCLogic {
     const PPl = R.people.filter(p => p.kind === 'Person'), PLl = R.people.filter(p => p.kind === 'Place'), EVl = R.people.filter(p => p.kind !== 'Person' && p.kind !== 'Place');
     const G = [['tl', 'Timeline', R.tl.length, R.tl], ['bible', 'Bible', R.vTotal, R.verses], ['ow', 'Original words', R.ow.length, R.ow], ['words', 'KJV words', R.words.length, R.words], ['topics', 'Topics', R.topics.length, R.topics], ['people', 'People', PPl.length, PPl], ['places', 'Places', PLl.length, PLl], ['events', 'Events', EVl.length, EVl], ['heads', 'Headings', R.heads.length, R.heads], ['comm', 'Commentary', R.comm.length, R.comm], ['books', 'Your books', R.books.length + R.libs.length, R.books], ['tools', 'Menus and tools', R.tools.length, R.tools], ['notes', 'Notes', R.notes.length, R.notes, 1], ['hls', 'Highlights', R.hls.length, R.hls, 1], ['marks', 'Bookmarks', R.marks.length, R.marks, 1], ['media', 'Media', R.media.length, R.media, 1]];
     { const eqq = x => String(x || '').toLowerCase() === ql, pre = x => String(x || '').toLowerCase().indexOf(ql) === 0, nmOf = h => h.name || h.title || h.a || '';
-      const rank = g => { const L0 = g[3] || []; if (g[0] === 'tl') return 0; if (g[0] === 'bible') return R.origN ? 0 : 1; if (g[0] === 'ow') return R.owExact ? 0 : L0.some(h => h.how === 'start' || h.how === 'meaning') ? 3 : 4; if (['topics', 'people', 'places', 'events', 'heads'].indexOf(g[0]) >= 0 && L0.some(h => eqq(nmOf(h)) || eqq(h.alias))) return 0; if (g[0] === 'words' && L0.some(h => eqq(h.a))) return 2; if (L0.some(h => pre(nmOf(h)))) return 3; return 4; };
+      const rank = g => { const L0 = g[3] || []; if (g[0] === 'tl') return 0; if (g[0] === 'bible') return R.origN ? 0 : 1; if (g[0] === 'ow') return R.owExact ? 0 : L0.some(h => h.how === 'start' || h.how === 'meaning') ? 3 : 4; if (['topics', 'people', 'places', 'events', 'heads'].indexOf(g[0]) >= 0 && L0.some(h => eqq(nmOf(h)) || eqq(h.alias))) return 0; if (g[0] === 'words' && L0.some(h => eqq(h.a))) return 2; if (g[0] === 'people' && !ref && L0.some(h => pre(nmOf(h)))) return 1.5; if (L0.some(h => pre(nmOf(h)))) return 3; return 4; };
       const chip = c => ({ isChip: true, isDiv: false, name: c.name + (c.k === 'all' ? '' : ' ' + c.n.toLocaleString('en-US')), cls: scope === c.k ? 'chip on' : 'chip', pressed: scope === c.k ? 'true' : 'false', pick: () => this.setState({ sScope: c.k }) });
       const ga = G.filter(g => !g[4]).map((g, i) => [g, rank(g), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]).filter(g => g[2] > 0 || scope === g[0]), gb = G.filter(g => g[4] && (g[2] > 0 || scope === g[0]));
       o.gsScopes = [chip({ k: 'all', name: 'All', n: total(R) })].concat(ga.map(g => chip({ k: g[0], name: g[1], n: g[2] }))).concat(gb.length && ga.length ? [{ isChip: false, isDiv: true }] : []).concat(gb.map(g => chip({ k: g[0], name: g[1], n: g[2] }))); }
@@ -4588,6 +4594,9 @@ class Component extends DCLogic {
     Object.assign(o, this.xSearchMore(q, ql, ref, exact, R, scope));
     if (o.gsBestOn && o.gsBest.kind === 'word') { const nb = o.gsBest; ['gs_owL'].forEach(kk => { o[kk] = (o[kk] || []).filter(w => !(w.b === nb.num && w.a === nb.name)); }); if (!o.gs_owL.length) { o.gs_owTop = false; o.gs_ow = false; } }
     if (o.gsBestOn && o.gsBest.kind !== 'word' && o.gs_people) { o.gs_peopleTop = true; o.gs_people = false; o.gs_peopleL = o.gs_peopleL.filter(p => p.id !== o.gsBest.id); }
+    // the start of a name (Josh): people come before the KJV word list, and a word that is also a name says it opens the word list, not the person
+    { const nm = {}; (R.people || []).forEach(p => { nm[String(p.name || '').toLowerCase()] = 1; }); (R.words || []).forEach(w => { if (nm[String(w.a || '').toLowerCase()]) w.c = 'Every verse with the word, KJV'; });
+      if (!o.gs_peopleTop && o.gs_people && scope === 'all' && !ref && !R.owExact && (o.gs_peopleL || []).some(p => String(p.name || '').toLowerCase().indexOf(ql) === 0) && !(R.words || []).some(w => String(w.a || '').toLowerCase() === ql)) { o.gs_peopleTop = true; o.gs_people = false; } }
     o.gsNone = !ref && ql.length >= 2 && total(R) === 0 && !o.gsPartial && (s.qSet === s.query || !this._qt);
     o.gsShort = !ref && ql.length < 2;
     o.gsAny = total(R) > 0;

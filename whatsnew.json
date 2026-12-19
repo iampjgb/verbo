@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-87-search",
+   "date": "2026-12-20",
+   "title": "Search finds people first, and the lock screen shows the verse",
+   "items": [
+    "When you type the start of a name, such as Josh, the people come before the word list, and each person opens their full page.",
+    "A word that is also a name says it opens the list of verses with that word.",
+    "On a weak signal, the concordance, topics and other study lists try again by themselves before they say they aren't on this phone.",
+    "While a recording plays, the lock screen shows the words of the verse being read, with its reference under them."
+   ]
+  },
+  {
    "v": "v3-proto-86-player",
    "date": "2026-12-19",
    "title": "Focus mode: a black player, voices and Zen",
