@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-76-offline",
+   "date": "2026-12-19",
+   "title": "Works with no internet",
+   "items": [
+    "Verbo opens with no internet once you have opened it online.",
+    "The Berean Standard Bible, Matthew Henry, Scofield and cross-references are saved on your phone in the background, so you can read them offline. Other versions and Treasury of David are saved as you open them, or all at once from Offline.",
+    "The app's fonts are kept on your phone, so text looks the same offline.",
+    "On the home screen the app is now called Verbo."
+   ]
+  },
+  {
    "v": "v3-proto-75-commentaries",
    "date": "2026-12-19",
    "title": "Two more commentaries",
