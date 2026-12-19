@@ -1,0 +1,64 @@
+{
+ "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
+ "versions": [
+  {
+   "v": "v3-proto-65-updates",
+   "date": "2026-12-19",
+   "title": "Updates you can always reach",
+   "items": [
+    "The Update button now shows above pages and drawers, so you can always tap it. Later hides it for now.",
+    "Check for updates says Checking while it looks.",
+    "This list of what changed in each version."
+   ]
+  },
+  {
+   "v": "v3-proto-64-side",
+   "date": "2026-12-19",
+   "title": "Side by side spacing and keeping your place",
+   "items": [
+    "Side by side gives the original words more room, with Hebrew words two per row on phones.",
+    "Switching version or view keeps you at the verse you were reading."
+   ]
+  },
+  {
+   "v": "v3-proto-63-wordsheet",
+   "date": "2026-12-19",
+   "title": "One Word study sheet",
+   "items": [
+    "Tapping a word opens one sheet with tabs: This verse, Meaning, Stats, Every use and Related.",
+    "Stats show how often the word is used, in which books, and the KJV words for it.",
+    "Back steps back inside the sheet before it closes."
+   ]
+  },
+  {
+   "v": "v3-proto-62-fact-check",
+   "date": "2026-12-19",
+   "title": "Fact-check fixes",
+   "items": [
+    "Nave’s topics include Song of Songs and Jude again, and references that pointed to the wrong book are fixed.",
+    "Some people, places and family links are corrected, with a note where a family line is disputed.",
+    "Several credits and notes now say more exactly where the data comes from."
+   ]
+  },
+  {
+   "v": "v3-proto-61-verses-dates",
+   "date": "2026-12-19",
+   "title": "Verse numbers and BC dates",
+   "items": [
+    "64 places where words sat under the wrong verse number now match the Berean Standard Bible.",
+    "BC years show the right year, for example the birth of Jesus about 4 BC."
+   ]
+  },
+  {
+   "v": "v3-proto-60-words",
+   "date": "2026-12-19",
+   "title": "Word study for every word",
+   "items": [
+    "Every Greek, Hebrew and Aramaic word opens with its meaning.",
+    "Aramaic verses are labeled Aramaic.",
+    "Side by side shows all three lines on phones.",
+    "Swipe to change the chapter in compare, side by side and split views."
+   ]
+  }
+ ]
+}
