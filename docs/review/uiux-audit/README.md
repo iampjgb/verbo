@@ -25,6 +25,8 @@ The 6 fixes are in #91 into `v3`, not merged: [backup-fixes.md](backup-fixes.md)
 
 **Study, media, Search and reading fixes:** the Study drawer and media fixes, plus Zee's December 19 asks for Go to passage, references, chapter buttons, Search, word by word and topics, are in #92, merged into `v3` (c48c34d) and published on December 19: [study-search-fixes.md](study-search-fixes.md).
 
+**Word study, Aramaic, side by side and swipe:** the blank Word study page Zee found on December 19 and four related asks, in the PR from `wsfix` into `v3`: [word-study-fixes.md](word-study-fixes.md).
+
 This report reviews the Verbo v3 prototype on phones. It scores each part of the app, lists what is broken or hard to use, and proposes fixes. Each fix has a before and after screenshot. The after screenshots come from a local copy of the app with the fix applied. Nothing in `v3` or `main` was changed.
 
 Scope for this round: mobile only (320 px to 430 px wide), light and dark, iPhone and Android sizes. Tablet and desktop come later.
