@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-91-profile2",
+   "date": "2026-12-20",
+   "title": "Profiles: tap to preview, readable summaries",
+   "items": [
+    "On a person, place or event page, a tap on a verse, a name, a family member or a topic verse opens a drawer first, with Open full profile or Open in Bible.",
+    "The summary comes in short paragraphs, and its verses and names can be tapped.",
+    "Topics shows the real entry when Nave's only says See another name, keeps each See button with its own entry, and puts this person's entry first when Nave's lists several with the same name.",
+    "Darker arrows, and Sources and dates starts closed on each page."
+   ]
+  },
+  {
    "v": "v3-proto-90-profile",
    "date": "2026-12-20",
    "title": "Clearer person, place and event pages",
