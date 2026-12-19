@@ -78,3 +78,13 @@ Before: the update bar sat under pages and drawers. On About and sources, or wit
 After: the bar sits above pages and drawers, with Later. About and sources shows Update now and a What's new list.
 
 ![After: About and sources](img/updates/after-about.png) ![After: bar over the Study drawer](img/updates/after-study.png) ![After: What's new](img/updates/after-whatsnew.png)
+
+## Study drawer tabs and half stop (PR 100 into v3)
+
+Before: Topics, Media and Library sat off the right edge of the Study tabs, with nothing to show they were there. The lowest drag stop was 55%.
+
+![Before](img/study-drawer/before.png)
+
+After: a fade and an arrow on each side that has more tabs, and the selected tab kept in view. Dragging down stops at half the screen, with the colors kept.
+
+![After: open](img/study-drawer/after-open.png) ![After: scrolled](img/study-drawer/after-scrolled.png) ![After: half](img/study-drawer/after-half.png)
