@@ -67,6 +67,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 - The update bar (`updBar`, `.updbar`) sits at z-index 88, above pages (40) and drawers (60 to 81), and below the toast (90). Keep it above them, or Update can't be tapped from About and sources or with a drawer open.
 - Study drawer (December 19, 2026): opens at 88%, lowest drag stop 50% (`initSheets`, `P*0.5`), colors stay. Its tabs sit in `.tbw` with a fade and ‹ › arrows on the side that has more tabs, and the selected tab is kept in view (`tbSync`, `tbStep`).
 - Word study sheet (December 19, 2026): one height on every tab, 88% open and 50% when lowered (`lkH`, `L2.half`); its tabs sit in `.tbw.wsw` with the same fade and arrows (`wsTbLeft`, `wsTbRight`).
+- Cross-ref and event drawer (December 19, 2026): a cross-ref or event in the Study drawer opens the lookup sheet's verse view over it (`xrOpen`, `xrStep`, item `xr`), with ‹ › through the list, an Open chapter button that keeps a way back (`xBack`), and Back or the phone's back to the same Study tab and scroll (`ret:'study'`, `hardBack`).
 - The running version comes from the service worker (`verGet`, message `{type:'version'}`); `sw.js` fetches `whatsnew.json` and itself from the network first.
 
 ## Quick check
@@ -74,7 +75,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 Run in the v3 folder. Every line must print 1 or more.
 
 ```
-for k in lkH wsTbLeft tbSync tbStep verGet wnLoad updBar vwKeep wsRows wsId lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
+for k in xrOpen xrStep lkH wsTbLeft tbSync tbStep verGet wnLoad updBar vwKeep wsRows wsId lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
 grep -c "whatsnew.json" sw.js; grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # must print 66
 ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb | wc -l; ls data/conc/g | wc -l; grep -c "data/heads.json" sw.js; grep -c "data/prof.json" sw.js; grep -c "data/map/base.json" sw.js; grep -c "data/map/anc.json" sw.js; ls data/sum | wc -l; ls data/topics/v | wc -l; ls data/conc/en | wc -l; grep -c "data/harmony.json" sw.js   # 66, 66, 66, 46, 25 or more, 1
 ```

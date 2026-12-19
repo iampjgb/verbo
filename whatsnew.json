@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-69-xref-drawer",
+   "date": "2026-12-19",
+   "title": "Cross-refs and events open in a small drawer",
+   "items": [
+    "Tapping a cross-ref or an event in the Study drawer opens a small drawer with the verses, over the Study drawer.",
+    "Use ‹ › to step through the other cross-refs or events, and Open to go to the chapter.",
+    "Back returns to the same Study tab and place. Listen and chapters opened from there have a way back too.",
+    "Tab rows in the drawers no longer show an empty space after you tap ‹."
+   ]
+  },
+  {
    "v": "v3-proto-68-word-sheet-height",
    "date": "2026-12-19",
    "title": "Word study sheet keeps one height",
