@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-85-focus",
+   "date": "2026-12-19",
+   "title": "Focus mode: listen to the Bible with the verse in view",
+   "items": [
+    "Play now reads the BSB aloud from a real recording, and the verse being read is lit up as it plays.",
+    "Focus mode fills the screen with the chapter. The verse being read stays in focus and the rest fades. Tap any verse to jump to it.",
+    "Loop a verse or the chapter, change the speed, set a sleep timer, and go on to the next chapter by itself.",
+    "Download chapter saves the audio on your phone for listening offline. It keeps playing when your phone is locked.",
+    "Other versions, like KJV and Ang Dating Biblia, are read with your phone\u2019s own voice. The verse highlight follows free timing data that is rough in some chapters.",
+    "The Audio test in Settings is gone, since focus mode replaces it."
+   ]
+  },
+  {
    "v": "v3-proto-84-audiolocked",
    "date": "2026-12-19",
    "title": "A sixth audio check: saving a copy only Verbo can play",
