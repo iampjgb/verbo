@@ -214,3 +214,9 @@ Built from the approved mockups (parallels, concordance, charts, topics, global 
 - Era switch on the map: Time of Jesus shows Roman roads and names dated to that time (or undated). Old Testament hides the roads and shows only names dated before 330 BC, which are few in this data. Profiles open the map in the era of the person, event or place.
 - Mountain names get hill marks along their line. Places with events get a red pin with the count; the map sheet lists the first four events.
 - Limits: road routes are approximate; the Dead Sea and coasts are today's outlines (Natural Earth).
+
+## Harmony and Concordance index (December 19, 2026)
+- `build/harmony.py` rebuilds `data/harmony.json` from Theographic events. The old file lost verses (John 6:1-14 and Luke 9:16-17 were missing from the Feeding of the 5,000). Each event now has every range per Gospel (`r`), the first-to-last span (`s`, still used by Parallels), a group (`t`: miracle, parable, teaching, encounter, journey, event), a period (`ph`) and places (`p`). Order uses full dates where the data has them.
+- Groups come from event titles; each event is in one group.
+- Harmony page: search filters by words, or by reference when the text is a reference (John 6). Links open the passage with a Back button to the Harmony (`pageGo`). Profile verse links now come back to the profile the same way.
+- Concordance: the A–Z grid is replaced by a right-edge index (`ccAzMount`). Hebrew and Greek by number show range starts (1, 501, 1001...). Letter view shows the whole letter (up to 3,000 English words, 1,500 Hebrew or Greek) and a Next button.
