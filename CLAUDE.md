@@ -61,6 +61,11 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
   - Years from Theographic (`data/fact.json`, `data/prof.json`, `data/harmony.json`) are astronomical: 0 is 1 BC, -4003 is 4004 BC. Show them with `pgYear`, `pgSpan` or `stYear`, never as `-y` with BC.
   - 64 places in `data/bsb/` had words under the wrong verse number (Numbers, Joshua, 1 Chronicles, Ezra and others). `build/bsb_verses.py` checks a rebuilt `data/bsb` against the BSB USFM and must print `runs 0`.
 
+- Search original words and dates (added December 19, 2026).
+  - Greek and Hebrew words by their English-letter spelling: exact, loose (kh/ch/x, ph/f, tz/ts, w/v, y/u, double letters), words that start with it, one-letter typos, then by meaning (`xTrKey`, `xTrLoose`, `xTrIx`, `xOrigFind`, `xKUses`). Their own chip Original words (`R.ow`, `gs_ow`, `gs_owTop`); the English concordance chip is KJV words. A word used more than a person of the same name becomes the Best match card with Open word study and Every use (`gsBest.kind 'word'`, `xWordOpen`). Typeahead rows say what each one is (Hebrew word, Person, Place, Topic).
+  - Years: 30 BC, 30BC, 30 B.C., BC 30, 30 BCE, AD 30, A.D. 30, 30 AD, 30 CE, c. 30 BC (`xDateQ`, astronomical year) show events and people of that time from `data/prof.json` under the Timeline chip (`xTimeline`, `R.tl`, `gs_tl`).
+  - Home has no search button at the top; Search is the bottom tab.
+
 ## Updates and What's new (added December 19, 2026)
 
 - Every time `VERSION` in `sw.js` changes, add an entry at the top of `whatsnew.json`: `v` (the new VERSION), `date`, `title` and `items`, in plain words for the person using the app. About and sources shows the newest three under Updates, and the update bar shows the newest title.
@@ -76,7 +81,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 Run in the v3 folder. Every line must print 1 or more.
 
 ```
-for k in xrOpen xrStep lkH wsTbLeft tbSync tbStep verGet wnLoad updBar vwKeep wsRows wsId lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
+for k in xTrKey xOrigFind xDateQ xTimeline xWordOpen xrOpen xrStep lkH wsTbLeft tbSync tbStep verGet wnLoad updBar vwKeep wsRows wsId lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
 grep -c "whatsnew.json" sw.js; grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # must print 66
 ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb | wc -l; ls data/conc/g | wc -l; grep -c "data/heads.json" sw.js; grep -c "data/prof.json" sw.js; grep -c "data/map/base.json" sw.js; grep -c "data/map/anc.json" sw.js; ls data/sum | wc -l; ls data/topics/v | wc -l; ls data/conc/en | wc -l; grep -c "data/harmony.json" sw.js   # 66, 66, 66, 46, 25 or more, 1
 ```
