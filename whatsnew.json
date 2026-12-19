@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-84-audiolocked",
+   "date": "2026-12-19",
+   "title": "A sixth audio check: saving a copy only Verbo can play",
+   "items": [
+    "The Audio test has a sixth check. It saves John 3 in a way only Verbo can play, to see if chapters can play offline without hosting the audio elsewhere."
+   ]
+  },
+  {
    "v": "v3-proto-83-audiotest",
    "date": "2026-12-19",
    "title": "An audio test for Bible listening",
