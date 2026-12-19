@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-88-tabs",
+   "date": "2026-12-20",
+   "title": "Tabs for any page",
+   "items": [
+    "A Tabs button in the bottom bar shows how many tabs are open. Tap it to see every tab as a card and switch between them.",
+    "Any page can be a tab: the Bible, a book, a note, a devotion, Home, Library, Search, Settings and the study tools. Each tab keeps its own place and its own Back.",
+    "Touch and hold a link or a row to open it here, in a new tab, or in a new pinned tab.",
+    "Swipe a card sideways to close it, or use Close all. Pinned tabs stay. Up to 8 tabs, and a new one closes the oldest unpinned tab, with Undo."
+   ]
+  },
+  {
    "v": "v3-proto-87-search",
    "date": "2026-12-20",
    "title": "Search finds people first, and the lock screen shows the verse",
