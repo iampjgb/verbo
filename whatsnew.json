@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-93-pinfilters",
+   "date": "2026-12-20",
+   "title": "Search filters stay at the top",
+   "items": [
+    "The All, Bible and Original words filters sit right under the search bar and stay there while you scroll the results."
+   ]
+  },
+  {
    "v": "v3-proto-92-mapdrawer",
    "date": "2026-12-20",
    "title": "Map opens in a drawer first",
