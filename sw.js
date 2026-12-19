@@ -1,9 +1,9 @@
 // Verbo v3 prototype service worker. Shell is cached on install. Bible data files are cached the first time each book is opened.
-const VERSION = 'v3-proto-61-verses-dates';
+const VERSION = 'v3-proto-62-fact-check';
 const SHELL = 'verbo-v3-shell-' + VERSION;
-const DATA_V = 4;
-// data files corrected in this data version: a saved copy is fetched again instead of carried over
-const CHANGED = /\/data\/(bsb\/(3|4|5|9|12|14|15|18|25)|ilx\/(39|42|44|46|48|50|52|53)|conc\/s\/G\d+|heads|fact)\.json$/;
+const DATA_V = 5;
+// data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
+const CHANGED = /\/data\/(bsb\/\d+|ilx\/\d+|topics\/(v\/)?[^/]+|conc\/(s\/G\d+|f\/[^/]+)|sum\/[ej]|heads|fact|prof|vix|embed)\.json$/;
 const DATA = 'verbo-v3-data-v' + DATA_V;
 const FILES = ['./', './index.html', './support.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
 const BOOKS = ['./data/embed.json', './data/fact.json', './data/vix.json', './data/books/pilgrims-progress.epub', './data/books/confessions.epub', './data/lex/G.json', './data/lex/H.json', './data/lex/GF.json', './data/harmony.json', './data/prof.json', './data/map/base.json', './data/map/anc.json', './data/conc/vmap.json', './data/conc/en-index.json', './data/topics/index.json', './data/heads.json'];
