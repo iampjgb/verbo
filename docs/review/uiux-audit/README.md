@@ -14,7 +14,9 @@
 
 **P3 and data:** the P3 items and four data problems from the fact-check are fixed in #89, merged into `v3` and published on Dec 19. Before and after pictures and results: [p3data.md](p3data.md).
 
-**Speed:** #90 into `v3` (branch `audit-speed`), not merged, raises Lighthouse performance from 42 to 53. Results: [speed.md](speed.md).
+**Speed:** #90, merged into `v3` and published on Dec 19, raises Lighthouse performance from 42 to 53. Results: [speed.md](speed.md).
+
+**Backup and offline:** backup and restore score 5.5 out of 10 and offline 7.5. Restore replaces the phone's own highlights, bookmarks and settings. See [backup.md](backup.md).
 
 This report reviews the Verbo v3 prototype on phones. It scores each part of the app, lists what is broken or hard to use, and proposes fixes. Each fix has a before and after screenshot. The after screenshots come from a local copy of the app with the fix applied. Nothing in `v3` or `main` was changed.
 
