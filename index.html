@@ -296,7 +296,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .tab{min-height:44px;border:0;border-bottom:2px solid transparent;background:transparent;padding:0 12px;font-size:14px;flex:none}
 .seg{display:flex;background:var(--chip);border-radius:999px;padding:4px;gap:4px}
 .seg button{flex:1;min-height:40px;border:0;border-radius:999px;font-size:14px;font-weight:600}
-.seg button[aria-pressed="true"]{box-shadow:var(--sh1)}
+.seg button[aria-pressed="true"]{box-shadow:var(--sh1)}.seg.sm{display:inline-flex;padding:3px;gap:2px}.seg.sm button{flex:none;min-height:36px;padding:0 14px;font-size:13.5px}
 .sw{width:46px;height:26px;border-radius:13px;position:relative;border:0;padding:0;flex:none}
 .sw span{position:absolute;top:2px;width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
 .verse{display:block;width:100%;text-align:left;border:0;padding:3px 6px;margin:0 -6px;border-radius:6px;font:inherit;line-height:inherit;color:inherit;box-sizing:content-box}
@@ -961,8 +961,8 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <sc-if value="{{ ovStudy }}"><div class="sheet" role="dialog" aria-label="Study" style="height:88%">
 <div class="grab"></div>
 <div class="sh-head"><h2 class="h1 sh-title">{{ studyTitle }}</h2><sc-if value="{{ studyIsVerse }}"><button type="button" class="ib" aria-label="Previous verse" onClick="{{ studyPrev }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><button type="button" class="ib" aria-label="Next verse" onClick="{{ studyNext }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-next"/></svg></button></sc-if><button type="button" class="ib" aria-label="Close study" onClick="{{ closeOverlay }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-<sc-if value="{{ studyIsVerse }}"><button type="button" class="lit vtxt" aria-expanded="{{ sOpen }}" onClick="{{ flipVerse }}" style="flex:none;display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 20px 10px;font-size:16px;line-height:1.55;color:{{ sColor }}"><span style="display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:{{ sClamp }};max-height:{{ sMax }};overflow-y:auto">{{ sText }}</span><span class="vmore vmore-open" style="display:none;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--link);text-decoration:underline;text-underline-offset:3px">Read more</span><span class="vmore vmore-close" style="display:none;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--link);text-decoration:underline;text-underline-offset:3px">Show less</span></button></sc-if>
-<div style="padding:0 16px 10px"><div class="seg" role="group" aria-label="Study scope"><button type="button" aria-pressed="{{ scopeVersePressed }}" onClick="{{ setScopeVerse }}" style="background:{{ scopeVerseBg }};color:{{ scopeVerseFg }}">This verse</button><button type="button" aria-pressed="{{ scopeChapPressed }}" onClick="{{ setScopeChapter }}" style="background:{{ scopeChapBg }};color:{{ scopeChapFg }}">Whole chapter</button></div></div>
+<sc-if value="{{ studyIsVerse }}"><button type="button" class="lit vtxt" aria-expanded="{{ sOpen }}" onClick="{{ flipVerse }}" style="flex:none;display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 20px 10px;font-family:Literata,Georgia,serif;font-size:17.5px;line-height:1.6;color:{{ sColor }}"><span style="display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:{{ sClamp }};max-height:{{ sMax }};overflow-y:auto">{{ sText }}</span><span class="vmore vmore-open" style="display:none;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--link);text-decoration:underline;text-underline-offset:3px">Read more</span><span class="vmore vmore-close" style="display:none;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--link);text-decoration:underline;text-underline-offset:3px">Show less</span></button></sc-if>
+<div style="padding:0 16px 10px"><div class="seg sm" role="group" aria-label="Study scope"><button type="button" aria-pressed="{{ scopeVersePressed }}" onClick="{{ setScopeVerse }}" style="background:{{ scopeVerseBg }};color:{{ scopeVerseFg }}">This verse</button><button type="button" aria-pressed="{{ scopeChapPressed }}" onClick="{{ setScopeChapter }}" style="background:{{ scopeChapBg }};color:{{ scopeChapFg }}">Whole chapter</button></div></div>
 <sc-if value="{{ studyIsVerse }}"><div role="toolbar" aria-label="Verse tools" style="flex:none;padding:0 12px 10px;display:flex;align-items:center;gap:8px;overflow-x:auto">
 <div style="display:flex;align-items:center;flex:none"><sc-for list="{{ hlDots2 }}" as="d" hint-placeholder-count="5"><button type="button" class="dot" aria-label="{{ d.label }}" onClick="{{ d.pick }}"><span style="background:{{ d.color }};box-shadow:{{ d.ring }};border:0"></span></button></sc-for><span style="flex:1"></span><button type="button" class="ib" aria-label="{{ markLabel }}" onClick="{{ toggleMark }}" style="color:var(--primary)"><sc-if value="{{ isMarked }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i10"/></svg></sc-if><sc-if value="{{ notMarked }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-i25"/></svg></sc-if></button></div>
 <div class="chips" style="padding:0 4px;flex:none;overflow:visible">
@@ -1888,7 +1888,7 @@ class Component extends DCLogic {
     const clip = (W, H, n, M, side) => { const P = [[0,0],[W,0],[W,H],[0,H]], out = [], d = p => side * ((p[0]-M[0])*n[0] + (p[1]-M[1])*n[1]);
       P.forEach((a, i) => { const b = P[(i+1)%4], da = d(a), db = d(b); if (da >= 0) out.push(a); if (da*db < 0) { const t = da/(da-db); out.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]); } });
       return out.length > 2 ? 'polygon(' + out.map(p => p[0]+'px '+p[1]+'px').join(',') + ')' : 'polygon(0 0,0 0,0 0)'; };
-    const snap = sc => { const top = sc.scrollTop, c = sc.cloneNode(true); c.classList.remove('rscroll'); let bg = 'rgb(255,255,255)';
+    const snap = sc => { const top = sc.scrollTop, c = sc.cloneNode(true); c.classList.remove('rscroll', 'sptop', 'spbot'); c.removeAttribute('data-curl'); let bg = 'rgb(255,255,255)';
       for (let e = sc; e; e = e.parentElement) { const v = getComputedStyle(e).backgroundColor; if (v !== 'rgba(0, 0, 0, 0)' && v !== 'transparent') { bg = v; break; } }
       Object.assign(c.style, {position:'absolute', left:0, top:0, right:'auto', bottom:'auto', width:sc.offsetWidth+'px', height:sc.offsetHeight+'px', margin:0, overflow:'hidden', boxSizing:'border-box', background:bg});
       return { el:c, top, bg }; };
@@ -1899,14 +1899,16 @@ class Component extends DCLogic {
       inner.style.marginTop = (first ? first.getBoundingClientRect().top - sr.top - (parseFloat(getComputedStyle(first).marginTop) || 0) : 0) + 'px'; c.appendChild(inner);
       Object.assign(c.style, {position:'absolute', left:0, top:0, right:'auto', bottom:'auto', width:sc.offsetWidth+'px', height:sc.offsetHeight+'px', margin:0, overflow:'hidden', boxSizing:'border-box', background:bg, paddingTop:'0px', clipPath:'inset(18px 0 24px 0)'});
       return { el:c, top:0, bg }; };
-    const draw = (x, y) => { if (!g || !g.sheet) return; const {W, H, cy} = g;
+    const drawOne = (q, x, y) => { const {W, H, cy} = q;
       for (const s of [[0,0],[0,H]]) { const max = Math.hypot(W, cy - s[1]), dx = x - s[0], dy = y - s[1], d = Math.hypot(dx, dy); if (d > max) { x = s[0] + dx*max/d; y = s[1] + dy*max/d; } }
-      g.x = x; g.y = y; const vx = W - x, vy = cy - y, L = Math.hypot(vx, vy) || 0.01, n = [vx/L, vy/L], M = [(W+x)/2, (cy+y)/2], k = M[0]*n[0] + M[1]*n[1];
-      g.front.style.clipPath = clip(W, H, n, M, -1); g.back.style.clipPath = clip(W, H, n, M, 1);
-      g.back.style.transform = `matrix(${1-2*n[0]*n[0]},${-2*n[0]*n[1]},${-2*n[0]*n[1]},${1-2*n[1]*n[1]},${2*k*n[0]},${2*k*n[1]})`;
+      const vx = W - x, vy = cy - y, L = Math.hypot(vx, vy) || 0.01, n = [vx/L, vy/L], M = [(W+x)/2, (cy+y)/2], k = M[0]*n[0] + M[1]*n[1];
+      q.front.style.clipPath = clip(W, H, n, M, -1); q.back.style.clipPath = clip(W, H, n, M, 1);
+      q.back.style.transform = `matrix(${1-2*n[0]*n[0]},${-2*n[0]*n[1]},${-2*n[0]*n[1]},${1-2*n[1]*n[1]},${2*k*n[0]},${2*k*n[1]})`;
       const ang = Math.atan2(n[1], n[0]) * 180 / Math.PI + 90, len = Math.abs(W*Math.sin(ang*Math.PI/180)) + Math.abs(H*Math.cos(ang*Math.PI/180));
       const at = len/2 + (M[0]-W/2)*n[0] + (M[1]-H/2)*n[1];
-      g.shade.style.background = `linear-gradient(${ang}deg, transparent ${at-2}px, rgba(0,0,0,.22) ${at}px, rgba(255,255,255,.25) ${at+18}px, rgba(0,0,0,.08) ${at+70}px, transparent ${at+120}px)`; };
+      q.shade.style.background = `linear-gradient(${ang}deg, transparent ${at-2}px, rgba(0,0,0,.22) ${at}px, rgba(255,255,255,.25) ${at+18}px, rgba(0,0,0,.08) ${at+70}px, transparent ${at+120}px)`; return [x, y]; };
+    // Split view: the linked lower pane turns its page with the top one, and the other way round
+    const draw = (x, y) => { if (!g || !g.sheet) return; const r = drawOne(g, x, y); g.x = r[0]; g.y = r[1]; (g.more || []).forEach(m => drawOne(m, x * m.W / g.W, y * m.H / g.H)); };
     const build = (s, W, H) => {
       const wrap = document.createElement('div'); Object.assign(wrap.style, {position:'absolute', zIndex:5, pointerEvents:'none', overflow:'hidden'});
       const front = s.el, back = document.createElement('div'), ink = s.el.cloneNode(true), shade = document.createElement('div');
@@ -1930,15 +1932,14 @@ class Component extends DCLogic {
       const sc = g.sc, dir = g.dir, s = this.state, from = {book:s.book, ch:s.ch};
       const to = s.ch + dir; CUR = s.ver; if (to < 1 || !hasText(s.book, to)) { g = null; return; }
       const host = sc.parentElement, W = sc.offsetWidth, H = sc.offsetHeight, me = g;
-      const old = snap(sc); let p = build(old, W, H);
-      Object.assign(p.wrap.style, {left:sc.offsetLeft+'px', top:sc.offsetTop+'px', width:W+'px', height:H+'px'});
-      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-      host.appendChild(p.wrap); p.front.scrollTop = p.ink.scrollTop = old.top;
+      const others = s.layout === 'split' ? Array.from(document.querySelectorAll('.sptop,.spbot')).filter(el => el !== sc && el.offsetHeight > 40 && getComputedStyle(el).display !== 'none') : [];
+      const lay = (el, w, h) => { const o = snap(el), q = build(o, w, h); Object.assign(q.wrap.style, {left:el.offsetLeft+'px', top:el.offsetTop+'px', width:w+'px', height:h+'px'}); const hh = el.parentElement; if (getComputedStyle(hh).position === 'static') hh.style.position = 'relative'; hh.appendChild(q.wrap); q.front.scrollTop = q.ink.scrollTop = o.top; return q; };
+      const turnIn = (q, el, w, h) => { const incoming = build(snap(el), w, h); incoming.wrap.style.cssText = 'position:absolute;inset:0;overflow:hidden'; q.back.style.display = 'none'; q.wrap.appendChild(incoming.wrap); Object.assign(q, {front:incoming.front, back:incoming.back, ink:incoming.ink, shade:incoming.shade}); };
+      let p = lay(sc, W, H); const more = others.map(el => ({ el, W: el.offsetWidth, H: el.offsetHeight, q: lay(el, el.offsetWidth, el.offsetHeight) }));
       this.openPassage(from.book, to); await frame();
-      const now = scroller(document.querySelector('[data-curl]')) || sc; now.scrollTop = 0;
-      if (dir < 0) { const incoming = build(snap(now), W, H); incoming.wrap.style.cssText = 'position:absolute;inset:0;overflow:hidden';
-        p.back.style.display = 'none'; p.wrap.appendChild(incoming.wrap); Object.assign(p, {front:incoming.front, back:incoming.back, ink:incoming.ink, shade:incoming.shade}); }
-      Object.assign(me, {sheet:p, front:p.front, back:p.back, shade:p.shade, wrapper:p.wrap, W, H, from});
+      const now = scroller(document.querySelector('[data-curl]')) || sc; now.scrollTop = 0; more.forEach(m => { m.el.scrollTop = 0; });
+      if (dir < 0) { turnIn(p, now, W, H); more.forEach(m => turnIn(m.q, m.el, m.W, m.H)); }
+      Object.assign(me, {sheet:p, front:p.front, back:p.back, shade:p.shade, wrapper:p.wrap, W, H, from, more: more.map(m => ({ W: m.W, H: m.H, cy: me.cy * m.H / H, front: m.q.front, back: m.q.back, shade: m.q.shade, wrapper: m.q.wrap }))});
       draw(me.px, me.py); if (me.up) finish(); };
     const finish = () => { const m = g; if (!m || !m.sheet) return;
       const turned = m.dir > 0 ? (m.px < m.W*0.55 || m.v < -0.4) : (m.px > -m.W*0.2 || m.v > 0.4);
@@ -1946,7 +1947,7 @@ class Component extends DCLogic {
       const step = t => { const k = Math.min(1, (t - t0)/320), q = 1 - Math.pow(1-k, 3); draw(x0 + (tx-x0)*q, y0 + (m.cy-y0)*q);
         if (k < 1) return requestAnimationFrame(step);
         if (!turned) { if (m.book) { m.sc.scrollTop = m.from.top; this.urProg(); this.urScroll(); } else this.openPassage(m.from.book, m.from.ch); }
-        setTimeout(() => { m.wrapper.remove(); busy = false; if (g === m) g = null; }, turned ? 0 : 90); };
+        setTimeout(() => { m.wrapper.remove(); (m.more || []).forEach(x => x.wrapper.remove()); busy = false; if (g === m) g = null; }, turned ? 0 : 90); };
       requestAnimationFrame(step); };
     const point = e => { const r = g.rect, z = r.width / g.sc.offsetWidth || 1; const x = (e.clientX - r.left)/z, y = (e.clientY - r.top)/z;
       const W = g.sc.offsetWidth; g.px = g.dir < 0 ? 2*x - W : x - (g.x0 - W)*(x/g.x0); g.py = y; };
@@ -1954,16 +1955,19 @@ class Component extends DCLogic {
       if (busy || !bsc || bsc.dataset.pg !== '1' || !bsc.contains(e.target) || s.overlay || s.stack[s.stack.length - 1] !== 'ureader' || matchMedia('(prefers-reduced-motion: reduce)').matches || !e.isPrimary) return;
       this._swipeCancel = false; const r = bsc.getBoundingClientRect(), z = r.width / bsc.offsetWidth || 1;
       g = {sc:bsc, book:true, rect:r, sx:e.clientX, sy:e.clientY, x0:Math.max(40,(e.clientX-r.left)/z), cy:(e.clientY-r.top)/z, t:e.timeStamp, lx:e.clientX, v:0}; });
-    document.addEventListener('pointerdown', e => { const s = this.state; if (busy || matchMedia('(prefers-reduced-motion: reduce)').matches || s.tab !== 'read' || s.stack.length || s.overlay || s.layout !== 'single') return;
-      const sc = scroller(e.target); if (!sc) return; sc.style.touchAction = 'pan-y'; sc.setAttribute('data-curl','');
+    document.addEventListener('pointerdown', e => { const s = this.state; if (busy || matchMedia('(prefers-reduced-motion: reduce)').matches || s.tab !== 'read' || s.stack.length || s.overlay || s.sel) return;
+      if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"],.sheet,.hd,.rnav,.ilbar,.vbar,.spbar,.rtop,[role="dialog"]')) return;
+      if (s.layout !== 'single') { for (let el = e.target; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4) { const ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return; } } }
+      const sc = (s.layout === 'split' && e.target.closest && e.target.closest('.sptop,.spbot')) || scroller(e.target); if (!sc) return; document.querySelectorAll('[data-curl]').forEach(x => { if (x !== sc) x.removeAttribute('data-curl'); }); sc.style.touchAction = 'pan-y'; sc.setAttribute('data-curl','');
       const r = sc.getBoundingClientRect(), z = r.width / sc.offsetWidth || 1;
       g = {sc, rect:r, sx:e.clientX, sy:e.clientY, x0:Math.max(40,(e.clientX-r.left)/z), cy:(e.clientY-r.top)/z, t:e.timeStamp, lx:e.clientX, v:0}; });
     document.addEventListener('pointermove', e => { if (!g || busy || g.up) return; const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
       g.v = (e.clientX - g.lx) / Math.max(1, e.timeStamp - g.t); g.lx = e.clientX; g.t = e.timeStamp;
-      if (!g.dir) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 10) return; g.dir = dx < 0 ? 1 : -1; point(e); start(e); return; }
+      if (!g.dir) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 10) return; g.dir = dx < 0 ? 1 : -1; try { const sl = getSelection(); if (sl && !g.book) sl.removeAllRanges(); } catch (x) {} point(e); start(e); return; }
       point(e); draw(g.px, g.py); });
-    const up = () => { if (!g || g.up) return; if (!g.dir) { g = null; return; } g.up = true; this._swipedAt = Date.now(); finish(); };
+    const up = () => { if (!g || g.up) return; if (!g.dir) { g = null; return; } g.up = true; this._swipedAt = Date.now(); const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', eat, true); setTimeout(() => window.removeEventListener('click', eat, true), 400); finish(); };
     document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    document.addEventListener('selectstart', e => { if (g && g.dir) e.preventDefault(); });
   }
   componentWillUnmount(){ clearInterval(this._tick); clearTimeout(this._toastT); }
   tick(){
@@ -1979,7 +1983,7 @@ class Component extends DCLogic {
   chSwipeBind(){
     let st = null;
     const skip = t => !t || !t.closest || t.closest('input,textarea,select,[contenteditable="true"],.sheet,.hd,.rnav,.ilbar,.vbar,[role="dialog"]') || (() => { for (let e = t; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 4) { const ox = getComputedStyle(e).overflowX; if (ox === 'auto' || ox === 'scroll') return true; } } return false; })();
-    document.addEventListener('touchstart', e => { const s = this.state; st = null; if (e.touches.length !== 1 || s.tab !== 'read' || (s.stack || []).length || s.overlay || s.sel) return; if (s.layout === 'single' && !matchMedia('(prefers-reduced-motion: reduce)').matches) return; const p = e.touches[0]; if (p.clientX < 24 || p.clientX > window.innerWidth - 24 || skip(e.target)) return; st = { x: p.clientX, y: p.clientY, t: Date.now() }; }, { passive: true });
+    document.addEventListener('touchstart', e => { const s = this.state; st = null; if (e.touches.length !== 1 || s.tab !== 'read' || (s.stack || []).length || s.overlay || s.sel) return; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return; const p = e.touches[0]; if (p.clientX < 24 || p.clientX > window.innerWidth - 24 || skip(e.target)) return; st = { x: p.clientX, y: p.clientY, t: Date.now() }; }, { passive: true });
     document.addEventListener('touchend', e => { if (!st) return; const p = e.changedTouches[0], dx = p.clientX - st.x, dy = p.clientY - st.y, dt = Date.now() - st.t; st = null; if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return; try { if (String(window.getSelection() || '').trim()) return; } catch (x) {} const s = this.state, info = bookInfo(s.book), last = info ? info[1] : 999; if (dx < 0 && s.ch < last) this.openPassage(s.book, s.ch + 1); else if (dx > 0 && s.ch > 1) this.openPassage(s.book, s.ch - 1); }, { passive: true });
   }
   push(page, extra){
@@ -5141,7 +5145,7 @@ class Component extends DCLogic {
       book: s.book, ch: s.ch, verses: verses, hasText: vs.length > 0, noText: vs.length === 0, tabCount: s.tabs.length, tabMany: s.tabs.length > 1, tabAria: s.tabs.length + ' passages open. Switch passage',
       readBottom: s.playing ? 124 : 64,
       sText: verseText(s.book, s.ch, sv), sColor: (verses[sv-1] && verses[sv-1].color) || 'var(--ink)',
-      sOpen: s.vOpen === sv ? 'true':'false', sClamp: s.vOpen === sv ? 'unset':'2', sMax: s.vOpen === sv ? '30vh':'none',
+      sOpen: s.vOpen === sv ? 'true':'false', sClamp: s.vOpen === sv ? 'unset':'5', sMax: s.vOpen === sv ? '30vh':'none',
       flipVerse: () => this.setState({vOpen: s.vOpen === sv ? null : sv}),
       openPassagePicker: () => { xdGet('data/conc/vmap.json'); this.setState({overlay:'passage', pStep:'chapters', pBook:s.book, pQuery:'', pVerse:null}); },
       openVersion: () => this.setState({overlay:'version', pickFor:'main'}), openDisplay: () => this.setState({overlay:'display'}),
