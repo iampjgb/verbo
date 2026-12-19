@@ -68,3 +68,13 @@ Tapping a word opened a sheet, then a Dictionary page and a Word study page that
 ![After, Hebrew](img/word-sheet/after-hebrew.png)
 
 ![After, Greek, Aramaic, Related](img/word-sheet/after-more.png)
+
+## Update button and What's new (PR 98 into v3)
+
+Before: the update bar sat under pages and drawers. On About and sources, or with the Study drawer open, a new version was found but Update could not be tapped.
+
+![Before: About and sources, no Update button](img/updates/before-about.png)
+
+After: the bar sits above pages and drawers, with Later. About and sources shows Update now and a What's new list.
+
+![After: About and sources](img/updates/after-about.png) ![After: bar over the Study drawer](img/updates/after-study.png) ![After: What's new](img/updates/after-whatsnew.png)
