@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-71-page-turn",
+   "date": "2026-12-19",
+   "title": "Page turn in Compare and Split view",
+   "items": [
+    "Swiping to the next or previous chapter in Compare and Split view turns the page, as in Single view.",
+    "With reduce motion on, the swipe changes the chapter without the animation."
+   ]
+  },
+  {
    "v": "v3-proto-70-study-verse",
    "date": "2026-12-19",
    "title": "More room for the verse in the Study drawer",

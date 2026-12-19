@@ -53,7 +53,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
   - Aramaic: grammar codes that start with A mark Aramaic words. The word-by-word view labels Aramaic verses (`ilAram`, `.iltag`), and the version button and credit say Aramaic or Hebrew and Aramaic for those chapters (`ilChLang`).
   - Side by side keeps transliteration, meaning and grammar on phones, in smaller type.
   - Opening a Search result in another version says so, with a way back (`toastAct`).
-  - Swipe left or right turns the chapter in compare, side by side and split views (`chSwipeBind`); single view keeps its page curl.
+  - Swipe left or right turns the chapter with the page curl in every layout, single, compare, side by side and split (`initCurl`; the touched pane curls, horizontal scrollers and bars are skipped, and the click after a turn is swallowed). With reduce motion, `chSwipeBind` changes the chapter without it.
   - Side by side with transliteration, meaning or grammar on (`.ilv.side.det`): English 40%, original 60%; Hebrew words sit in an even grid, two per row on phones, with labels wrapping under each word; Greek keeps its natural spacing.
   - Switching the version, the compare version, the layout, word by word, side by side or the word-by-word lines keeps the verse that was at the top (`vwTrack`, `vwKeep`, `vwApply`; a touch, wheel or key stops the restore). Opening a passage at a verse also lands on it in compare and split views. Compare rows carry `data-v`.
 

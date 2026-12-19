@@ -1954,7 +1954,9 @@ class Component extends DCLogic {
       if (busy || !bsc || bsc.dataset.pg !== '1' || !bsc.contains(e.target) || s.overlay || s.stack[s.stack.length - 1] !== 'ureader' || matchMedia('(prefers-reduced-motion: reduce)').matches || !e.isPrimary) return;
       this._swipeCancel = false; const r = bsc.getBoundingClientRect(), z = r.width / bsc.offsetWidth || 1;
       g = {sc:bsc, book:true, rect:r, sx:e.clientX, sy:e.clientY, x0:Math.max(40,(e.clientX-r.left)/z), cy:(e.clientY-r.top)/z, t:e.timeStamp, lx:e.clientX, v:0}; });
-    document.addEventListener('pointerdown', e => { const s = this.state; if (busy || matchMedia('(prefers-reduced-motion: reduce)').matches || s.tab !== 'read' || s.stack.length || s.overlay || s.layout !== 'single') return;
+    document.addEventListener('pointerdown', e => { const s = this.state; if (busy || matchMedia('(prefers-reduced-motion: reduce)').matches || s.tab !== 'read' || s.stack.length || s.overlay || s.sel) return;
+      if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"],.sheet,.hd,.rnav,.ilbar,.vbar,.spbar,.rtop,[role="dialog"]')) return;
+      if (s.layout !== 'single') { for (let el = e.target; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4) { const ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return; } } }
       const sc = scroller(e.target); if (!sc) return; sc.style.touchAction = 'pan-y'; sc.setAttribute('data-curl','');
       const r = sc.getBoundingClientRect(), z = r.width / sc.offsetWidth || 1;
       g = {sc, rect:r, sx:e.clientX, sy:e.clientY, x0:Math.max(40,(e.clientX-r.left)/z), cy:(e.clientY-r.top)/z, t:e.timeStamp, lx:e.clientX, v:0}; });
@@ -1962,7 +1964,7 @@ class Component extends DCLogic {
       g.v = (e.clientX - g.lx) / Math.max(1, e.timeStamp - g.t); g.lx = e.clientX; g.t = e.timeStamp;
       if (!g.dir) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 10) return; g.dir = dx < 0 ? 1 : -1; point(e); start(e); return; }
       point(e); draw(g.px, g.py); });
-    const up = () => { if (!g || g.up) return; if (!g.dir) { g = null; return; } g.up = true; this._swipedAt = Date.now(); finish(); };
+    const up = () => { if (!g || g.up) return; if (!g.dir) { g = null; return; } g.up = true; this._swipedAt = Date.now(); const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', eat, true); setTimeout(() => window.removeEventListener('click', eat, true), 400); finish(); };
     document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
   }
   componentWillUnmount(){ clearInterval(this._tick); clearTimeout(this._toastT); }
@@ -1979,7 +1981,7 @@ class Component extends DCLogic {
   chSwipeBind(){
     let st = null;
     const skip = t => !t || !t.closest || t.closest('input,textarea,select,[contenteditable="true"],.sheet,.hd,.rnav,.ilbar,.vbar,[role="dialog"]') || (() => { for (let e = t; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 4) { const ox = getComputedStyle(e).overflowX; if (ox === 'auto' || ox === 'scroll') return true; } } return false; })();
-    document.addEventListener('touchstart', e => { const s = this.state; st = null; if (e.touches.length !== 1 || s.tab !== 'read' || (s.stack || []).length || s.overlay || s.sel) return; if (s.layout === 'single' && !matchMedia('(prefers-reduced-motion: reduce)').matches) return; const p = e.touches[0]; if (p.clientX < 24 || p.clientX > window.innerWidth - 24 || skip(e.target)) return; st = { x: p.clientX, y: p.clientY, t: Date.now() }; }, { passive: true });
+    document.addEventListener('touchstart', e => { const s = this.state; st = null; if (e.touches.length !== 1 || s.tab !== 'read' || (s.stack || []).length || s.overlay || s.sel) return; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return; const p = e.touches[0]; if (p.clientX < 24 || p.clientX > window.innerWidth - 24 || skip(e.target)) return; st = { x: p.clientX, y: p.clientY, t: Date.now() }; }, { passive: true });
     document.addEventListener('touchend', e => { if (!st) return; const p = e.changedTouches[0], dx = p.clientX - st.x, dy = p.clientY - st.y, dt = Date.now() - st.t; st = null; if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return; try { if (String(window.getSelection() || '').trim()) return; } catch (x) {} const s = this.state, info = bookInfo(s.book), last = info ? info[1] : 999; if (dx < 0 && s.ch < last) this.openPassage(s.book, s.ch + 1); else if (dx > 0 && s.ch > 1) this.openPassage(s.book, s.ch - 1); }, { passive: true });
   }
   push(page, extra){
