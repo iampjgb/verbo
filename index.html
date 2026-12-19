@@ -147,13 +147,12 @@ T=setTimeout(function(){if(!done)show('Still loading\u2026',false)},8000);
 window.addEventListener('error',function(){if(!done)show('Something went wrong while opening Verbo.',true)});})();</script>
 <script>document.write('<div id="vb-boot" role="status" aria-live="polite" aria-label="Opening Verbo"><svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="112.64" fill="#C93458"/><g transform="translate(71.7 71.7) scale(15.4)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.6c3.2-.8 6.4-.2 9.5 2.2 3.1-2.4 6.3-3 9.5-2.2v12.6c-3.2-.7-6.4-.1-9.5 2.3-3.1-2.4-6.3-3-9.5-2.3Z"/><path d="M7.4 9.6 12 16.2l4.6-6.6"/><\/g><\/svg><p class="nm">Verbo<\/p><div class="bar" aria-hidden="true"><i><\/i><\/div><p class="msg" id="vb-msg" hidden><\/p><button type="button" class="rl" id="vb-reload" hidden onclick="location.reload()">Reload<\/button><\/div>');</script>
 <script>window.__resources = window.__resources || {};</script><script src="./support.js"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(r){setTimeout(function(){if(r.active&&navigator.onLine!==false)r.active.postMessage({type:'warm'})},4000)}).catch(function(){})})}</script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Literata:opsz,wght@7..72,400;7..72,600&amp;family=Lora:wght@400;600&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 body{margin:0}
 .vb{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}

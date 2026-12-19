@@ -1,20 +1,30 @@
-// Verbo v3 prototype service worker. Shell is cached on install. Bible data files are cached the first time each book is opened.
-const VERSION = 'v3-proto-75-commentaries';
+// Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
+// After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
+const VERSION = 'v3-proto-76-offline';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
 const CHANGED = /\/data\/(bsb\/\d+|ilx\/\d+|topics\/(v\/)?[^/]+|conc\/(s\/G\d+|f\/[^/]+)|sum\/[ej]|heads|fact|prof|vix|embed)\.json$/;
 const DATA = 'verbo-v3-data-v' + DATA_V;
 const FILES = ['./', './index.html', './support.js', './whatsnew.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
+const FONTS = ['./fonts/fonts.css', './fonts/atkinson-hyperlegible-latin-16709f93.woff2', './fonts/atkinson-hyperlegible-latin-d4c6b24c.woff2', './fonts/atkinson-hyperlegible-latin-ext-0fa996f6.woff2', './fonts/atkinson-hyperlegible-latin-ext-98740c23.woff2', './fonts/inter-greek-e883ad4b.woff2', './fonts/inter-greek-ext-f8c7cf72.woff2', './fonts/inter-latin-988aaad3.woff2', './fonts/inter-latin-ext-267d5ef5.woff2', './fonts/literata-greek-ecaac8a2.woff2', './fonts/literata-greek-ext-e81feed5.woff2', './fonts/literata-latin-87bf0650.woff2', './fonts/literata-latin-ext-a94ca91a.woff2', './fonts/lora-latin-ba465564.woff2', './fonts/lora-latin-ext-b74390d4.woff2'];
+// saved in the background after install, so reading works offline from the start
+const WARM = [].concat(...['bsb', 'mh', 'scofield', 'xref'].map(d => Array.from({ length: 66 }, (x, i) => './data/' + d + '/' + i + '.json')));
 const BOOKS = ['./data/embed.json', './data/fact.json', './data/vix.json', './data/books/pilgrims-progress.epub', './data/books/confessions.epub', './data/lex/G.json', './data/lex/H.json', './data/lex/GF.json', './data/harmony.json', './data/prof.json', './data/map/base.json', './data/map/anc.json', './data/conc/vmap.json', './data/conc/en-index.json', './data/topics/index.json', './data/heads.json'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => Promise.all(FILES.map(u => fetch(new Request(u, { cache:'reload' })).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); }))).then(() => caches.open(DATA).then(c => Promise.allSettled(BOOKS.map(u => fetch(new Request(u, { cache:'reload' })).then(r => { if (r.ok) return c.put(u, r); }))))))); });
+// a copy that went through a redirect can't be served for a page on iPhone, so keep the body without the redirect
+const plain = r => r.redirected ? r.blob().then(b => new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers })) : Promise.resolve(r);
+const save = (cache, u) => fetch(new Request(u, { cache:'reload' })).then(r => r.ok ? plain(r).then(x => cache.put(u, x)) : null);
+self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => Promise.all(FILES.map(u => fetch(new Request(u, { cache:'reload' })).then(r => { if (!r.ok) throw new Error(u); return plain(r).then(x => c.put(u, x)); }))).then(() => Promise.allSettled(FONTS.map(u => save(c, u)))))); });
+// the data files: the ones already saved stay; the missing ones are fetched a few at a time
+let warming = null;
+function warm(){ if (warming) return warming; warming = caches.open(DATA).then(async c => { const list = BOOKS.concat(WARM); for (let i = 0; i < list.length; i += 6) { await Promise.allSettled(list.slice(i, i + 6).map(async u => { if (!(await c.match(u))) return save(c, u); })); } }).catch(() => {}).then(() => { warming = null; }); return warming; }
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(async keys => {
     // keep what the person already saved: copy older data caches into the current one (never over a fresh copy), then drop them
     const cur = await caches.open(DATA);
     for (const k of keys.filter(k => k.startsWith('verbo-v3-data-') && k !== DATA)) { try { const old = await caches.open(k); for (const rq of await old.keys()) { if (!(await cur.match(rq))) { let rs = await old.match(rq); if (CHANGED.test(new URL(rq.url).pathname)) { try { const f = await fetch(new Request(rq.url, { cache:'reload' })); if (f.ok) rs = f; } catch (err) {} } if (rs) await cur.put(rq, rs); } } await caches.delete(k); } catch (err) {} }
     await Promise.all(keys.filter(k => k.startsWith('verbo-v3-shell-') && k !== SHELL).map(k => caches.delete(k)));
-  }).then(() => self.clients.claim()));
+  }).then(() => self.clients.claim()).then(() => { warm(); }));
 });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
@@ -28,7 +38,9 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req.url, { cache:'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then(c => c.put(req, cp)); } return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok) caches.open(SHELL).then(c => c.put(req, r.clone())); return r; })).catch(() => caches.match('./index.html')));
+  // opening the app: the saved copy first, so it starts with no internet
+  if (req.mode === 'navigate') { e.respondWith(caches.match('./index.html').then(hit => hit || fetch(req)).catch(() => caches.match('./'))); return; }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then(c => plain(cp).then(x => c.put(req, x))); } return r; })).catch(() => caches.match('./index.html')));
 });
 
-self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });
