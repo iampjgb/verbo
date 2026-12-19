@@ -34,6 +34,8 @@ jobs:
         with:
           ref: v3
           path: site/v3
+      # The fact-check report (docs/review/fact-check) is for review only; keep it off the live site.
+      - run: rm -rf site/docs/review/fact-check
       - name: Bundle licensed Ephesians archaeological photographs
         run: |
           mkdir -p site/v2/resources/media
