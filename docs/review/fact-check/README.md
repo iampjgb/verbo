@@ -8,6 +8,7 @@ Nothing in the app was changed. This branch adds this report and one line to the
 
 - **App commit:** `806f6a8` on `v3` (2026-12-19 00:49 +08:00, "Split view: drawer-style pane...").
 - **Later commits:** `v3` moved to `e1b55fd` while this ran. That commit only adds files (concordance, Nave's topics, parallels, harmony, money charts) and edits `index.html`. None of the data files checked at `806f6a8` changed, and the date code in finding H3 is the same.
+- **Fixes at `b5f5311`:** see "Fixed at b5f5311" below for what changed on `v3` after this report.
 - **Recheck at `54ca5da`** (2026-12-19 16:02 +08:00, "Merge PR 93: Word study..."): every finding below was checked again, and the data added since `e1b55fd` was checked too. See "Recheck at 54ca5da" for what is fixed and what is new. Counts in "Counts by area" are from the first two passes.
 - **Second pass at `e1b55fd`:** the new Nave's topics (`data/topics/`), concordance (`data/conc/`), Gospel harmony and parallels (`data/harmony.json`) and money and weights table were checked against their sources. Findings H4, M9 to M11 and L12 come from this pass.
 - **Rating:** each finding is rated **correct**, **wrong**, **unsupported** (no source given or the source could not be found) or **disputed** (sources or scholars differ).
@@ -31,6 +32,43 @@ Nothing in the app was changed. This branch adds this report and one line to the
 | Genealogies | The Bible text itself (Gen 5, 10, 11; Ruth 4; 1 Chr 1 to 9; Ezra 3; Hag 1; Matt 1; Luke 3) | BSB and KJV above |
 
 bereanbible.com, openbible.com, ebible.org and gutenberg.org could not be reached from the checking environment, so they were not used.
+
+## Fixed at b5f5311
+
+On Zee's request, the open findings were fixed on `v3` in PR #94 (verse numbers and BC dates) and PR #96 (the rest). `v3` is at `b5f5311` after both. The checks were run again on the result.
+
+| Finding | Status at `b5f5311` |
+|---|---|
+| H2 Text under the wrong verse number | **Fixed** in #94. `build/bsb_verses.py` prints `runs 0`. |
+| H3 BC dates one year late | **Fixed** in #94, on person pages, the Study drawer and the harmony. Creation shows 4004 BC and the birth of Jesus 4 BC. |
+| M4 ASD licence | **Fixed.** The ASD now shows "Biblica Open 2025, CC BY-SA 4.0". |
+| M5 Descriptions | **Fixed** where the data was wrong: 43 descriptions with joined references read "Exodus 2:1, 4" again, and Alexander (relative of Annas), Isaac and Simon Peter now show their own Easton entries. Other differences from Theographic's text are the app's own shortening and are left as they are. |
+| M6 Inherited Theographic errors | **Partly fixed**, using the fixes Theographic's own issue list proposes. Deuel is a person of his own and Eliasaph's father (DQ-0103). 39 verses tagged to a namesake are retagged (DQ-0099, DQ-0100). Canneh and Lud have their own map points (DQ-0086, DQ-0088). Left open, because Theographic marks them as needing research: Ehud's 62 years (DQ-0023), the Acts dates (DQ-0052), places with no known site (DQ-0092) and the regional points it keeps on purpose. |
+| M7 Chronology not named | **Fixed.** The Study drawer, person pages, harmony and Settings say the years follow Floyd Nolen Jones's chronology, which builds on Ussher's, and that many scholars date these events differently. |
+| M8 Bibliography missing | **Fixed** by saying so. The two drafts now say their bibliography and source list are not included in the app yet. |
+| M9 Song of Songs and Jude dropped | **Fixed.** 270 references restored. |
+| M10 References in the wrong book | **Fixed.** Apple now links Song 7:8 and 8:5. Quotations and Allusions links Deuteronomy 10:20. |
+| M11 "How the KJV translates it" | **Fixed** by saying so. The note now says how many uses were matched, for example "The app matched 78 of 116 uses to a KJV word". |
+| M12 Family view shows disputed lines | **Fixed** by a note. People whose lines differ between passages (Heli and Mary, Joseph and Jacob, Cainan, Salah, Arphaxad, Zerubbabel, Shealtiel, Pedaiah, Jesse, David, Zeruiah, Abigail) show which passages say what and which one the tree follows. |
+| L1 Stray spaces | **Fixed** in 311 verses, and "web.Then" in Judges 16:14. |
+| L2 Other BSB revisions | **Left as is.** These 12 verses and 5 capital-letter differences match another BSB revision. |
+| L3 Interlinear format | **Fixed.** Full grammar codes for 249 crasis words, and the parser now reads both words. 2,235 stray paragraph marks removed from Greek words. |
+| L4 Lexicon differences | **Corrected in this report, no change needed.** The first check had the direction wrong. The app labels 117 entries Aramaic where STEP's lexicon labels them Hebrew or as names; 101 of them are used in the Aramaic chapters. The definition, lemma and gloss differences came from STEP rows that the first check matched loosely. |
+| L5 Stale "Events" line | **Fixed.** Removed. |
+| L6 Red letters | **Fixed** by saying so. The credit now says red letters are shown in John 3 only for now. |
+| L7 Matthew Henry | **Partly fixed** earlier: labeled "Concise commentary". The lyteword source is still not confirmed. |
+| L8 Confessions translator | **Fixed.** "Translated by E. B. Pusey." |
+| L9 Verse lists cut short | **Partly fixed.** Events are full. Person pages list every verse. The people list inside `data/fact.json` still stops at 60 verses, with the full count kept. |
+| L10 Lifespans | **Left as is.** These are disputed readings, not data errors. |
+| L11 Easton | **Fixed.** The credit now says it is an older work and some views are dated. |
+| L12 Topic references as text | **Fixed.** References left inside labels and "with" cross-references are linked. "See ..." lines keep theirs as text. |
+| L13 Restored glosses | **Fixed, and corrected.** The verse tags were in 3 glosses, Matthew 15:6, 2 Corinthians 1:7 and 2 Thessalonians 1:8, not the 7 verses first named. Those 7 already matched. |
+| L14 Word-form search | **Fixed.** The 67 form links include the restored verses. |
+| L15 Wineskins event | **Fixed** by saying so in the harmony credit. |
+| L16 Pronunciations | **Fixed.** The credit now says pronunciation guides are approximate and not from Strong's. |
+| L17 Source of the AI summaries | **Open.** The source file could not be found, so only Zee or whoever added the file can name it. The summaries about Jethro and Eliasaph were corrected to match the Deuel fix. |
+
+The app was not opened in a browser for this round; no browser was available in the checking environment. The JavaScript was syntax-checked and every changed data file was reread and compared again with its source.
 
 ## Recheck at 54ca5da
 
