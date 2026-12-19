@@ -47,12 +47,19 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
   - Word by word: darker original-language line, gray transliteration, wider gaps, Side by side switch remembered in `verbo-ilx` (`ilSide`, `.ilv.side`).
   - Notes: closing a note while recording keeps the voice note and stops the microphone (`_nedRecThen`); files removed from a note are deleted when it closes (`_nedNew`, `nedGcLater`).
 
+- Word study, Aramaic and side by side round (added December 19, 2026).
+  - Word study opens every Greek, Hebrew and Aramaic Strong's number. An entry missing from the built-in list is built from `data/lex/G.json` or `H.json` (`lexAdopt`), after `lexLoad` finishes (`LEX.done`, `LEX.cbs`). The exact sense that was tapped is kept (`lexK`, `lexAdopt(k, true)`), so different people with one number (Abijah, H0029) open their own entry. The page names the language and the right source (`lxLangLbl`, `lxCredit`), lists the senses (`lxSenses`) and hides an empty KJV line.
+  - Aramaic: grammar codes that start with A mark Aramaic words. The word-by-word view labels Aramaic verses (`ilAram`, `.iltag`), and the version button and credit say Aramaic or Hebrew and Aramaic for those chapters (`ilChLang`).
+  - Side by side keeps transliteration, meaning and grammar on phones, in smaller type.
+  - Opening a Search result in another version says so, with a way back (`toastAct`).
+  - Swipe left or right turns the chapter in compare, side by side and split views (`chSwipeBind`); single view keeps its page curl.
+
 ## Quick check
 
 Run in the v3 folder. Every line must print 1 or more.
 
 ```
-for k in readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
+for k in lxCredit ilAram ilChLang chSwipeBind readRefs refBook bookShort xGFold xPersonTag xHistTag tpGroups ilSide nedMount nedTpls ntbSave nedEntLink nedPickOpen ntrash nedAddFiles nedDrawSave nedLinkOpen nedBkOpen stVix stNotesFor ilxNeed ilBuild ilWord rver rtabs i-study spBarMount spCycle sptuck xParVerses xParPane parOpen xStTop xSearch xHist onConcW onConcS onHarmEv onMoney lkEvery xFocusSearch xRefRes xTools xToolHits xRefocus pgVals mapSvg mapVals mapWire dlScan hmSecs ccAzMount tpAzSet xSearchMore xSearchFrom gsRanges gsAka; do printf "%s " $k; grep -c "$k" index.html; done
 grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # must print 66
 ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb | wc -l; ls data/conc/g | wc -l; grep -c "data/heads.json" sw.js; grep -c "data/prof.json" sw.js; grep -c "data/map/base.json" sw.js; grep -c "data/map/anc.json" sw.js; ls data/sum | wc -l; ls data/topics/v | wc -l; ls data/conc/en | wc -l; grep -c "data/harmony.json" sw.js   # 66, 66, 66, 46, 25 or more, 1
 ```
