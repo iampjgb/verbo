@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-77-bookmark",
+   "date": "2026-12-19",
+   "title": "Easier to see a bookmark",
+   "items": [
+    "When a verse is bookmarked, the bookmark button in the verse bar turns red and says Saved.",
+    "Screen readers now say whether the bookmark is on."
+   ]
+  },
+  {
    "v": "v3-proto-76-offline",
    "date": "2026-12-19",
    "title": "Works with no internet",
