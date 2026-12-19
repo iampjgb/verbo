@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-80-a11y",
+   "date": "2026-12-19",
+   "title": "Easier to use with a screen reader, and easier to read",
+   "items": [
+    "Screen readers now read the chapter and version buttons by what they show, and the section headings in order.",
+    "Words of Jesus in red stay easy to read on every highlight color, in light and dark mode.",
+    "The light yellow highlight is a little softer, so text on it is easier to read."
+   ]
+  },
+  {
    "v": "v3-proto-79-hebrew-offline",
    "date": "2026-12-19",
    "title": "Hebrew names in Search, and a sign when Verbo is ready offline",
