@@ -2,7 +2,7 @@
 
 This round builds the Study drawer and media fixes from [study.md](study.md) and [media.md](media.md), plus the changes Zee asked for on December 19: Go to passage, one reference reader, chapter buttons, Search, the word by word view, Recent searches, the Topics screen and the topic page.
 
-All of it is in #92 into `v3`, branch `audit-study-media`. It is not merged or published.
+All of it is in #92, branch `audit-study-media`. It was merged into `v3` as c48c34d and published on December 19 (Pages run 50458006797, version v3-proto-59-study).
 
 ## What v3 holds besides this PR
 

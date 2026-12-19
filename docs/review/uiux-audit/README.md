@@ -23,7 +23,7 @@ The 6 fixes are in #91 into `v3`, not merged: [backup-fixes.md](backup-fixes.md)
 
 **Media:** 7 out of 10. Photos, video, files and voice notes work. Leaving a note while recording keeps the microphone on. See [media.md](media.md).
 
-**Study, media, Search and reading fixes:** the Study drawer and media fixes, plus Zee's December 19 asks for Go to passage, references, chapter buttons, Search, word by word and topics, are in #92 into `v3`, not merged: [study-search-fixes.md](study-search-fixes.md).
+**Study, media, Search and reading fixes:** the Study drawer and media fixes, plus Zee's December 19 asks for Go to passage, references, chapter buttons, Search, word by word and topics, are in #92, merged into `v3` (c48c34d) and published on December 19: [study-search-fixes.md](study-search-fixes.md).
 
 This report reviews the Verbo v3 prototype on phones. It scores each part of the app, lists what is broken or hard to use, and proposes fixes. Each fix has a before and after screenshot. The after screenshots come from a local copy of the app with the fix applied. Nothing in `v3` or `main` was changed.
 
