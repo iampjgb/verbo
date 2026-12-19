@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-96-easton",
+   "date": "2026-12-20",
+   "title": "Easton's entries in full, and tidier Bible results",
+   "items": [
+    "Easton's Bible Dictionary entries on a profile are now in short paragraphs, with verses and names you can tap.",
+    "Long entries, like Joseph's, can now be read in full, even offline.",
+    "Hebrew notes in an entry show as small tags, and the name's meaning has its own line.",
+    "In Bible search results, the version, books and order are one row of buttons that open a drawer.",
+    "The whole matching word is highlighted, so Jose highlights all of Joseph."
+   ]
+  },
+  {
    "v": "v3-proto-95-pillsall",
    "date": "2026-12-20",
    "title": "Search filters work while you type",

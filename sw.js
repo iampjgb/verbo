@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-95-pillsall';
+const VERSION = 'v3-proto-96-easton';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -10,7 +10,7 @@ const FILES = ['./', './index.html', './support.js', './whatsnew.json', './manif
 const FONTS = ['./fonts/fonts.css', './fonts/atkinson-hyperlegible-latin-16709f93.woff2', './fonts/atkinson-hyperlegible-latin-d4c6b24c.woff2', './fonts/atkinson-hyperlegible-latin-ext-0fa996f6.woff2', './fonts/atkinson-hyperlegible-latin-ext-98740c23.woff2', './fonts/inter-greek-e883ad4b.woff2', './fonts/inter-greek-ext-f8c7cf72.woff2', './fonts/inter-latin-988aaad3.woff2', './fonts/inter-latin-ext-267d5ef5.woff2', './fonts/literata-greek-ecaac8a2.woff2', './fonts/literata-greek-ext-e81feed5.woff2', './fonts/literata-latin-87bf0650.woff2', './fonts/literata-latin-ext-a94ca91a.woff2', './fonts/lora-latin-ba465564.woff2', './fonts/lora-latin-ext-b74390d4.woff2'];
 // saved in the background after install, so reading works offline from the start
 const WARM = [].concat(...['bsb', 'mh', 'scofield', 'xref'].map(d => Array.from({ length: 66 }, (x, i) => './data/' + d + '/' + i + '.json')));
-const BOOKS = ['./data/embed.json', './data/fact.json', './data/vix.json', './data/books/pilgrims-progress.epub', './data/books/confessions.epub', './data/lex/G.json', './data/lex/H.json', './data/lex/GF.json', './data/harmony.json', './data/prof.json', './data/map/base.json', './data/map/anc.json', './data/conc/vmap.json', './data/conc/en-index.json', './data/topics/index.json', './data/heads.json'];
+const BOOKS = ['./data/embed.json', './data/fact.json', './data/vix.json', './data/books/pilgrims-progress.epub', './data/books/confessions.epub', './data/lex/G.json', './data/lex/H.json', './data/lex/GF.json', './data/harmony.json', './data/prof.json', './data/eas.json', './data/map/base.json', './data/map/anc.json', './data/conc/vmap.json', './data/conc/en-index.json', './data/topics/index.json', './data/heads.json'];
 // a copy that went through a redirect can't be served for a page on iPhone, so keep the body without the redirect
 const plain = r => r.redirected ? r.blob().then(b => new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers })) : Promise.resolve(r);
 const save = (cache, u) => fetch(new Request(u, { cache:'reload' })).then(r => r.ok ? plain(r).then(x => cache.put(u, x)) : null);
