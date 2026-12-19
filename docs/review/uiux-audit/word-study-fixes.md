@@ -40,3 +40,17 @@ The Study drawer's Words tab, new in #92, opens a Word study page for every vers
 ![w8-side-320](img/word-study/w8-side-320.png)
 
 ![w10-asawa-open](img/word-study/w10-asawa-open.png)
+
+# Side by side spacing (December 19, 2026)
+
+With transliteration, meaning or grammar on, side by side showed one Hebrew word per row and left the English column mostly empty. The English now gets 40% of the width and the original 60%. Hebrew words sit in an even grid, two per row on phones, with long labels wrapping under each word. Greek keeps its natural spacing with the extra room.
+
+![Genesis 2](img/side-by-side/b1-gen2-ip14.png)
+
+![320 px](img/side-by-side/b2-gen2-se1.png)
+
+![Mark 2](img/side-by-side/b3-mark2-ip14.png)
+
+![Daniel 2:4](img/side-by-side/b5-dan2-tag.png)
+
+![Tap a word](img/side-by-side/b6-tap.png)
