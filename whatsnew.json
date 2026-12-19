@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-81-home",
+   "date": "2026-12-19",
+   "title": "A new Home, your own widgets, and a cleaner look",
+   "items": [
+    "The verse of the day can go back up to 30 days. Change its background, copy it, save it, share it, or make a Lock Screen picture from it.",
+    "Your widgets are yours to arrange: add, remove, drag to move, and make each one small or wide. New ones include Word of the day, Cross-references and Latest note.",
+    "Continue reading shows how far you are in the chapter.",
+    "Offline and backup shows what is on this phone with sizes, saves or removes each Bible, commentary and study tool, and has Save everything.",
+    "About and sources shows your version, the newest changes, an All updates page, and every source with its license.",
+    "No more lines between rows, under tabs or along the side of cards and quotes. Spacing and soft color do that job now."
+   ]
+  },
+  {
    "v": "v3-proto-80-a11y",
    "date": "2026-12-19",
    "title": "Easier to use with a screen reader, and easier to read",
