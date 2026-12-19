@@ -1809,6 +1809,7 @@ class Component extends DCLogic {
   }
   toast(msg){ clearTimeout(this._toastT); this.setState({toast:msg, toastAct:null}); this._toastT = setTimeout(() => this.setState({toast:null}), 2200); }
   push(page, extra){
+    if (page === 'offline') { try { dlScan('BSB'); dlScan('KJV'); } catch (e) {} }
     const s = this.state, d = s.stack.length + 1, rets = Object.assign({}, s.rets || {});
     // remember the Study drawer, so Back from the page opens it again on the same verse and tab
     if (s.overlay === 'study') { const sc = document.querySelector('.sheet[aria-label="Study"] .sbody'); rets[d] = { overlay:'study', studyScope:s.studyScope, studyTab:s.studyTab, chapTab:s.chapTab, studyV:s.studyV, sel:s.sel, vOpen:s.vOpen, top: sc ? sc.scrollTop : 0 }; }
