@@ -1,0 +1,71 @@
+--- a/index.html
++++ b/index.html
+@@ -1253,6 +1253,22 @@
+   return { title: title, author: author, words: words };
+ }
+ // ---- keep imported books on the phone (IndexedDB, works offline) ----
++async function pdfInfo(f){
++  const head = new Uint8Array(await f.slice(0, 1024).arrayBuffer()); let ok = false; for (let i = 0; i < head.length - 4; i++) { if (head[i] === 37 && head[i+1] === 80 && head[i+2] === 68 && head[i+3] === 70) { ok = true; break; } } if (!ok) return null;
++  const rd = async (a, b) => { const u = new Uint8Array(await f.slice(a, b).arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return t; };
++  // the document info is the object named by /Info in the last trailer; find it through the cross-reference table
++  let obj = ''; try { const tail = await rd(Math.max(0, f.size - 65536), f.size), im = [...tail.matchAll(/\/Info\s+(\d+)\s+\d+\s+R/g)].pop(), sm = [...tail.matchAll(/startxref\s+(\d+)/g)].pop();
++    if (im && sm) { const n = +im[1], xt = await rd(+sm[1], Math.min(f.size, +sm[1] + 65536)); if (/^xref/.test(xt)) { const ls = xt.split(/\r\n|\r|\n/); let i = 1;
++      while (i < ls.length) { const h = /^(\d+)\s+(\d+)\s*$/.exec(ls[i]); if (!h) break; const st = +h[1], c = +h[2]; if (n >= st && n < st + c) { const e = /^(\d{10})\s+\d{5}\s+n/.exec(ls[i + 1 + n - st] || ''); if (e) obj = await rd(+e[1], Math.min(f.size, +e[1] + 4096)); break; } i += 1 + c; } } }
++  } catch (e) {}
++  const end = obj.indexOf('endobj'); if (end > 0) obj = obj.slice(0, end);
++  const dec = v => { if (v.charCodeAt(0) === 254 && v.charCodeAt(1) === 255) { let o = ''; for (let i = 2; i + 1 < v.length; i += 2) o += String.fromCharCode(v.charCodeAt(i) * 256 + v.charCodeAt(i + 1)); return o; } return v; };
++  const field = k => { let m = new RegExp('/' + k + '\\s*\\(((?:\\\\.|[^\\\\)])*)\\)').exec(obj), v = '';
++    if (m) v = dec(m[1].replace(/\\([()\\])/g, '$1').replace(/\\[nrt]/g, ' '));
++    else if ((m = new RegExp('/' + k + '\\s*<([0-9A-Fa-f\\s]+)>').exec(obj))) { const hx = m[1].replace(/\s+/g, ''); let r = ''; for (let i = 0; i + 1 < hx.length; i += 2) r += String.fromCharCode(parseInt(hx.slice(i, i + 2), 16)); v = dec(r); }
++    return v.replace(/\s+/g, ' ').trim().slice(0, 160); };
++  return { title: field('Title'), author: field('Author') };
++}
+ const VDB = {
+   db: null,
+   open(){ if (!this.db) this.db = new Promise((res, rej) => { const r = indexedDB.open('verbo-lib', 2); r.onupgradeneeded = () => { const d = r.result; ['works', 'meta', 'files'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return this.db; },
+@@ -2816,22 +2832,24 @@
+   async importFiles(ev, kind){
+     const inp = ev.target, files = Array.from(inp.files || []); if (!files.length) return;
+     this.setState({overlay:null}); this.toast('Adding ' + files.length + (files.length === 1 ? ' file…' : ' files…'));
+-    const added = [], failed = [];
++    const added = [], failed = [], skipped = [];
+     for (const f of files) {
+       try {
+-        const ext = (f.name.split('.').pop() || '').toLowerCase(), base = f.name.replace(/\.[^.]+$/, ''); let meta = { title:'', author:'', cover:null }, tag = ext.toUpperCase(), sub = '', wk = null, saveFail = false;
++        const ext = (f.name.split('.').pop() || '').toLowerCase(), base = f.name.replace(/\.[^.]+$/, '');
++        const dupe = (this.state.libUser || []).concat(added).find(x => x.fname === f.name && x.fsize === f.size); if (dupe) { skipped.push(dupe.title); continue; } let meta = { title:'', author:'', cover:null }, tag = ext.toUpperCase(), sub = '', wk = null, saveFail = false;
+         if (ext === 'epub') { const wid = 'u' + Date.now() + '_' + added.length; this.setState({ libImp: { title: f.name.replace(/\.[^.]+$/, ''), done: 0, total: 0 } }); const w = await convertEpub(await f.arrayBuffer(), (d, t) => this.setState({ libImp: { title: f.name.replace(/\.[^.]+$/, ''), done: d, total: t } })); WORKS[wid] = w; keepStorage(); try { await VDB.put('works', wid, w); } catch (e) { saveFail = true; } meta = { title: w.title, author: w.author, cover: w.cover, chapters: w.nsec }; wk = wid; sub = (w.author || 'Your file') + ' · EPUB'; }
+-        else if (ext === 'pdf') { sub = 'PDF · ' + fmtSize(f.size); wk = null; const pid = 'u' + Date.now() + '_' + added.length; try { await VDB.put('files', pid, f); keepStorage(); meta.fileId = pid; } catch (e) { saveFail = true; } }
++        else if (ext === 'pdf') { const pi = await pdfInfo(f); if (!pi) throw new Error('Not a PDF'); meta.title = pi.title; meta.author = pi.author; sub = (pi.author ? pi.author + ' · ' : '') + 'PDF · ' + fmtSize(f.size); wk = null; const pid = 'u' + Date.now() + '_' + added.length; try { await VDB.put('files', pid, f); keepStorage(); meta.fileId = pid; } catch (e) { saveFail = true; } }
+         else if (ext === 'docx') { const wid = 'u' + Date.now() + '_' + added.length, w = await convertDocx(await f.arrayBuffer(), base); WORKS[wid] = w; keepStorage(); try { await VDB.put('works', wid, w); } catch (e) { saveFail = true; } meta = { title: w.title, author: w.author, cover: null, chapters: w.nsec }; wk = wid; sub = (w.author || 'Your file') + ' · Word · ' + w.nsec + (w.nsec === 1 ? ' section' : ' sections'); }
+         else if (ext === 'txt' || ext === 'md') { const t = await f.text(), wid = 'u' + Date.now() + '_' + added.length, w = convertText(t, ext === 'md', base); WORKS[wid] = w; keepStorage(); try { await VDB.put('works', wid, w); } catch (e) { saveFail = true; } meta = { title: w.title, author: '', cover: null, chapters: w.nsec }; wk = wid; sub = (ext === 'md' ? 'Markdown' : 'Text') + ' \u00B7 ' + t.trim().split(/\s+/).length.toLocaleString() + ' words'; }
+         else throw new Error('Unsupported file type');
+         const title = (meta.title || base).trim();
+-        if (saveFail) failed.push(f.name + ' (not saved)'); added.push({ id: wk || meta.fileId || ('u' + Date.now() + '_' + added.length), work: !!wk, file: !!meta.fileId, user:true, init: title.slice(0, 2), title:title, sub: sub, type: kind, tag: tag, cover: meta.cover || null, size: fmtSize(f.size), desc: 'Added from your files. It stays on this phone.' + (meta.chapters ? ' ' + meta.chapters + ' sections' + (wk ? ', ' + WORKS[wk].nimg + ' images, ' + WORKS[wk].ntab + ' tables' : '') + '.' : '') + ' Size ' + fmtSize(f.size) + '.' });
++        if (saveFail) failed.push(f.name + ' (not saved)'); added.push({ id: wk || meta.fileId || ('u' + Date.now() + '_' + added.length), work: !!wk, file: !!meta.fileId, user:true, fname: f.name, fsize: f.size, init: title.slice(0, 2), title:title, sub: sub, type: kind, tag: tag, cover: meta.cover || null, size: fmtSize(f.size), desc: 'Added from your files. It stays on this phone.' + (meta.chapters ? ' ' + meta.chapters + ' sections' + (wk ? ', ' + WORKS[wk].nimg + ' images, ' + WORKS[wk].ntab + ' tables' : '') + '.' : '') + ' Size ' + fmtSize(f.size) + '.' });
+       } catch (e) { failed.push(f.name); }
+     }
+     try { inp.value = ''; } catch (e) {}
+-    this.setState({ libUser: (this.state.libUser || []).concat(added), libFilter:'All', libImp: null });
+-    this.toast(added.length ? (added.length === 1 ? added[0].title + ' was added' : added.length + ' files were added') + (failed.length ? '. ' + failed.length + ' could not be read or saved.' : '') : 'That file could not be opened. It may be protected or damaged.');
++    this.setState({ libUser: (this.state.libUser || []).concat(added), libFilter:'All', libImp: null, libRecent: added.map(x => x.id).reverse().concat((this.state.libRecent || []).filter(x => !added.some(a => a.id === x))) });
++    const nm = t => t.replace(/[.\s]+$/, ''), sk = skipped.length ? (skipped.length === 1 ? nm(skipped[0]) + ' is already in your library' : skipped.length + ' files are already in your library') : '';
++    this.toast(added.length ? (added.length === 1 ? nm(added[0].title) + ' was added' : added.length + ' files were added') + (failed.length ? '. Could not open ' + failed.join(', ') + '.' : '.') + (sk ? ' ' + sk + '.' : '') : (sk ? sk + '.' : (failed.length > 1 ? 'Could not open ' + failed.join(', ') + '.' : 'That file could not be opened. It may be protected or damaged.')));
+   }
+   // ---- updates: check for a new version, install it and come back to the same page ----
+   initUpdates(){
+@@ -4599,7 +4617,13 @@
+       liTitle: li.title, liSub: li.sub, liDesc: li.desc, liInit: li.init, liOwned: liOwned, liNotOwned: !liOwned && s.getting !== li.id, liGetting: s.getting === li.id,
+       liOpen: () => { if (li.user) { this.setState({overlay:null}); if (li.work) this.openWork(li.id); else if (li.file) { VDB.get('files', li.id).then(b => { if (!b) { this.toast('This file is not on this phone.'); return; } const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); this.toast('Opening in your PDF viewer. Reading PDFs inside Verbo comes later.'); } else this.toast('This kind of file opens in a later step'); } else if (li.id === 'bsb' || li.id === 'kjv') { this.libRead(() => { this.setState({ver: li.id === 'kjv' ? 'KJV' : 'BSB'}); this.openPassage(s.book, s.ch); }); this.toast('Reading the ' + li.init); } else { const sc0 = document.querySelector('.scroll'); this._libTop = sc0 ? sc0.scrollTop : 0; if (li.id === 'strongs') this.push('lexbrowse', {lexQ:''}); else this.push('reader', {reader:li.id}); } },
+       liGet: () => { this.setState({getting:li.id}); setTimeout(() => { const o = Object.assign({}, this.state.owned); o[li.id] = true; this.setState({owned:o, getting:null}); }, 1200); },
+-      liRemove: () => { if (li.user) { delete WORKS[li.id]; VDB.del('works', li.id).catch(() => {}); this.setState({ bms: (s.bms || []).filter(x => x.work !== li.id), hls: (s.hls || []).filter(x => x.work !== li.id), notes: s.notes.filter(n => !(n.work && n.work.id === li.id)), libUser: (s.libUser || []).filter(x => x.id !== li.id), overlay:null}); this.toast('Removed from your library'); return; } const o = Object.assign({}, s.owned); o[li.id] = false; this.setState({owned:o, overlay:null}); this.toast('Removed from this phone'); },
++      liRemove: async () => { if (li.user) { const id = li.id, st = this.state, u0 = st.libUser || [], idx = u0.findIndex(x => x.id === id), item = u0[idx], w = WORKS[id]; let blob = null; if (li.file) { try { blob = await VDB.get('files', id); } catch (e) {} }
++        const hl0 = (st.hls || []).filter(x => x.work === id), bm0 = (st.bms || []).filter(x => x.work === id), nn = (st.notes || []).filter(n => n.work && n.work.id === id).length;
++        delete WORKS[id]; VDB.del('works', id).catch(() => {}); if (li.file) VDB.del('files', id).catch(() => {});
++        this.setState({ bms: (st.bms || []).filter(x => x.work !== id), hls: (st.hls || []).filter(x => x.work !== id), libUser: u0.filter(x => x.id !== id), overlay:null});
++        const t = li.title.length > 28 ? li.title.slice(0, 27) + '\u2026' : li.title;
++        this.toastAct('Removed “' + t + '”.' + (nn ? ' Your notes stay in Notes.' : ''), 'Undo', () => { if (w) { WORKS[id] = w; VDB.put('works', id, w).catch(() => {}); } if (blob) VDB.put('files', id, blob).catch(() => {}); const c = (this.state.libUser || []).slice(); c.splice(Math.min(idx, c.length), 0, item); this.setState({ libUser: c, hls: (this.state.hls || []).concat(hl0), bms: (this.state.bms || []).concat(bm0) }); });
++        return; } const o = Object.assign({}, s.owned); o[li.id] = false; this.setState({owned:o, overlay:null}); this.toast('Removed from this phone'); },
+       offRows: offRows,
+       saveBackup: async () => { const out = { app:'verbo', kind:'backup', v:1, at:new Date().toISOString(), meta:{}, local:{} }; for (const k of ['notes','hls','bms','wnotes','ntpls','ntplPrefs','ntrash','libUser']) { try { const v = await VDB.get('meta', k); if (v !== undefined) out.meta[k] = v; else if (this.state[k] !== undefined) out.meta[k] = this.state[k]; } catch (e) {} } try { Object.keys(localStorage).filter(k => k.indexOf('verbo-') === 0).forEach(k => { out.local[k] = localStorage.getItem(k); }); } catch (e) {} keepStorage(); const name = 'verbo-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; const u = URL.createObjectURL(new Blob([JSON.stringify(out)], { type:'application/json' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); this.toast('Saved ' + name + ' (' + (out.meta.notes || []).length + ' notes)'); }, restoreBackup: () => { const e = document.getElementById('vb-in-restore'); if (e) e.click(); },
+       onRestoreFile: async ev => { const inp = ev.target, f = inp.files && inp.files[0]; if (!f) return; try {
