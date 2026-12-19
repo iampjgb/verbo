@@ -2,6 +2,20 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-82-devotion",
+   "date": "2026-12-19",
+   "title": "Quick notes, a Devotion tab, Share Verbo, and Home fixes",
+   "items": [
+    "Note on a verse or a book page opens a quick note that saves as you type, with tags. Full note opens the editor with templates.",
+    "The Notes tab is now Devotion: today's verse, Start today's devotion with a template like SOAP or Prayer (ACTS), and your devotions by date.",
+    "Your verse notes, highlights and bookmarks are in Library, under Your notes and marks.",
+    "The verse of the day card keeps one height on every day, with smaller type for long verses, and Today brings you back.",
+    "After Continue or the verse of the day opens a chapter, Back to Home takes you back.",
+    "Dragging a widget is smoother and others move out of the way as you go. Pick several widgets at once to add or remove.",
+    "Share Verbo, in the menu and in About, shows a QR code and link so friends can install the app, with steps for iPhone and Android."
+   ]
+  },
+  {
    "v": "v3-proto-81-home",
    "date": "2026-12-19",
    "title": "A new Home, your own widgets, and a cleaner look",
