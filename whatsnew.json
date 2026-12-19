@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-83-audiotest",
+   "date": "2026-12-19",
+   "title": "An audio test for Bible listening",
+   "items": [
+    "Settings has an Audio test. It checks if Bible audio plays, downloads, plays offline and keeps playing when your phone is locked, before focus mode is built.",
+    "Copy results gives a short report to paste in the chat."
+   ]
+  },
+  {
    "v": "v3-proto-82-devotion",
    "date": "2026-12-19",
    "title": "Quick notes, a Devotion tab, Share Verbo, and Home fixes",
