@@ -54,3 +54,7 @@ With transliteration, meaning or grammar on, side by side showed one Hebrew word
 ![Daniel 2:4](img/side-by-side/b5-dan2-tag.png)
 
 ![Tap a word](img/side-by-side/b6-tap.png)
+
+Switching the version or the reading view now keeps the verse that was at the top, in every view. Opening a passage at a verse also lands on it in compare and split views.
+
+![Keep the verse](img/side-by-side/b7-keepverse.png)
