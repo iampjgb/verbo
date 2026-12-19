@@ -7,7 +7,8 @@
    "title": "Easier to see a bookmark",
    "items": [
     "When a verse is bookmarked, the bookmark button in the verse bar turns red and says Saved.",
-    "Screen readers now say whether the bookmark is on."
+    "Screen readers now say whether the bookmark is on.",
+    "A selected verse no longer has a red line under it. It keeps its light fill."
    ]
   },
   {

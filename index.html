@@ -4875,7 +4875,7 @@ class Component extends DCLogic {
       return { n:n, t:t, gap: !t, showNum: s.vnums, head: headMap[n] || '', hasHead: !!headMap[n], sub: subMap[n] || '', hasSub: !!subMap[n],
         bg: h ? hlSet[h] : (isPlay ? 'var(--tint)' : (isSel && s.overlay === 'verse' ? 'color-mix(in srgb,var(--primary) 16%,transparent)' : 'transparent')),
         color: (s.red && reds.indexOf(n) >= 0) ? 'var(--red)' : 'var(--ink)',
-        ring: isSel ? 'inset 0 -2px 0 var(--accent)' : 'none', cls: isFlash && !isSel ? 'verse vflash' : 'verse',
+        ring: 'none', cls: isFlash && !isSel ? 'verse vflash' : 'verse',
         sel: isSel ? 'true' : 'false', mark: !!s.marks[ref],
         label: 'Verse ' + n + (h ? ', highlighted ' + HL_NAMES[h] : ''),
         tap: () => { const st = this.state, a = st.sel, open = st.overlay === 'verse' && a != null; const rb = (st.selR && st.selR.a === a && st.selR.b > a) ? st.selR.b : null;

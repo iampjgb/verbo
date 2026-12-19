@@ -74,7 +74,7 @@ Details are in `NOTES-STEP1.md`. The UI guide is on the `docs/ui-guide` branch.
 
 - Works offline (added December 19, 2026). Fonts are kept in `fonts/` (Inter, Literata, Lora, Atkinson Hyperlegible, OFL, latin, latin-ext, greek subsets, `fonts/fonts.css`); no Google Fonts link. `sw.js` caches the app and fonts on install (`FILES`, `FONTS`), opens the app from the saved copy (`req.mode === 'navigate'`), never stores a redirected response (`plain`), and after activation saves `BOOKS` plus BSB, Matthew Henry, Scofield and cross-refs for all 66 books in the background (`WARM`, `warm()`; the page asks again with message `{type:'warm'}` 4 seconds after load). The manifest name is Verbo.
 
-- Verse bar bookmark (added December 19, 2026): when the verse is bookmarked the button shows a red filled icon and the word Saved (`.vbbm`, `.vbbmt`); the verse bar and Study drawer bookmark buttons carry `aria-pressed` (`markPressed`).
+- Verse bar bookmark (added December 19, 2026): when the verse is bookmarked the button shows a red filled icon and the word Saved (`.vbbm`, `.vbbmt`); the verse bar and Study drawer bookmark buttons carry `aria-pressed` (`markPressed`). A selected verse has its fill only, no red line under it (`ring: 'none'`).
 
 ## Updates and What's new (added December 19, 2026)
 
