@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-83-audiotest';
+const VERSION = 'v3-proto-84-audiolocked';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -32,7 +32,10 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
-  const url = new URL(req.url); if (url.origin !== location.origin) return;
+  const url = new URL(req.url);
+  // Bible audio: a locked copy saved by the Audio test plays from here, so it works offline; otherwise it streams as usual
+  if (url.hostname === 'openbible.com' && url.pathname.indexOf('/audio/') === 0) { e.respondWith(caches.open('verbo-audio-opq').then(c => c.match(url.origin + url.pathname)).then(hit => hit || fetch(req)).catch(() => fetch(req))); return; }
+  if (url.origin !== location.origin) return;
   if (url.pathname.includes('/data/')) {
     e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
     return;
