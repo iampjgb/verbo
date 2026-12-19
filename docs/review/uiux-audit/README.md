@@ -18,6 +18,8 @@
 
 **Backup and offline:** backup and restore score 5.5 out of 10 and offline 7.5. Restore replaces the phone's own highlights, bookmarks and settings. See [backup.md](backup.md).
 
+**Study drawer:** 6 out of 10. Words, cross-references and commentary work only in John 3, though the whole-Bible Greek and Hebrew already ship with the app. See [study.md](study.md).
+
 This report reviews the Verbo v3 prototype on phones. It scores each part of the app, lists what is broken or hard to use, and proposes fixes. Each fix has a before and after screenshot. The after screenshots come from a local copy of the app with the fix applied. Nothing in `v3` or `main` was changed.
 
 Scope for this round: mobile only (320 px to 430 px wide), light and dark, iPhone and Android sizes. Tablet and desktop come later.
