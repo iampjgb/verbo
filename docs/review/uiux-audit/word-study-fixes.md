@@ -88,3 +88,9 @@ Before: Topics, Media and Library sat off the right edge of the Study tabs, with
 After: a fade and an arrow on each side that has more tabs, and the selected tab kept in view. Dragging down stops at half the screen, with the colors kept.
 
 ![After: open](img/study-drawer/after-open.png) ![After: scrolled](img/study-drawer/after-scrolled.png) ![After: half](img/study-drawer/after-half.png)
+
+## Word study sheet height (PR into v3)
+
+Before: the sheet changed height with each tab (Meaning 59%, Related 34%). After: 88% on every tab, 50% when lowered, with tab arrows.
+
+![Before and after](img/word-sheet/height-before-after.png)
