@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-98-topicsrc",
+   "date": "2026-12-20",
+   "title": "Topics from both sources, by the parts of a life",
+   "items": [
+    "A profile's About tab no longer repeats the Nave's and Easton's links. Both now live on the Topics tab.",
+    "The Topics tab has source pills: All, Nave's and Easton's, each with a count.",
+    "Under All, each part of a person's life shows the Nave's entries and the matching Easton's passages together. Passages that fit no part are under General.",
+    "Tapping a Nave's entry opens a drawer with its full wording and the verses.",
+    "A Nave's topic page about a person is grouped by the parts of their life, with that person first and others of the same name below. Headings are shorter, Find highlights matches as you type, and a small icon expands or collapses the parts."
+   ]
+  },
+  {
    "v": "v3-proto-97-clearall",
    "date": "2026-12-20",
    "title": "Clearing a search starts fresh",
