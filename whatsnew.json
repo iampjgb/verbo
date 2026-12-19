@@ -7,6 +7,7 @@
    "title": "Page turn in Compare and Split view",
    "items": [
     "Swiping to the next or previous chapter in Compare and Split view turns the page, as in Single view.",
+    "In Split view, the linked lower pane turns its page together with the top one. You can swipe on either pane.",
     "With reduce motion on, the swipe changes the chapter without the animation."
    ]
   },
