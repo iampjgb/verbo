@@ -106,3 +106,7 @@ Before: tapping a cross-ref or an event closed the Study drawer and jumped to th
 Before: 2 lines and Read more. After: up to 5 lines in the Bible text type, and a smaller This verse or Whole chapter switch.
 
 ![Before and after](img/study-verse/before-after.png)
+
+## Page turn in Compare and Split (PR into v3)
+
+![Mid-turn in Compare and Split](img/page-turn/compare-split.png)
