@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-92-mapdrawer",
+   "date": "2026-12-20",
+   "title": "Map opens in a drawer first",
+   "items": [
+    "On a person, place or event page, Open map shows a larger map in a drawer first, with Open full map at the bottom."
+   ]
+  },
+  {
    "v": "v3-proto-91-profile2",
    "date": "2026-12-20",
    "title": "Profiles: tap to preview, readable summaries",
