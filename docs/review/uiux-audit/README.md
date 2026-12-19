@@ -17,6 +17,7 @@
 **Speed:** #90, merged into `v3` and published on Dec 19, raises Lighthouse performance from 42 to 53. Results: [speed.md](speed.md).
 
 **Backup and offline:** backup and restore score 5.5 out of 10 and offline 7.5. Restore replaces the phone's own highlights, bookmarks and settings. See [backup.md](backup.md).
+The 6 fixes are in #91 into `v3`, not merged: [backup-fixes.md](backup-fixes.md).
 
 **Study drawer:** 6 out of 10. Words, cross-references and commentary work only in John 3, though the whole-Bible Greek and Hebrew already ship with the app. See [study.md](study.md).
 
