@@ -20,6 +20,8 @@
 
 **Study drawer:** 6 out of 10. Words, cross-references and commentary work only in John 3, though the whole-Bible Greek and Hebrew already ship with the app. See [study.md](study.md).
 
+**Media:** 7 out of 10. Photos, video, files and voice notes work. Leaving a note while recording keeps the microphone on. See [media.md](media.md).
+
 This report reviews the Verbo v3 prototype on phones. It scores each part of the app, lists what is broken or hard to use, and proposes fixes. Each fix has a before and after screenshot. The after screenshots come from a local copy of the app with the fix applied. Nothing in `v3` or `main` was changed.
 
 Scope for this round: mobile only (320 px to 430 px wide), light and dark, iPhone and Android sizes. Tablet and desktop come later.
