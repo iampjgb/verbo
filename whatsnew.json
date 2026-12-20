@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-102-mapnames",
+   "date": "2026-12-20",
+   "title": "More place names on the maps",
+   "items": [
+    "Maps now show every Bible place that fits on screen, in smaller print. Zoom in to see more names.",
+    "Regions like Samaria show as spaced capital letters, without a dot.",
+    "Tap any name on the full map to pick it."
+   ]
+  },
+  {
    "v": "v3-proto-101-topics",
    "date": "2026-12-20",
    "title": "Clearer topic pages and Topics A to Z",
