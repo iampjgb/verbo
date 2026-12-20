@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-110-readaloud",
+   "date": "2026-12-21",
+   "title": "A tidier reader header and Read aloud one tap away",
+   "items": [
+    "The header shows the book and chapter in full, like Mga Kawikaan 19. On narrow phones the book name shortens and the chapter number always shows.",
+    "Read aloud has its own headphones button in the header. It starts from the verse at the top of the page, and tapping it again opens the player.",
+    "The mini player has previous verse, pause and next verse, and uses the version's own book names.",
+    "Layout, Text and display, Open tabs and Focus mode are together under Reading options. Study stays one tap away.",
+    "If your phone has no Filipino voice, the player says so and offers the BSB in English or how to add a voice."
+   ]
+  },
+  {
    "v": "v3-proto-109-atlas",
    "date": "2026-12-21",
    "title": "An atlas of Bible maps",
