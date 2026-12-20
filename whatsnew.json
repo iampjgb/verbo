@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-107-dictconc",
+   "date": "2026-12-20",
+   "title": "A Dictionary in the Library and a clearer concordance",
+   "items": [
+    "The Library has a Dictionary next to the Concordance. Searching your library for dictionary, lexicon or Strong’s finds it, and Easton’s Bible Dictionary is listed as its own book.",
+    "The Dictionary opens on a word of the day, key words and an A to Z list. Searching love shows the Greek and Hebrew words the KJV translates as love, most used first.",
+    "A word’s Meaning starts with the plain meaning, then numbered senses with verses you can tap. The scholar’s notes fold away.",
+    "Concordance results come grouped by book, with Old Testament, New Testament and Book filters that stay at the top, and the Greek and Hebrew words shown with their meanings.",
+    "Tapping a verse, a name or a Greek or Hebrew word in the concordance opens a drawer, so you stay in your results.",
+    "The concordance list shows plain verse counts, joins forms like abase, abased and abasing, and tags people and places."
+   ]
+  },
+  {
    "v": "v3-proto-106-tagalog",
    "date": "2026-12-20",
    "title": "Search groups results and reads Tagalog better",
