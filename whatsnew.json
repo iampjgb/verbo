@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-101-topics",
+   "date": "2026-12-20",
+   "title": "Clearer topic pages and Topics A to Z",
+   "items": [
+    "Topic headings are shorter. Other names show as small tags, like Also called Ebal.",
+    "Topics with one or two entries open straight away, without the find box.",
+    "When a topic covers several people or places of the same name, each one gets its own card.",
+    "Tap a verse to see it with the verses around it, with the name marked. Names and verses in the text open a drawer.",
+    "A card at the top links to the person or place. Tap it for details.",
+    "Topics A to Z has People, Places and Themes filters and an icon on each row."
+   ]
+  },
+  {
    "v": "v3-proto-100-coords",
    "date": "2026-12-20",
    "title": "Coordinates open Google Maps",
