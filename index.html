@@ -1114,7 +1114,7 @@ function ilxNeed(b){
   ILX.st[b] = 'loading';
   const rel = 'data/ilx/' + i + '.json', tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel];
   const go = n => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => n + 1 < tries.length ? go(n + 1) : Promise.reject(e));
-  const kick = () => { if (!DL.refresh) { setTimeout(kick, 300); return; } if (!DL.timer) DL.timer = setTimeout(() => { DL.timer = null; DL.refresh(); }, 60); };
+  const kick = () => { if (!DL.refresh) { setTimeout(kick, 300); return; } dlKick(); };
   go(0).then(j => {
     ILX.d[b] = j; ILX.st[b] = 'ok'; const g = {};
     Object.keys(j).forEach(k => { const p = k.split(':'); (g[p[0]] = g[p[0]] || [])[parseInt(p[1], 10) - 1] = j[k].map(w => w[0]).filter(Boolean).join(' '); });
@@ -1277,7 +1277,10 @@ function ilBuild(book, ch, op, verses, tapK){
   return h;
 }
 function src(v){ return (VERS[v || CUR] || VERS.BSB).t; }
-const DL = { got:{}, ok:{}, timer:null, refresh:null };
+const DL = { got:{}, ok:{}, mem:{}, timer:null, refresh:null, last:0 };
+// redraw after downloaded data arrives: soon after the first file, then at most once a second while more keep arriving,
+// so a first search on a phone is not redone for each of the ~200 Bible files (dlKick)
+function dlKick(){ if (!DL.refresh || DL.timer) return; const w = Math.max(60, (DL.last || 0) + 1000 - Date.now()); DL.timer = setTimeout(() => { DL.timer = null; DL.last = Date.now(); if (DL.refresh) DL.refresh(); }, w); }
 Object.keys(D.words).forEach(k => D.words[k].forEach(w => { w[0] = (w[0] || '').replace(/[\s.,;:·\u0387\u037e?!¶"“”‘’\u2014\u2013…]+$/, ''); w[2] = (w[2] || '').replace(/^[“‘"'\u2014\u2013]+/, '').replace(/[\s.,;:¶?!”’"'\u2014\u2013…]+$/, '').replace(/^<(.+)>$/, '($1)'); }));
 if (D.strongs.G611 && /\band\s*;?$/.test(D.strongs.G611.der)) D.strongs.G611.der = 'from G575 (ἀπό) and G2919 (κρίνω);'; if (!D.strongs.G6063 && D.strongs.G1492) D.strongs.G6063 = Object.assign({}, D.strongs.G1492, {lemma:'οἶδα', tr:'oida', pr:'OY-dah'});
 function need(v, b){
@@ -1288,11 +1291,14 @@ function need(v, b){
   const tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel];
   const go = n => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => n + 1 < tries.length ? go(n + 1) : Promise.reject(e));
   go(0).then(j => {
-    const T = VERS[k].t; T[b] = Object.assign({}, j, T[b] || {}); DL.ok[key] = 1;
-    if (DL.refresh && !DL.timer) DL.timer = setTimeout(() => { DL.timer = null; DL.refresh(); }, 60);
+    const T = VERS[k].t; T[b] = Object.assign({}, j, T[b] || {}); DL.ok[key] = 1; DL.mem[key] = 1;
+    if (DL.then) DL.then();
+    dlKick();
   }).catch(() => { delete DL.got[key]; });
 }
 function needAll(v){ D.books.forEach(x => need(v, x[0])); }
+// Search: one version first (the reading version), and the others start the moment its last book arrives, so its results don't share the connection (needFirst)
+function needFirst(v1, rest){ needAll(v1); if (D.books.every(x => DL.mem[v1 + '|' + x[0]])) { DL.then = null; rest.forEach(v => needAll(v)); } else DL.then = () => needFirst(v1, rest); }
 // which books are already in the offline copy (checked in the service worker cache, not just in memory)
 function dlScan(v){ if (!('caches' in window)) return Promise.resolve(0); const k = v || CUR; return Promise.all(D.books.map((x, i) => caches.match(new URL('data/' + k.toLowerCase() + '/' + i + '.json', location.href).href).then(r => { if (r) DL.ok[k + '|' + x[0]] = 1; }).catch(() => {}))).then(() => { if (DL.refresh) DL.refresh(); return D.books.filter(x => DL.ok[k + '|' + x[0]]).length; }); }
 // ---------- study tools data (parallels, concordance, topics) ----------
@@ -1303,7 +1309,7 @@ function xdGet(rel){
   const go = (n, e0) => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => { const f = e0 === undefined ? e : e0; return n + 1 < tries.length ? go(n + 1, f) : Promise.reject(f); });
   // a weak signal can drop one request, so it tries twice more, a little later, before it says the file isn't on this phone
   const again = (k) => go(0).catch(e => k > 0 && typeof e !== 'number' ? new Promise(r => setTimeout(r, k === 2 ? 1200 : 3000)).then(() => again(k - 1)) : Promise.reject(e));
-  again(2).then(j => { XD.j[rel] = j; XD.st[rel] = 'ok'; if (DL.refresh) DL.refresh(); }).catch(e => { XD.st[rel] = 'fail'; XD.at[rel] = typeof e === 'number' ? 0 : Date.now(); if (DL.refresh) DL.refresh(); });
+  again(2).then(j => { XD.j[rel] = j; XD.st[rel] = 'ok'; dlKick(); }).catch(e => { XD.st[rel] = 'fail'; XD.at[rel] = typeof e === 'number' ? 0 : Date.now(); dlKick(); });
   return null;
 }
 function xdFail(rel){ return XD.st[rel] === 'fail'; }
@@ -4932,7 +4938,8 @@ class Component extends DCLogic {
           if (ex) gs.forEach(g => R.orig.push([g, fk])); }); }); } }
       // Bible
       let VH = null; if (qq.length >= 3) { const terms = exact ? [qq] : qq.split(/\s+/).filter(Boolean), rxs = terms.map(t => new RegExp((exact ? '' : '\\b') + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (whole ? '\\b' : ''), 'i'));
-        SVERS.forEach(vk => { if (vk !== 'ASD') needAll(vk); const T = VERS[vk].t; R.vByV[vk] = 0; D.books.forEach((bk, bi) => { const b = bk[0]; if (!T[b]) return; if (s.sFilter !== 'all' && bk[2] !== s.sFilter) return;
+        { const vr = s.ver || CUR, v1 = ['BSB', 'KJV', 'ADB'].indexOf(vr) >= 0 ? vr : 'BSB'; needFirst(v1, ['BSB', 'KJV', 'ADB'].filter(v => v !== v1)); }
+        SVERS.forEach(vk => { const T = VERS[vk].t; R.vByV[vk] = 0; D.books.forEach((bk, bi) => { const b = bk[0]; if (!T[b]) return; if (s.sFilter !== 'all' && bk[2] !== s.sFilter) return;
           Object.keys(T[b]).forEach(c => T[b][c].forEach((t, i) => { if (t && rxs.every(rx => rx.test(t))) { R.vByV[vk]++; R.vTotal++; const tl = t.toLowerCase(); let sc = (terms.length > 1 && tl.indexOf(qq) >= 0) ? 100 : 0; if (terms.length > 1 && !sc && new RegExp(terms.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\W+(?:\\w+\\W+){0,2}'), 'i').test(t)) sc += 50; terms.forEach(w => { if (new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t)) sc += 10; }); (VH = VH || []).push([sc, VH.length, b, c, i, t, bi, vk]); } })); }); });
         R.vh = VH || []; R.vTerms = terms; R.vWhole = whole; }
       // a Greek or Hebrew word also lists the verses that use it
@@ -4988,17 +4995,21 @@ class Component extends DCLogic {
       LIB.forEach(l => { if (l.title.toLowerCase().indexOf(qq) >= 0) R.libs.push({ title: l.title, sub: l.sub, open: () => this.setState({ overlay:'libItem', libItem:l.id }) }); });
       return R;
     };
-    const rk = [ql, exact, ref, s.sFilter, s.notes, s.libUser, s.hl, s.marks, s.hlNames, s.vtags, s.tagList, s.hls, s.bms, CUR, s._dl, Object.keys(XD.j).length, Object.keys(DL.ok || {}).length, Object.keys(WORKS).length, s.qSet === s.query, !!this._qt, !!this._fx, !!LEX.done];
-    const rm = this._runMemo, same = rm && rm.k.length === rk.length && rm.k.every((x, i) => x === rk[i]);
-    let R = same ? rm.R : run(ql), fixed = same ? rm.fixed : '';
+    const rk = [ql, exact, ref, s.sFilter, s.notes, s.libUser, s.hl, s.marks, s.hlNames, s.vtags, s.tagList, s.hls, s.bms, CUR, s._dl, Object.keys(XD.j).length, Object.keys(DL.ok || {}).length, Object.keys(WORKS).length, !!this._fx, !!LEX.done];
+    // settle: typing has stopped long enough to try a spelling fix; it only reruns a search that found nothing
+    const settle = s.qSet === s.query || !this._qt, rm = this._runMemo, same0 = rm && rm.k.length === rk.length && rm.k.every((x, i) => x === rk[i]), same = same0 && !(rm.zero && settle && !rm.settle);
+    // while typing (xRunWait), the last results stay on screen until the quarter-second pause
+    const xRunWait = !same && !!this._qr && !!rm;
+    let R = same || xRunWait ? rm.R : run(ql), fixed = same || xRunWait ? rm.fixed : '';
     const total = r => r.tools.length + r.heads.length + r.vTotal + r.words.length + r.ow.length + r.tl.length + r.people.length + r.topics.length + r.notes.length + r.books.length + r.comm.length + r.libs.length + r.hls.length + r.marks.length + r.media.length;
-    if (!same && !ref && !exact && (s.qSet === s.query || !this._qt) && total(R) === 0 && /^[a-z]{5,}$/.test(ql)) {
+    const zero = !same && !xRunWait && total(R) === 0;
+    if (!same && !xRunWait && !ref && !exact && settle && total(R) === 0 && /^[a-z]{5,}$/.test(ql)) {
       const IX = xdGet('data/conc/en-index.json'); let best = null;
       const cands = (IX || []).map(w => [w[0], w[1]]).concat(Object.keys(D.facts).map(id => [D.facts[id].name.toLowerCase(), 99999]));
       cands.forEach(c => { if (c[0][0] !== ql[0] || c[0].length < ql.length - 1) return; const d = xEdit(ql, c[0]); if (d <= (ql.length >= 8 ? 2 : 1) && (!best || d < best[1] || (d === best[1] && c[1] > best[2]))) best = [c[0], d, c[1]]; });
       if (best) { fixed = best[0]; R = run(fixed, true); }
     }
-    if (!same) this._runMemo = { k: rk, R: R, fixed: fixed };
+    if (!same && !xRunWait) this._runMemo = { k: rk, R: R, fixed: fixed, zero: zero, settle: settle };
     { const vb = R.vByV || {}, cur = s.ver && vb[s.ver] != null ? s.ver : CUR; let sv = s.sVer && s.sVerQ === ql && vb[s.sVer] ? s.sVer : vb[cur] ? cur : Object.keys(vb).sort((a, b) => vb[b] - vb[a])[0]; if (!sv || !vb[sv]) sv = cur; R.sv = sv;
       if (!(R.vh || []).length && R.origN) { R.sv = cur; R.vh = R.origRows.slice(0, 400).map((o, k) => { const r = cvRef(o[0]), b = D.books[r[0]][0], a = chapOf(cur, b, r[1]); return [0, k, b, String(r[1]), r[2] - 1, a ? (a[r[2] - 1] || '') : '', r[0], cur, o[1]]; }); vb[cur] = R.vh.length; R.vTotal = R.origN; }
       else R.vTotal = vb[sv] || 0;
@@ -6509,8 +6520,8 @@ class Component extends DCLogic {
           this.toast('Backup restored. Reloading'); setTimeout(() => location.reload(), 900);
         } catch (e) { this.toast(stage ? 'Restoring stopped partway. Nothing on this phone was removed. Free up some space and try again.' : 'This is not a Verbo backup file'); } inp.value = ''; },
       // search
-      query: s.query, onQuery: (ev) => { const v = ev.target.value; if (this.state.sFilter !== 'all' && (!v.trim() || v.toLowerCase().indexOf((this.state.query || '').toLowerCase().trim()) !== 0)) this.setState({ sFilter: 'all' }); clearTimeout(this._qt); this._qt = setTimeout(() => { this._qt = null; this.setState({ qSet: v }); }, 900); this.setState({query: v, gsSug: v.trim().length >= 2, sRange: 'all'}); },
-      xKeepFocus: ev => { if (ev && ev.preventDefault) ev.preventDefault(); }, clearQuery: () => { clearTimeout(this._qt); this._qt = null; this.setState({query:'', qSet:'', sFilter:'all', gsSug:false, sRange:'all', sScope:'all', sSort:null, sVer:null, sVerQ:'', gsMenu:null}); this.xRefocus(); }, hasQuery: q.length > 0, noQuery: q.length === 0,
+      query: s.query, onQuery: (ev) => { const v = ev.target.value; if (this.state.sFilter !== 'all' && (!v.trim() || v.toLowerCase().indexOf((this.state.query || '').toLowerCase().trim()) !== 0)) this.setState({ sFilter: 'all' }); clearTimeout(this._qt); this._qt = setTimeout(() => { this._qt = null; this.setState({ qSet: v }); }, 900); clearTimeout(this._qr); this._qr = setTimeout(() => { this._qr = null; this.setState({ qRun: v }); }, 250); this.setState({query: v, gsSug: v.trim().length >= 2, sRange: 'all'}); },
+      xKeepFocus: ev => { if (ev && ev.preventDefault) ev.preventDefault(); }, clearQuery: () => { clearTimeout(this._qt); this._qt = null; clearTimeout(this._qr); this._qr = null; this.setState({query:'', qSet:'', sFilter:'all', gsSug:false, sRange:'all', sScope:'all', sSort:null, sVer:null, sVerQ:'', gsMenu:null}); this.xRefocus(); }, hasQuery: q.length > 0, noQuery: q.length === 0,
       submitQuery: () => { if (this.state.gsSug) this.setState({ gsSug: false }); }, xEnter: ev => { if (ev && ev.key === 'Enter') { this.xHistAdd(this.state.query); this.setState({ gsSug: false }); try { ev.target.blur(); } catch (x) {} } },
       sChips: sChips, recent: recent, tries: tries,
       hasRef: !!ref, refTitle: ref ? refLabel(ref) : '', refText: ref ? (refHas ? (verseText(ref.book, ref.ch, refV) || (() => { const a = (src()[ref.book] || {})[String(ref.ch)]; return a && ref.v > a.length ? ref.book + ' ' + ref.ch + ' has ' + a.length + ' verses.' : ''; })()) : 'This chapter isn’t saved on this phone yet. Tap Read to open it.') : '',
