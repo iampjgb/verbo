@@ -2,6 +2,20 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-106-tagalog",
+   "date": "2026-12-20",
+   "title": "Search groups results and reads Tagalog better",
+   "items": [
+    "Results come in groups in the same order every time, each with an icon, a name and a count. The group name stays at the top while you scroll.",
+    "Typing a word shows Bible verses first in the list, then people, places, topics, words, your books and notes.",
+    "Short words like na, sa and ang only match whole words, so they no longer mark the start of longer words.",
+    "A Tagalog result shows the BSB wording under it, with English words to try, like wife for asawa.",
+    "Tapping a verse in Search opens it in a drawer first, with the verses around it, Open chapter, New tab, Copy, Highlight and Add note. Swipe for the next result.",
+    "Ang Dating Biblia shows Tagalog book names, like Mga Kawikaan, and you can type them to go to a chapter.",
+    "Section headings in other versions are marked BSB, and labels no longer use all capitals."
+   ]
+  },
+  {
    "v": "v3-proto-105-searchspeed",
    "date": "2026-12-20",
    "title": "Faster search on phones",
