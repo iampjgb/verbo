@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-103-mapnow",
+   "date": "2026-12-20",
+   "title": "Then and Now on the maps",
+   "items": [
+    "The full map and the map drawer on a place page have a Then / Now switch.",
+    "Now shows today’s countries, borders and towns, with the modern name of each Bible site, like Shechem: Tell Balatah, near Nablus.",
+    "A place’s drawer and map sheet show its modern site name too.",
+    "Credits for OpenBible.info are in Sources and dates and under the full map."
+   ]
+  },
+  {
    "v": "v3-proto-102-mapnames",
    "date": "2026-12-20",
    "title": "More place names on the maps",
