@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-100-coords",
+   "date": "2026-12-20",
+   "title": "Coordinates open Google Maps",
+   "items": [
+    "Places now show their coordinates in a card. Tap it to open the spot in Google Maps, or hold it to copy the coordinates.",
+    "Tapping a place name now opens a drawer with a small map, the coordinates, Full map and Open profile.",
+    "The full map and the map drawer on a place page show the same card."
+   ]
+  },
+  {
    "v": "v3-proto-99-tabsq",
    "date": "2026-12-20",
    "title": "Tabs moved to the top right",
@@ -155,7 +165,7 @@
     "Focus mode fills the screen with the chapter. The verse being read stays in focus and the rest fades. Tap any verse to jump to it.",
     "Loop a verse or the chapter, change the speed, set a sleep timer, and go on to the next chapter by itself.",
     "Download chapter saves the audio on your phone for listening offline. It keeps playing when your phone is locked.",
-    "Other versions, like KJV and Ang Dating Biblia, are read with your phone\u2019s own voice. The verse highlight follows free timing data that is rough in some chapters.",
+    "Other versions, like KJV and Ang Dating Biblia, are read with your phone’s own voice. The verse highlight follows free timing data that is rough in some chapters.",
     "The Audio test in Settings is gone, since focus mode replaces it."
    ]
   },
