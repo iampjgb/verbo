@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-109-atlas",
+   "date": "2026-12-21",
+   "title": "An atlas of Bible maps",
+   "items": [
+    "Library has an Atlas: 23 maps in Bible order, from Abraham to the seven churches, with the map for the chapter you're reading first.",
+    "Each map shows its route with numbered stops, or its areas such as the twelve tribes. Tap a stop or a name for its drawer.",
+    "Then and Now works on every atlas map, and routes, borders and areas are marked as approximate.",
+    "The Places tab in the Study drawer is now Map: a real map of the chapter's or verse's places, with Full map and the chapter's atlas map.",
+    "Place names in the chapter text open their drawer, and the full map can show areas and only the places of its time."
+   ]
+  },
+  {
    "v": "v3-proto-108-endless",
    "date": "2026-12-21",
    "title": "Smoother reading from chapter to chapter",
