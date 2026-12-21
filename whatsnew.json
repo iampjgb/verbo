@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-118-bookgroups",
+   "date": "2026-12-21",
+   "title": "Bible books grouped by section",
+   "items": [
+    "Go to passage groups the books like a study Bible: Law, History, Poetry and wisdom, Major prophets and Minor prophets, then Gospels, History, Paul’s letters, General letters and Prophecy.",
+    "A row of group chips at the top takes you straight to a group, and the chip of the group you are in lights up as you scroll.",
+    "Books sit two to a row, and a book’s chapters open right under it. While you type, each book shows its group.",
+    "With Ang Dating Biblia or Ang Salita ng Diyos the groups and the testament switch are in Tagalog.",
+    "The Books filter in Search and Where it appears in a word study use the same groups."
+   ]
+  },
+  {
    "v": "v3-proto-117-playertabs",
    "date": "2026-12-21",
    "title": "A cleaner player, tabs with pictures and a tidier Search",
