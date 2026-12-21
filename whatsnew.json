@@ -2,6 +2,20 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-117-playertabs",
+   "date": "2026-12-21",
+   "title": "A cleaner player, tabs with pictures and a tidier Search",
+   "items": [
+    "The read-aloud player is smaller, so you see more verses. One row of buttons sets the voice, the sleep timer, saving the chapter for offline and Focus.",
+    "Focus makes the player page dark while it reads, with the current verse bright. The rest of the app keeps your theme.",
+    "Pick a BSB reader or a phone voice from a short list, and tap play to hear a voice first.",
+    "Go to passage has one clean search box and a switch for All, Old Testament and New Testament.",
+    "The verse menu no longer has Listen. Use the headphones at the top to read aloud. The chapter tools icon is gone too: tap a verse, Study, then Whole chapter.",
+    "The tabs square is always the last button at the top, with one outline. Your tabs show as cards with a picture of each page; touch and hold a card to pin it.",
+    "Search shows your recent searches one line each, and smaller suggestions on one line."
+   ]
+  },
+  {
    "v": "v3-proto-116-home",
    "date": "2026-12-21",
    "title": "A clearer and customizable Home",
