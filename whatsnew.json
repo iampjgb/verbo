@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-122-lockcover",
+   "date": "2026-12-21",
+   "title": "Your verses on the lock screen",
+   "items": [
+    "While Bible audio plays, the lock screen picture shows the verses just as the player does, with the verse being read in full colour and the next one faded.",
+    "The picture changes with each new verse, and it is light or dark to match Focus.",
+    "The lock screen shows the chapter and verse with the reader's name, such as Isaiah 9:1 and Gilbert \u00b7 BSB.",
+    "Back and forward buttons on the lock screen, AirPods and car jump 10 seconds."
+   ]
+  },
+  {
    "v": "v3-proto-121-plans",
    "date": "2026-12-21",
    "title": "A clearer Reading plans page",
