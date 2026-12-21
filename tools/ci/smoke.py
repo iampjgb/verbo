@@ -12,6 +12,14 @@ import re
 # loopback-only port; no external services or test user accounts.
 ROOT = Path(__file__).resolve().parents[2]
 class QuietHandler(SimpleHTTPRequestHandler):
+    outage = False
+    def do_GET(self):
+        if type(self).outage:
+            self.send_response(503)
+            self.send_header('Cache-Control','no-store')
+            self.end_headers()
+            return
+        super().do_GET()
     def log_message(self, *_args):
         pass
 
@@ -152,12 +160,113 @@ with sync_playwright() as pw:
  p.goto(URL,wait_until='domcontentloaded'); p.locator('.hqc').wait_for()
  p.wait_for_function("navigator.serviceWorker.controller !== null",timeout=60000)
  p.wait_for_function("""async () => Boolean(await caches.match(new URL('data/bsb/42.json', location.href)))""",timeout=90000)
+ # Choose a real, not-yet-cached optional book. In addition to context
+ # network emulation, the local test origin refuses every GET during outage.
+ # This prevents a worker-side network fallback from invalidating the test.
+ missing_path=p.evaluate("""async () => {for(let i=0;i<66;i++){const u='data/kjv/'+i+'.json';if(!(await caches.match(new URL(u,location.href))))return u;}return null;}""")
+ assert missing_path, 'Need an uncached optional book for the offline test'
+ QuietHandler.outage=True
  c.set_offline(True)
- p.reload(wait_until='domcontentloaded')
+ navigation=p.reload(wait_until='domcontentloaded')
+ assert navigation and navigation.from_service_worker, 'Offline reload did not come from a service worker'
  p.locator('.hqc').get_by_role('button',name='Continue',exact=True).click()
  p.locator('.rtop').wait_for(timeout=15000)
  p.get_by_text('Nicodemus',exact=False).first.wait_for(timeout=15000)
  print('Actual service-worker cache: reload and read John 3 offline PASS',flush=True)
+ # Journal-specific speed and offline checks. This context is disposable and
+ # has a real service worker, real IndexedDB and a simulated network cut.
+ from time import perf_counter
+ from statistics import median
+ import json
+ print('QA OFFLINE navigator.onLine=',p.evaluate('navigator.onLine'),'; local origin GET disabled and browser context offline',flush=True)
+ def durable_note(token, key='notes'):
+  p.wait_for_function("""async ({token,key}) => {
+    const rows = await new Promise((resolve,reject)=>{
+      const open=indexedDB.open('verbo-lib',2);
+      open.onerror=()=>reject(open.error);
+      open.onsuccess=()=>{const db=open.result;const tx=db.transaction('meta','readonly');const req=tx.objectStore('meta').get(key);let value;req.onsuccess=()=>{value=req.result};tx.oncomplete=()=>{db.close();resolve(value)};tx.onerror=()=>{db.close();reject(tx.error)}};
+    });
+    return Array.isArray(rows) && rows.some(n => String(n.body||'').includes(token));
+  }""",arg={'token':token,'key':key},timeout=15000)
+ def time_ui(label, fn):
+  start=perf_counter()
+  fn()
+  return round((perf_counter()-start)*1000,1)
+ def offline_home():
+  response=p.reload(wait_until='domcontentloaded')
+  assert response and response.from_service_worker, 'Reload did not come from real service worker'
+  p.locator('.hqc').wait_for(timeout=30000)
+ # Timings include browser automation wait overhead; this runs on a CI VM,
+ # not a mid-range physical device or the public host.
+ nav_results=[]
+ for _ in range(5):
+  elapsed=time_ui('offline reload to home',offline_home)
+  nav=p.evaluate("""() => {
+   const n=performance.getEntriesByType('navigation')[0];
+   const f=performance.getEntriesByName('first-contentful-paint')[0];
+   return {dom_ms:n?Math.round(n.domContentLoadedEventEnd):null,ttfb_ms:n?Math.round(n.responseStart):null,fcp_ms:f?Math.round(f.startTime):null,worker_ms:n?Math.round(n.workerStart):null};
+  }""")
+  nav_results.append(dict(nav,home_visible_ms=elapsed))
+  print('QA SPEED OFFLINE RELOAD SINGLE ' + json.dumps(nav_results[-1]),flush=True)
+ print('QA SPEED OFFLINE RELOAD ' + json.dumps(nav_results),flush=True)
+ # Create a new reader note offline after opening a cached chapter.
+ p.locator('.hqc').get_by_role('button',name='Continue',exact=True).click()
+ p.locator('.rscroll .verse[data-v="16"]').first.wait_for(timeout=15000)
+ p.locator('.rscroll .verse[data-v="16"]').first.click()
+ p.get_by_role('toolbar',name='Verse tools').get_by_role('button',name='Note',exact=True).click()
+ quick='QA offline note John 3 Unicode Ελληνικά עברית'
+ p.get_by_role('textbox',name='Your note').fill(quick)
+ p.locator('.qnsh').get_by_role('button',name='Done',exact=True).click()
+ durable_note(quick)
+ offline_home()
+ p.get_by_role('navigation',name='Main').get_by_role('button',name='Library',exact=True).click()
+ p.locator('.nmrow').click()
+ p.get_by_role('heading',name='Your notes and marks',exact=True).wait_for()
+ p.get_by_text(quick,exact=False).first.wait_for(timeout=15000)
+ print('QA OFFLINE create reader note, durable IndexedDB and reload list PASS',flush=True)
+ # Create and complete an independent devotion offline.
+ offline_home()
+ p.locator('.hqs').filter(has_text='Devotion').click()
+ p.locator('.dvnew').wait_for()
+ p.locator('.dvnew').get_by_role('button',name='No verse',exact=True).click()
+ p.locator('.dvnew').get_by_role('button',name=re.compile('SOAP')).click()
+ p.get_by_role('button',name='Use template',exact=True).click()
+ p.locator('.ned-title').fill('QA Offline devotion')
+ reflection='QA offline reflection only Ελληνικά עברית'
+ p.locator('.ned[contenteditable=true]').evaluate("""(e,t)=>{const q=document.createElement('p');q.textContent=t;e.append(q);e.dispatchEvent(new InputEvent('input',{bubbles:true}));}""",reflection)
+ p.wait_for_timeout(1700) # same editor autosave settling interval as baseline smoke
+ # The concurrent devotion-template release renamed Done to Finish; target the
+ # actual editor completion control while accepting either supported label.
+ complete=p.locator('.ned-done')
+ assert complete.inner_text().strip() in ('Done','Finish')
+ complete.click()
+ durable_note(reflection)
+ offline_home()
+ dev_times=[]; notes_times=[]
+ for _ in range(5):
+  dev_times.append(time_ui('devotion opened',lambda: (p.get_by_role('navigation',name='Main').get_by_role('button',name='Devotion',exact=True).click(), p.locator('.dvrow').filter(has_text='QA Offline devotion').wait_for())))
+  notes_times.append(time_ui('notes opened',lambda: (p.get_by_role('navigation',name='Main').get_by_role('button',name='Library',exact=True).click(),p.locator('.nmrow').click(),p.get_by_role('heading',name='Your notes and marks',exact=True).wait_for(),p.get_by_text(quick,exact=False).first.wait_for())))
+  p.get_by_role('navigation',name='Main').get_by_role('button',name='Home',exact=True).click()
+  p.locator('.hqc').wait_for()
+ print('QA SPEED JOURNAL ' + json.dumps({'devotion_ms':dev_times,'notes_two_click_ms':notes_times}),flush=True)
+ print('QA OFFLINE devotion completed, durable IndexedDB and reloaded history/list PASS',flush=True)
+ # Verify genuine loss of connectivity rather than trusting the readiness badge.
+ missed=p.evaluate("""async (path) => {
+    const u=new URL(path,location.href);
+    try { const r=await fetch(u); return !r.ok; } catch (_) { return true; }
+ }""",missing_path)
+ assert missed,'Unexpected successful response for an uncached data resource'
+ assert p.evaluate("""async () => {
+   const r=await fetch(new URL('data/bsb/42.json',location.href));
+   return r.ok && !!(await r.json());
+ }"""),'Known cached Bible resource unavailable offline'
+ QuietHandler.outage=False
+ c.set_offline(False)
+ recovered=p.evaluate("""async (path) => {
+    const r=await fetch(new URL(path,location.href));return r.ok&&!!(await r.json());
+ }""",missing_path)
+ assert recovered,'Could not fetch a Bible resource after reconnect'
+ print('QA OFFLINE cached resource, uncached failure and reconnect PASS',flush=True)
  c.close()
  assert not page_errors, page_errors
  b.close()
