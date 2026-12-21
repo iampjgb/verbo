@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-111-notewords",
+   "date": "2026-12-21",
+   "title": "Tappable words in notes and devotions",
+   "items": [
+    "Greek and Hebrew words like agape and chesed, and topics like Grace or Faith, get an underline as you type, along with verses, people and places.",
+    "Tap an underlined word for a small menu: show the verse, map, definition or summary right under the paragraph, open it in a drawer, or keep it as plain text.",
+    "Each card folds back with its arrow. Show all and Hide all open or close every card in the note, and open cards are kept with the note.",
+    "Touch and hold a word to keep it plain here or everywhere in the note, or to choose which person or place it means.",
+    "The verse a SOAP devotion starts with is now a link, and the Which person? sheet uses proper case."
+   ]
+  },
+  {
    "v": "v3-proto-110-readaloud",
    "date": "2026-12-21",
    "title": "A tidier reader header and Read aloud one tap away",

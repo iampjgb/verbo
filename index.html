@@ -525,7 +525,8 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .ned .ntpl-x{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;font-size:22px;line-height:1;color:var(--muted)}
 .ned .ntpl-x:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .ned section.ntpl > h2:first-of-type{margin-top:4px}
-.ned span.ent{color:var(--ent);text-decoration:underline dashed;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ned span.amb{text-decoration:underline dotted var(--muted);text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ned mark span.ent{color:inherit;text-decoration-color:var(--ent)}
+.ned span.ent{color:var(--ent);text-decoration:underline dashed;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ned span.word{color:var(--word);text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ned span.topic{color:var(--primary);text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ned span.ref,.ned span.ent,.ned span.amb,.ned span.word,.ned span.topic,.ned span.nolk{-webkit-touch-callout:none}.ned span.nctap{background:var(--tint);border-radius:5px;box-shadow:0 0 0 3px var(--tint)}.ned nc-card{display:block}.nmenu{position:fixed;z-index:58;width:min(290px,calc(100vw - 24px));background:var(--surface);border-radius:16px;box-shadow:0 12px 32px rgba(30,15,10,.24),0 0 0 1px var(--line);padding:6px 0}.nmenu .nmr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:8px 16px;cursor:pointer;color:var(--ink);font-size:15.5px;line-height:1.3}.nmenu .nmr:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:12px}.nmenu .nmr .ic{color:var(--ink2)}.nmenu .nmr .ic.up{transform:rotate(180deg)}.nmenu .nmr.pri{font-weight:600}.nmenu .nmr.pri .ic{color:var(--primary)}.nmenu .nmt{display:block}.nmenu .nms{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}.ned-tplrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ncsw{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}.ncsw button{all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink2);display:inline-flex;align-items:center}.ncsw button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}.ncsw button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ned span.amb{text-decoration:underline dotted var(--muted);text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ned mark span.ent{color:inherit;text-decoration-color:var(--ent)}
 .npk-row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 20px;border-top:0}.npk-row:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}.npk-rd{width:22px;height:22px;border-radius:99px;border:2px solid var(--line);box-sizing:border-box;flex:none}.npk-row[aria-checked=true] .npk-rd{border:7px solid var(--primary)}.npk-n{display:block;font-size:16px;font-weight:600;color:var(--ent)}.npk-d{display:block;font-size:13px;color:var(--muted)}.npk-m{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:8px}.npk-row.plain .npk-n{color:var(--ink)}.npk-btns{display:flex;gap:10px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:0}.npk-btns .pill{flex:1}
 .ntr-open{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px;margin-top:18px;padding:0 4px;border-top:0;color:var(--ink2);font-size:16px}.ntr-open:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ned figure.natt,.ned figure.ndraw{position:relative;margin:8px 0 12px;border-radius:12px;overflow:hidden;background:var(--chip);-webkit-user-select:none;user-select:none}
@@ -826,7 +827,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <div class="hd"><button type="button" class="tabsq" aria-label="{{ ptAria }}" onClick="{{ tbTap }}" onPointerDown="{{ tbDown }}" onPointerUp="{{ tbUp }}" onPointerLeave="{{ tbUp }}" onPointerCancel="{{ tbUp }}" onContextMenu="{{ tbCtx }}"><span>{{ ptN }}</span></button><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><div class="ned-ht"><h2 class="pg-title h1" style="margin:0">Note</h2><span class="ned-st {{ nedStCls }}" role="status">{{ nedStatus }}</span></div><button type="button" class="ib" aria-label="Undo" disabled="{{ nedNoUndo }}" onMouseDown="{{ nedKeep }}" onClick="{{ nedUndo }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-undo"/></svg></button><button type="button" class="ib" aria-label="More" aria-expanded="{{ nedMenuOpen }}" onClick="{{ nedMenuT }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-n-more"/></svg></button><button type="button" class="pill pri ned-done" onClick="{{ noteDone }}">Done</button></div>
 <div class="ned-body">
 <sc-if value="{{ hasESrc }}"><button type="button" class="ned-src" onClick="{{ eOpenBook }}" aria-label="{{ eSrcAria }}"><span class="ned-srct"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-n-book"/></svg><span class="nm">{{ eSrcName }}</span><span class="sub">{{ eSrcSub }}</span><sc-if value="{{ eCanOpen }}"><span class="go">Open<svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-next"/></svg></span></sc-if></span><sc-if value="{{ hasEQuote }}"><span class="lit ned-q">{{ eQuote }}</span></sc-if></button></sc-if>
-<button type="button" class="ned-tpl" onClick="{{ nedTplOpen }}" aria-label="{{ eTplAria }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-n-tpl"/></svg>{{ eTplName }}<svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-n-down"/></svg></button>
+<div class="ned-tplrow"><button type="button" class="ned-tpl" onClick="{{ nedTplOpen }}" aria-label="{{ eTplAria }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-n-tpl"/></svg>{{ eTplName }}<svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-n-down"/></svg></button><sc-if value="{{ ncHas }}"><div class="ncsw" role="group" aria-label="Cards in this note"><button type="button" aria-pressed="{{ ncNoneP }}" onMouseDown="{{ nedKeep }}" onClick="{{ ncHideAll }}">Hide all</button><button type="button" aria-pressed="{{ ncAllP }}" onMouseDown="{{ nedKeep }}" onClick="{{ ncShowAll }}">Show all</button></div></sc-if></div>
 <input class="ned-title" aria-label="Note title" placeholder="Title (optional)" value="{{ eTitle }}" onChange="{{ onETitle }}">
 <div class="ned-host" ref="{{ setNed }}"></div>
 </div>
@@ -1937,6 +1938,34 @@ const AT_LS = { land: { c: '#C93458', w: 3.2, d: '9 5', o: 1, t: 'On land' }, se
 const WIDX = {};
 function wnorm(s){ return String(s).normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '').toLowerCase().replace(/\u03c2/g, '\u03c3'); }
 const WELL = ['agapao','agape','aionios','aletheia','anothen','baptizo','basileia','christos','didaskalos','kosmos','monogenes','pisteuo','pneuma','rhabbi','semeion','pharisaios','martyria','logos','ekklesia','charis','shalom','hesed','chesed','sarx','zoe','psyche'];
+// ---------- tappable words in notes (December 21, 2026): well-known Greek and Hebrew words, Nave's topics, cards under the paragraph ----------
+// typed spelling (xTrKey) -> lexicon key in data/lex
+const NC_WORDS = { agape: 'G0026', agapao: 'G0025', phileo: 'G5368', philia: 'G5373', logos: 'G3056', rhema: 'G4487', charis: 'G5485', pistis: 'G4102', pisteuo: 'G4100', elpis: 'G1680', eirene: 'G1515', dikaiosune: 'G1343', dikaiosyne: 'G1343', hamartia: 'G0266', metanoia: 'G3341', metanoeo: 'G3340', koinonia: 'G2842', ekklesia: 'G1577', ecclesia: 'G1577', euangelion: 'G2098', parakletos: 'G3875', paraclete: 'G3875', pneuma: 'G4151', psuche: 'G5590', psyche: 'G5590', sarx: 'G4561', soma: 'G4983', kosmos: 'G2889', zoe: 'G2222', doxa: 'G1391', gnosis: 'G1108', aletheia: 'G0225', hagios: 'G0040', apostolos: 'G0652', diakonos: 'G1249', episkopos: 'G1985', kurios: 'G2962', kyrios: 'G2962', christos: 'G5547', basileia: 'G0932', parousia: 'G3952', telos: 'G5056', abba: 'G0005', maranatha: 'G3134', teleo: 'G5055', tetelestai: 'G5055', anothen: 'G0509', monogenes: 'G3439', aionios: 'G0166', baptizo: 'G0907', semeion: 'G4592', makarios: 'G3107', eleos: 'G1656', thelema: 'G2307', chara: 'G5479', makrothumia: 'G3115', makrothymia: 'G3115', chrestotes: 'G5544', praotes: 'G4236', hilasmos: 'G2434', dikaioo: 'G1344', katallage: 'G2643', hagiazo: 'G0037', kenoo: 'G2758', hupomone: 'G5281', hypomone: 'G5281', dunamis: 'G1411', dynamis: 'G1411', exousia: 'G1849', charisma: 'G5486', mathetes: 'G3101', didache: 'G1322',
+  shalom: 'H7965', chesed: 'H2617', hesed: 'H2617', emunah: 'H0530', torah: 'H8451', ruach: 'H7307', nephesh: 'H5315', nefesh: 'H5315', elohim: 'H0430', adonai: 'H0136', kavod: 'H3519', kabod: 'H3519', tsedaqah: 'H6666', tzedakah: 'H6666', mishpat: 'H4941', berit: 'H1285', berith: 'H1285', qadosh: 'H6918', kadosh: 'H6918' };
+// word -> [Nave's topic index, name, parts, verses]; each topic links once per note
+const NC_TOPICS = { grace: [2069, 'Grace of God', 2, 76], faith: [1782, 'Faith', 109, 766], mercy: [3303, 'Mercy', 5, 29], repentance: [4114, 'Repentance', 44, 286], salvation: [4230, 'Salvation', 15, 299], sin: [4584, 'Sin', 47, 628], prayer: [3933, 'Prayer', 155, 711], holiness: [2361, 'Holiness', 1, 207], righteousness: [4166, 'Righteousness', 5, 148], forgiveness: [1871, 'Forgiveness', 9, 46], redemption: [4084, 'Redemption', 3, 31], atonement: [484, 'Atonement', 18, 160], covenant: [1253, 'Covenant', 55, 135], baptism: [588, 'Baptism', 3, 97], resurrection: [4135, 'Resurrection', 5, 75], joy: [2862, 'Joy', 50, 256], peace: [3765, 'Peace', 6, 128], patience: [3753, 'Patience', 12, 66], humility: [2415, 'Humility', 15, 170], pride: [3946, 'Pride', 8, 203], obedience: [3616, 'Obedience', 48, 333], worship: [5171, 'Worship', 24, 232], praise: [3932, 'Praise', 14, 288], thankfulness: [4877, 'Thankfulness', 105, 275], wisdom: [5153, 'Wisdom', 18, 351], truth: [5003, 'Truth', 71, 129], justification: [2889, 'Justification', 1, 66], sanctification: [4239, 'Sanctification', 7, 60], regeneration: [4095, 'Regeneration', 4, 183], election: [1552, 'Election', 7, 14], adoption: [112, 'Adoption', 6, 67], heaven: [2260, 'Heaven', 13, 215], hell: [2282, 'Hell', 8, 126], judgment: [2875, 'Judgment', 2, 162], temptation: [4860, 'Temptation', 22, 182], fasting: [1796, 'Fasting', 43, 84], kindness: [2930, 'Kindness', 20, 60], gentleness: [1979, 'Gentleness', 4, 12], faithfulness: [1783, 'Faithfulness', 8, 23], meekness: [3260, 'Meekness', 13, 109], temperance: [4857, 'Temperance', 1, 21], reconciliation: [4079, 'Reconciliation', 4, 14], propitiation: [3975, 'Propitiation', 2, 10], trinity: [4992, 'Trinity', 1, 72], sabbath: [4201, 'Sabbath', 15, 118], tithes: [4934, 'Tithes', 11, 33], fellowship: [1811, 'Fellowship', 22, 218], confession: [1186, 'Confession', 1, 20], glory: [2033, 'Glory', 44, 73], blessing: [828, 'Blessing', 35, 416], intercession: [2529, 'Intercession', 67, 274], perseverance: [3810, 'Perseverance', 3, 121], assurance: [466, 'Assurance', 26, 57] };
+const NC_POS = { N: 'noun', V: 'verb', A: 'adjective', ADV: 'adverb', INJ: 'word' };
+const NC_CSS = ':host{display:block;margin:2px 0 12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}'
+  + '.ncc{border-radius:14px;padding:10px 12px 12px 14px;background:color-mix(in srgb,var(--k) 7%,var(--surface));font-family:Inter,system-ui,sans-serif;color:var(--ink);font-size:15px;line-height:1.45}'
+  + '.ncc.kv{--k:var(--ref)}.ncc.ke{--k:var(--ent)}.ncc.kw{--k:var(--word)}.ncc.kt{--k:var(--primary)}'
+  + '.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}'
+  + '.nch{display:flex;align-items:center;gap:8px;min-height:34px}.nch>.ic{color:var(--k)}.nch b{font-weight:600;font-size:15.5px}.nch .nck{color:var(--muted);font-size:13.5px}.ncsp{flex:1}'
+  + 'button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}'
+  + '.ncver{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:16px;padding:0 12px;min-height:32px;color:var(--ink2);background:var(--surface)}'
+  + '.ncx{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;color:var(--ink2);background:color-mix(in srgb,var(--k) 12%,var(--surface))}.ncx .ic{transform:rotate(180deg)}'
+  + '.nct{font-family:Literata,Georgia,serif;font-size:16.5px;line-height:1.6;margin:4px 0 0}.nct sup{font:600 11px Inter,sans-serif;color:var(--muted);margin:0 3px 0 2px}'
+  + '.ncs{color:var(--ink2);font-size:14.5px;margin:4px 0 0}.ncw{color:var(--muted);font-size:14px;margin:6px 0 2px}'
+  + '.ncf{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted)}.ncf span{flex:1;min-width:0}'
+  + '.ncop{color:var(--primary);font-weight:600;font-size:14px;min-height:36px;padding:0 2px;white-space:nowrap}'
+  + '.ncch{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.ncch button{font-size:13.5px;color:var(--ref);border:1px solid var(--line);border-radius:16px;padding:0 12px;min-height:32px;background:var(--surface)}'
+  + '.ncgk{font-family:Literata,Georgia,serif;font-size:19px;color:var(--word)}'
+  + '.ncm{height:150px;border-radius:10px;overflow:hidden;margin:6px 0 0}.ncm svg{width:100%;height:100%;display:block}';
+let NC_SHEET = null;
+// the app's own styles for each card's shadow root (one shared sheet where the browser allows)
+function ncSheet(){ if (NC_SHEET !== null) return NC_SHEET; NC_SHEET = false; try { if (typeof CSSStyleSheet === 'function' && 'adoptedStyleSheets' in Document.prototype) { const sh = new CSSStyleSheet(); sh.replaceSync([].slice.call(document.querySelectorAll('style')).map(x => x.textContent).join('\n').replace(/@import[^;]*;/g, '')); NC_SHEET = sh; } } catch (x) { NC_SHEET = false; } return NC_SHEET; }
+// an icon from the page's sprite, copied in, since <use href="#..."> can't reach the page from inside a shadow root
+function ncIcon(id, s){ const sym = document.getElementById(id); s = s || 18; return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="' + ((sym && sym.getAttribute('viewBox')) || '0 0 24 24') + '" aria-hidden="true">' + (sym ? sym.innerHTML : '') + '</svg>'; }
+try { if (window.customElements && !customElements.get('nc-card')) customElements.define('nc-card', class extends HTMLElement {}); } catch (x) {}
 function widx(){
   if (WIDX.sc) return WIDX; WIDX.sc = {}; WIDX.tr = {};
   Object.keys(D.strongs || {}).forEach(k => { const e = D.strongs[k]; if (!e || !e.lemma) return;
@@ -3911,7 +3940,7 @@ class Component extends DCLogic {
   // touch and hold a link or a row: Open here, Open in new tab, or in a new pinned tab
   ptHoldWire(){
     let tm = null, sx = 0, sy = 0, el = null;
-    const skip = t => !t || t.closest('input,textarea,select,[contenteditable="true"],.verse,.wgrip,.wsel,.ccaz,.fpage,.ptsw,.ptmenu,.chip,.tab,.seg,[role="switch"],[role="slider"],[aria-pressed],.rtop,.vbar,.navtabs,.tabsq,.rplay,.updbar,.sh-head,.hd');
+    const skip = t => !t || t.closest('input,textarea,select,[contenteditable="true"],.verse,.wgrip,.wsel,.ccaz,.fpage,.ptsw,.ptmenu,.chip,.tab,.seg,[role="switch"],[role="slider"],[aria-pressed],.rtop,.vbar,.navtabs,.tabsq,.rplay,.updbar,.sh-head,.hd,.nmenu');
     const clear = () => { clearTimeout(tm); tm = null; };
     document.addEventListener('pointerdown', e => { clear(); if (!e.isPrimary || e.button > 0) return; const b = e.target.closest && e.target.closest('button,a'); if (!b || skip(b) || this.state.overlay === 'ptabs') return; el = b; sx = e.clientX; sy = e.clientY;
       tm = setTimeout(() => { tm = null; if (!el.isConnected) return; this._ptHold = el; this._ptEat = Date.now() + 900; try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {}
@@ -5618,17 +5647,17 @@ class Component extends DCLogic {
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (x) {}
     this._nedHist = { list: [{ html: el.innerHTML, off: 0 }], at: 0 };
     this._nedLast = el.innerHTML;
-    el.addEventListener('input', () => { try { const ed0 = this.state.edit; if (ed0) localStorage.setItem('verbo-ned-draft', JSON.stringify({ e: ed0, html: el.innerHTML, body: this.nedText(el), at: Date.now() })); } catch (x) {} this.nedWrap(); this.nedRefSync(); this.nedEntSync(); this.nedLinkCaret(); this.nedTidyChk(); this.nedDirty(); clearTimeout(this._nedEntT); this._nedEntT = setTimeout(() => this.nedEntLink(false), 500); });
+    el.addEventListener('input', () => { try { const ed0 = this.state.edit; if (ed0) localStorage.setItem('verbo-ned-draft', JSON.stringify({ e: ed0, html: el.innerHTML, body: this.nedText(el), at: Date.now() })); } catch (x) {} this.nedWrap(); this.nedRefSync(); this.nedEntSync(); this.nedLinkCaret(); this.nedTidyChk(); this.ncSyncSpans(); this.nedDirty(); clearTimeout(this._nedEntT); this._nedEntT = setTimeout(() => { this.nedEntLink(false); this.ncWordLink(false); }, 500); });
     if (!this._nedHideH) { this._nedHideH = () => { if (this._nedEl && this.state.edit) { this.nedSave(true); if (this._nedPend) VDB.put('meta', 'notes', this._nedPend).catch(() => {}); } }; document.addEventListener('visibilitychange', () => { if (document.hidden) this._nedHideH(); }); window.addEventListener('pagehide', this._nedHideH); }
     el.addEventListener('keydown', ev => this.nedKey(ev));
     el.addEventListener('paste', ev => { const cd = ev.clipboardData; if (!cd) return; const h = cd.getData('text/html'); if (!h) return; ev.preventDefault(); try { document.execCommand('insertHTML', false, nedClean(h, true)); } catch (x) {} });
     el.addEventListener('click', ev => this.nedClick(ev));
     el.addEventListener('focus', () => { if (!this.state.nedFocus) this.setState({ nedFocus: true }); });
-    el.addEventListener('blur', () => { const sl = window.getSelection(); if (sl && sl.rangeCount && el.contains(sl.getRangeAt(0).startContainer)) this._nedRange = sl.getRangeAt(0).cloneRange(); setTimeout(() => { if (document.activeElement !== el && this.state.nedFocus) this.setState({ nedFocus: false }); }, 120); this.nedLinkify(true); this.nedEntLink(true); });
+    el.addEventListener('blur', () => { const sl = window.getSelection(); if (sl && sl.rangeCount && el.contains(sl.getRangeAt(0).startContainer)) this._nedRange = sl.getRangeAt(0).cloneRange(); setTimeout(() => { if (document.activeElement !== el && this.state.nedFocus) this.setState({ nedFocus: false }); }, 120); this.nedLinkify(true); this.nedEntLink(true); this.ncWordLink(true); });
     if (!this._nedSel) { this._nedSel = () => { const el2 = this._nedEl, sel = window.getSelection(); if (el2 && sel && sel.rangeCount && el2.contains(sel.getRangeAt(0).startContainer)) { this._nedRange = sel.getRangeAt(0).cloneRange(); this.nedState(); } }; document.addEventListener('selectionchange', this._nedSel); }
     if (!this._nedVV && window.visualViewport) { this._nedVV = () => { const vv = window.visualViewport, kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); document.documentElement.style.setProperty('--ned-kb', (kb > 60 ? kb : 0) + 'px'); }; window.visualViewport.addEventListener('resize', this._nedVV); window.visualViewport.addEventListener('scroll', this._nedVV); }
-    this.nedLinkify(true);
-    this.nedFact().then(fx => { if (fx && this._nedEl === el) this.nedEntLink(true); });
+    this.nedLinkify(true); this.ncHoldWire(el); this.ncMenuClose(); this.ncWordLink(true); this.ncRender();
+    this.nedFact().then(fx => { if (fx && this._nedEl === el) { this.nedEntLink(true); this.ncRender(); } });
     this.nedHydrate();
     if (e.tplAuto && e.tplAuto !== 'b:blank' && !(el.textContent || '').trim()) { const tp = this.ntbAll().find(x => x.id === e.tplAuto); setTimeout(() => { if (tp && this._nedEl === el && !(el.textContent || '').trim()) { this.nedApplyTpl(tp); const ed = this.state.edit; if (ed && ed.id === e.id) this.setState({ edit: Object.assign({}, ed, { tplAuto: null }) }); } }, 30); }
   }
@@ -5668,7 +5697,7 @@ class Component extends DCLogic {
     const el = this._nedEl, H = this._nedHist; if (!el || !H) return;
     clearTimeout(this._nedRecT); this.nedRecord();
     const at = H.at + dir; if (at < 0 || at >= H.list.length) return; H.at = at;
-    el.innerHTML = H.list[at].html; this.nedFocus(); this.nedSetOff(H.list[at].off); { const m = H.list[at].method; if (m != null && this.state.edit && this.state.edit.method !== m) this.setState({ edit: Object.assign({}, this.state.edit, { method: m }) }); }
+    el.innerHTML = H.list[at].html; this.ncRender(); this.nedFocus(); this.nedSetOff(H.list[at].off); { const m = H.list[at].method; if (m != null && this.state.edit && this.state.edit.method !== m) this.setState({ edit: Object.assign({}, this.state.edit, { method: m }) }); }
     this.setState({ nedHistAt: H.at + ':' + H.list.length }); this.nedDirty(true);
   }
   nedDirty(noRec){
@@ -5684,7 +5713,7 @@ class Component extends DCLogic {
     const el = this._nedEl, s = this.state, e = s.edit; if (!e) return;
     if (fin && this._nedId === e.id) { const was = (this._nedOpenHtml || '') + (this._nedNew || []).map(id => ' data-file="' + id + '"').join(''); this._nedOpenHtml = ''; this._nedNew = []; if (was) setTimeout(() => this.nedGcLater([{ html: was }]), 0); }
     let html = e.html || '', body = e.body || '';
-    if (el && this._nedId === e.id) { if (el.querySelector('figure.natt [src]')) { const cl = el.cloneNode(true); cl.querySelectorAll('figure.natt [src]').forEach(m => m.removeAttribute('src')); cl.querySelectorAll('.natt-miss').forEach(m => m.remove()); html = cl.innerHTML; } else html = el.innerHTML; if (html === '<br>') html = ''; body = this.nedText(el); }
+    if (el && this._nedId === e.id) { if (el.querySelector('figure.natt [src]')) { const cl = el.cloneNode(true); cl.querySelectorAll('figure.natt [src]').forEach(m => m.removeAttribute('src')); cl.querySelectorAll('.natt-miss').forEach(m => m.remove()); html = cl.innerHTML; } else html = el.innerHTML; html = html.replace(/<nc-card\b[^>]*>\s*<\/nc-card>/g, ''); if (html === '<br>') html = ''; body = this.nedText(el); }
     clearTimeout(this._nedSaveT);
     const exists = s.notes.some(n => n.id === e.id), blank = !body.trim() && !(e.title || '').trim() && !e.quote && !(el && el.querySelector('hr,figure'));
     if (blank) { if (exists) this.setState({ notes: s.notes.filter(n => n.id !== e.id), nedStatus: '' }); else if (s.nedStatus) this.setState({ nedStatus: '' }); return; }
@@ -5772,8 +5801,8 @@ class Component extends DCLogic {
     const fx0 = t.closest && t.closest('[data-act="fdel"]'); if (fx0 && el.contains(fx0)) { ev.preventDefault(); this.nedBlockRemove(fx0.closest('figure')); return; }
     const fo = t.closest && t.closest('[data-act="fopen"]'); if (fo && el.contains(fo)) { ev.preventDefault(); this.nedFileOpen(fo.closest('figure')); return; }
     const dr = t.closest && t.closest('figure.ndraw'); if (dr && el.contains(dr)) { ev.preventDefault(); if (!dr.getAttribute('data-file')) dr.setAttribute('data-file', this.nedFileId()); this.nedDrawOpen(dr); return; }
-    const en = t.closest && t.closest('span.ent,span.amb'); if (en && el.contains(en)) { ev.preventDefault(); if (en.classList.contains('amb') || en.getAttribute('data-amb')) this.nedPickOpen(en); else { const id = en.getAttribute('data-id'); el.blur(); if (this.nedFactPut(id)) this.lkOpen('ent', id); else this.nedFact().then(() => { if (this.nedFactPut(id)) this.lkOpen('ent', id); }); } return; }
-    const rf = t.closest && t.closest('span.ref'); if (rf && el.contains(rf)) { ev.preventDefault(); const q = rf.getAttribute('data-r') || rf.textContent; el.blur(); this.lkOpen('ref', q); return; }
+    if (this._ncHeld && Date.now() - this._ncHeld < 900) { ev.preventDefault(); return; }
+    const lk = t.closest && t.closest('span.ref,span.ent,span.amb,span.word,span.topic'); if (lk && el.contains(lk) && !lk.closest('.nolk')) { ev.preventDefault(); el.blur(); this.ncMenu(lk, false); return; }
     const li = t.closest && t.closest('ul.chk > li'); if (li && el.contains(li)) { const b = li.getBoundingClientRect(); if (ev.clientX - b.left < 30) { ev.preventDefault(); this.nedRecord(); li.setAttribute('data-done', li.getAttribute('data-done') === '1' ? '0' : '1'); this.nedRecord(); this.nedDirty(true); } }
   }
   nedCaret(){ const sel = window.getSelection(); if (!sel || !sel.rangeCount) return null; const r = sel.getRangeAt(0); return { n: r.startContainer, o: r.startOffset, c: r.collapsed }; }
@@ -5796,7 +5825,7 @@ class Component extends DCLogic {
   nedLinkCaret(){
     const el = this._nedEl; if (!el || typeof scanRefs !== 'function') return false;
     const c0 = this.nedCaret(); if (!c0 || !c0.c || c0.n.nodeType !== 3) return false;
-    const tn = c0.n, pe = tn.parentNode; if (!pe || !el.contains(pe) || (pe.closest && pe.closest('span.ref,span.blink,[data-hint],.ntpl-h'))) return false;
+    const tn = c0.n, pe = tn.parentNode; if (!pe || !el.contains(pe) || (pe.closest && pe.closest('span.ref,span.blink,span.nolk,span.word,span.topic,[data-hint],.ntpl-h'))) return false;
     const txt = tn.nodeValue || '', co = c0.o;
     const hits = scanRefs(txt).filter(h => { const end = h.i + h.t.length; return end < co && /\d/.test(h.t) && !/[\d:\-\u2010-\u2015,;]/.test(txt[end] || ''); });
     if (!hits.length) return false;
@@ -6112,7 +6141,7 @@ class Component extends DCLogic {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
     let changed = false;
     nodes.forEach(tn => {
-      if (!all && tn === cur) return; const pe = tn.parentNode; if (!pe || (pe.closest && pe.closest('span.ref,span.ent,span.amb,span.blink,[data-hint],.ntpl-h,h1,h2,h3,b,strong'))) return;
+      if (!all && tn === cur) return; const pe = tn.parentNode; if (!pe || (pe.closest && pe.closest('span.ref,span.ent,span.amb,span.blink,span.nolk,span.word,span.topic,[data-hint],.ntpl-h,h1,h2,h3,b,strong'))) return;
       const txt = tn.nodeValue || ''; fx.rx.lastIndex = 0; let m, at = 0; const frag = document.createDocumentFragment(); let any = false;
       while ((m = fx.rx.exec(txt))) {
         const name = m[2], i0 = m.index + m[1].length, after = txt.slice(i0 + name.length);
@@ -6154,20 +6183,226 @@ class Component extends DCLogic {
     if (link && pk.sel && pk.sel !== '-') { spans.forEach(x => { x.className = 'ent'; x.setAttribute('data-id', pk.sel); x.setAttribute('data-amb', '1'); }); picks[pk.name] = pk.sel; }
     else { spans.forEach(x => { const p = x.parentNode; while (x.firstChild) p.insertBefore(x.firstChild, x); p.removeChild(x); p.normalize(); }); picks[pk.name] = '-'; }
     this.setState({ nedPick: null, edit: Object.assign({}, this.state.edit, { entPick: picks }) });
-    this.nedRecord(); this.nedDirty(true);
+    this.ncRender(); this.nedRecord(); this.nedDirty(true);
   }
   nedLinkify(all){
     const el = this._nedEl; if (!el || typeof scanRefs !== 'function') return; const sel = window.getSelection(), cur = sel && sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
     let changed = false;
     nodes.forEach(tn => {
-      if (!all && tn === cur) return; if (tn.parentNode && tn.parentNode.closest && tn.parentNode.closest('span.ref,span.blink,[data-hint]')) return;
+      if (!all && tn === cur) return; if (tn.parentNode && tn.parentNode.closest && tn.parentNode.closest('span.ref,span.blink,span.nolk,span.word,span.topic,[data-hint]')) return;
       const hits = scanRefs(tn.nodeValue || ''); if (!hits.length) return;
       const frag = document.createDocumentFragment(), txt = tn.nodeValue; let at = 0;
       hits.forEach(h => { if (h.i < at) return; frag.appendChild(document.createTextNode(txt.slice(at, h.i))); const sp = document.createElement('span'); sp.className = 'ref'; sp.setAttribute('data-r', h.q); sp.textContent = h.t; frag.appendChild(sp); at = h.i + h.t.length; });
       frag.appendChild(document.createTextNode(txt.slice(at))); tn.parentNode.replaceChild(frag, tn); changed = true;
     });
     if (changed) { this.nedRecord(); this.nedDirty(true); }
+  }
+  // ---------- tappable words in notes: link Greek and Hebrew words and topics, tap menu, hold menu, cards ----------
+  ncLinks(){ const el = this._nedEl; return el ? [].slice.call(el.querySelectorAll('span.ref,span.ent,span.word,span.topic')).filter(sp => !sp.closest('.nolk')) : []; }
+  ncKind(sp){ const c = sp.classList; return c.contains('ref') ? 'ref' : c.contains('word') ? 'word' : c.contains('topic') ? 'topic' : c.contains('amb') ? 'amb' : c.contains('nolk') ? 'nolk' : 'ent'; }
+  ncEntKind(sp){ const id = sp.getAttribute('data-id') || ''; return /^fl/.test(id) ? 'Place' : /^fe/.test(id) ? 'Event' : 'Person'; }
+  ncVers(){ return ['BSB', 'KJV', 'ADB'].concat(this.state.ver === 'ASD' ? ['ASD'] : []); }
+  ncVer(sp){ const v = (sp && sp.getAttribute('data-ver')) || this.state.ver || 'BSB'; return this.ncVers().indexOf(v) >= 0 ? v : 'BSB'; }
+  ncName(sp){ return sp.getAttribute('data-name') || (sp.textContent || '').trim(); }
+  // Greek and Hebrew words from NC_WORDS and Nave's topics from NC_TOPICS link while typing; the word at the caret waits until it is finished
+  ncWordLink(all){
+    const el = this._nedEl; if (!el) return false;
+    const no = (this.state.edit || {}).ncNo || {}, c0 = this.nedCaret(), cur = c0 && c0.n, have = {}; let off = null, changed = false;
+    el.querySelectorAll('span.topic').forEach(sp => { have[sp.getAttribute('data-t')] = 1; });
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(tn => {
+      const pe = tn.parentNode; if (!pe || (pe.closest && pe.closest('span.ref,span.ent,span.amb,span.word,span.topic,span.blink,span.nolk,[data-hint],.ntpl-h,h1,h2,h3,a,figure'))) return;
+      const txt = tn.nodeValue || '', rx = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]{3,}/g, frag = document.createDocumentFragment(); let m, at = 0, any = false;
+      while ((m = rx.exec(txt))) {
+        const word = m[0], end = m.index + word.length;
+        if (!all && tn === cur && c0.o >= m.index && c0.o <= end) continue;
+        const k = xTrKey(word), lw = word.toLowerCase(); let sp = null;
+        if (NC_WORDS[k] && !no['w:' + k]) { sp = document.createElement('span'); sp.className = 'word'; sp.setAttribute('data-k', NC_WORDS[k]); }
+        else if (NC_TOPICS[lw] && !no['t:' + lw] && !have[lw]) { have[lw] = 1; sp = document.createElement('span'); sp.className = 'topic'; sp.setAttribute('data-t', lw); }
+        if (!sp) continue;
+        sp.setAttribute('data-name', word); sp.textContent = word; if (tn === cur && off == null) off = this.nedGetOff();
+        frag.appendChild(document.createTextNode(txt.slice(at, m.index))); frag.appendChild(sp); at = end; any = true;
+      }
+      if (!any) return; frag.appendChild(document.createTextNode(txt.slice(at))); pe.replaceChild(frag, tn); changed = true;
+    });
+    if (off != null) this.nedSetOff(off);
+    if (changed) { this.nedRecord(); this.nedDirty(true); }
+    return changed;
+  }
+  // a word or topic link whose text was edited goes back to plain text (it links again once the word is whole)
+  ncSyncSpans(){
+    const el = this._nedEl; if (!el) return false; let changed = false, off = null;
+    el.querySelectorAll('span.word,span.topic,span.nolk').forEach(sp => { const nm = sp.getAttribute('data-name') || '', txt = sp.textContent || ''; if (txt !== nm) { if (off == null) off = this.nedGetOff(); const p = sp.parentNode; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); changed = true; } });
+    if (changed && off != null) this.nedSetOff(off);
+    if (changed || this._nedEl.querySelectorAll('nc-card').length !== this.ncLinks().filter(sp => sp.hasAttribute('data-open')).length) this.ncRender();
+    return changed;
+  }
+  ncBlock(sp){ const el = this._nedEl; for (let n = sp; n && n !== el; n = n.parentNode) if (n.nodeType === 1 && /^(P|H1|H2|H3|BLOCKQUOTE|LI)$/.test(n.nodeName)) return n; return null; }
+  // the cards: one shadow-root card after the paragraph for each open link, in reading order; their text is not part of the note's text
+  ncRender(){
+    const el = this._nedEl; if (!el) return; clearTimeout(this._ncT);
+    el.querySelectorAll('nc-card').forEach(c => c.remove());
+    const last = new Map(), sh = ncSheet(); let wait = false;
+    this.ncLinks().filter(sp => sp.hasAttribute('data-open')).forEach(sp => {
+      const blk = this.ncBlock(sp); if (!blk) return;
+      const r = this.ncCardHtml(sp); if (r.wait) wait = true;
+      const host = document.createElement('nc-card'); host.setAttribute('contenteditable', 'false'); host.setAttribute('role', 'group'); host.setAttribute('aria-label', r.aria || this.ncName(sp)); host.__sp = sp;
+      let root; try { root = host.attachShadow({ mode: 'open' }); } catch (x) { return; }
+      if (sh) root.adoptedStyleSheets = [sh]; else [].slice.call(document.querySelectorAll('style')).forEach(s0 => root.appendChild(s0.cloneNode(true)));
+      const st = document.createElement('style'); st.textContent = NC_CSS; root.appendChild(st);
+      const box = document.createElement('div'); box.className = 'ncc ' + r.cls; box.innerHTML = r.html; root.appendChild(box);
+      root.addEventListener('click', ev => this.ncCardClick(ev, sp));
+      if (blk.nodeName === 'LI') blk.appendChild(host); else (last.get(blk) || blk).after(host);
+      last.set(blk, host);
+    });
+    if (wait) { this._ncTry = (this._ncTry || 0) + 1; if (this._ncTry < 40) this._ncT = setTimeout(() => this.ncRender(), 450); } else this._ncTry = 0;
+    this.ncCount();
+  }
+  ncCount(){ const L = this.ncLinks(), k = L.length + ':' + L.filter(sp => sp.hasAttribute('data-open')).length; if (this.state.nedNc !== k) this.setState({ nedNc: k }); }
+  ncCardHtml(sp){
+    const E = t => this.nedEsc(t), k = this.ncKind(sp), nm = this.ncName(sp);
+    const up = '<button type="button" class="ncx" data-nc="close" aria-label="Hide this card">' + ncIcon('i-n-down', 16) + '</button>';
+    const op = '<button type="button" class="ncop" data-nc="open">Open in drawer</button>';
+    const head = (ic, title, kind, extra) => '<div class="nch">' + ncIcon(ic) + title + (kind ? '<span class="nck">\u00B7 ' + E(kind) + '</span>' : '') + '<span class="ncsp"></span>' + (extra || '') + up + '</div>';
+    const chips = list => list.length ? '<div class="ncch">' + list.map(q => '<button type="button" data-nc="ref" data-q="' + E(q) + '">' + E(q) + '</button>').join('') + '</div>' : '';
+    if (k === 'ref') {
+      const q = sp.getAttribute('data-r') || nm, h = scanRefs(q)[0], ver = this.ncVer(sp);
+      if (!h) return { cls: 'kv', aria: q, html: head('i-n-book', '<b>' + E(q) + '</b>', '') + '<p class="ncw">This reference could not be read.</p>' };
+      const title = bkName(h.b, ver) + ' ' + h.c + (h.v ? ':' + h.v + (h.v2 && h.v2 !== h.v ? '\u2013' + h.v2 : '') : ''), arr = chapOf(ver, h.b, h.c);
+      const hd = head('i-n-book', '<b>' + E(title) + '</b>', '', '<button type="button" class="ncver" data-nc="ver" aria-label="' + E(ver) + ', change the version">' + E(ver) + '</button>');
+      if (!arr) return { cls: 'kv', wait: true, aria: title, html: hd + '<p class="ncw">Getting the verse\u2026</p>' };
+      const from = h.v || 1, to = h.v ? Math.min(h.v2 && h.v2 > h.v ? h.v2 : h.v, arr.length) : Math.min(3, arr.length), lim = Math.min(to, from + 7), lines = [];
+      for (let i = from; i <= lim; i++) lines.push((lim > from ? '<sup>' + i + '</sup>' : '') + E(arr[i - 1] || ''));
+      const note = to > lim ? 'Verses ' + from + '\u2013' + lim + ' here, the rest in the drawer' : !h.v ? 'The first verses of the chapter' : (lim > from ? 'Verses' : 'Verse');
+      return { cls: 'kv', aria: title, html: hd + '<p class="nct">' + lines.join(' ') + '</p><div class="ncf"><span>' + E(note) + '</span>' + op + '</div>' };
+    }
+    if (k === 'ent') {
+      const id = sp.getAttribute('data-id') || '', fx = this._fx, f = fx && fx.list[this._fxIx[id]];
+      if (!f) { this.nedFact(); return { cls: 'ke', wait: true, html: head('i-w-user', '<b>' + E(nm) + '</b>', '') + '<p class="ncw">Getting it\u2026</p>' }; }
+      const vl = (f.verses || []).slice(0, 3).map(v => { const p = String(v).split('.'); const b = D.books[+p[0]]; return b ? bkName(b[0], this.ncVer()) + ' ' + p[1] + ':' + p[2] : ''; }).filter(Boolean);
+      const cnt = f.count ? f.count + (f.count === 1 ? ' verse' : ' verses') : '';
+      if (f.kind === 'Place') {
+        const gk = +id.slice(2), gg = this.pgGeo(gk);
+        if (gg) { const B = xdGet('data/map/base.json'); xdGet('data/map/anc.json'); const NW = xdGet('data/map/now.json'), td = NW ? NW.m[String(gk)] : null;
+          const map = B ? this.mapSvg({ W: 330, H: 150, lat: gg[0], lon: gg[1], span: 0.2, main: gk, uid: 'ncm' + gk, era: 'nt', compass: false }) : '';
+          return { cls: 'ke', wait: !map || !NW, aria: f.name, html: head('i-w-map', '<b>' + E(f.name) + '</b>', 'Place') + (map ? '<div class="ncm">' + map + '</div>' : '<p class="ncw">Getting the map\u2026</p>') + '<div class="ncf"><span>' + E(td ? 'Today: ' + td[0] + (td[1] ? ', near ' + td[1] : '') : cnt) + '</span>' + op + '</div>' }; }
+      }
+      if (f.kind === 'Event') return { cls: 'ke', aria: f.name, html: head('i-n-pin', '<b>' + E(f.name) + '</b>', 'Event') + chips(vl) + '<div class="ncf"><span>' + E(cnt) + '</span>' + op + '</div>' };
+      const d0 = (f.desc || '').replace(/\s+/g, ' ').replace(/\b([A-Z])([A-Z]{2,})\b/g, (m, a, b) => a + b.toLowerCase()).trim(); let sum = d0; if (sum.length > 230) { const cut = sum.slice(0, 230), p = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('; ')); sum = p > 120 ? cut.slice(0, p + 1) : cut.replace(/\s+\S*$/, '') + '\u2026'; }
+      return { cls: 'ke', aria: f.name, html: head(f.kind === 'Place' ? 'i-w-map' : 'i-w-user', '<b>' + E(f.name) + '</b>', f.kind) + (sum ? '<p class="ncs">' + E(sum) + '</p>' : chips(vl)) + '<div class="ncf"><span>' + E((sum ? 'Easton\u2019s' + (cnt ? ' \u00B7 ' : '') : '') + cnt) + '</span>' + op + '</div>' };
+    }
+    if (k === 'word') {
+      const key = sp.getAttribute('data-k') || '', L = key.charAt(0);
+      if (!LEX.done) { lexLoad(() => this.ncRender()); return { cls: 'kw', wait: true, html: head('i-w-word', '<b>' + E(nm) + '</b>', '') + '<p class="ncw">Getting the word\u2026</p>' }; }
+      const e = (LEX[L] || {})[key]; if (!e) return { cls: 'kw', html: head('i-w-word', '<b>' + E(nm) + '</b>', '') + '<p class="ncw">No dictionary entry for this word.</p>' };
+      const code = String(e[2] || ''), lang = /^A:/.test(code) ? 'Aramaic' : L === 'H' ? 'Hebrew' : 'Greek', pos = NC_POS[((code.split(':')[1] || '').split('-')[0])] || '';
+      const id = wsId(key) || lexAdopt(key, true), d = id && D.strongs[id];
+      const gl = String(e[3] || '').trim(), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+      let body = String((d && d.def) || '').split(' \u00B7 ')[0].trim(); if (gl && body.toLowerCase().indexOf(gl.toLowerCase() + '. ') === 0) body = body.slice(gl.length + 2);
+      body = body.replace(/^[^A-Za-z]*(?:[\u0370-\u03FF\u1F00-\u1FFF\u0590-\u05FF][^A-Za-z]*)+/, '').replace(/\([^)]*\)/g, '').replace(/\s{2,}/g, ' ').trim();
+      const s1 = (/^(.{12,}?[a-z]{2})[.;](\s|$)/.exec(body) || [null, body])[1];
+      let def = !s1 ? cap(gl) : gl && s1.toLowerCase().indexOf(gl.toLowerCase()) === 0 ? cap(s1) : cap(gl) + (s1 && s1.toLowerCase() !== gl.toLowerCase() ? ': ' + s1 : ''); def = def.replace(/[,;:\s]+$/, ''); if (def.length > 170) def = def.slice(0, 168).replace(/\s+\S*$/, '') + '\u2026'; else def += '.';
+      const uses = this.xKUses(key), tr = String(e[1] || '').replace(/\./g, '');
+      return { cls: 'kw', wait: !uses, aria: tr, html: head('i-w-word', '<span class="ncgk" lang="' + (L === 'H' ? 'he' : 'el') + '">' + E(e[0]) + '</span><b>' + E(tr) + '</b>', lang + (pos ? ' ' + pos : '')) + '<p class="ncs">' + E(def) + '</p><div class="ncf"><span>' + E((uses ? uses + ' uses \u00B7 ' : '') + wsNum(key)) + '</span>' + op + '</div>' };
+    }
+    if (k === 'topic') {
+      const t = NC_TOPICS[sp.getAttribute('data-t')]; if (!t) return { cls: 'kt', html: '<p class="ncw">This topic is not in the list.</p>' };
+      const F = xdGet('data/topics/' + t[1].charAt(0).toUpperCase() + '.json'), hd = head('i-w-bm', '<b>' + E(t[1]) + '</b>', 'Nave\u2019s topic'), foot = (t[2] > 1 ? t[2] + ' parts \u00B7 ' : '') + t[3] + ' verses';
+      if (!F) return { cls: 'kt', wait: true, aria: t[1], html: hd + '<p class="ncw">Getting the verses\u2026</p>' };
+      const refs = []; (F[String(t[0])] || []).forEach(x => (x[1] || []).forEach(r => { if (refs.length < 4) refs.push(r); }));
+      return { cls: 'kt', aria: t[1], html: hd + chips(refs.map(r => bkName(D.books[r[0]][0], this.ncVer()) + ' ' + r[1] + (r[2] ? ':' + r[2] + (r[3] > r[2] ? '\u2013' + r[3] : '') : ''))) + '<div class="ncf"><span>' + E(foot) + '</span>' + op + '</div>' };
+    }
+    return { cls: 'kv', html: '' };
+  }
+  ncCardClick(ev, sp){
+    const a = ev.composedPath().find(n => n && n.getAttribute && n.getAttribute('data-nc')); if (!a) return; ev.preventDefault(); ev.stopPropagation();
+    const act = a.getAttribute('data-nc');
+    if (act === 'close') { this.nedRecord(); sp.removeAttribute('data-open'); this.ncRender(); this.nedRecord(); this.nedDirty(true); return; }
+    if (act === 'ver') { const V = this.ncVers(), v = V[(V.indexOf(this.ncVer(sp)) + 1) % V.length]; sp.setAttribute('data-ver', v); this.ncRender(); this.nedDirty(true); return; }
+    if (this._nedEl) this._nedEl.blur();
+    if (act === 'ref') { this.lkOpen('ref', a.getAttribute('data-q')); return; }
+    if (act === 'open') this.ncDrawer(sp);
+  }
+  // Open in drawer: the same drawers as everywhere else
+  ncDrawer(sp){
+    const k = this.ncKind(sp), el = this._nedEl; if (el) el.blur();
+    if (k === 'ref') { this.lkOpen('ref', sp.getAttribute('data-r') || sp.textContent); return; }
+    if (k === 'ent') { const id = sp.getAttribute('data-id'); if (this.nedFactPut(id)) this.lkOpen('ent', id); else this.nedFact().then(() => { if (this.nedFactPut(id)) this.lkOpen('ent', id); }); return; }
+    if (k === 'word') { this.xWordOpen(sp.getAttribute('data-k')); return; }
+    if (k === 'topic') { const t = NC_TOPICS[sp.getAttribute('data-t')]; if (!t) return; const rel = 'data/topics/' + t[1].charAt(0).toUpperCase() + '.json';
+      const go = F => { const refs = []; (F[String(t[0])] || []).forEach(x => (x[1] || []).forEach(r => refs.push(r))); this.setState({ tpDr: { t: t[1], full: '', refs: refs, nm: [] } }); };
+      const F = xdGet(rel); if (F) go(F); else fetch(rel).then(r => r.json()).then(go).catch(() => this.toast('Could not get this topic')); }
+  }
+  ncToggle(sp){ this.nedRecord(); if (sp.hasAttribute('data-open')) sp.removeAttribute('data-open'); else sp.setAttribute('data-open', '1'); this.ncRender(); this.nedRecord(); this.nedDirty(true);
+    const host = [].slice.call(this._nedEl.querySelectorAll('nc-card')).find(h => h.__sp === sp); if (host) setTimeout(() => { try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }, 40); }
+  ncAll(on){ this.nedRecord(); this.ncLinks().forEach(sp => { if (on) sp.setAttribute('data-open', '1'); else sp.removeAttribute('data-open'); }); this.ncRender(); this.nedRecord(); this.nedDirty(true); }
+  // Don't link this: the words stay, as plain text that no link finder touches again
+  ncNoLink(sp){ this.nedRecord(); const nl = document.createElement('span'); nl.className = 'nolk'; nl.setAttribute('data-name', sp.textContent || ''); nl.textContent = sp.textContent || ''; sp.parentNode.replaceChild(nl, sp); this.ncRender(); this.nedRecord(); this.nedDirty(true); this.toast('\u201C' + nl.textContent + '\u201D stays plain text'); }
+  ncNoLinkAll(sp){
+    const el = this._nedEl, k = this.ncKind(sp), nm = this.ncName(sp), e = this.state.edit || {}; if (!el) return; this.nedRecord();
+    let sel, patch;
+    if (k === 'word') { const key = xTrKey(nm); sel = [].slice.call(el.querySelectorAll('span.word')).filter(x => xTrKey(x.textContent) === key); patch = { ncNo: Object.assign({}, e.ncNo || {}, { ['w:' + key]: 1 }) }; }
+    else if (k === 'topic') { const t = sp.getAttribute('data-t'); sel = [].slice.call(el.querySelectorAll('span.topic')).filter(x => x.getAttribute('data-t') === t); patch = { ncNo: Object.assign({}, e.ncNo || {}, { ['t:' + t]: 1 }) }; }
+    else { sel = [].slice.call(el.querySelectorAll('span.ent,span.amb')).filter(x => x.getAttribute('data-name') === nm); patch = { entPick: Object.assign({}, e.entPick || {}, { [nm]: '-' }) }; }
+    sel.forEach(x => { const p = x.parentNode; while (x.firstChild) p.insertBefore(x.firstChild, x); p.removeChild(x); p.normalize(); });
+    this.setState({ edit: Object.assign({}, this.state.edit, patch) }); this.ncRender(); this.nedRecord(); this.nedDirty(true); this.toast('\u201C' + nm + '\u201D stays plain text in this note');
+  }
+  ncRelink(sp){ this.nedRecord(); const p = sp.parentNode; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); this.nedLinkify(true); this.nedEntLink(true); this.ncWordLink(true); this.ncRender(); this.nedRecord(); this.nedDirty(true); }
+  // the small menu at a tapped or held word
+  ncMenu(sp, hold){
+    this.ncMenuClose(); const el = this._nedEl; if (!el || !sp.isConnected) return;
+    const k = this.ncKind(sp), nm = this.ncName(sp), open = sp.hasAttribute('data-open'), ek = k === 'ent' ? this.ncEntKind(sp) : '', rows = [];
+    const many = k === 'amb' || (k === 'ent' && this._fx && (this._fx.by[sp.getAttribute('data-name') || nm] || []).length > 1);
+    const pick = { t: 'Choose who it is', s: k === 'ent' ? 'Now ' + (((this._fx.list[this._fxIx[sp.getAttribute('data-id')]] || {}).name) || nm) : 'There is more than one ' + nm, ic: 'i-w-user', go: () => this.nedPickOpen(sp) };
+    if (k === 'nolk') rows.push({ t: 'Link this again', s: '\u201C' + nm + '\u201D links like before', ic: 'i-n-link', pri: 1, go: () => this.ncRelink(sp) });
+    else if (!hold) {
+      if (k === 'amb') rows.push(Object.assign({ pri: 1 }, pick));
+      else {
+        const show = k === 'ref' ? 'Show verse here' : k === 'word' ? 'Show definition here' : k === 'topic' ? 'Show verses here' : ek === 'Place' ? 'Show map here' : ek === 'Event' ? 'Show verses here' : 'Show summary here';
+        const sub = k === 'ref' ? (sp.getAttribute('data-r') || nm) + ' \u00B7 ' + this.ncVer(sp) : k === 'word' ? 'Meaning and uses' : k === 'topic' ? 'Nave\u2019s topic' : ek;
+        rows.push({ t: open ? 'Hide the card' : show, s: open ? '' : sub, ic: open ? 'i-n-down' : 'i-n-down', flip: open, pri: 1, go: () => this.ncToggle(sp) });
+        rows.push({ t: 'Open in drawer', ic: 'i-study', go: () => this.ncDrawer(sp) });
+        if (many) rows.push(pick);
+      }
+      rows.push({ t: 'Don\u2019t link this', ic: 'i-close', go: () => this.ncNoLink(sp) });
+    } else {
+      rows.push({ t: 'Don\u2019t link this', s: 'This \u201C' + nm + '\u201D stays plain text', ic: 'i-close', pri: 1, go: () => this.ncNoLink(sp) });
+      if (k !== 'ref') rows.push({ t: 'Don\u2019t link \u201C' + nm + '\u201D in this note', ic: 'i-close', go: () => this.ncNoLinkAll(sp) });
+      if (many) rows.push(pick);
+    }
+    const m = document.createElement('div'); m.className = 'nmenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', nm);
+    rows.forEach(r => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = 'nmr' + (r.pri ? ' pri' : '');
+      b.innerHTML = '<svg class="ic' + (r.flip ? ' up' : '') + '" width="20" height="20" aria-hidden="true"><use href="#' + r.ic + '"/></svg><span><span class="nmt">' + this.nedEsc(r.t) + '</span>' + (r.s ? '<span class="nms">' + this.nedEsc(r.s) + '</span>' : '') + '</span>';
+      b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); this.ncMenuClose(); r.go(); }); m.appendChild(b); });
+    (el.closest('.vb') || document.body).appendChild(m);
+    sp.classList.add('nctap'); this._ncMenu = { m: m, sp: sp };
+    const place = () => { if (!sp.isConnected || !m.isConnected) return; const r = sp.getBoundingClientRect(), vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : window.innerHeight, mh = m.offsetHeight, mw = m.offsetWidth, W = window.innerWidth;
+      let top = r.bottom + 8; if (top + mh > vh - 8 && r.top - mh - 8 > 8) top = r.top - mh - 8; m.style.top = Math.max(8, top) + 'px'; m.style.left = Math.max(12, Math.min(r.left + r.width / 2 - mw / 2, W - mw - 12)) + 'px'; };
+    place(); this._ncPlace = place; setTimeout(place, 250);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', place);
+    this._ncOut = ev => { if (!m.contains(ev.target)) this.ncMenuClose(); };
+    this._ncKey = ev => { if (ev.key === 'Escape') this.ncMenuClose(); };
+    setTimeout(() => { document.addEventListener('pointerdown', this._ncOut, true); document.addEventListener('keydown', this._ncKey); }, 0);
+    const sc = el.closest('.ned-body'); if (sc) { this._ncSc = sc; this._ncScH = () => this.ncMenuClose(); sc.addEventListener('scroll', this._ncScH, { passive: true }); }
+    setTimeout(() => { const f = m.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (x) {} }, 30);
+  }
+  ncMenuClose(){
+    const M = this._ncMenu; if (!M) return; this._ncMenu = null;
+    if (M.m.isConnected) M.m.remove(); if (M.sp) M.sp.classList.remove('nctap');
+    document.removeEventListener('pointerdown', this._ncOut, true); document.removeEventListener('keydown', this._ncKey);
+    if (window.visualViewport && this._ncPlace) window.visualViewport.removeEventListener('resize', this._ncPlace);
+    if (this._ncSc) { this._ncSc.removeEventListener('scroll', this._ncScH); this._ncSc = null; }
+  }
+  // touch and hold a link (or a word made plain) for its menu
+  ncHoldWire(el){
+    let tm = null, sx = 0, sy = 0; const clear = () => { clearTimeout(tm); tm = null; };
+    const linkOf = t => t && t.closest && t.closest('span.ref,span.ent,span.amb,span.word,span.topic,span.nolk');
+    el.addEventListener('pointerdown', ev => { clear(); if (!ev.isPrimary || ev.button > 0) return; const sp = linkOf(ev.target); if (!sp || !el.contains(sp)) return; sx = ev.clientX; sy = ev.clientY;
+      tm = setTimeout(() => { tm = null; if (!sp.isConnected) return; this._ncHeld = Date.now(); try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} el.blur(); try { window.getSelection().removeAllRanges(); } catch (x) {} this.ncMenu(sp, true); }, 500); });
+    el.addEventListener('pointermove', ev => { if (tm && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) clear(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, clear));
+    el.addEventListener('contextmenu', ev => { const sp = linkOf(ev.target); if (!sp || !el.contains(sp)) return; ev.preventDefault(); if (this._ncMenu && this._ncMenu.sp === sp) return; clear(); this._ncHeld = Date.now(); this.ncMenu(sp, true); });
   }
   nedVerseLink(){
     const el = this.nedFocus(); if (!el) return; const sel = window.getSelection(); if (!sel.rangeCount) return; const r = sel.getRangeAt(0);
@@ -6200,7 +6435,8 @@ class Component extends DCLogic {
     const cur = this.state.edit, keepTitle = (cur.title || '').trim() && cur.title !== oldName;
     this.setState({ edit: Object.assign({}, cur, { method: t.name, title: keepTitle ? cur.title : (t.id === 'b:blank' ? '' : t.name) }) });
     if (msg) this.toast(msg);
-    this._nedM = t.name; this.nedLinkify(true); this.nedRecord(); this._nedM = null; this.nedDirty(true);
+    el.querySelectorAll('section.ntpl [data-hint]').forEach(h => { if ((h.textContent || '').trim()) h.removeAttribute('data-hint'); });
+    this._nedM = t.name; this.nedLinkify(true); this.ncWordLink(true); this.ncRender(); this.nedRecord(); this._nedM = null; this.nedDirty(true);
   }
   nedTplCarry(src, dst){
     const norm = t => String(t || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -6971,7 +7207,7 @@ class Component extends DCLogic {
           nedMenuOpen: !!s.nedMenu, nedMenuT: () => this.setState({ nedMenu: !s.nedMenu }),
           hasESrc: isWork || refOk || !!e.quote, eSrcName: srcName || 'Source', eSrcSub: srcSub, eCanOpen: isWork || refOk, eSrcAria: (isWork ? 'Open in the book: ' : 'Open the verse: ') + srcName,
           eOpenBook: () => { if (isWork) { this.nedSave(true); this.noteOpenBook(Object.assign({}, this.state.edit)); } else if (refOk) this.lkOpen('ref', e.ref); },
-          eTplName: tplName, eTplAria: 'Template: ' + tplName + '. Change template',
+          eTplName: tplName, ...(() => { const nc = String(s.nedNc || '0:0').split(':'), n = +nc[0], o = +nc[1]; return { ncHas: n > 0, ncAllP: n > 0 && o === n ? 'true' : 'false', ncNoneP: o === 0 ? 'true' : 'false', ncShowAll: () => this.ncAll(true), ncHideAll: () => this.ncAll(false) }; })(), eTplAria: 'Template: ' + tplName + '. Change template',
           setNed: el => this.nedMount(el),
           nedPanAa: !!s.nedAa, nedOnChk: pr(act.chk), nedShowKb: !!s.nedFocus && !s.nedAa,
           nedAa: () => { const el = this._nedEl, on = !s.nedAa; if (el) { if (on) { el.setAttribute('inputmode', 'none'); el.blur(); this.setState({ nedAa: true }); setTimeout(() => this.nedFocus(), 30); } else { el.removeAttribute('inputmode'); this.setState({ nedAa: false }); el.blur(); setTimeout(() => this.nedFocus(), 30); } } else this.setState({ nedAa: on }); },
@@ -6994,10 +7230,10 @@ class Component extends DCLogic {
               nedTplPrevUse: () => { this.setState({ nedTplPrev: null }); this.nedApplyTpl(t); }, nedTplPrevSecondLabel: t.mine ? 'Edit' : 'Duplicate', nedTplPrevSecond: () => t.mine ? this.ntbOpen({ id: t.id }) : this.ntbOpen({ from: t }) }; })(),
           nedShare: () => this.nedShare(), nedCopy: () => { this.setState({ nedMenu: false }); this.nedCopyText(this.nedMd(), 'Copied the note'); }, nedExport: () => this.nedExport(),
           ...(() => { const pk = s.nedPick; if (!pk) return { nedPickOn: false, nedPickRows: [], nedPickTitle: '', nedPickKind: '', nedPickClose: () => {}, nedPickNo: () => {}, nedPickYes: () => {}, nedPickNoLabel: '', nedPickYesLabel: '' };
-            const kinds = {}; pk.cands.forEach(c => { kinds[c.kind] = 1; }); const kind = Object.keys(kinds).length === 1 ? Object.keys(kinds)[0].toUpperCase() : 'PERSON OR PLACE';
+            const kinds = {}; pk.cands.forEach(c => { kinds[c.kind] = 1; }); const kind = Object.keys(kinds).length === 1 ? Object.keys(kinds)[0] : 'Person or place';
             const sel = id => () => this.setState({ nedPick: Object.assign({}, this.state.nedPick, { sel: id }) });
             const rows = pk.cands.map(c => ({ name: c.name, desc: c.desc, tag: c.id === pk.likely ? 'Likely' : (c.id === pk.cur ? 'Linked' : (Object.keys(kinds).length > 1 ? c.kind : '')), on: pk.sel === c.id ? 'true' : 'false', cls: '', go: sel(c.id) }))
-              .concat([{ name: 'Not a ' + (kind === 'PLACE' ? 'place' : kind === 'PERSON' ? 'person' : 'name') + ' here', desc: 'A book name, or plain text. It stays unlinked in this note.', tag: '', on: pk.sel === '-' ? 'true' : 'false', cls: 'plain', go: sel('-') }]);
+              .concat([{ name: 'Not a ' + (kind === 'Place' ? 'place' : kind === 'Person' ? 'person' : 'name') + ' here', desc: 'A book name, or plain text. It stays unlinked in this note.', tag: '', on: pk.sel === '-' ? 'true' : 'false', cls: 'plain', go: sel('-') }]);
             const isOpen = pk.cur && pk.sel === pk.cur;
             return { nedPickOn: true, nedPickRows: rows, nedPickTitle: 'Which ' + pk.name + '?', nedPickKind: kind, nedPickClose: () => this.setState({ nedPick: null }),
               nedPickNo: () => this.nedPickDo(false), nedPickYes: () => this.nedPickDo(pk.sel !== '-'), nedPickNoLabel: pk.cur ? 'Unlink' : 'Leave unlinked', nedPickYesLabel: pk.sel === '-' ? 'Done' : (isOpen ? 'Open' : 'Link') }; })(),
