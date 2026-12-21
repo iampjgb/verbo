@@ -1,24 +1,39 @@
-# Publishes the root site and one validated canonical V2 release, with an isolated preview copy.
+# Publishes the root site, canonical v2 and v3 releases, with an isolated v2 preview.
 name: Publish site
 on:
   push:
     branches: [main]
-    # Research progress notes do not publish separately. Merge reviewed code into v2
-    # and trigger this workflow to publish the validated canonical release.
+    # Research progress notes do not publish separately.
     paths-ignore:
       - 'docs/**'
   workflow_dispatch:
+  # This receiver stays on the default branch (main); only a successful
+  # validation of a v3 push may start automatic publication.
+  workflow_run:
+    workflows: ["Verbo v3 validation"]
+    types: [completed]
+    branches: [v3]
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 concurrency:
   group: pages
   # Finish the active Pages release; GitHub may coalesce pending runs.
   cancel-in-progress: false
 jobs:
   build:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'v3' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      v3_sha: ${{ steps.v3-release.outputs.sha }}
+      v3_index_hash: ${{ steps.v3-release.outputs.index_hash }}
+      v3_sw_hash: ${{ steps.v3-release.outputs.sw_hash }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,8 +47,27 @@ jobs:
           path: site/v2
       - uses: actions/checkout@v4
         with:
-          ref: v3
+          # For workflow_run, pin exactly the validated commit.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'v3' }}
           path: site/v3
+          persist-credentials: false
+      - name: Reject a stale v3 release before building
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(git -C site/v3 rev-parse HEAD)"
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/v3" --jq .object.sha)"
+          test "$sha" = "$latest" || { echo "::error::v3 has moved; let the newer commit validate and publish."; exit 1; }
+      - name: Revalidate v3 release (including manual and main-triggered publishes)
+        working-directory: site/v3
+        run: |
+          # Keep the original v2 build's Python and Node environments unchanged.
+          python3 -m venv "$RUNNER_TEMP/verbo-v3-ci"
+          . "$RUNNER_TEMP/verbo-v3-ci/bin/activate"
+          python tools/ci/validate.py
+          python -m pip install -r tools/ci/requirements.txt
+          python -m playwright install --with-deps chromium
+          python tools/ci/smoke.py
       # The fact-check report (docs/review/fact-check) is for review only; keep it off the live site.
       - run: rm -rf site/docs/review/fact-check
       - name: Bundle licensed Ephesians archaeological photographs
@@ -195,7 +229,18 @@ jobs:
           f.write_text(json.dumps(m))
           PY
           rm -rf site/ephesians-pilot/.git site/ephesians-pilot/.github site/ephesians-pilot/tools site/ephesians-pilot/src
-      - run: rm -rf site/.git site/.github site/v2/.git site/v2/.github site/v2/tools site/v2/src site/v3/.git
+      - name: Verify latest v3 revision and record exact production hashes
+        id: v3-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(git -C site/v3 rev-parse HEAD)"
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/v3" --jq .object.sha)"
+          test "$sha" = "$latest" || { echo "::error::v3 moved during build; do not deploy the stale revision."; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "index_hash=$(sha256sum site/v3/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "sw_hash=$(sha256sum site/v3/sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - run: rm -rf site/.git site/.github site/v2/.git site/v2/.github site/v2/tools site/v2/src site/v3/.git site/v3/.github site/v3/tools/ci
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -203,9 +248,42 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-v3:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      V3_SHA: ${{ needs.build.outputs.v3_sha }}
+      INDEX_HASH: ${{ needs.build.outputs.v3_index_hash }}
+      SW_HASH: ${{ needs.build.outputs.v3_sw_hash }}
+      SITE_URL: https://iampjgb.github.io/verbo/v3
+    steps:
+      - name: Verify exact v3 files on the live site
+        run: |
+          test -n "$V3_SHA" && test -n "$INDEX_HASH" && test -n "$SW_HASH"
+          for attempt in $(seq 1 15); do
+            if curl --fail --location --silent --show-error --connect-timeout 8 --max-time 15 "$SITE_URL/index.html?release=$V3_SHA&attempt=$attempt" -o index.html &&
+               curl --fail --location --silent --show-error --connect-timeout 8 --max-time 15 "$SITE_URL/sw.js?release=$V3_SHA&attempt=$attempt" -o sw.js &&
+               test "$(sha256sum index.html | cut -d' ' -f1)" = "$INDEX_HASH" &&
+               test "$(sha256sum sw.js | cut -d' ' -f1)" = "$SW_HASH"; then
+              echo "Verified live v3 commit $V3_SHA (HTML and service-worker hashes match)"
+              exit 0
+            fi
+            echo "Waiting for Pages/CDN propagation ($attempt/15)"
+            sleep 12
+          done
+          echo "::error::Live v3 files did not match the tested release."
+          exit 1
