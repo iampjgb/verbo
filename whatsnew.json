@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-123-calendar",
+   "date": "2026-12-22",
+   "title": "See your devotions and notes on a calendar",
+   "items": [
+    "In Your devotions, switch between List and Calendar. A rose dot marks a devotion and a grey dot marks a note, by the date you gave it.",
+    "Everything, Devotions and Notes choose what the calendar shows.",
+    "Your notes and marks has Calendar next to All, By book and Tags.",
+    "Tap a day to see what you wrote in a drawer, and tap an entry to open it.",
+    "On an empty day, New devotion and New note start one already dated for that day."
+   ]
+  },
+  {
    "v": "v3-proto-122-lockcover",
    "date": "2026-12-21",
    "title": "Your verses on the lock screen",
