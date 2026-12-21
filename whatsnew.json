@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-119-notedate",
+   "date": "2026-12-21",
+   "title": "Change a note\u2019s date",
+   "items": [
+    "Every note and devotion shows its date under the title. It starts as the day you wrote it.",
+    "Tap the date, or the Date line a template filled in, to pick another day in a drawer with Today, Yesterday and a calendar. Use the day I wrote it puts it back, and Undo is there right after.",
+    "Your devotions and Your notes and marks show that date and sort by it. A devotion moved to another day says when you wrote it."
+   ]
+  },
+  {
    "v": "v3-proto-118-bookgroups",
    "date": "2026-12-21",
    "title": "Bible books grouped by section",
