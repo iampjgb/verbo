@@ -234,7 +234,8 @@ with sync_playwright() as pw:
  p.locator('.ned-title').fill('QA Offline devotion')
  reflection='QA offline reflection only Ελληνικά עברית'
  p.locator('.ned[contenteditable=true]').evaluate("""(e,t)=>{const q=document.createElement('p');q.textContent=t;e.append(q);e.dispatchEvent(new InputEvent('input',{bubbles:true}));}""",reflection)
- p.locator('.ned-page').get_by_role('button',name='Done',exact=True).click()
+ p.wait_for_timeout(1700) # same editor autosave settling interval as baseline smoke
+ p.get_by_role('button',name='Done',exact=True).click()
  durable_note(reflection)
  offline_home()
  dev_times=[]; notes_times=[]
