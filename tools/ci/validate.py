@@ -1,0 +1,77 @@
+"""Fast, deterministic release checks. Run from any directory; no network required."""
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class InlineScripts(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.current = None
+        self.scripts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'script':
+            attrs = dict(attrs)
+            if not attrs.get('src') and attrs.get('type', '').lower() in ('', 'text/javascript', 'application/javascript', 'module'):
+                self.current = []
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'script' and self.current is not None:
+            self.scripts.append(''.join(self.current))
+            self.current = None
+
+
+def checked_asset(path):
+    asset = ROOT / path
+    assert asset.resolve().is_relative_to(ROOT), f'Asset outside v3: {path}'
+    if asset.is_dir():
+        assert (asset / 'index.html').is_file(), path
+    else:
+        assert asset.is_file() and asset.stat().st_size > 0, f'Missing or empty: {path}'
+
+
+html = (ROOT / 'index.html').read_text(encoding='utf-8')
+sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
+version_match = re.search(r"const VERSION\s*=\s*['\"]([^'\"]+)['\"]", sw)
+assert version_match, 'No service-worker version'
+version = version_match.group(1)
+assert version.startswith('v3-'), version
+notes = json.loads((ROOT / 'whatsnew.json').read_text(encoding='utf-8'))
+assert notes['versions'][0]['v'] == version, 'Release notes and service worker versions differ'
+manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
+assert manifest['start_url'].startswith('./') and manifest['scope'] == './', 'PWA must stay inside /v3/'
+checked_asset(manifest['start_url'])
+for icon in manifest['icons']:
+    checked_asset(icon['src'])
+for name in ('FILES', 'FONTS'):
+    match = re.search(rf'const {name}\s*=\s*\[(.*?)\];', sw, re.S)
+    assert match, f'Missing shell asset list {name}'
+    paths = re.findall(r"['\"]([^'\"]+)['\"]", match.group(1))
+    assert paths, name
+    for path in paths:
+        checked_asset(path)
+assert "'verbo-v3-shell-'" in sw and "'verbo-v3-data-v'" in sw, 'Cache namespaces changed; review migrations explicitly'
+for path in ('data/bsb/42.json', 'data/heads.json', 'data/map/base.json', 'data/topics/index.json'):
+    checked_asset(path)
+    json.loads((ROOT / path).read_text(encoding='utf-8'))
+for path in ('sw.js', 'support.js'):
+    subprocess.run(['node', '--check', str(ROOT / path)], check=True)
+parser = InlineScripts()
+parser.feed(html)
+assert parser.scripts, 'No inline app scripts parsed'
+with tempfile.TemporaryDirectory() as tmp:
+    for i, source in enumerate(parser.scripts):
+        path = Path(tmp) / f'script-{i}.js'
+        path.write_text(source, encoding='utf-8')
+        subprocess.run(['node', '--check', str(path)], check=True)
+print(f'PASS: {version}; {len(parser.scripts)} inline scripts, SW and support JS, version, manifest, cached shell files and core JSON')
