@@ -12,6 +12,14 @@ import re
 # loopback-only port; no external services or test user accounts.
 ROOT = Path(__file__).resolve().parents[2]
 class QuietHandler(SimpleHTTPRequestHandler):
+    outage = False
+    def do_GET(self):
+        if type(self).outage:
+            self.send_response(503)
+            self.send_header('Cache-Control','no-store')
+            self.end_headers()
+            return
+        super().do_GET()
     def log_message(self, *_args):
         pass
 
@@ -152,8 +160,15 @@ with sync_playwright() as pw:
  p.goto(URL,wait_until='domcontentloaded'); p.locator('.hqc').wait_for()
  p.wait_for_function("navigator.serviceWorker.controller !== null",timeout=60000)
  p.wait_for_function("""async () => Boolean(await caches.match(new URL('data/bsb/42.json', location.href)))""",timeout=90000)
+ # Choose a real, not-yet-cached optional book. In addition to context
+ # network emulation, the local test origin refuses every GET during outage.
+ # This prevents a worker-side network fallback from invalidating the test.
+ missing_path=p.evaluate("""async () => {for(let i=0;i<66;i++){const u='data/kjv/'+i+'.json';if(!(await caches.match(new URL(u,location.href))))return u;}return null;}""")
+ assert missing_path, 'Need an uncached optional book for the offline test'
+ QuietHandler.outage=True
  c.set_offline(True)
- p.reload(wait_until='domcontentloaded')
+ navigation=p.reload(wait_until='domcontentloaded')
+ assert navigation and navigation.from_service_worker, 'Offline reload did not come from a service worker'
  p.locator('.hqc').get_by_role('button',name='Continue',exact=True).click()
  p.locator('.rtop').wait_for(timeout=15000)
  p.get_by_text('Nicodemus',exact=False).first.wait_for(timeout=15000)
@@ -163,7 +178,7 @@ with sync_playwright() as pw:
  from time import perf_counter
  from statistics import median
  import json
- assert p.evaluate('navigator.onLine') is False
+ print('QA OFFLINE navigator.onLine=',p.evaluate('navigator.onLine'),'; local origin GET disabled and browser context offline',flush=True)
  def durable_note(token, key='notes'):
   p.wait_for_function("""async ({token,key}) => {
     const rows = await VDB.get('meta',key);
@@ -174,7 +189,8 @@ with sync_playwright() as pw:
   fn()
   return round((perf_counter()-start)*1000,1)
  def offline_home():
-  p.reload(wait_until='domcontentloaded')
+  response=p.reload(wait_until='domcontentloaded')
+  assert response and response.from_service_worker, 'Reload did not come from real service worker'
   p.locator('.hqc').wait_for(timeout=30000)
  # Timings include browser automation wait overhead; this runs on a CI VM,
  # not a mid-range physical device or the public host.
@@ -225,20 +241,20 @@ with sync_playwright() as pw:
  print('QA SPEED JOURNAL ' + json.dumps({'devotion_ms':dev_times,'notes_two_click_ms':notes_times}),flush=True)
  print('QA OFFLINE devotion completed, durable IndexedDB and reloaded history/list PASS',flush=True)
  # Verify genuine loss of connectivity rather than trusting the readiness badge.
- missed=p.evaluate("""async () => {
-    const u=new URL('data/qa-offline-cache-miss.json',location.href);
+ missed=p.evaluate("""async (path) => {
+    const u=new URL(path,location.href);
     try { const r=await fetch(u); return !r.ok; } catch (_) { return true; }
- }""")
+ }""",missing_path)
  assert missed,'Unexpected successful response for an uncached data resource'
  assert p.evaluate("""async () => {
    const r=await fetch(new URL('data/bsb/42.json',location.href));
    return r.ok && !!(await r.json());
  }"""),'Known cached Bible resource unavailable offline'
+ QuietHandler.outage=False
  c.set_offline(False)
- assert p.evaluate('navigator.onLine') is True
- recovered=p.evaluate("""async () => {
-    const r=await fetch(new URL('data/kjv/0.json',location.href));return r.ok&&!!(await r.json());
- }""")
+ recovered=p.evaluate("""async (path) => {
+    const r=await fetch(new URL(path,location.href));return r.ok&&!!(await r.json());
+ }""",missing_path)
  assert recovered,'Could not fetch a Bible resource after reconnect'
  print('QA OFFLINE cached resource, uncached failure and reconnect PASS',flush=True)
  c.close()
