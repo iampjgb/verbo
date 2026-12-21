@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-121-plans",
+   "date": "2026-12-21",
+   "title": "A clearer Reading plans page",
+   "items": [
+    "Your plan shows this week's days, today's reading with Read and Mark read, and your reminder time.",
+    "Start a plan lists only plans you haven't started, grouped by length.",
+    "Tap a plan to open it in a drawer that slides in from the right. Swipe right or tap Back to close it.",
+    "A new plan shows a preview first and starts only when you tap Start today.",
+    "Tap a day to read it in a drawer first, or tick it to mark it read."
+   ]
+  },
+  {
    "v": "v3-proto-120-addlink",
    "date": "2026-12-21",
    "title": "Add a link now searches everything",
