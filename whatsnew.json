@@ -2,13 +2,36 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "v3-proto-122-donetyping",
+   "v": "v3-proto-124-donetyping",
    "date": "2026-12-22",
    "title": "Done typing in notes, and pasted verses in Search",
    "items": [
     "Notes have a Done typing button at the right end of the tool bar. It hides the keyboard and the format panel and keeps your note open. The top button now says Close in a note and Finish in a devotion.",
     "Paste a verse into Search and it is understood: 1 Peter 2:9, 1 Pet 2:9-10, I Peter, a dash from a website, a version tag such as (NIV), or a quote that ends with its reference.",
     "The verse card in Search shows every verse of a range and has Copy and Add to note. Copy adds the reference and version."
+   ]
+  },
+  {
+   "v": "v3-proto-123-calendar",
+   "date": "2026-12-22",
+   "title": "See your devotions and notes on a calendar",
+   "items": [
+    "In Your devotions, switch between List and Calendar. A rose dot marks a devotion and a grey dot marks a note, by the date you gave it.",
+    "Everything, Devotions and Notes choose what the calendar shows.",
+    "Your notes and marks has Calendar next to All, By book and Tags.",
+    "Tap a day to see what you wrote in a drawer, and tap an entry to open it.",
+    "On an empty day, New devotion and New note start one already dated for that day."
+   ]
+  },
+  {
+   "v": "v3-proto-122-lockcover",
+   "date": "2026-12-21",
+   "title": "Your verses on the lock screen",
+   "items": [
+    "While Bible audio plays, the lock screen picture shows the verses just as the player does, with the verse being read in full colour and the next one faded.",
+    "The picture changes with each new verse, and it is light or dark to match Focus.",
+    "The lock screen shows the chapter and verse with the reader's name, such as Isaiah 9:1 and Gilbert \u00b7 BSB.",
+    "Back and forward buttons on the lock screen, AirPods and car jump 10 seconds."
    ]
   },
   {
@@ -39,7 +62,7 @@
   {
    "v": "v3-proto-119-notedate",
    "date": "2026-12-21",
-   "title": "Change a note’s date",
+   "title": "Change a note\u2019s date",
    "items": [
     "Every note and devotion shows its date under the title. It starts as the day you wrote it.",
     "Tap the date, or the Date line a template filled in, to pick another day in a drawer with Today, Yesterday and a calendar. Use the day I wrote it puts it back, and Undo is there right after.",
@@ -96,9 +119,9 @@
    "date": "2026-12-21",
    "title": "Your files and backups are safer",
    "items": [
-    "Verbo says Ready offline only when every file is really saved. If some couldn’t be downloaded, it says Partly offline, names what’s missing and lets you try again.",
-    "If your phone is out of space, a book you add isn’t shown as saved. Verbo tells you it wasn’t saved and lets you try again.",
-    "A backup that couldn’t read some books or files names them, and your last full backup date stays as it was.",
+    "Verbo says Ready offline only when every file is really saved. If some couldn\u2019t be downloaded, it says Partly offline, names what\u2019s missing and lets you try again.",
+    "If your phone is out of space, a book you add isn\u2019t shown as saved. Verbo tells you it wasn\u2019t saved and lets you try again.",
+    "A backup that couldn\u2019t read some books or files names them, and your last full backup date stays as it was.",
     "Restoring a backup shows what was added, what was kept and what failed. A different file with the same name never replaces yours; you get both.",
     "A backup from a newer Verbo, or from the older Verbo, is not restored by mistake."
    ]
