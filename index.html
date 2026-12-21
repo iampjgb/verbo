@@ -1098,12 +1098,84 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <sc-for list="{{ offGroups }}" as="g" hint-placeholder-count="3"><section><h3 class="lbl" style="margin:0 0 8px">{{ g.name }}</h3><div class="card offg"><sc-for list="{{ g.rows }}" as="o" hint-placeholder-count="3"><div class="offr"><div style="flex:1;min-width:0"><p class="offn">{{ o.name }}</p><sc-if value="{{ o.failed }}"><p class="offsb" style="color:#8A5300">{{ o.sub }}</p></sc-if><sc-if value="{{ o.notFailed }}"><p class="muted offsb">{{ o.sub }}</p></sc-if><sc-if value="{{ o.busy }}"><span class="offpb"><i style="width:{{ o.pctW }}"></i></span></sc-if></div><sc-if value="{{ o.saved }}"><span class="offok"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Saved</span></sc-if><sc-if value="{{ o.canRm }}"><button type="button" class="ib" aria-label="{{ o.rmA }}" onClick="{{ o.rm }}" style="color:var(--muted)"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-i28"/></svg></button></sc-if><sc-if value="{{ o.canSave }}"><button type="button" class="pill offsv" aria-label="{{ o.saveA }}" onClick="{{ o.save }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i13"/></svg>{{ o.saveLbl }}</button></sc-if><sc-if value="{{ o.inapp }}"><span class="offok" style="color:var(--muted)">In the app</span></sc-if></div></sc-for></div></section></sc-for>
 <section><input id="vb-in-restore" type="file" accept=".json,application/json" onChange="{{ onRestoreFile }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1"><h3 class="lbl" style="margin:0 0 8px">Your notes, highlights and bookmarks</h3><div class="card offbk"><p class="offn">{{ bkCounts }}</p><p class="muted offsb" style="margin-bottom:12px">{{ bkLast }}</p><div style="display:flex;gap:8px"><button type="button" class="pill pri" onClick="{{ saveBackup }}">Save a backup</button><button type="button" class="pill" onClick="{{ restoreBackup }}">Restore</button></div></div></section>
 </div></div></sc-if>
+<style id="rpl-css">
+.rpl-sec{font-size:20px;margin:6px 0 -4px}
+.rpl-grp{font-size:13px;font-weight:600;color:var(--muted);margin:2px 0 -8px 2px}
+.rpl-mine,.rpl-list{flex:none;background:var(--surface);border-radius:20px;box-shadow:var(--sh1);overflow:hidden;display:flex;flex-direction:column}
+.rpl-top{display:flex;gap:12px;align-items:center;padding:16px 16px 0;width:100%;border:0;background:none;text-align:left;color:var(--ink);font:inherit;min-height:44px}
+.rpl-tile{flex:none;width:48px;height:48px;border-radius:14px;background:var(--tint);color:var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.rpl-tile b{font-size:17px;font-weight:700}.rpl-tile small{font-size:10.5px;font-weight:600;margin-top:2px}
+.rpl-tile.big{width:60px;height:60px;border-radius:18px}.rpl-tile.big b{font-size:21px}
+.rpl-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.rpl-nm{font-weight:600;font-size:16px}.rpl-nm2{font-weight:600;font-size:15px}
+.rpl-sub{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+.rpl-top .ic,.rpl-row .ic{color:var(--muted);flex:none}
+.rpl-prog{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+.rpl-bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;flex:1}.rpl-bar i{display:block;height:6px;background:var(--primary);border-radius:3px}
+.rpl-pct{font-size:12.5px;font-weight:600;color:var(--muted)}
+.rpl-dots{display:flex;gap:4px;padding:12px 12px 0}
+.rpl-dot{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);min-width:0}
+.rpl-dc{width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--chip);color:var(--muted);font-size:12px}
+.rpl-dc .ic{width:14px;height:14px}
+.rpl-dot.d .rpl-dc{background:var(--ok-tint);color:var(--ok)}
+.rpl-dot.t{color:var(--primary)}.rpl-dot.t .rpl-dc{background:var(--primary);color:var(--on-primary,#fff)}
+.rpl-dot.t.d .rpl-dc{background:var(--ok);color:var(--surface)}
+.rpl-dot.m .rpl-dc{box-shadow:inset 0 0 0 1.5px var(--warn);background:transparent;color:var(--warn)}
+.rpl-today{margin:14px 16px 0;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column}
+.rpl-k{font-size:13px;font-weight:600;color:var(--muted);margin:0}
+.rpl-ref{font-family:Literata,Georgia,serif;font-weight:600;font-size:26px;color:var(--ink);margin-top:2px;line-height:1.25}
+.rpl-btns{display:flex;gap:10px;margin-top:12px}
+.rpl-b{flex:1;min-height:46px;border-radius:23px;border:1.5px solid var(--control,var(--line));background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-width:0;white-space:nowrap}
+@media (max-width:340px){.rpl-b{font-size:14px;padding:0 8px;gap:4px}.rpl-btns{gap:8px}}
+.rpl-b.pri{background:var(--primary);border-color:var(--primary);color:var(--on-primary,#fff);box-shadow:var(--shp)}
+.rpl-b.wide{width:100%;min-height:52px;border-radius:26px;font-size:16px}
+.rpl-b[aria-pressed=true]{border-color:var(--ok);background:var(--ok-tint)}
+.rpl-rem{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 16px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;width:100%;min-height:48px}
+.rpl-g{color:var(--muted);display:flex}
+.rpl-row{display:flex;gap:12px;align-items:center;padding:12px 14px;width:100%;border:0;background:none;text-align:left;color:var(--ink);font:inherit;position:relative;min-height:56px}
+.rpl-row+.rpl-row:before{content:'';position:absolute;left:74px;right:0;top:0;border-top:1px solid var(--line)}
+.rpl-row:active,.rpl-top:active{background:var(--chip)}
+.rpl-scrim{position:absolute;inset:0;border:0;padding:0;margin:0;background:rgba(0,0,0,.32);z-index:70;animation:rplFade .32s ease-out;transition:opacity .26s ease-in}
+.rpl-dr{position:absolute;top:0;bottom:0;right:0;width:calc(100% - 22px);max-width:560px;z-index:71;background:var(--bg);border-radius:22px 0 0 22px;box-shadow:-10px 0 40px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;animation:rplIn .32s cubic-bezier(.32,.72,0,1);touch-action:pan-y;will-change:transform}
+.rpl-edge{position:absolute;left:7px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--muted);opacity:.35}
+.rpl-dh{display:flex;align-items:center;padding:12px 14px 2px}
+.rpl-dback{min-height:44px;border:0;background:none;color:var(--ink);display:flex;align-items:center;gap:2px;font:inherit;font-size:15px;font-weight:600;padding:0 6px}
+.rpl-db{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 22px 24px 26px;display:flex;flex-direction:column;gap:14px}.rpl-db>*,.rpl-days>*{flex:none}
+.rpl-h{font-size:27px;line-height:1.2;margin:4px 0 0}
+.rpl-lead{font-size:15px;color:var(--muted);margin:-6px 0 0;line-height:1.45}
+.rpl-facts{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:16px;box-shadow:var(--sh1)}
+.rpl-facts div{padding:12px 6px;text-align:center;display:flex;flex-direction:column}.rpl-facts div+div{border-left:1px solid var(--line)}
+.rpl-facts b{font-size:16px;color:var(--ink)}.rpl-facts small{font-size:12px;color:var(--muted)}
+.rpl-k+.rpl-days{margin-top:-6px}
+.rpl-days{background:var(--surface);border-radius:16px;box-shadow:var(--sh1);padding:4px 0;display:flex;flex-direction:column}
+.rpl-day{display:flex;align-items:center;gap:6px;padding:0 10px 0 0}
+.rpl-dmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 0 9px 14px;border:0;background:none;color:var(--ink)!important;font:inherit;text-align:left;min-height:52px}
+.rpl-dn{width:50px;flex:none;font-size:12.5px;font-weight:700;color:var(--muted)}
+.rpl-dt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}.rpl-dt b{font-weight:600}.rpl-dt span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpl-day.d .rpl-dn{color:var(--ok)}.rpl-day.t{background:var(--tint)}.rpl-day.t .rpl-dn{color:var(--primary)}
+.rpl-dm{flex:none;width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;color:transparent;position:relative}
+.rpl-dm:before{content:'';position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--control,var(--line))}
+.rpl-dm .ic{position:relative;width:14px;height:14px;opacity:0}.rpl-dm[aria-pressed=true] .ic{opacity:1;color:var(--ok)}
+.rpl-day.t .rpl-dm:before{box-shadow:inset 0 0 0 1.5px var(--primary)}
+.rpl-dm[aria-pressed=true]{color:var(--ok)}.rpl-dm[aria-pressed=true]:before{background:var(--ok-tint);box-shadow:none}
+.rpl-more{display:block;width:100%;border:0;background:none;color:var(--primary)!important;font:inherit;font-weight:600;font-size:14px;min-height:44px}
+.rpl-remc{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;box-shadow:var(--sh1);padding:12px 14px;font-size:14px;color:var(--ink)}
+.rpl-remt{display:flex;align-items:center;gap:10px;padding:0 4px}
+.rpl-time{height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--control,var(--line));background:var(--surface);color:var(--ink);font:inherit;font-size:15px}
+.rpl-link.ink{color:var(--ink)!important}
+.rpl-act{display:flex;justify-content:space-between;align-items:center}
+.rpl-link{border:0;background:none;color:var(--primary)!important;font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:0 4px}
+.rpl-df{padding:12px 22px calc(16px + env(safe-area-inset-bottom)) 26px;background:var(--bg);border-top:1px solid var(--line)}
+.rpl-df p{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
+@keyframes rplIn{from{transform:translateX(104%)}to{transform:none}}
+@keyframes rplFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rpl-dr,.rpl-scrim{animation:none;transition:none}}
+</style>
 <sc-if value="{{ onPlans }}"><div class="page"><div class="hd"><button type="button" class="tabsq" aria-label="{{ ptAria }}" onClick="{{ tbTap }}" onPointerDown="{{ tbDown }}" onPointerUp="{{ tbUp }}" onPointerLeave="{{ tbUp }}" onPointerCancel="{{ tbUp }}" onContextMenu="{{ tbCtx }}"><span>{{ ptN }}</span></button><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="h1" style="margin:0;font-size:19px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Reading plans</h2></div><div class="pbody">
-<p class="muted" style="margin:0;font-size:14px">A little every day, with a reminder.</p>
-<sc-if value="{{ plansHasMine }}"><p class="lbl" style="margin-top:6px">Your plans</p><sc-for list="{{ plansMine }}" as="m" hint-placeholder-count="1"><button type="button" class="card" onClick="{{ m.open }}" style="text-align:left;padding:14px 16px;display:flex;flex-direction:column;gap:8px"><span style="display:flex;align-items:baseline;gap:8px;width:100%"><span style="flex:1;font-weight:600;font-size:16px">{{ m.name }}</span><span style="font-size:13px;font-weight:600;color:var(--muted)">{{ m.pctLabel }}</span></span><span style="display:block;width:100%;height:6px;border-radius:3px;background:var(--chip);overflow:hidden"><span style="display:block;height:6px;width:{{ m.pctW }};background:var(--primary)"></span></span><span style="font-size:13px;font-weight:600;color:{{ m.statusC }}">{{ m.status }}</span></button></sc-for></sc-if>
-<p class="lbl" style="margin-top:10px">Start a plan</p>
-<div class="card" style="padding:0 0 0 16px"><sc-for list="{{ plansCat }}" as="c" hint-placeholder-count="4"><button type="button" class="row" onClick="{{ c.go }}" style="padding:12px 12px 12px 0;border-bottom:0"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-weight:600;font-size:15px">{{ c.name }}</span><span class="muted" style="font-size:13px;line-height:1.4">{{ c.desc }} · {{ c.len }}</span></span><sc-if value="{{ c.has }}"><span style="font-size:12.5px;font-weight:600;color:var(--primary)">In progress</span></sc-if><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-next"/></svg></button></sc-for></div>
-</div></div></sc-if>
+<sc-if value="{{ plansHasMine }}"><h3 class="rpl-sec h1">{{ plansMineT }}</h3><sc-for list="{{ plansMine }}" as="m" hint-placeholder-count="1"><section class="rpl-mine"><button type="button" class="rpl-top" onClick="{{ m.open }}" aria-label="{{ m.aria }}"><span class="rpl-tile" aria-hidden="true"><b>{{ m.len }}</b><small>days</small></span><span class="rpl-tx"><span class="rpl-nm">{{ m.name }}</span><span class="rpl-sub">{{ m.dayLabel }} · <span style="color:{{ m.statusC }};font-weight:600">{{ m.status }}</span></span></span><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-next"/></svg></button><div class="rpl-prog"><span class="rpl-bar"><i style="width:{{ m.pctW }}"></i></span><span class="rpl-pct">{{ m.pctLabel }}</span></div><div class="rpl-dots" role="list" aria-label="This week"><sc-for list="{{ m.dots }}" as="d" hint-placeholder-count="7"><span role="listitem" class="{{ d.cls }}" aria-label="{{ d.aria }}"><span class="rpl-dc" aria-hidden="true"><sc-if value="{{ d.done }}"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{ d.notDone }}">{{ d.n }}</sc-if></span><span aria-hidden="true">{{ d.lbl }}</span></span></sc-for></div><sc-if value="{{ m.hasToday }}"><div class="rpl-today"><span class="rpl-k">{{ m.todayK }}</span><span class="rpl-ref">{{ m.ref }}</span><span class="rpl-sub">{{ m.refSub }}</span><div class="rpl-btns"><button type="button" class="rpl-b pri" onClick="{{ m.read }}">{{ m.readLbl }}</button><button type="button" class="rpl-b" aria-pressed="{{ m.markPressed }}" onClick="{{ m.mark }}" style="color:{{ m.markC }}"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>{{ m.markLbl }}</button></div><sc-if value="{{ m.canCatch }}"><button type="button" class="pill pri" onClick="{{ m.catchUp }}" style="align-self:flex-start;margin-top:10px">Catch up: continue from today</button></sc-if></div></sc-if><button type="button" class="rpl-rem" onClick="{{ m.remOpen }}"><span class="rpl-g"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span style="flex:1;text-align:left">{{ m.remTxt }}</span><span class="rpl-g" style="font-size:13px">Change</span></button></section></sc-for></sc-if>
+<sc-if value="{{ plansGrpOn }}"><h3 class="rpl-sec h1">Start a plan</h3><sc-for list="{{ plansGrp }}" as="g" hint-placeholder-count="3"><p class="rpl-grp">{{ g.name }}</p><div class="rpl-list"><sc-for list="{{ g.rows }}" as="c" hint-placeholder-count="2"><button type="button" class="rpl-row" onClick="{{ c.go }}" aria-label="{{ c.aria }}"><span class="rpl-tile" aria-hidden="true"><b>{{ c.len }}</b><small>days</small></span><span class="rpl-tx"><span class="rpl-nm2">{{ c.name }}</span><span class="rpl-sub">{{ c.pace }}</span></span><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-next"/></svg></button></sc-for></div></sc-for></sc-if>
+<sc-if value="{{ plansAllOn }}"><p class="muted" style="margin:0;font-size:14px">You have started every plan.</p></sc-if>
+</div><sc-if value="{{ pdOn }}"><button type="button" class="rpl-scrim" aria-label="Close" tabindex="-1" onClick="{{ pdClose }}"></button><div class="rpl-dr" role="dialog" aria-modal="true" aria-label="{{ pd.name }}" onPointerDown="{{ pdDown }}" onPointerMove="{{ pdMove }}" onPointerUp="{{ pdUp }}" onPointerCancel="{{ pdUp }}" onClickCapture="{{ pdClickCap }}"><span class="rpl-edge" aria-hidden="true"></span><div class="rpl-dh"><button type="button" class="rpl-dback" onClick="{{ pdClose }}"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg>Reading plans</button></div><div class="rpl-db"><sc-if value="{{ pd.isNew }}"><span class="rpl-tile big" aria-hidden="true"><b>{{ pd.len }}</b><small>days</small></span></sc-if><h2 class="rpl-h h1">{{ pd.name }}</h2><sc-if value="{{ pd.isNew }}"><p class="rpl-lead">{{ pd.desc }}</p><div class="rpl-facts"><div><b>{{ pd.len }}</b><small>days</small></div><div><b>{{ pd.paceN }}</b><small>{{ pd.paceU }}</small></div><div><b>{{ pd.endS }}</b><small>last day</small></div></div><p class="rpl-k">What you’ll read</p></sc-if><sc-if value="{{ pd.isMine }}"><p class="rpl-lead" style="margin-top:-8px">{{ pd.dayLabel }} · <span style="color:{{ pd.statusC }};font-weight:600">{{ pd.status }}</span></p><div class="rpl-prog" style="padding:0;margin-top:-4px"><span class="rpl-bar"><i style="width:{{ pd.pctW }}"></i></span><span class="rpl-pct">{{ pd.pctLabel }}</span></div><sc-if value="{{ pd.canCatch }}"><button type="button" class="pill pri" onClick="{{ pd.catchUp }}" style="align-self:flex-start">Catch up: continue from today</button></sc-if><p class="rpl-k">Days</p></sc-if><div class="rpl-days"><sc-for list="{{ pd.days }}" as="d" hint-placeholder-count="5"><div class="{{ d.cls }}"><button type="button" class="rpl-dmain" onClick="{{ d.open }}" aria-label="{{ d.aria }}"><span class="rpl-dn">{{ d.label }}</span><span class="rpl-dt"><b>{{ d.ref }}</b><span>{{ d.sub }}</span></span></button><sc-if value="{{ pd.isMine }}"><button type="button" class="rpl-dm" aria-label="{{ d.markLabel }}" aria-pressed="{{ d.pressed }}" onClick="{{ d.markAll }}"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></button></sc-if></div></sc-for><sc-if value="{{ pd.hasMore }}"><button type="button" class="rpl-more" onClick="{{ pd.more }}">{{ pd.moreLbl }}</button></sc-if></div><div class="rpl-remc"><span class="rpl-g"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600">Daily reminder</b><span class="rpl-sub">Shown on Home after this time until you read</span></span><button type="button" class="sw" role="switch" aria-label="Daily reminder" aria-checked="{{ pd.remOn }}" onClick="{{ pd.toggleRem }}" style="background:{{ pd.remTrack }}"><span style="left:{{ pd.remKnob }}"></span></button></div><div class="rpl-remt"><label for="pdtime" style="flex:1;font-weight:600;font-size:14px">Time</label><input id="pdtime" type="time" value="{{ pd.time }}" onChange="{{ pd.onTime }}" class="rpl-time"></div><sc-if value="{{ pd.isMine }}"><div class="rpl-act"><button type="button" class="rpl-link ink" onClick="{{ pd.ics }}">Add to my calendar</button><button type="button" class="rpl-link" onClick="{{ pd.stop }}">Stop this plan</button></div></sc-if></div><div class="rpl-df"><sc-if value="{{ pd.isNew }}"><button type="button" class="rpl-b pri wide" onClick="{{ pd.start }}">Start today</button><p>{{ pd.startNote }}</p></sc-if><sc-if value="{{ pd.footRead }}"><div class="rpl-btns" style="margin:0"><button type="button" class="rpl-b pri" onClick="{{ pd.read }}">{{ pd.readLbl }}</button><button type="button" class="rpl-b" aria-pressed="{{ pd.markPressed }}" onClick="{{ pd.mark }}" style="color:{{ pd.markC }}"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>{{ pd.markLbl }}</button></div></sc-if></div></div></sc-if><sc-if value="{{ prOn }}"><button type="button" class="scrim" aria-label="Close" onClick="{{ prClose }}"></button><div class="sheet" role="dialog" aria-label="Reminder"><span class="grab" aria-hidden="true"></span><div class="sh-head"><h2 class="sh-title h1">Reminder</h2><button type="button" class="ib" aria-label="Close" onClick="{{ prClose }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg></button></div><div style="padding:4px 20px 24px;display:flex;flex-direction:column;gap:12px"><p class="muted" style="margin:0;font-size:14px">{{ pr.name }}</p><div class="rpl-remc" style="box-shadow:none;background:var(--chip)"><span style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600">Daily reminder</b><span class="rpl-sub">Shown on Home after this time until you read</span></span><button type="button" class="sw" role="switch" aria-label="Daily reminder" aria-checked="{{ pr.remOn }}" onClick="{{ pr.toggleRem }}" style="background:{{ pr.remTrack }}"><span style="left:{{ pr.remKnob }}"></span></button></div><div class="rpl-remt"><label for="prtime" style="flex:1;font-weight:600;font-size:14px">Time</label><input id="prtime" type="time" value="{{ pr.time }}" onChange="{{ pr.onTime }}" class="rpl-time"></div><button type="button" class="pill" onClick="{{ pr.ics }}" style="justify-content:center"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i29"/></svg>Add to my calendar</button><button type="button" class="pill pri" onClick="{{ prClose }}" style="justify-content:center">Done</button></div></div></sc-if></div></sc-if>
 <sc-if value="{{ onPlan }}"><div class="page"><div class="hd"><button type="button" class="tabsq" aria-label="{{ ptAria }}" onClick="{{ tbTap }}" onPointerDown="{{ tbDown }}" onPointerUp="{{ tbUp }}" onPointerLeave="{{ tbUp }}" onPointerCancel="{{ tbUp }}" onContextMenu="{{ tbCtx }}"><span>{{ ptN }}</span></button><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="h1" style="margin:0;font-size:19px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pv.name }}</h2></div><div class="pbody">
 <p class="muted" style="margin:0;font-size:14px">{{ pv.sub }}</p>
 <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:8px"><span style="flex:1;font-weight:600;font-size:16px">{{ pv.dayLabel }}</span><span style="font-size:13px;font-weight:600;color:var(--muted)">{{ pv.pctLabel }}</span></div><div style="height:6px;border-radius:3px;background:var(--chip);overflow:hidden"><div style="height:6px;width:{{ pv.pctW }};background:var(--primary)"></div></div><p style="margin:0;font-size:13px;font-weight:600;color:{{ pv.statusC }}">{{ pv.status }}</p><sc-if value="{{ pv.canCatch }}"><button type="button" class="pill pri" onClick="{{ pv.catchUp }}" style="align-self:flex-start">Catch up: continue from today</button></sc-if></section>
@@ -5123,12 +5195,14 @@ class Component extends DCLogic {
     this._backTop = b.top;
     this.setState({overlay:'study', studyScope:'verse', studyTab:b.tab, studyV:b.v, sel:b.v, xBack:null}); }
   // the phone's back gesture steps back one level: a drawer or a page opened on top of the reader
-  depth(){ const s = this.state; return (s.tab !== 'home' ? 1 : 0) + s.stack.length + (s.tab==='notes'&&s.dvHistory?1:0) + (s.overlay ? 1 : 0) + ((s.xBack && s.tab === 'read' && !s.overlay && !s.stack.length) ? 1 : 0); }
+  depth(){ const s = this.state; return (s.tab !== 'home' ? 1 : 0) + s.stack.length + (s.tab==='notes'&&s.dvHistory?1:0) + (s.overlay ? 1 : 0) + ((s.planDr || s.planRem) && !s.overlay && s.stack[s.stack.length-1] === 'plans' ? 1 : 0) + ((s.xBack && s.tab === 'read' && !s.overlay && !s.stack.length) ? 1 : 0); }
   hardBack(){ const s = this.state;
     if (s.nedDtOn) { this.setState({ nedDtOn: false }); return; }
     if (s.overlay === 'lk' && s.lk && (s.lk.stack.length > 1 || s.lk.ret)) { this.lkBack(); return; }
     if ((s.overlay === 'hlpick' || s.overlay === 'tags') && s.sel) { this.setState({overlay:'verse', hpEdit:false, hpEd:null, tagNew:''}); return; }
     if (s.overlay === 'wadd') { this.setState({overlay:'widgets'}); return; }
+    if (!s.overlay && s.planRem && s.stack[s.stack.length-1] === 'plans') { this.setState({ planRem: null }); return; }
+    if (!s.overlay && s.planDr && s.stack[s.stack.length-1] === 'plans') { this.pdClose(); return; }
     if (s.overlay) this.setState({overlay:null, sel: (s.overlay === 'verse' || s.overlay === 'share' || s.overlay === 'study') ? null : s.sel});
     else if (!s.stack.length && s.tab === 'library' && s.libMarks) this.setState({ libMarks: false });
     else if (s.stack.length && s.stack[s.stack.length-1]==='note' && isDevN(s.edit)) this.dvFinish(false);
@@ -8199,11 +8273,90 @@ const PLAN_STORE = 'verbo-reading-plans';
 function planSavedValid(a){ return Array.isArray(a) && a.every(p => p && typeof p.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.start) && p.read && typeof p.read === 'object' && !Array.isArray(p.read)); }
 function PLANS_START(){ let rPlans = [{ id:'john21', start: pAgo(2), read: {'John.1': pAgo(2), 'John.2': pAgo(1)}, remind: {on:true, time:'07:00'} }], rPlanStoreError = false;
   try { const raw = localStorage.getItem(PLAN_STORE); if (raw !== null) { const saved = JSON.parse(raw); if (planSavedValid(saved)) rPlans=saved; else rPlanStoreError=true; } } catch(e) { rPlanStoreError=true; }
-  return {rPlans, rPlanStoreError, planId:null, planN:14, remindSeen:null}; }
+  return {rPlans, rPlanStoreError, planId:null, planN:14, remindSeen:null, planDr:null, planDrN:6, planRem:null, pdRem:{on:true, time:'07:00'}}; }
 const SHORTB = {Genesis:'Gen',Exodus:'Ex',Psalms:'Ps',Proverbs:'Prov',Matthew:'Matt',Mark:'Mark',Luke:'Luke',John:'John',Romans:'Rom',Revelation:'Rev'};
 function shb(b){ return SHORTB[b] || (b.length > 5 ? b.slice(0,3) : b); }
 function chLabel(list){ if (!list || !list.length) return ''; const a = list[0], z = list[list.length-1]; return a[0] === z[0] ? (a[1] === z[1] ? a[0] + ' ' + a[1] : a[0] + ' ' + a[1] + '–' + z[1]) : a[0] + ' ' + a[1] + ' to ' + z[0] + ' ' + z[1]; }
 
+const PL_PACE = { john21:'One chapter a day', gos30:'Matthew to John · about 3 chapters a day', pp31:'5 psalms and 1 chapter of Proverbs a day', rom16:'One chapter a day', nt90:'About 3 chapters a day', year:'Genesis to Revelation · 3 to 4 chapters a day' };
+const PL_FACT = { john21:['1','chapter a day'], gos30:['3','chapters a day'], pp31:['6','chapters a day'], rom16:['1','chapter a day'], nt90:['3','chapters a day'], year:['3–4','chapters a day'] };
+const PL_LEAD = { john21:'One chapter a day through the Gospel of John.', gos30:'Matthew, Mark, Luke and John, about 3 chapters a day.', pp31:'About 5 psalms and one chapter of Proverbs a day.', rom16:'One chapter a day through Paul’s letter to the church in Rome.', nt90:'The whole New Testament, about 3 chapters a day.', year:'The whole Bible, Genesis to Revelation, 3 to 4 chapters a day.' };
+const PL_WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], PL_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PL_MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'], PL_WDL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function plDate(start, d){ const [y,m,dd] = start.split('-').map(Number); return new Date(y, m-1, dd + d); }
+function plGrpLabel(list){ const out = []; list.forEach(([b, c]) => { const g = out[out.length-1]; if (g && g.b === b && g.z === c - 1) g.z = c; else out.push({b, a:c, z:c}); }); return out.map(g => g.b + ' ' + g.a + (g.z > g.a ? '–' + g.z : '')).join(', '); }
+function plHead(b, c){ const HD = xdGet('data/heads.json'); const hs = HD && HD[b] ? (HD[b][String(c)] || []).filter(h => !h[2]) : []; return hs.length ? hs[0][1] : ''; }
+function plVerses(b, c){ const vm = xdGet('data/conc/vmap.json'), bi = D.books.findIndex(x => x[0] === b); return vm && bi >= 0 && vm[bi] ? vm[bi][c-1] || 0 : 0; }
+function plHeadSub(list){ return list.length === 1 ? plHead(list[0][0], list[0][1]) : list.length + ' chapters'; }
+function plSub(list){ if (list.length === 1) { const [b, c] = list[0], h = plHead(b, c), n = plVerses(b, c); return [h, n ? n + ' verses' : ''].filter(Boolean).join(' · '); } return list.length + ' chapters'; }
+function plTime12(t){ const [h, m] = (t || '07:00').split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2,'0') + (h < 12 ? ' AM' : ' PM'); }
+Object.assign(Component.prototype, {
+  pdOpen(id){ this.setState({ planDr: id, planDrN: 6, pdRem: { on: true, time: '07:00' } }); },
+  pdClose(){ const done = () => this.setState({ planDr: null }); const el = document.querySelector('.rpl-dr'), sc = document.querySelector('.rpl-scrim');
+    let rm = false; try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (!el || rm) return done();
+    el.style.animation = 'none'; el.style.transition = 'transform .26s cubic-bezier(.4,0,1,1)'; el.style.transform = 'translateX(104%)'; if (sc) { sc.style.animation = 'none'; sc.style.opacity = '0'; }
+    clearTimeout(this._pdT); this._pdT = setTimeout(done, 250); },
+  pdDown(e){ const el = e.currentTarget; if (e.pointerType === 'mouse' && e.button !== 0) return; this._pd = { x: e.clientX, y: e.clientY, t: Date.now(), on: false, el, w: el.offsetWidth, id: e.pointerId }; this._pdMoved = false; },
+  pdMove(e){ const p = this._pd; if (!p || p.id !== e.pointerId) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (!p.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._pd = null; return; } if (dx > 12 && dx > Math.abs(dy) * 1.4) { p.on = true; try { p.el.setPointerCapture(e.pointerId); } catch (err) {} p.el.style.animation = 'none'; p.el.style.transition = 'none'; } else return; }
+    this._pdMoved = true; const x = Math.max(0, dx); p.el.style.transform = 'translateX(' + x + 'px)'; const sc = document.querySelector('.rpl-scrim'); if (sc) { sc.style.animation = 'none'; sc.style.opacity = String(Math.max(0, 1 - x / p.w)); } },
+  pdUp(e){ const p = this._pd; this._pd = null; if (!p || !p.on) return; const dx = Math.max(0, e.clientX - p.x), v = dx / Math.max(1, Date.now() - p.t);
+    if (dx > p.w * 0.35 || (v > 0.6 && dx > 40)) this.pdClose();
+    else { p.el.style.transition = 'transform .22s cubic-bezier(.32,.72,0,1)'; p.el.style.transform = 'translateX(0)'; const sc = document.querySelector('.rpl-scrim'); if (sc) { sc.style.transition = 'opacity .22s'; sc.style.opacity = '1'; } } },
+  pdClickCap(e){ if (this._pdMoved) { this._pdMoved = false; e.stopPropagation(); e.preventDefault(); } },
+  plReadFirst(pl, list){ const t = list.find(([b, ch]) => !(pl.read || {})[b + '.' + ch]) || list[0]; return t; },
+  extraPlans(R){
+    const s = this.state, plans = s.rPlans || [], today = pDayKey();
+    const statusOf = (st) => st.finished ? ['Plan complete', 'var(--ok)'] : st.behind ? [st.behind + (st.behind === 1 ? ' day behind' : ' days behind'), 'var(--warn)'] : st.todayDone ? ['Done for today', 'var(--ok)'] : ['On track', 'var(--ok)'];
+    const markDay = (pl, list, on) => () => this.planUpd(pl.id, p => { const read = Object.assign({}, p.read); list.forEach(([b, ch]) => { if (on) read[b + '.' + ch] = today; else delete read[b + '.' + ch]; }); return Object.assign({}, p, {read}); });
+    const remVals = (id, rem, set) => ({ remOn: rem.on ? 'true' : 'false', remTrack: rem.on ? 'var(--primary)' : 'var(--control, var(--line))', remKnob: rem.on ? '22px' : '2px', time: rem.time || '07:00',
+      toggleRem: () => set(Object.assign({}, rem, {on: !rem.on})), onTime: (e) => set(Object.assign({}, rem, {time: e.target.value || '07:00'})),
+      ics: () => this.toast('In the app this saves a calendar file with a daily reminder') });
+    const remSet = (id) => (rem) => this.planUpd(id, p => Object.assign({}, p, {remind: rem}));
+    const todayVals = (pl, st) => { const t = this.plReadFirst(pl, st.today), done = st.todayDone; return { hasToday: !st.finished, todayK: done ? 'Today’s reading · done' : 'Today’s reading', ref: plGrpLabel(st.today), refSub: plSub(st.today),
+      readLbl: 'Read ' + t[0] + ' ' + t[1], read: () => this.planOpenCh(t[0], t[1]), markLbl: done ? 'Done for today' : 'Mark read', markPressed: done ? 'true' : 'false', markC: done ? 'var(--ok)' : 'var(--ink)',
+      mark: () => { if (markDay(pl, st.today, !done)() && !done) this.toast('Today’s reading is done'); } }; };
+    R.plansMineT = plans.length > 1 ? 'Your plans' : 'Your plan';
+    R.plansMine = plans.map(pl => { const st = this.planState(pl); if (!st) return null; const [stx, stc] = statusOf(st), n = st.def.days.length, rem = pl.remind || {};
+      const from = Math.max(0, Math.min(st.idx - 2, n - 7)), dots = [];
+      for (let d = from; d < Math.min(n, from + 7); d++) { const dt = plDate(pl.start, d), dn = st.done(d), isT = d === st.idx, missed = d < st.idx && !dn;
+        dots.push({ n: String(d + 1), lbl: isT ? 'Today' : PL_WD[dt.getDay()], done: dn, notDone: !dn, cls: 'rpl-dot' + (dn ? ' d' : '') + (isT ? ' t' : '') + (missed ? ' m' : ''), aria: (isT ? 'Today, ' : PL_WDL[dt.getDay()] + ', ') + 'day ' + (d + 1) + (dn ? ', read' : missed ? ', not read' : '') }); }
+      return Object.assign({ aria: st.def.name + ', ' + 'day ' + (st.idx + 1) + ' of ' + n + ', open plan', name: st.def.name, len: String(n), dayLabel: 'Day ' + (st.idx + 1) + ' of ' + n, status: stx, statusC: stc, pctLabel: st.pct + '%', pctW: st.pct + '%', dots,
+        canCatch: st.behind > 0, catchUp: () => this.planCatchUp(pl.id), open: () => this.pdOpen(pl.id), remTxt: rem.on ? 'Reminder at ' + plTime12(rem.time) : 'Reminder off', remOpen: () => this.setState({ planRem: pl.id }) }, todayVals(pl, st)); }).filter(Boolean);
+    const grp = [['Under a month', d => d < 28], ['About a month', d => d >= 28 && d <= 35], ['Longer', d => d > 35]];
+    const avail = planDefs().filter(d => !plans.some(p => p.id === d.id));
+    R.plansGrp = grp.map(([name, f]) => ({ name, rows: avail.filter(d => f(d.days.length)).map(d => ({ name: d.name, len: String(d.days.length), pace: PL_PACE[d.id] || d.desc, aria: d.name + ', ' + d.days.length + ' days, preview', go: () => this.pdOpen(d.id) })) })).filter(g => g.rows.length);
+    R.plansGrpOn = R.plansGrp.length > 0; R.plansAllOn = !R.plansGrpOn;
+    // drawer
+    const def = s.planDr ? planDefs().find(x => x.id === s.planDr) : null, cur = def ? plans.find(p => p.id === def.id) : null, cst = cur ? this.planState(cur) : null;
+    R.pdOn = !!def && R.onPlans;
+    let pd = { name:'', isNew:false, isMine:false, days:[], hasMore:false, footRead:false };
+    if (def && !cur) { const n = def.days.length, lim = s.planDrN || 6, end = plDate(today, n - 1), now = new Date(), f = PL_FACT[def.id] || ['', ''];
+      pd = Object.assign({ name: def.name, isNew: true, isMine: false, len: String(n), desc: PL_LEAD[def.id] || def.desc, paceN: f[0], paceU: f[1], endS: end.getDate() + ' ' + PL_MON[end.getMonth()],
+        startNote: 'Day 1 is today, ' + PL_WDL[now.getDay()] + ' ' + now.getDate() + ' ' + PL_MONL[now.getMonth()],
+        days: def.days.slice(0, lim).map((dl, d) => ({ cls: 'rpl-day', label: 'Day ' + (d + 1), ref: plGrpLabel(dl), sub: plHeadSub(dl), aria: 'Day ' + (d + 1) + ', ' + plGrpLabel(dl) + ', preview', open: () => this.lkOpen('ref', dl[0][0] + ' ' + dl[0][1]) })),
+        hasMore: lim < n, moreLbl: 'Show all ' + n + ' days', more: () => this.setState({ planDrN: n }),
+        start: () => { if (this.state.rPlans.some(p => p.id === def.id)) return; const plans2 = this.state.rPlans.concat([{ id: def.id, start: pDayKey(), read: {}, remind: Object.assign({}, this.state.pdRem) }]);
+          if (this.planWrite(plans2, { planDrN: 6 })) this.toast('Plan started. Today’s reading is on Home'); }, footRead: false },
+        remVals(def.id, s.pdRem || {on:true, time:'07:00'}, (rem) => this.setState({ pdRem: rem }))); }
+    else if (def && cur && cst) { const [stx, stc] = statusOf(cst), n = cst.def.days.length, lim = s.planDrN || 6, from = Math.max(0, Math.min(cst.idx - 2, n - lim)), all = lim >= n, a = all ? 0 : from, z = all ? n : from + lim;
+      pd = Object.assign({ name: def.name, isNew: false, isMine: true, dayLabel: 'Day ' + (cst.idx + 1) + ' of ' + n, status: stx, statusC: stc, pctW: cst.pct + '%', pctLabel: cst.pct + '% read', canCatch: cst.behind > 0, catchUp: () => this.planCatchUp(cur.id),
+        days: cst.def.days.slice(a, z).map((dl, k) => { const d = a + k, isT = d === cst.idx, dn = cst.done(d), t = this.plReadFirst(cur, dl); return { cls: 'rpl-day' + (dn ? ' d' : '') + (isT ? ' t' : ''), label: isT ? 'Today' : 'Day ' + (d + 1), ref: plGrpLabel(dl), sub: plHeadSub(dl), aria: (isT ? 'Today' : 'Day ' + (d + 1)) + ', ' + plGrpLabel(dl) + ', preview',
+          open: () => this.lkOpen('ref', t[0] + ' ' + t[1]), pressed: dn ? 'true' : 'false', markAll: markDay(cur, dl, !dn), markLabel: dn ? 'Mark day ' + (d + 1) + ' as not read' : 'Mark day ' + (d + 1) + ' as read' }; }),
+        hasMore: !all, moreLbl: 'Show all ' + n + ' days', more: () => this.setState({ planDrN: n }),
+        stop: () => { if (this.planWrite(this.state.rPlans.filter(x => x.id !== cur.id))) { this.pdClose(); this.toast('Plan stopped'); } } },
+        remVals(cur.id, cur.remind || {}, remSet(cur.id)), (() => { const tv = todayVals(cur, cst); return Object.assign(tv, { footRead: tv.hasToday }); })()); }
+    R.pd = pd;
+    R.pdClose = () => this.pdClose(); R.pdDown = (e) => this.pdDown(e); R.pdMove = (e) => this.pdMove(e); R.pdUp = (e) => this.pdUp(e); R.pdClickCap = (e) => this.pdClickCap(e);
+    // reminder sheet
+    const rp = s.planRem ? plans.find(p => p.id === s.planRem) : null, rst = rp ? this.planState(rp) : null;
+    R.prOn = !!rp && !!rst && R.onPlans && !R.pdOn;
+    R.pr = rp && rst ? Object.assign({ name: rst.def.name }, remVals(rp.id, rp.remind || {}, remSet(rp.id))) : { name:'', remOn:'false', remTrack:'', remKnob:'2px', time:'07:00', toggleRem(){}, onTime(){}, ics(){} };
+    R.prClose = () => this.setState({ planRem: null });
+    return R;
+  }
+});
 Object.assign(Component.prototype, {
   planState(pl){
     const def = planDefs().find(x => x.id === pl.id); if (!def) return null;
@@ -8247,6 +8400,7 @@ Object.assign(Component.prototype, {
     R.onPlans = c.top === 'plans';
     R.plansHasMine = plans.length > 0;
     R.plansMine = plans.map(pl => { const st = this.planState(pl); if (!st) return null; const [stx, stc] = statusOf(st); return { name: st.def.name, pctLabel: st.pct + '%', pctW: st.pct + '%', status: 'Day ' + (st.idx + 1) + ' of ' + st.def.days.length + ' · ' + stx, statusC: stc, open: () => this.push('plan', {planId: pl.id, planN: 14}) }; }).filter(Boolean);
+    this.extraPlans(R);
     R.plansCat = planDefs().map(d => { const has = plans.some(p => p.id === d.id); return { has, name: d.name, desc: d.desc, len: d.days.length + ' days', go: () => has ? this.push('plan', {planId: d.id, planN: 14}) : this.planStart(d.id) }; });
     // One plan page
     R.onPlan = c.top === 'plan';
