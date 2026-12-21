@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-113-devotion",
+   "date": "2026-12-21",
+   "title": "A clearer Devotion experience",
+   "items": [
+    "One primary action on the Devotion home screen, with a heart in the bottom navigation.",
+    "Choose today's verse, another verse or no verse and preview templates before writing.",
+    "Browse devotion history and distinguish drafts from completed entries; failed saves can be retried.",
+    "Improved contrast for shared controls and semantic colors in Dark mode."
+   ]
+  },
+  {
    "v": "v3-proto-112-crossrefs",
    "date": "2026-12-21",
    "title": "Cross-reference letters in the Bible reader",

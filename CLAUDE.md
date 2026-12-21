@@ -139,3 +139,11 @@ for k in ptLoad ncWordLink ncRender ncMenu ncHoldWire NC_WORDS NC_TOPICS nc-card
 grep -c "whatsnew.json" sw.js; grep -c "fonts/fonts.css" sw.js; grep -c "warm()" sw.js; grep -c "data/vix.json" sw.js; grep -c "data/fact.json" sw.js; ls data/ilx | wc -l   # must print 66
 ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb | wc -l; ls data/conc/g | wc -l; grep -c "data/heads.json" sw.js; grep -c "data/prof.json" sw.js; grep -c "data/map/base.json" sw.js; grep -c "data/map/anc.json" sw.js; ls data/sum | wc -l; ls data/mh | wc -l; ls data/scofield | wc -l; ls data/tdavid | wc -l; ls data/topics/v | wc -l; ls data/conc/en | wc -l; grep -c "data/harmony.json" sw.js; grep -c "data/map/atlas.json" sw.js   # 66, 66, 66, 66, 46, 25 or more, 1
 ```
+
+
+### Devotion and dark contrast (December 21, 2026)
+
+- Devotion dashboard: one primary action (`dvPrimaryLabel`), new/continue/view today. Outline heart on the main bottom nav. Recent entries link to history with filters and incremental loading. New devotion is available in history and search as a secondary action.
+- `dvStart`, `dvSource`, `dvPick`, `dvNew`: today's verse, valid single chosen verse, or no verse; searchable templates with a preview before creating an entry. The established rich note editor and note data remain.
+- Devotion Done waits for an IndexedDB notes commit; Back saves a draft. `completedAt` is set on Done. Failed saves show Not saved and Retry save with a recovery copy retained. Notes writes are queued. Empty/missing fact data must never construct an empty global regex or freeze notes editing.
+- Theme tokens: `control` (#8A8179 Paper, #818181 White, #767676 Dark), `danger-tint` (#FDECE9 Paper/White, #342120 Dark), `on-danger` (#FFFFFF Paper/White, #121212 Dark). Use `control` for meaningful interactive boundaries, `line` for decorative dividers, `on-primary` for filled primary buttons, and `on-danger` for filled danger buttons. Normal text target 4.5:1, large text and controls 3:1. Semantic colors and underlines, 44px touch areas and one primary action are required in every screen. Canonical guide: docs/ui-guide/VERBO-UI-GUIDE.md on docs/ui-guide branch.
