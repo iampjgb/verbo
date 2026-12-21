@@ -181,7 +181,11 @@ with sync_playwright() as pw:
  print('QA OFFLINE navigator.onLine=',p.evaluate('navigator.onLine'),'; local origin GET disabled and browser context offline',flush=True)
  def durable_note(token, key='notes'):
   p.wait_for_function("""async ({token,key}) => {
-    const rows = await VDB.get('meta',key);
+    const rows = await new Promise((resolve,reject)=>{
+      const open=indexedDB.open('verbo-lib',2);
+      open.onerror=()=>reject(open.error);
+      open.onsuccess=()=>{const db=open.result;const tx=db.transaction('meta','readonly');const req=tx.objectStore('meta').get(key);let value;req.onsuccess=()=>{value=req.result};tx.oncomplete=()=>{db.close();resolve(value)};tx.onerror=()=>{db.close();reject(tx.error)}};
+    });
     return Array.isArray(rows) && rows.some(n => String(n.body||'').includes(token));
   }""",arg={'token':token,'key':key},timeout=15000)
  def time_ui(label, fn):
