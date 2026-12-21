@@ -6531,7 +6531,7 @@ class Component extends DCLogic {
     this.nedLinkify(true); this.ncHoldWire(el); this.nedTapWire(el); this.ncMenuClose(); this.ncWordLink(true); this.ncRender();
     this.nedFact().then(fx => { if (fx && this._nedEl === el) { this.nedEntLink(true); this.ncRender(); } });
     this.nedHydrate();
-    if (e.tplAuto && e.tplAuto !== 'b:blank' && !(el.textContent || '').trim()) { const tp = this.ntbAll().find(x => x.id === e.tplAuto); setTimeout(() => { if (tp && this._nedEl === el && !(el.textContent || '').trim()) { this.nedApplyTpl(tp); const ed = this.state.edit; if (ed && ed.id === e.id) this.setState({ edit: Object.assign({}, ed, { tplAuto: null }) }); } }, 30); }
+    if (e.tplAuto && e.tplAuto !== 'b:blank' && !(el.textContent || '').trim()) { const tp = this.ntbAll().find(x => x.id === e.tplAuto); setTimeout(() => { if (tp && this._nedEl === el && !(el.textContent || '').trim()) { this.nedApplyTpl(tp); clearTimeout(this._nedRecT); this._nedHist = { list: [{ html: el.innerHTML, off: 0, method: tp.name }], at: 0 }; this.setState({ nedHistAt: '0:1' }); const ed = this.state.edit; if (ed && ed.id === e.id) this.setState({ edit: Object.assign({}, ed, { tplAuto: null }) }); } }, 30); }
   }
   nedKeep(ev){ if (ev && ev.preventDefault) ev.preventDefault(); }
   nedFocus(){
@@ -6630,6 +6630,7 @@ class Component extends DCLogic {
     this.nedRecord();
     const ex = (k, a) => { try { document.execCommand(k, false, a); } catch (x) {} };
     const n = this.nedCurNode(), inChk = !!(n && n.closest && n.closest('ul.chk'));
+    const keepAt = /^(chk|ul|ol)$/.test(c) ? this.nedInBlock() : null;
     if (c === 'style') {
       const blk = this.nedBlockOf(n); if (blk && blk.nodeName === 'LI') ex('insertUnorderedList');
       if (v === 'SM') { ex('formatBlock', '<p>'); const b2 = this.nedBlockOf(this.nedCurNode()); if (b2) b2.classList.add('sm'); }
@@ -6658,7 +6659,7 @@ class Component extends DCLogic {
     }
     else if (c === 'hl') this.nedHl(v);
     else ex(c, v);
-    this.nedTidy(); this.nedRecord(); this.nedDirty(true); this.nedState();
+    this.nedTidy(); if (keepAt != null) { this.nedLoose(); this.nedPutInBlock(keepAt); } this.nedRecord(); this.nedDirty(true); this.nedState();
     const sel = window.getSelection(); if (sel.rangeCount) this._nedRange = sel.getRangeAt(0).cloneRange();
   }
   nedHl(color){
@@ -6670,6 +6671,31 @@ class Component extends DCLogic {
     const made = [];
     el.querySelectorAll('[style]').forEach(sp => { if (sp.style.backgroundColor === SENT) { sp.style.backgroundColor = ''; const m = document.createElement('mark'); m.className = 'h-' + color; if (sp.nodeName === 'SPAN' && !sp.getAttribute('style')) { while (sp.firstChild) m.appendChild(sp.firstChild); sp.parentNode.replaceChild(m, sp); made.push(m); return; } else { while (sp.firstChild) m.appendChild(sp.firstChild); sp.appendChild(m); if (!sp.getAttribute('style')) sp.removeAttribute('style'); } made.push(m); } });
     if (made.length) { const r2 = document.createRange(); r2.setStartBefore(made[0].firstChild || made[0]); r2.setEndAfter(made[made.length - 1].lastChild || made[made.length - 1]); sel.removeAllRanges(); sel.addRange(r2); this._nedRange = r2.cloneRange(); }
+  }
+  // where the cursor is within its own line, so a list change can put it back
+  nedInBlock(){ const sel = window.getSelection(), el = this._nedEl; if (!sel.rangeCount || !sel.isCollapsed) return null; const r = sel.getRangeAt(0), b = this.nedBlockOf(r.startContainer); if (!b || !el.contains(b)) return null; const p = document.createRange(); p.selectNodeContents(b); p.setEnd(r.startContainer, r.startOffset); return p.toString().length; }
+  nedPutInBlock(off){
+    const sel = window.getSelection(); if (!sel.rangeCount) return; const b = this.nedBlockOf(sel.getRangeAt(0).startContainer); if (!b) return;
+    const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n, left = off;
+    while ((n = w.nextNode())) { if (left <= n.length) { this.nedPutCaret(n, left); return; } left -= n.length; }
+  }
+  nedLoose(){
+    const el = this._nedEl, sel = window.getSelection(); if (!el) return;
+    const r = sel.rangeCount ? sel.getRangeAt(0) : null, sc = r && r.startContainer, so = r ? r.startOffset : 0;
+    let caretP = null, wrapped = false;
+    [el].concat([].slice.call(el.querySelectorAll('section.ntpl'))).forEach(box => {
+      let p = null;
+      [].slice.call(box.childNodes).forEach(n => {
+        const loose = n.nodeType === 3 ? !!(n.nodeValue || '').length : n.nodeType === 1 && /^(SPAN|B|I|U|S|MARK|STRONG|EM|BR|A)$/.test(n.nodeName);
+        if (!loose) { p = null; return; }
+        const hasCaret = sc && (n === sc || (n.nodeType === 1 && n.contains(sc)));
+        if (!p) { p = document.createElement('p'); box.insertBefore(p, n); wrapped = true; }
+        if (hasCaret || (sc === box && box.childNodes[so] === n)) caretP = p;
+        if (n.nodeName === 'BR') { if (!p.firstChild) p.appendChild(n); else n.remove(); p = null; } else p.appendChild(n);
+      });
+    });
+    if (!wrapped) return;
+    if (sc && sc.isConnected && sc !== el && !(sc.classList && sc.classList.contains('ntpl'))) this.nedPutCaret(sc, so); else if (caretP) this.nedPutCaret(caretP, 0);
   }
   nedTidy(){
     const el = this._nedEl; if (!el) return;
@@ -7256,10 +7282,20 @@ class Component extends DCLogic {
   // a word or topic link whose text was edited goes back to plain text (it links again once the word is whole)
   ncSyncSpans(){
     const el = this._nedEl; if (!el) return false; let changed = false, off = null;
-    el.querySelectorAll('span.word,span.topic,span.nolk').forEach(sp => { const nm = sp.getAttribute('data-name') || '', txt = sp.textContent || ''; if (txt !== nm) { if (off == null) off = this.nedGetOff(); const p = sp.parentNode; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); changed = true; } });
+    el.querySelectorAll('span.word,span.topic,span.nolk').forEach(sp => { const nm = sp.getAttribute('data-name') || '', txt = sp.textContent || ''; if (txt !== nm) { const tail = sp.lastChild; if (nm && txt.indexOf(nm) === 0 && /^[^\p{L}\p{N}]/u.test(txt.slice(nm.length)) && tail && tail.nodeType === 3 && tail.length >= txt.length - nm.length) { const sel = window.getSelection(), r = sel.rangeCount ? sel.getRangeAt(0) : null, at = r && r.startContainer === tail ? r.startOffset : -1, cut = tail.length - (txt.length - nm.length), rest = tail.splitText(cut); sp.parentNode.insertBefore(rest, sp.nextSibling); if (at >= cut) this.nedPutCaret(rest, at - cut); return; } if (off == null) off = this.nedGetOff(); const p = sp.parentNode; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); changed = true; } });
     if (changed && off != null) this.nedSetOff(off);
     if (changed || this._nedEl.querySelectorAll('nc-card').length !== this.ncLinks().filter(sp => sp.hasAttribute('data-open')).length) this.ncRender();
     return changed;
+  }
+  // remember where the cursor line (or the first line in view) sits, and return a function that puts it back there
+  nedAnchor(){
+    const el = this._nedEl, sc = el && el.closest('.ned-body'); if (!sc) return null;
+    const row = sc.querySelector(':scope>.ned-tplrow'), top = Math.max(sc.getBoundingClientRect().top, row ? row.getBoundingClientRect().bottom : 0), sel = window.getSelection();
+    let b = document.activeElement === el && sel.rangeCount && el.contains(sel.getRangeAt(0).startContainer) ? this.nedBlockOf(sel.getRangeAt(0).startContainer) : null;
+    if (b) { const r = b.getBoundingClientRect(); if (r.bottom < top || r.top > sc.getBoundingClientRect().bottom) b = null; }
+    if (!b) b = [].find.call(el.querySelectorAll('p,h1,h2,h3,li,blockquote'), x => x.getBoundingClientRect().top >= top);
+    if (!b) return null; const y = b.getBoundingClientRect().top;
+    return () => { if (b.isConnected) sc.scrollTop += b.getBoundingClientRect().top - y; };
   }
   ncBlock(sp){ const el = this._nedEl; for (let n = sp; n && n !== el; n = n.parentNode) if (n.nodeType === 1 && /^(P|H1|H2|H3|BLOCKQUOTE|LI)$/.test(n.nodeName)) return n; return null; }
   // the cards: one shadow-root card after the paragraph for each open link, in reading order; their text is not part of the note's text
@@ -7396,7 +7432,7 @@ class Component extends DCLogic {
   }
   ncToggle(sp){ this.nedRecord(); if (sp.hasAttribute('data-open')) sp.removeAttribute('data-open'); else sp.setAttribute('data-open', '1'); this.ncRender(); this.nedRecord(); this.nedDirty(true);
     const host = [].slice.call(this._nedEl.querySelectorAll('nc-card')).find(h => h.__sp === sp); if (host) setTimeout(() => { try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }, 40); }
-  ncAll(on){ this.nedRecord(); this.ncLinks().forEach(sp => { if (on) sp.setAttribute('data-open', '1'); else sp.removeAttribute('data-open'); }); this.ncRender(); this.nedRecord(); this.nedDirty(true); }
+  ncAll(on){ const hold = this.nedAnchor(); this.nedRecord(); this.ncLinks().forEach(sp => { if (on) sp.setAttribute('data-open', '1'); else sp.removeAttribute('data-open'); }); this.ncRender(); this.nedRecord(); this.nedDirty(true); if (hold) hold(); }
   // Don't link this: the words stay, as plain text that no link finder touches again
   ncNoLink(sp){ this.nedRecord(); const nl = document.createElement('span'); nl.className = 'nolk'; nl.setAttribute('data-name', sp.textContent || ''); nl.textContent = sp.textContent || ''; sp.parentNode.replaceChild(nl, sp); this.ncRender(); this.nedRecord(); this.nedDirty(true); this.toast('\u201C' + nl.textContent + '\u201D stays plain text'); }
   ncNoLinkAll(sp){
@@ -7426,10 +7462,21 @@ class Component extends DCLogic {
       const path = ev.composedPath(), host = path.find(n => n && n.nodeName === 'NC-CARD'), quick = Date.now() - s.at < 500;
       if (host) { ev.preventDefault(); if (quick) this.ncCardClick(ev, host.__sp); return; }
       if (this._ncHeld && Date.now() - this._ncHeld < 900) { ev.preventDefault(); return; }
-      const sp = quick && this.nedLinkAt(s.x, s.y); if (sp) { ev.preventDefault(); this.ncMenu(sp, false); }
+      const sp = quick && this.nedLinkAt(s.x, s.y); if (sp) { ev.preventDefault(); this.ncMenu(sp, false); return; }
+      if (quick && this.nedGapTap(path[0], s.y)) ev.preventDefault();
     }, { passive: false });
+    el.addEventListener('click', ev => { if (this.nedGapTap(ev.target, ev.clientY)) ev.preventDefault(); });
     el.addEventListener('mousedown', ev => { if (ev.composedPath().some(n => n && n.nodeName === 'NC-CARD') || this.nedLinkAt(ev.clientX, ev.clientY)) ev.preventDefault(); });
     el.addEventListener('beforeinput', ev => this.nedGuard(ev));
+  }
+  nedGapTap(box, y){
+    const el = this._nedEl; if (!el || !box || !(box === el || (box.classList && box.classList.contains('ntpl')))) return false;
+    let above = null; [].forEach.call(box.children, c => { if (c.getBoundingClientRect().bottom <= y + 2) above = c; });
+    if (above && above.nodeName === 'SECTION') above = above.lastElementChild;
+    if (!above || above.nodeName !== 'NC-CARD') return false;
+    const next = above.nextElementSibling; if (next && !/^(H[1-6]|SECTION)$/.test(next.nodeName)) return false;
+    this.nedRecord(); const p = document.createElement('p'); p.innerHTML = '<br>'; above.parentNode.insertBefore(p, next);
+    el.focus({ preventScroll: true }); this.nedPutCaret(p, 0); this.nedRecord(); this.nedDirty(true); requestAnimationFrame(() => this.nedReveal()); return true;
   }
   // Backspace at the start of the first line under a template heading must not pull that line into the heading
   nedGuard(ev){
