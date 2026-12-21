@@ -204,9 +204,10 @@ with sync_playwright() as pw:
   nav=p.evaluate("""() => {
    const n=performance.getEntriesByType('navigation')[0];
    const f=performance.getEntriesByName('first-contentful-paint')[0];
-   return {dom_ms:Math.round(n.domContentLoadedEventEnd),ttfb_ms:Math.round(n.responseStart),fcp_ms:f?Math.round(f.startTime):null,worker_ms:Math.round(n.workerStart)};
+   return {dom_ms:n?Math.round(n.domContentLoadedEventEnd):null,ttfb_ms:n?Math.round(n.responseStart):null,fcp_ms:f?Math.round(f.startTime):null,worker_ms:n?Math.round(n.workerStart):null};
   }""")
   nav_results.append(dict(nav,home_visible_ms=elapsed))
+  print('QA SPEED OFFLINE RELOAD SINGLE ' + json.dumps(nav_results[-1]),flush=True)
  print('QA SPEED OFFLINE RELOAD ' + json.dumps(nav_results),flush=True)
  # Create a new reader note offline after opening a cached chapter.
  p.locator('.hqc').get_by_role('button',name='Continue',exact=True).click()
