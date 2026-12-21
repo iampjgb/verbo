@@ -3482,7 +3482,7 @@ class Component extends DCLogic {
     try { const hh = await VDB.get('meta', 'hls'); if (hh && hh.length) { const have = {}; (this.state.hls || []).forEach(x => { have[x.id] = 1; }); this.setState({ hls: hh.filter(x => !have[x.id]).concat(this.state.hls || []) }); } } catch (e) {}
     try { const tp = await VDB.get('meta', 'ntpls'); if (Array.isArray(tp)) this.setState({ ntpls: tp }); const tpp = await VDB.get('meta', 'ntplPrefs'); if (tpp) this.setState({ ntplPrefs: tpp }); } catch (e) {}
     try { const tt = await VDB.get('meta', 'ntrash'); if (Array.isArray(tt)) this.setState({ ntrash: tt.filter(x => Date.now() - (x.deletedAt || 0) < 30 * 864e5) }); } catch (e) {}
-    let allN = null; try { allN = await VDB.get('meta', 'notes'); if (Array.isArray(allN) || allN === undefined) { let NN = Array.isArray(allN) ? allN : []; try { const dr = JSON.parse(localStorage.getItem('verbo-ned-draft') || 'null'); if (dr && dr.e && ((dr.body || '').trim() || (dr.e.title || '').trim())) { const old = NN.find(n => n.id === dr.e.id); if (!old || (old.updatedAt || 0) < dr.at - 50 || (old.body || '') !== dr.body && !old.updatedAt) { const own = (dr.e.title || '').trim(); const nt = Object.assign({}, old || {}, dr.e, { html: dr.html, body: dr.body, title: own || dr.body.split('\n')[0].slice(0, 60), autoTitle: !own, when: 'Just now', updatedAt: dr.at, createdAt: (old && old.createdAt) || dr.at }); NN = [nt].concat(NN.filter(n => n.id !== dr.e.id)); } } if (NN !== allN && dr && dr.e) { try { await VDB.put('meta','notes',NN); localStorage.removeItem('verbo-ned-draft'); } catch(x) { if(isDevN(dr.e)) (this._dvFailed||(this._dvFailed=new Set())).add(dr.e.id); } } else if (Array.isArray(allN)) localStorage.removeItem('verbo-ned-draft'); } catch (x) {} this.setState({ notes: NN }); } } catch (e) {}
+    let allN = null; try { allN = await VDB.get('meta', 'notes'); if (Array.isArray(allN) || allN === undefined) { let NN = Array.isArray(allN) ? allN : []; this._nSeen = new Set(NN.map(n => n && n.id)); let binned = []; try { binned = (await VDB.get('meta', 'ntrash')) || []; } catch (x) {} try { const dr = JSON.parse(localStorage.getItem('verbo-ned-draft') || 'null'); if (dr && dr.e && !binned.some(x => x.id === dr.e.id) && ((dr.body || '').trim() || (dr.e.title || '').trim())) { const old = NN.find(n => n.id === dr.e.id); if (!old || (old.updatedAt || 0) < dr.at - 50 || (old.body || '') !== dr.body && !old.updatedAt) { const own = (dr.e.title || '').trim(); const nt = Object.assign({}, old || {}, dr.e, { html: dr.html, body: dr.body, title: own || dr.body.split('\n')[0].slice(0, 60), autoTitle: !own, when: 'Just now', updatedAt: dr.at, createdAt: (old && old.createdAt) || dr.at }); NN = [nt].concat(NN.filter(n => n.id !== dr.e.id)); } } if (NN !== allN && dr && dr.e) { try { await VDB.put('meta','notes',NN); localStorage.removeItem('verbo-ned-draft'); } catch(x) { if(isDevN(dr.e)) (this._dvFailed||(this._dvFailed=new Set())).add(dr.e.id); } } else if (Array.isArray(allN)) localStorage.removeItem('verbo-ned-draft'); } catch (x) {} this.setState({ notes: NN }); } } catch (e) {}
     if (!Array.isArray(allN)) try { const nn = await VDB.get('meta', 'wnotes'); if (nn && nn.length) { const have = {}; this.state.notes.forEach(x => { have[x.id] = 1; }); this.setState({ notes: nn.filter(x => !have[x.id]).concat(this.state.notes) }); } } catch (e) {}
     try { const bb = await VDB.get('meta', 'bms'); if (bb && bb.length) { const have = {}; (this.state.bms || []).forEach(x => { have[x.id] = 1; }); this.setState({ bms: bb.filter(x => !have[x.id]).concat(this.state.bms || []) }); } } catch (e) {}
     this._luLoaded = true; this._lastBM = this.state.bms; this._lastLU = this.state.libUser; this._lastHL = this.state.hls; this._lastN = this.state.notes;
@@ -4623,7 +4623,9 @@ class Component extends DCLogic {
   qnSave(){
     const s = this.state, n = s.qn; if (!n) return null;
     const el = this._qnEl, text = String(el ? el.value : (n.body || '')).replace(/\s+$/, ''), exists = (s.notes || []).some(x => x.id === n.id);
-    if (!text.trim()) { if (exists) this.setState({ notes: s.notes.filter(x => x.id !== n.id), qnStatus: '' }); return null; }
+    if (!this._qnOpen || this._qnOpen.id !== n.id) this._qnOpen = (s.notes || []).find(x => x.id === n.id) || { id: n.id };
+    if (!text.trim()) { if (exists) { const g = this.nedBin(n.id, this._qnOpen); if (g) this._qnGone = g; this.setState({ qnStatus: '' }); } return null; }
+    this._qnGone = null; if (this._emptied && this._emptied.has(n.id)) { this._emptied.delete(n.id); this.setState({ ntrash: (s.ntrash || []).filter(x => x.id !== n.id) }); }
     const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const html = text.split('\n').map(l => '<p>' + (l ? esc(l) : '<br>') + '</p>').join('');
     const own = n.autoTitle ? '' : (n.title || '').trim(), old = (s.notes || []).find(x => x.id === n.id) || {};
@@ -4633,7 +4635,7 @@ class Component extends DCLogic {
     return note;
   }
   qnClose(full){
-    clearTimeout(this._qnT); const n = this.qnSave() || null, base = this.state.qn; this._qnEl = null;
+    clearTimeout(this._qnT); const n = this.qnSave() || null, base = this.state.qn; this._qnEl = null; this._qnOpen = null; if (this._qnGone) { this.nedBinToast(this._qnGone); this._qnGone = null; }
     this.setState({ overlay: null, qn: null, sel: null, qnTagOn: false });
     if (full) this.push('note', { edit: Object.assign({}, n || base) });
   }
@@ -6357,7 +6359,7 @@ class Component extends DCLogic {
   ntbPin(id){ const p = this.ntbPrefs(), on = p.pins.indexOf(id) >= 0; this.ntbSetPrefs({ pins: on ? p.pins.filter(x => x !== id) : p.pins.concat(id) }); }
   ntbOpen(o){
     // o: { id } to edit a user template, { from: tpl } to duplicate, { parts } from a note
-    if (this._nedEl && this.state.edit) this.nedSave(true);
+    if (this.nedLive()) this.nedSave(true);
     let ed;
     if (o.id) { const u = (this.state.ntpls || []).find(x => x.id === o.id); if (!u) return; ed = { id: u.id, name: u.name, show: u.show || 'both', parts: JSON.parse(JSON.stringify(u.parts || [])), sel: -1, isNew: false }; }
     else if (o.from) ed = { id: null, name: o.from.name + ' (my version)', show: o.from.g === 'books' ? 'books' : 'both', parts: this.ntbFromHtml(o.from.html), sel: -1, isNew: true };
@@ -6497,14 +6499,14 @@ class Component extends DCLogic {
     if (!e.body && !e.html && !e.title && !this._nedFocused) { this._nedFocused = e.id; setTimeout(() => { if (!el.isConnected) return; try { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (err) {} const t = document.getElementById('vb-kb'); if (t) t.remove(); }, 60); }
     if (this._nedFocused && this._nedFocused !== e.id) this._nedFocused = null;
     if (!el.innerHTML.trim()) el.innerHTML = '<p><br></p>';
-    host.appendChild(el); this._nedEl = el;
+    host.appendChild(el); this._nedEl = el; this._nedOpen = (this.state.notes || []).find(n => n.id === e.id) || null;
     if (e.autoTitle) setTimeout(() => { const ed = this.state.edit; if (ed && ed.id === e.id && ed.autoTitle) this.setState({ edit: Object.assign({}, ed, { title: '', autoTitle: false }) }); }, 0);
     setTimeout(() => this.setState({ nedStatus: this._dvFailed && this._dvFailed.has(e.id) ? 'Not saved' : (e.html || e.body) ? 'Saved' : '', nedAa: false, nedMenu: false, nedTplSheet: false, nedAct: {}, nedHistAt: '0:1', nedPick: null }), 0);
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (x) {}
     this._nedHist = { list: [{ html: el.innerHTML, off: 0 }], at: 0 };
     this._nedLast = el.innerHTML;
     el.addEventListener('input', () => { try { const ed0 = this.state.edit; if (ed0) localStorage.setItem('verbo-ned-draft', JSON.stringify({ e: ed0, html: el.innerHTML, body: this.nedText(el), at: Date.now() })); } catch (x) {} this.nedWrap(); this.nedRefSync(); this.nedEntSync(); this.nedLinkCaret(); this.nedTidyChk(); this.ncSyncSpans(); this.nedDirty(); clearTimeout(this._nedEntT); this._nedEntT = setTimeout(() => { this.nedEntLink(false); this.ncWordLink(false); }, 500); });
-    if (!this._nedHideH) { this._nedHideH = () => { if (this._nedEl && this.state.edit) { this.nedSave(true); if (this._nedPend && !isDevN(this.state.edit)) VDB.put('meta', 'notes', this._nedPend).catch(() => {}); } }; document.addEventListener('visibilitychange', () => { if (document.hidden) this._nedHideH(); }); window.addEventListener('pagehide', this._nedHideH); }
+    if (!this._nedHideH) { this._nedHideH = () => { if (this.nedLive()) { this._nedPend = null; this._nedHiding = true; try { this.nedSave(true); } finally { this._nedHiding = false; } if (this._nedPend && this.state.edit && !isDevN(this.state.edit)) VDB.put('meta', 'notes', this._nedPend).catch(() => {}); } }; document.addEventListener('visibilitychange', () => { if (document.hidden) this._nedHideH(); }); window.addEventListener('pagehide', this._nedHideH); }
     el.addEventListener('keydown', ev => this.nedKey(ev));
     el.addEventListener('paste', ev => { const cd = ev.clipboardData; if (!cd) return; const h = cd.getData('text/html'); if (!h) return; ev.preventDefault(); try { document.execCommand('insertHTML', false, nedClean(h, true)); } catch (x) {} });
     el.addEventListener('click', ev => this.nedClick(ev));
@@ -6566,6 +6568,20 @@ class Component extends DCLogic {
     const out = []; el.querySelectorAll('h1,h2,h3,p,li,blockquote,div').forEach(b => { if (b.closest('.ntpl-h') || b.querySelector('p,li,h1,h2,h3,blockquote,div')) return; const t = (b.textContent || '').trim(); if (t) out.push(t); });
     return out.join('\n');
   }
+  nedLive(){ return !!(this._nedEl && this._nedEl.isConnected && this.state.edit && this._nedId === this.state.edit.id); }
+  // An emptied note goes to Recently deleted with the fullest copy we have, never straight out of existence.
+  nedBin(id, opened){
+    const s = this.state, cur = (s.notes || []).find(n => n.id === id); if (!cur) return null;
+    const best = opened && opened.id === id && (cur.body || '').length * 2 < (opened.body || '').length ? opened : cur;
+    const keep = !!((best.body || '').trim() || (best.html || '').match(/<(img|figure|hr)/));
+    const out = { notes: s.notes.filter(n => n.id !== id) };
+    if (keep) { out.ntrash = [Object.assign({}, best, { deletedAt: Date.now() })].concat((s.ntrash || []).filter(x => x.id !== id)); (this._emptied || (this._emptied = new Set())).add(id); }
+    this.setState(out); return keep ? best : null;
+  }
+  nedBinToast(note){
+    if (!note) return;
+    this.toastAct('Empty note moved to Recently deleted', 'Undo', () => { if (this._emptied) this._emptied.delete(note.id); this.setState({ notes: [note].concat((this.state.notes || []).filter(n => n.id !== note.id)), ntrash: (this.state.ntrash || []).filter(x => x.id !== note.id) }); this.toast('Note restored'); });
+  }
   nedSave(fin, complete){
     const el = this._nedEl, s = this.state, e = s.edit; if (!e) return;
     if (fin && this._nedId === e.id) { const was = (this._nedOpenHtml || '') + (this._nedNew || []).map(id => ' data-file="' + id + '"').join(''); this._nedOpenHtml = ''; this._nedNew = []; if (was) setTimeout(() => this.nedGcLater([{ html: was }]), 0); }
@@ -6573,7 +6589,8 @@ class Component extends DCLogic {
     if (el && this._nedId === e.id) { if (el.querySelector('figure.natt [src]')) { const cl = el.cloneNode(true); cl.querySelectorAll('figure.natt [src]').forEach(m => m.removeAttribute('src')); cl.querySelectorAll('.natt-miss').forEach(m => m.remove()); html = cl.innerHTML; } else html = el.innerHTML; html = html.replace(/<nc-card\b[^>]*>\s*<\/nc-card>/g, ''); if (html === '<br>') html = ''; body = this.nedText(el); }
     clearTimeout(this._nedSaveT);
     const exists = s.notes.some(n => n.id === e.id), blank = !body.trim() && !(e.title || '').trim() && !e.quote && !(el && el.querySelector('hr,figure'));
-    if (blank) { if (isDevN(e)) { if (!exists) return Promise.resolve(true); } else { if (exists) this.setState({ notes: s.notes.filter(n => n.id !== e.id), nedStatus: '' }); else if (s.nedStatus) this.setState({ nedStatus: '' }); return; } }
+    if (blank) { if (isDevN(e)) { if (!exists) return Promise.resolve(true); } else { if (exists && fin && !this._nedHiding) this.nedBinToast(this.nedBin(e.id, this._nedOpen)); if (s.nedStatus) this.setState({ nedStatus: '' }); return; } }
+    if (!exists && (s.ntrash || []).some(x => x.id === e.id)) { if (!(this._emptied && this._emptied.has(e.id))) return Promise.resolve(true); this._emptied.delete(e.id); this.setState({ ntrash: s.ntrash.filter(x => x.id !== e.id) }); }
     const ed = Object.assign({}, e, { html: html, body: body }, isDevN(e) && complete ? {completedAt:e.completedAt||Date.now()} : {});
     const own = (e.title || '').trim(), note = Object.assign({}, ed, { title: own || body.split('\n')[0].slice(0, 60) || 'Untitled note', autoTitle: !own, when: 'Just now', updatedAt: Date.now(), createdAt: ((s.notes.find(n => n.id === e.id) || {}).createdAt) || e.createdAt || Date.now() });
     const notes = [note].concat(s.notes.filter(n => n.id !== e.id)); this._nedPend = notes;
@@ -8294,7 +8311,7 @@ class Component extends DCLogic {
           nedTplSheet: !!s.nedTplSheet, nedTplBtn: () => this.nedTplBtn(), nedTplMenu: !!s.nedTplMenu, nedTplMenuClose: () => this.setState({ nedTplMenu: false }), nedTplKeep: () => this.nedTplStrip(true), nedTplDrop: () => this.nedTplStrip(false), nedTplOpen: () => this.setState({ nedTplMenu: false, nedTplSheet: true, nedMenu: false, nedTplPrev: null, nedTplQ: '' }), nedTplClose: () => this.setState({ nedTplSheet: false, nedTplPrev: null }),
           nedTplCtx: refOk ? 'For ' + (srcName || e.ref) : 'Pick a layout. Your text stays.',
           nedTplGroups: (isWork ? [grp('Pinned', 'pinned'), grp('My templates', 'mine'), grp('For books', 'books'), grp('Start with', 'start'), grp('Study methods', 'study'), grp('Prayer and sermons', 'pray')] : [grp('Pinned', 'pinned'), grp('My templates', 'mine'), grp('Start with', 'start'), grp('Study methods', 'study'), grp('Prayer and sermons', 'pray'), grp('For books', 'books')]).filter(g => g.items.length),
-          nedTplList: !s.nedTplPrev, nedTplQ: s.nedTplQ || '', nedTplQSet: ev => this.setState({ nedTplQ: ev.target.value }), ntbMngGo: () => { if (this._nedEl) this.nedSave(true); this.setState({ nedTplSheet: false }); this.push('ntplMng'); }, ntbNewGo: () => this.ntbOpen({}),
+          nedTplList: !s.nedTplPrev, nedTplQ: s.nedTplQ || '', nedTplQSet: ev => this.setState({ nedTplQ: ev.target.value }), ntbMngGo: () => { if (this.nedLive()) this.nedSave(true); this.setState({ nedTplSheet: false }); this.push('ntplMng'); }, ntbNewGo: () => this.ntbOpen({}),
           ntbFromNote: () => { const el2 = this._nedEl; const parts = el2 ? this.ntbFromHtml(el2.innerHTML) : []; this.ntbOpen({ name: (e.title || e.method || 'My template'), parts: parts.length ? parts : undefined, show: isWork ? 'books' : 'both' }); },
           ...(() => { const pid = s.nedTplPrev, t = pid ? this.ntbAll().find(x => x.id === pid) : null; if (!t) return { nedTplPrevOn: false, setTplPrev: () => {} }; const pinned = prefs.pins.indexOf(t.id) >= 0;
             return { nedTplPrevOn: true, nedTplPrevName: t.name, nedTplPrevPinned: pr(pinned), nedTplPrevPinLabel: (pinned ? 'Unpin ' : 'Pin ') + t.name, nedTplPrevPin: () => this.ntbPin(t.id), setTplPrev: el2 => this.ntbPrevMount(el2), nedTplPrevBack: () => this.setState({ nedTplPrev: null }),
