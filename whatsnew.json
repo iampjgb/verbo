@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-114-safety",
+   "date": "2026-12-21",
+   "title": "Your files and backups are safer",
+   "items": [
+    "Verbo says Ready offline only when every file is really saved. If some couldn\u2019t be downloaded, it says Partly offline, names what\u2019s missing and lets you try again.",
+    "If your phone is out of space, a book you add isn\u2019t shown as saved. Verbo tells you it wasn\u2019t saved and lets you try again.",
+    "A backup that couldn\u2019t read some books or files names them, and your last full backup date stays as it was.",
+    "Restoring a backup shows what was added, what was kept and what failed. A different file with the same name never replaces yours; you get both.",
+    "A backup from a newer Verbo, or from the older Verbo, is not restored by mistake."
+   ]
+  },
+  {
    "v": "v3-proto-113-devotion",
    "date": "2026-12-21",
    "title": "A clearer Devotion experience",
