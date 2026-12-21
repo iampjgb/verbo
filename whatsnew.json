@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-125-plaintemplates",
+   "date": "2026-12-22",
+   "title": "Cleaner devotion templates",
+   "items": [
+    "Templates are now plain headings you write under, with no box around them. Tap the template button to change the template, remove its headings and keep your writing, or remove it all, with Undo.",
+    "People and places in an open verse card can be tapped.",
+    "The date chip is shorter, such as Tue, 22 Dec 2026.",
+    "Future dates can no longer be chosen for a note or started from the calendar."
+   ]
+  },
+  {
    "v": "v3-proto-124-donetyping",
    "date": "2026-12-22",
    "title": "Done typing in notes, and pasted verses in Search",
