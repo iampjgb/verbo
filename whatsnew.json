@@ -2,13 +2,60 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "v3-proto-118-donetyping",
-   "date": "2026-12-21",
+   "v": "v3-proto-122-donetyping",
+   "date": "2026-12-22",
    "title": "Done typing in notes, and pasted verses in Search",
    "items": [
     "Notes have a Done typing button at the right end of the tool bar. It hides the keyboard and the format panel and keeps your note open. The top button now says Close in a note and Finish in a devotion.",
     "Paste a verse into Search and it is understood: 1 Peter 2:9, 1 Pet 2:9-10, I Peter, a dash from a website, a version tag such as (NIV), or a quote that ends with its reference.",
     "The verse card in Search shows every verse of a range and has Copy and Add to note. Copy adds the reference and version."
+   ]
+  },
+  {
+   "v": "v3-proto-121-plans",
+   "date": "2026-12-21",
+   "title": "A clearer Reading plans page",
+   "items": [
+    "Your plan shows this week's days, today's reading with Read and Mark read, and your reminder time.",
+    "Start a plan lists only plans you haven't started, grouped by length.",
+    "Tap a plan to open it in a drawer that slides in from the right. Swipe right or tap Back to close it.",
+    "A new plan shows a preview first and starts only when you tap Start today.",
+    "Tap a day to read it in a drawer first, or tick it to mark it read."
+   ]
+  },
+  {
+   "v": "v3-proto-120-addlink",
+   "date": "2026-12-21",
+   "title": "Add a link now searches everything",
+   "items": [
+    "In notes and devotions, Add a link searches everything in Verbo: verses, people, places, maps, events, topics, Greek and Hebrew words, headings, commentary, your books and your notes.",
+    "It uses the same search and filter pills as the Search page, with results in groups and See all under each.",
+    "Tap a result to add a link. Its card opens under the paragraph, and tapping the link or card opens a drawer first.",
+    "New map and book cards, and links to your other notes. Recent shows what you linked last, of every kind.",
+    "Search has a Maps group too, for the atlas maps.",
+    "Book covers and chapter names are in proper case, and Augustine's author line is fixed."
+   ]
+  },
+  {
+   "v": "v3-proto-119-notedate",
+   "date": "2026-12-21",
+   "title": "Change a note’s date",
+   "items": [
+    "Every note and devotion shows its date under the title. It starts as the day you wrote it.",
+    "Tap the date, or the Date line a template filled in, to pick another day in a drawer with Today, Yesterday and a calendar. Use the day I wrote it puts it back, and Undo is there right after.",
+    "Your devotions and Your notes and marks show that date and sort by it. A devotion moved to another day says when you wrote it."
+   ]
+  },
+  {
+   "v": "v3-proto-118-bookgroups",
+   "date": "2026-12-21",
+   "title": "Bible books grouped by section",
+   "items": [
+    "Go to passage groups the books like a study Bible: Law, History, Poetry and wisdom, Major prophets and Minor prophets, then Gospels, History, Paul’s letters, General letters and Prophecy.",
+    "A row of group chips at the top takes you straight to a group, and the chip of the group you are in lights up as you scroll.",
+    "Books sit two to a row, and a book’s chapters open right under it. While you type, each book shows its group.",
+    "With Ang Dating Biblia or Ang Salita ng Diyos the groups and the testament switch are in Tagalog.",
+    "The Books filter in Search and Where it appears in a word study use the same groups."
    ]
   },
   {
