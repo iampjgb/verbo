@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-116-home",
+   "date": "2026-12-21",
+   "title": "A clearer and customizable Home",
+   "items": [
+    "Continue reading comes first, with a full daily verse and visible Devotion and Memorize cards.",
+    "Explore recent activity, maps, people, places and topics from your current chapter. Edit Home to reorder or hide sections.",
+    "Improved Dark mode contrast, consistent spacing and larger touch targets for Home and Edit Home.",
+    "Reading plan progress and Home preferences are saved on this device; changes that cannot be saved are reported."
+   ]
+  },
+  {
    "v": "v3-proto-115-dvtabs",
    "date": "2026-12-21",
    "title": "Tabs square back at the end on Devotion",
