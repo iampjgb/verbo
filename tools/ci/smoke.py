@@ -116,7 +116,7 @@ with sync_playwright() as pw:
  p.locator('.ned-title').fill('QA Home devotion')
  p.locator('.ned[contenteditable=true]').evaluate("e=>{const q=document.createElement('p');q.textContent='QA reflection only';e.append(q);e.dispatchEvent(new InputEvent('input',{bubbles:true}));}")
  p.wait_for_timeout(1700)
- p.get_by_role('button',name='Done',exact=True).click();p.wait_for_timeout(500)
+ p.get_by_role('button',name='Finish',exact=True).click();p.wait_for_timeout(500)
  reloadhome(p)
  assert p.locator('.hqs').filter(has_text='QA Home devotion').count()==1
  assert p.locator('.hqs').filter(has_text='Done for today').count()==1
