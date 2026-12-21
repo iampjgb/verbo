@@ -235,7 +235,11 @@ with sync_playwright() as pw:
  reflection='QA offline reflection only Ελληνικά עברית'
  p.locator('.ned[contenteditable=true]').evaluate("""(e,t)=>{const q=document.createElement('p');q.textContent=t;e.append(q);e.dispatchEvent(new InputEvent('input',{bubbles:true}));}""",reflection)
  p.wait_for_timeout(1700) # same editor autosave settling interval as baseline smoke
- p.get_by_role('button',name='Done',exact=True).click()
+ # The concurrent devotion-template release renamed Done to Finish; target the
+ # actual editor completion control while accepting either supported label.
+ complete=p.locator('.ned-done')
+ assert complete.inner_text().strip() in ('Done','Finish')
+ complete.click()
  durable_note(reflection)
  offline_home()
  dev_times=[]; notes_times=[]
