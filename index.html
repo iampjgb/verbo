@@ -6519,7 +6519,7 @@ class Component extends DCLogic {
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (x) {}
     this._nedHist = { list: [{ html: el.innerHTML, off: 0 }], at: 0 };
     this._nedLast = el.innerHTML;
-    el.addEventListener('input', () => { try { const ed0 = this.state.edit; if (ed0) localStorage.setItem('verbo-ned-draft', JSON.stringify({ e: ed0, html: el.innerHTML, body: this.nedText(el), at: Date.now() })); } catch (x) {} this.nedWrap(); this.nedRefSync(); this.nedEntSync(); this.nedLinkCaret(); this.nedTidyChk(); this.ncSyncSpans(); this.nedDirty(); clearTimeout(this._nedEntT); this._nedEntT = setTimeout(() => { this.nedEntLink(false); this.ncWordLink(false); }, 500); });
+    el.addEventListener('input', () => { try { const ed0 = this.state.edit; if (ed0) localStorage.setItem('verbo-ned-draft', JSON.stringify({ e: ed0, html: el.innerHTML, body: this.nedText(el), at: Date.now() })); } catch (x) {} this.nedWrap(); this.nedRefSync(); this.nedEntSync(); this.nedLinkCaret(); this.nedTidyChk(); this.ncSyncSpans(); this.nedDirty(); requestAnimationFrame(() => this.nedReveal()); clearTimeout(this._nedEntT); this._nedEntT = setTimeout(() => { this.nedEntLink(false); this.ncWordLink(false); }, 500); });
     if (!this._nedHideH) { this._nedHideH = () => { if (this.nedLive()) { this._nedPend = null; this._nedHiding = true; try { this.nedSave(true); } finally { this._nedHiding = false; } if (this._nedPend && this.state.edit && !isDevN(this.state.edit)) VDB.put('meta', 'notes', this._nedPend).catch(() => {}); } }; document.addEventListener('visibilitychange', () => { if (document.hidden) this._nedHideH(); }); window.addEventListener('pagehide', this._nedHideH); }
     el.addEventListener('keydown', ev => this.nedKey(ev));
     el.addEventListener('paste', ev => { const cd = ev.clipboardData; if (!cd) return; const h = cd.getData('text/html'); if (!h) return; ev.preventDefault(); try { document.execCommand('insertHTML', false, nedClean(h, true)); } catch (x) {} });
@@ -6527,8 +6527,8 @@ class Component extends DCLogic {
     el.addEventListener('focus', () => { if (!this.state.nedFocus) this.setState({ nedFocus: true }); });
     el.addEventListener('blur', () => { if(!el.isConnected || this._nedEl!==el || this.state.stack[this.state.stack.length-1]!=='note')return; const sl = window.getSelection(); if (sl && sl.rangeCount && el.contains(sl.getRangeAt(0).startContainer)) this._nedRange = sl.getRangeAt(0).cloneRange(); setTimeout(() => { if (document.activeElement !== el && this.state.nedFocus) this.setState({ nedFocus: false }); }, 120); this.nedLinkify(true); this.nedEntLink(true); this.ncWordLink(true); });
     if (!this._nedSel) { this._nedSel = () => { const el2 = this._nedEl, sel = window.getSelection(); if (el2 && sel && sel.rangeCount && el2.contains(sel.getRangeAt(0).startContainer)) { this._nedRange = sel.getRangeAt(0).cloneRange(); this.nedState(); } }; document.addEventListener('selectionchange', this._nedSel); }
-    if (!this._nedVV && window.visualViewport) { this._nedVV = () => { const vv = window.visualViewport, kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); const R = document.documentElement, a = document.activeElement; R.style.setProperty('--ned-kb', (kb > 60 ? kb : 0) + 'px'); this._vvMax = Math.max(this._vvMax || 0, vv.height, window.innerHeight); const open = !!(a && a.closest && a.closest('.ned-page') && (a.isContentEditable || a.nodeName === 'INPUT')) && this._vvMax - vv.height > 150; R.style.setProperty('--ned-vvt', vv.offsetTop + 'px'); R.style.setProperty('--ned-vvh', vv.height + 'px'); R.classList.toggle('ned-kbopen', open); }; window.visualViewport.addEventListener('resize', this._nedVV); window.visualViewport.addEventListener('scroll', this._nedVV); }
-    this.nedLinkify(true); this.ncHoldWire(el); this.ncMenuClose(); this.ncWordLink(true); this.ncRender();
+    if (!this._nedVV && window.visualViewport) { this._nedVV = () => { const vv = window.visualViewport, kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); const R = document.documentElement, a = document.activeElement; R.style.setProperty('--ned-kb', (kb > 60 ? kb : 0) + 'px'); this._vvMax = Math.max(this._vvMax || 0, vv.height, window.innerHeight); const open = !!(a && a.closest && a.closest('.ned-page') && (a.isContentEditable || a.nodeName === 'INPUT')) && this._vvMax - vv.height > 150; R.style.setProperty('--ned-vvt', vv.offsetTop + 'px'); R.style.setProperty('--ned-vvh', vv.height + 'px'); R.classList.toggle('ned-kbopen', open); if (open) { clearTimeout(this._revT); this._revT = setTimeout(() => this.nedReveal(), 80); } }; window.visualViewport.addEventListener('resize', this._nedVV); window.visualViewport.addEventListener('scroll', this._nedVV); }
+    this.nedLinkify(true); this.ncHoldWire(el); this.nedTapWire(el); this.ncMenuClose(); this.ncWordLink(true); this.ncRender();
     this.nedFact().then(fx => { if (fx && this._nedEl === el) { this.nedEntLink(true); this.ncRender(); } });
     this.nedHydrate();
     if (e.tplAuto && e.tplAuto !== 'b:blank' && !(el.textContent || '').trim()) { const tp = this.ntbAll().find(x => x.id === e.tplAuto); setTimeout(() => { if (tp && this._nedEl === el && !(el.textContent || '').trim()) { this.nedApplyTpl(tp); const ed = this.state.edit; if (ed && ed.id === e.id) this.setState({ edit: Object.assign({}, ed, { tplAuto: null }) }); } }, 30); }
@@ -6705,7 +6705,7 @@ class Component extends DCLogic {
     const dr = t.closest && t.closest('figure.ndraw'); if (dr && el.contains(dr)) { ev.preventDefault(); if (!dr.getAttribute('data-file')) dr.setAttribute('data-file', this.nedFileId()); this.nedDrawOpen(dr); return; }
     const ndt = t.closest && t.closest('span.ndt'); if (ndt && el.contains(ndt)) { ev.preventDefault(); this.nedDtOpen(); return; }
     if (this._ncHeld && Date.now() - this._ncHeld < 900) { ev.preventDefault(); return; }
-    const lk = t.closest && t.closest('span.ref,span.ent,span.amb,span.word,span.topic'); if (lk && el.contains(lk) && !lk.closest('.nolk')) { ev.preventDefault(); el.blur(); this.ncMenu(lk, false); return; }
+    const lk = this.nedLinkAt(ev.clientX, ev.clientY) || (t.closest && t.closest('span.ref,span.ent,span.amb,span.word,span.topic')); if (lk && el.contains(lk) && !lk.closest('.nolk')) { ev.preventDefault(); this.ncMenu(lk, false); return; }
     const li = t.closest && t.closest('ul.chk > li'); if (li && el.contains(li)) { const b = li.getBoundingClientRect(); if (ev.clientX - b.left < 30) { ev.preventDefault(); this.nedRecord(); li.setAttribute('data-done', li.getAttribute('data-done') === '1' ? '0' : '1'); this.nedRecord(); this.nedDirty(true); } }
   }
   nedCaret(){ const sel = window.getSelection(); if (!sel || !sel.rangeCount) return null; const r = sel.getRangeAt(0); return { n: r.startContainer, o: r.startOffset, c: r.collapsed }; }
@@ -7409,6 +7409,50 @@ class Component extends DCLogic {
     this.setState({ edit: Object.assign({}, this.state.edit, patch) }); this.ncRender(); this.nedRecord(); this.nedDirty(true); this.toast('\u201C' + nm + '\u201D stays plain text in this note');
   }
   ncRelink(sp){ this.nedRecord(); const p = sp.parentNode; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); this.nedLinkify(true); this.nedEntLink(true); this.ncWordLink(true); this.ncRender(); this.nedRecord(); this.nedDirty(true); }
+  // the link under a tap, or a hair above or below it, so a near miss never drops the cursor between its letters
+  nedLinkAt(x, y){
+    const el = this._nedEl; if (!el) return null; let best = null, bd = 99;
+    el.querySelectorAll('span.ref,span.ent,span.amb,span.word,span.topic').forEach(sp => { if (sp.closest('.nolk,.ntpl-h')) return;
+      [].forEach.call(sp.getClientRects(), r => { const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom); if (dx <= 2 && dy <= 6 && dx + dy < bd) { bd = dx + dy; best = sp; } }); });
+    return best;
+  }
+  // taps on links and verse cards are handled here, before the editor can take focus or move the cursor
+  nedTapWire(el){
+    let st = null;
+    el.addEventListener('touchstart', ev => { const p = ev.touches[0], sc = el.closest('.ned-body'); st = ev.touches.length === 1 ? { x: p.clientX, y: p.clientY, at: Date.now(), sc: sc, top: sc ? sc.scrollTop : 0 } : null; }, { passive: true });
+    el.addEventListener('touchmove', ev => { const p = ev.touches[0]; if (st && Math.hypot(p.clientX - st.x, p.clientY - st.y) > 10) st = null; }, { passive: true });
+    el.addEventListener('touchend', ev => {
+      const s = st; st = null; if (!s || !ev.cancelable || (s.sc && Math.abs(s.sc.scrollTop - s.top) > 2)) return;
+      const path = ev.composedPath(), host = path.find(n => n && n.nodeName === 'NC-CARD'), quick = Date.now() - s.at < 500;
+      if (host) { ev.preventDefault(); if (quick) this.ncCardClick(ev, host.__sp); return; }
+      if (this._ncHeld && Date.now() - this._ncHeld < 900) { ev.preventDefault(); return; }
+      const sp = quick && this.nedLinkAt(s.x, s.y); if (sp) { ev.preventDefault(); this.ncMenu(sp, false); }
+    }, { passive: false });
+    el.addEventListener('mousedown', ev => { if (ev.composedPath().some(n => n && n.nodeName === 'NC-CARD') || this.nedLinkAt(ev.clientX, ev.clientY)) ev.preventDefault(); });
+    el.addEventListener('beforeinput', ev => this.nedGuard(ev));
+  }
+  // Backspace at the start of the first line under a template heading must not pull that line into the heading
+  nedGuard(ev){
+    if (!/^delete.*Backward$/.test(ev.inputType || '')) return;
+    const el = this._nedEl, sel = window.getSelection(); if (!el || !sel.rangeCount) return;
+    const r = sel.getRangeAt(0); if (!r.collapsed) return;
+    let b = this.ncBlock(r.startContainer); if (!b || !b.closest('section.ntpl') || /^H[1-6]$/.test(b.nodeName)) return;
+    const pre = document.createRange(); pre.selectNodeContents(b); pre.setEnd(r.startContainer, r.startOffset);
+    if (pre.toString().replace(/\u200B/g, '') || pre.cloneContents().querySelector('img,br + *')) return;
+    if (b.nodeName === 'LI') { if (b.previousElementSibling) return; b = b.parentNode; }
+    let p = b.previousElementSibling; while (p && p.nodeName === 'NC-CARD') p = p.previousElementSibling;
+    if (!p || /^H[1-6]$/.test(p.nodeName) || p.classList.contains('ntpl-h')) ev.preventDefault();
+  }
+  // with the keyboard up, keep the cursor line between the pinned row and the tool bar
+  nedReveal(){
+    const el = this._nedEl; if (!el || document.activeElement !== el || !document.documentElement.classList.contains('ned-kbopen')) return;
+    const sc = el.closest('.ned-body'), sel = window.getSelection(); if (!sc || !sel.rangeCount) return;
+    const r = sel.getRangeAt(0); if (!r.collapsed || !el.contains(r.startContainer)) return;
+    let b = r.getClientRects()[0];
+    if (!b || !b.height) { let n = r.startContainer; if (n === el) n = el.childNodes[r.startOffset] || el.lastChild; if (n && n.nodeType !== 1) n = n.parentNode; if (!n) return; b = n.getBoundingClientRect(); }
+    const s = sc.getBoundingClientRect(), row = sc.querySelector(':scope>.ned-tplrow'), top = Math.max(s.top, row ? row.getBoundingClientRect().bottom : 0) + 8, bottom = s.bottom - 24;
+    if (b.bottom > bottom) sc.scrollTop += b.bottom - bottom; else if (b.top < top) sc.scrollTop -= top - b.top;
+  }
   // the small menu at a tapped or held word
   ncMenu(sp, hold){
     this.ncMenuClose(); const el = this._nedEl; if (!el || !sp.isConnected) return;
@@ -7431,35 +7475,35 @@ class Component extends DCLogic {
       if (k !== 'ref') rows.push({ t: 'Don\u2019t link \u201C' + nm + '\u201D in this note', ic: 'i-close', go: () => this.ncNoLinkAll(sp) });
       if (many) rows.push(pick);
     }
-    const m = document.createElement('div'); m.className = 'nmenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', nm);
+    const m = document.createElement('div'); m.addEventListener('mousedown', ev => ev.preventDefault()); m.className = 'nmenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', nm);
     rows.forEach(r => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = 'nmr' + (r.pri ? ' pri' : '');
       b.innerHTML = '<svg class="ic' + (r.flip ? ' up' : '') + '" width="20" height="20" aria-hidden="true"><use href="#' + r.ic + '"/></svg><span><span class="nmt">' + this.nedEsc(r.t) + '</span>' + (r.s ? '<span class="nms">' + this.nedEsc(r.s) + '</span>' : '') + '</span>';
       b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); this.ncMenuClose(); r.go(); }); m.appendChild(b); });
     (el.closest('.vb') || document.body).appendChild(m);
     sp.classList.add('nctap'); this._ncMenu = { m: m, sp: sp };
-    const place = () => { if (!sp.isConnected || !m.isConnected) return; const r = sp.getBoundingClientRect(), vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : window.innerHeight, mh = m.offsetHeight, mw = m.offsetWidth, W = window.innerWidth;
+    const place = () => { if (!sp.isConnected || !m.isConnected) return; const r = sp.getBoundingClientRect(), vv = window.visualViewport, box = el.closest('.ned-body'), vh = Math.min(vv ? vv.height + vv.offsetTop : window.innerHeight, box && document.activeElement === el ? box.getBoundingClientRect().bottom : 1e6), mh = m.offsetHeight, mw = m.offsetWidth, W = window.innerWidth;
       let top = r.bottom + 8; if (top + mh > vh - 8 && r.top - mh - 8 > 8) top = r.top - mh - 8; m.style.top = Math.max(8, top) + 'px'; m.style.left = Math.max(12, Math.min(r.left + r.width / 2 - mw / 2, W - mw - 12)) + 'px'; };
     place(); this._ncPlace = place; setTimeout(place, 250);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', place);
     this._ncOut = ev => { if (!m.contains(ev.target)) this.ncMenuClose(); };
     this._ncKey = ev => { if (ev.key === 'Escape') this.ncMenuClose(); };
     setTimeout(() => { document.addEventListener('pointerdown', this._ncOut, true); document.addEventListener('keydown', this._ncKey); }, 0);
-    const sc = el.closest('.ned-body'); if (sc) { this._ncSc = sc; this._ncScH = () => this.ncMenuClose(); sc.addEventListener('scroll', this._ncScH, { passive: true }); }
-    setTimeout(() => { const f = m.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (x) {} }, 30);
+    const sc = el.closest('.ned-body'); if (sc) { this._ncSc = sc; this._ncScH = () => place(); this._ncDrag = () => this.ncMenuClose(); sc.addEventListener('scroll', this._ncScH, { passive: true }); sc.addEventListener('touchmove', this._ncDrag, { passive: true }); sc.addEventListener('wheel', this._ncDrag, { passive: true }); }
+    setTimeout(() => { const f = m.querySelector('button'); if (f && document.activeElement !== el) try { f.focus({ preventScroll: true }); } catch (x) {} }, 30);
   }
   ncMenuClose(){
     const M = this._ncMenu; if (!M) return; this._ncMenu = null;
     if (M.m.isConnected) M.m.remove(); if (M.sp) M.sp.classList.remove('nctap');
     document.removeEventListener('pointerdown', this._ncOut, true); document.removeEventListener('keydown', this._ncKey);
     if (window.visualViewport && this._ncPlace) window.visualViewport.removeEventListener('resize', this._ncPlace);
-    if (this._ncSc) { this._ncSc.removeEventListener('scroll', this._ncScH); this._ncSc = null; }
+    if (this._ncSc) { this._ncSc.removeEventListener('scroll', this._ncScH); this._ncSc.removeEventListener('touchmove', this._ncDrag); this._ncSc.removeEventListener('wheel', this._ncDrag); this._ncSc = null; }
   }
   // touch and hold a link (or a word made plain) for its menu
   ncHoldWire(el){
     let tm = null, sx = 0, sy = 0; const clear = () => { clearTimeout(tm); tm = null; };
     const linkOf = t => t && t.closest && t.closest('span.ref,span.ent,span.amb,span.word,span.topic,span.nolk');
     el.addEventListener('pointerdown', ev => { clear(); if (!ev.isPrimary || ev.button > 0) return; const sp = linkOf(ev.target); if (!sp || !el.contains(sp)) return; sx = ev.clientX; sy = ev.clientY;
-      tm = setTimeout(() => { tm = null; if (!sp.isConnected) return; this._ncHeld = Date.now(); try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} el.blur(); try { window.getSelection().removeAllRanges(); } catch (x) {} this.ncMenu(sp, true); }, 500); });
+      tm = setTimeout(() => { tm = null; if (!sp.isConnected) return; this._ncHeld = Date.now(); try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} if (document.activeElement !== el) { try { window.getSelection().removeAllRanges(); } catch (x) {} } this.ncMenu(sp, true); }, 500); });
     el.addEventListener('pointermove', ev => { if (tm && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) clear(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, clear));
     el.addEventListener('contextmenu', ev => { const sp = linkOf(ev.target); if (!sp || !el.contains(sp)) return; ev.preventDefault(); if (this._ncMenu && this._ncMenu.sp === sp) return; clear(); this._ncHeld = Date.now(); this.ncMenu(sp, true); });
