@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-112-crossrefs",
+   "date": "2026-12-21",
+   "title": "Cross-reference letters in the Bible reader",
+   "items": [
+    "Small lowercase letters show which verses have cross-references. Tap a letter to open Cross-refs directly in Study.",
+    "The letters work in single, split, Compare and word-by-word reading, with no duplicate markers in the second translation.",
+    "Turn Cross-reference markers on or off in Text and display. The setting is remembered, and the letters are not included when copying a verse."
+   ]
+  },
+  {
    "v": "v3-proto-111-notewords",
    "date": "2026-12-21",
    "title": "Tappable words in notes and devotions",
