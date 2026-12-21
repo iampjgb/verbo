@@ -30,7 +30,10 @@ Defined in `THEMES` in the prototype. Three themes: Paper (default), White, Dark
 | ink | #222222 | #222222 | #F2F2F2 | Main text |
 | ink2 | #3D3A37 | #3D3D3D | #DADADA | Secondary text, chip text |
 | muted | #6A625B | #6A6A6A | #B0B0B0 | Labels, hints |
-| line | #EFE8E1 | #EBEBEB | #3A3A3A | Borders, dividers |
+| line | #EFE8E1 | #EBEBEB | #3A3A3A | Decorative dividers only |
+| control | #8A8179 | #818181 | #767676 | Visible outlined controls and field boundaries |
+| danger-tint | #FDECE9 | #FDECE9 | #342120 | Error panels |
+| on-danger | #FFFFFF | #FFFFFF | #121212 | Text on filled destructive controls |
 | chip | #F7F1EB | #F7F7F7 | #262626 | Chip and segmented control fill |
 | primary | #C93458 | #C2304F | #FF7A90 | Buttons, active states, progress |
 | on-primary | #FFFFFF | #FFFFFF | #121212 | Text on primary |
@@ -44,6 +47,14 @@ Defined in `THEMES` in the prototype. Three themes: Paper (default), White, Dark
 | hero, hero-btn | #C93458 | #C2304F | #4A1F2B | Home "Continue reading" card |
 
 Highlight colors (`HL`): gold #FDF0B8, green #D9F0DC, blue #DCE8F8, pink #F9DDE6, purple #E8DFF5. Dark: #4A3F12, #1D3A24, #1D2E47, #45202D, #33264A.
+
+### Contrast and primary-action rules
+
+- Normal text and meaningful labels: at least 4.5:1 against the actual background. Large text and meaningful UI boundaries: at least 3:1. Do not rely on color alone.
+- Use `--control` for outlined pills/chips, input boundaries and switch outlines; `--line` remains a decorative separator. Dark `--control` against `--surface` and `--chip` is 3.67:1 and 3.33:1 respectively.
+- All primary fills pair with `--on-primary`, not fixed white. Dark rose with dark ink is 7.53:1. Filled danger uses `--on-danger`. Error copy uses `--danger` on `--danger-tint` (6.64:1 in Dark). Saved status uses `--ok`, with a text label; avoid claiming save before transaction success.
+- Dark reading text is `--ink`; muted copy is `--muted`. Scripture references, people and places and original words keep their meaning colors and underline styles. In highlights, inherit the reading color.
+- Prefer one dominant primary action per screen. Secondary actions are text or outline actions. Preserve 44px touch areas and visible focus. Validate Paper, White and Dark, and actual rendered component states before release.
 
 ## 3. Link and meaning colors (IN APP, prototype lazy25, December 18, 2026)
 
@@ -116,7 +127,7 @@ Sizes seen in the code: 12, 12.5, 13, 13.5, 14, 14.5, 15, 16, 17, 18, 19, 20, 22
 | List row | `.row` | 52 high, chevron at right |
 | Switch | `.sw` | 46 x 26 |
 | Field | `.field` | 1px line border |
-| Bottom nav | `.navb` | Home, Read, Library, Search, Notes. Active uses primary |
+| Bottom nav | `.navb` | Home, Read, Library, Search, Devotion (24px outline heart). Active uses primary; inactive uses muted. |
 | Toast | `this.toast` | Short, bottom |
 | Progress | `.uprog` | 3px, primary fill |
 
@@ -388,7 +399,7 @@ Where: top row of the center-tap bar. Hidden in the Bible Read tab (it has its o
 - Rows (`.st-row`, 60px): 36px `--chip` tile with the icon in `--ent`, name in `--ent` 600, one-line description in `--muted`, verses on the right in `--ref`.
 - Places map (`.st-map`): `--chip` panel with a light grid, pins 12px `--ent` with a `--surface` ring, labels Inter 12 600, north arrow and scale in `--muted`, Jerusalem as a grey reference pin.
 - Events timeline (`.st-tl`): 2px `--line` spine, this chapter's events with filled `--primary` dots and a `--tint` halo, before and after events hollow and grey. Date line 12px `--muted`, name 16 600, range in `--ref`.
-- Notes tab: dashed "New note on …" button, verse group labels in `--ref` 13 600, note cards (`.card`).
+- Reader notes remain in Library, Your notes and marks. The main tab is Devotion.
 - Every data tab ends with a source line in `--muted` 12.
 
 ## Word by word Greek and Hebrew (Compare)
@@ -501,3 +512,12 @@ Added December 19, 2026.
 - Did you mean card: same card, label "Did you mean Elijah?", one plain sentence, Search pill (primary), profile pill, then a link "Every use of Elias in the KJV ›".
 - Empty Search: the Pick up where you left off card (#B42D4E, white text, white Read pill), Recent, From <chapter>, Try. Chips wrap.
 - Bible results: a two-part switch Best match or Bible order, then book group chips with counts. One X in the search box.
+
+
+## Devotion (approved December 21, 2026)
+
+- One dominant action in the tinted Today card: New devotion, Continue devotion for an unfinished entry, or View today’s devotion for a completed entry. No duplicate filled header button. Scripture reference uses `--ref` with its edition label. The bottom navigation uses a 24px outline heart with the visible Devotion label.
+- Recent entries use date, method chip, reference, title, summary, and Draft/Completed text. View all opens history, with template filters and a secondary New devotion action. Show more for older entries. Existing notes are retained.
+- New devotion uses the shared bottom sheet. Pick today's verse, a single custom Bible verse, or no verse. Choose or search templates, preview the actual template and confirm Use template. Preview never creates an entry. Keep the existing note editor and its research links.
+- Editor: title Devotion; status Saving… then Saved only after the notes transaction completes. Failed writes use the danger panel and Retry save, keep the editor and draft open, and never make Done report success. Back saves a draft; Done records completion after a successful save.
+- All theme components use the contrast rules in section 2; decorative separators are intentionally subtle. No hardcoded white on dark primary or danger fills.
