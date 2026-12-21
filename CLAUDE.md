@@ -170,3 +170,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Pinned note header (added December 22, 2026). With the keyboard up (`html.ned-kbopen`, set from `visualViewport`), `.ned-page` is fixed to the visual viewport so the header can't be pushed off; `.ned-tplrow` is sticky. The iOS accessory bar is already outside the visual viewport: add no extra space under the tool bar.
 
 - Note data safety (added December 22, 2026). Save on hide only when the editor is really open (`nedLive`); never re-add an id that is in Recently deleted; emptied notes are binned, not removed (`nedBin`); loaded ids seed `_nSeen` so a delete isn't merged back.
+
+- Editor taps (added December 22, 2026). Link and verse-card taps are handled on touchend/mousedown (`nedTapWire`, `nedLinkAt`) so the editor keeps its focus and cursor; don't call blur for them. `nedGuard` blocks Backspace into template headings; `nedReveal` keeps the cursor line above the keyboard.
