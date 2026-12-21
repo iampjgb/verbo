@@ -4315,19 +4315,63 @@ class Component extends DCLogic {
   auMeta(v){
     try {
       if (!('mediaSession' in navigator)) return; const s = this.state, ms = navigator.mediaSession;
-      // the lock screen shows the verse being read now: its words on top (a long verse scrolls or is cut there), then its reference and version
+      // the lock screen cover is a copy of the player's verse area (auArt), redrawn when the verse, Focus, text size or reader changes
       // v comes from the caller, because the state may not have changed yet
-      const vv = v || this._auV || s.playV || 1, mk = s.book + '|' + s.ch + '|' + vv + '|' + s.ver; CUR = s.ver; const vt = String(verseText(s.book, s.ch, vv) || '').replace(/\s+/g, ' ').trim();
-      if (this._auMk !== mk) { this._auMk = mk; ms.metadata = new MediaMetadata({ title: vt || s.book + ' ' + s.ch + ':' + vv, artist: s.book + ' ' + s.ch + ':' + vv + ' \u00B7 ' + (VERS[s.ver] || VERS.BSB).ab, album: (VERS[s.ver] || VERS.BSB).name, artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] }); }
-      try { const a = this._au; if (a && this.auMode() === 'rec' && a.duration && isFinite(a.duration) && ms.setPositionState) { ms.setPositionState({ duration: a.duration, playbackRate: a.playbackRate || 1, position: Math.min(a.currentTime, a.duration) }); this._auPs = Date.now(); } } catch (e) {}
+      const vv = v || this._auV || s.playV || 1, rec = this.auMode() === 'rec', foc = this.auFoc(), fs = Math.min(34, Math.max(17, (s.fs || 18) + 5));
+      const who = rec ? (AU_NAR.find(x => x[0] === AU_PREF.nar) || AU_NAR[0])[2] : (() => { const vo = this.auVoice(); return vo ? auVName(vo.name) : 'Phone voice'; })();
+      const mk = s.book + '|' + s.ch + '|' + vv + '|' + s.ver + '|' + (foc ? 1 : 0) + '|' + fs + '|' + who; CUR = s.ver;
+      if (this._auMk !== mk) { this._auMk = mk; const vr = VERS[s.ver] || VERS.BSB, title = bkName(s.book, s.ver) + ' ' + s.ch + ':' + vv, artist = who + ' \u00B7 ' + vr.ab;
+        const set = art => { if (this._auMk !== mk) return; try { ms.metadata = new MediaMetadata({ title: title, artist: artist, album: 'Verbo', artwork: art }); } catch (e) {} };
+        const icon = [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }];
+        if (!ms.metadata) set(icon);
+        this.auArt(vv, foc, fs).then(a => set(a ? [{ src: a.src, sizes: a.n + 'x' + a.n, type: 'image/png' }] : icon)).catch(() => set(icon)); }
+      try { const a = this._au; if (a && rec && a.duration && isFinite(a.duration) && ms.setPositionState) { ms.setPositionState({ duration: a.duration, playbackRate: a.playbackRate || 1, position: Math.min(a.currentTime, a.duration) }); this._auPs = Date.now(); } } catch (e) {}
       ms.playbackState = s.playing ? 'playing' : 'paused';
       if (!this._auMs) { this._auMs = 1;
         ms.setActionHandler('play', () => this.setState({ playing: true }));
         ms.setActionHandler('pause', () => this.setState({ playing: false }));
-        ms.setActionHandler('previoustrack', () => this.setState({ playV: Math.max(1, (this.state.playV || 1) - 1) }));
-        ms.setActionHandler('nexttrack', () => this.setState({ playV: Math.min(this.auVerses().length || 1, (this.state.playV || 1) + 1) }));
+        // back and forward 10 seconds on the lock screen, AirPods and car (December 21, 2026); iPhone shows one pair only, so the track buttons are cleared
+        ms.setActionHandler('seekbackward', d => this.auSkip(-((d && d.seekOffset) || 10)));
+        ms.setActionHandler('seekforward', d => this.auSkip((d && d.seekOffset) || 10));
+        try { ms.setActionHandler('previoustrack', null); ms.setActionHandler('nexttrack', null); } catch (e) {}
         try { ms.setActionHandler('seekto', d => { if (this._au && this.auMode() === 'rec') this._au.currentTime = d.seekTime; }); } catch (e) {} }
     } catch (e) {}
+  }
+  auFoc(){ const fp = this._fPref || (this._fPref = (() => { try { return JSON.parse(localStorage.getItem('verbo-focus') || 'null') || {}; } catch (e) { return {}; } })()); return !!fp.focus; }
+  auSkip(sec){
+    // the recording moves by seconds; a phone voice has no clock, so it moves by a verse
+    const a = this._au;
+    if (a && this.auMode() === 'rec' && a.duration && isFinite(a.duration)) { a.currentTime = Math.min(Math.max(0, a.currentTime + sec), Math.max(0, a.duration - 0.25)); this.auMeta(); return; }
+    const n = this.auVerses().length || 1, v = this.state.playV || 1; this.setState({ playV: Math.min(n, Math.max(1, v + (sec < 0 ? -1 : 1))) });
+  }
+  async auArt(v, foc, fs){
+    // draws the player's verse area as the square lock screen cover: same font, size, colours and fading as page player (.fpage, .fly .fv)
+    const vs = this.auVerses(); if (!vs.length || typeof document === 'undefined') return null;
+    try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('400 ' + fs + 'px Literata'), document.fonts.load('700 12px Inter')]); } catch (e) {}
+    const host = document.createElement('div'); host.className = 'fpage' + (foc ? ' fdark' : ''); host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:10px;visibility:hidden;pointer-events:none';
+    host.innerHTML = '<div class="fly"><button class="fv"><sup>1</sup>a</button><button class="fv on"><sup>1</sup>a</button></div>';
+    const root = document.querySelector('.vb') || document.body; root.appendChild(host); const b = host.querySelectorAll('.fv'), cs = e => getComputedStyle(e);
+    let bg = cs(host).backgroundColor; const mut = cs(b[0]).color, ink = cs(b[1]).color, supM = cs(b[0].firstChild).color, supOn = cs(b[1].firstChild).color; host.remove();
+    if (!bg || /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) bg = foc ? '#121212' : (getComputedStyle(root).getPropertyValue('--bg').trim() || '#fff');
+    const W = 390, k = Math.max(2, Math.min(3, Math.round(window.devicePixelRatio || 2))), n = W * k, c = document.createElement('canvas'); c.width = c.height = n;
+    const g = c.getContext('2d'); if (!g) return null; g.scale(k, k); g.textBaseline = 'middle';
+    const px = 26, maxW = W - px * 2, lh = fs * 1.5, serif = fs + 'px Literata, Georgia, serif', supF = '700 12px Inter, system-ui, sans-serif';
+    const lay = i => { g.font = supF; const sw = g.measureText(String(i)).width + 6; g.font = serif;
+      const words = String(vs[i - 1] || '').replace(/\s+/g, ' ').trim().split(' '); const lines = []; let cur = '';
+      for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && g.measureText(t).width > maxW - (lines.length ? 0 : sw)) { lines.push(cur); cur = w; } else cur = t; }
+      if (cur) lines.push(cur); return { sw: sw, lines: lines, h: lines.length * lh + 20 }; };
+    const draw = (i, y, on) => { const L = lay(i); L.lines.forEach((ln, j) => { const my = y + 10 + j * lh + lh / 2;
+      if (j === 0) { g.font = supF; g.fillStyle = on ? supOn : supM; g.fillText(String(i), px, my - fs * 0.32); }
+      g.font = serif; g.fillStyle = on ? ink : mut; g.fillText(ln, px + (j ? 0 : L.sw), my); }); return L.h; };
+    // where the verse being read sits, as in the player: verse 1 a little below the top, later verses near the top with the one before fading above
+    const y0 = v <= 1 ? 29 : 18; let y = y0 + draw(v, y0, true);
+    for (let i = v + 1; i <= vs.length && y < W; i++) y += draw(i, y, false);
+    let yp = y0; for (let i = v - 1; i >= 1 && yp > 0; i--) { const h = lay(i).h; yp -= h; draw(i, yp, false); }
+    // the player fades the text toward its control bar
+    g.globalCompositeOperation = 'destination-out'; const gr = g.createLinearGradient(0, W * 0.75, 0, W); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = gr; g.fillRect(0, W * 0.75, W, W * 0.25);
+    g.globalCompositeOperation = 'destination-over'; g.fillStyle = bg; g.fillRect(0, 0, W, W);
+    try { return { src: c.toDataURL('image/png'), n: n }; } catch (e) { return null; }
   }
   async auSaved(){ const s = this.state, k = s.book + '|' + s.ch; let on = false; try { const c = await caches.open(AU_CACHE); on = !!(await c.match(auUrl(s.book, s.ch))); } catch (e) {} this.setState({ auHave: Object.assign({}, this.state.auHave || {}, { [k]: on }) }); }
   async auDownload(){
@@ -4371,7 +4415,7 @@ class Component extends DCLogic {
     R.fClose = () => this.back();
     const fp = this._fPref || (this._fPref = (() => { try { return JSON.parse(localStorage.getItem('verbo-focus') || 'null') || {}; } catch (e) { return {}; } })());
     const fs = Math.min(34, Math.max(17, (s.fs || 18) + 5)), foc = !!fp.focus, setFp = o => { this._fPref = Object.assign({}, this._fPref, o); try { localStorage.setItem('verbo-focus', JSON.stringify(this._fPref)); } catch (e) {} this.setState({ _fp: (s._fp || 0) + 1 }); };
-    R.fFs = String(fs); R.fPageCls = 'page fpage' + (foc ? ' fdark' : ''); R.fFocCls = 'fpill' + (foc ? ' on' : ''); R.fFocP = foc ? 'true' : 'false'; R.fFocGo = () => setFp({ focus: !foc });
+    R.fFs = String(fs); R.fPageCls = 'page fpage' + (foc ? ' fdark' : ''); R.fFocCls = 'fpill' + (foc ? ' on' : ''); R.fFocP = foc ? 'true' : 'false'; R.fFocGo = () => { setFp({ focus: !foc }); setTimeout(() => this.auMeta(), 0); };
     R.fPlayA = s.playing ? 'Pause' : 'Play'; R.fPlaying = !!s.playing; R.fPaused = !s.playing; R.fToggle = () => this.setState({ playing: !s.playing });
     R.fPrev = () => this.setState({ playing: true, playV: Math.max(1, (s.playV || 1) - 1) }); R.fNext = () => this.setState({ playing: true, playV: Math.min(n, (s.playV || 1) + 1) });
     const rp = s.repeat || 'off'; R.fRep = rp !== 'off'; R.fRepLbl = { off: 'Loop off', chapter: 'Loop chapter', verse: 'Loop verse' }[rp]; R.fRepCls = rp !== 'off' ? 'fctl on' : 'fctl'; R.fRepGo = () => { this._auLoop = null; this.setState({ repeat: { off: 'chapter', chapter: 'verse', verse: 'off' }[rp] }); };
