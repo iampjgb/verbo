@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-130-safety",
+   "date": "2026-12-22",
+   "title": "Safer saving",
+   "items": [
+    "A note says Saved only after it is really stored, and shows Not saved if the phone refuses.",
+    "Deleting a note keeps what you had just typed.",
+    "A photo or file that finishes late goes to the note you picked it for.",
+    "Attached web files are downloaded, not opened inside Verbo, and restored or pasted text is cleaned more strictly.",
+    "Offline readiness is checked on every start, and large tag lists load faster."
+   ]
+  },
+  {
    "v": "v3-proto-128-keepnotes",
    "date": "2026-12-22",
    "title": "Safer notes",
