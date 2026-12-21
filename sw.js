@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-129-typing';
+const VERSION = 'v3-proto-130-safety';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -48,7 +48,7 @@ self.addEventListener('fetch', e => {
   }
   // opening the app: the saved copy first, so it starts with no internet
   if (req.mode === 'navigate') { e.respondWith(caches.match('./index.html').then(hit => hit || fetch(req)).catch(() => caches.match('./'))); return; }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then(c => plain(cp).then(x => c.put(req, x))); } return r; })).catch(() => caches.match('./index.html')));
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then(c => plain(cp).then(x => c.put(req, x))); } return r; })).catch(() => Response.error()));
 });
 
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });

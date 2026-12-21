@@ -172,3 +172,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Note data safety (added December 22, 2026). Save on hide only when the editor is really open (`nedLive`); never re-add an id that is in Recently deleted; emptied notes are binned, not removed (`nedBin`); loaded ids seed `_nSeen` so a delete isn't merged back.
 
 - Editor taps (added December 22, 2026). Link and verse-card taps are handled on touchend/mousedown (`nedTapWire`, `nedLinkAt`) so the editor keeps its focus and cursor; don't call blur for them. `nedGuard` blocks Backspace into template headings; `nedReveal` keeps the cursor line above the keyboard.
+
+- Audit safety fixes (added December 22, 2026). Ordinary notes wait for the write before Saved; restores pass `bkClean`; only harmless attachment types open inline; the worker never answers a missing file with the app page.

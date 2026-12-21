@@ -159,7 +159,7 @@ T=setTimeout(function(){if(!done)show('Still loading\u2026',false)},8000);
 window.addEventListener('error',function(){if(!done)show('Something went wrong while opening Verbo.',true)});})();</script>
 <script>document.write('<div id="vb-boot" role="status" aria-live="polite" aria-label="Opening Verbo"><svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="112.64" fill="#C93458"/><g transform="translate(71.7 71.7) scale(15.4)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.6c3.2-.8 6.4-.2 9.5 2.2 3.1-2.4 6.3-3 9.5-2.2v12.6c-3.2-.7-6.4-.1-9.5 2.3-3.1-2.4-6.3-3-9.5-2.3Z"/><path d="M7.4 9.6 12 16.2l4.6-6.6"/><\/g><\/svg><p class="nm">Verbo<\/p><div class="bar" aria-hidden="true"><i><\/i><\/div><p class="msg" id="vb-msg" hidden><\/p><button type="button" class="rl" id="vb-reload" hidden onclick="location.reload()">Reload<\/button><\/div>');</script>
 <script>window.__resources = window.__resources || {};</script><script src="./support.js"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(r){if(r.active&&navigator.onLine!==false)r.active.postMessage({type:'warm'})}).catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(r){if(r.active)r.active.postMessage({type:'warm'})}).catch(function(){})})}</script>
 </head>
 <body>
 <x-dc>
@@ -2195,11 +2195,21 @@ const NAV = [['home','Home'],['read','Read'],['library','Library'],['search','Se
 function themeVars(t){ return Object.keys(THEMES[t]).map(k => '--' + k + ':' + THEMES[t][k]).join(';'); }
 function nedClean(html, paste){
   try { const d = new DOMParser().parseFromString('<body>' + (html || '') + '</body>', 'text/html');
-    d.querySelectorAll('script,style,iframe,object,embed,link,meta,base,form,input,textarea,select,frame,frameset,noscript,template').forEach(x => x.remove());
-    d.querySelectorAll('*').forEach(x => { [].slice.call(x.attributes).forEach(a => { const n = a.name.toLowerCase(), v = (a.value || '').trim().toLowerCase();
-      if (n.indexOf('on') === 0 || ((n === 'href' || n === 'src' || n === 'xlink:href' || n === 'action' || n === 'formaction') && /^(javascript|vbscript|data:text)/.test(v.replace(/\s/g, ''))) || (paste && (n === 'style' || n === 'class' || n === 'id' || n.indexOf('data-') === 0))) x.removeAttribute(a.name); });
-      if (x.tagName === 'IMG' && /^https?:/i.test(x.getAttribute('src') || '')) x.remove(); });
+    d.querySelectorAll('script,style,iframe,object,embed,link,meta,base,form,input,textarea,select,frame,frameset,noscript,template,animate,set,animateMotion,animateTransform,foreignObject,math' + (paste ? ',svg' : '')).forEach(x => x.remove());
+    d.querySelectorAll('*').forEach(x => { [].slice.call(x.attributes).forEach(a => { const n = a.name.toLowerCase(), v = (a.value || '').toLowerCase().replace(/[\u0000-\u0020]/g, '');
+      if (n.indexOf('on') === 0 || n === 'srcdoc' || n === 'srcset' || ((n === 'href' || n === 'src' || n === 'xlink:href' || n === 'action' || n === 'formaction') && /^(javascript|vbscript|data:(?!image\/(png|jpe?g|gif|webp)))/.test(v)) || (paste && (n === 'style' || n === 'class' || n === 'id' || n.indexOf('data-') === 0))) x.removeAttribute(a.name); });
+      if (x.tagName === 'IMG' && /^(https?:|\/\/)/i.test((x.getAttribute('src') || '').trim())) x.remove(); });
     return d.body.innerHTML; } catch (e) { return ''; } }
+// keep only the parts of a backup Verbo knows, with records of the right shape
+function bkClean(m){
+  const out = {}, obj = x => !!x && typeof x === 'object' && !Array.isArray(x), str = v => typeof v === 'string' ? v : '';
+  Object.keys(obj(m) ? m : {}).forEach(k => { const v = m[k];
+    if (k === 'notes' || k === 'ntrash' || k === 'wnotes') { if (Array.isArray(v)) out[k] = v.filter(n => obj(n) && (typeof n.id === 'string' || typeof n.id === 'number')).map(n => { const c = Object.assign({}, n, { title: str(n.title), body: str(n.body) }); if ('tags' in c) c.tags = Array.isArray(c.tags) ? c.tags.filter(t => typeof t === 'string') : []; if ('html' in c) c.html = nedClean(str(c.html)); return c; }); }
+    else if (k === 'libUser' || k === 'ntpls') { if (Array.isArray(v)) out[k] = v.filter(obj); }
+    else if ((k === 'hls' || k === 'bms' || k === 'ntplPrefs') && v && typeof v === 'object') out[k] = v;
+  });
+  return out;
+}
 function bookInfo(name){ return D.books.find(b => b[0] === name); }
 function hasText(b, c){ const T = src(); const r = !!(T[b] && T[b][String(c)]); if (!r) need(CUR, b); return r; }
 const SH_SC = {
@@ -2581,6 +2591,7 @@ class Component extends DCLogic {
       if (j && j.app === 'Verbo' && j.kind === 'backup' && j.data) { this.toast('This backup is from the older Verbo. It can\u2019t be restored here yet. Nothing was changed.'); inp.value = ''; return; }
       if (!j || j.app !== 'verbo' || j.kind !== 'backup' || !j.meta) throw new Error('bad');
       if (+j.v > 1) { this.toast('This backup is from a newer Verbo. Update Verbo, then try again. Nothing was changed.'); inp.value = ''; return; }
+      j.meta = bkClean(j.meta);
       const res = { added: [], kept: [], bad: [] }, tOf = x => (x && (x.updatedAt || x.createdAt)) || 0, cur0 = {}; for (const k of Object.keys(j.meta)) { try { cur0[k] = await VDB.get('meta', k); } catch (e) {} }
       // read and check every file first; a file with the same id but different bytes never replaces the one on this phone
       const inF = {}, idMap = {};
@@ -3517,11 +3528,14 @@ class Component extends DCLogic {
       if (out !== list) { this._lastN = out; this.setState({ notes: out }); }
       return VDB.put('meta', 'notes', out).then(() => { try { if (!this._nBC) this._nBC = new BroadcastChannel('verbo-notes'); this._nBC.postMessage('notes'); } catch (e) {} });
     });
-    const done = (this._noteWrites || Promise.resolve()).then(write).then(()=>true,()=>{this.toast('Could not save your notes on this phone');return false;});
+    const locked = () => navigator.locks ? navigator.locks.request('verbo-notes', write) : write();
+    const done = (this._noteWrites || Promise.resolve()).then(locked).then(()=>true,()=>{this.toast('Could not save your notes on this phone');return false;});
     this._noteWrites = done;
     return done;
   }
-  notesListen(){ try { if (this._nBC2) return; this._nBC2 = new BroadcastChannel('verbo-notes'); this._nBC2.onmessage = () => { VDB.get('meta', 'notes').then(cur => { if (!Array.isArray(cur)) return; const seen = this._nSeen || (this._nSeen = new Set()), mine = this.state.notes || [], byId = {}; mine.forEach(n => { byId[n.id] = n; });
+  notesListen(){ try { if (this._nBC2) return; this._nBC2 = new BroadcastChannel('verbo-notes'); this._nBC2.onmessage = () => { Promise.all([VDB.get('meta', 'notes'), VDB.get('meta', 'ntrash').catch(() => [])]).then(([cur, tr]) => { if (!Array.isArray(cur)) return;
+      const binned = {}, live = {}; (tr || []).forEach(x => { binned[x.id] = x.deletedAt || 0; }); cur.forEach(n => { live[n.id] = 1; }); const gone = n => !live[n.id] && binned[n.id] >= (n.updatedAt || 0) && !(this.state.edit && this.state.edit.id === n.id);
+      const before = this.state.notes || [], after = before.filter(n => !gone(n)); if (after.length !== before.length) { this._lastN = after; this._lastNT = tr; this.setState({ notes: after, ntrash: tr }); } const seen = this._nSeen || (this._nSeen = new Set()), mine = after, byId = {}; mine.forEach(n => { byId[n.id] = n; });
       let changed = false; const out = mine.map(n => { const o = cur.find(x => x && x.id === n.id); if (o && (o.updatedAt || 0) > (n.updatedAt || 0) && !(this.state.edit && this.state.edit.id === n.id)) { changed = true; return o; } return n; });
       cur.forEach(n => { if (n && !byId[n.id] && !seen.has(n.id)) { out.unshift(n); seen.add(n.id); changed = true; } });
       if (changed) { this._lastN = out; this.setState({ notes: out }); } }).catch(() => {}); }; } catch (e) {} }
@@ -4630,7 +4644,7 @@ class Component extends DCLogic {
     const html = text.split('\n').map(l => '<p>' + (l ? esc(l) : '<br>') + '</p>').join('');
     const own = n.autoTitle ? '' : (n.title || '').trim(), old = (s.notes || []).find(x => x.id === n.id) || {};
     const note = Object.assign({}, n, { body: text, html: html, title: own || text.split('\n')[0].slice(0, 60), autoTitle: !own, when: 'Just now', updatedAt: Date.now(), createdAt: old.createdAt || n.createdAt || Date.now() });
-    this.setState({ notes: [note].concat((s.notes || []).filter(x => x.id !== n.id)), qn: note, qnStatus: 'Saved' });
+    const all = [note].concat((s.notes || []).filter(x => x.id !== n.id)); this._lastN = all; this.setState({ notes: all, qn: note, qnStatus: 'Saving…' }); VDB.put('meta', 'wnotes', all.filter(x => x.work)).catch(() => {}); const seq = this._qnSeq = (this._qnSeq || 0) + 1; this.notesPut(all).then(ok => { if (seq === this._qnSeq && this.state.qn) this.setState({ qnStatus: ok ? 'Saved' : 'Not saved' }); });
     if (!exists && this._qnAfter) { const f = this._qnAfter; this._qnAfter = null; try { f(note); } catch (e) {} }
     return note;
   }
@@ -6594,9 +6608,8 @@ class Component extends DCLogic {
     const ed = Object.assign({}, e, { html: html, body: body }, isDevN(e) && complete ? {completedAt:e.completedAt||Date.now()} : {});
     const own = (e.title || '').trim(), note = Object.assign({}, ed, { title: own || body.split('\n')[0].slice(0, 60) || 'Untitled note', autoTitle: !own, when: 'Just now', updatedAt: Date.now(), createdAt: ((s.notes.find(n => n.id === e.id) || {}).createdAt) || e.createdAt || Date.now() });
     const notes = [note].concat(s.notes.filter(n => n.id !== e.id)); this._nedPend = notes;
-    if (!isDevN(e)) { this.setState({ edit: ed, notes: notes, nedStatus: 'Saved' }); return; }
     const seq = (this._dvSaveSeq || 0)+1, rev=this._dvEditRevision; this._dvSaveSeq=seq;
-    this._lastN=notes; this.setState({edit:ed,notes:notes,nedStatus:'Saving…'});
+    this._lastN=notes; this.setState({edit:ed,notes:notes,nedStatus:'Saving…'}); VDB.put('meta','wnotes',notes.filter(n=>n.work)).catch(()=>{});
     try { localStorage.setItem('verbo-ned-draft', JSON.stringify({e:ed,html:html,body:body,at:note.updatedAt})); } catch(x) {}
     return this.notesPut(notes).then(ok=>{
       const failed=this._dvFailed||(this._dvFailed=new Set());
@@ -7006,7 +7019,7 @@ class Component extends DCLogic {
   nedPickFiles(accept, capture, multi){
     const i = document.createElement('input'); i.type = 'file'; if (accept) i.accept = accept; if (capture) i.setAttribute('capture', capture); if (multi) i.multiple = true;
     i.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(i);
-    i.addEventListener('change', () => { const fs = [].slice.call(i.files || []); i.remove(); this.nedAddFiles(fs); }, { once: true });
+    const to = { el: this._nedEl, id: this._nedId }; i.addEventListener('change', () => { const fs = [].slice.call(i.files || []); i.remove(); this.nedAddFiles(fs, to); }, { once: true });
     this.setState({ nedAtt: false }); i.click();
   }
   async nedShrink(file){
@@ -7015,17 +7028,22 @@ class Component extends DCLogic {
       const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
       const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); return b || file; } catch (x) { return file; }
   }
-  async nedAddFiles(fs){
+  async nedAddFiles(fs, to){
+    to = to || { el: this._nedEl, id: this._nedId };
     for (const f0 of fs) {
       if (f0.size > 100 * 1048576) { this.toast(f0.name + ' is over 100 MB. It was not added.'); continue; }
       const kind = /^image\//.test(f0.type) ? 'img' : /^video\//.test(f0.type) ? 'vid' : /^audio\//.test(f0.type) ? 'aud' : 'file';
       const f = kind === 'img' ? await this.nedShrink(f0) : f0, id = this.nedFileId();
       try { await VDB.put('files', id, f); (this._nedNew = this._nedNew || []).push(id); } catch (x) { this.toast('Not enough space on this phone to add ' + (f0.name || 'this file') + '.'); continue; }
-      const fig = this.nedFigure(kind, id, f0.name, f.size, f.type || f0.type); this.nedInsertBlock(fig);
+      const fig = this.nedFigure(kind, id, f0.name, f.size, f.type || f0.type);
+      if (to.el === this._nedEl && to.id === this._nedId && this.nedLive()) { this.nedInsertBlock(fig); continue; }
+      const all = this.state.notes || [], note = all.find(n => n.id === to.id);
+      if (!note) { VDB.del && VDB.del('files', id); this.toast('The note closed, so ' + (f0.name || 'the file') + ' was not added.'); continue; }
+      const next = all.map(n => n.id === to.id ? Object.assign({}, n, { html: this.nedHtmlOf(n) + fig.outerHTML + '<p><br></p>', updatedAt: Date.now() }) : n); this.setState({ notes: next }); this.toast('Added to \u201C' + (note.title || 'your note') + '\u201D');
     }
     this.nedHydrate();
   }
-  async nedFileOpen(fig){ const id = fig.getAttribute('data-file'); try { const b = await VDB.get('files', id); if (!b) { this.toast('This file is not on this phone.'); return; } const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } catch (x) { this.toast('Could not open the file'); } }
+  async nedFileOpen(fig){ const id = fig.getAttribute('data-file'); try { const b = await VDB.get('files', id); if (!b) { this.toast('This file is not on this phone.'); return; } const safe = /^(application\/pdf|text\/plain|image\/(?!svg)[\w.+-]+|(audio|video)\/[\w.+-]+)(;|$)/i.test(b.type || ''); const u = URL.createObjectURL(safe ? b : new Blob([b], { type: 'application/octet-stream' })); const a = document.createElement('a'); a.href = u; if (safe) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = fig.getAttribute('data-name') || b.name || 'file'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } catch (x) { this.toast('Could not open the file'); } }
   nedBlockRemove(fig){
     const el = this._nedEl; if (!el || !fig) return; this.nedRecord(); const html0 = el.innerHTML, lab = fig.classList.contains('ndraw') ? 'Drawing' : ({ img: 'Photo', vid: 'Video', aud: 'Voice note' })[fig.getAttribute('data-kind')] || 'File';
     fig.remove(); this.nedRecord(); this.nedDirty(true);
@@ -7614,8 +7632,8 @@ class Component extends DCLogic {
     const u = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(u), 4000); this.toast('Saved ' + name);
   }
   nedDelete(){
-    const s = this.state, e = s.edit; if (!e) return; clearTimeout(this._nedSaveT); try { localStorage.removeItem('verbo-ned-draft'); } catch (x) {}
-    const idx = s.notes.findIndex(n => n.id === e.id), kept = idx >= 0 ? s.notes[idx] : null;
+    const s = this.state, e = s.edit; if (!e) return; clearTimeout(this._nedSaveT); this._nedPend = null; if (this.nedLive()) this.nedSave(false); const latest = (this._nedPend || []).find(n => n.id === e.id); try { localStorage.removeItem('verbo-ned-draft'); } catch (x) {}
+    const idx = s.notes.findIndex(n => n.id === e.id), kept = latest || (idx >= 0 ? s.notes[idx] : null);
     const tr = kept ? [Object.assign({}, kept, { deletedAt: Date.now() })].concat((s.ntrash || []).filter(x => x.id !== kept.id)) : (s.ntrash || []);
     this.setState({ notes: s.notes.filter(n => n.id !== e.id), ntrash: tr, nedMenu: false }); this._nedId = null; this.back();
     if (kept) this.toastAct('Moved to Recently deleted', 'Undo', () => { const cur = this.state.notes.slice(); cur.splice(Math.min(idx, cur.length), 0, kept); this.setState({ notes: cur, ntrash: (this.state.ntrash || []).filter(x => x.id !== kept.id) }); this.toast('Note restored'); });
@@ -8039,9 +8057,9 @@ class Component extends DCLogic {
     const groupsOf = () => {
       if (s.noteGroup === 'all') return [{name:'All notes', items:rnotes}];
       if (s.noteGroup === 'book') { const bks = []; rnotes.forEach(n => { if (bks.indexOf(n.book) < 0) bks.push(n.book); }); return bks.map(b => ({name:b, items:rnotes.filter(n => n.book === b)})); }
-      const tags = []; rnotes.forEach(n => (n.tags || []).forEach(t => { if (tags.indexOf(t) < 0) tags.push(t); }));
-      const untagged = rnotes.filter(n => !(n.tags || []).length);
-      const g = tags.map(t => ({name:t, items:rnotes.filter(n => (n.tags || []).indexOf(t) >= 0)}));
+      const by = new Map(), untagged = [];
+      rnotes.forEach(n => { const ts = new Set(n.tags || []); if (!ts.size) untagged.push(n); ts.forEach(t => { const l = by.get(t); if (l) l.push(n); else by.set(t, [n]); }); });
+      const g = Array.from(by, ([t, items]) => ({name:t, items:items}));
       return untagged.length ? g.concat([{name:'No tag', items:untagged}]) : g;
     };
     const nLim = s.noteLim || 100; let nLeft = nLim, nAll = 0;
@@ -8318,7 +8336,7 @@ class Component extends DCLogic {
       eTitle: e.title, eBody: e.body, hasEQuote: !!e.quote, eQuote: e.quote || '', eOpenBook: () => this.noteOpenBook(e), eRef: e.ref || 'No passage', methods: methods,
       onETitle: (ev) => { this.setState({edit:Object.assign({}, this.state.edit, {title: ev.target.value})}); this.nedDirty(true); },
       onEBody: (ev) => this.setState({edit:Object.assign({}, this.state.edit, {body: ev.target.value})}),
-      noteDone: () => { if(isDevN(this.state.edit))return this.dvFinish(true); if (this._nedRec) { this._nedRecThen = () => { if (this._nedEl) this.nedSave(true); else this.saveNote(); this.setState({ nedAa: false, nedMenu: false, nedTplSheet: false }); setTimeout(() => { try { localStorage.removeItem('verbo-ned-draft'); } catch (x) {} }, 1500); this.back(); }; this.nedRecEnd(true); return; } setTimeout(() => { try { localStorage.removeItem('verbo-ned-draft'); } catch (x) {} }, 1500); if (this._nedEl) this.nedSave(true); else this.saveNote(); this.setState({ nedAa: false, nedMenu: false }); this.back(); },
+      noteDone: () => { if(isDevN(this.state.edit))return this.dvFinish(true); if (this._nedRec) { this._nedRecThen = () => { if (this._nedEl) this.nedSave(true); else this.saveNote(); this.setState({ nedAa: false, nedMenu: false, nedTplSheet: false }); this.back(); }; this.nedRecEnd(true); return; } if (this._nedEl) this.nedSave(true); else this.saveNote(); this.setState({ nedAa: false, nedMenu: false }); this.back(); },
       noteDelete: () => this.nedDelete(),
 
       // ---------- note editor values (notes step 1) ----------
