@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-142-compact-about",
+   "date": "2026-12-22",
+   "title": "A shorter About and sources page",
+   "items": [
+    "Sources are grouped, one line each with the licence showing. Tap a line to see what it is used for.",
+    "The top card and the latest update take less space."
+   ]
+  },
+  {
    "v": "v3-proto-141-share-backup",
    "date": "2026-12-22",
    "title": "Save a backup from the share menu",
