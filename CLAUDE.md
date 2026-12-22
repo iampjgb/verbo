@@ -244,3 +244,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v164: the word drawer header is lemma + transliteration (.lkwt), then gloss, language with part of speech and gender, Strong's number; Related is computed first and hidden when empty.
 
 - v165: the profile map (pgmap) is embedded with Then/Now, full-map button and .pgmapr line; the map drawer (pgMapSheet) is removed; place pages have no head card (pgHasHead); far places get a wider span (mapFar).
+
+- v166 Things: `data/things.json` + `data/things/*.webp` (sheets warmed for offline, large pictures saved when opened), built by `tools/things_build.py` then `tools/things_words.py` from UBS handbooks (CC BY-SA 4.0), ACAI (CC BY-SA 4.0) and Easton (public domain). UBS OT references use Hebrew verse numbers; `things_versif.py` converts them. Logic: `thVals`, `thRow`, `thHere`. Each picture must keep its credit. Changed pictures or data need a new file name.
