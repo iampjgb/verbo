@@ -194,3 +194,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Drawings live in the files store as {strokes}, not Blobs; backups carry them in out.draws and restore validates them with bkStrokes, giving a clashing drawing a new id.
 
 - Passphrase setup boxes are unmasked by default so iOS does not autofill them; Hide what I type adds .vb-secret. Unlock and lock-screen boxes stay masked.
+
+- On iOS, bkSave offers navigator.share with the file from a second tap; bookkeeping runs only after it resolves, with download as fallback if share is unavailable or refused.

@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-141-share-backup",
+   "date": "2026-12-22",
+   "title": "Save a backup from the share menu",
+   "items": [
+    "On iPhone and iPad, Save a backup now ends with Save or share, which opens the share menu. Choose Save to Files.",
+    "Verbo records the backup only after you pick something in that menu."
+   ]
+  },
+  {
    "v": "v3-proto-140-visible-passphrase",
    "date": "2026-12-22",
    "title": "See your passphrase as you type",
