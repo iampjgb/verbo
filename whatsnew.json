@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-171-topics",
+   "date": "2026-12-22",
+   "title": "Topics, one style everywhere",
+   "items": [
+    "Topics look the same everywhere: on people and place pages, topic pages, Study and Search. Each entry shows its first verse and how many more; tap it to read them all.",
+    "Entries read as full phrases, such as Rahab the harlot lived in Jericho.",
+    "In Study, each topic of a verse says why the verse is there.",
+    "Easton’s notes sit together at the end of each section.", "Back closes the verse list first, and returns to the earlier person, place or topic."
+   ]
+  },
+  {
    "v": "v3-proto-170-who-ai",
    "date": "2026-12-22",
    "title": "Clear labels for AI-written lines",

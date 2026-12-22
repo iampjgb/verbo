@@ -254,3 +254,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v169: `data/who.json` holds one line for each person and place (`f.who`; use `whoOf(f)` in lists) and the summaries `data/sum` lacks (`s`). Built by `tools/who_build.py` from the UBS dictionaries (CC BY-SA 4.0), then ACAI, then family facts, with corrections and written lines in `tools/who_extra.py`. A new version of the data needs a new file name.
 
 - v170: a who.json line with source `v` is AI-written; its page shows the `.pgai` tag (`f.whoAi`).
+
+- Topics: one row (`tqRow`, classes `.tq*`) and one section card on profile Topics tabs, topic pages, Study and Search. `navLab(raw, id)` completes and tidies Nave labels using `data/topics/name.json` (built by `tools/topics_names.py`, hand list `HAND`); `xTopWhy` gives the reason a verse is in a topic. Changed names need a NEW file name (data cache is cache-first).
