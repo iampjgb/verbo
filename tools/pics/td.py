@@ -17,6 +17,8 @@ for a in range(0,len(need),25):
             if f==t: I[k]=dict(f=f,th=i['thumburl'],page=i['descriptionurl'],w=i['width'],h=i['height'],lic=st(e.get('LicenseShortName',{}).get('value')),artist=st(e.get('Artist',{}).get('value'))[:120],date=st(e.get('DateTimeOriginal',{}).get('value'))[:40])
     json.dump(I,open('tinfo.json','w'),ensure_ascii=False); print('info',len(I),flush=True)
 n=0
+# small thumbnails first; full originals have a much stricter limit, so they go last
+J.sort(key=lambda q: 'thumb.' not in I.get(q[0],{}).get('th',''))
 for k,f in J:
     p=f'pic/t{k}.jpg'
     if k not in I or os.path.exists(p) and os.path.getsize(p)>2000: continue
