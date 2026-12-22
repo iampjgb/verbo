@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-173-library",
+   "date": "2026-12-22",
+   "title": "A better organised Library",
+   "items": [
+    "The Library has four groups: Explore, Look up, Your study and Books, with books on a shelf for each kind.",
+    "The filters at the top now control the whole page, and there is a new Tools filter.",
+    "Cover and list view change everything, including the tools. Your filter and view are remembered.",
+    "Searching the Library also finds the tools."
+   ]
+  },
+  {
    "v": "v3-proto-172-verses-topics",
    "date": "2026-12-22",
    "title": "Topics moved where they belong",
