@@ -176,3 +176,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Audit safety fixes (added December 22, 2026). Ordinary notes wait for the write before Saved; restores pass `bkClean`; only harmless attachment types open inline; the worker never answers a missing file with the app page.
 
 - Editor fixes (added December 22, 2026). The auto-applied template is the first Undo step; list commands keep the caret (`nedInBlock`, `nedLoose`); `nedGapTap` adds a line after a card.
+
+- Devotion UI (approved and added December 22, 2026). `nedUnwritten` keeps an untouched devotion as a draft; ticks, figures and marks count as writing in `nedTplTouched`; the Devotion tab button matches the shown verse; My notes row and New note button.
