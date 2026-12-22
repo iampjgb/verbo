@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-133-delete-ask';
+const VERSION = 'v3-proto-134-notes-redesign';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over

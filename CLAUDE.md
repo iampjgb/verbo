@@ -180,3 +180,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Devotion UI (approved and added December 22, 2026). `nedUnwritten` keeps an untouched devotion as a draft; ticks, figures and marks count as writing in `nedTplTouched`; the Devotion tab button matches the shown verse; My notes row and New note button.
 
 - v133: confirm sheet (ntrAsk) before permanent delete; devotion templates no longer set the title, nedSave falls back to the passage; ntItems paged by ntLim with Show more.
+
+- v134: notes-and-marks redesign (ntCard previews, date/book grouping, colour filter, floating New note) and sheetFocus() making content behind open panels inert; it never restores focus into editable fields.
