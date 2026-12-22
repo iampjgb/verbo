@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-175-people-events",
+   "date": "2026-12-22",
+   "title": "People, places and events to explore",
+   "items": [
+    "Library > Explore has People and places, A to Z, and Events in time order.",
+    "64 people who were missing now have profiles, such as the Samaritan woman, the widow of Zarephath and the Ethiopian eunuch.",
+    "Profiles show a role and tribe where the Bible gives them, and more of them have key verses.",
+    "Names can be found by their BSB spelling, such as Elizabeth, Bezalel and Xerxes.",
+    "Atlas is now called Maps and journeys. A few event verses and dates were corrected."
+   ]
+  },
+  {
    "v": "v3-proto-174-steady-data",
    "date": "2026-12-22",
    "title": "Steadier when the site or signal drops",
