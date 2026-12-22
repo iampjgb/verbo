@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-138-pass-missing",
+   "date": "2026-12-22",
+   "title": "Clearer backups",
+   "items": [
+    "If a backup is missing a file, Verbo now names the note it belongs to and offers to open it.",
+    "Passphrase boxes are now plain text boxes shown as dots, so Show passphrase should work on iPhone. Your phone may no longer offer to suggest or save the passphrase."
+   ]
+  },
+  {
    "v": "v3-proto-137-app-lock",
    "date": "2026-12-22",
    "title": "App lock",
