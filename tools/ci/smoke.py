@@ -118,6 +118,8 @@ with sync_playwright() as pw:
  p.wait_for_timeout(1700)
  p.get_by_role('button',name='Finish',exact=True).click();p.wait_for_timeout(500)
  reloadhome(p)
+ # Home draws before saved notes are read, so wait for the card instead of counting at once.
+ p.locator('.hqs').filter(has_text='QA Home devotion').wait_for()
  assert p.locator('.hqs').filter(has_text='QA Home devotion').count()==1
  assert p.locator('.hqs').filter(has_text='Done for today').count()==1
  print('Home Devotion launch -> template -> complete -> reload -> completed card PASS',flush=True)
