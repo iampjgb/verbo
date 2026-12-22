@@ -1,12 +1,12 @@
-"""Draws the small Atlas pictures (data/map/thumbs/<id>-2.jpg) with the app's own map engine.
+"""Draws the small Atlas pictures (data/map/thumbs/<id>-3.jpg) with the app's own map engine.
 Run from the repository root after changing the maps, then give the files a new number and update atPic and sw.js:
   python3 -m http.server 8790 &  python3 tools/map_thumbs.py"""
 import io, json, os
 from PIL import Image
 from playwright.sync_api import sync_playwright
-OUT = 'data/map/thumbs'; N = '2'; os.makedirs(OUT, exist_ok=True)
+OUT = 'data/map/thumbs'; N = '3'; os.makedirs(OUT, exist_ok=True)
 FIND = """()=>{const el=document.querySelector('button');let f=el[Object.keys(el).find(k=>k.startsWith('__reactFiber'))];while(f){const s=f.stateNode;for(const x of [s,s&&s.logic,s&&s.impl])if(x&&x.mapSvg){window.A=x;return true}f=f.return}return false}"""
-LOAD = """async()=>{A.stLoad();window.M=(await(await fetch('data/map/atlas.json')).json()).maps;for(let i=0;i<30;i++){A.mapSvg({W:190,H:96,lat:32,lon:35.3,span:3,uid:'w',era:'nt'});await new Promise(r=>setTimeout(r,200))}return A._fx?M.map(m=>m.id):null}"""
+LOAD = """async()=>{A.stLoad();A.atGet('ane');const X=await(await fetch('data/map/atlas2.json')).json();for(let i=0;i<30;i++){A.mapSvg({W:190,H:96,lat:32,lon:35.3,span:3,uid:'w',era:'nt'});await new Promise(r=>setTimeout(r,200))}window.M=X.maps.concat(X.jy.map(j=>A.atGet(j.id)));return A._fx?M.map(m=>m.id):null}"""
 SHOW = """([id,w,h])=>{const m=M.find(x=>x.id===id);let d=document.getElementById('thx');if(!d){d=document.createElement('div');d.id='thx';document.body.appendChild(d)}d.style.cssText='position:fixed;left:0;top:0;z-index:99999;overflow:hidden;width:'+w+'px;height:'+h+'px';
  d.innerHTML=id==='library'?A.mapSvg({W:190,H:96,lat:32.4,lon:35.3,span:3.2,uid:'lat',era:'nt',areas:M.find(x=>x.id==='israel_nt').areas,areaNames:false,names:false}):A.atThumbDraw(m);return d.innerHTML.length}"""
 with sync_playwright() as pw:
