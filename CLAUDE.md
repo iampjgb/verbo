@@ -192,3 +192,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Passphrase inputs are type=text with .vb-secret (-webkit-text-security), falling back to type=password where unsupported; toggle with window.vbMask. Missing-file backup sheet names the note and can open it (not for trashed notes).
 
 - Drawings live in the files store as {strokes}, not Blobs; backups carry them in out.draws and restore validates them with bkStrokes, giving a clashing drawing a new id.
+
+- Passphrase setup boxes are unmasked by default so iOS does not autofill them; Hide what I type adds .vb-secret. Unlock and lock-screen boxes stay masked.

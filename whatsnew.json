@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-140-visible-passphrase",
+   "date": "2026-12-22",
+   "title": "See your passphrase as you type",
+   "items": [
+    "When you set a backup passphrase it now shows as you type. Tick Hide what I type to mask it.",
+    "This should stop iPhone from filling in a password for you."
+   ]
+  },
+  {
    "v": "v3-proto-139-drawing-backup",
    "date": "2026-12-22",
    "title": "Drawings are backed up",
