@@ -64,7 +64,7 @@ html[data-vbt=dark] #vb-boot .bar i{background:#FF7A90}
 .hml{border:0;background:none;padding:0;min-height:34px;font-size:14.5px;font-weight:500;color:var(--ref);white-space:nowrap}
 
 .azpage .pbody{padding-right:40px}
-.ccaz{position:absolute;right:2px;top:150px;bottom:calc(24px + env(safe-area-inset-bottom));width:30px;z-index:3;display:flex;flex-direction:column;justify-content:space-between;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.ccaz{position:absolute;right:2px;top:150px;bottom:calc(24px + env(safe-area-inset-bottom));width:30px;z-index:5;display:flex;flex-direction:column;justify-content:space-between;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
 .ccaz span{font-size:10.5px;font-weight:600;color:var(--primary);min-width:22px;padding:0 2px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:9px}
 .ccaz span.on{background:var(--primary);color:var(--on-primary)}
 .ccbub{display:none;position:absolute;right:60px;top:42%;z-index:4;width:76px;height:76px;border-radius:50%;background:var(--bar);color:var(--on-bar);font-size:36px;font-weight:600;align-items:center;justify-content:center;opacity:.92;pointer-events:none}
@@ -3286,7 +3286,7 @@ class Component extends DCLogic {
     const yr0 = kind === 'p' ? (pr.b != null ? pr.b : pr.d) : kind === 'e' ? pr.y : ((pr.e || []).length && PR ? (PR.ev[pr.e[pr.e.length - 1]] || {}).y : null), era = yr0 != null && yr0 < -330 ? 'ot' : 'nt';
     const geoK = kind === 'l' ? k : (kind === 'e' && (pr.pl || []).length ? pr.pl[0] : (kind === 'p' && pr.bp != null ? pr.bp : null)), geo = geoK != null ? this.pgGeo(geoK) : null;
     o.pgHasMap = !!geo && !!xdGet('data/map/base2.json');
-    if (geo) { xdGet('data/map/base2.json'); xdGet('data/map/anc.json'); o.pgMapHtml = this.mapSvg({ W: 358, H: 220, lat: geo[0], lon: geo[1], span: 0.34, main: geoK, uid: 'pm', era: era }); o.pgMapFull = () => { this.setState({ pgMapSheet: false }); this.push('map', { mapAt: null, mapC: geoK, mapLat: geo[0], mapLon: geo[1], mapSpan: 0.7, mapTool: null, mapTo: null, mapEra: era }); }; o.pgMapOpen = () => this.setState({ pgMapSheet: true }); o.pgMapLabel = kind === 'l' ? 'Open map' : 'Map \u00B7 ' + ((FX.list[this._fxIx['fl' + geoK]] || {}).name || ''); }
+    if (geo) { xdGet('data/map/base2.json'); xdGet('data/map/anc.json'); o.pgMapHtml = this.mapSvg({ W: 358, H: 220, lat: geo[0], lon: geo[1], span: this.mapSpanOf(geoK, 0.34), main: geoK, uid: 'pm', era: era }); o.pgMapFull = () => { this.setState({ pgMapSheet: false }); this.push('map', { mapAt: null, mapC: geoK, mapLat: geo[0], mapLon: geo[1], mapSpan: Math.max(0.7, this.mapSpanOf(geoK, 0) * 2.2), mapTool: null, mapTo: null, mapEra: era }); }; o.pgMapOpen = () => this.setState({ pgMapSheet: true }); o.pgMapLabel = kind === 'l' ? 'Open map' : 'Map \u00B7 ' + ((FX.list[this._fxIx['fl' + geoK]] || {}).name || ''); }
     o.pgMapSet = el => { if (el && o.pgMapHtml && el.__h !== o.pgMapHtml) { el.innerHTML = o.pgMapHtml; el.__h = o.pgMapHtml; } };
     // the map opens in the bottom drawer first, with Open full map
     o.pgMapSheetOn = !!s.pgMapSheet && o.pgHasMap; o.pgMapSheetClose = () => this.setState({ pgMapSheet: false });
@@ -3295,7 +3295,7 @@ class Component extends DCLogic {
     const pnow = !!s.pgMapNow, PNW = o.pgMapSheetOn ? xdGet('data/map/now.json') : null, ptd = PNW && kind === 'l' ? PNW.m[String(geoK)] : null;
     o.pgMapNows = [[false, 'Then'], [true, 'Now']].map(t => ({ label: t[1], cls: pnow === t[0] ? 'on' : '', pressed: pnow === t[0] ? 'true' : 'false', pick: () => this.setState({ pgMapNow: t[0] }) }));
     o.pgMapToday = ptd ? 'Today: ' + ptd[0] + (ptd[1] ? ', near ' + ptd[1] : '') : ''; o.pgMapHasToday = !!o.pgMapToday;
-    o.pgMapHtml2 = o.pgMapSheetOn ? this.mapSvg({ W: 350, H: 300, lat: geo[0], lon: geo[1], span: 0.46, main: geoK, uid: 'pmd', era: era, now: pnow }) : '';
+    o.pgMapHtml2 = o.pgMapSheetOn ? this.mapSvg({ W: 350, H: 300, lat: geo[0], lon: geo[1], span: this.mapSpanOf(geoK, 0.46) * (this.mapSpanOf(geoK, 0.46) > .46 ? 1.3 : 1), main: geoK, uid: 'pmd', era: era, now: pnow }) : '';
     o.pgMapSet2 = el => { if (el && o.pgMapHtml2 && el.__h !== o.pgMapHtml2) { el.innerHTML = o.pgMapHtml2; el.__h = o.pgMapHtml2; } };
     const near = geo ? this.mapNear(geoK, 4) : []; o.pgNear = near.map(n => ({ name: n.name, d: this.pgUnits(n.km), go: () => this.pgPeekE('fl' + n.k) })); o.pgHasNear = near.length > 0 && kind === 'l';
     // family
@@ -3413,6 +3413,10 @@ class Component extends DCLogic {
   mapPal(now){ return now ? { sea: '#BCD4DE', glow: '#93B4C1', land: '#F3EEE3', coast: '#6F95A4', river: '#6F9BB0', halo: '#F8F4EA', ink: '#2B2B2B', area: '#6B607F' } : { sea: '#B9CFD6', glow: '#8FB0BC', land: '#F0E6CD', coast: '#5E8593', river: '#5E8FA3', halo: '#F6EEDB', ink: '#2E2618', area: '#6E4E22' }; }
   mapPl(){ return xdGet('data/map/places.json'); }
   // the time a place's small map shows: the New Testament when it is named there
+  // how much land a place's small map shows, in degrees: a town needs little, a country much more
+  mapSpanOf(k, base){ const e = this._fx && this._fx.list[this._fxIx['fl' + k]], n = e ? e.name.replace(/\s*\(.*\)$/, '') : '', t = (this._fxType || [])[k];
+    const S = { Egypt: 12, Assyria: 9, Babylonia: 8, Chaldea: 8, Shinar: 8, Canaan: 3.6, Syria: 8, Aram: 8, Midian: 6, Persia: 18, Media: 14, Elam: 9, Parthia: 20, Mesopotamia: 10, 'Paddan-aram': 8, Macedonia: 7, Achaia: 6, Greece: 9, Asia: 7, Galatia: 9, Cappadocia: 9, Cilicia: 5, Pontus: 9, Bithynia: 7, Phrygia: 7, Pisidia: 5, Pamphylia: 5, Lycia: 5, Lycaonia: 5, Mysia: 5, Illyricum: 9, Dalmatia: 9, Italy: 12, Spain: 14, Tarshish: 14, Libya: 12, Put: 12, Lydia: 6, Arabia: 14, Sheba: 16, Seba: 14, Dedan: 8, Ophir: 16, Parvaim: 16, Uphaz: 16, Cush: 16, Ethiopia: 16, Pathros: 10, Goshen: 5, Sinai: 5, Horeb: 5, Amalek: 5, Paran: 5, Shur: 5, Lebanon: 3.6, Ararat: 8, Magog: 10, Gomer: 12, Tubal: 10, Meshech: 10, Javan: 10, Scythia: 16, Euphrates: 13, Tigris: 12, River: 12, Nile: 12, 'Great Sea': 18, 'Red Sea': 12, 'Adriatic Sea': 12, Adria: 12, 'Salt Sea': 1.6, 'Sea of Galilee': .6, Jordan: 2, Cyprus: 3.4, Crete: 4.5, Israel: 3.6, Judah: 2.6, Judea: 2.6, Samaria: 2, Galilee: 1.8 };
+    return Math.max(base, S[n] || (t === 'Region' ? 2.6 : t === 'Island' ? 2 : 0)); }
   mapEraOf(k){ return this.plEra(k) === 1 ? 'ot' : 'nt'; }
   mapSvg(op){
     const key = JSON.stringify(Object.assign({}, op, { at: op.at ? op.at.id : 0, areas: op.areas ? op.areas.map(a => a.n).join() : 0 })) + [!!this._fx, this.terrOn()].concat(['base2', 'anc', 'places', 'terrain/index2', op.now ? 'now' : 'base2'].map(f => xdGet('data/map/' + f + '.json') ? 1 : 0)).join('');
@@ -3426,6 +3430,7 @@ class Component extends DCLogic {
     const hit = p => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const q of p) { if (q[0] < a) a = q[0]; if (q[0] > b) b = q[0]; if (q[1] < c) c = q[1]; if (q[1] > d) d = q[1]; } return !(b < lon0 - m0 || a > lon1 + m0 || d < lat0 - m0 || c > lat1 + m0); };
     // points closer than half a pixel add nothing, so they are left out
     const path = (p, z) => { let d = '', x = 1e9, y = 1e9; for (let i = 0; i < p.length; i++) { const q = P(p[i][1], p[i][0]); if (i && i < p.length - 1 && Math.abs(q[0] - x) + Math.abs(q[1] - y) < .7) continue; x = q[0]; y = q[1]; d += (d ? 'L' : 'M') + f(x) + ' ' + f(y); } return d + (z ? 'Z' : ''); };
+    const soft = p => { const r = p.map(q => P(q[1], q[0])); let d = 'M' + f(r[0][0]) + ' ' + f(r[0][1]); for (let i = 1; i < r.length - 1; i++) d += 'Q' + f(r[i][0]) + ' ' + f(r[i][1]) + ' ' + f((r[i][0] + r[i + 1][0]) / 2) + ' ' + f((r[i][1] + r[i + 1][1]) / 2); const e = r[r.length - 1]; return d + 'L' + f(e[0]) + ' ' + f(e[1]); };
     const o = ['<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + (now ? 'Map, today' : 'Map') + '" style="display:block;width:100%;height:100%"><rect width="' + W + '" height="' + H + '" fill="' + C.sea + '"/>'];
     // coast: the detailed one inside its bounds, a simpler one for wide views
     const far = S > 9 || lon0 < B.bb[0] || lon1 > B.bb[2] || lat0 < B.bb[1] || lat1 > B.bb[3]; let land = ''; (far ? B.far : B.land).forEach(g => { if (hit(g[0])) land += g.map(r => path(r, true)).join(''); });
@@ -3438,7 +3443,7 @@ class Component extends DCLogic {
     if (AN && era === 2 && !now && op.roads !== false && !plan) { let mj = '', mn = ''; AN.roads.forEach(r => { if (hit(r[2])) { if (r[0]) mj += path(r[2]); else mn += path(r[2]); } }); const w = sm ? .6 : 1;
       if (mn && S < 4) o.push('<path d="' + mn + '" fill="none" stroke="#A9744A" stroke-width=".9" stroke-dasharray="3 3" stroke-opacity=".55"/>');
       if (mj) o.push((S < 9 && !sm ? '<path d="' + mj + '" fill="none" stroke="' + C.halo + '" stroke-width="3" stroke-opacity=".65" stroke-linejoin="round"/>' : '') + '<path d="' + mj + '" fill="none" stroke="#A9744A" stroke-width="' + (S < 9 ? 1.3 * w : .8 * w) + '" stroke-opacity="' + (S < 9 ? .8 : .5) + '" stroke-linejoin="round"/>'); }
-    const rw = (S > 3 ? .7 : 1) * (sm ? .6 : 1); let r1 = '', r2 = '', r3 = ''; B.rivers.forEach(r => { if ((r.b && r.n !== 'Jordan' && S > 4) || !hit(r.l)) return; const d = path(r.l); if (r.n === 'Jordan') r1 += d; else if (r.b) r3 += d; else r2 += d; });
+    const rw = (S > 3 ? .7 : 1) * (sm ? .6 : 1); let r1 = '', r2 = '', r3 = ''; B.rivers.forEach(r => { if ((r.b && r.n !== 'Jordan' && S > 4) || !hit(r.l)) return; const d = r.b || S > 4 ? path(r.l) : soft(r.l); if (r.n === 'Jordan') r1 += d; else if (r.b) r3 += d; else r2 += d; });
     [[r3, 1.1], [r2, 1.5], [r1, 2.3]].forEach(x => { if (x[0]) o.push('<path d="' + x[0] + '" fill="none" stroke="' + C.river + '" stroke-width="' + f(x[1] * rw) + '" stroke-linecap="round" stroke-linejoin="round"/>'); });
     let lk = ''; B.lakes.forEach(l => { if (hit(l.p[0])) lk += l.p.map(r => path(r, true)).join(''); }); if (lk) o.push('<path d="' + lk + '" fill="' + C.sea + '" fill-rule="evenodd" stroke="' + C.coast + '" stroke-width="1" stroke-linejoin="round"/>');
     if (now) { let bd = ''; N.b.forEach(l => { if (hit(l)) bd += path(l); }); if (bd) o.push('<path d="' + bd + '" fill="none" stroke="#7A6F8E" stroke-width="1.1" stroke-dasharray="5 3" stroke-opacity=".8"/>'); }
@@ -4091,9 +4096,9 @@ class Component extends DCLogic {
         Object.assign(o, { lkIsPer: true, lkMax: '90%', lkSub: 'Person' + (n ? ' \u00B7 ' + n + (n === 1 ? ' verse' : ' verses') : ''), hasLkKeys: false, hasLkTabs: tabs.length > 0, lkTabs: tabs, lkHasPic: pic, lkPic: pic ? './data/people/' + pm[1] + '.jpg' : '', lkPicAlt: pic ? 'Illustration of ' + f.name : '', lkPicNote: pm[1] === '831' ? 'cropped' : 'resized' }); }
       const gk = /^fl\d+$/.test(top.id) ? +top.id.slice(2) : null, gg = gk != null ? this.pgGeo(gk) : null;
       o.lkGeo = gg ? this.geoCard(gg) : null; o.lkNoGeo = !o.lkGeo; o.lkNoGeoNP = o.lkNoGeo && !o.lkIsPer; const LNW = gg ? xdGet('data/map/now.json') : null, ltd = LNW ? LNW.m[String(gk)] : null; o.lkToday = ltd ? 'Today: ' + ltd[0] + (ltd[1] ? ', near ' + ltd[1] : '') : ''; o.lkHasToday = !!o.lkToday;
-      if (gg) { xdGet('data/map/base2.json'); xdGet('data/map/anc.json'); const html = this.mapSvg({ W: 350, H: 180, lat: gg[0], lon: gg[1], span: 0.3, main: gk, uid: 'lkm', era: this.mapEraOf(gk) });
+      if (gg) { xdGet('data/map/base2.json'); xdGet('data/map/anc.json'); const html = this.mapSvg({ W: 350, H: 180, lat: gg[0], lon: gg[1], span: this.mapSpanOf(gk, 0.3), main: gk, uid: 'lkm', era: this.mapEraOf(gk) });
         o.lkMapSet = el => { if (el && html && el.__h !== html) { el.innerHTML = html; el.__h = html; } };
-        o.lkFullMap = () => { this._lkKeep = this.state.lk; close(); this.push('map', { mapAt: null, mapC: gk, mapLat: gg[0], mapLon: gg[1], mapSpan: 0.7, mapTool: null, mapTo: null, mapEra: this.mapEraOf(gk) }); }; }
+        o.lkFullMap = () => { this._lkKeep = this.state.lk; close(); this.push('map', { mapAt: null, mapC: gk, mapLat: gg[0], mapLon: gg[1], mapSpan: Math.max(0.7, this.mapSpanOf(gk, 0) * 2.2), mapTool: null, mapTo: null, mapEra: this.mapEraOf(gk) }); }; }
     } else {
       const e = D.strongs[top.id] || {}, cx = top.ctx, L = String(top.id).charAt(0) === 'H' ? 'H' : 'G', num = parseInt(String(top.id).replace(/^[GH]0*/, ''), 10) || 0, sid = L + num;
       const lang = e.lang || (L === 'H' ? 'HEBREW' : 'GREEK'), langW = ilCap(lang.toLowerCase());
@@ -6395,7 +6400,7 @@ class Component extends DCLogic {
         if (k === 'p') { const tg = this.xPersonTag(f); if (tg) sub += ' \u00B7 ' + tg; if (twins > 1) sub += ' \u00B7 one of ' + twins + ' named ' + f.name.replace(/\s*\(.*\)\s*$/, ''); } else if (twins > 1) sub += ' \u00B7 one of ' + twins + ' named ' + f.name.replace(/\s*\(.*\)\s*$/, ''); else if (a.length) sub += ' \u00B7 also called ' + a[0];
         const done = () => { this.xHistAdd(q); this.xSearchDone(); };
         o.gsBestOn = true;
-        o.gsBest = { id: f.id, kind: 'ent', count: f.count || 0, openL: 'Open profile', name: f.name, sub: sub, cls: ic[0], d: ic[1], facts: facts.slice(0, 2), open: () => { done(); this.pgOpen(f.id); }, hasFam: fam > 0, famL: 'Family \u00B7 ' + fam, fam: () => { done(); this.push('profile', { profId: f.id, pgTab: 'family', pgMore: false, pgEaston: false, pgAll: false }); }, hasMap: !!geo, map: () => { done(); this.push('map', { mapAt: null, mapC: geoK, mapLat: geo[0], mapLon: geo[1], mapSpan: 0.7, mapTool: null, mapTo: null, mapEra: (k === 'p' && pr.b != null && pr.b < 0) || (k === 'e' && pr.y != null && pr.y < 0) ? 'ot' : 'nt' }); } };
+        o.gsBest = { id: f.id, kind: 'ent', count: f.count || 0, openL: 'Open profile', name: f.name, sub: sub, cls: ic[0], d: ic[1], facts: facts.slice(0, 2), open: () => { done(); this.pgOpen(f.id); }, hasFam: fam > 0, famL: 'Family \u00B7 ' + fam, fam: () => { done(); this.push('profile', { profId: f.id, pgTab: 'family', pgMore: false, pgEaston: false, pgAll: false }); }, hasMap: !!geo, map: () => { done(); this.push('map', { mapAt: null, mapC: geoK, mapLat: geo[0], mapLon: geo[1], mapSpan: Math.max(0.7, this.mapSpanOf(geoK, 0) * 2.2), mapTool: null, mapTo: null, mapEra: (k === 'p' && pr.b != null && pr.b < 0) || (k === 'e' && pr.y != null && pr.y < 0) ? 'ot' : 'nt' }); } };
       } }
     // best match: a Greek or Hebrew word with exactly this spelling, when it is used more than a person, place or event of that name
     { const wb = (scope === 'all' || scope === 'ow') ? (R.ow || []).filter(w => w.how === 'exact' || w.how === 'loose' || w.how === 'prefix').sort((a, b) => (a.how === 'exact' ? 0 : 1) - (b.how === 'exact' ? 0 : 1) || b.n - a.n)[0] : null;
@@ -7755,7 +7760,7 @@ class Component extends DCLogic {
       if (f.kind === 'Place') {
         const gk = +id.slice(2), gg = this.pgGeo(gk);
         if (gg) { const B = xdGet('data/map/base2.json'); xdGet('data/map/anc.json'); const NW = xdGet('data/map/now.json'), td = NW ? NW.m[String(gk)] : null;
-          const map = B ? this.mapSvg({ W: 330, H: 150, lat: gg[0], lon: gg[1], span: 0.26, main: gk, uid: 'ncm' + gk, era: this.mapEraOf(gk) }) : '';
+          const map = B ? this.mapSvg({ W: 330, H: 150, lat: gg[0], lon: gg[1], span: this.mapSpanOf(gk, 0.26), main: gk, uid: 'ncm' + gk, era: this.mapEraOf(gk) }) : '';
           return { cls: 'ke', wait: !map || !NW, aria: f.name, html: head('i-w-map', '<b>' + E(f.name) + '</b>', 'Place') + (map ? '<div class="ncm">' + map + '</div>' : '<p class="ncw">Getting the map\u2026</p>') + '<div class="ncf"><span>' + E(td ? 'Today: ' + td[0] + (td[1] ? ', near ' + td[1] : '') : cnt) + '</span>' + op + '</div>' }; }
       }
       if (f.kind === 'Event') return { cls: 'ke', aria: f.name, html: head('i-n-pin', '<b>' + E(f.name) + '</b>', 'Event') + chips(vl) + '<div class="ncf"><span>' + E(cnt) + '</span>' + op + '</div>' };
