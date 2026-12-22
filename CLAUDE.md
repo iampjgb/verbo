@@ -190,3 +190,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - App lock: VLOCK script outside the framework (first script in body) shows an overlay on <html> and makes body inert; passkey with userVerification, or meta/bkLock passphrase / recovery key. localStorage vblock-app (not backed up). Turning off backup locking turns it off. sheetFocus only looks inside body.
 
 - Passphrase inputs are type=text with .vb-secret (-webkit-text-security), falling back to type=password where unsupported; toggle with window.vbMask. Missing-file backup sheet names the note and can open it (not for trashed notes).
+
+- Drawings live in the files store as {strokes}, not Blobs; backups carry them in out.draws and restore validates them with bkStrokes, giving a clashing drawing a new id.
