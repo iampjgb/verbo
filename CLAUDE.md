@@ -204,3 +204,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v144: Home one column. Today rows (.hqs kept for smoke), person/word feature cards (.hqfc), chapter tabs (.hqtab, state hmTab), default order cont,today,widgets,recent,chap (old usual order migrates once, saved layouts carry v:2), widget size toggle removed.
 
 - v145: Home skips widgets already covered by Today/chapter/Recent sections (saved list untouched); Recent excludes the dev-row devotion.
+
+- v146: localStorage verbo-me (name, verse, ver, skip) and verbo-remind (time, read, dev); extraMe(); .ics download with RRULE+VALARM; due rows; Also open removed. Calendar hand-off untested on a real iPhone.
