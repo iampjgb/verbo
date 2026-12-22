@@ -2278,6 +2278,10 @@ async function bkOpen(j, secret, useRec){ let raw; try { raw = await bkUnwrap(us
   try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await bkUn(j.iv) }, await bkKeyFrom(raw), await bkUn(j.data))); } catch (e) { throw new Error('damaged'); } }
 window.vbLockCheck = async secret => { const l = await VDB.get('meta', 'bkLock'); if (!l) throw new Error('missing');
   for (const [w, v] of [[l.pass, bkPhrase(secret)], [l.rec, bkRecNorm(secret)]]) { try { await bkUnwrap(v, w); return true; } catch (e) {} } return false; };
+// drawing strokes from a backup: only known tools, plain colour names and numbers get through
+function bkStrokes(a){ const num = x => typeof x === 'number' && isFinite(x); if (!Array.isArray(a)) return null;
+  const ok = a.every(t => t && ['pen','marker','eraser'].indexOf(t.t) >= 0 && typeof t.c === 'string' && /^[a-z0-9-]{1,16}$/i.test(t.c) && num(t.w) && Array.isArray(t.p) && t.p.length && t.p.every(q => Array.isArray(q) && q.every(num)));
+  return ok ? a.map(t => ({ t: t.t, c: t.c, w: t.w, p: t.p })) : null; }
 function bkClean(m){
   const out = {}, obj = x => !!x && typeof x === 'object' && !Array.isArray(x), str = v => typeof v === 'string' ? v : '';
   Object.keys(obj(m) ? m : {}).forEach(k => { const v = m[k];
@@ -2661,15 +2665,15 @@ class Component extends DCLogic {
     for (const k of ['notes','hls','bms','wnotes','ntpls','ntplPrefs','ntrash','libUser']) { let v, bad = false; try { v = await VDB.get('meta', k); } catch (e) { bad = true; } if (v !== undefined) out.meta[k] = v; else if (this.state[k] !== undefined) out.meta[k] = this.state[k]; else if (bad) miss.push(LBL[k]); }
     { const PRE = PRELOAD.map(x => x.id); if (Array.isArray(out.meta.libUser)) out.meta.libUser = out.meta.libUser.filter(x => !(x && PRE.indexOf(x.id) >= 0)); }
     try { Object.keys(localStorage).filter(k => k.indexOf('verbo-') === 0).forEach(k => { out.local[k] = localStorage.getItem(k); }); } catch (e) {}
-    out.files = {}; out.works = {}; const fids = {};
+    out.files = {}; out.works = {}; out.draws = {}; const fids = {};
     (out.meta.libUser || []).forEach(x => { if (x && x.user && x.file) fids[x.id] = '\u201C' + (x.fname || x.title || 'a file') + '\u201D'; });
     for (const x of (out.meta.libUser || [])) { if (x && x.user && x.work) { const nm = '\u201C' + (x.title || 'a book') + '\u201D'; try { const w = await VDB.get('works', x.id); if (w) out.works[x.id] = w; else miss.push(nm); } catch (e) { miss.push(nm); } } }
     const noteOf = {}, gone = [];
     [[out.meta.notes, false], [out.meta.ntrash, true]].forEach(([list, trash]) => (list || []).forEach(n => { ((n.html || '').match(/data-file="([^"]+)"/g) || []).forEach(m => { const id = m.slice(11, -1); if (fids[id]) return; const d = new Date(n.createdAt || n.updatedAt || NaN);
       fids[id] = 'a file in ' + (trash ? 'a recently deleted note ' : 'your note ') + '\u201C' + (n.title || 'Untitled') + '\u201D' + (isNaN(d) ? '' : ' (' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ')'); noteOf[id] = { id: n.id, trash: trash }; }); }));
-    for (const id of Object.keys(fids)) { try { const b = await VDB.get('files', id); const data = b ? await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); }) : null; if (b && data) out.files[id] = { type: b.type || '', name: b.name || '', size: b.size, sha: await bkSha(b), data: data }; else { miss.push(fids[id]); if (!b && noteOf[id]) gone.push(noteOf[id]); } } catch (e) { miss.push(fids[id]); } }
+    for (const id of Object.keys(fids)) { try { const b = await VDB.get('files', id); if (b && !(b instanceof Blob) && Array.isArray(b.strokes)) { out.draws[id] = b.strokes; continue; } const data = b ? await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); }) : null; if (b && data) out.files[id] = { type: b.type || '', name: b.name || '', size: b.size, sha: await bkSha(b), data: data }; else { miss.push(fids[id]); if (!b && noteOf[id]) gone.push(noteOf[id]); } } catch (e) { miss.push(fids[id]); } }
     // a list of what is inside, so a restore can check that nothing went missing or got damaged
-    out.manifest = { v: 1, notes: (out.meta.notes || []).length, highlights: Array.isArray(out.meta.hls) ? out.meta.hls.length : 0, library: (out.meta.libUser || []).length, books: Object.keys(out.works).length, files: Object.keys(out.files).length, missing: miss.slice(0, 50) };
+    out.manifest = { v: 1, notes: (out.meta.notes || []).length, highlights: Array.isArray(out.meta.hls) ? out.meta.hls.length : 0, library: (out.meta.libUser || []).length, books: Object.keys(out.works).length, files: Object.keys(out.files).length, drawings: Object.keys(out.draws).length, missing: miss.slice(0, 50) };
     keepStorage(); const name = 'verbo-backup-' + (lock ? 'locked-' : '') + new Date().toLocaleDateString('en-CA') + '.json';
     let file; try { file = lock ? await bkSeal(lock, JSON.stringify(out)) : new Blob([JSON.stringify(out)], { type:'application/json' }); } catch (e) { this.toast('Couldn\u2019t lock the backup. Nothing was saved.'); return; }
     const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
@@ -2710,6 +2714,12 @@ class Component extends DCLogic {
       for (const id of Object.keys(j.works || {})) { const w = j.works[id]; if (!w || !Array.isArray(w.secs) || !/^[\w-]{1,64}$/.test(id)) continue; let have = null; try { have = await VDB.get('works', id); } catch (e) {}
         if (have) { if (JSON.stringify(have.secs || []).length === JSON.stringify(w.secs).length && have.title === w.title) continue; idMap[id] = id + '-b' + Date.now().toString(36) + Object.keys(idMap).length; res.kept.push({ n: w.title || 'a book', t: w.title || 'a book' }); }
         inW[idMap[id] || id] = w; }
+      // drawings: a different drawing with the same id gets a new id, so neither one replaces the other
+      const inD = {};
+      for (const id of Object.keys(j.draws || {})) { const st = bkStrokes(j.draws[id]); if (!/^[\w-]{1,64}$/.test(id)) continue; if (!st) { res.bad.push({ n: 'a drawing', why: 'damaged' }); continue; }
+        let have = null; try { have = await VDB.get('files', id); } catch (e) {}
+        if (have) { if (JSON.stringify(have.strokes) === JSON.stringify(st)) continue; idMap[id] = id + '-b' + Date.now().toString(36) + Object.keys(idMap).length; }
+        inD[idMap[id] || id] = st; }
       // point the backup's library list and note links at the new ids
       if (Object.keys(idMap).length) { if (Array.isArray(j.meta.libUser)) j.meta.libUser = j.meta.libUser.map(x => x && idMap[x.id] ? Object.assign({}, x, { id: idMap[x.id], title: (x.title || 'Untitled') + ' (from backup)' }) : x);
         ['notes', 'ntrash'].forEach(k => { if (Array.isArray(j.meta[k])) j.meta[k] = j.meta[k].map(n => n && n.html ? Object.assign({}, n, { html: n.html.replace(/data-file="([^"]+)"/g, (m, id) => idMap[id] ? 'data-file="' + idMap[id] + '"' : m) }) : n); }); }
@@ -2719,6 +2729,7 @@ class Component extends DCLogic {
       if (!window.confirm(ask)) { inp.value = ''; return; } stage = 1;
       // write each part and remember how it went
       for (const id of Object.keys(inF)) { const x = inF[id]; try { await VDB.put('files', id, x.fx.name ? new File([x.bl], x.fx.name, { type: x.fx.type || x.bl.type }) : x.bl); } catch (e) { res.bad.push({ n: x.nm, why: bkFull(e) ? 'full' : 'write' }); if (Array.isArray(j.meta.libUser)) j.meta.libUser = j.meta.libUser.filter(u => !(u && u.id === id)); } }
+      for (const id of Object.keys(inD)) { try { await VDB.put('files', id, { strokes: inD[id] }); } catch (e) { res.bad.push({ n: 'a drawing', why: bkFull(e) ? 'full' : 'write' }); } }
       for (const id of Object.keys(inW)) { const w = inW[id]; w.secs.forEach(sc => { if (Array.isArray(sc.parts)) sc.parts = sc.parts.map(p => typeof p === 'string' ? nedClean(p) : ''); if (typeof sc.title !== 'string') sc.title = ''; if (typeof sc.txt !== 'string') sc.txt = ''; }); if (w.cover && !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+$/.test(w.cover)) w.cover = null; try { await VDB.put('works', id, w); } catch (e) { res.bad.push({ n: w.title || 'a book', why: bkFull(e) ? 'full' : 'write' }); if (Array.isArray(j.meta.libUser)) j.meta.libUser = j.meta.libUser.filter(u => !(u && u.id === id)); } }
       const LBL = { notes:'your notes', hls:'your highlights', bms:'your bookmarks', wnotes:'your book notes', ntpls:'your templates', ntplPrefs:'template settings', ntrash:'recently deleted notes', libUser:'your library list' };
       for (const k of Object.keys(j.meta)) { const inc = j.meta[k], cur = cur0[k]; try { if (Array.isArray(inc) && Array.isArray(cur)) { const out = cur.slice(), at = {}; out.forEach((x, i) => { if (x && x.id != null) at[x.id] = i; }); inc.forEach(x => { if (!x || x.id == null) { out.push(x); return; } if (at[x.id] == null) { at[x.id] = out.length; out.push(x); } else if (tOf(x) > tOf(out[at[x.id]])) out[at[x.id]] = x; }); await VDB.put('meta', k, out); } else if (cur === undefined || cur === null) await VDB.put('meta', k, inc); else if (inc && cur && typeof inc === 'object' && typeof cur === 'object' && !Array.isArray(inc) && !Array.isArray(cur)) await VDB.put('meta', k, Object.assign({}, inc, cur)); } catch (e) { res.bad.push({ n: LBL[k] || k, why: bkFull(e) ? 'full' : 'write' }); } }
