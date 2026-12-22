@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-169-who",
+   "date": "2026-12-22",
+   "title": "Who is this? One clear line",
+   "items": [
+    "Every person and place now has one short line that says who or what it is, in Search, the Study drawer and at the top of its page.",
+    "It is easier to tell people with the same name apart, like the 26 men named Shemaiah.",
+    "Solomon, Thomas, Gabriel and 23 other pages now have a summary."
+   ]
+  },
+  {
    "v": "v3-proto-168-search-people",
    "date": "2026-12-22",
    "title": "People are back in Search",
