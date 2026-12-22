@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-132-devotion",
+   "date": "2026-12-22",
+   "title": "Devotions and notes",
+   "items": [
+    "Finishing a devotion you have not written in keeps it as a draft.",
+    "Changing template keeps your ticked items.",
+    "New note button on your notes screen, and My notes on the Devotion tab.",
+    "The verse button opens today’s devotion only when it is about the verse shown."
+   ]
+  },
+  {
    "v": "v3-proto-131-editor",
    "date": "2026-12-22",
    "title": "Editor fixes",
