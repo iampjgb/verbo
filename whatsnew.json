@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-151-faces-tabs",
+   "date": "2026-12-22",
+   "title": "Better faces and steadier tabs",
+   "items": [
+    "Round pictures now show the whole head and shoulders.",
+    "The tabs on person, place and event pages stay put and no longer drag sideways."
+   ]
+  },
+  {
    "v": "v3-proto-150-story-pictures",
    "date": "2026-12-22",
    "title": "Story pictures",
