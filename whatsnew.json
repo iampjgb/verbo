@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-166-things",
+   "date": "2026-12-22",
+   "title": "Things: objects, animals and plants",
+   "items": [
+    "New Things pages in Library: 617 objects, animals and plants of the Bible, many with a picture.",
+    "Each one has a short description, its key verses, every verse, and the Hebrew, Aramaic and Greek words.",
+    "Search now shows Things, and the Study drawer has a Things tab for the verse or chapter you are reading."
+   ]
+  },
+  {
    "v": "v3-proto-165-map-in-page",
    "date": "2026-12-22",
    "title": "The map is in the page",
