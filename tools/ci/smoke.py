@@ -56,14 +56,11 @@ with sync_playwright() as pw:
   assert not dimensions(p,'.hqx button:visible'),dimensions(p,'.hqx button:visible')
   assert not p.locator('.hqx').evaluate("e=>e.scrollWidth>e.clientWidth")
   assert p.locator('.hqvq').evaluate("e=>e.scrollHeight<=e.clientHeight+1"),'verse truncated'
-  p.get_by_role('tab',name=re.compile('Places?$')).click();p.locator('.hqmap').wait_for()
-  assert p.locator('.hqmap text[data-k]').all_text_contents()
-  labels=p.locator('.hqmap text[data-k]').evaluate_all("es=>es.map(e=>({name:e.textContent,x:e.getBBox().x,y:e.getBBox().y,w:e.getBBox().width,h:e.getBBox().height}))")
-  assert all(not(a['x']<z['x']+z['w'] and a['x']+a['w']>z['x'] and a['y']<z['y']+z['h'] and a['y']+a['h']>z['y']) for i,a in enumerate(labels) for z in labels[i+1:]),labels
+  assert p.locator('.hqmap').count()==0
   p.get_by_role('button',name='Edit Home',exact=True).click()
   e=p.get_by_role('dialog',name='Edit Home');e.wait_for()
   assert not dimensions(p,'.hqedsh button:visible'),dimensions(p,'.hqedsh button:visible')
-  print('LAYOUT/CONTRAST',theme,width,vals,'all touched button targets >=44px; labels separated',flush=True)
+  print('LAYOUT/CONTRAST',theme,width,vals,'all touched button targets >=44px',flush=True)
   c.close()
  # Home navigation and interactions on the final candidate.
  c,p=init(b)
@@ -83,8 +80,7 @@ with sync_playwright() as pw:
  reloadhome(p)
  p.get_by_role('tab',name=re.compile('Places?$')).click();p.locator('.hqchip').filter(has_text='Aenon').click();print('Place drawer',dialog(p),flush=True)
  reloadhome(p)
- p.get_by_role('tab',name=re.compile('Places?$')).click()
- p.locator('.hqmap').click();print('Map study drawer',dialog(p),flush=True)
+ p.get_by_role('tab',name=re.compile('Topics?$')).click();p.locator('.hqall').click();p.locator('.sheet .hqchip').first.wait_for();p.get_by_role('button',name='Close').last.click();p.locator('.hqtab').first.wait_for();print('More list opens and closes on Home',flush=True)
  reloadhome(p)
  p.get_by_role('tab',name=re.compile('Topics?$')).click();p.locator('.hqchip').filter(has_text='Salvation').click();print('Topic drawer',dialog(p),flush=True)
  reloadhome(p)
