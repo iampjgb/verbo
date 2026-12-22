@@ -222,3 +222,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v153: .ned-bar buttons may shrink and Done typing is labelled Done; the bar was 428px wide on a 390px screen, which let iOS pan the whole editor. overflow-x:clip on .vb/.ned-page/.ned-body.
 
 - v154: Family tab is a tree (.ftree, percent-positioned buttons over one non-scaling SVG path, 350-unit layout, rows of 3; spine in the first column gap). No sideways scroll.
+
+- v155: chapter card = tabs, 6 chips + "+N more", swipe (touch on .hqcard), map only for Places; Edit Home rows are a grid with section icons. smoke.py opens Places before checking the map.

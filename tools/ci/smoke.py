@@ -36,10 +36,10 @@ def init(b,theme='dark',width=390):
  p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.clock.set_fixed_time(FIXED_DATE)
  p.add_init_script(f"localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');")
- p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqmap').wait_for();p.evaluate('document.fonts.ready')
+ p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
  return c,p
 def reloadhome(p):
- p.reload(wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqmap').wait_for()
+ p.reload(wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for()
 def dimensions(p,sel):
  return p.locator(sel).evaluate_all("es=>es.map(e=>({label:e.getAttribute('aria-label')||e.innerText||e.className,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})).filter(e=>e.w<43.9||e.h<43.9)")
 def dialog(p):
@@ -56,6 +56,7 @@ with sync_playwright() as pw:
   assert not dimensions(p,'.hqx button:visible'),dimensions(p,'.hqx button:visible')
   assert not p.locator('.hqx').evaluate("e=>e.scrollWidth>e.clientWidth")
   assert p.locator('.hqvq').evaluate("e=>e.scrollHeight<=e.clientHeight+1"),'verse truncated'
+  p.get_by_role('tab',name=re.compile('Places?$')).click();p.locator('.hqmap').wait_for()
   assert p.locator('.hqmap text[data-k]').all_text_contents()
   labels=p.locator('.hqmap text[data-k]').evaluate_all("es=>es.map(e=>({name:e.textContent,x:e.getBBox().x,y:e.getBBox().y,w:e.getBBox().width,h:e.getBBox().height}))")
   assert all(not(a['x']<z['x']+z['w'] and a['x']+a['w']>z['x'] and a['y']<z['y']+z['h'] and a['y']+a['h']>z['y']) for i,a in enumerate(labels) for z in labels[i+1:]),labels
@@ -82,6 +83,7 @@ with sync_playwright() as pw:
  reloadhome(p)
  p.get_by_role('tab',name=re.compile('Places?$')).click();p.locator('.hqchip').filter(has_text='Aenon').click();print('Place drawer',dialog(p),flush=True)
  reloadhome(p)
+ p.get_by_role('tab',name=re.compile('Places?$')).click()
  p.locator('.hqmap').click();print('Map study drawer',dialog(p),flush=True)
  reloadhome(p)
  p.get_by_role('tab',name=re.compile('Topics?$')).click();p.locator('.hqchip').filter(has_text='Salvation').click();print('Topic drawer',dialog(p),flush=True)
