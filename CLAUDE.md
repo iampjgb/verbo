@@ -242,3 +242,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v163: small place maps take their zoom from mapSpanOf (countries, seas and islands are wide, towns close). .ccaz sits above the pinned search (z-index 5).
 
 - v164: the word drawer header is lemma + transliteration (.lkwt), then gloss, language with part of speech and gender, Strong's number; Related is computed first and hidden when empty.
+
+- v165: the profile map (pgmap) is embedded with Then/Now, full-map button and .pgmapr line; the map drawer (pgMapSheet) is removed; place pages have no head card (pgHasHead); far places get a wider span (mapFar).
