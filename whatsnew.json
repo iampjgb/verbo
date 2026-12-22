@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-153-devotion-fit",
+   "date": "2026-12-22",
+   "title": "Devotion fits the screen",
+   "items": [
+    "The devotion and note screens no longer slide sideways while typing.",
+    "The keyboard button is now a shorter Done, so the whole toolbar fits."
+   ]
+  },
+  {
    "v": "v3-proto-152-family",
    "date": "2026-12-22",
    "title": "Clearer family page",
