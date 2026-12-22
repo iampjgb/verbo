@@ -186,3 +186,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v135: state.notesReady gates the Home devotion card (8 s fallback) so a tap during load cannot open a second devotion.
 
 - Locked backups (stage 1): backups are sealed with AES-GCM under a random-salt PBKDF2 (600k) key wrapped by passphrase and recovery key. IndexedDB meta/bkLock holds a non-extractable key; localStorage vblock-on (deliberately not verbo- prefixed) stops an unlocked save if the lock is lost.
+
+- App lock: VLOCK script outside the framework (first script in body) shows an overlay on <html> and makes body inert; passkey with userVerification, or meta/bkLock passphrase / recovery key. localStorage vblock-app (not backed up). Turning off backup locking turns it off. sheetFocus only looks inside body.
