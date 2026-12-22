@@ -182,3 +182,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v133: confirm sheet (ntrAsk) before permanent delete; devotion templates no longer set the title, nedSave falls back to the passage; ntItems paged by ntLim with Show more.
 
 - v134: notes-and-marks redesign (ntCard previews, date/book grouping, colour filter, floating New note) and sheetFocus() making content behind open panels inert; it never restores focus into editable fields.
+
+- v135: state.notesReady gates the Home devotion card (8 s fallback) so a tap during load cannot open a second devotion.
