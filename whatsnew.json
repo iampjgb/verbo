@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-161-topic-pages",
+   "date": "2026-12-22",
+   "title": "Topic pages and a faster Library",
+   "items": [
+    "Topics with one subtopic, like Trinity, now fit the screen, show every verse and are grouped by book, with Old and New Testament filters when there are many verses.",
+    "Tap anywhere on a verse in a topic to see the verses around it.",
+    "Atlas uses ready-made small maps, and the Dictionary gets ready in the background, so both open faster."
+   ]
+  },
+  {
    "v": "v3-proto-160-pronounce-under",
    "date": "2026-12-22",
    "title": "Pronunciation under the word",
