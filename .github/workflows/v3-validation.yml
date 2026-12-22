@@ -27,9 +27,16 @@ jobs:
           python-version: '3.12'
       - name: Validate JavaScript, version, manifest and offline assets
         run: python tools/ci/validate.py
-      - name: Install browser test dependencies
+      # The runner already has Chrome, so nothing large is downloaded. The Playwright browser is only the fallback.
+      - name: Prepare the test browser
         run: |
           python -m pip install -r tools/ci/requirements.txt
-          python -m playwright install --with-deps chromium
+          chrome="$(command -v google-chrome || true)"
+          if [ -n "$chrome" ]; then
+            "$chrome" --version
+            echo "VERBO_TEST_CHROMIUM=$chrome" >> "$GITHUB_ENV"
+          else
+            python -m playwright install --with-deps chromium
+          fi
       - name: Run mobile, desktop, contrast, persistence and offline browser checks
         run: python tools/ci/smoke.py
