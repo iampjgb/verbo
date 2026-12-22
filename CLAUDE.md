@@ -240,3 +240,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v162: one map engine (mapSvg -> mapMake, memoised) draws every map, Then and Now; data in data/map/base2.json (coast, lakes, rivers), data/map/places.json (extra places appended after fact.json's n, locations, uncertain set, eras for places whose verse list is cut at 60), relief in terrain/index2.json + r0b.jpg. fact.json keeps only the first 60 verses of a place: use plEra, not the verse list, for its testament. The full map draws a padded .maplayer and mapMove slides it while a finger is down (_mapLive); state changes only when it lifts. Redraw thumbs (tools/map_thumbs.py) under a new number after a style change.
 
 - v163: small place maps take their zoom from mapSpanOf (countries, seas and islands are wide, towns close). .ccaz sits above the pinned search (z-index 5).
+
+- v164: the word drawer header is lemma + transliteration (.lkwt), then gloss, language with part of speech and gender, Strong's number; Related is computed first and hidden when empty.
