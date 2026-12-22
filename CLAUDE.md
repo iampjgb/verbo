@@ -218,3 +218,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v151: round pictures are data/people/h<n>.jpg (FACE_PICS; a changed picture needs a new file name because saved data files are never refetched). Profile tabs do not scroll: equal widths, count under the name, wrap when narrow.
 
 - v152: Family tab = .famme card (face if FACE_PICS) + .famcard chip rows; verse sheet Open in Bible is pill pri.
+
+- v153: .ned-bar buttons may shrink and Done typing is labelled Done; the bar was 428px wide on a 390px screen, which let iOS pan the whole editor. overflow-x:clip on .vb/.ned-page/.ned-body.
