@@ -250,3 +250,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v167 Journeys: `data/map/atlas2.json` (`maps`, `jg` groups, `jy` journeys with `steps`) is built by `tools/journeys_build.py` from `tools/journeys_list.py`, `tools/atlas_base.json` and the UBS Bible Routes (CC BY-SA 4.0). `atGet(id, step)` returns a map or a journey dressed as a map; use it, never `ATL.maps.find`, for an id from state or notes. paul1, paul2, paul3 and rome are journeys now and keep their ids. base3.json replaces base2.json (stray line in Sinai removed). Thumbnails are `-3.jpg`, drawn by `tools/map_thumbs.py`.
 
 - v168: Search renders the People group above Bible results when the best match is a person (`gs_peopleTop`); its markup had been lost in #141.
+
+- v169: `data/who.json` holds one line for each person and place (`f.who`; use `whoOf(f)` in lists) and the summaries `data/sum` lacks (`s`). Built by `tools/who_build.py` from the UBS dictionaries (CC BY-SA 4.0), then ACAI, then family facts, with corrections and written lines in `tools/who_extra.py`. A new version of the data needs a new file name.
