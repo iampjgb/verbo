@@ -1,37 +1,71 @@
-import json,os,cv2,numpy as np,re
-from PIL import Image
-from obi_events import EV
-M=json.load(open('pg.json')); R='/home/claude/v3/data/'; os.makedirs(R+'scene/t',exist_ok=True); os.makedirs(R+'people/ow',exist_ok=True); os.makedirs(R+'people/oa',exist_ok=True)
-for k in (78,181,417,450,262): EV.pop(k)
-EV.update({263:'s10-jesus-grows-up',282:'john-the-baptist',277:'the-miraculous-catch-of-fish',408:'jesus-teaches-the-crowds'}); EV.pop(277); EV.pop(408)
-SW={126:('13-10','The stone tablets'),156:('17-03','David and Goliath'),79:('05-05','Isaac is born'),104:('08-01','Joseph’s colorful robe'),110:('08-08','Joseph rules Egypt'),114:('08-12','Joseph and his brothers'),335:('46-02','The light from heaven'),346:('46-10','Sent out by sea'),42:('03-16','The rainbow'),38:('03-08','The flood'),40:('03-12','The dove')}
-STO='the-baptism-of-jesus-by-john-the-baptist the-birth-of-jesus lazarus-comes-alive the-last-supper jesus-revealed-to-disciples-on-road-to-emmaus king-david-seated-on-throne-with-harp kcs-abraham-counts-the-stars abraham-prepares-to-sacrifice-isaac noah-s-ark-tebah-barge jesus-calls-andrew-and-peter jesus-saves-peter-from-sinking peter-denies-jesus paul-is-lowered-in-a-basket-outside-the-wall'.split()
-def meta(k):
-    v=M[k]; l=v['lic'].split('\n')[0]; t=v['lic']; by='Open Bible Images'
-    if 'Jim Padgett' in t: by+=', adapted from Jim Padgett / Sweet Publishing'
-    if 'w.wiki/TJFD' in t: by+=', from a photo of a temple model (w.wiki/TJFD)'
-    return [by,{'CC BY':'CC BY 4.0','CC BY-SA':'CC BY-SA 4.0'}.get(l,l),'https://openbibleimages.org/image/'+v['s']]
-def op(k): return Image.open(f'pg/{k}.img').convert('RGB')
-det=cv2.FaceDetectorYN.create('/tmp/fix/yunet.onnx','',(320,320),.5,.3,50)
-def face(im,cr):
-    W,H=im.size
-    if cr: cx,cy,s=cr[0]*W,cr[1]*H,cr[2]*W
-    else:
-        det.setInputSize((W,H)); F=det.detect(cv2.cvtColor(np.array(im),cv2.COLOR_RGB2BGR))[1]; f=max(F,key=lambda f:f[2]*f[3]*f[14]); s=max(f[2],f[3])*2.1; cx=f[0]+f[2]/2; cy=f[1]+f[3]/2
-    s=min(s,W,H); l=min(max(0,cx-s/2),W-s); t=min(max(0,cy-s/2),H-s); return im.crop((int(l),int(t),int(l+s),int(t+s))).resize((132,132),Image.LANCZOS)
+import json,re,os,collections
+src=open('obi_build_base.py').read(); i=src.index('P={};sh=[]')
+g={}; exec(src[:i].replace("scenes1.json","_tmp.json"),g)   # EV, SW, meta, op, face, J as before
+M,EV,SW,meta,op,face,J,Image=[g[k] for k in ('M','EV','SW','meta','op','face','J','Image')]; R=g['R']; os.remove(R+'scene/_tmp.json')
+J.update({57:('kcs-glory-and-honor-kavod-and-doxa-glory-and-honor-kavod-and-doxa',(.5,.3,.24)),1319:('kcs-pronounce-a-blessing-barach-and-eulogeo-pronounce-a-blessing-barach-and-eulo',(.57,.32,.5)),0:('high-priest-with-ephod-breastpiece-and-censer',(.48,.28,.5)),635:('a-roman-centurion',(.5,.17,.3)),3123:('a-roman-soldier-in-armor',(.5,.14,.28)),654:('divine-serenity-in-the-lions-den',(.42,.2,.42)),2355:('priscilla-and-aquila-explain-the-way-to-apollos',(.5,.38,.34)),280:('priscilla-and-aquila-explain-the-way-to-apollos',(.72,.45,.34))})
+EV.update({0:'obs-1-4-the-appearance-of-dry-land-and-seas',41:'stone-altar-with-fire-at-twilight',70:'kcs-glory-and-honor-kavod-and-doxa-glory-and-honor-kavod-and-doxa',78:'fiery-judgment-on-a-city',82:'a-man-leads-loaded-camels',125:'kcs-the-tabernacle-with-god-s-presence-as-a-pillar-of-fire',130:'man-blowing-a-trumpet-in-a-desert-encampment',151:'ark-of-the-covenant-carried-in-procession',269:'jesus-teaching-in-a-synagogue-in-galilee',271:'the-miraculous-catch-of-fish',277:'jesus-calls-andrew-and-peter',291:'wineskins',294:'john-the-baptist-imprisoned',298:'jesus-teaching-and-healing-in-galilee',299:'jesus-heals-a-mute-demoniac-in-the-presence-of-a-crowd',302:'first-century-funeral-procession',304:'three-women-of-the-first-century',306:'two-disciples-sent-out-approaching-a-village',308:'herod-antipas-in-royal-attire',321:'pilgrims-gather-in-herod-s-temple-colonnade',338:'a-roman-centurion',366:'bustling-port-of-thessalonica',374:'statue-of-artemis-diana-from-ephesus',378:'better-to-give',390:'roman-mediterranean-merchantman-alexandrian-grain-ship',395:'washing-of-hands-before-a-meal',405:'jesus-teaching-disciples-amidst-their-confusion',408:'jesus-debates-religious-leaders-in-the-temple',410:'ancient-clay-oil-lamp-illuminated-at-night',411:'jesus-rebuking-disciples-on-the-way-to-jerusalem',421:'pilgrims-gather-in-herod-s-temple-colonnade',422:'jesus-heals-a-man-with-dropsy-at-a-pharisee-s-house',427:'the-persistent-widow-and-unjust-judge',432:'jesus-triumphal-entry-into-jerusalem',435:'unripe-figs-on-a-branch',438:'flight-from-a-burning-city',442:'jesus-washes' if 'jesus-washes' in M else 'the-last-supper',450:'ishtar-gate-and-processional-way-of-babylon',454:'ishtar-gate-and-processional-way-of-babylon',497:'man-reading-an-ancient-scroll-in-a-library'})
+EV[320]=EV.pop(321)
+for k in EV.values(): assert k in M,k
+NO='the-israelite-exile-to-babylon the-burning-bush elijah-prays-for-death the-good-shepherd-with-his-flock jesus-breaking-bread-at-the-last-supper earth-s-fragility-and-creation david-in-ecstatic-worship peacemakers kcs-passover-and-feast-of-unleavened-bread the-father-runs solomon-s-majestic-throne roman-greek-royal-diadem-band-of-kingship high-priest-wearing-the-tzitz-golden-plate grass-that-withers man-beside-a-broken-cistern salt roman-soldiers the-power-of-mustard-seed-faith floating-iron-axe-head-in-the-jordan-river-waters caiaphas-house-courtyard-jesus-on-trial jesus-contemplating-after-hearing-of-lazarus-s-death obs-19-1-god-sends-prophets-to-delivers-a-message'.split()
+H=json.load(open(R+'heads.json')); BK={b.lower():b for b in H}; BK['psalms']=next(b for b in H if b.startswith('Psalm')); nv=json.load(open('nv.json'))
+nm=lambda k:re.sub('^(kcs|obs-[0-9-]+?|m\\d+s\\d+(-v3)?|s\\d+)-(?=[a-z])','',k)[:40].strip('-')
+OT=set(list(nv)[:39]); FIX={('1 Chronicles',5,1):None,('Luke',14,15):None,('Luke',12,35):'the-waiting-servant-and-returning-master',('Matthew',5,1):'sermon-on-the-mount',('Isaiah',5,1):'an-ancient-vineyard',('John',15,1):'grape-vine-on-a-trellis',('Luke',11,37):None,('Acts',8,26):None,('Mark',12,38):'jesus-teaching-in-the-temple-courtyard',('Matthew',26,6):'mary-of-bethany-holding-a-small-alabaster-perfume-jar',('Mark',14,3):'mary-of-bethany-holding-a-small-alabaster-perfume-jar',('Exodus',26,31):None}
+A=collections.defaultdict(list); unk=set()
+for k,v in M.items():
+    if k in NO: continue
+    for n,r in enumerate(x for x in re.split(r'\n|;',v['ref']) if x.strip()):
+        m=re.match(r'\s*((?:\d )?[A-Za-z ]+?) (\d+):(\d+)(?:\s*[–-]\s*(?:(\d+):)?(\d+))?\s*$',r)
+        if not m: unk.add(r.strip()); continue
+        b=BK.get(m[1].lower()); c=int(m[2]); a=int(m[3]); c2=int(m[4] or c); z=int(m[5] or a)
+        if not b: unk.add(r); continue
+        ot=b in OT; jes='jesus' in k or re.search('transfiguration|last-supper|m4s|m5s|parable|samaritan|wise-men-follow|torn',k)
+        if ot and jes and not re.search('triumph|crucifixion|torn',k): continue
+        if k=='the-torn-temple-curtain' and (ot or (b,c)==('Hebrews',9)): continue
+        if (k,b) in {('jerusalem-during-the-second-temple-period','Revelation'),('fiery-judgment-on-a-city','Luke'),('fiery-judgment-on-a-city','Isaiah')}: continue
+        for ch in range(c,c2+1): A[b,ch].append((a if ch==c else 1, z if ch==c2 else nv[b][ch-1], n, k))
+OBJ=re.compile('^(alabaster|an-|ancient|animal|galilean|grape|grain|golden|hyssop|lamp|oil-lamp|roman-coin|shofar|scorpion|the-front|unripe|young-donkey|high-priest-s|a-roman|roman-s|first-century-(gal|jew|wom)|inside|proposed|jerusalem|herod-s-temple|the-outside|sparrows|shepherds-bag|storm|syrian|small|stone-altar|vultures|woven|worn|victor|m0223|phoen|man-wearing|cup|farmer|daily)')
+D={}; used=set(EV.values())|set(g['STO']); hn=vn=0; rep=[]
+for (b,ch),L in A.items():
+    secs=[h for h in H[b].get(str(ch),[]) if not (len(h)>2 and h[2])]; N=nv[b][ch-1]; cand=[]
+    for i,h in enumerate(secs):
+        a=h[0]; z=secs[i+1][0]-1 if i+1<len(secs) else N
+        for (x,y,n,k) in L:
+            ov=min(z,y)-max(a,x)+1
+            if ov<=0: continue
+            jac=ov/(max(z,y)-min(a,x)+1); s=jac-.04*n-(.35 if OBJ.match(k) else 0)
+            if s>=.42: cand.append((s,a,k,h[1]))
+    head={a:k for (B0,C0,a),k in FIX.items() if (B0,C0)==(b,ch) and k}; t=set(head.values()); cand=[q for q in cand if (b,ch,q[1]) not in FIX]
+    for s,a,k,ti in sorted(cand,key=lambda q:-q[0]):
+        if a in head or k in t: continue
+        head[a]=k; t.add(k); rep.append((b,ch,a,ti,k,round(s,2)))
+    # best picture for each verse, stored as runs
+    run=[]
+    for v in range(1,N+1):
+        q=[(y-x+1>14,OBJ.match(k) is not None and y-x+1>3,n,y-x,k) for x,y,n,k in L if x<=v<=y and y-x<30]
+        k=min(q)[4] if q else None
+        if run and run[-1][2]==k: run[-1][1]=v
+        elif k: run.append([v,v,k])
+        elif run: run.append([v,v,None])
+    run=[r for r in run if r[2]]
+    if head or run: D.setdefault(b,{})[ch]=[{a:nm(k) for a,k in sorted(head.items())},[[a,z,nm(k)] for a,z,k in run]]; used|=set(head.values())|{r[2] for r in run}; hn+=len(head); vn+=sum(r[1]-r[0]+1 for r in run)
+names=collections.defaultdict(set); [names[nm(k)].add(k) for k in used]; assert all(len(x)==1 for x in names.values()),[x for x in names.values() if len(x)>1]
 S={}
-for k in sorted(set(EV.values())|set(STO)):
-    n=re.sub('^(kcs|obs-[0-9-]+?|m\\d+s\\d+(-v3)?|s\\d+)-(?=[a-z])','',k)[:40].strip('-'); im=op(k); b=im.copy(); b.thumbnail((640,640)); b.save(R+f'scene/{n}.webp',quality=74,method=6)
-    W,H=im.size; s=min(W,H); x=(W-s)//2; y=int((H-s)*.3); im.crop((x,y,x+s,y+s)).resize((144,144),Image.LANCZOS).save(R+f'scene/t/{n}.webp',quality=74,method=6); S[n]=meta(k)+list(b.size); M[k]['n']=n
-json.dump({'e':{i:M[k]['n'] for i,k in EV.items()},'w':SW,'s':S},open(R+'scene/scenes1.json','w'),ensure_ascii=False,separators=(',',':'))
-J={1576:('jesus-revealed-to-disciples-on-road-to-emmaus',None),671:('king-david-seated-on-throne-with-harp',None),2304:('peter-denies-jesus',(.57,.26,.27)),1661:('m2s1-john-prepares-the-way',(.42,.36,.26)),1924:('mary-receiving-the-annunciation',None),1701:('mary-and-joseph-present-baby-jesus-at-the-temple',(.7,.24,.4)),1744:('judas-conspires-with-the-jewish-leaders',(.55,.28,.38)),896:('obs-7-2-esau-sells-his-birthright-for-a-bowl-of-stew',None),830:('s4-mary-visits-elizabeth',None),2923:('birth-of-john-the-baptist-foretold',(.67,.33,.34)),1623:('job-and-his-comforters',(.22,.37,.27)),2132:('ruth-and-naomi-in-a-grain-field',(.62,.27,.36)),2453:('kcs-samuel-anointing-saul-as-king-in-the-wilderness',(.31,.24,.3)),2460:('kcs-samuel-anointing-saul-as-king-in-the-wilderness',(.52,.48,.28)),674:('deborah-judges-israel-under-the-palm-tree',None),1821:('the-writing-of-the-book-of-luke',(.32,.3,.32)),1797:('lazarus-and-the-dogs-at-the-rich-man-s-gate-akuo-m4s18',(.58,.27,.38)),1292:('abraham-prepares-to-sacrifice-isaac',(.2,.4,.3)),575:('ruth-m1s3-ruth-and-boaz-at-the-threshing-floor',(.78,.25,.22)),1923:('m4s4-jesus-mary-and-martha-in-bethany',(.59,.27,.24)),
-2435:('ruth-m1s2-ruth-gleans-in-boaz-s-field',None),2914:('zacchaeus-climbs-a-tree',None),463:('jesus-heals-blind-bartimaeus-near-jericho',(.8,.55,.24)),1925:('mary-of-bethany-holding-a-small-alabaster-perfume-jar',None),2726:('simeon-holding-the-infant-jesus-in-the-temple',None),1173:('herod-antipas-in-royal-attire',None),1018:('hagar-in-the-desert-god-sees-you',None),3110:('woman-healed-by-touching-jesus-garment',(.43,.6,.22)),3120:('the-widow-s-offering-in-the-temple',None),3113:('the-boy-s-loaves-and-fish-for-jesus',(.5,.5,.9)),3104:('roman-officer-caring-for-sick-servant',None),3108:('woman-wiping-jesus-feet-with-hair',None),3106:('jesus-healing-of-man-s-withered-hand',(.24,.35,.3)),3109:('the-demoniac-of-gadara-breaking-chains',None),3105:('jesus-heals-a-paralytic-lowered-through-a-roof',(.5,.34,.42)),3101:('the-magi-visit-jesus',(.68,.4,.36)),2745:('the-queen-of-sheba-visits-king-solomon',(.88,.34,.22)),3072:('the-widow-s-endless-oil-poured-into-jars',(.5,.5,.9))}
-P={};sh=[]
+def desc(k):
+    d=M[k].get('desc','').split('\n')[0]; d=d if len(d)<=150 else re.sub(r'[,;:]?\s+\S*$','',d[:150])+'…'; return d
+for k in sorted(used):
+    n=nm(k); im=op(k); b=im.copy(); b.thumbnail((640,640)); f=R+f'scene/{n}.webp'
+    if not os.path.exists(f): b.save(f,quality=74,method=6)
+    W,HH=im.size; s=min(W,HH); x=(W-s)//2; y=int((HH-s)*.3)
+    if not os.path.exists(R+f'scene/t/{n}.webp'): im.crop((x,y,x+s,y+s)).resize((144,144),Image.LANCZOS).save(R+f'scene/t/{n}.webp',quality=74,method=6)
+    S[n]=meta(k)+list(b.size)+['ai',desc(k)]
+json.dump({'e':{i:nm(k) for i,k in EV.items()},'w':{i:w for i,w in SW.items() if i not in EV},'s':S,'v':D},open(R+'scene/scenes2.json','w'),ensure_ascii=False,separators=(',',':'))
+P={}
 for i,(k,c) in J.items():
-    im=op(k); a=face(im,c); a.save(R+f'people/oa/{i}.webp',quality=80,method=6); b=im.copy(); b.thumbnail((560,560)); b.save(R+f'people/ow/{i}.webp',quality=74,method=6); P[i]=meta(k)+list(b.size)+['ai']; sh.append((i,a))
-json.dump(P,open(R+'people/pics3.json','w'),ensure_ascii=False,separators=(',',':'))
-B=Image.new('RGB',(13*118,(-(-len(sh)//13))*118),'white')
-for n,(i,a) in enumerate(sh): B.paste(a.resize((112,112)),(n%13*118,n//13*118))
-B.save('f.png'); print(len(P),len(S),len(EV),[i for i,_ in sh])
-# batch 2 keeps only the paintings
-m=json.load(open('/tmp/fix/b2.json')); m={k:v for k,v in m.items() if not v.endswith('_8')}; json.dump(m,open('/tmp/fix/b2.json','w'))
+    im=op(k)
+    if not os.path.exists(R+f'people/oa/{i}.webp'): face(im,c).save(R+f'people/oa/{i}.webp',quality=80,method=6); b=im.copy(); b.thumbnail((560,560)); b.save(R+f'people/ow/{i}.webp',quality=74,method=6); im=b
+    else: im=Image.open(R+f'people/ow/{i}.webp')
+    P[i]=meta(k)+list(im.size)+['ai']
+json.dump(P,open(R+'people/pics4.json','w'),ensure_ascii=False,separators=(',',':'))
+print(len(S),'scenes',len(P),'people',len(EV),'events; heads',hn,'verses',vn,'chapters',sum(len(x) for x in D.values()),'unk',len(unk),list(unk)[:12])
+open('rep.txt','w').write('\n'.join(map(str,sorted(rep))))
+B=Image.new('RGB',(8*118,118),'white'); [B.paste(Image.open(R+f'people/oa/{i}.webp').resize((112,112)),(n*118,0)) for n,i in enumerate((57,1319,0,635,3123,654,2355,280))]; B.save('f.png')
