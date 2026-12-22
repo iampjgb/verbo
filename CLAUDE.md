@@ -234,3 +234,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v159: list pages keep their scroll position across Back (z.y in lzOn, restored by lzKeep in componentDidUpdate). Dictionary home has no Recent section.
 
 - v160: word rows show the romanized form under the lemma (.dcw column; row field tr).
+
+- v161: small Atlas maps are pictures (data/map/thumbs/<id>-1.jpg, built by tools/map_thumbs.py; redraw them under a new number when map style or routes change, and update atPic + sw.js). lexWarm builds the dictionary list in 8 ms steps after start. Topic pages with one subtopic (soloR) list verses by book with testament chips and lazy rows (.tppage).
