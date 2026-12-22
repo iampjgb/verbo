@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-179-tissot",
+   "date": "2026-12-22",
+   "title": "Moses, Joseph and more in old paintings",
+   "items": [
+    "Moses, Joseph, Rebekah, Goliath, Mordecai, Absalom and others have new pictures from James Tissot’s Bible of 1904.",
+    "39 more events show a picture, such as the Tower of Babel, the Ten Commandments, Jericho and Esther before the king.",
+    "29 more people have a picture, such as Stephen, Titus, Andrew, Mark, Josiah and Jehoshaphat."
+   ]
+  },
+  {
    "v": "v3-proto-178-verse-pictures",
    "date": "2026-12-22",
    "title": "Pictures while you read",
