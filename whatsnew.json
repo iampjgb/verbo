@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-178-verse-pictures",
+   "date": "2026-12-22",
+   "title": "Pictures while you read",
+   "items": [
+    "307 section titles in the Bible text now have a small picture beside them. Tap it to see it large.",
+    "Tapping a verse reference shows a picture under the verse when there is one. The chapter outline has them too.",
+    "Turn them off in Settings with Pictures while reading.",
+    "Library tiles, People and Events use more Open Bible Images. Abraham, Aaron, Jacob and Daniel have new pictures, and 165 events now show one."
+   ]
+  },
+  {
    "v": "v3-proto-177-scenes",
    "date": "2026-12-22",
    "title": "Pictures for events, and new ones for people",
