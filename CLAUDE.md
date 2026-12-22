@@ -232,3 +232,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v158: the A-Z lists (Concordance, Dictionary, Topics) render in steps (lzN/lzOn: 40 rows, +60 near the end; the Next-letter button waits for the last step); Atlas thumbnails draw when on screen (atLazy); .chips.tpks must not flex-shrink.
 
 - v159: list pages keep their scroll position across Back (z.y in lzOn, restored by lzKeep in componentDidUpdate). Dictionary home has no Recent section.
+
+- v160: word rows show the romanized form under the lemma (.dcw column; row field tr).
