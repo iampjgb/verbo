@@ -178,3 +178,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Editor fixes (added December 22, 2026). The auto-applied template is the first Undo step; list commands keep the caret (`nedInBlock`, `nedLoose`); `nedGapTap` adds a line after a card.
 
 - Devotion UI (approved and added December 22, 2026). `nedUnwritten` keeps an untouched devotion as a draft; ticks, figures and marks count as writing in `nedTplTouched`; the Devotion tab button matches the shown verse; My notes row and New note button.
+
+- v133: confirm sheet (ntrAsk) before permanent delete; devotion templates no longer set the title, nedSave falls back to the passage; ntItems paged by ntLim with Show more.
