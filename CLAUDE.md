@@ -208,3 +208,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v146: localStorage verbo-me (name, verse, ver, skip) and verbo-remind (time, read, dev); extraMe(); .ics download with RRULE+VALARM; due rows; Also open removed. Calendar hand-off untested on a real iPhone.
 
 - v147: Home header restructured (.hqdate, .hqg/.hqnm, meFirst); smaller Home-only font sizes scoped under .hqx.
+
+- v148: devotion templates no longer insert {verse} when the source card has a quote; nedMarkUp/nedHasPass (data-verse); ned-dev layout; widget editor rows (.wxrow) with switches replace grid, multi-select and Add a widget sheet entry.
