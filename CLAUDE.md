@@ -212,3 +212,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v148: devotion templates no longer insert {verse} when the source card has a quote; nedMarkUp/nedHasPass (data-verse); ned-dev layout; widget editor rows (.wxrow) with switches replace grid, multi-select and Add a widget sheet entry.
 
 - v149: person drawer (ids fp<n>) has a picture from data/people/<n>.jpg for the numbers in PPL_PICS (also PICS in sw.js; Sweet Publishing art, CC BY-SA 3.0, credit shown and listed in SRCS), verse count in the subtitle, Read more, Family/Life/Verses, pinned .lkfoot button, no Key verses. Places and events unchanged.
+
+- v150: STORIES (ids match PPL_PICS numbers) drives the profile hero (.pghero), pictures between summary paragraphs (.pgfig) and the Explore story row (.hqstory); data/people/f<n>.jpg are face crops; data/story holds Open Bible Stories frames (Sweet Publishing, CC BY-SA 3.0, keep the credit). All are in PICS in sw.js. Do not add watermarked copies.
