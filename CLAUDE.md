@@ -260,3 +260,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Profiles have no Topics tab: Easton (`pgDic*`, whole article, `pgEaston` opens it) is in About; Nave entries are the By topic view of Verses (`pgVBy`, `lone` = a single entry shown as a caption). `pgGlue` keeps punctuation with links.
 
 - Library: `libGroups` (shelves by kind under All, one plain set for a filter or search), tool flags `lt*`, groups `lgEx/lgLook/showCont/lgBooks`, views `lvCov/lvList`; filter, view and sort kept by `libKeep` (localStorage `verbo-libv`). Tile photos are `data/things/lib-a|b|c.webp`.
+
+- Data files are read through `dataGet` (service worker first, then the offline copy, and the page saves files itself when no worker is in charge). NEVER push or merge to `main` casually: GitHub Pages first deploys `main` alone, without v3, and /v3/ is missing (404) for about 3 minutes until Publish site finishes.
