@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-177-scenes",
+   "date": "2026-12-22",
+   "title": "Pictures for events, and new ones for people",
+   "items": [
+    "Events now shows pictures: 95 scenes, and the face of the king, judge or prophet for 31 more.",
+    "Opening one of those 95 events shows its picture at the top, with its source.",
+    "New watercolour pictures for Jesus, David, Peter, Ruth, Mary, Hagar, Zacchaeus and others. They are from Open Bible Images, made with AI and checked by people.",
+    "70 more people have a picture from old art, such as Ezekiel, Barnabas, Philip and Timothy. 245 people now have one."
+   ]
+  },
+  {
    "v": "v3-proto-176-people-pictures",
    "date": "2026-12-22",
    "title": "Pictures for 132 more people",
