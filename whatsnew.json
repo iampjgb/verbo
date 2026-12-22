@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-176-people-pictures",
+   "date": "2026-12-22",
+   "title": "Pictures for 132 more people",
+   "items": [
+    "132 more people now have a picture, such as Aaron, Deborah, Hezekiah, Mordecai, Thomas and the Ethiopian eunuch.",
+    "They are old paintings, icons, prints and sculpture. The artist, licence and source are under each one.",
+    "Faces also show in the People list."
+   ]
+  },
+  {
    "v": "v3-proto-175-people-events",
    "date": "2026-12-22",
    "title": "People, places and events to explore",
