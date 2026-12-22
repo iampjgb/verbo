@@ -198,3 +198,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - On iOS, bkSave offers navigator.share with the file from a second tap; bookkeeping runs only after it resolves, with download as fallback if share is unavailable or refused.
 
 - About page: SRCS rows carry a group letter (b,t,c,f) and optional always-visible note; rendered as details rows.
+
+- v143: Share Verbo install card splits iPhone/iPad steps by iOS version (26+ vs 18 and older); iOS steps came from third-party guides.
