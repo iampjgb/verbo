@@ -202,3 +202,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v143: Share Verbo install card splits iPhone/iPad steps by iOS version (26+ vs 18 and older); iOS steps came from third-party guides.
 
 - v144: Home one column. Today rows (.hqs kept for smoke), person/word feature cards (.hqfc), chapter tabs (.hqtab, state hmTab), default order cont,today,widgets,recent,chap (old usual order migrates once, saved layouts carry v:2), widget size toggle removed.
+
+- v145: Home skips widgets already covered by Today/chapter/Recent sections (saved list untouched); Recent excludes the dev-row devotion.

@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-145-home-norepeat",
+   "date": "2026-12-22",
+   "title": "Home no longer repeats itself",
+   "items": [
+    "Widgets that repeat something already on Home (such as Memorize, Reading plan, Map or Latest note) are no longer shown twice.",
+    "Recent no longer lists the devotion already in Today."
+   ]
+  },
+  {
    "v": "v3-proto-144-home-onecol",
    "date": "2026-12-22",
    "title": "A tidier Home screen",

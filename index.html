@@ -5023,7 +5023,7 @@ class Component extends DCLogic {
       return o;
     };
     const L = s.wlist || [];
-    R.wTiles = L.map(w => Object.assign(W(w.id), { cls: w.size === 'w' ? 'wide' : '' }));
+    R.wTiles = L.map(w => Object.assign(W(w.id), { cls: w.size === 'w' ? 'wide' : '', wid: w.id }));
     R.noTiles = !L.length;
     R.planBanner = R.planBanner && !has('plan');
     R.wEdit = L.map((w, i) => { const o = W(w.id); return Object.assign(o, { i: String(i), cls: w.size === 'w' ? 'wide' : '', szL: w.size === 'w' ? 'Wide' : 'Small', szA: o.k + ', size ' + (w.size === 'w' ? 'wide' : 'small') + '. Tap to make it ' + (w.size === 'w' ? 'small' : 'wide'), rmA: 'Remove ' + WDEFS.find(d => d.id === w.id).name, mvA: 'Move ' + WDEFS.find(d => d.id === w.id).name + '. Use the arrow keys.',
@@ -5080,7 +5080,7 @@ class Component extends DCLogic {
       // Recent: notes, a highlight, a bookmark, a search
       const rel = n => { const t = n.updatedAt || n.createdAt; if (!t) return n.when || ''; const d = new Date(t), d0 = new Date(d); d0.setHours(0, 0, 0, 0); const days = Math.round((t0 - d0) / 864e5); return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : days < 7 ? d.toLocaleDateString('en-US', { weekday: 'short' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
       const snip = ref => { const p = parseRef(String(ref).replace(/^(\d)\s/, '$1 ')); const tx = p && p.v ? verseText(p.book, p.ch, p.v) : ''; return tx ? (tx.length > 96 ? tx.slice(0, 94).replace(/\s+\S*$/, '') + '\u2026' : tx) : ''; };
-      const nts = (s.notes || []).slice(0, 2).map(n => ({ kc: isDevN(n) ? 'k-rose' : 'k-amber', ic: '#i-n-pen', t: n.title || n.ref || 'Untitled', d: (isDevN(n) ? 'Devotion' : 'Note') + (n.ref ? ' \u00B7 ' + n.ref : ''), when: rel(n), go: () => this.push('note', { edit: Object.assign({}, n) }) }));
+      const nts = (s.notes || []).filter(n => !(onS('today') && tdl.indexOf('dev') >= 0 && tdv && n.id === tdv.id)).slice(0, 2).map(n => ({ kc: isDevN(n) ? 'k-rose' : 'k-amber', ic: '#i-n-pen', t: n.title || n.ref || 'Untitled', d: (isDevN(n) ? 'Devotion' : 'Note') + (n.ref ? ' \u00B7 ' + n.ref : ''), when: rel(n), go: () => this.push('note', { edit: Object.assign({}, n) }) }));
       const hk = Object.keys(s.hl || {}), hr = hk[hk.length - 1];
       const hItem = hr ? { dot: HL_DOTD[s.hl[hr]] || '#E3C14B', t: hr + ' \u00B7 Highlight', d: snip(hr) ? '\u201C' + snip(hr) + '\u201D' : 'Open the verse', q: snip(hr) ? 'hqq lit' : '', when: '', go: () => this.pgPeekR(hr) } : null;
       const mk = Object.keys(s.marks || {}).filter(k => s.marks[k]), mr = mk[mk.length - 1];
@@ -5128,6 +5128,9 @@ class Component extends DCLogic {
         grab: e => this.hmGrab(e, i), key: e => { if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); this.hmMove(i, i - 1, true); } else if (e.key === 'ArrowDown' && i < ord.length - 1) { e.preventDefault(); this.hmMove(i, i + 1, true); } },
         hasPicks: k === 'today', picks: k === 'today' ? PK.map(p => { const on = tdl.indexOf(p[0]) >= 0; return { name: p[1], on: on ? 'true' : 'false', cls: on ? 'on' : '', tog: () => { const c = this.hmCfg(), l = on ? c.today.filter(x => x !== p[0]) : PK.map(q => q[0]).filter(x => x === p[0] || c.today.indexOf(x) >= 0); this.hmSave(Object.assign({}, c, { today: l })); } }; }) : [] }));
       if (onS('cont') && (same || R.hmPlanOther)) R.planBanner = false;
+      // A widget that repeats something Home already shows stays in the list but is not drawn twice.
+      const inToday = k => onS('today') && tdl.indexOf(k) >= 0, shown = { votd: inToday('votd'), memorize: inToday('mem'), plan: inToday('plan') && !!pst, places: onS('chap') && R.hmHasMap, people: onS('chap'), note: onS('recent') && (s.notes || []).length > 0 };
+      const all = R.wTiles || []; R.wTiles = all.filter(w => !shown[w.wid]); if (all.length && !R.wTiles.length) R.hmOnWid = false;
       R.hmEdReset = () => { if (this.hmSave(null)) this.toast('Home is back to the usual layout'); };
     }
     return this.extraOff(R);
