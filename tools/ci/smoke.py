@@ -113,7 +113,10 @@ with sync_playwright() as pw:
  p.locator('.dvnew').wait_for()
  p.locator('.dvnew').get_by_role('button',name=re.compile('SOAP')).click()
  p.get_by_role('button',name='Use template',exact=True).click()
+ # The template is applied just after the page opens; typing before that can be lost.
+ p.locator('.ned section.ntpl').first.wait_for()
  p.locator('.ned-title').fill('QA Home devotion')
+ assert p.locator('.ned-title').input_value()=='QA Home devotion'
  p.locator('.ned[contenteditable=true]').evaluate("e=>{const q=document.createElement('p');q.textContent='QA reflection only';e.append(q);e.dispatchEvent(new InputEvent('input',{bubbles:true}));}")
  p.wait_for_timeout(1700)
  p.get_by_role('button',name='Finish',exact=True).click();p.wait_for_timeout(500)
