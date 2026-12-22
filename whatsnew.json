@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-165-map-in-page",
+   "date": "2026-12-22",
+   "title": "The map is in the page",
+   "items": [
+    "Place, person and event pages show the map right in the page, with Then and Now on it. The corner button opens the full map.",
+    "Below the map: what the place is called today, where it is, and Google Maps.",
+    "Place pages start with their tabs; the card above them is gone."
+   ]
+  },
+  {
    "v": "v3-proto-164-word-header",
    "date": "2026-12-22",
    "title": "A clearer word drawer",
