@@ -252,3 +252,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v168: Search renders the People group above Bible results when the best match is a person (`gs_peopleTop`); its markup had been lost in #141.
 
 - v169: `data/who.json` holds one line for each person and place (`f.who`; use `whoOf(f)` in lists) and the summaries `data/sum` lacks (`s`). Built by `tools/who_build.py` from the UBS dictionaries (CC BY-SA 4.0), then ACAI, then family facts, with corrections and written lines in `tools/who_extra.py`. A new version of the data needs a new file name.
+
+- v170: a who.json line with source `v` is AI-written; its page shows the `.pgai` tag (`f.whoAi`).
