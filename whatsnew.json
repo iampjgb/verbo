@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-152-family",
+   "date": "2026-12-22",
+   "title": "Clearer family page",
+   "items": [
+    "The family page is more compact: the person on top in the theme color, then parents, brothers and sisters, and children grouped by mother.",
+    "Open in Bible now uses the theme color."
+   ]
+  },
+  {
    "v": "v3-proto-151-faces-tabs",
    "date": "2026-12-22",
    "title": "Better faces and steadier tabs",

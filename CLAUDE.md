@@ -216,3 +216,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v150: STORIES (ids match PPL_PICS numbers) drives the profile hero (.pghero), pictures between summary paragraphs (.pgfig) and the Explore story row (.hqstory); data/people/f<n>.jpg are face crops; data/story holds Open Bible Stories frames (Sweet Publishing, CC BY-SA 3.0, keep the credit). All are in PICS in sw.js. Do not add watermarked copies.
 
 - v151: round pictures are data/people/h<n>.jpg (FACE_PICS; a changed picture needs a new file name because saved data files are never refetched). Profile tabs do not scroll: equal widths, count under the name, wrap when narrow.
+
+- v152: Family tab = .famme card (face if FACE_PICS) + .famcard chip rows; verse sheet Open in Bible is pill pri.
