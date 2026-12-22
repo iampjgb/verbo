@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-159-keep-place",
+   "date": "2026-12-22",
+   "title": "Back keeps your place",
+   "items": [
+    "Back from a word or topic returns you to the same place in the Concordance, Dictionary and Topics lists.",
+    "Removed the Recent section from the Dictionary."
+   ]
+  },
+  {
    "v": "v3-proto-158-fast-lists",
    "date": "2026-12-22",
    "title": "Faster lists",
