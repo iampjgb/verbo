@@ -228,3 +228,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v156: chapter card arrows, no Home maps (Map widget removed), .hmAll drawer, lk restored via push/rets, tpCx back. smoke.py updated.
 
 - v157: Home skips widget ids that are not in WDEFS (state kept the removed Map tile and renderVals threw on d.ic).
+
+- v158: the A-Z lists (Concordance, Dictionary, Topics) render in steps (lzN/lzOn: 40 rows, +60 near the end; the Next-letter button waits for the last step); Atlas thumbnails draw when on screen (atLazy); .chips.tpks must not flex-shrink.
