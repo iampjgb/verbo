@@ -258,3 +258,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - Topics: one row (`tqRow`, classes `.tq*`) and one section card on profile Topics tabs, topic pages, Study and Search. `navLab(raw, id)` completes and tidies Nave labels using `data/topics/name.json` (built by `tools/topics_names.py`, hand list `HAND`); `xTopWhy` gives the reason a verse is in a topic. Changed names need a NEW file name (data cache is cache-first).
 
 - Profiles have no Topics tab: Easton (`pgDic*`, whole article, `pgEaston` opens it) is in About; Nave entries are the By topic view of Verses (`pgVBy`, `lone` = a single entry shown as a caption). `pgGlue` keeps punctuation with links.
+
+- Library: `libGroups` (shelves by kind under All, one plain set for a filter or search), tool flags `lt*`, groups `lgEx/lgLook/showCont/lgBooks`, views `lvCov/lvList`; filter, view and sort kept by `libKeep` (localStorage `verbo-libv`). Tile photos are `data/things/lib-a|b|c.webp`.
