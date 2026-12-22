@@ -2,6 +2,8 @@
 
 ## Scope, disposition and evidence
 
+**Concurrent release note:** While this audit was running, [PR #184](https://github.com/iampjgb/verbo/pull/184) merged as v144 (Home one-column redesign). Its diff was reviewed and concerns Home layout/widget logic, version and Home smoke expectations, not the journal save, backup, note creation type, tag grouping, or worker fallback logic assessed here. The browser and timed tests remain v143 results; v144 was not independently deployed/retested in this audit.
+
 Audited live Verbo v3 Version 143, revision `a4811ea375638ea75b7e4210efd19510d8c644b2` ([#183](https://github.com/iampjgb/verbo/pull/183)). Downloaded live index.html, support.js and sw.js matched Git blob IDs 86be0432b29d55c17b2e8ecfa25c381d1af03672, 0465f443a3554215b361bbfff41567c8eb5a3df8 and b3ca7ced6c8d60bcef29d33b9b9ec8a45712ec87 respectively. SW version v3-proto-143-install-steps. Baseline [audit PR #162](https://github.com/iampjgb/verbo/pull/162) (21 Dec audit, 22 Dec speed/offline addendum), still open and not currently mergeable at review time. This report does not supersede unverified outstanding findings or merge the old test suite.
 
 **Provisional engineering rating: 76/100, up from 64/100 (+12). Conditional alpha only; P0 journal integrity blockers remain.** Seven categories equally weighted, rounded. Ratings are judgments, not pass percentages, formal certification, or Lighthouse scores. Scores only consider this module's scope. Offline/error and stress test results listed separately so they are not double-counted.
