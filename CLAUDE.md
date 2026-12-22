@@ -236,3 +236,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v160: word rows show the romanized form under the lemma (.dcw column; row field tr).
 
 - v161: small Atlas maps are pictures (data/map/thumbs/<id>-1.jpg, built by tools/map_thumbs.py; redraw them under a new number when map style or routes change, and update atPic + sw.js). lexWarm builds the dictionary list in 8 ms steps after start. Topic pages with one subtopic (soloR) list verses by book with testament chips and lazy rows (.tppage).
+
+- v162: one map engine (mapSvg -> mapMake, memoised) draws every map, Then and Now; data in data/map/base2.json (coast, lakes, rivers), data/map/places.json (extra places appended after fact.json's n, locations, uncertain set, eras for places whose verse list is cut at 60), relief in terrain/index2.json + r0b.jpg. fact.json keeps only the first 60 verses of a place: use plEra, not the verse list, for its testament. The full map draws a padded .maplayer and mapMove slides it while a finger is down (_mapLive); state changes only when it lifts. Redraw thumbs (tools/map_thumbs.py) under a new number after a style change.

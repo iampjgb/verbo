@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-162-new-maps",
+   "date": "2026-12-22",
+   "title": "New maps",
+   "items": [
+    "Every map in Verbo now has the same clear look, with real shapes for the Dead Sea, the Sea of Galilee, the Jordan and smaller rivers.",
+    "Moving and zooming a map is much smoother, and pinching zooms where your fingers are.",
+    "Jerusalem, Galilee, Samaria and other places that were missing from the Time of Jesus map are back.",
+    "Added 35 places, such as Gadara and Gerasa, and a location for 28 more. A hollow dot marks a possible location.",
+    "Stops on Atlas journeys no longer cover each other."
+   ]
+  },
+  {
    "v": "v3-proto-161-topic-pages",
    "date": "2026-12-22",
    "title": "Topic pages and a faster Library",
