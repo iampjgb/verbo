@@ -162,6 +162,57 @@ window.addEventListener('error',function(){if(!done)show('Something went wrong w
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(r){if(r.active)r.active.postMessage({type:'warm'})}).catch(function(){})})}</script>
 </head>
 <body>
+<script>
+// ---- app lock: hides Verbo until Face ID / fingerprint (a passkey with user verification), the backup passphrase or the recovery key. It hides the screen only; stored notes are not encrypted ----
+(function(){
+  var KEY='vblock-app', AWAY=300000, box=null, since=0, ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var bio=ios?'Face ID':'fingerprint or face';
+  function read(){ try { var v=localStorage.getItem(KEY); return v?JSON.parse(v):null; } catch (e) { return localStorage.getItem(KEY)?{}:null; } }
+  function rand(n){ return crypto.getRandomValues(new Uint8Array(n)); }
+  function b64(b){ return btoa(String.fromCharCode.apply(null,new Uint8Array(b))); }
+  function un(t){ return Uint8Array.from(atob(t),function(c){return c.charCodeAt(0)}); }
+  function hide(){ if (!box) return; box.remove(); box=null; since=0; document.body.inert=false; }
+  function el(tag,css,text){ var e=document.createElement(tag); if (css) e.style.cssText=css; if (text) e.textContent=text; return e; }
+  function show(){
+    if (box) return;
+    var t=document.documentElement.getAttribute('data-vbt'), dark=t==='dark', bg=dark?'#121212':t==='white'?'#fff':'#FFFBF7', fg=dark?'#F2F2F2':'#222', acc=dark?'#FF8FAB':'#C93458', on=dark?'#121212':'#fff';
+    var link='all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;line-height:44px;font-weight:600;font-size:15px;color:'+acc;
+    var big='all:unset;box-sizing:border-box;cursor:pointer;min-height:50px;padding:0 30px;line-height:50px;border-radius:999px;font-weight:600;font-size:16px;text-align:center;background:'+acc+';color:'+on;
+    box=el('div','position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18vh 28px 28px;overflow:auto;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:'+bg+';color:'+fg);
+    box.id='vb-lock'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Verbo is locked');
+    box.innerHTML='<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="'+acc+'" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+    var h=el('div','font-size:26px;font-weight:700','Verbo is locked'), sub=el('div','font-size:15px;opacity:.7','Your notes are hidden until you unlock.');
+    var go=el('button',big+';margin-top:18px','Unlock with '+bio), alt=el('button',link,'Use passphrase instead');
+    var form=el('form','display:none;flex-direction:column;gap:10px;width:100%;max-width:320px');
+    var inp=el('input','box-sizing:border-box;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #888;font-size:16px;background:transparent;color:inherit');
+    inp.type='password'; inp.id='vb-lock-pw'; inp.setAttribute('aria-label','Passphrase or recovery key'); inp.placeholder='Passphrase or recovery key'; inp.autocomplete='current-password'; inp.autocapitalize='off'; inp.spellcheck=false;
+    var seeL=el('label','display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px'), see=el('input'); see.type='checkbox'; see.onchange=function(){ inp.type=see.checked?'text':'password'; }; seeL.appendChild(see); seeL.appendChild(document.createTextNode('Show what I type'));
+    var sb=el('button',big,'Unlock'); sb.type='submit';
+    form.appendChild(inp); form.appendChild(seeL); form.appendChild(sb);
+    var err=el('div','font-size:14px;min-height:20px;color:'+acc); err.setAttribute('role','alert');
+    go.type=alt.type='button';
+    var mine=box, busy=false;
+    go.onclick=function(){ var c=read(); if (busy) return; busy=true; err.textContent='';
+      Promise.resolve().then(function(){ return navigator.credentials.get({publicKey:{challenge:rand(32),allowCredentials:[{type:'public-key',id:un(c.id)}],userVerification:'required',timeout:60000}}); })
+      .then(function(a){ if (!(new Uint8Array(a.response.authenticatorData)[32]&4)) throw 0; if (box===mine) hide(); })
+      .catch(function(){ err.textContent='Not unlocked. Try again, or use your passphrase.'; }).then(function(){ busy=false; }); };
+    alt.onclick=function(){ form.style.display='flex'; alt.style.display='none'; err.textContent=''; inp.focus(); };
+    form.onsubmit=function(ev){ ev.preventDefault(); if (busy||!inp.value) return; if (!window.vbLockCheck) { err.textContent='Still opening. Try again in a moment.'; return; }
+      busy=true; err.textContent=''; sb.textContent='Checking\u2026';
+      window.vbLockCheck(inp.value).then(function(ok){ if (ok) { if (box===mine) hide(); } else err.textContent='That passphrase or key doesn\u2019t match.'; })
+      .catch(function(){ err.textContent='Couldn\u2019t check it on this phone. Try '+bio+'.'; }).then(function(){ busy=false; sb.textContent='Unlock'; }); };
+    [h,sub,go,alt,form,err].forEach(function(x){ box.appendChild(x); });
+    try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
+    document.body.inert=true; document.documentElement.appendChild(box);
+  }
+  window.VLOCK={ bio:bio, on:function(){ return !!read(); },
+    can:function(){ return window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function(){return false}):Promise.resolve(false); },
+    enable:function(){ return navigator.credentials.create({publicKey:{rp:{name:'Verbo'},user:{id:rand(16),name:'Verbo app lock',displayName:'Verbo app lock'},challenge:rand(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},attestation:'none',timeout:60000}}).then(function(c){ localStorage.setItem(KEY,JSON.stringify({id:b64(c.rawId)})); }); },
+    disable:function(){ localStorage.removeItem(KEY); } };
+  document.addEventListener('visibilitychange',function(){ if (document.visibilityState==='hidden') { if (!box) since=Date.now(); } else if (since&&Date.now()-since>=AWAY&&read()) show(); else since=0; });
+  try { if (read()) show(); } catch (e) {}
+})();
+</script>
 <x-dc>
 <helmet>
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -1102,7 +1153,7 @@ html.ned-kbopen .page.ned-page{position:fixed;top:var(--ned-vvt,0px);bottom:auto
 <sc-if value="{{ onOffline }}"><div class="page"><div class="hd"><button type="button" class="tabsq" aria-label="{{ ptAria }}" onClick="{{ tbTap }}" onPointerDown="{{ tbDown }}" onPointerUp="{{ tbUp }}" onPointerLeave="{{ tbUp }}" onPointerCancel="{{ tbUp }}" onContextMenu="{{ tbCtx }}"><span>{{ ptN }}</span></button><button type="button" class="ib" aria-label="Back" onClick="{{ goBack }}"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="pg-title h1">Offline and backup</h2></div><div class="pbody">
 <section class="card offsum"><div class="offsr"><span class="offsi" aria-hidden="true" style="{{ offSiSt }}"><svg class="ic" width="22" height="22"><use data-href="{{ offSumIc }}"/></svg></span><div style="flex:1;min-width:0"><p class="offst" style="{{ offStSt }}">{{ offSumT }}</p><p class="muted offss">{{ offSumS }}</p></div></div><sc-if value="{{ offAll }}"><button type="button" class="pill pri" onClick="{{ offAllGo }}" style="width:100%">{{ offAllLbl }}</button></sc-if><sc-if value="{{ offPart }}"><button type="button" class="pill pri" onClick="{{ offRetry }}" style="width:100%">{{ offRetryLbl }}</button></sc-if><sc-if value="{{ offBusy }}"><p class="offst" role="status" style="font-size:14px">{{ offBusyTxt }}</p></sc-if></section>
 <sc-for list="{{ offGroups }}" as="g" hint-placeholder-count="3"><section><h3 class="lbl" style="margin:0 0 8px">{{ g.name }}</h3><div class="card offg"><sc-for list="{{ g.rows }}" as="o" hint-placeholder-count="3"><div class="offr"><div style="flex:1;min-width:0"><p class="offn">{{ o.name }}</p><sc-if value="{{ o.failed }}"><p class="offsb" style="color:#8A5300">{{ o.sub }}</p></sc-if><sc-if value="{{ o.notFailed }}"><p class="muted offsb">{{ o.sub }}</p></sc-if><sc-if value="{{ o.busy }}"><span class="offpb"><i style="width:{{ o.pctW }}"></i></span></sc-if></div><sc-if value="{{ o.saved }}"><span class="offok"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>Saved</span></sc-if><sc-if value="{{ o.canRm }}"><button type="button" class="ib" aria-label="{{ o.rmA }}" onClick="{{ o.rm }}" style="color:var(--muted)"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-i28"/></svg></button></sc-if><sc-if value="{{ o.canSave }}"><button type="button" class="pill offsv" aria-label="{{ o.saveA }}" onClick="{{ o.save }}"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-i13"/></svg>{{ o.saveLbl }}</button></sc-if><sc-if value="{{ o.inapp }}"><span class="offok" style="color:var(--muted)">In the app</span></sc-if></div></sc-for></div></section></sc-for>
-<section><input id="vb-in-restore" type="file" accept=".json,application/json" onChange="{{ onRestoreFile }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1"><h3 class="lbl" style="margin:0 0 8px">Your notes, highlights and bookmarks</h3><div class="card offbk"><p class="offn">{{ bkCounts }}</p><p class="muted offsb" style="margin-bottom:12px">{{ bkLast }}</p><div style="display:flex;gap:8px"><button type="button" class="pill pri" onClick="{{ saveBackup }}">Save a backup</button><button type="button" class="pill" onClick="{{ restoreBackup }}">Restore</button></div><button type="button" onClick="{{ encOpen }}" style="all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><span style="flex:1"><b style="display:block;font-size:15px">{{ encT }}</b><span class="muted" style="font-size:13px">{{ encS }}</span></span><span style="color:var(--primary);font-weight:600;font-size:14px">{{ encA }}</span></button></div></section>
+<section><input id="vb-in-restore" type="file" accept=".json,application/json" onChange="{{ onRestoreFile }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1"><h3 class="lbl" style="margin:0 0 8px">Your notes, highlights and bookmarks</h3><div class="card offbk"><p class="offn">{{ bkCounts }}</p><p class="muted offsb" style="margin-bottom:12px">{{ bkLast }}</p><div style="display:flex;gap:8px"><button type="button" class="pill pri" onClick="{{ saveBackup }}">Save a backup</button><button type="button" class="pill" onClick="{{ restoreBackup }}">Restore</button></div><button type="button" onClick="{{ encOpen }}" style="all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><span style="flex:1"><b style="display:block;font-size:15px">{{ encT }}</b><span class="muted" style="font-size:13px">{{ encS }}</span></span><span style="color:var(--primary);font-weight:600;font-size:14px">{{ encA }}</span></button><sc-if value="{{ alCan }}"><button type="button" onClick="{{ alTap }}" style="all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span style="flex:1"><b style="display:block;font-size:15px">{{ alT }}</b><span class="muted" style="font-size:13px">Ask when Verbo opens, and after 5 minutes away</span></span><span style="color:var(--primary);font-weight:600;font-size:14px">{{ alA }}</span></button></sc-if></div></section>
 </div></div></sc-if>
 <style id="rpl-css">
 .rpl-sec{font-size:20px;margin:6px 0 -4px}
@@ -2220,6 +2271,8 @@ async function bkLockNew(phrase, rec){ const raw = bkRand(32); const lock = { v:
 async function bkSeal(lock, text){ const i = bkRand(12), data = await bkB64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: i }, lock.key, new TextEncoder().encode(text))); const head = JSON.stringify({ app: 'verbo', kind: 'backup-locked', v: 1, at: new Date().toISOString(), lock: { pass: lock.pass, rec: lock.rec }, iv: await bkB64(i) }); return new Blob([head.slice(0, -1), ',"data":"', data, '"}'], { type: 'application/json' }); }
 async function bkOpen(j, secret, useRec){ let raw; try { raw = await bkUnwrap(useRec ? bkRecNorm(secret) : bkPhrase(secret), j.lock && j.lock[useRec ? 'rec' : 'pass']); } catch (e) { throw new Error(e && e.message === 'damaged' ? 'damaged' : 'wrong'); }
   try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await bkUn(j.iv) }, await bkKeyFrom(raw), await bkUn(j.data))); } catch (e) { throw new Error('damaged'); } }
+window.vbLockCheck = async secret => { const l = await VDB.get('meta', 'bkLock'); if (!l) throw new Error('missing');
+  for (const [w, v] of [[l.pass, bkPhrase(secret)], [l.rec, bkRecNorm(secret)]]) { try { await bkUnwrap(v, w); return true; } catch (e) {} } return false; };
 function bkClean(m){
   const out = {}, obj = x => !!x && typeof x === 'object' && !Array.isArray(x), str = v => typeof v === 'string' ? v : '';
   Object.keys(obj(m) ? m : {}).forEach(k => { const v = m[k];
@@ -2535,7 +2588,7 @@ class Component extends DCLogic {
   sheetFocus(){
     let open = null, back = null, off = [];
     const sync = () => {
-      const all = document.querySelectorAll('.sheet[role="dialog"],.ptsw[role="dialog"],.ndraw-page[role="dialog"],[role="dialog"][aria-modal="true"]'), top = all.length ? all[all.length - 1] : null;
+      const all = document.body.querySelectorAll('.sheet[role="dialog"],.ptsw[role="dialog"],.ndraw-page[role="dialog"],[role="dialog"][aria-modal="true"]'), top = all.length ? all[all.length - 1] : null;
       if (top === open) return;
       off.forEach(x => { x.inert = false; }); off = [];
       if (!open) back = document.activeElement;
@@ -2673,6 +2726,15 @@ class Component extends DCLogic {
       try { sessionStorage.setItem('vb-bkres', JSON.stringify({ title: nf ? 'Restore finished with ' + nf + (nf === 1 ? ' problem' : ' problems') : 'Backup restored', rows: rows, sec: 'Done' })); } catch (e) {}
       this.toast(nf ? 'Restore finished with ' + nf + (nf === 1 ? ' problem' : ' problems') + '. Reloading' : 'Backup restored. Reloading'); setTimeout(() => location.reload(), 900);
     } catch (e) { this.toast(stage ? 'Restoring stopped partway. Nothing on this phone was removed. Free up some space and try again.' : 'This is not a Verbo backup file'); } inp.value = ''; }
+  async alTap(){
+    const L = window.VLOCK; if (!L || this._alBusy) return;
+    if (L.on()) { if (!window.confirm('Turn off the app lock? Verbo will open without asking.')) return; try { L.disable(); } catch (e) { this.toast('Couldn\u2019t turn it off. Try again.'); return; } this.setState({ alOn: false }); this.toast('App lock is off'); return; }
+    if (!this.state.encOn) { this.toast('Set a passphrase first, as your way back in. Then tap Turn on again.'); this.encOpen(); return; }
+    this._alBusy = true;
+    try { await L.enable(); this.setState({ alOn: true }); this.toast('App lock is on'); }
+    catch (e) { this.toast('App lock was not turned on.'); }
+    this._alBusy = false;
+  }
   encOpen(){ this._encNew = null; this.setState({ encStep: 'set', encErr: '', encBusy: false }); }
   encClose(){ this._encNew = null; this._bkLocked = null; this.setState({ encStep: null, encErr: '', encBusy: false, encRecKey: '' }); }
   async encNext(){
@@ -2692,9 +2754,10 @@ class Component extends DCLogic {
     this.encClose(); this.setState({ encOn: true }); this.toast('Backups are now locked');
   }
   async encOff(){
-    if (!window.confirm('Stop locking new backups? Files you already saved stay locked.')) return;
+    if (!window.confirm('Stop locking new backups? Files you already saved stay locked.' + (window.VLOCK && window.VLOCK.on() ? ' This also turns off the app lock.' : ''))) return;
     try { await VDB.put('meta', 'bkLock', null); localStorage.removeItem('vblock-on'); } catch (e) { this.setState({ encErr: 'Couldn\u2019t turn it off. Try again.' }); return; }
-    this.encClose(); this.setState({ encOn: false }); this.toast('New backups won\u2019t be locked');
+    try { if (window.VLOCK) window.VLOCK.disable(); } catch (e) {}
+    this.encClose(); this.setState({ encOn: false, alOn: false }); this.toast('New backups won\u2019t be locked');
   }
   async encUnlockGo(){
     const j = this._bkLocked, useRec = !!this.state.encRec, v = (document.getElementById('vb-enc-open') || {}).value; if (!j || this.state.encBusy) return;
@@ -3563,6 +3626,7 @@ class Component extends DCLogic {
   speakGreek(t){ try { const u = new SpeechSynthesisUtterance(t); const g = speechSynthesis.getVoices().find(v => /^el/i.test(v.lang)); u.lang = 'el-GR'; if (g) u.voice = g; u.rate = 0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   async loadLib(){
     VDB.get('meta', 'bkLock').then(l => this.setState({ encOn: !!l })).catch(() => {});
+    if (window.VLOCK) window.VLOCK.can().then(ok => this.setState({ alCan: ok || window.VLOCK.on(), alOn: window.VLOCK.on() }));
     setTimeout(() => { if (!this.state.notesReady) this.setState({ notesReady: true }); }, 8000); // never leave Home waiting if storage stalls
     try { const list = await VDB.get('meta', 'libUser'); if (list && list.length) { const have = {}; (this.state.libUser || []).forEach(x => { have[x.id] = 1; }); this.setState({ libUser: list.filter(x => !have[x.id]).concat(this.state.libUser || []) }); } } catch (e) {}
     try { const hh = await VDB.get('meta', 'hls'); if (hh && hh.length) { const have = {}; (this.state.hls || []).forEach(x => { have[x.id] = 1; }); this.setState({ hls: hh.filter(x => !have[x.id]).concat(this.state.hls || []) }); } } catch (e) {}
@@ -8477,7 +8541,7 @@ class Component extends DCLogic {
         this.toastAct('Removed “' + t + '”.' + (nn ? ' Your notes stay in Notes.' : ''), 'Undo', () => { if (w) { WORKS[id] = w; VDB.put('works', id, w).catch(() => {}); } if (blob) VDB.put('files', id, blob).catch(() => {}); const c = (this.state.libUser || []).slice(); c.splice(Math.min(idx, c.length), 0, item); this.setState({ libUser: c, hls: (this.state.hls || []).concat(hl0), bms: (this.state.bms || []).concat(bm0) }); });
         return; } const o = Object.assign({}, s.owned); o[li.id] = false; this.setState({owned:o, overlay:null}); this.toast('Removed from this phone'); },
       offRows: offRows,
-      saveBackup: () => this.bkSave(), encOn: !!s.encOn, encT: s.encOn ? 'Backups are locked' : 'Backups are not locked', encS: s.encOn ? 'Opened with your passphrase or recovery key' : 'Anyone with the file can read your notes', encA: s.encOn ? 'Change' : 'Lock them',
+      saveBackup: () => this.bkSave(), encOn: !!s.encOn, encT: s.encOn ? 'Backups are locked' : 'Backups are not locked', encS: s.encOn ? 'Opened with your passphrase or recovery key' : 'Anyone with the file can read your notes', encA: s.encOn ? 'Change' : 'Lock them', alCan: !!s.alCan, alTap: () => this.alTap(), alT: 'Unlock with ' + ((window.VLOCK && window.VLOCK.bio) || 'Face ID') + (s.alOn ? ' is on' : ''), alA: s.alOn ? 'Turn off' : 'Turn on',
       encSet: s.encStep === 'set', encKey: s.encStep === 'key', encUnlock: s.encStep === 'unlock', encErr: s.encErr || '', encHasErr: !!s.encErr, encRecKey: s.encRecKey || '', encFile: s.encFile || '', encNotSaved: s.encSaved ? 'false' : 'true', encNextL: s.encBusy ? 'Working\u2026' : 'Continue', encGoL: s.encBusy ? 'Opening\u2026' : 'Open backup', encOpenL: s.encRec ? 'Recovery key' : 'Passphrase', encOpenType: s.encRec ? 'text' : 'password', encSwapL: s.encRec ? 'Use passphrase instead' : 'Use recovery key instead',
       encOpen: () => this.encOpen(), encClose: () => this.encClose(), encNext: () => this.encNext(), encFinish: () => this.encFinish(), encOff: () => this.encOff(), encUnlockGo: () => this.encUnlockGo(), encSwap: () => { const el = document.getElementById('vb-enc-open'); if (el) el.value = ''; this.setState({ encRec: !s.encRec, encErr: '' }); },
       encShow: ev => { const on = ev.target.checked; ['vb-enc-1', 'vb-enc-2'].forEach(id => { const el = document.getElementById(id); if (el) el.type = on ? 'text' : 'password'; }); }, encSavedT: ev => this.setState({ encSaved: !!ev.target.checked }), encCopy: () => { const ok = () => this.toast('Recovery key copied'); try { navigator.clipboard.writeText(s.encRecKey).then(ok, () => this.toast('Could not copy')); } catch (e) { this.toast('Could not copy'); } }, restoreBackup: () => { const e = document.getElementById('vb-in-restore'); if (e) e.click(); },
