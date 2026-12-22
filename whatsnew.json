@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-167-journeys",
+   "date": "2026-12-22",
+   "title": "Journeys in the Atlas",
+   "items": [
+    "The Atlas now has 66 Bible journeys, from Abram leaving Ur to Paul reaching Rome.",
+    "Tap Follow the journey to go one step at a time, with the verse and distance for each step.",
+    "Clearer routes on the Abraham, Jacob, Exodus and Paul maps, with solid lines on land and dots by sea.",
+    "Search and the Map tab in the Study drawer now show journeys."
+   ]
+  },
+  {
    "v": "v3-proto-166-things",
    "date": "2026-12-22",
    "title": "Things: objects, animals and plants",
