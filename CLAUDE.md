@@ -226,3 +226,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v155: chapter card = tabs, 6 chips + "+N more", swipe (touch on .hqcard), map only for Places; Edit Home rows are a grid with section icons. smoke.py opens Places before checking the map.
 
 - v156: chapter card arrows, no Home maps (Map widget removed), .hmAll drawer, lk restored via push/rets, tpCx back. smoke.py updated.
+
+- v157: Home skips widget ids that are not in WDEFS (state kept the removed Map tile and renderVals threw on d.ic).

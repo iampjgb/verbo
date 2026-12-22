@@ -5151,7 +5151,7 @@ class Component extends DCLogic {
     const wd = WOTD[((dayIx(0) % WOTD.length) + WOTD.length) % WOTD.length];
     const rv = s.book + ' ' + s.ch + ':' + cv;
     const W = id => {
-      const d = WDEFS.find(x => x.id === id), o = { ic: d.ic, kc: d.kc, k: d.name, t: '', sub: '', actIn: '', actBtn: '', barW: '', open: () => {}, actGo: () => {}, isFeat: false, isPlain: true, art: '', ini: '', iniCls: '', snip: '', meta: '', links: [], hasLinks: false, hasFace: false, noFace: true, face: '', hasStory: false, story: [], storyT: '' };
+      const d = WDEFS.find(x => x.id === id) || { ic: '', kc: '', name: '' }, o = { ic: d.ic, kc: d.kc, k: d.name, t: '', sub: '', actIn: '', actBtn: '', barW: '', open: () => {}, actGo: () => {}, isFeat: false, isPlain: true, art: '', ini: '', iniCls: '', snip: '', meta: '', links: [], hasLinks: false, hasFace: false, noFace: true, face: '', hasStory: false, story: [], storyT: '' };
       const feat = x => Object.assign(o, x, { isFeat: true, isPlain: false });
       if (id === 'votd') Object.assign(o, { t: V.ref, sub: txt, actIn: 'Read', open: () => this.homeRead(() => this.openPassage(V.b, V.c, V.v)) });
       else if (id === 'plan') { if (pc) Object.assign(o, { k: 'Reading plan \u00B7 ' + pc.dayLabel, t: (pc.chs || []).map(c => c.label).join(', ') || pc.name, sub: pc.name, barW: pc.pctW, actBtn: pc.todayLeft ? 'Mark read' : '', actIn: pc.todayLeft ? '' : 'Done for today', actGo: pc.markToday, open: pc.open }); else Object.assign(o, { t: 'Start a plan', actIn: 'A little every day', open: () => this.push('plans') }); }
@@ -5171,7 +5171,7 @@ class Component extends DCLogic {
       o.hasSub = !!o.sub; o.hasBar = !!o.barW; o.hasIn = !!o.actIn; o.hasBtn = !!o.actBtn; o.aria = [o.k, o.t, o.actIn].filter(Boolean).join(', ');
       return o;
     };
-    const L = s.wlist || [];
+    const L = (s.wlist || []).filter(w => WDEFS.some(d => d.id === w.id));
     R.wTiles = L.map(w => Object.assign(W(w.id), { cls: w.size === 'w' ? 'wide' : '', wid: w.id }));
     R.noTiles = !L.length;
     R.planBanner = R.planBanner && !has('plan');
