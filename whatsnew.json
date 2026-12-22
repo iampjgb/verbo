@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-172-verses-topics",
+   "date": "2026-12-22",
+   "title": "Topics moved where they belong",
+   "items": [
+    "People and place pages: the Topics tab is gone. Easton’s article is now a Dictionary card in About.",
+    "Verses can be shown in Bible order or by topic. When there is only one topic, its words sit above the verse.",
+    "A closing bracket no longer drops to the next line after a link."
+   ]
+  },
+  {
    "v": "v3-proto-171-topics",
    "date": "2026-12-22",
    "title": "Topics, one style everywhere",

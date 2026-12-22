@@ -256,3 +256,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v170: a who.json line with source `v` is AI-written; its page shows the `.pgai` tag (`f.whoAi`).
 
 - Topics: one row (`tqRow`, classes `.tq*`) and one section card on profile Topics tabs, topic pages, Study and Search. `navLab(raw, id)` completes and tidies Nave labels using `data/topics/name.json` (built by `tools/topics_names.py`, hand list `HAND`); `xTopWhy` gives the reason a verse is in a topic. Changed names need a NEW file name (data cache is cache-first).
+
+- Profiles have no Topics tab: Easton (`pgDic*`, whole article, `pgEaston` opens it) is in About; Nave entries are the By topic view of Verses (`pgVBy`, `lone` = a single entry shown as a caption). `pgGlue` keeps punctuation with links.
