@@ -184,3 +184,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v134: notes-and-marks redesign (ntCard previews, date/book grouping, colour filter, floating New note) and sheetFocus() making content behind open panels inert; it never restores focus into editable fields.
 
 - v135: state.notesReady gates the Home devotion card (8 s fallback) so a tap during load cannot open a second devotion.
+
+- Locked backups (stage 1): backups are sealed with AES-GCM under a random-salt PBKDF2 (600k) key wrapped by passphrase and recovery key. IndexedDB meta/bkLock holds a non-extractable key; localStorage vblock-on (deliberately not verbo- prefixed) stops an unlocked save if the lock is lost.
