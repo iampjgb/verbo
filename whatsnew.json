@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-149-person-pictures",
+   "date": "2026-12-22",
+   "title": "Pictures on people",
+   "items": [
+    "Tap a well-known person, such as Elisha or Moses, to see a picture with its credit.",
+    "The person drawer has Family, Life and Verses buttons.",
+    "Open full profile is now in your theme color and stays at the bottom."
+   ]
+  },
+  {
    "v": "v3-proto-148-clean-devotion",
    "date": "2026-12-22",
    "title": "Cleaner Devotion screen and widget editor",
