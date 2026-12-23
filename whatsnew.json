@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-214-tidy",
+   "date": "2026-12-23",
+   "title": "Tidy your notes",
+   "items": [
+    "Tap the new Tidy button under a note or devotion to give it a title, headings, bullets, numbers and checkboxes. You see it first, and your words never change.",
+    "Tap any line in the preview to change its style. Undo brings your note back.",
+    "Type - for a bullet, 1. for a number, [] for a checkbox or # for a heading. Pasted text is shaped too, with Keep plain if you prefer it as it was.",
+    "It all works offline. You can turn shaping while typing off at the bottom of the Tidy screen.",
+    "Undo now works properly after turning a list into a quote, and lines under an indented bullet are found by search."
+   ]
+  },
+  {
    "v": "v3-proto-213-journal",
    "date": "2026-12-23",
    "title": "Journal: your devotions and notes together",
