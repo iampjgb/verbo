@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-194-folders",
+   "date": "2026-12-23",
+   "title": "Folders for notes and devotions",
+   "items": [
+    "Sort notes and devotions into folders, up to three levels deep. Open them from Library, Your notes and marks, or from the Devotion tab.",
+    "Move one note from its menu, or tap Select to move several at once. Undo is one tap.",
+    "Deleting a folder never deletes a note. What is inside moves up one level.",
+    "Calendar moved to a button beside the title.",
+    "A new note without a verse is now listed under Notes, not Devotions."
+   ]
+  },
+  {
    "v": "v3-proto-193-fabs",
    "date": "2026-12-23",
    "title": "Floating buttons and a privacy page",
