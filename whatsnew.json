@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-189-paper-edges",
+   "date": "2026-12-23",
+   "title": "Paper reaches every edge",
+   "items": [
+    "The strip behind the clock and the area around the page now match your theme instead of showing white.",
+    "The page no longer shrinks to one side when the keyboard opens.",
+    "Your notes list no longer shows behind the keyboard while you write.",
+    "Book covers in Add a link are grey in Paper, like the rest."
+   ]
+  },
+  {
    "v": "v3-proto-188-paper",
    "date": "2026-12-23",
    "title": "A new Paper look",
