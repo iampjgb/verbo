@@ -39,7 +39,11 @@ def init(b,theme='dark',width=390):
  p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
  return c,p
 def reloadhome(p):
- p.reload(wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for()
+ p.reload(wait_until='domcontentloaded')
+ # the app reopens on the page that was being read; go to Home from there
+ p.locator('.hqx .hqc, .rinf, .page').first.wait_for()
+ if not p.locator('.hqx .hqc').count(): p.wait_for_timeout(700); p.get_by_role('button',name='Home',exact=True).last.click()
+ p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for()
 def dimensions(p,sel):
  return p.locator(sel).evaluate_all("es=>es.map(e=>({label:e.getAttribute('aria-label')||e.innerText||e.className,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})).filter(e=>e.w<43.9||e.h<43.9)")
 def dialog(p):
