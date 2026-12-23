@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-205-videos",
+   "date": "2026-12-23",
+   "title": "Videos in Media",
+   "items": [
+    "Media has a new Videos tab. It holds videos from your phone, YouTube links, and videos already in your notes, and they play inside Verbo.",
+    "Tap Add a video to choose one from your phone or paste a link. YouTube titles fill in by themselves.",
+    "Give a video a verse and it also shows in Study, under Media, for that verse.",
+    "Videos from your phone play without internet and go in your backups, up to 100 MB each. YouTube needs internet and can see what you watch. The Privacy page now says so.",
+    "Photos and files are saved more reliably on phones that refused some of them."
+   ]
+  },
+  {
    "v": "v3-proto-204-display",
    "date": "2026-12-23",
    "title": "Themes, brightness, fonts and a cleaner notes page",
