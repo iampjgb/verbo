@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-186-commentaries",
+   "date": "2026-12-23",
+   "title": "Seven more commentaries",
+   "items": [
+    "New: Matthew Henry Complete, Jamieson Fausset and Brown, Adam Clarke, Calvin, Keil and Delitzsch, Barnes, and the Catena Aurea of the church fathers.",
+    "Commentaries open in the book reader, with their tables, italics and footnotes, and with tappable verses, people and places.",
+    "In Contents, tap Go to verse to jump anywhere in a commentary.",
+    "Study lets you pick which commentary to read on a verse.",
+    "Save the ones you want under Offline and backup."
+   ]
+  },
+  {
    "v": "v3-proto-185-books",
    "date": "2026-12-23",
    "title": "Better books, and more tappable words",
