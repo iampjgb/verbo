@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-215-paste",
+   "date": "2026-12-23",
+   "title": "Pasting into a new note",
+   "items": [
+    "Text pasted into a new, empty note is now shaped too. Before, only notes with some writing in them did this.",
+    "Lists copied from chat apps keep their separate lines."
+   ]
+  },
+  {
    "v": "v3-proto-214-tidy",
    "date": "2026-12-23",
    "title": "Tidy your notes",
