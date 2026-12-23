@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-187-pdf",
+   "date": "2026-12-23",
+   "title": "Read PDFs inside Verbo",
+   "items": [
+    "PDFs open inside Verbo, with or without internet. Pages shows the original; pinch or tap + to zoom.",
+    "Text shows the same PDF in your own font size, with tappable verses, people and places, highlights, notes and search.",
+    "PDFs you added before open this way too, the first time you tap them.",
+    "Scanned PDFs show their pages only. PDFs that need a password can’t be added."
+   ]
+  },
+  {
    "v": "v3-proto-186-commentaries",
    "date": "2026-12-23",
    "title": "Seven more commentaries",
