@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-227-marginmedia",
+   "date": "2026-12-23",
+   "title": "Pictures, voice notes and files in the Margin Bible",
+   "items": [
+    "Tap + and then Picture or file. Move it, resize it, add a caption, or draw on it. What you draw on a picture moves with it.",
+    "Voice note: tap to record, then Stop and keep. With the hand, one tap plays it.",
+    "PDFs, pictures and text files open inside Verbo.",
+    "Fixed: restoring a backup could leave out an empty blank page."
+   ]
+  },
+  {
    "v": "v3-proto-226-blankpages",
    "date": "2026-12-23",
    "title": "Blank pages and Write big",
