@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-217-quiz",
+   "date": "2026-12-23",
+   "title": "Verse quiz",
+   "items": [
+    "Test yourself with five questions from your own memory verses. Open Memory verses and tap Verse quiz.",
+    "Four kinds: which verse is this, the missing word, how it ends, and putting the words in order.",
+    "A verse you miss comes back tomorrow in your review. Works offline, in English and Tagalog."
+   ]
+  },
+  {
    "v": "v3-proto-216-start",
    "date": "2026-12-23",
    "title": "Start writing in one tap",
