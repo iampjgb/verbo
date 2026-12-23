@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-195-note-kind",
+   "date": "2026-12-23",
+   "title": "New notes stay notes",
+   "items": [
+    "A new note without a verse is now listed under Notes, not Devotions. This was announced in the last update but had not taken effect."
+   ]
+  },
+  {
    "v": "v3-proto-194-folders",
    "date": "2026-12-23",
    "title": "Folders for notes and devotions",
