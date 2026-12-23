@@ -6117,7 +6117,7 @@ class Component extends DCLogic {
   wherePanes(){ return ['.rscroll', '.cmpsc', '.sptop', '.spbot'].map(q => [q, document.querySelector(q)]).filter(x => x[1] && x[1].clientHeight > 40); }
   whereSave(){ const s = this.state; if (!this._whereOk || this._whereRun || this._turning) return; const top = s.stack[s.stack.length - 1], on = top === 'ureader' && s.ur ? 'ureader' : top === 'reader' && s.reader ? 'reader' : !s.stack.length && s.tab === 'read' ? 'read' : '';
     const W = this._where || (this._where = {}), rd = {}; ['book', 'ch', 'ver', 'ver2', 'layout', 'spRes', 'spSize', 'spFrac', 'spTuck', 'spLink'].forEach(k => { if (s[k] !== undefined) rd[k] = s[k]; });
-    if (on === 'read') { const pos = {}; this.wherePanes().forEach(x => { const a = this.whereAt(x[1]); if (a) pos[x[0]] = a; }); const m = pos['.rscroll'] || pos['.cmpsc'] || pos['.sptop']; if (!m) return; const j = m.ck.lastIndexOf(' '); rd.book = m.ck.slice(0, j); rd.ch = +m.ck.slice(j + 1); W.pos = pos; W.rd = rd; }
+    if (on === 'read') { const pos = {}; this.wherePanes().forEach(x => { const a = this.whereAt(x[1]); if (a) pos[x[0]] = a; }); const m = pos['.rscroll'] || pos['.cmpsc'] || pos['.sptop']; if (!m) return; /* the chapter in view; the line at the very top can still be the end of the one before */ const ck = this.infAt(document.querySelector('.rscroll,.cmpsc,.sptop')) || s.book + ' ' + s.ch, j = ck.lastIndexOf(' '); rd.book = ck.slice(0, j); rd.ch = +ck.slice(j + 1); W.pos = pos; W.rd = rd; }
     else if (!W.rd || W.rd.book !== s.book || W.rd.ch !== s.ch || W.rd.layout !== s.layout) { W.rd = rd; W.pos = null; } else W.rd = rd;
     W.on = on; W.tab = s.tab; if (on === 'ureader') { const o = this.whereUr(); if (o) W.ur = o; else if (!W.ur || W.ur.id !== s.ur.id) W.ur = { id: s.ur.id, sec: s.ur.sec, f: 0 }; }
     if (on === 'reader') { W.reader = s.reader; const p = document.querySelector('.page .pbody'); if (p) this.plPut('rd-' + s.reader, { ch: (s.rCh || {})[s.reader], top: p.scrollTop }); }
@@ -6131,7 +6131,7 @@ class Component extends DCLogic {
     if (!W || !W.rd || !W.rd.book || !D.books.some(b => b[0] === W.rd.book)) { go(); return; }
     let upd = false; try { upd = !!sessionStorage.getItem('vb-restore'); } catch (e) {}
     this._where = W; const st = Object.assign({}, W.rd); if (st.layout !== 'compare' && st.layout !== 'split') st.layout = 'single'; if (st.ver && !VERS[st.ver]) delete st.ver; if (st.ver2 && st.ver2 !== 'GRK' && !VERS[st.ver2]) delete st.ver2;
-    if (W.pos) { this._wherePos = { k: st.book + ' ' + st.ch, l: st.layout, pos: W.pos }; this._rdJump = null; const m = W.pos['.rscroll'] || W.pos['.cmpsc'] || W.pos['.sptop']; if (m && m.v) { this._rdKey = st.book + st.ch; this._rdV = m.v; } }
+    if (W.pos) { this._wherePos = { k: st.book + ' ' + st.ch, l: st.layout, pos: W.pos }; this._rdJump = null; const m = W.pos['.rscroll'] || W.pos['.cmpsc'] || W.pos['.sptop']; this._rdKey = st.book + st.ch; this._rdV = m && m.v && m.ck === st.book + ' ' + st.ch ? m.v : 1; }
     if (!upd && W.on === 'read') Object.assign(st, { tab: 'read', stack: [] });
     if (!upd && W.on === 'reader' && LIB.some(x => x.id === W.reader)) Object.assign(st, { tab: 'library', stack: ['reader'], reader: W.reader });
     this.setState(st); go();
