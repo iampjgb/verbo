@@ -294,3 +294,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v189: html has a theme background (data-scrim darkens it under a drawer) and theme-color follows it; viewport minimum-scale=1; ned-page box-shadow covers the area under the keyboard bar; Paper greys any element whose inline style holds url().
 
 - v190: single Bible reader: .rscroll fills from top 0 and the bar overlays it (rdInset 57; never move the scroller with the bar). rdPageTo/rdTurn/startPage turn one page of whole lines; only layout single flips, not word by word, compare or split. infCheck waits while a finger is down (_fing) or a page is turning (_turning). Books always load the whole section and take both gestures; urPage is always on and the Reading style setting is gone; urProg runs at most every 160 ms while scrolling and writes text only when it changed.
+
+- v191: page turns in every layout. rdPane finds the pane under the finger (.rscroll .cmpsc .sptop .spbot) and leaves sideways-moving strips alone; rdCut finds a break that cuts no line in either column and no word-by-word block; paneScrolled waits until the turn is finished.
