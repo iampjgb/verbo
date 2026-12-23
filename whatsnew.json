@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-191-flip-all",
+   "date": "2026-12-23",
+   "title": "Flip pages in every view",
+   "items": [
+    "Swipe sideways to turn a page in Split, Compare and word by word too.",
+    "In Split, the Bible and the commentary each turn their own page. When the panes are linked, the other one follows.",
+    "New pages start clean, with no sliver of the line before."
+   ]
+  },
+  {
    "v": "v3-proto-190-scroll-flip",
    "date": "2026-12-23",
    "title": "Scroll and flip together",
