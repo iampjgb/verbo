@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-199-back-arrow",
+   "date": "2026-12-23",
+   "title": "A back arrow on every page",
+   "items": [
+    "The Back to pill over the verses is gone. When you come to the Bible from Home, Library, Search, a devotion, a note or a page, a back arrow sits at the top left instead.",
+    "Pages slide in when you open them and slide away when you go back, and you return to the same spot in the list.",
+    "Back goes one step at a time: from a cross-reference to its drawer, then Study, then where you started.",
+    "Pages opened from the menu go back to the menu. Settings, Your details and Daily reminder have a Menu button at the top.",
+    "If Reduce Motion is on in your phone settings, nothing slides."
+   ]
+  },
+  {
    "v": "v3-proto-198-study-rows",
    "date": "2026-12-23",
    "title": "Study lists open in place",
