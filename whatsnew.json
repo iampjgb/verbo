@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-221-palette",
+   "date": "2026-12-23",
+   "title": "Write in any color",
+   "items": [
+    "In the Margin Bible, tap the pen again and then the color wheel: 45 colors, or mix your own. The underline has them too, and the highlighter has 27 light ones.",
+    "Your six colors look after themselves. A new color takes the place of the one you haven’t used the longest.",
+    "In the dark theme your marks are shown lighter so you can read them. The colors you chose are kept."
+   ]
+  },
+  {
    "v": "v3-proto-220-zoom",
    "date": "2026-12-23",
    "title": "Margin Bible stays in place",
