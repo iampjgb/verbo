@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-222-bookfilter",
+   "date": "2026-12-23",
+   "title": "Search inside one book",
+   "items": [
+    "In Bible search, open All books and tap the arrow beside a group, like Gospels, to choose one book.",
+    "Only books with matches are listed, with how many verses each has."
+   ]
+  },
+  {
    "v": "v3-proto-221-palette",
    "date": "2026-12-23",
    "title": "Write in any color",
