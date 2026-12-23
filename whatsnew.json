@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-197-motion",
+   "date": "2026-12-23",
+   "title": "Pages and tabs slide",
+   "items": [
+    "Tap a tab at the bottom and the page slides in from that side, while a soft pill glides to the new tab.",
+    "Each bottom tab keeps its place in the page when you come back.",
+    "Tabs inside Study, people, places, Things, word study, notes and Home slide the same way.",
+    "If Reduce Motion is on in your phone settings, nothing slides."
+   ]
+  },
+  {
    "v": "v3-proto-196-genealogy-media",
    "date": "2026-12-23",
    "title": "Genealogy and Media",
