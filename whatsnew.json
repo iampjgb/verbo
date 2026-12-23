@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-207-voice",
+   "date": "2026-12-23",
+   "title": "Compare your voice, listen and repeat",
+   "items": [
+    "Record yourself saying a memory verse, then play your voice and the Bible recording one after the other. Your recording is never saved: it goes when you move on.",
+    "Listen and repeat plays all your memory verses in turn, with quiet time after each one to say it back. Choose how many times each verse plays, and how fast.",
+    "The Privacy page now covers these recordings."
+   ]
+  },
+  {
    "v": "v3-proto-206-memory",
    "date": "2026-12-23",
    "title": "Memory verses",
