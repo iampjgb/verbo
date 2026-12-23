@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-201-my-study-cards",
+   "date": "2026-12-23",
+   "title": "A clearer My study",
+   "items": [
+    "In Library, Devotions and Notes are now two cards with a large count and your latest one. Tap that line to open it.",
+    "A draft is marked on the card.",
+    "Highlights, Bookmarks, Tags and Plan share one row below."
+   ]
+  },
+  {
    "v": "v3-proto-200-my-study",
    "date": "2026-12-23",
    "title": "My study, and tidier lists",
