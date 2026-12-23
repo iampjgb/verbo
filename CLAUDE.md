@@ -302,3 +302,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v193: .fab (sibling before .scroll; data-fabmin on body shrinks it, fabWire). hapWire gives a tap for choices, tabs, switches and main buttons; hap() must run inside the touch. Privacy page (stack privacy): keep it true when anything new uses the network or a permission.
 
 - v194: folders. verbo-folders [{id,n,p}] (localStorage, so backups carry it; restore merges by id), note.fold = folder id, unknown ids count as no folder. nf* functions; three levels enforced in nfVals. New note sets kind note so isDevN no longer claims it.
+
+- v195: New note sets kind note (three places).
