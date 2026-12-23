@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-220-zoom",
+   "date": "2026-12-23",
+   "title": "Margin Bible stays in place",
+   "items": [
+    "Pinching near the tools no longer zooms the whole screen and pushes them out of sight. Only the page zooms."
+   ]
+  },
+  {
    "v": "v3-proto-219-margin",
    "date": "2026-12-23",
    "title": "Margin Bible",
