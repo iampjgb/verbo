@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-219-margin",
+   "date": "2026-12-23",
+   "title": "Margin Bible",
+   "items": [
+    "Write on your own copy of the Bible. In Read, open the view options and tap Margins.",
+    "Pen, highlighter, underline and an eraser that removes only what you rub. Highlights and underlines follow the words.",
+    "Put the margin on the left, right or both sides, and drag the handle to set its width.",
+    "Switch between Clean and Marked at the top. One finger writes, two fingers move and zoom.",
+    "On a tablet or computer it fills the screen, with two pages side by side. A pencil writes while your finger moves the page.",
+    "Your marks are kept on this device and go into your backups."
+   ]
+  },
+  {
    "v": "v3-proto-218-home1",
    "date": "2026-12-23",
    "title": "One tap from Home",
