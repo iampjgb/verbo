@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-216-start",
+   "date": "2026-12-23",
+   "title": "Start writing in one tap",
+   "items": [
+    "Tap Write SOAP under today’s verse and the page opens at once. The arrow beside it lets you choose another template or verse.",
+    "Star your favorite templates. They stay on top and in the New menu. Drag them to change the order; the first one is what the button starts.",
+    "Hold a template to see it before you use it.",
+    "Folders now open inside Journal, with devotions and notes together. New in a folder saves right there.",
+    "If you open a devotion and write nothing, going back leaves no empty draft."
+   ]
+  },
+  {
    "v": "v3-proto-215-paste",
    "date": "2026-12-23",
    "title": "Pasting into a new note",
