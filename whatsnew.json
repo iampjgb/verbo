@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-185-books",
+   "date": "2026-12-23",
+   "title": "Better books, and more tappable words",
+   "items": [
+    "Word files keep their pictures, tables, lists, links and footnotes.",
+    "EPUB books keep drawings, fractions and styled text.",
+    "In books, names of people and places and words like \"verse 9\" are tappable.",
+    "Hold a word in a book and tap Look up to see it in the Bible and the dictionary.",
+    "Books you added before stay as they were. Remove and add one again to get its missing drawings."
+   ]
+  },
+  {
    "v": "v3-proto-184-letters",
    "date": "2026-12-23",
    "title": "Small letters stay with their verse",
