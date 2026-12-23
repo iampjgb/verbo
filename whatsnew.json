@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-209-parallels",
+   "date": "2026-12-23",
+   "title": "Old Testament parallels",
+   "items": [
+    "Parallel stories now has an Old Testament tab: 66 stories told more than once, such as Samuel and Kings beside Chronicles, with Psalms, Isaiah, Jeremiah and Deuteronomy.",
+    "They open in the same view as the Gospels, with the same moment lit in every account.",
+    "While you read those chapters, a button such as Also in 2 Kings 20 opens them at your place."
+   ]
+  },
+  {
    "v": "v3-proto-208-harmony",
    "date": "2026-12-23",
    "title": "All four Gospels at once",
