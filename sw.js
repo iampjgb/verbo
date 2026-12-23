@@ -1,12 +1,12 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-187-pdf';
+const VERSION = 'v3-proto-188-paper';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
 const CHANGED = /\/data\/(bsb\/\d+|ilx\/\d+|topics\/(v\/)?[^/]+|conc\/(s\/G\d+|f\/[^/]+)|sum\/[ej]|heads|fact|prof|vix|embed)\.json$/;
 const DATA = 'verbo-v3-data-v' + DATA_V;
-const FILES = ['./', './index.html', './support.js', './whatsnew.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
+const FILES = ['./', './index.html', './support.js', './whatsnew.json', './manifest.webmanifest', './icons/grain.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
 const FONTS = ['./fonts/fonts.css', './fonts/atkinson-hyperlegible-latin-16709f93.woff2', './fonts/atkinson-hyperlegible-latin-d4c6b24c.woff2', './fonts/atkinson-hyperlegible-latin-ext-0fa996f6.woff2', './fonts/atkinson-hyperlegible-latin-ext-98740c23.woff2', './fonts/inter-greek-e883ad4b.woff2', './fonts/inter-greek-ext-f8c7cf72.woff2', './fonts/inter-latin-988aaad3.woff2', './fonts/inter-latin-ext-267d5ef5.woff2', './fonts/literata-greek-ecaac8a2.woff2', './fonts/literata-greek-ext-e81feed5.woff2', './fonts/literata-latin-87bf0650.woff2', './fonts/literata-latin-ext-a94ca91a.woff2', './fonts/lora-latin-ba465564.woff2', './fonts/lora-latin-ext-b74390d4.woff2'];
 // saved in the background after install, so reading works offline from the start
 const WARM = [].concat(...['bsb', 'mh', 'scofield', 'xref'].map(d => Array.from({ length: 66 }, (x, i) => './data/' + d + '/' + i + '.json')));
