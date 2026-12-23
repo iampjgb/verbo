@@ -304,3 +304,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v194: folders. verbo-folders [{id,n,p}] (localStorage, so backups carry it; restore merges by id), note.fold = folder id, unknown ids count as no folder. nf* functions; three levels enforced in nfVals. New note sets kind note so isDevN no longer claims it.
 
 - v195: New note sets kind note (three places).
+
+- v196: pages gen, media, mview. data/gen/lines1.json from tools/gen/build.py, which fails if a name is not in its cited BSB verse or its person record does not list it; a change needs a new file name. mdAll joins the picture sets at run time (credits must stay with each picture); mdMine reads figures in notes, blob URLs are revoked on leaving.

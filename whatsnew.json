@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-196-genealogy-media",
+   "date": "2026-12-23",
+   "title": "Genealogy and Media",
+   "items": [
+    "Library has a Genealogy page: Adam to Jesus, the twelve tribes, the kings and the priests, with a verse under every name. Search anyone to open their family.",
+    "After David, the lines in Matthew and Luke stand side by side.",
+    "Library has a Media page: 1,739 pictures of people, events, places and things, each with its verse or page, its credit and Share.",
+    "Media also lists saved Bible audio and the photos, recordings, videos and drawings in your notes."
+   ]
+  },
+  {
    "v": "v3-proto-195-note-kind",
    "date": "2026-12-23",
    "title": "New notes stay notes",
