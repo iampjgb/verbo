@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-226-blankpages",
+   "date": "2026-12-23",
+   "title": "Blank pages and Write big",
+   "items": [
+    "In the Margin Bible, tap + and then Blank page to add one after the page you are on. Add as many as you like: plain, lined or dotted.",
+    "Write big: write large in the strip at the bottom and it lands small on the page. It moves along by itself.",
+    "Tap the page while writing big to move the box there."
+   ]
+  },
+  {
    "v": "v3-proto-225-shapes",
    "date": "2026-12-23",
    "title": "Shapes and typed notes in the Margin Bible",
