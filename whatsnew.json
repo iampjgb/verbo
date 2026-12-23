@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-188-paper",
+   "date": "2026-12-23",
+   "title": "A new Paper look",
+   "items": [
+    "Paper is a new theme for the whole app: soft grey paper with a fine grain, and charcoal ink. Pictures and maps are grey; highlights keep their colors.",
+    "The cream theme is now called Cream. Change themes in Settings, under Theme.",
+    "The Calendar shows the real date and the days you read, counted from today.",
+    "Add a widget lines up again.",
+    "Small labels on Home no longer use capitals."
+   ]
+  },
+  {
    "v": "v3-proto-187-pdf",
    "date": "2026-12-23",
    "title": "Read PDFs inside Verbo",
