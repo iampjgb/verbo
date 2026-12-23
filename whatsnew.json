@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-213-journal",
+   "date": "2026-12-23",
+   "title": "Journal: your devotions and notes together",
+   "items": [
+    "The last tab is now Journal. It holds your devotions and your notes in one list, with tabs for All, Devotions and Notes.",
+    "Today’s verse sits on top until you write. After that it becomes one line you can open again.",
+    "Folders, calendar and search are at the top of Journal. Library has one Journal card in place of two.",
+    "Devotions have a new icon, a Bible with a heart, everywhere in Verbo.",
+    "A small dot on Journal shows while today’s devotion is waiting. You can turn it off in Text and display."
+   ]
+  },
+  {
    "v": "v3-proto-212-votd",
    "date": "2026-12-23",
    "title": "Your picture behind the verse of the day",
