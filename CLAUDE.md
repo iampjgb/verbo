@@ -335,3 +335,4 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v215: tdySeat moves a cursor that sits beside the lines (every new note) into a line before tdyPaste works; HTML that hides its line breaks is pasted from the plain text.
 - v216: dvQuick starts a devotion with no sheet; favorites are ntplPrefs.pins in order (dvFavs, dvFavMove, dvGrab). Folders in Journal: s.jnFold with s.nfAt, nfHere() is the folder new entries go to. _dvFresh: a devotion left unwritten is not kept.
 - v217: Verse quiz (page quiz, s.qz, qz* methods) from verbo-mem. A miss moves the due day to tomorrow; a right answer never changes the schedule. No points or streaks, by choice.
+- v218: dvToday() starts the first favorite on the verse of the day; Home and Journal both use it.

@@ -112,8 +112,6 @@ with sync_playwright() as pw:
  assert p.locator('.hqsec').filter(has=p.get_by_role('heading',name='Recent',exact=True)).count()==1
  print('Reset restored order and items',flush=True)
  p.locator('.hqs').filter(has_text='Devotion').click()
- p.locator('.dvnew').wait_for()
- p.locator('.dvnew .vwrow').filter(has_text='SOAP').first.click()
  # The template is applied just after the page opens; typing before that can be lost.
  p.locator('.ned section.ntpl').first.wait_for()
  # On a slow machine the template can still land after the first typing, so type again until it stays.
