@@ -332,3 +332,4 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v212: own pictures behind the verse of the day: verbo-votdpics (vp* methods), picture in the files store, votdBg is p:id. sh is the shade that keeps white text at 4.5 to 1.
 - v213: the Devotion tab is now Journal (tab id is still notes): s.jnTab all/dv/nt kept in verbo-jntab, jnGo, jnDot (verbo-jndot, verbo-jnseen). s.dvHistory is only its calendar. Icons: i-jn Journal, i-dv devotion, i-nt note; use them everywhere.
 - v214: Tidy (tdyPlan reads a note into lines, tdyBuild makes the HTML, tdySafe must pass or nothing changes; rules only, offline). tdyType shapes while typing, tdyPaste on paste, switch in verbo-tidy. Any new rule must keep every word: fuzz it before release.
+- v215: tdySeat moves a cursor that sits beside the lines (every new note) into a line before tdyPaste works; HTML that hides its line breaks is pasted from the plain text.
