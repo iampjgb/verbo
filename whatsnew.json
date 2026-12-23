@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-225-shapes",
+   "date": "2026-12-23",
+   "title": "Shapes and typed notes in the Margin Bible",
+   "items": [
+    "Tap the new + for a typed note. It sits in the margin, and verses like Acts 5:37 open when you tap them with the hand.",
+    "Tap the pen again for shapes: line, arrow, box, circle and bracket.",
+    "With the hand, tap a shape or note to move, resize, recolor or delete it."
+   ]
+  },
+  {
    "v": "v3-proto-224-classicoffline",
    "date": "2026-12-23",
    "title": "Two columns, like a printed Bible",
