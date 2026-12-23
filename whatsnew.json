@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-206-memory",
+   "date": "2026-12-23",
+   "title": "Memory verses",
+   "items": [
+    "Memorize now works with any verse. Tap a verse while reading and choose Memorize, or add one in Memory verses. It saves in the Bible you are reading.",
+    "Practise in four steps: read it, fill in blanks, use only first letters, then say it by heart.",
+    "Say how well you remembered, and Verbo brings the verse back after 1, 3, 7, 14, 30, then 60 days. Forgot brings it back the same day.",
+    "Listen plays just that verse from the recorded Bible, once, 3 times or on repeat, and slower if you like. Other Bibles use your phone’s voice.",
+    "Find Memory verses in Library, under My study. Home shows what is due today, and Daily reminder can include it."
+   ]
+  },
+  {
    "v": "v3-proto-205-videos",
    "date": "2026-12-23",
    "title": "Videos in Media",
