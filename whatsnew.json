@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-218-home1",
+   "date": "2026-12-23",
+   "title": "One tap from Home",
+   "items": [
+    "The Devotion card on Home now opens your first favorite template at once, on today’s verse."
+   ]
+  },
+  {
    "v": "v3-proto-217-quiz",
    "date": "2026-12-23",
    "title": "Verse quiz",
