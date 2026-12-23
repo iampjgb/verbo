@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-202-devotion-calendar",
+   "date": "2026-12-23",
+   "title": "The calendar follows the tab",
+   "items": [
+    "In Your notes and marks, the calendar under Devotions now shows your devotions. It was showing your notes."
+   ]
+  },
+  {
    "v": "v3-proto-201-my-study-cards",
    "date": "2026-12-23",
    "title": "A clearer My study",

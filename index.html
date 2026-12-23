@@ -7715,7 +7715,7 @@ class Component extends DCLogic {
     const mode = s.tab === 'notes' && s.dvHistory && s.dvCal ? 'dev' : s.tab === 'library' && s.libMarks && s.noteGroup === 'cal' ? 'marks' : null;
     o.ntCalOn = mode === 'marks'; o.calDayOn = false; o.calWrapCls = 'vcal';
     if (!mode) return o;
-    const show = mode === 'marks' ? 'note' : (s.calShow || 'all'), notes = s.notes || [], day = t => this.nedDay(t);
+    const mDv = mode === 'marks' && s.ntKind === 'dv', show = mDv ? 'dev' : mode === 'marks' ? 'note' : (s.calShow || 'all'), notes = s.notes || [], day = t => this.nedDay(t);
     const at = n => n.date || n.createdAt || n.updatedAt || 0, isD = n => isDevN(n), vis = n => show === 'all' || (show === 'dev' ? isD(n) : !isD(n));
     const now = new Date(), t0 = day(now.getTime()), mon = new Date(s.calMon || new Date(now.getFullYear(), now.getMonth(), 1).getTime()), M = mon.getMonth(), Y = mon.getFullYear();
     const byDay = {}; notes.forEach(n => { const a = at(n); if (!a) return; const k = day(a); (byDay[k] || (byDay[k] = [])).push(n); });
@@ -7730,14 +7730,14 @@ class Component extends DCLogic {
       calMonth: MON[M] + ' ' + Y, calNotNow: M !== now.getMonth() || Y !== now.getFullYear(), calToday: () => this.setState({ calMon: new Date(now.getFullYear(), now.getMonth(), 1).getTime(), calDay: null }),
       calPrev: () => this.setState({ calMon: new Date(Y, M - 1, 1).getTime(), calDay: null }), calNext: () => this.setState({ calMon: new Date(Y, M + 1, 1).getTime(), calDay: null }),
       calWd: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(t => ({ t: t })), calCells: cells, calLegDv: show !== 'note', calLegNt: show !== 'dev',
-      calSum: days ? (mode === 'marks' ? 'You wrote notes on ' : 'You wrote on ') + days + (days > 1 ? ' days' : ' day') + ' in ' + mName + '. Tap a day to see what you wrote.' : 'Nothing written in ' + mName + ' yet. Tap a day to start something.' });
+      calSum: days ? (mDv ? 'You wrote devotions on ' : mode === 'marks' ? 'You wrote notes on ' : 'You wrote on ') + days + (days > 1 ? ' days' : ' day') + ' in ' + mName + '. Tap a day to see what you wrote.' : 'Nothing written in ' + mName + ' yet. Tap a day to start something.' });
     if (!s.calDay) return o;
     const cd = day(s.calDay), its = (byDay[cd] || []).filter(vis).slice().sort((a, b) => (isD(a) ? 0 : 1) - (isD(b) ? 0 : 1) || at(a) - at(b)), fail = this._dvFailed;
     const rowsD = its.map(x => { const dv = isD(x), t0x = (x.title || '').trim(), ttl = t0x && t0x !== x.method ? t0x : (x.ref ? x.ref.replace(/^Psalms /, 'Psalm ') : (x.method || (dv ? 'Devotion' : 'Note'))), moved = !!(x.date && x.createdAt && day(x.date) !== day(x.createdAt));
       const st = dv ? ((fail && fail.has(x.id)) ? 'Not saved · Open to retry' : x.completedAt ? 'Completed' : 'Draft') : '';
       return { title: ttl, kind: dv ? 'Devotion' : 'Note', meta: [x.method, x.ref].filter(Boolean).map(v => ' · ' + v).join(''), isDv: dv, isNt: !dv, kc: 'ki ' + (dv ? 'dv' : 'nt'), hasSt: !!st, st: st, stc: st === 'Completed' ? 'ok' : 'mt', moved: moved, movedT: moved ? 'Written ' + this.nedDtShort(x.createdAt, new Date(x.createdAt).getFullYear() !== now.getFullYear()) : '',
         aria: [ttl, dv ? 'devotion' : 'note', x.method, x.ref, st].filter(Boolean).join(', '), open: () => { this.setState({ calDay: null }); this.push('note', { edit: Object.assign({}, x) }); } }; });
-    const empty = !its.length, pri = mode === 'marks' ? 'note' : 'dev';
+    const empty = !its.length, pri = mode === 'marks' && !mDv ? 'note' : 'dev';
     return Object.assign(o, { calDayOn: true, calDayTitle: label(cd), calDayHas: !empty, calDayNone: empty, calDaySub: cnt(its), calDayRows: rowsD, calCanNew: cd <= t0, calDayEmptyT: cd > t0 ? 'This day is still ahead. You can write on it when it comes.' : 'Start a devotion or a note, and it will be dated ' + label(cd) + '.',
       calNewDevCls: empty && pri === 'dev' ? 'pill pri' : 'pill', calNewNoteCls: empty && pri === 'note' ? 'pill pri' : 'pill', calDayClose: () => this.setState({ calDay: null }),
       calNewDev: () => { this.setState({ calDay: null }); this.dvStart(cd + 432e5); },

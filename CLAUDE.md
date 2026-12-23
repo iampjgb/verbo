@@ -316,3 +316,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v200: My study (Library filter and first group; msDv..msPl tiles, lgMy, lgCont, msRec). ntKind dv is the Devotions tab; it shares the plain list, folders and calendar with notes, and a folder still shows everything in it. Home tiles (isPlain) are rows, the person card is a div with .hqfo over it and small buttons on top; hmRefs names linked verses. Devotion rows: draft label only, method hidden when Blank, date once per day. Memorize has no store yet: memorizeSel only says it is coming; the page still practises John 3:16.
 
 - v201: My study cover view: .msg grid, .msb cards (.hqfo opens the list, .msl opens the latest item), .msr slim row of .mss. List view keeps .lrow.
+
+- v202: calVals in marks mode follows ntKind (dv shows devotions).
