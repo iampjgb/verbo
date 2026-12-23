@@ -320,3 +320,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v202: calVals in marks mode follows ntKind (dv shows devotions).
 
 - v203: no text box may be under 16px, or iPhones zoom the page: one rule after .qnsh sets it for inputs, textareas, selects and the devotion editor. .qnq shows the whole verse and scrolls past 32vh.
+
+- v204: display settings in localStorage verbo-disp (dsGet, dsSet, dsTick every 30 s; #vb-dim is the dimmer, 30 to 100). dsTheme is the one way to set a theme. rdHold keeps the top verse still through a change of font, size or spacing. Fonts: files in fonts/, listed in sw.js FONTS, reused from the older cache on update. Notes and marks top: .ntks tabs, .ntbar. gsLine builds a suggestion from the first match. Old plan page removed: setState turns stack plan into plans plus planDr. Paper: grain .6 (.38 in notes and books), --ncbg and --ncsh reach the verse cards through their shadow root.
