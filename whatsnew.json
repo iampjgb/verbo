@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-203-note-sheet",
+   "date": "2026-12-23",
+   "title": "Notes on a verse: easier to use",
+   "items": [
+    "Note on a verse shows the whole verse. Very long verses scroll inside the box.",
+    "Typing a tag no longer zooms the page and pushes things off the screen. Every other text box in Verbo is fixed the same way.",
+    "Tap Tag and you can type right away."
+   ]
+  },
+  {
    "v": "v3-proto-202-devotion-calendar",
    "date": "2026-12-23",
    "title": "The calendar follows the tab",

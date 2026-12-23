@@ -318,3 +318,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v201: My study cover view: .msg grid, .msb cards (.hqfo opens the list, .msl opens the latest item), .msr slim row of .mss. List view keeps .lrow.
 
 - v202: calVals in marks mode follows ntKind (dv shows devotions).
+
+- v203: no text box may be under 16px, or iPhones zoom the page: one rule after .qnsh sets it for inputs, textareas, selects and the devotion editor. .qnq shows the whole verse and scrolls past 32vh.
