@@ -4,6 +4,7 @@ import sys,os,re,html,json,gzip,collections
 from raw import entries
 OUT=sys.argv[1] if len(sys.argv)>1 else ''; ONLY=sys.argv[2:]
 IDS={'cat':'Catena','mhc':'MHC','jfb':'JFB','kd':'KD','bar':'Barnes','cla':'Clarke','cal':'CalvinCommentaries','tdv':'TDavid'}
+DIRS={k:k+'2' for k in('cal','kd','jfb','mhc','cla')} # a changed set needs a new folder: phones keep data files for good
 BK=[b[0] for b in json.loads(re.search(r'const D = \{"books":(\[\[.*?\]\])',open('/home/claude/v3/index.html').read()).group(1))]
 OS='Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev'.split()
 OX={k.lower():BK[i] for i,k in enumerate(OS)}
@@ -164,7 +165,7 @@ def fin(ctx,out):
 if __name__=='__main__':
     for cid,m in IDS.items():
         if ONLY and cid not in ONLY: continue
-        d=os.path.join(OUT,cid); os.makedirs(d,exist_ok=True); B=collections.defaultdict(lambda:collections.defaultdict(list)); nn={}
+        d=os.path.join(OUT,DIRS.get(cid,cid)); os.makedirs(d,exist_ok=True); B=collections.defaultdict(lambda:collections.defaultdict(list)); nn={}
         st=collections.Counter()
         for k,b,c,v1,v2,raw in entries(m):
             if k in('mod','tst'): 
@@ -191,6 +192,8 @@ if __name__=='__main__':
                         if c1!=c0: C[c1].insert(0,[0,0,re.sub(r'^<h4>Chapter \d+\.?</h4>','',t),'The passage'])
                         else: z[2]=t+z[2]
             print('  tables moved',mv,'left at an end',sum(1 for C in B.values() for L in C.values() for x in L if TL.search(x[2])))
+        for C in B.values():
+            for c in C: C[c].sort(key=lambda x:x[0])  # verse order; notes on one verse keep the order of the book
         gz=0;rw=0
         for b,C in B.items():
             j=json.dumps(C,ensure_ascii=False,separators=(',',':')).encode(); z=gzip.compress(j,9,mtime=0); open(f'{d}/{b}.gz','wb').write(z); gz+=len(z); rw+=len(j)

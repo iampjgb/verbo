@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-192-last-read",
+   "date": "2026-12-23",
+   "title": "Back where you were reading",
+   "items": [
+    "Verbo opens on the page you were reading, in the same view, versions and line. This works for the Bible, books, commentaries and research notes, and after updates too.",
+    "Commentaries keep their own place. Opened from the Library, a small button takes you to your Bible passage.",
+    "Continue reading on Home also shows the book or commentary you read last.",
+    "Calvin, Keil and Delitzsch, Jamieson, Fausset and Brown, Adam Clarke and Matthew Henry were missing many notes. They are complete now. Sets saved for offline are fetched again once.",
+    "In Compare with Greek or Hebrew, the verse and the word meanings now use one size and font, and follow your text size.",
+    "The Commentary tab in Study no longer slides sideways."
+   ]
+  },
+  {
    "v": "v3-proto-191-flip-all",
    "date": "2026-12-23",
    "title": "Flip pages in every view",
