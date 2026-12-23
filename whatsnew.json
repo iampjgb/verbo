@@ -2,6 +2,21 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-204-display",
+   "date": "2026-12-23",
+   "title": "Themes, brightness, fonts and a cleaner notes page",
+   "items": [
+    "Themes are now in three easy places: Reading options, the top of Text and display, and the side menu.",
+    "Follow day and night changes the theme by itself. You choose the two themes and the hours.",
+    "Brightness makes Verbo darker than your phone’s own setting, and Dim a little at night does it for you.",
+    "Five new fonts: Source Serif, Garamond, Merriweather, Gentium and Dyslexic. They work offline, and changing the font or size keeps your verse in place.",
+    "Notes and marks has one row of tabs and one small bar for tag, order and calendar. Clear a tag with one tap.",
+    "Paper is easier to read, most of all in devotions and notes: less grain, darker letters, brighter verse cards.",
+    "Search suggestions start with the words you typed.",
+    "Every reading plan link opens the newer plan view."
+   ]
+  },
+  {
    "v": "v3-proto-203-note-sheet",
    "date": "2026-12-23",
    "title": "Notes on a verse: easier to use",
