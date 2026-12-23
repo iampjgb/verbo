@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-190-scroll-flip",
+   "date": "2026-12-23",
+   "title": "Scroll and flip together",
+   "items": [
+    "Drag up or down to scroll, or swipe sideways to turn one page. Both work at any time, in the Bible and in books.",
+    "After the last page, a swipe opens the next chapter, or the next book of the Bible.",
+    "The text no longer slides when the top bar hides or comes back.",
+    "A swipe you let go of returns you to the same line.",
+    "Books scroll smoothly and no longer stop partway through a chapter."
+   ]
+  },
+  {
    "v": "v3-proto-189-paper-edges",
    "date": "2026-12-23",
    "title": "Paper reaches every edge",
