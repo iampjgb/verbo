@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-212-votd",
+   "date": "2026-12-23",
+   "title": "Your picture behind the verse of the day",
+   "items": [
+    "Put your own picture behind the verse of the day. On its card, tap the three dots, then Background, then Add.",
+    "Drag the picture to place it. Verbo darkens it just enough for the verse to stay easy to read.",
+    "Keep up to 7 pictures and switch between them. They stay on your phone, go in your backups, and are used when you share the verse."
+   ]
+  },
+  {
    "v": "v3-proto-211-money",
    "date": "2026-12-23",
    "title": "Bible money in pesos",
