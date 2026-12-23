@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-184-letters",
+   "date": "2026-12-23",
+   "title": "Small letters stay with their verse",
+   "items": [
+    "The small cross-reference letter at the end of a verse no longer drops to a line by itself."
+   ]
+  },
+  {
    "v": "v3-proto-183-place-photos",
    "date": "2026-12-23",
    "title": "Photos of 700 places",
