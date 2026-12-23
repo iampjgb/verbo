@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-193-fabs",
+   "date": "2026-12-23",
+   "title": "Floating buttons and a privacy page",
+   "items": [
+    "Add a file, New devotion and New note are floating buttons now. They shrink to a plus while you scroll down.",
+    "The number of books on this phone moved under the Library title.",
+    "New: a Privacy page in About, in plain words.",
+    "A light tap when you turn a page or make a choice, if your phone allows it. Turn it off in Text and display."
+   ]
+  },
+  {
    "v": "v3-proto-192-last-read",
    "date": "2026-12-23",
    "title": "Back where you were reading",

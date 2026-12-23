@@ -298,3 +298,5 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
 - v191: page turns in every layout. rdPane finds the pane under the finger (.rscroll .cmpsc .sptop .spbot) and leaves sideways-moving strips alone; rdCut finds a break that cuts no line in either column and no word-by-word block; paneScrolled waits until the turn is finished.
 
 - v192: last read. verbo-where = page to reopen (whereSave/whereLoad/whereGo; pane anchors are verse plus fraction, not pixels); verbo-places = spot per library source (plGet/plPut, key cm-<id>, w-<id>, rd-<id>). While whereGo runs, _whereRun blocks infCheck and paneScrolled. Commentary import: raw.py recovers entries over 64 KB (16-bit lengths) and text the module index does not point at; changed sets live in data/cm/<id>2, a further change needs a new folder name again; offCut moves saved copies.
+
+- v193: .fab (sibling before .scroll; data-fabmin on body shrinks it, fabWire). hapWire gives a tap for choices, tabs, switches and main buttons; hap() must run inside the touch. Privacy page (stack privacy): keep it true when anything new uses the network or a permission.
