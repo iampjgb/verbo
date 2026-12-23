@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-198-study-rows",
+   "date": "2026-12-23",
+   "title": "Study lists open in place",
+   "items": [
+    "In Study, every row that opens something now has an arrow: words, cross-references, notes, people, places, events, things, topics and passages in your books. It works the same for This verse and Whole chapter.",
+    "Tap a row and the details slide in. Back slides them away, and your list is where you left it.",
+    "Things, topics, notes and book passages now open inside Study first, with a button for the full page.",
+    "Tap the text of a note in Study to type at that spot.",
+    "In a cross-reference, the button for the next verse is no longer cut off."
+   ]
+  },
+  {
    "v": "v3-proto-197-motion",
    "date": "2026-12-23",
    "title": "Pages and tabs slide",
