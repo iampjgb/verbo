@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-223-twocolumns",
+   "date": "2026-12-23",
+   "title": "Two columns, like a printed Bible",
+   "items": [
+    "In Read, open Reading options and turn on Two columns. Swipe up or sideways to turn the page.",
+    "It keeps its own font and text size, so your usual reading page stays the same.",
+    "Two new fonts for the whole app: Classic, like older printed Bibles, and Narrow, which fits more words on a line."
+   ]
+  },
+  {
    "v": "v3-proto-222-bookfilter",
    "date": "2026-12-23",
    "title": "Search inside one book",
