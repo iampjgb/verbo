@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-208-harmony",
+   "date": "2026-12-23",
+   "title": "All four Gospels at once",
+   "items": [
+    "The harmony is now a table: every event in the life of Jesus, with a column for Matthew, Mark, Luke and John. Tap a box to read that Gospel, or the event to see its accounts together.",
+    "See the same moment in all four Gospels on one screen. Use the arrows or swipe for the next moment, and tap a Gospel to make it bigger.",
+    "The Gospels move together when you scroll one. Tap the link button to scroll each by itself.",
+    "The 13 stories told by all four Gospels were lined up by hand. The other shared stories are matched automatically and say so.",
+    "While you read, shared stories show one button, such as Also in Mark, Luke and John. It opens at the place you are reading."
+   ]
+  },
+  {
    "v": "v3-proto-207-voice",
    "date": "2026-12-23",
    "title": "Compare your voice, listen and repeat",
