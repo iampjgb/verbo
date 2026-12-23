@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-200-my-study",
+   "date": "2026-12-23",
+   "title": "My study, and tidier lists",
+   "items": [
+    "Library opens with My study: Devotions, Notes, Highlights, Bookmarks, Tags and your Reading plan, each with its count. It is also a category beside All.",
+    "Library search now finds your notes and devotions.",
+    "Your notes and marks has a Devotions tab.",
+    "Devotion: shorter rows, a label only on drafts, one date per day, and one card for My notes, Folders and Recently deleted.",
+    "Home: one clean Today card, Life and verses inside the person card, and small cards as single rows. Cross-references now names the verses.",
+    "Memorize no longer says a verse was added when it was not. Saving memory verses is coming."
+   ]
+  },
+  {
    "v": "v3-proto-199-back-arrow",
    "date": "2026-12-23",
    "title": "A back arrow on every page",
