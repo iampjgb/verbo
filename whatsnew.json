@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-251-lives",
+   "date": "2026-12-24",
+   "title": "Timeline of lives",
+   "items": [
+    "Library, Events, Lives: see who lived when. Each bar is one life, so you can see that Methuselah knew Adam and died in the year of the flood.",
+    "Slide the timeline or drag the year to see who was alive, and how old they were. Pinch to zoom, or jump to Abraham, David or the exile.",
+    "Switch on World to see what was happening in Egypt, Babylon, Greece, China, India and the Americas. Tap the i for where the dates come from."
+   ]
+  },
+  {
    "v": "v3-proto-250-words",
    "date": "2026-12-24",
    "title": "Word families and most used words",
