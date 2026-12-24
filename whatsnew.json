@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-249-names",
+   "date": "2026-12-24",
+   "title": "Ancestors, descendants and name meanings",
+   "items": [
+    "On a person’s Family tab, arrows open their ancestors above and their descendants below, one generation at a time, with how many there are.",
+    "Switch on Name meanings to see what each name means, there and in the big family tree. Tap a person for the Hebrew or Greek word and other readings.",
+    "In the family tree, Jeremiah is back in his place under Hilkiah, and Mary is no longer drawn under Heli, because the Bible does not name her father."
+   ]
+  },
+  {
    "v": "v3-proto-248-generations",
    "date": "2026-12-24",
    "title": "Count generations",
