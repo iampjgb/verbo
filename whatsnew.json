@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-266-smaller",
+   "date": "2026-12-25",
+   "title": "Smaller reading text, and Media filters that stay",
+   "items": [
+    "Dictionary, commentary, introductions, trivia and word meanings use smaller text, so more fits on the screen. The Bible text keeps the size you chose.",
+    "In Media, the filters and the search box stay in place while the pictures scroll."
+   ]
+  },
+  {
    "v": "v3-proto-265-tyndale",
    "date": "2026-12-25",
    "title": "Introductions, and easier reading",
