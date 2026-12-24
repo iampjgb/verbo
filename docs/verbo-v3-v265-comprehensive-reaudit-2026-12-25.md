@@ -88,3 +88,7 @@ Exact Actions logs: validate syntax/shell/core checks; selected paper 390, white
 5. Target 93/100 after verified remediation; don't raise score based on changelog alone. Continue controlled alpha until P1s closed and physical iOS/Android offline/backup tests pass.
 
 This documentation PR is a new pinned re-audit; keep #305 as historical baseline. No application code fixes are proposed in this PR.
+
+## Post-audit release delta: v266
+
+While this PR was being opened, v3 advanced to `b9dfc645c3dff3ba1119acb3bebc8be55d5cd524` (merge PR #311, v266). Exact push workflow run [51688950524](https://github.com/iampjgb/verbo/actions/runs/51688950524) reports success. The diff from v265 is 2 commits, 4 files: CLAUDE.md, index.html (13 additions/13 deletions), sw.js (VERSION only), and whatsnew.json. Source inspection confirms smaller study reading text, moved Media search/filter controls out of the image grid's scrolling region, and linked-text punctuation adjustment. No material changes to the audited offline, backup, ZIP, import, or search drawer handlers; no closure credit for outstanding findings. Confirm smaller typography and sticky filters in live v266 at 320px/390px and 200% text size, dark mode, and scrolling. This report's live tests, reproducibility and measured score remain pinned to v265; v266 is a source/CI delta review, not a complete live retest. Score carried forward provisionally, 78/100.
