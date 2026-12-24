@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-259-morefacts",
+   "date": "2026-12-24",
+   "title": "Trivia for every chapter",
+   "items": [
+    "Every chapter of the Bible now has at least one fact in the Trivia tab, all 150 psalms included.",
+    "237 new facts: where the New Testament quotes a psalm, what the psalm titles say, everyday sayings that come from the Bible, and more."
+   ]
+  },
+  {
    "v": "v3-proto-258-xlabels",
    "date": "2026-12-24",
    "title": "Every linked book is named",
