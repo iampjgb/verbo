@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-253-hebcal",
+   "date": "2026-12-24",
+   "title": "Hebrew calendar",
+   "items": [
+    "Library, Hebrew calendar: today’s Hebrew date, with the feasts of the Bible and the events the Bible dates to a day or a month. Tap a day or an event to read more.",
+    "Feasts shows when Passover, Pentecost, Tabernacles and the others come next, with their verses in the Old and New Testaments. Remind me adds the next five years to your phone’s calendar.",
+    "Year shows the months in the Bible’s own order, from Nisan. It all works offline."
+   ]
+  },
+  {
    "v": "v3-proto-252-swipe",
    "date": "2026-12-24",
    "title": "Swipe to delete in every list, better word families",

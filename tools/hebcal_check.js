@@ -1,0 +1,3 @@
+const fs=require('fs');const h=fs.readFileSync(__dirname+'/../index.html','utf8'),a=h.indexOf('const HC = '),b=h.indexOf('// what the Bible itself dates',a);const HC=new Function(h.slice(a,b)+';return HC')();
+const f=new Intl.DateTimeFormat('en-u-ca-hebrew',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});const A={Heshvan:'Cheshvan',Tamuz:'Tammuz'};let bad=0,n=0;
+for(let k=Date.UTC(1920,0,1)/864e5;k<Date.UTC(2121,0,1)/864e5;k++){const o={};f.formatToParts(new Date(k*864e5)).forEach(p=>o[p.type]=p.value);const m=HC.at(k);n++;if(!m||(A[o.month]||o.month)!==m.t||+o.day!==k-m.s+1||+o.year!==m.y){if(bad++<3)console.log(k,o,m)}}console.log(n,'days, wrong:',bad)
