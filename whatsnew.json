@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-237-searchslide",
+   "date": "2026-12-23",
+   "title": "Search tabs slide",
+   "items": [
+    "In Search, tapping All, Bible, People, Places or another name now slides the results to that side, like the other tabs.",
+    "The dark mark glides to the name you tapped, and the row moves so the whole name can be seen."
+   ]
+  },
+  {
    "v": "v3-proto-236-keyboard",
    "date": "2026-12-23",
    "title": "The keyboard stays open",
