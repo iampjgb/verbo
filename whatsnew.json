@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-242-fullwrite",
+   "date": "2026-12-23",
+   "title": "Write big, full height",
+   "items": [
+    "In your Margin Bible, Write big can now fill the screen: tap the arrows button in its strip. One finger writes, two fingers scroll, and the verse stays on top.",
+    "A turn button lays the page on its side for longer lines, even when the phone is locked upright.",
+    "Pen and highlighter colors, an eraser and undo are there too. It opens the way you last used it.",
+    "The strip behind the clock should match your theme again."
+   ]
+  },
+  {
    "v": "v3-proto-241-newcircle",
    "date": "2026-12-23",
    "title": "New button and your own reading plans",
