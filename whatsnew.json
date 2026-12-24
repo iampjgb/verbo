@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-248-generations",
+   "date": "2026-12-24",
+   "title": "Count generations",
+   "items": [
+    "Count how many generations lie between any two people: 32 from Adam to David, and 27 or 42 from David to Jesus, in Matthew and in Luke. Tap Count in the family tree.",
+    "If two people are not in one line, Verbo finds the closest ancestor they share.",
+    "On a person, the Family tab shows their place between Adam and Jesus. See in the tree takes you to them, and Back returns you."
+   ]
+  },
+  {
    "v": "v3-proto-247-swipedelete",
    "date": "2026-12-24",
    "title": "Swipe left to delete",
