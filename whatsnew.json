@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-258-xlabels",
+   "date": "2026-12-24",
+   "title": "Every linked book is named",
+   "items": [
+    "In the cross-reference picture, every linked book now has its name under it. Tap a name to see only its verses.",
+    "Very busy verses use short names, such as 1 Cor and Eph."
+   ]
+  },
+  {
    "v": "v3-proto-257-studytrivia",
    "date": "2026-12-24",
    "title": "Trivia in Study",
