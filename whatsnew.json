@@ -2,8 +2,8 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "245-journallist",
-   "date": "2026-12-23",
+   "v": "v3-proto-245-journallist",
+   "date": "2026-12-24",
    "title": "Journal list, a shorter Offline page, and voices",
    "items": [
     "Your Journal is now a list, grouped by date, book, tag, folder or type, with filters. The button on the right switches to cards.",
@@ -13,7 +13,7 @@
   },
   {
    "v": "v3-proto-244-direct",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "title": "Straight to writing",
    "items": [
     "New, then Devotion opens the page at once with your first favorite template and today’s verse. Change the verse, template or date at the top. If you write nothing, nothing is kept.",
@@ -24,7 +24,7 @@
   },
   {
    "v": "v3-proto-243-memlist",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "title": "Memory verses: suggestions and your list",
    "items": [
     "Memory verse now shows your list of memory verses straight away. Tap one to practise it.",
@@ -33,7 +33,7 @@
   },
   {
    "v": "v3-proto-242-fullwrite",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "title": "Write big, full height",
    "items": [
     "In your Margin Bible, Write big can now fill the screen: tap the arrows button in its strip. One finger writes, two fingers scroll, and the verse stays on top.",
@@ -44,7 +44,7 @@
   },
   {
    "v": "v3-proto-241-newcircle",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "title": "New button and your own reading plans",
    "items": [
     "Tap New on Home, Library or Journal: Devotion, Note, Reading plan and Memory verse open in a circle around the button.",
@@ -57,7 +57,7 @@
   },
   {
    "v": "v3-proto-240-steady",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "title": "Steady reader and a themed time wheel",
    "items": [
     "Going from the Study outline to the text and back no longer shakes the Bible reader.",
@@ -67,7 +67,7 @@
   },
   {
    "v": "v3-proto-239-opening",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "title": "Smoother opening screen",
    "items": [
     "The logo and name now stay in exactly the same place from the iPhone launch picture to the Verbo opening screen.",
@@ -77,7 +77,7 @@
   },
   {
    "v": "v3-proto-238-themelist",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "title": "Drop-down lists match your theme",
    "items": [
     "Every drop-down list now opens in the colours of your theme, and dims with the brightness you set. Before, the phone showed its own white list.",
@@ -86,7 +86,7 @@
   },
   {
    "v": "v3-proto-237-searchslide",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "title": "Search tabs slide",
    "items": [
     "In Search, tapping All, Bible, People, Places or another name now slides the results to that side, like the other tabs.",
