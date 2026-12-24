@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-260-factrefs",
+   "date": "2026-12-24",
+   "title": "Trivia references open on their own",
+   "items": [
+    "In the Trivia tab, each verse reference is now its own button. Verse 35 opens verse 35, and 1 Thessalonians 5:16 opens that verse."
+   ]
+  },
+  {
    "v": "v3-proto-259-morefacts",
    "date": "2026-12-24",
    "title": "Trivia for every chapter",
