@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-243-memlist",
+   "date": "2026-12-23",
+   "title": "Memory verses: suggestions and your list",
+   "items": [
+    "Memory verse now shows your list of memory verses straight away. Tap one to practise it.",
+    "Suggestions appear as you type, however you write it: phil 4 6, 1peter2:9, john316, juan 3 16, or a few words like for god so loved. Tap one to add it."
+   ]
+  },
+  {
    "v": "v3-proto-242-fullwrite",
    "date": "2026-12-23",
    "title": "Write big, full height",
