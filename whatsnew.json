@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-257-studytrivia",
+   "date": "2026-12-24",
+   "title": "Trivia in Study",
+   "items": [
+    "A Trivia tab in the study drawer, for a verse and for the whole chapter. The facts are already open, nothing to answer.",
+    "Rare Greek and Hebrew words, sizes and weights in today’s units, name meanings, and 176 facts we wrote and checked.",
+    "Move or hide the tab in Edit Study."
+   ]
+  },
+  {
    "v": "v3-proto-256-trivia",
    "date": "2026-12-24",
    "title": "Bible trivia",

@@ -1,0 +1,464 @@
+# Strong's number, meaning shown. Kept after reading all 2,434 words found once; rebuild with tools/facts/build.py
+H2188	sweat
+H1613	gopher wood
+H8522	quiver
+H5551	ladder
+H3222	hot springs
+H8207	horned viper
+H1392	bud
+H6838	flatbread
+H6803	jar
+H8665	checkered
+H7827	onycha
+H2464	galbanum
+H3911	lizard
+H1384	humpbacked
+H0628	rabble
+H7180	cucumber
+H0020	melon
+H1211	onion
+H4085	mortar
+H0689	wild goat
+H4624	parapet
+H4515	bolt
+H3990	darkness
+H4528	porch
+H4451	oxgoad
+H8063	rug
+H1989	hammer
+H6742	bun
+H6653	bundle
+H7548	perfumer
+H7053	fork
+H4697	leg armor
+H3219	pouch
+H4517	castanets
+H4037	axe
+H4958	pan
+H8194	cheese
+H1257	fowl
+H1702	raft
+H3883	stairs
+H2840	hub
+H6746	jar
+H0610	flask
+H2237	to sneeze
+H6498	gourd
+H4837	pavement
+H4208	constellations
+H8527	pupil
+H7893	alabaster
+H7513	raft
+H4252	knife
+H6885	goldsmith
+H8418	procession
+H0923	porphyry
+H2010	holiday
+H7424	mare
+H8509	robe
+H2495	mallow
+H1487	clod
+H4645	target
+H1385	cheese
+H2137	glass
+H1378	crystal
+H6526	brood
+H2854	swaddling
+H0096	drop
+H7443	ostrich
+H8306	muscle
+H5846	sneezing
+H3590	spark
+H5156	nostril
+H1750	to dance
+H8455	club
+H5155	flute
+H4269	muzzle
+H4260	butter
+H7642	snail
+H3781	axe
+H2602	frost
+H2440	quickly
+H7398	chariot
+H5919	viper
+H5195	plant
+H4200	granary
+H3280	doe
+H3930	throat
+H5124	drowsiness
+H7063	thorn
+H4773	sling
+H6445	to pamper
+H5936	leech
+H8079	lizard
+H3601	distaff
+H2913	mill
+H4930	nail
+H5484	mare
+H5351	bead
+H7351	rafter
+H2762	lattice
+H5638	winter
+H6291	early fig
+H0668	carriage
+H3750	saffron
+H8534	lock
+H0093	nut
+H5213	spark
+H7636	headband
+H7479	veil
+H4576	hoe
+H5430	boot
+H4883	saw
+H4292	broom
+H1620	berry
+H4702	bed
+H7371	shovel
+H5926	stammerer
+H7885	oar
+H4230	compass
+H8645	cypress
+H5580	moth
+H3126	sapling
+H0688	carbuncle
+H5636	nettle
+H1957	to dream
+H2003	brushwood
+H3753	dromedary
+H3666	bundle
+H6641	speckled
+H7006	to vomit
+H1773	ink
+H1206	mire
+H8237	pavilion
+H3965	granary
+H1764	millet
+H1532	barber
+H6851	willow
+H5474	cage
+H2871	turban
+H3583	to paint
+H0839	pine
+H1894	ebony
+H6436	cake
+H2848	bandage
+H4833	mud
+H3154	sweat
+H7813	swimming
+H1728	fisher
+H2306	breast
+H3410	thigh
+H7007	summer
+H6353	potter
+H6361	legging
+H3737	helmet
+H5043	lampstand
+H1528	plaster
+H0755	knee
+H0280	riddle
+H2908	fasting
+H8517	snow
+H5085	sheath
+H2484	jewelry
+H4053	clod
+H4460	granary
+H6709	stench
+H1729	fishhook
+H0951	herdsman
+H1103	to tend figs
+H5600	ship
+H2759	scorching
+H4534	hedge
+H3714	rafter
+H7517	stall
+H0892	apple
+H6804	pipe
+G1518	peacemaker
+G3400	mile
+G0945	to babble
+G2785	sea monster
+G1197	bundle
+G4522	dragnet
+G2105	fair weather
+G0044	fishhook
+G0930	torturer
+G5169	hole
+G3546	coin
+G5440	phylactery
+G0432	dill
+G2951	cumin
+G1368	to strain out
+G2971	gnat
+G3556	chick
+G0030	jar
+G5133	money lender
+G0648	to unroof
+G4344	cushion
+G4688	executioner
+G4435	fist
+G5473	kettle
+G5149	to gnash
+G2947	to wallow
+G5168	hole
+G4746	leafy branch
+G5276	trough
+G0219	crowing
+G4669	to mix with myrrh
+G0845	eyewitness
+G4093	little tablet
+G3502	nestling
+G4923	caravan
+G0164	captive
+G2766	clay roof tile
+G1273	to spend the night
+G4673	bier
+G0876	foam
+G0723	plow
+G0704	lamb
+G2253	half-dead
+G4795	coincidence
+G2611	to bandage
+G3829	inn
+G3830	innkeeper
+G5609	egg
+G2926	cellar
+G4076	rue
+G2876	raven
+G3655	rainstorm
+G0289	vine-worker
+G5203	swollen with fluid
+G1160	cost
+G2769	husk
+G4858	music
+G5525	dancing
+G1040	fine linen
+G0621	to lick
+G5490	chasm
+G3457	millstone
+G4807	mulberry tree
+G6011	needle
+G0754	chief tax collector
+G4809	sycamore tree
+G5482	barricade
+G1455	spy
+G2465	like an angel
+G4617	to sift
+G2402	sweat
+G2361	drop
+G3026	nonsense
+G3702	broiled
+G2773	moneychanger
+G5416	whip
+G1088	old man
+G0502	bucket
+G5072	four months
+G0361	sinless
+G4427	saliva
+G4827	fellow disciple
+G1145	to weep
+G2750	graveclothes
+G0902	palm branch
+G3678	young donkey
+G3537	wash basin
+G4418	heel
+G2508	to prune
+G5493	brook
+G5322	torch
+G2336	sheath
+G3995	father-in-law
+G0729	seamless
+G5307	woven
+G3057	spear
+G3572	to pierce
+G0250	aloes
+G2780	gardener
+G1720	to breathe into
+G0232	to fish
+G1903	coat
+G1098	sweet wine
+G1798	dream
+G4974	ankle
+G1814	to leap up
+G6055	cot
+G3447	to make a calf
+G4644	stiff-necked
+G3095	magic
+G4361	very hungry
+G4662	worm-eaten
+G0887	mist
+G4725	wreath
+G4211	dealer in purple
+G3792	to riot
+G5386	philosopher
+G4691	babbler
+G0057	unknown
+G4635	tentmaker
+G4981	lecture hall
+G4612	apron
+G1845	exorcist
+G0695	silversmith
+G2417	temple robber
+G5152	third story
+G0827	daybreak
+G4607	assassin
+G3147	to whip
+G4489	spokesman
+G4414	ringleader
+G5325	pageantry
+G0201	hall
+G3047	southwest
+G5566	northwest
+G5189	tempestuous
+G3519	small island
+G5295	to sail under
+G4631	gear
+G2202	rope
+G0736	foresail
+G1337	sandbar
+G3491	ship
+G1579	to swim out
+G2860	to swim
+G4548	plank
+G5434	brushwood
+G2329	heat
+G1420	dysentery
+G3902	figurehead
+G3410	rented home
+G5588	gossip
+G2182	inventor
+G2995	throat
+G0785	asp
+G1541	a hundred years old
+G2035	seven thousand
+G0440	charcoal
+G4804	debater
+G0753	master-builder
+G4027	garbage
+G1493	idol’s temple
+G4438	to box
+G3111	meat market
+G3750	sense of smell
+G2950	cymbal
+G1328	interpreter
+G2341	to fight beasts
+G0823	instant
+G4493	twinkling
+G2585	to peddle
+G2431	cheerful
+G1395	giver
+G1481	governor
+G4553	basket
+G4647	thorn
+G2684	to spy
+G0940	to bewitch
+G1143	to bite
+G3456	to mock
+G4742	mark
+G3320	wall
+G4847	fellow citizen
+G4512	wrinkle
+G2375	long shield
+G0956	arrow
+G3637	eighth day
+G4657	garbage
+G4649	goal
+G4175	citizenship
+G4805	yokefellow
+G5385	philosophy
+G4338	to nail
+G0431	cousin
+G2850	flattery
+G5162	nursing mother
+G0642	to orphan
+G4020	to be a busybody
+G3964	patricide
+G3389	matricide
+G0405	slave-trader
+G4117	braided
+G3504	new convert
+G1129	training
+G5202	to drink water
+G4751	stomach
+G5365	love of money
+G3125	grandmother
+G0329	to rekindle
+G1044	gangrene
+G1114	impostor
+G2833	to itch
+G5341	cloak
+G3200	parchment
+G5471	coppersmith
+G4247	old woman
+G0541	radiance
+G3901	to drift away
+G0719	joint
+G3452	marrow
+G4274	forerunner
+G0540	fatherless
+G0282	motherless
+G2369	incense altar
+G4713	jar
+G1151	heifer
+G5150	three months
+G4249	to saw in two
+G3374	sheepskin
+G0122	goat’s
+G0416	to be wind-blown
+G5554	gold-ringed
+G5208	forest
+G1724	of the sea
+G0252	salty
+G1071	laughter
+G3649	to wail
+G4598	moth-eaten
+G0270	to mow
+G4406	early rain
+G0738	newborn
+G1708	braiding
+G0244	meddler
+G0750	chief shepherd
+G5612	to roar
+G3467	to be nearsighted
+G6068	fog
+G1829	vomit
+G5300	sow
+G1004	mire
+G3529	victory
+G5489	paper
+G5383	to love to be first
+G4694	reef
+G5352	of late autumn
+G1890	to foam up
+G4107	wandering
+G5513	lukewarm
+G1692	to vomit
+G2854	eye salve
+G5115	bow
+G2915	barley
+G3653	late fig
+G2256	half an hour
+G4447	fiery
+G3917	leopard
+G0715	bear
+G1009	bunch of grapes
+G0944	frog
+G5006	weighing a talent
+G4596	silk
+G1661	made of ivory
+G3139	marble
+G2792	cinnamon
+G4585	fine flour
+G6061	mill
+G3451	musician
+G4538	trumpeter
+G3382	thigh
+G3990	to behead
+G4552	sapphire
+G5472	chalcedony
+G4557	sardonyx
+G5555	chrysolite
+G0969	beryl
+G5116	topaz
+G5556	chrysoprase
+G5192	hyacinth
+G0271	amethyst
