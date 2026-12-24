@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-254-letters",
+   "date": "2026-12-24",
+   "title": "Hebrew and Greek letters, and Bible measures",
+   "items": [
+    "Library, Hebrew and Greek: every letter with its name, sound and number. Tap one to hear it, trace it with your finger and see common words that begin with it.",
+    "Numbers: type a number to see it in Hebrew and Greek letters, with the counting words from one to a thousand.",
+    "Money and weights is now Money and measures. Length and Volume turn cubits, spans, ephahs, baths and more into metres and litres, or feet and gallons.",
+    "Each measure has its own page with every verse that uses the Hebrew or Greek word."
+   ]
+  },
+  {
    "v": "v3-proto-253-hebcal",
    "date": "2026-12-24",
    "title": "Hebrew calendar",
