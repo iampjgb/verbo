@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-244-direct",
+   "date": "2026-12-23",
+   "title": "Straight to writing",
+   "items": [
+    "New, then Devotion opens the page at once with your first favorite template and today’s verse. Change the verse, template or date at the top. If you write nothing, nothing is kept.",
+    "Change verse understands any way of typing it, and verse ranges too.",
+    "New, then Reading plan opens the form at once, with the ready-made plans on top.",
+    "Press and hold Devotion to choose from all templates."
+   ]
+  },
+  {
    "v": "v3-proto-243-memlist",
    "date": "2026-12-23",
    "title": "Memory verses: suggestions and your list",
