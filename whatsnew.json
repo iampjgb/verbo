@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-263-lookup",
+   "date": "2026-12-25",
+   "title": "Search finds more, and one Bible dictionary",
+   "items": [
+    "Search now finds feasts, Hebrew months, Hebrew and Greek letters, numbers, money, weights, measures, food, trivia and dictionary articles. Try Sukkot, aleph or denarius.",
+    "It knows other names too, such as Yom Kippur, Shavuot, Abib, mite and penny.",
+    "New pages in the Hebrew calendar: the Sabbath, New Moon, Sabbath year, Jubilee and Fast days.",
+    "Easton’s and Smith’s are now one Bible dictionary. On a person or place, switch between the two.",
+    "The dictionaries replace the summaries made with AI. A summary stays only where neither dictionary has an entry."
+   ]
+  },
+  {
    "v": "v3-proto-262-books",
    "date": "2026-12-24",
    "title": "New books in your Library",
