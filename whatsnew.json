@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-262-books",
+   "date": "2026-12-24",
+   "title": "New books in your Library",
+   "items": [
+    "World English Bible: a fifth Bible, in modern English, that uses the name Yahweh. Use it to read, compare and search.",
+    "Smith’s Bible Dictionary: more than 4,600 articles, beside Easton’s.",
+    "A new Classics shelf, with Morning and Evening by Spurgeon and Antiquities of the Jews by Josephus. They download only when you ask.",
+    "Spurgeon’s reading for today can show on Home. Switch it on in Edit Home, under Today."
+   ]
+  },
+  {
    "v": "v3-proto-261-realsave",
    "date": "2026-12-24",
    "title": "Saving in Library is real",
