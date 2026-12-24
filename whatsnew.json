@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-255-food",
+   "date": "2026-12-24",
+   "title": "Cross-references as a picture, and food in the Bible",
+   "items": [
+    "Cross-refs in the study drawer now open with a picture: the 66 books in a row, with an arc to each book your verse links to. Tap an arc or a book to see only those verses.",
+    "Library, Food in the Bible: 19 meals, with what the verse says and what it leaves out.",
+    "Four meals have a simple home recipe you can save as a note.",
+    "Foods opens the plant, animal and food pages with every verse, and Did you know? has short facts, each with its verse."
+   ]
+  },
+  {
    "v": "v3-proto-254-letters",
    "date": "2026-12-24",
    "title": "Hebrew and Greek letters, and Bible measures",
