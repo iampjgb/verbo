@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-246-familytree",
+   "date": "2026-12-24",
+   "title": "Family tree from Adam to Jesus",
+   "items": [
+    "Genealogy opens as a real family tree. The dark line runs from Adam to Jesus, and after David it splits into the lines in Matthew and Luke.",
+    "Drag to move and pinch to zoom. Tap +9 under Cain to open his family, or tap a person for their verse, parents and children.",
+    "Follow the line to Jesus moves down the tree for you. Find a person takes you to their place in it. The old view is under List."
+   ]
+  },
+  {
    "v": "v3-proto-245-journallist",
    "date": "2026-12-24",
    "title": "Journal list, a shorter Offline page, and voices",
