@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds data/triv-facts2.json (one list a book) for the Trivia tab in Study. Run from anywhere: python3 tools/facts/build.py
+"""Builds data/triv-facts3.json (one list a book) for the Trivia tab in Study. Run from anywhere: python3 tools/facts/build.py
 Row: [chapter, verse, kind, text, ref]  kind: d did you know, w original word, m measure, n name, r repeated word.  {l|x} {v|x} {g|x} in text = cm, litres, grams, shown in the reader's own units.
 d: facts.txt, every one checked against the verse that backs it.  w: words.txt lists the Strong's numbers kept after reading them; each must occur once in the interlinear AND once in the KJV concordance.
 r (verse 0): the word a chapter uses most compared with every other chapter.  m: numbers read from the BSB text times data/measure.json.  n: data/gen/mean1.json, lexicon meanings only, the three rarest names of a chapter."""
@@ -127,7 +127,7 @@ for (b,c),(sc,w,n) in best.items(): out[b].append([c,0,'r',f'This chapter has th
 O='rmdwn'
 for b in range(66):
     out[b].sort(key=lambda r:(r[0],r[1],O.index(r[2]))); pass
-json.dump(out,open(R+'data/triv-facts2.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
+json.dump(out,open(R+'data/triv-facts3.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
 A=[(b,)+tuple(r) for b in range(66) for r in out[b]]
-print(len(A),'facts',collections.Counter(r[3] for r in A),'chapters',len({r[:2] for r in A}),'verses',len({r[:3] for r in A}),'KB',os.path.getsize(R+'data/triv-facts2.json')//1024)
+print(len(A),'facts',collections.Counter(r[3] for r in A),'chapters',len({r[:2] for r in A}),'verses',len({r[:3] for r in A}),'KB',os.path.getsize(R+'data/triv-facts3.json')//1024)
 if bad: print('PROBLEMS',bad); sys.exit(1)

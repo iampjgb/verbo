@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-265-tyndale",
+   "date": "2026-12-25",
+   "title": "Introductions, and easier reading",
+   "items": [
+    "Every book of the Bible now has an introduction. Tap About Genesis above chapter 1, or open a book in Go to passage.",
+    "A modern Bible dictionary: Tyndale Open Bible Dictionary, with 6,000 articles. It comes first, and Easton’s and Smith’s are one tap away.",
+    "One reading style in Study, the dictionary and word meanings: the same font, size and spacing, in short paragraphs.",
+    "Greek word meanings are tidier. Each use is on its own line, and every verse is a link.",
+    "Trivia: name meanings sit together in one short list, and each fact says who or what it is about."
+   ]
+  },
+  {
    "v": "v3-proto-264-hear",
    "date": "2026-12-25",
    "title": "Hear the word, and quicker definitions",
