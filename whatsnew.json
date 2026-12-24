@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-233-listen",
+   "date": "2026-12-23",
+   "title": "Listen works again in Memorize",
+   "items": [
+    "Memory verses: Listen, and Listen and repeat, now start on iPhones that stayed silent before.",
+    "If the recording or your phone’s voice does not start, Verbo now tells you instead of staying quiet."
+   ]
+  },
+  {
    "v": "v3-proto-232-selectturn",
    "date": "2026-12-23",
    "title": "Select, drag and rotate",
