@@ -2,11 +2,22 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-252-swipe",
+   "date": "2026-12-24",
+   "title": "Swipe to delete in every list, better word families",
+   "items": [
+    "Your margin notes can now be deleted by sliding the row left, in All and in Margins. So can Recent on Home and in Library, open passages, and notes in Recently deleted.",
+    "Word families are rebuilt. Hebrew words follow the Brown-Driver-Briggs word index, and doubtful Greek links are gone, so craftsman no longer sits with honor and to pay.",
+    "The rows in a word family now line up, and long Greek words stay on one line.",
+    "Search boxes now have a clear button."
+   ]
+  },
+  {
    "v": "v3-proto-251-lives",
    "date": "2026-12-24",
    "title": "Timeline of lives",
    "items": [
-    "Library, Events, Lives: see who lived when. Each bar is one life, so you can see that Methuselah knew Adam and died in the year of the flood.",
+    "Library, Events, Lives: see who lived when. Each bar is one life, so you can see that Methuselah was born while Adam was alive, and died in the year of the flood.",
     "Slide the timeline or drag the year to see who was alive, and how old they were. Pinch to zoom, or jump to Abraham, David or the exile.",
     "Switch on World to see what was happening in Egypt, Babylon, Greece, China, India and the Americas. Tap the i for where the dates come from."
    ]

@@ -32,7 +32,12 @@ BK=re.findall(r'\["([^"]+)",\d+,"[on]t"\]',open(R+'index.html',encoding='utf8').
 enc=lambda c:','.join(f'{b}.{c[b]}' for b in sorted(c))
 os.makedirs(R+'data/words',exist_ok=True)
 roots={'src':"Strong's dictionaries, 1890 and 1894 (public domain), Open Scriptures",'p':{k:(' '.join(v)) for k,v in par.items()},'n':{k:sum(c.values()) for k,c in cnt.items()},'o':{k:f'{BK[one[k][0]]} {one[k][1]}' for k,c in cnt.items() if sum(c.values())==1}}
-json.dump(roots,open(R+'data/words/roots.json','w'),ensure_ascii=False,separators=(',',':'))
+# roots.py makes data/words/roots1.json from these
+if 0: # roots.py makes data/words/roots1.json from these
+if 0: # roots.py makes data/words/roots1.json from these
+if 0: # roots.py makes data/words/roots1.json from these
+if 0: # roots.py makes data/words/roots1.json from these
+if 0: json.dump(roots,open(R+'data/words/roots.json','w'),ensure_ascii=False,separators=(',',':'))
 tot=sorted(cnt,key=lambda k:(-sum(cnt[k].values()),k)); json.dump({'w':[k+'|'+enc(cnt[k]) for k in tot]},open(R+'data/words/orig.json','w'),separators=(',',':'))
 C=defaultdict(Counter); F=defaultdict(Counter)
 def walk(x,b):
