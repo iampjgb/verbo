@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-230-marginpencils",
+   "date": "2026-12-23",
+   "title": "See where you wrote",
+   "items": [
+    "A small pencil now appears after each verse you wrote beside in Margin Bible. Tap it to see that part of your margin.",
+    "Turn the pencils on or off in Reading options: Margin pencils.",
+    "Journal has a new Margins tab. It lists every chapter you wrote in, with a small picture of your page, the verses and the date. They also appear under All."
+   ]
+  },
+  {
    "v": "v3-proto-229-darktools",
    "date": "2026-12-23",
    "title": "Darker tools, movable Write big",
