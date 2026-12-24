@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-238-themelist",
+   "date": "2026-12-23",
+   "title": "Drop-down lists match your theme",
+   "items": [
+    "Every drop-down list now opens in the colours of your theme, and dims with the brightness you set. Before, the phone showed its own white list.",
+    "This covers day and night themes, Bible choices, note sorting, coins and weights, and chapter lists."
+   ]
+  },
+  {
    "v": "v3-proto-237-searchslide",
    "date": "2026-12-23",
    "title": "Search tabs slide",
