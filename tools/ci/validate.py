@@ -64,6 +64,10 @@ assert "'verbo-v3-shell-'" in sw and "'verbo-v3-data-v'" in sw, 'Cache namespace
 for path in ('data/bsb/42.json', 'data/heads.json', 'data/map/base.json', 'data/topics/index.json'):
     checked_asset(path)
     json.loads((ROOT / path).read_text(encoding='utf-8'))
+import datalock
+datalock.run()
+import datalock
+datalock.run()
 for path in ('sw.js', 'support.js'):
     subprocess.run(['node', '--check', str(ROOT / path)], check=True)
 parser = InlineScripts()

@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-260-factrefs';
+const VERSION = 'v3-proto-261-realsave';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -34,6 +34,8 @@ self.addEventListener('activate', e => {
     await Promise.all(keys.filter(k => k.startsWith('verbo-v3-shell-') && k !== SHELL).map(k => caches.delete(k)));
   }).then(() => self.clients.claim()).then(() => { warm(); }));
 });
+// finish saving a copy even if the page closes; a full phone only means there is no saved copy, never an error in the page
+const keep = (e, p) => { const q = p.catch(() => {}); try { e.waitUntil(q); } catch (x) {} };
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
@@ -42,17 +44,17 @@ self.addEventListener('fetch', e => {
      e.respondWith(caches.open('verbo-audio-opq').then(c => c.match(url.origin + url.pathname)).then(hit => hit || fetch(req)).catch(() => fetch(req))); return; }
   if (url.origin !== location.origin) return;
   if (url.pathname.includes('/data/')) {
-    e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
+    e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) keep(e, c.put(req, r.clone())); return r; }))));
     return;
   }
   // the list of what changed, and this file, come from the network when it can be reached, so a new version can be described before it is installed
   if (/\/(whatsnew\.json|sw\.js)$/.test(url.pathname)) {
-    e.respondWith(fetch(req.url, { cache:'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then(c => c.put(req, cp)); } return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
+    e.respondWith(fetch(req.url, { cache:'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); keep(e, caches.open(SHELL).then(c => c.put(req, cp))); } return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
     return;
   }
   // opening the app: the saved copy first, so it starts with no internet
   if (req.mode === 'navigate') { e.respondWith(caches.match('./index.html').then(hit => hit || fetch(req)).catch(() => caches.match('./'))); return; }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then(c => plain(cp).then(x => c.put(req, x))); } return r; })).catch(() => Response.error()));
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); keep(e, caches.open(SHELL).then(c => plain(cp).then(x => c.put(req, x)))); } return r; })).catch(() => Response.error()));
 });
 
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });
