@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-250-words",
+   "date": "2026-12-24",
+   "title": "Word families and most used words",
+   "items": [
+    "Tap a Hebrew or Greek word, then Word family, to see its root and every word that comes from it. Tsayad, hunter, is now one tap from tsayid, hunting.",
+    "Library, Most used words: the top 10, then the full list, for the whole Bible, the Old or New Testament, or one book. In English, or in Hebrew and Greek.",
+    "Tap a word to see how often each book uses it, then tap a book to read the verses."
+   ]
+  },
+  {
    "v": "v3-proto-249-names",
    "date": "2026-12-24",
    "title": "Ancestors, descendants and name meanings",
