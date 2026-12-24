@@ -8,26 +8,26 @@ Genesis 5:27|Add up the years in Genesis 5, and Methuselah died in the same year
 Genesis 7:2|Noah did not take just two of every animal. He took seven pairs of each clean kind.||seven;clean
 Genesis 8:7|The first bird Noah sent out was a raven, not a dove.||raven
 Genesis 9:20|The first vineyard in the Bible belonged to Noah.||vineyard
-Genesis 22:2|Solomon later built the temple on a mountain with this name.|2 Chronicles 3:1|Moriah
+Genesis 22:2|Solomon built the temple on Mount Moriah. The land where Abraham took Isaac has the same name.|2 Chronicles 3:1|Moriah
 Genesis 23:1|Sarah is the only woman whose age at death the Bible gives.||127
 Genesis 24:19|A thirsty camel can drink about 100 litres at once. Abraham’s servant had ten of them.|Genesis 24:10|ten;camels
 Genesis 25:26|In Hebrew, the name Jacob sounds like the word for heel.||heel
 Genesis 25:30|In Hebrew, the name Edom sounds like the word for red.||Edom;red
-Genesis 32:28|The nation of Israel got its name from this one man.||Israel
+Genesis 32:28|The nation of Israel got its name from Jacob, whom God renamed Israel.||Israel
 Genesis 37:28|The law of Moses later set this same price, twenty shekels, for a person aged five to twenty. Joseph was seventeen.|Leviticus 27:5|twenty shekels
-Genesis 41:46|David became king at this same age, thirty.|2 Samuel 5:4|thirty
+Genesis 41:46|David became king at thirty, the same age Joseph was when he began to serve Pharaoh.|2 Samuel 5:4|thirty
 Genesis 50:26|Genesis begins with creation and ends with a coffin.||coffin
-Exodus 1:15|The Bible names these two midwives, but it never names the Pharaoh.||Shiphrah;Puah
-Exodus 2:3|The Hebrew word for this basket, tevah, is the same word used for Noah’s ark.||basket
+Exodus 1:15|The Bible names the two midwives, Shiphrah and Puah, but it never names the Pharaoh.||Shiphrah;Puah
+Exodus 2:3|The Hebrew word for the basket that held baby Moses, tevah, is the same word used for Noah’s ark.||basket
 Exodus 2:10|In Hebrew, the name Moses sounds like the word for “draw out”.||drew him out
-Exodus 3:5|Joshua was told the same thing near Jericho.|Joshua 5:15|sandals;holy
+Exodus 3:5|Joshua was also told to take off his sandals on holy ground, near Jericho.|Joshua 5:15|sandals;holy
 Exodus 7:11|The New Testament names two men who opposed Moses: Jannes and Jambres.|2 Timothy 3:8|Jannes;Jambres
 Exodus 13:19|Israel carried Joseph’s bones all through the wilderness, then buried them at Shechem.|Joshua 24:32|bones;Shechem
 Exodus 16:15|The name manna sounds like the Hebrew for “What is it?”||What is it
 Exodus 16:35|The manna stopped the day after Israel first ate food grown in Canaan.|Joshua 5:12|manna
 Exodus 20:2|The Ten Commandments are written out twice. The second time is in Deuteronomy 5.|Deuteronomy 5:6|LORD your God
 Exodus 31:3|Bezalel is the first person the Bible says God filled with his Spirit. He was a craftsman.||filled;Spirit
-Exodus 34:28|Elijah also went forty days and nights, to reach this same mountain, Horeb.|1 Kings 19:8|forty;Horeb
+Exodus 34:28|Elijah also went forty days and forty nights, to reach Horeb, another name for Moses’ mountain.|1 Kings 19:8|forty;Horeb
 Leviticus 11:22|John the Baptist ate locusts, which this law allows.|Matthew 3:4|locusts
 Leviticus 19:18|Jesus called this the second greatest commandment.|Matthew 22:39|neighbor as yourself
 Leviticus 25:10|Words from this verse are on the Liberty Bell in Philadelphia.||liberty
@@ -35,7 +35,7 @@ Numbers 6:24|This blessing is on two tiny silver scrolls found in Jerusalem. The
 Numbers 13:16|Joshua was not his first name. He was Hoshea until Moses renamed him.||Hoshea;Joshua
 Numbers 21:8|Jesus compared himself to this snake lifted up on a pole.|John 3:14|snake;lifted up
 Numbers 21:9|King Hezekiah later broke this bronze snake to pieces, because people were burning incense to it.|2 Kings 18:4|bronze snake;incense
-Numbers 22:28|Outside of visions, only two animals speak in the Bible: the serpent in Eden and this donkey.|Genesis 3:1|serpent
+Numbers 22:28|Outside of visions, only two animals speak in the Bible: the serpent in Eden and Balaam’s donkey.|Genesis 3:1|serpent
 Deuteronomy 6:4|Jesus called this the most important commandment.|Mark 12:29|most important;O Israel
 Deuteronomy 6:13|Jesus answered the devil with these words.|Matthew 4:10|serve Him only
 Deuteronomy 6:16|Jesus answered the devil with these words.|Matthew 4:7|to the test
@@ -47,7 +47,7 @@ Joshua 6:26|Centuries later a man named Hiel rebuilt Jericho, and two of his son
 Joshua 10:13|The Book of Jashar is lost. The Bible mentions it once more.|2 Samuel 1:18|Jashar
 Judges 3:15|Ehud was left-handed, and he came from Benjamin, a name that means “son of the right hand”.||left-handed;Benjami
 Judges 4:4|Deborah is the only woman the Bible names as a judge of Israel.||Deborah
-Judges 7:6|Gideon began with 32,000 men. These 300 were fewer than one in a hundred.|Judges 7:3|twenty-two thousand;ten thousand
+Judges 7:6|Gideon began with 32,000 men. The 300 he kept were fewer than one in a hundred.|Judges 7:3|twenty-two thousand;ten thousand
 Judges 12:6|The English word “shibboleth”, a test of who belongs to a group, comes from this verse.||Shibboleth
 Judges 16:19|Delilah did not cut Samson’s hair herself. She called a man to do it.||called
 Ruth 1:20|Naomi means “pleasant”. Mara means “bitter”.||Naomi;Mara
@@ -60,22 +60,22 @@ Ruth 4:17|Ruth, who came from Moab, was the great-grandmother of King David.||Ob
 1 Samuel 17:51|David later carried Goliath’s sword himself.|1 Samuel 21:9|sword;Goliath
 2 Samuel 12:25|Solomon had a second name, Jedidiah. It means “loved by the LORD”.||Jedidiah
 2 Samuel 18:9|The Bible says Absalom’s head was caught in the tree. It does not say it was his hair.||head
-2 Samuel 24:24|This threshing floor became the site of Solomon’s temple.|2 Chronicles 3:1|threshing floor
+2 Samuel 24:24|The threshing floor David bought became the site of Solomon’s temple.|2 Chronicles 3:1|threshing floor
 1 Kings 4:32|Solomon wrote 1,005 songs. The Bible’s Song of Songs carries his name.|Song of Solomon 1:1|Solomon
 1 Kings 6:38|The temple took seven years to build. Solomon’s own palace took thirteen.|1 Kings 7:1|thirteen
-2 Kings 1:8|John the Baptist dressed the same way.|Matthew 3:4|leather belt
+2 Kings 1:8|John the Baptist wore a leather belt too, like Elijah.|Matthew 3:4|leather belt
 2 Kings 2:11|Elijah later appeared with Moses, talking with Jesus.|Matthew 17:3|Elijah;Moses
 2 Kings 5:14|Jesus spoke about Naaman in the synagogue at Nazareth.|Luke 4:27|Naaman
 2 Kings 18:13|Sennacherib’s own record of this war still exists. It says he shut Hezekiah up in Jerusalem “like a bird in a cage”.||Sennacherib
 2 Kings 20:20|You can still walk through Hezekiah’s tunnel in Jerusalem. It is about 530 metres long.||tunnel
-2 Kings 22:1|Joash was even younger when he became king. He was seven.|2 Kings 11:21|seven
+2 Kings 22:1|Josiah was eight when he became king. Joash was even younger. He was seven.|2 Kings 11:21|seven
 1 Chronicles 1:1|The first nine chapters of 1 Chronicles are almost all names. They begin with Adam.||Adam
 2 Chronicles 36:22|The last lines of 2 Chronicles are also the first lines of Ezra.|Ezra 1:1|Cyrus
 Ezra 4:8|From here to Ezra 6:18, the book is written in Aramaic, not Hebrew.||letter
 Nehemiah 7:6|This long list of families is nearly the same as the one in Ezra 2.|Ezra 2:1|exiles
 Esther 1:1|The book of Esther never mentions God.||
 Esther 8:9|This is usually counted as the longest verse in the Bible.||
-Job 1:3|In the end Job had twice as many animals as this.|Job 42:12|14,000
+Job 1:3|In the end Job had twice as many animals as he had at the start.|Job 42:12|14,000
 Psalms 22:1|Jesus spoke these words on the cross.|Matthew 27:46|forsaken
 Psalms 23:1|David had been a shepherd himself.|1 Samuel 16:11|sheep
 Psalms 31:5|Jesus’ last words in Luke’s Gospel come from this psalm.|Luke 23:46|into Your hands
@@ -111,25 +111,25 @@ Obadiah 1:1|Obadiah is the shortest book in the Old Testament, with 21 verses.||
 Jonah 1:3|Nineveh lay to the east. Jonah took a ship going west.||Tarshish
 Jonah 1:17|The Hebrew says a great fish. It does not say it was a whale.||great fish
 Micah 5:2|The chief priests quoted this when Herod asked where the Christ would be born.|Matthew 2:6|Bethlehem
-Nahum 1:1|This is the same city that repented when Jonah preached there.|Jonah 3:5|Ninevites
+Nahum 1:1|Nineveh is the city that repented when Jonah preached there.|Jonah 3:5|Ninevites
 Habakkuk 2:4|The New Testament quotes this line three times: in Romans, Galatians and Hebrews.|Romans 1:17|by faith
 Haggai 1:1|Haggai is the second-shortest book in the Old Testament, with 38 verses.||Haggai
 Zechariah 9:9|Matthew quotes this when Jesus rides into Jerusalem.|Matthew 21:5|donkey
-Zechariah 11:12|Judas was paid the same amount to betray Jesus.|Matthew 26:15|thirty
+Zechariah 11:12|Judas was paid the same amount, thirty pieces of silver, to betray Jesus.|Matthew 26:15|thirty
 Malachi 4:5|Jesus said that this Elijah had already come, and the disciples understood he meant John the Baptist.|Matthew 17:12|Elijah
 Matthew 1:5|Five women are in this family line: Tamar, Rahab, Ruth, Uriah’s wife and Mary.||Rahab;Ruth
 Matthew 2:1|The Bible does not say how many wise men came. It only lists three gifts.|Matthew 2:11|gold;frankincense;myrrh
 Matthew 2:11|The wise men came to a house, not to the manger.||house
-Matthew 3:4|Elijah dressed the same way.|2 Kings 1:8|leather belt
-Matthew 9:9|Mark and Luke call this same man Levi.|Mark 2:14|Levi
+Matthew 3:4|Elijah wore a leather belt too, like John the Baptist.|2 Kings 1:8|leather belt
+Matthew 9:9|Mark and Luke call Matthew by another name, Levi.|Mark 2:14|Levi
 Matthew 13:55|Mark says that Jesus himself was a carpenter.|Mark 6:3|carpenter
 Matthew 18:24|One talent was about 6,000 days’ pay, so this debt was about 60 million days’ pay. The other servant owed 100.|Matthew 18:28|hundred denarii
 Matthew 26:15|Thirty pieces of silver was also the price set in the law for a slave killed by an ox.|Exodus 21:32|thirty
 Matthew 27:32|Mark adds the names of Simon’s two sons, Alexander and Rufus.|Mark 15:21|Alexander;Rufus
 Matthew 27:46|These are the first words of Psalm 22.|Psalms 22:1|forsaken
 Mark 5:41|Mark keeps Jesus’ own words here in Aramaic.||Talitha
-Mark 12:42|These two coins together were worth about 1/64 of a day’s pay.||two small copper coins
-Mark 14:51|Only Mark tells about this young man.||linen
+Mark 12:42|The poor widow’s two coins together were worth about 1/64 of a day’s pay.||two small copper coins
+Mark 14:51|Only Mark tells about the young man who ran away and left his linen cloth behind.||linen
 Luke 2:7|The Bible does not mention an innkeeper.||inn
 Luke 2:46|This is the only story the Bible tells about Jesus between his early childhood and about age thirty.|Luke 3:23|thirty
 Luke 3:38|Luke’s family line goes back to Adam. Matthew’s begins with Abraham.|Matthew 1:2|Abraham
@@ -139,7 +139,7 @@ John 1:42|Cephas is Aramaic and Peter is Greek. Both mean “rock”.||Cephas
 John 2:6|Six full jars come to about 450 to 680 litres.||six;gallons
 John 3:1|Nicodemus later helped to bury Jesus. He brought about seventy-five pounds of spices.|John 19:39|Nicodemus;seventy-five
 John 6:10|Apart from the resurrection, this is the only miracle told in all four Gospels.|Mark 6:44|five thousand
-John 9:7|The water of this pool came through the tunnel King Hezekiah had made.|2 Kings 20:20|tunnel
+John 9:7|The water of the Pool of Siloam came through the tunnel King Hezekiah had made.|2 Kings 20:20|tunnel
 John 11:35|This is the shortest verse in most English Bibles. In Greek, “Rejoice at all times” is shorter.|1 Thessalonians 5:16|Rejoice
 John 18:10|Only John gives the names Peter and Malchus. Only Luke says that Jesus healed the ear.|Luke 22:51|healed
 John 19:19|The letters INRI, seen on many crosses, stand for these words in Latin.||King of the Jews
@@ -157,19 +157,19 @@ Romans 16:22|Paul spoke this letter aloud, and Tertius wrote it down.||Tertius
 1 Corinthians 13:12|Mirrors in Paul’s day were polished metal, so the picture was dim.||mirror
 1 Corinthians 15:33|This saying is also found in a Greek play by Menander.||company
 2 Corinthians 11:25|Acts tells about one shipwreck, on the way to Rome. It came after these three.|Acts 27:41|vessel
-2 Corinthians 11:33|Acts tells about this escape too.|Acts 9:25|basket
+2 Corinthians 11:33|Acts also tells how Paul was lowered in a basket to escape from Damascus.|Acts 9:25|basket
 Ephesians 6:20|Paul wrote this letter as a prisoner.||chains
 Colossians 4:14|The New Testament names Luke only three times. This is one of them.|2 Timothy 4:11|Luke
 Colossians 4:16|The letter from Laodicea has not been found.||Laodicea
 1 Thessalonians 5:16|In Greek, this is the shortest verse in most New Testaments. It is shorter than “Jesus wept”.|John 11:35|wept
 Titus 1:12|This line is usually credited to Epimenides, a poet from Crete.||Cretans
 Philemon 1:10|The name Onesimus means “useful”. Paul plays on it in the next verse.|Philemon 1:11|useless;useful
-Hebrews 13:2|Abraham did this when three visitors came to his tent.|Genesis 18:2|three men
+Hebrews 13:2|Abraham welcomed three visitors to his tent.|Genesis 18:2|three men
 2 John 1:1|With 13 verses, 2 John has fewer verses than any other book of the Bible.||
 Jude 1:14|These words are also found in the Book of Enoch, which is not part of most Bibles.||Enoch
 Revelation 1:8|Alpha and Omega are the first and last letters of the Greek alphabet.||Alpha;Omega
 Revelation 1:9|Patmos is a small Greek island. People still live there.||Patmos
-Revelation 1:11|All seven of these cities were in what is now Turkey.||Ephesus;Laodicea
+Revelation 1:11|The seven cities John writes to were all in what is now Turkey.||Ephesus;Laodicea
 Revelation 16:16|Armageddon is usually explained as “the mountain of Megiddo”. Israel fought battles near Megiddo.|Judges 5:19|Megiddo
 Revelation 19:1|“Hallelujah” is in the New Testament only four times, all in this chapter.||Hallelujah
 Revelation 21:16|The Most Holy Place in Solomon’s temple was also a cube.|1 Kings 6:20|twenty cubits
@@ -269,12 +269,12 @@ Psalms 149:1|The last five psalms, 146 to 150, all begin and end with “Hallelu
 Psalms 150:1|In Hebrew, the word for “praise” comes thirteen times in these six verses.||Praise
 # other empty chapters
 Exodus 23:19|This law is given three times. It is one reason many Jewish people do not eat meat and milk together.|Deuteronomy 14:21|milk
-Deuteronomy 13:17|Achan broke a command like this at Jericho, and Israel lost its next battle.|Joshua 7:1|Achan
+Deuteronomy 13:17|Achan kept things from Jericho that were meant to be destroyed, and Israel lost its next battle.|Joshua 7:1|Achan
 Deuteronomy 15:11|Jesus used words from this verse when a woman poured perfume on him.|Mark 14:7|poor
 Deuteronomy 16:16|Jesus’ parents went to Jerusalem for Passover every year.|Luke 2:41|Passover
-Deuteronomy 17:17|Solomon broke this rule. He had 700 wives.|1 Kings 11:3|seven hundred wives
+Deuteronomy 17:17|A king of Israel was not to have many wives. Solomon had 700.|1 Kings 11:3|seven hundred wives
 Deuteronomy 19:15|Jesus used this rule about witnesses for sorting out a quarrel.|Matthew 18:16|witnesses
-Deuteronomy 20:8|Gideon did this before his battle, and 22,000 men went home.|Judges 7:3|fearful
+Deuteronomy 20:8|Gideon let the men who were afraid go home before his battle, and 22,000 of them left.|Judges 7:3|fearful
 Deuteronomy 26:5|The “wandering Aramean” is Jacob, whose family went down to Egypt.||Aramean
 Ezra 9:3|Ezra pulled out his own hair. Nehemiah, facing the same problem, pulled out other people’s.|Nehemiah 13:25|hair
 Job 5:13|This is the clearest quotation from Job in the New Testament.|1 Corinthians 3:19|craftiness
@@ -293,15 +293,15 @@ Proverbs 11:1|Merchants weighed silver against stones. A cheat carried two sets,
 Proverbs 12:4|Boaz uses the same words about Ruth.|Ruth 3:11|noble character
 Proverbs 13:24|The exact words “spare the rod and spoil the child” are not in the Bible. They come from a poem written in the 1600s.||rod
 Proverbs 14:12|This proverb is given twice, word for word.|Proverbs 16:25|way
-Proverbs 15:1|Abigail did this when David was angry with her husband.|1 Samuel 25:32|Abigail
+Proverbs 15:1|Abigail’s gentle words calmed David when he was angry with her husband.|1 Samuel 25:32|Abigail
 Proverbs 16:18|The saying “pride comes before a fall” is a short form of this verse.||Pride
 Proverbs 17:3|Peter also compares testing faith to testing gold with fire.|1 Peter 1:7|gold;fire
 Proverbs 18:10|When a town was attacked, people ran to its strong tower.|Judges 9:51|tower
 Proverbs 19:17|Jesus says something close to this about feeding the hungry.|Matthew 25:40|least of these
-Proverbs 20:22|Paul gives the same advice.|Romans 12:19|avenge
+Proverbs 20:22|Paul also tells people not to take revenge.|Romans 12:19|avenge
 Proverbs 21:31|Israel’s kings were told not to gather many horses.|Deuteronomy 17:16|horses
 Proverbs 22:20|The “thirty sayings” are close in places to an old Egyptian book of advice that has thirty chapters.||thirty
-Proverbs 27:1|James gives the same warning.|James 4:14|tomorrow
+Proverbs 27:1|James also warns that nobody knows what tomorrow will bring.|James 4:14|tomorrow
 Proverbs 28:13|John makes a promise like this one.|1 John 1:9|confess
 Ecclesiastes 3:1|This poem was made into a hit song in 1965, “Turn! Turn! Turn!”||time
 Ecclesiastes 4:9|Jesus sent out his disciples two by two.|Mark 6:7|two by two
@@ -347,7 +347,7 @@ Zephaniah 3:17|This is one of the few places where the Bible speaks of God singi
 Zechariah 8:19|These fasts remembered the fall of Jerusalem. The temple was burned in the fifth month.|2 Kings 25:8|fifth month
 Matthew 7:12|This is often called the Golden Rule. The Bible itself does not use that name.||
 Matthew 28:1|All four Gospels say that Mary Magdalene was among the first to see the empty tomb.|John 20:1|Mary Magdalene
-Luke 21:2|Only Luke and Mark tell about this widow.|Mark 12:42|widow
+Luke 21:2|Only Luke and Mark tell about the poor widow who gave two small coins.|Mark 12:42|widow
 John 14:26|The Greek word behind “Advocate” means someone called to stand beside you. John uses it about Jesus too.|1 John 2:1|advocate
 John 16:32|Zechariah had written about sheep being scattered when the shepherd is struck.|Zechariah 13:7|scattered
 Romans 13:13|Augustine, a famous church teacher, wrote that reading this passage changed his life.||
@@ -358,14 +358,14 @@ Romans 14:11|Paul is quoting Isaiah.|Isaiah 45:23|knee
 2 Corinthians 5:1|Paul knew tents well. He made them for a living.|Acts 18:3|tentmaker
 2 Corinthians 6:2|Paul is quoting Isaiah.|Isaiah 49:8|favor
 2 Corinthians 8:15|Paul is quoting the story of the manna.|Exodus 16:18|gathered
-2 Corinthians 13:12|Paul asks for this greeting in four of his letters.|Romans 16:16|holy kiss
+2 Corinthians 13:12|Paul tells people to greet one another with a holy kiss in four of his letters.|Romans 16:16|holy kiss
 Ephesians 4:8|Paul is quoting a psalm.|Psalms 68:18|captives
 Philippians 2:25|The name Epaphroditus comes from Aphrodite, a Greek goddess.||Epaphroditus
 Colossians 3:11|Scythians lived north of the Black Sea. Greeks thought of them as wild people.||Scythian
 1 Thessalonians 3:1|Acts tells what Paul did while he was alone in Athens.|Acts 17:16|Athens
 1 Thessalonians 4:16|Paul mentions this trumpet in his first letter to Corinth too.|1 Corinthians 15:52|trumpet
 Titus 3:12|Nicopolis means “city of victory”.||Nicopolis
-1 Peter 1:1|All five of these regions are in today’s Turkey.||Pontus;Galatia
+1 Peter 1:1|The five regions Peter names are all in today’s Turkey.||Pontus;Galatia
 1 John 1:1|Unlike most New Testament letters, this one does not name its writer or its readers.||
 Revelation 4:8|Isaiah heard the same words, “Holy, holy, holy”.|Isaiah 6:3|Holy
 Revelation 10:10|Ezekiel ate a scroll that tasted of honey too.|Ezekiel 3:3|honey
@@ -376,19 +376,19 @@ Genesis 11:9|In Hebrew, Babel sounds like the word for “confused”.||Babel
 Genesis 14:18|This is all the Bible tells of Melchizedek’s life, but the letter to the Hebrews writes about him for a whole chapter.|Hebrews 7:1|Melchizedek
 Genesis 15:6|Paul uses this verse to explain faith.|Romans 4:3|credited
 Genesis 16:13|Hagar is the only person in the Bible who gives God a name.||You are
-Genesis 19:26|Jesus told people to remember her.|Luke 17:32|Lot’s wife
+Genesis 19:26|Jesus told people to remember Lot’s wife.|Luke 17:32|Lot’s wife
 Genesis 28:12|Jesus spoke of angels going up and down like this on the Son of Man.|John 1:51|angels
 Genesis 38:29|Perez is in the family line of Jesus.|Matthew 1:3|Perez
-Exodus 12:46|John remembers this rule when Jesus’ legs are not broken.|John 19:36|bones
+Exodus 12:46|No bone of the Passover lamb was to be broken. John remembers this when Jesus’ legs are not broken.|John 19:36|bones
 Exodus 15:20|Miriam is the first woman the Bible calls a prophetess.||prophetess
-Exodus 32:4|Centuries later King Jeroboam made two gold calves and said almost the same words.|1 Kings 12:28|calves
+Exodus 32:4|Centuries later King Jeroboam made two gold calves and used almost the same words about them.|1 Kings 12:28|calves
 Leviticus 12:8|Mary and Joseph brought two birds when Jesus was born. This was the offering for people who could not afford a lamb.|Luke 2:24|turtledoves
 Leviticus 16:10|The English word “scapegoat” was made up to translate this chapter.||scapegoat
-Numbers 20:11|Because of this, Moses did not enter the promised land.|Numbers 20:12|not
+Numbers 20:11|Moses did not enter the promised land because of what happened when he struck the rock.|Numbers 20:12|not
 1 Samuel 2:1|Mary’s song in Luke is a lot like this prayer of Hannah.|Luke 1:46|soul
-1 Samuel 21:6|Jesus reminded the Pharisees of this story.|Matthew 12:4|bread
-1 Kings 17:9|Jesus spoke about this widow in Nazareth.|Luke 4:26|Zarephath
-2 Kings 17:24|The people of this area were later called Samaritans.|John 4:9|Samaritan
+1 Samuel 21:6|Jesus reminded the Pharisees of the day David ate the holy bread.|Matthew 12:4|bread
+1 Kings 17:9|Jesus spoke about the widow of Zarephath when he was in Nazareth.|Luke 4:26|Zarephath
+2 Kings 17:24|The people of Samaria were later called Samaritans.|John 4:9|Samaritan
 2 Kings 4:43|Jesus also fed a crowd with a little bread and had some left over.|John 6:13|barley loaves
 Esther 9:26|Jewish people still celebrate Purim every year.||Purim
 Isaiah 5:1|Jesus told a story about a vineyard that begins much like this one.|Matthew 21:33|vineyard;winepress
@@ -402,12 +402,12 @@ Matthew 12:42|The “Queen of the South” is the queen of Sheba, who visited So
 Matthew 14:29|Mark and John also tell of Jesus walking on water, but only Matthew says that Peter did.||Peter
 Luke 10:33|People call him the Good Samaritan. The Bible never does.||Samaritan
 Luke 15:13|“Prodigal” does not mean “runaway”. It means someone who wastes money.||
-John 4:9|John explains why she is surprised. A Jewish man would not normally ask a Samaritan for a drink.||Samaritan
-John 8:6|This story is the only time the Bible says that Jesus wrote anything.||writ
+John 4:9|John explains why the woman at the well is surprised. A Jewish man would not normally ask a Samaritan for a drink.||Samaritan
+John 8:6|The story of the woman caught in adultery is the only time the Bible says that Jesus wrote anything.||writ
 John 13:5|Washing feet was normally a servant’s job.||feet
 John 20:15|John is the only Gospel that says there was a garden there.|John 19:41|garden
 Acts 2:9|The people listed here came from places in today’s Iran, Iraq, Turkey, Egypt, Libya and Italy.||Parthians;Mesopotamia
-Acts 8:27|This man’s home was not today’s Ethiopia but a kingdom on the Nile, in today’s Sudan.||Ethiopia
+Acts 8:27|The Ethiopian official’s home was not today’s Ethiopia but a kingdom on the Nile, in today’s Sudan.||Ethiopia
 Acts 14:12|Zeus was the chief of the Greek gods, and Hermes was their messenger.||Zeus;Hermes
 Acts 18:2|A Roman historian, Suetonius, also mentions that Claudius sent Jews out of Rome.||Claudius
 Acts 28:1|Malta is a small island country today.||Malta
