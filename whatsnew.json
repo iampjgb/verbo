@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-247-swipedelete",
+   "date": "2026-12-24",
+   "title": "Swipe left to delete",
+   "items": [
+    "Swipe a row left to delete it: notes, devotions, folders, memory verses, bookmarks, highlights, tags, reading plans, your templates, videos and books. A short swipe shows Delete, a long swipe deletes at once, and Undo brings it back.",
+    "On Offline and backup, the same swipe removes a download from your phone.",
+    "The strip behind the clock now matches the page when you dim the screen. It was black before."
+   ]
+  },
+  {
    "v": "v3-proto-246-familytree",
    "date": "2026-12-24",
    "title": "Family tree from Adam to Jesus",
