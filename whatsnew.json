@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "245-journallist",
+   "date": "2026-12-23",
+   "title": "Journal list, a shorter Offline page, and voices",
+   "items": [
+    "Your Journal is now a list, grouped by date, book, tag, folder or type, with filters. The button on the right switches to cards.",
+    "Offline and backup fits on far less screen. To remove something from your phone, tap Manage.",
+    "Memory verses: tap Listen’s voice to choose who reads. Berean verses start with the recorded Bible, and each Bible keeps its own voice."
+   ]
+  },
+  {
    "v": "v3-proto-244-direct",
    "date": "2026-12-23",
    "title": "Straight to writing",
