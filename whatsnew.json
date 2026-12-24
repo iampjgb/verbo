@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-232-selectturn",
+   "date": "2026-12-23",
+   "title": "Select, drag and rotate",
+   "items": [
+    "Margin Bible: tap anything with the hand to choose it, then drag it, turn it with the round handle, or size it from the corner. This works for handwriting, Write big, shapes, typed notes, pictures, voice notes and files.",
+    "Handwriting: one tap chooses the whole word you wrote together.",
+    "Move several things at once: tap the hand again, choose Select several, and draw a circle around them.",
+    "Highlights and underlines on Bible words can slide to other words or stretch from either end. They always stay on words.",
+    "Lined and dotted margins: set the line height in Page and margins.",
+    "Study panel, Outline: each section has an arrow, and Back returns you to the list."
+   ]
+  },
+  {
    "v": "v3-proto-231-basicpro",
    "date": "2026-12-23",
    "title": "Basic, Pro, or your own mix",
