@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-240-steady",
+   "date": "2026-12-23",
+   "title": "Steady reader and a themed time wheel",
+   "items": [
+    "Going from the Study outline to the text and back no longer shakes the Bible reader.",
+    "Times are now chosen on a Verbo wheel in your theme colours, for day and night themes, plans and reminders.",
+    "The strip behind the clock matches your theme again."
+   ]
+  },
+  {
    "v": "v3-proto-239-opening",
    "date": "2026-12-23",
    "title": "Smoother opening screen",
