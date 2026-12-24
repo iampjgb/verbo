@@ -5630,6 +5630,8 @@ class Component extends DCLogic {
       if (this.state.hap === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const pat = kind === 'jump' ? [18, 40, 18] : kind === 'snap' ? 14 : kind === 'soft' ? 8 : 10;
       if (navigator.vibrate) { navigator.vibrate(pat); return; }
+      // on iPhones the tap is felt through a hidden switch, and tapping it takes the cursor (and the keyboard) away from what is being typed in
+      { const f = document.activeElement; if (f && (f.isContentEditable || f.nodeName === 'TEXTAREA' || (f.nodeName === 'INPUT' && !/^(checkbox|radio|range|button|file|color)$/.test(f.type)))) return; }
       let l = this._hapEl;
       if (!l) { l = this._hapEl = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; l.appendChild(i); document.body.appendChild(l); }
       l.click(); if (kind === 'jump') setTimeout(() => { try { l.click(); } catch (e) {} }, 60);

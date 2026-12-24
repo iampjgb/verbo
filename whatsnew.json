@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-236-keyboard",
+   "date": "2026-12-23",
+   "title": "The keyboard stays open",
+   "items": [
+    "Tapping Search on an iPhone now keeps the cursor in the box and the keyboard open. The small vibration was taking the cursor away.",
+    "The same fix covers other places where you type, such as notes."
+   ]
+  },
+  {
    "v": "v3-proto-235-searchflow",
    "date": "2026-12-23",
    "title": "A smoother Search",
