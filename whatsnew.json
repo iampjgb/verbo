@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-235-searchflow",
+   "date": "2026-12-23",
+   "title": "A smoother Search",
+   "items": [
+    "Tap Search and the bar rises out of the button, with the cursor and keyboard ready.",
+    "Suggestions come in one after another, and stay in place while you type.",
+    "Tap a result and it grows into the verse. Close it and you are back at the same row.",
+    "Search a Greek or Hebrew phrase, with or without accents. For example, βοήθει μου τῇ ἀπιστίᾳ finds Mark 9:24."
+   ]
+  },
+  {
    "v": "v3-proto-234-listenverse",
    "date": "2026-12-23",
    "title": "Listen plays the right verse",
