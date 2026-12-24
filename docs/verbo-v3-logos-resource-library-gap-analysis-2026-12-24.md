@@ -245,3 +245,77 @@ For any resource PR, document: provenance, license status, exact edition/transla
 - [Desiring God permissions](https://www.desiringgod.org/permissions) — modern author resource restrictions.
 
 **Decision:** Prioritize a rights-verified, deeply indexed, optional-download library over additional standalone study tools or bulk ingestion of raw PDFs. This PR is documentation only; it does not add resources, change the application, publish a release, or claim runtime verification.
+
+## 8. e-Sword ecosystem — supplementary resource discovery (2026-12-24)
+
+Research-only supplement to the Open Library roadmap; no third-party module payloads were downloaded or inspected. Freeware applications, free downloads, public-domain underlying works and open-licensed digital editions are distinct. Do not treat the catalog as a license grant.
+
+### Candidate repositories
+
+| Source | Scope / catalog evidence | Import decision |
+|---|---|---|
+| [BibleSupport e-Sword downloads](https://www.biblesupport.com/e-sword-downloads) | 601 Bible listings, 280 commentary and 28 foreign commentary listings, 143 dictionaries, 47 devotionals, 2,448 reference-library items, 1,587 miscellaneous resources (5,134 content listings; excludes documentation) | Mixed rights and duplicates; discovery only; individual edition review mandatory |
+| [SermonIndex modules](https://www.sermonindex.net/modules/) | 192 commentary modules advertised in e-Sword, SWORD, MyBible and theWord formats | Prefer structured SWORD variants; catalog-wide freeware/public-domain claims do not clear every edition, especially twentieth-century works |
+| [CrossWire SWORD](https://www.crosswire.org/sword/modules/) | Structured Scripture resources, individual module metadata and licenses | Preferred ingestion route when equivalent content exists; validate exact edition, license and versification |
+| [DoctorDaveT](https://doctordavet.com/) | Community modules and historical theological works | Secondary discovery source; confirm digital edition and distribution rights |
+| [e-Sword official tutorials](https://www.e-sword.net/tutorial.html) | Free application with optional premium/locked modules | No authorization to redistribute commercial titles, unlock modules or copy the app/interface |
+
+Figures are source-reported listings, not deduplicated titles or cleared resources. Catalogs change.
+
+### Commentary shortlist (additional candidates relative to audited v258)
+
+All counts below are source-reported indexed records in the [SermonIndex module catalog](https://www.sermonindex.net/modules/), not verified verse coverage or unique verses. No entry in this table has passed edition-level rights or technical validation.
+
+| Candidate | Reported records | Proposed priority |
+|---|---:|---|
+| John Gill's Exposition | 32,139 | P1 |
+| Treasury of Scripture Knowledge Enhanced | 31,782 | P1 (compare original CrossWire TSK and deduplicate existing cross-references) |
+| John Trapp's Commentary | 27,584 | P2 |
+| Cambridge Bible for Schools and Colleges | 27,173 | P1 |
+| Haydock Catholic Commentary | 19,085 | P2 (identify tradition) |
+| John Wesley's Explanatory Notes | 17,188 | P1 |
+| Geneva Bible Notes | 14,847 | P1 |
+| Cambridge Greek Testament | 7,645 | P1 |
+| Expositor's Greek Testament | 7,016 | P1 |
+| Bengel's Gnomon | 6,967 | P1 |
+| Vincent's Word Studies | 5,550 | P1 |
+| Godet's Commentaries | 1,526 | P2 |
+| Pulpit Commentary | 1,451 | P1 (chapter/section records; validate actual coverage) |
+
+Pilot proposal: Gill, Cambridge Schools, Expositor's Greek Testament, Gnomon, Vincent, Wesley, Geneva Notes and TSK Enhanced. Source-listed SWORD package sizes sum to roughly 42.1 MB; this is **not** the expected Verbo download/storage footprint (format, compression and indexes differ). Start with one small verified module and measure actual performance before scaling. Do not silently duplicate current commentaries or cross-reference entries.
+
+### Additional source candidates and rights notes
+
+| Resource | Source / evidence | Decision |
+|---|---|---|
+| Early Church Fathers commentary | [BibleSupport collection](https://www.biblesupport.com/e-sword-downloads/file/12456-early-church-fathers-commentary-ecf/) (18,656 reported entries) | Module-specific terms require review; prefer [Early Church Fathers dataset](https://huggingface.co/datasets/sermonindex/early-church-fathers) with nineteenth-century translations and CC BY 4.0 alignments; verify components |
+| Charles Spurgeon's commentary/expositions | [BibleSupport module](https://www.biblesupport.com/e-sword-downloads/file/12458-charles-spurgeons-commentary-and-expositions/) (997 reported records, 59 books) | Check edition/transcription and overlap with existing Treasury of David |
+| Charles Spurgeon book collection | [BibleSupport collection](https://www.biblesupport.com/e-sword-downloads/file/11455-spurgeon-charles-h-book-collection/) | Verify each included work, edition and transcription |
+| ISBE | [BibleSupport module](https://www.biblesupport.com/e-sword-downloads/file/976-international-standard-bible-encyclopedia/) | Target verified original 1915 edition; check changes and module terms |
+| John Wesley sermons | [BibleSupport edition](https://www.biblesupport.com/e-sword-downloads/file/11938-wesley-john-sermons-on-several-occasions-john-wesley-apple-module/) | Verify digital edition; use public-domain upstream if clearer |
+| Brown–Driver–Briggs | [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) | CC BY 4.0 XML; preserve attribution and source/version; avoid treating linked TWOT references as licensed TWOT text |
+| Unlocked Dynamic Bible | [BibleSupport listing](https://www.biblesupport.com/e-sword-downloads/file/11051-unlocked-dynamic-bible/) | Listing identifies CC BY-SA 4.0; prefer verified upstream translation, version and license; preserve share-alike obligations |
+| Sermon metadata | [SermonIndex dataset](https://huggingface.co/datasets/sermonindex/sermon-index) | CC BY 4.0 metadata and summaries; 281,754 reported Scripture-to-sermon links, not distinct sermons; no inferred license for full transcripts, audio or linked resources |
+| Classical systematic theology | Hodge, Strong, Edwards and other original historical works | Select verified public-domain editions; no bulk import of unreviewed community compilations |
+
+**Exclusions:** A downloadable module may be copyrighted, licensed solely for e-Sword, restricted to personal use, or include modern additions. Reject these from the shared offline catalog unless redistribution and transformation rights are independently documented. No unlocking, bypassing protection, scraping restricted content or executing module installers.
+
+### Format and ingestion proposal
+
+- Discovery extensions (not a guarantee of consistent schema): Bible .bblx/.bbli; commentary .cmtx/.cmti; dictionary .dctx/.dcti; book .topx/.refi; devotional .devx. Some unlocked variants use SQLite with HTML or RTF payloads; older/proprietary formats differ. Validate file signatures and supported schemas; do not infer format or rights from extension alone.
+- Prefer an equivalent licensed SWORD package and adapt the existing `tools/comm/build.py` pipeline for `data/cm/<resource-id>/<book>.gz`. Use Open Scriptures XML directly for BDB. Only build an e-Sword-specific adapter for materially useful, verified unlocked files without a suitable upstream format.
+- Proposed adapter: quarantined input -> license manifest/hash -> file signature and size validation -> read-only SQLite extraction with allowlisted schema and columns -> HTML/RTF conversion and sanitization -> canonical verse/range and edition mapping -> validation report -> deterministic compressed packs + catalog manifest. Never run installers or execute untrusted SQL, macros, scripts or embedded files.
+- Give users opt-in resource packs, storage estimate, download integrity check, progress, cancel/retry, offline availability, removal with annotation preservation and clear license/source information. Keep app-shell precache small. Personal imports must remain private and should not become shared catalog uploads automatically.
+- Related Sermons feature: index verified metadata by canonical Scripture key, show author/title/date, summary, source and link. Separate metadata from explicitly licensed text/audio and indicate online-only availability accordingly.
+
+### Proposed implementation tickets and acceptance gates
+
+- [ ] P0: Review actual current catalog/duplicates, rights evidence and edition metadata for the eight pilot candidates; record source URL, version, retrieval date, rights scope, attribution, SHA-256 and status. Block unknown/ambiguous items.
+- [ ] P1: Pilot a small SWORD resource using existing pipeline; compare representative passages and boundaries with source, validate coverage and record counts. Test canonical IDs, verse ranges, alternate versification and non-Protestant canons explicitly.
+- [ ] P1: Add verified BDB data with lookup by lemma/Strong's and appropriate attribution; no duplicate IDs or false root relations.
+- [ ] P1: Prototype Related Sermons using CC BY metadata and summaries only; de-duplicate by sermon ID; demonstrate verse navigation, search, source links, optional offline cache, attribution and no unlicensed transcript/audio.
+- [ ] P2: Curate verified historical theology, ISBE, Spurgeon, Wesley and patristic resources; use stable anchors and original-edition bibliography.
+- [ ] P2: Implement optional private e-Sword importer after validating real samples; fail closed for unsupported schemas, encrypted/locked files, malformed databases, unexpected columns, oversized content and unsafe HTML/RTF/links. Enforce file/row/decompression limits and preserve existing annotations.
+- [ ] P2: Offline/resource pack QA: cold start, interrupted download, storage exhaustion, checksum mismatch, stale manifest, airplane mode, cross-device backup/restore, accessibility, small-screen and dark-mode rendering, search speed and memory benchmarks. Document device/test conditions and rollback plan.
+
+Acceptance: rights proof exists for each distributed component; source-to-import sample reconciliation and validation report pass; no new protected payloads; measured budgets and regression tests pass on representative mobile and desktop devices. This supplement is planning documentation only; do not treat the source counts as cleared content or a release commitment.
