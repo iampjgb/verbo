@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-264-hear",
+   "date": "2026-12-25",
+   "title": "Hear the word, and quicker definitions",
+   "items": [
+    "Hear a Hebrew or Greek word: tap the speaker beside it. It uses the voices on your phone, so the sound is modern Hebrew and Greek.",
+    "In the Bible dictionary, a tap opens the definition at once.",
+    "An entry that only says “See Alpha” now takes you to Alpha."
+   ]
+  },
+  {
    "v": "v3-proto-263-lookup",
    "date": "2026-12-25",
    "title": "Search finds more, and one Bible dictionary",
