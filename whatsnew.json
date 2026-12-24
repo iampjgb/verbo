@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-234-listenverse",
+   "date": "2026-12-23",
+   "title": "Listen plays the right verse",
+   "items": [
+    "Memory verses: Listen now plays only your verse, the number of times you chose, and then stops. On some iPhones it started at verse 1 and kept going.",
+    "If the recording cannot jump to your verse, Verbo uses your phone’s voice instead."
+   ]
+  },
+  {
    "v": "v3-proto-233-listen",
    "date": "2026-12-23",
    "title": "Listen works again in Memorize",
