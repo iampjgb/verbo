@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-239-opening",
+   "date": "2026-12-23",
+   "title": "Smoother opening screen",
+   "items": [
+    "The logo and name now stay in exactly the same place from the iPhone launch picture to the Verbo opening screen.",
+    "Only the colours change, with a short fade into your theme.",
+    "If your theme follows day and night, Verbo now opens in the right one straight away."
+   ]
+  },
+  {
    "v": "v3-proto-238-themelist",
    "date": "2026-12-23",
    "title": "Drop-down lists match your theme",
