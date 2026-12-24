@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-241-newcircle",
+   "date": "2026-12-23",
+   "title": "New button and your own reading plans",
+   "items": [
+    "Tap New on Home, Library or Journal: Devotion, Note, Reading plan and Memory verse open in a circle around the button.",
+    "While reading, press and hold Journal in the bottom bar for the same circle, so nothing covers the text.",
+    "Make your own reading plan: choose books or chapters, a pace or an end date, and rest days. Edit, restart or delete any plan, with undo.",
+    "Whatever you create rises from the bottom and goes back down when you close it.",
+    "Verse of the day now has 365 verses, so none comes back within a year.",
+    "Tap a verse, then More, to start a devotion on it."
+   ]
+  },
+  {
    "v": "v3-proto-240-steady",
    "date": "2026-12-23",
    "title": "Steady reader and a themed time wheel",
