@@ -1,0 +1,4 @@
+# by hand: profile id -> ISBE article, or [article, number in its list]
+HAND={'fp654':'Daniel','fp1574':'Jesse','fl153':'Babel, Babylon (1)','fl870':'Zion','fp2314':'Pharaoh','fp2316':'Pharaoh','fp2321':'Pharaoh','fp1924':'Mary','fp1929':'Mary','fp2456':'Sarah; Sarai','fl668':'Judah, Territory of',
+'fp2088':'Moab; Moabites','fl826':'Moab; Moabites','fl276':'Canaan; Canaanites','fp2342':'Pilate; Pontius','fp2134':'Naphtali','fl886':'Naphtali','fl806':'Midian; Midianites','fp2061':'Midian; Midianites','fp1173':'Herod','fl104':'Asher (1)','fl325':'Dan (2)','fl865':'Sinai','fl589':'Sinai','fl1162':'Tarshish','fp1390':'James','fp1392':'James','fl1264':'Zebulun','fp2330':'Philip (2)','fp2571':'Shechem','fl674':'Kadesh-barnea','fl52':'Amalek; Amalekite','fp1013':'Hadadezer','fl1249':'Manasseh (3)','fl355':'Manasseh (3)'}
+HN={('Dan','p'):'Dan (1); Dan, Tribe of',('Esther','p'):'Esther'}
