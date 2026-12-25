@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-291-light",
+  "date": "2026-12-26",
+  "title": "Get your notes back on a full phone",
+  "items": [
+   "If a backup doesn’t fit, you can restore your notes, highlights and bookmarks without the photos, videos and books",
+   "Verbo lists what was left out. Restore the same backup again when there is space, and only the missing files are added"
+  ]
+ },
+ {
   "v": "v3-proto-290-restore",
   "date": "2026-12-26",
   "title": "Restore everything, or change nothing",
