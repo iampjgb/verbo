@@ -1,6 +1,6 @@
 import {NodeIO} from '@gltf-transform/core'; import {ALL_EXTENSIONS,EXTMeshoptCompression} from '@gltf-transform/extensions'; import {weld,reorder,quantize,prune} from '@gltf-transform/functions'; import {MeshoptEncoder,MeshoptDecoder,MeshoptSimplifier as M} from 'meshoptimizer'; import fs from 'fs'
 await MeshoptEncoder.ready; await M.ready; M.useExperimentalFeatures=true
-const F=process.argv[2]||'life',T={liberty:4200,rizal:2200,angel:900,sheep:2600,goat:2300,ox:2600,donkey:2400,camel:2600,elephant:3000,lion:2800,lioness:2200,stag:2300,doe:2000,dove:600,raven:600,dovefly:1500,noah:3600,walker:4200,arm:420,foot:260,son:3200,wife:3200,wife2:3200,praise:3600}
+const F=process.argv[2]||'life',T={liberty:4200,rizal:2200,angel:900,sheep:2600,goat:2300,ox:2600,donkey:2400,camel:2600,elephant:3000,lion:2800,lioness:2200,stag:2300,doe:2000,dove:600,raven:600,dovefly:1500,noah:3600,walker:4200,arm:420,foot:260,son:3200,wife:3200,wife2:3200,praise:3600,strike:2000,ward:1900,grab:1900,carry:2100,cower:1700,point:1900}
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder})
 const d=await io.read(`out/${F}.raw.glb`); let tot=0
 for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){const P=p.getAttribute('POSITION').getArray(),N=p.getAttribute('NORMAL').getArray(),C=p.getAttribute('COLOR_0'),ca=C.getArray(),n=P.length/3,A=new Float32Array(n*6);for(let i=0;i<n;i++){for(let k=0;k<3;k++){A[i*6+k]=N[i*3+k];A[i*6+3+k]=ca[i*4+k]/255}}

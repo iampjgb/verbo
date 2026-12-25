@@ -1,6 +1,7 @@
 import numpy as np,json,struct,sys
 OUT=sys.argv[1] if len(sys.argv)>1 else 'life'
 NM=['sheep','goat','ox','donkey','camel','elephant','lion','lioness','stag','doe','dove','raven','dovefly','noah','walker','arm','foot','son','wife','wife2','praise']
+if OUT=='folk':NM=['strike','ward','grab','carry','cower','point']
 if OUT=='marks':NM=['liberty','rizal','angel']
 buf=bytearray();bv=[];ac=[];me=[];no=[]
 def acc(a,ct,ty,tg,norm=False,mm=False):

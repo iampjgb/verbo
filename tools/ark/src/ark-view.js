@@ -228,7 +228,9 @@ export class ArkView {
   draw(force) { if (!this.m || (!this.dirty && !force)) return; this.dirty = 0; this.place(); this.r.render(this.scene, this.cam); this.fc = (this.fc || 0) + 1 }
   pick(px, py) {
     const b = this.cv.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((px - b.left) / b.width * 2 - 1, 1 - (py - b.top) / b.height * 2), this.cam)
-    const h = rc.intersectObjects(this.m.list.concat(this.m.life || []).filter(n => n.visible), false).filter(q => q.point.z <= this.u.clipZ.value)[0]; return h ? { id: h.instanceId, part: h.object.userData.part, grp: h.object.userData.grp, p: h.point, d: h.distance } : null
+    const taps = this.x.flatMap(q => q.taps?.() || []), L = this.m.list.concat(this.m.life || [], taps).filter(n => n.visible), hit = (dx, dy, l) => { rc.setFromCamera(new THREE.Vector2((px + dx - b.left) / b.width * 2 - 1, 1 - (py + dy - b.top) / b.height * 2), this.cam); return rc.intersectObjects(l, false).filter(q => q.point.z <= this.u.clipZ.value)[0] }
+    let h = hit(0, 0, L); if (!h?.object.userData.who) { const W = L.filter(n => n.userData.who), far = h?.distance ?? 1e9; for (let i = 0; i < 12; i++) { const r = i < 6 ? 9 : 17, a = i * Math.PI / 3 + (i < 6 ? 0 : .5), q = hit(Math.cos(a) * r, Math.sin(a) * r, W); if (q && q.distance < far + 1.5) { h = q; break } } } // a finger is wider than a far person
+    const u = h?.object.userData; return h ? { id: h.instanceId, part: u.who ? 'a:' + u.who[h.instanceId] : u.part, grp: u.grp, p: h.point, d: h.distance } : null
   }
   bind() {
     const S = { signal: this.ab.signal }, c = this.cv, P = new Map(); let mv = 0, pinch = 0, t0 = 0; c.style.touchAction = 'none'
@@ -237,11 +239,11 @@ export class ArkView {
       if (this.mode === 'walk' && this.pv !== 'top') { this.to = null; this.w.yaw += dx * .0052; this.w.pit = Math.max(-1.5, Math.min(1.5, this.w.pit + dy * .0045)); return }
       if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.zoom(pinch / d); pinch = d; return }
       if (this.mode === 'walk') { const T = this.tp, k = (this.asp < 1 ? T.s : T.s * .62) / this.cv.clientHeight; if (this.asp < 1) { T.x += dy * k; T.y += dx * k } else { T.x -= dx * k; T.y += dy * k } T.x = Math.max(-66, Math.min(66, T.x)); T.y = Math.max(-16, Math.min(16, T.y)); return }
-      this.orbT.th -= dx * .006; this.orbT.ph = Math.max(.35, Math.min(1.56, this.orbT.ph - dy * .005)) })
+      this.orbT.th -= dx * .006; this.orbT.ph = Math.max(this.phm ?? .35, Math.min(1.56, this.orbT.ph - dy * .005)) })
     const up = e => { const had = P.delete(e.pointerId); if (had && mv < 9 && performance.now() - t0 < 500 && e.type === 'pointerup' && !P.size) { if (this.mode === 'walk' && this.pv === 'top') this.o.onSpot?.(this.spot(e.clientX, e.clientY)); else this.o.onTap?.(this.pick(e.clientX, e.clientY)) } }
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up)
     c.addEventListener('wheel', e => { e.preventDefault(); if (this.mode !== 'walk' || this.pv === 'top') this.zoom(1 + Math.sign(e.deltaY) * .09) }, { passive: false })
     addEventListener('keydown', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName) && this.mode === 'walk') { this.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 1; if (/^Arrow/.test(e.key)) e.preventDefault() } }, S); addEventListener('keyup', e => { this.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 0 }, S); addEventListener('blur', () => { this.keys = {} }, S)
   }
-  zoom(k) { if (this.mode === 'walk') { this.tp.s = Math.max(12, Math.min(160, this.tp.s * k)); this.dirty = 1; return } this.orbT.r = Math.max(22, Math.min(this.far || 260, this.orbT.r * k)); this.dirty = 1 }
+  zoom(k) { if (this.mode === 'walk') { this.tp.s = Math.max(12, Math.min(160, this.tp.s * k)); this.dirty = 1; return } this.orbT.r = Math.max(this.minr || 22, Math.min(this.far || 260, this.orbT.r * k)); this.dirty = 1 }
 }
