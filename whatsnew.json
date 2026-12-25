@@ -2,7 +2,7 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "v3-proto-272-ark3d",
+   "v": "v3-proto-273-ark3d",
    "date": "2026-12-25",
    "title": "Walk through Noah’s ark in 3D",
    "items": [
@@ -14,6 +14,17 @@
     "Tap Size to stand the ark beside the Rizal Monument, the Quezon Memorial Shrine, the Statue of Liberty, the Great Pyramid or the Eiffel Tower.",
     "Tap Sound for footsteps, rain and creaking wood.",
     "It downloads only when you open it, about 4 MB, and then works offline."
+   ]
+  },
+  {
+   "v": "v3-proto-272-authors",
+   "date": "2026-12-25",
+   "title": "In depth: who wrote each article",
+   "items": [
+    "In depth articles now say who wrote them at the top, instead of at the very end.",
+    "When several people wrote one article, each part shows its own writer, like the Seventh-day Adventist section of Sabbath.",
+    "The sections of long articles have more room between them.",
+    "A few In depth entries that had no text are no longer offered."
    ]
   },
   {
