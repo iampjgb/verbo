@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-276-slide",
+   "date": "2026-12-25",
+   "title": "Filters slide",
+   "items": [
+    "Tap a filter in Library, Topics, Things, Events or Maps and the list slides in from that side.",
+    "The filter you chose is always in view, also when you come back."
+   ]
+  },
+  {
    "v": "v3-proto-275-feel",
    "date": "2026-12-25",
    "title": "Smoother, and easier to tap",
