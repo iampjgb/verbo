@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-277-verses",
+   "date": "2026-12-25",
+   "title": "Find a verse in a word list",
+   "items": [
+    "In a Greek or Hebrew word, Every use is now called Verses.",
+    "Type a book, chapter or verse any way you like, such as 1 cor 13, and pick from the suggestions. Each one shows how many verses have the word.",
+    "A clear button empties the box.",
+    "Words with 10 verses or fewer show them all at once, without the box."
+   ]
+  },
+  {
    "v": "v3-proto-276-slide",
    "date": "2026-12-25",
    "title": "Filters slide",
