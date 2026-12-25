@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-271-isbe",
+   "date": "2026-12-25",
+   "title": "In depth: a large Bible encyclopedia",
+   "items": [
+    "A new optional dictionary, In depth: the International Standard Bible Encyclopedia from 1915, with about 9,300 articles.",
+    "Save it from Library or Offline and backup (9.5 MB). It then shows as In depth beside the other dictionaries, and in search.",
+    "Long articles open as short sections you can expand.",
+    "Tyndale stays first. In depth is over 100 years old, so its dates and archaeology are often out of date.",
+    "Fixed: Open on the Tyndale dictionary in Library now goes to the dictionary."
+   ]
+  },
+  {
    "v": "v3-proto-270-bibles",
    "date": "2026-12-25",
    "title": "Cebuano, Ilocano and Hiligaynon Bibles",
