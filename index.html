@@ -2716,7 +2716,8 @@ const PRELOAD = [
   { id: 'pre-pilgrims-progress', file: 'pilgrims-progress.epub', title: 'The Pilgrim’s Progress', author: 'John Bunyan', desc: 'Added with the app. Standard Ebooks edition. The text is believed to be in the public domain in the United States, and the edition’s own work is dedicated under CC0.' },
   { id: 'pre-confessions', file: 'confessions.epub', title: 'The Confessions of St. Augustine', author: 'Augustine of Hippo', desc: 'Added with the app. Translated by E. B. Pusey. Project Gutenberg edition, ebook 3296. Public domain in the USA.' },
   { id: 'pre-morning-and-evening', dl: true, mb: .8, file: 'morning-and-evening.epub', title: 'Morning and Evening', author: 'C. H. Spurgeon', desc: 'A short reading for the morning and the evening of every day of the year. Written in the 1860s, so some of its views are dated. Public domain, from the Christian Classics Ethereal Library.' },
-  { id: 'pre-antiquities', dl: true, mb: 1.3, file: 'antiquities-of-the-jews.epub', title: 'Antiquities of the Jews', author: 'Flavius Josephus', desc: 'The history of the Jewish people, written by a Jewish historian in the first century. Translated by William Whiston. Project Gutenberg edition, ebook 2848. Public domain in the USA.' }
+  { id: 'pre-antiquities', dl: true, mb: 1.3, file: 'antiquities-of-the-jews.epub', title: 'Antiquities of the Jews', author: 'Flavius Josephus', desc: 'The history of the Jewish people, written by a Jewish historian in the first century. Translated by William Whiston. Project Gutenberg edition, ebook 2848. Public domain in the USA.' },
+  { id: 'pre-wars', dl: true, po: true, mb: .6, file: 'wars-of-the-jews.epub', title: 'Wars of the Jews', author: 'Flavius Josephus', desc: 'How Rome took Jerusalem and burned the temple in AD 70, by a Jewish historian who was there. All 7 books, with 195 notes by the translator, William Whiston (1737). His notes show the views of his time, and some are harsh about the Jewish people. From the Perseus Digital Library, CC BY-SA 4.0.' }
 ];
 function keepStorage(){ try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
 // ---- works: turn an EPUB into sections the universal reader can show. It all runs on the phone ----
@@ -2782,11 +2783,18 @@ async function uImgTag(c, href, alt){
   }
   return c.imgs[p] ? '<img src="' + c.imgs[p] + '"' + (c.dim[p] || '') + ' alt="' + uEsc(alt || '') + '">' : '';
 }
+// a footnote kept in the same file as its number: the note opens in the drawer (a.ufn), so its text is not repeated in the page. A note that no number in the file points to stays in the page
+const uTy = n => n.getAttribute('epub:type') || n.getAttributeNS('http://www.idpf.org/2007/ops', 'type') || '';
+function uFn(n){
+  const id = n.getAttribute('id'), d = n.ownerDocument; if (!id || !/(^|\s)footnote(\s|$)/.test(uTy(n))) return false;
+  if (!d.__fn) { d.__fn = {}; Array.from(d.getElementsByTagNameNS('*', 'a')).forEach(a => { const h = a.getAttribute('href') || ''; if (h[0] === '#' && /noteref/.test(uTy(a))) try { d.__fn[decodeURIComponent(h.slice(1))] = 1; } catch (e) {} }); }
+  return !!d.__fn[id];
+}
 async function uWalk(n, c){
   if (n.nodeType === 3) return uEsc(uClean(n.nodeValue));
   if (n.nodeType !== 1) return '';
   const t = n.localName.toLowerCase();
-  if (U_SKIP[t]) return '';
+  if (U_SKIP[t] || (t === 'aside' && uFn(n))) return '';
   if (t === 'svg') return await uSvg(n, c);
   if (t === 'math') return uMath(n);
   if (t === 'img') return await uImgTag(c, n.getAttribute('src'), n.getAttribute('alt'));
@@ -2798,6 +2806,7 @@ async function uWalk(n, c){
     const href = n.getAttribute('href') || ''; if (/^https?:/i.test(href)) return '<a class="uext"' + idA + ' href="' + uEsc(href) + '" target="_blank" rel="noopener">' + inner + '</a>'; if (!href) return id ? '<span' + idA + '>' + inner + '</span>' : inner; if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return inner;
     const pr = href.split('#'), full = pr[0] ? resolvePath(c.path, pr[0]) : c.path, si = c.map[full]; if (si == null) return inner;
     const ty = n.getAttribute('epub:type') || n.getAttributeNS('http://www.idpf.org/2007/ops', 'type') || '';
+    if (/noteref/.test(ty) && !pr[0] && pr[1]) { const fn = n.ownerDocument.getElementById(decodeURIComponent(pr[1])); if (fn && fn !== n && fn.localName === 'aside' && uFn(fn)) { let h = ''; for (const ch of Array.from(fn.childNodes)) h += await uWalk(ch, c); return '<sup><a class="ufn"' + idA + ' href="#" data-h="' + uEsc(h.replace(/<a[^>]*data-sec[^>]*>\s*[\u21A9\u21B5\u2191\uFE0E\uFE0F]+\s*<\/a>/g, '').replace(/^\s*<p>|<\/p>\s*$/g, '')) + '">' + inner + '</a></sup>'; } }
     const a = '<a' + idA + ' data-sec="' + si + '"' + (pr[1] ? ' data-id="' + uEsc(decodeURIComponent(pr[1])) + '"' : '') + '>' + inner + '</a>';
     return /noteref/.test(ty) ? '<sup>' + a + '</sup>' : a;
   }
@@ -2814,7 +2823,7 @@ async function uBlocks(n, c, out){
     if (ch.nodeType === 3) { buf += uEsc(uClean(ch.nodeValue)); continue; }
     if (ch.nodeType !== 1) continue;
     const t = ch.localName.toLowerCase();
-    if (U_SKIP[t]) continue;
+    if (U_SKIP[t] || (t === 'aside' && uFn(ch))) continue;
     if (U_BOX[t]) { flush(); const id = ch.getAttribute('id'); if (id) out.push('<span id="' + uEsc(id) + '"></span>'); await uBlocks(ch, c, out); continue; }
     if (U_INL[t]) { buf += await uWalk(ch, c); continue; }
     flush(); const h = await uWalk(ch, c); if (h) out.push(h);
@@ -3114,6 +3123,7 @@ const SRCS = [
   ['Smith\u2019s Bible Dictionary (1884)', 'Dictionary articles, from the CrossWire Bible Society. An older work, so some of its views are dated', 'Public domain', 't'],
   ['Morning and Evening, C. H. Spurgeon', 'Daily readings. Scanned by Ernie Stefanik and the Bible Foundation, from the Christian Classics Ethereal Library, ccel.org', 'Public domain', 't'],
   ['Antiquities of the Jews, Josephus', 'Translated by William Whiston. Project Gutenberg edition, ebook 2848', 'Public domain in the USA', 't'],
+  ['Wars of the Jews, Josephus', 'Translated by William Whiston, from the edition of 1856. Perseus Digital Library, Tufts University, perseus.tufts.edu and github.com/PerseusDL/canonical-greekLit. Headings are set in ordinary letters, and slips of the scan are tidied', 'CC BY-SA 4.0', 't'],
   ['Theographic Bible Metadata, Robert Rouse', 'People, places, events and dates. Years follow Floyd Nolen Jones\u2019s chronology, which builds on Ussher\u2019s. Many scholars date these events differently.', 'CC BY-SA 4.0', 't'],
   ['Sweet Publishing Bible illustrations, Jim Padgett', 'Pictures of people, from unfoldingWord Open Bible Stories and St-Takla.org, resized or cropped. \u00A9 Sweet Publishing, sweetpublishing.com', 'CC BY-SA 3.0', 't'],
   ['Wikimedia Commons', 'Paintings, icons, prints and sculpture of people. The artist, licence and source are under each picture. Resized or cropped', 'Public domain and CC', 't'],
@@ -5922,6 +5932,8 @@ class Component extends DCLogic {
     const cx = bc ? { b: D.books[bc[0]][0], c: bc[1], at: 0, sure: true } : { b: '', c: 0, at: -1e9 }; let pos = 0; el.dataset.nm = this.bkNames() ? '1' : '';
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
     while ((n = w.nextNode())) { if (n.nodeValue.length > 3 && !(n.parentNode.closest && n.parentNode.closest('a,button,sup,script,style,math'))) nodes.push(n); }
+    // po: in Josephus most Simons, Johns and Josephs are not the ones in the Bible, so only places are links there
+    const po = !bc && !!(PRELOAD.find(b => b.id === (this.state.ur || {}).id) || {}).po;
     nodes.forEach(n => {
       const txt = n.nodeValue, hits = [];
       if (/\d/.test(txt)) scanRefs(txt).forEach(h => hits.push({ k: 'r', h: h, i: h.i, len: h.t.length }));
@@ -5929,6 +5941,7 @@ class Component extends DCLogic {
       this.bkScan(txt, cx).forEach(e => { if (!hits.some(x => e.i < x.i + x.len && e.i + e.t.length > x.i)) hits.push({ k: 'e', e: e, i: e.i, len: e.t.length }); });
       scanEnts(txt).forEach(e => { if (this._bkNm && this._bkNm.by[e.t]) return; if (!hits.some(x => e.i < x.i + x.len && e.i + e.t.length > x.i)) hits.push({ k: 'e', e: e, i: e.i, len: e.t.length }); });
       scanWords(txt, !!(n.parentNode.closest && n.parentNode.closest('i,em,cite'))).forEach(wd => { if (!hits.some(x => wd.i < x.i + x.len && wd.i + wd.t.length > x.i)) hits.push({ k: 'w', w: wd, i: wd.i, len: wd.t.length }); });
+      if (po) for (let k = hits.length; k--;) if (hits[k].k === 'e' && hits[k].e.kind !== 'Place') hits.splice(k, 1);
       if (!hits.length) return; hits.sort((x, y) => x.i - y.i);
       const fr = document.createDocumentFragment(); let at = 0;
       hits.forEach(x => { if (x.i > at) fr.appendChild(document.createTextNode(txt.slice(at, x.i)));
