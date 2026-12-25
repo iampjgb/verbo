@@ -243,7 +243,7 @@ with sync_playwright() as pw:
     an=d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]");assert an==['vbrise','0.32s'] or name[:6]=='search' and an[0]=='none',(name,an);p.wait_for_timeout(500)
    for t in says: d.get_by_text(re.compile(t)).first.wait_for()
    p.wait_for_timeout(250)
-   if name=='concordance': assert d.locator('.pvhit').first.evaluate("e=>getComputedStyle(e).display")=='inline'
+   if name=='concordance': assert d.locator('.pvhit').first.evaluate("e=>[e,...e.parentElement.querySelectorAll('.sc-interp')].every(x=>getComputedStyle(x).display==='inline')")
    assert dlg.count()==1,(name,'more than one drawer')
    box=d.bounding_box();vw=p.viewport_size['width'];vh=p.viewport_size['height']
    assert abs(box['y']+box['height']-vh)<3,(name,box);assert box['y']>vh*.08,(name,'fills the screen',box);assert box['width']<=min(vw,641),(name,box)
