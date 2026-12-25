@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-269-back",
+   "date": "2026-12-25",
+   "title": "Back where it was missing, and Continue first",
+   "items": [
+    "In Study, a verse opened from the trivia list now has a way back at the top, and the phone’s back swipe returns to the list too.",
+    "Back now returns one step instead of closing everything: from a quick note, from choosing what Study shows, from parallels side by side, from a commentary opened as a book, from the tour, and from Study to the verse tools.",
+    "On a new phone, Continue comes first on Home. Setup is one small Getting started card that you can hide."
+   ]
+  },
+  {
    "v": "v3-proto-268-follow",
    "date": "2026-12-25",
    "title": "Verbo can follow your phone, and safer backups",
