@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-267-trivia",
+   "date": "2026-12-25",
+   "title": "Trivia for each verse",
+   "items": [
+    "In Study, Trivia for a verse now shows only facts about that verse. Whole chapter shows only facts about the chapter, so nothing is repeated.",
+    "About 12,400 verses now have a fact of their own, up from about 2,500. The new ones point out rare Hebrew and Greek words, with links to the other places they are used.",
+    "A verse without a fact has a button to the next verse that has one."
+   ]
+  },
+  {
    "v": "v3-proto-266-smaller",
    "date": "2026-12-25",
    "title": "Smaller reading text, and Media filters that stay",
