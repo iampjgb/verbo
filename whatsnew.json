@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-282-souer",
+   "date": "2026-12-25",
+   "title": "Bob Souer reads in Listen",
+   "items": [
+    "Listen now plays Bob Souer’s recordings when you pick him. Before, it went back to Hays.",
+    "If you saved a chapter with Souer picked, save it again. The old copy held no sound."
+   ]
+  },
+  {
    "v": "v3-proto-281-plainnotes",
    "date": "2026-12-25",
    "title": "Plain notes: what each phrase means",
