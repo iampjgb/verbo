@@ -216,16 +216,26 @@ with sync_playwright() as pw:
  print('Two windows keep both highlights; a full phone says so and saves later',flush=True)
  c.close()
  # Lists open the bottom drawer first: the list stays put behind it, Back closes it, and its button opens the page.
+ drawer_errors=[]
  def lists(theme,width,height=844,ts=1,motion='reduce'):
   c=b.new_context(viewport={'width':width,'height':height},timezone_id='Asia/Manila',reduced_motion=motion,service_workers='block')
-  p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)));p.clock.set_fixed_time(FIXED_DATE)
+  p=c.new_page();p.set_default_timeout(8000);p.on('pageerror',lambda e:page_errors.append(str(e)));p.clock.set_fixed_time(FIXED_DATE)
   read=json.dumps({'hl':{'John 3:16':'gold','Psalms 23:1':'gold'},'marks':{},'book':'John','ch':3,'v':1})
   p.add_init_script(f"if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',{json.dumps(read)});localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');"+(f"localStorage.setItem('verbo-disp',JSON.stringify({{ts:{ts}}}));" if ts!=1 else ''))
   p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
   if ts!=1: assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ts0').trim()")==str(ts),'large text is not on'
   dlg=p.locator('.sheet[role=dialog]:visible')
   top="e=>{let x=e;while(x&&!(x.scrollHeight>x.clientHeight+4&&/auto|scroll/.test(getComputedStyle(x).overflowY)))x=x.parentElement;return x?Math.round(x.scrollTop):0}"
-  def tap(name,row,title,button,says=()):
+  def tap(name,*a):
+   # Run every list and report all that fail together.
+   try: tap1(name,*a)
+   except Exception as e:
+    shown=[x[:400].replace('\n',' | ') for x in dlg.all_inner_texts()]
+    drawer_errors.append((theme,width,ts,name));print('DRAWER FAILED',theme,width,ts,name,str(e)[:500].replace('\n',' '),'SHOWN',shown,flush=True)
+    for _ in range(3):
+     if not dlg.count(): break
+     p.keyboard.press('Escape');p.wait_for_timeout(300)
+  def tap1(name,row,title,button,says=()):
    row=row.first;row.wait_for();row.scroll_into_view_if_needed();p.wait_for_timeout(350)
    t0=row.evaluate(top);y0=round(row.bounding_box()['y']);h=p.evaluate('location.href');row.click()
    d=dlg.filter(has_text=title).first;d.wait_for()
@@ -298,6 +308,7 @@ with sync_playwright() as pw:
  assert d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]")==['vbrise','0.32s'];p.wait_for_timeout(500);assert abs(d.bounding_box()['height']-844*.88)<3
  p.go_back();d.wait_for(state='hidden');p.locator('.rtop').wait_for();print('The Study drawer opens with one tap',flush=True)
  c.close()
+ assert not drawer_errors,drawer_errors
  # Run with the real service worker, not an interception or mock. Read an
  # actual locally-cached chapter after going offline and reload the app.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='allow')
