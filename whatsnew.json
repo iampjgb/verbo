@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-283-wide",
+   "date": "2026-12-25",
+   "title": "Verbo on tablets and desktops",
+   "items": [
+    "On a tablet or desktop, the menu is on the left and pages use the wider screen",
+    "Tap a verse and Study opens beside the Bible, so you can keep reading. Tap it again for the small toolbar",
+    "Home has two columns, and the Library is wider",
+    "Keyboard: left and right arrows for the chapter before or after, / to search, Esc to close"
+   ]
+  },
+  {
    "v": "v3-proto-282-souer",
    "date": "2026-12-25",
    "title": "Bob Souer reads in Listen",
