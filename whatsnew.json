@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-270-bibles",
+   "date": "2026-12-25",
+   "title": "Cebuano, Ilocano and Hiligaynon Bibles",
+   "items": [
+    "Three new Bibles to read, compare and search: Ang Pulong sa Dios (Cebuano), Ti Biblia (Ilocano) and Ang Pulong sang Dios (Hiligaynon). Choose them from the version button at the top of the reader.",
+    "Each one uses its own book names, and people and places in the text can be tapped.",
+    "They download only as you read them. To keep a whole one for offline, tap Save in Offline and backup."
+   ]
+  },
+  {
    "v": "v3-proto-269-back",
    "date": "2026-12-25",
    "title": "Back where it was missing, and Continue first",
