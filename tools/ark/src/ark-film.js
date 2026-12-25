@@ -29,7 +29,7 @@ const join = C => C.reduce((a, c) => a + (!a || a.endsWith('—') ? '' : ' ') + 
 const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u) }, mix = (a, b, u) => a + (b - a) * u, seg = (u, a, b) => ease((u - a) / (b - a)), soft = u => { const k = .12; return u < k ? u * u / (2 * k) / (1 - k) : u > 1 - k ? 1 - (1 - u) ** 2 / (2 * k) / (1 - k) : (u - k / 2) / (1 - k) }
 // one shot: k the place in the story, v the verses it holds, a and b the camera [turn, tilt, distance, x, y, z], d what moves
 const SH = [
-  { n: 'God speaks to Noah', k: 'seven', v: [1], a: [.30, 1.50, 10.5, 8.6, .7, 31], b: [.12, 1.53, 6.6, 7.9, .75, 31.8], noah: 1, d: { storm: [.10, .16] }, m: { wind: .10 }, an: .2 },
+  { n: 'God speaks to Noah', gap: 3.7, k: 'seven', v: [1], a: [.25, 1.50, 8.9, 8.2, .72, 31.2], b: [.12, 1.53, 6.6, 7.9, .75, 31.8], noah: 1, d: { storm: [.10, .16] }, m: { wind: .10 }, an: .2 },
   { k: 'seven', v: [2, 3], a: [.50, 1.26, 21, 2.6, .1, 33.5], b: [.30, 1.33, 17, 9.4, .1, 31.6], d: { storm: [.16, .26] }, m: { wind: .10 }, an: 1 },
   { k: 'build', v: [4], a: [.92, 1.45, 118, 4, 3, 0], b: [.80, 1.47, 104, 4, 4, 0], d: { storm: [.22, .62] }, m: { wind: .2 } },
   { n: 'The flood begins', gap: 2.6, k: 'rain', v: [11], a: [1.12, 1.45, 132, 3, 6, 0], b: [.98, 1.46, 112, 3, 6, 0], jets: [.50, .66], d: { storm: [.62, 1], rain: (u) => seg(u, .74, .95) }, m: { wind: .26 } },
@@ -61,23 +61,40 @@ export const LONG = T_, PARTS = SHOTS.map((s, i) => s.n ? { n: s.n, t: s.t0 } : 
 // the captions must be the verses, word for word
 export const same = () => Object.entries(V_).every(([v, q]) => join(q[1].split('|')) === GEN['7:' + v].replace(/— /g, '—').trim())
 
-// the recordings. iPhones start a sound only inside a tap and may ignore a jump made too early, so both readings are started silently
-// at the tap, and a jump counts only once the place really moves on there
+// the recordings. iPhones start a sound only inside a tap, may ignore a jump made too early, and can be slow to fill up after one. So each
+// player is started silently at the tap and simply runs up to its place, where it waits. It jumps only when its place is far away, one jump at a time
 class Reading {
   constructor(url) { this.url = url; this.el = {}; this.now = null }
-  // inside the tap: wake up a player for each reader
-  wake(ns) { for (const n of new Set(ns)) { let a = this.el[n]; if (!a || a.error) { a = this.el[n] = new Audio(); a.preload = 'auto'; a.src = this.url(n) } if (this.now?.a === a || !a.paused) continue; a.muted = true; a.play().then(() => { if (this.now?.a !== a) a.pause() }, () => { }) } }
-  len(n) { const d = this.el[n]?.duration; return d > 0 && d < 1e5 ? d : 0 }
-  // have a player wait at a place, so it starts at once later
-  ready(n, t) { const a = this.el[n]; if (!a || this.now?.a === a || a.readyState < 1 || Math.abs(a.currentTime - t) < .3) return; try { a.currentTime = t } catch (e) { } }
-  to(n, t) { if (this.now && this.now.a !== this.el[n]) this.now.a.pause(); const a = this.el[n], near = a.readyState > 1 && Math.abs(a.currentTime - t) < .45; this.now = { a, t, near, w: performance.now(), h: 0, l: -1 }; if (!near) this.hop(); a.muted = !near; a.play().catch(e => { if (e?.name === 'NotAllowedError' && this.now?.a === a) this.now.no = 1 }) }
-  hop() { const q = this.now; q.h = performance.now(); q.l = -1; q.a.muted = true; if (q.a.readyState >= 1) try { q.a.currentTime = Math.max(0, q.t - .1) } catch (e) { } if (q.a.paused) q.a.play().catch(() => { }) }
+  // inside the tap: start a player for each reader
+  wake(ns) { for (const n of new Set(ns)) { let p = this.el[n]; if (!p || p.a.error) p = this.el[n] = this.make(n); if (this.now?.p !== p) { p.a.muted = true; this.go(p) } } }
+  make(n) { const a = new Audio(), p = { a, hold: null, sk: 0, w0: performance.now(), stops: 0 }; a.preload = 'auto'; a.addEventListener('loadedmetadata', () => { p.got ??= performance.now() - p.w0 }); a.addEventListener('waiting', () => { if (this.now?.p === p && this.now.on) p.stops++ }); a.src = this.url(n); return p }
+  go(p) { p.pl = performance.now(); p.a.play().then(() => { p.no = 0 }, e => { if (e?.name === 'NotAllowedError') p.no = 1 }) }
+  len(n) { const d = this.el[n]?.a.duration; return d > 0 && d < 1e5 ? d : 0 }
+  // seconds that are here already, from the place it stands on
+  ahead(n) { const a = this.el[n]?.a; if (!a) return 0; for (let i = 0; i < a.buffered.length; i++) if (a.buffered.start(i) <= a.currentTime + .2 && a.buffered.end(i) > a.currentTime) return a.buffered.end(i) - a.currentTime; return 0 }
+  near(n, t) { const a = this.el[n]?.a; return !!a && !a.error && !a.seeking && a.readyState >= 3 && Math.abs(a.currentTime - t) < .6 }
+  // where a player should wait for its turn
+  aim(n, t) { const p = this.el[n]; if (!p || this.now?.p === p || p.hold !== null && Math.abs(p.hold - t) < .05) return; p.hold = t; p.sk = 0 }
+  tick() { const now = performance.now(); for (const n in this.el) { const p = this.el[n], a = p.a; if (this.now?.p === p || a.error) continue; if (p.hold === null) { if (!a.paused && a.currentTime > .05) a.pause(); continue } if (a.readyState < 1 || a.seeking) continue
+    const d = p.hold - a.currentTime; if (d < .06 && d > -.6) { if (!a.paused) a.pause(); if (d < -.1) try { a.currentTime = p.hold } catch (e) { } } else if (d > 0 && d <= (p.sk ? 2.5 : 9) && !(this.solo && this.now) && !(d > .8 && (this.now?.on || this.hurry) && this.ahead(n) > d + 3)) { if (a.paused && now - p.pl > 1000) this.go(p) } else if (!p.sk || now - p.sk > 6000) { p.sk = now; a.pause(); try { a.currentTime = p.hold } catch (e) { } } } }
+  to(n, t) { const p = this.el[n]; this.rest(); if (!p) return; const a = p.a, d = t - a.currentTime, q = this.now = { p, a, t, l: -1, w: performance.now(), h: 0, tries: 0 }; p.hold = null
+    if (!a.seeking && d < .1 && d > -.6 && a.readyState >= 1) a.muted = false; else { a.muted = true; if (!(d > 0 && d < 3)) this.jump() } if (a.paused) this.go(p) }
+  jump() { const q = this.now; q.h = performance.now(); q.l = -1; if (q.a.readyState >= 1) { q.tries++; try { q.a.currentTime = Math.max(0, q.t - .05) } catch (e) { } } }
   // where the reading is, null while it is on its way, -1 when it can't be had, -2 when the phone stopped it
-  at() { const q = this.now, now = performance.now(); if (!q) return null; const a = q.a, t = a.currentTime; if (a.error || q.no) return -1
-    if (!q.on) { if (!a.seeking && a.readyState > 1 && t > q.t - .5 && t < q.t + 1.6) { if (q.l >= 0 && t > q.l + .02) { q.on = 1; q.m = now; a.muted = false; if (a.paused) a.play().catch(() => { }) } else if (q.l < 0) q.l = t } else if (now - q.h > (a.seeking ? 5000 : 700) && a.readyState >= 1) this.hop(); if (now - q.w > 12000) return -1; if (!q.on) return null }
-    if (a.paused && !a.ended && now - q.m > 400) return -2; if (t !== q.p) { q.p = t; q.m = now } else if (now - q.m > 9000) return -1; else if (now - q.m > 700) return null; return a.ended ? 1e6 : t }
-  stop() { if (this.now) { this.now.a.pause(); this.now = null } }
-  drop() { this.stop(); for (const n in this.el) { this.el[n].pause(); this.el[n].removeAttribute('src'); this.el[n].load() } this.el = {} }
+  at() { const q = this.now, now = performance.now(); if (!q) return null; const a = q.a, t = a.currentTime; if (a.error || q.p.no) return -1; if (a.ended) return 1e6
+    if (!q.on) { if (a.paused && now - q.p.pl > 1000) this.go(q.p); if (a.seeking || a.readyState < 1) return null
+      if (t >= q.t - .65 && t < q.t + 2.5) { if (q.l >= 0 && t > q.l + .02 && t >= q.t - .1) { q.on = 1; q.m = now; q.r = 0; q.p.heard ??= now - q.p.w0; a.muted = false } if (q.l < 0 || !q.on) q.l = q.l < 0 ? t : q.l } else if (!(t < q.t && q.t - t < 3) && q.tries < 4 && now - q.h > 2500) this.jump(); if (!q.on) return null }
+    if (a.paused) { this.solo = 1; if (now - q.p.pl < 400) return t; if (++q.r > 4) return -2; a.muted = false; this.go(q.p); return null }
+    if (t !== q.k) { q.k = t; q.m = now; q.r = 0 } else if (now - q.m > 500) return null; return t }
+  // the voice that was speaking stops, and waits where it is
+  rest() { if (this.now) { this.now.a.pause(); this.now.a.muted = true; this.now = null } }
+  stop() { this.rest(); for (const n in this.el) this.el[n].a.pause() }
+  // what became of a player, in plain words
+  tell(n) { const p = this.el[n]; if (!p) return 'not asked to read.'; const a = p.a, s = x => (x / 1000).toFixed(1).replace('.0', '') + ' seconds'
+    if (a.error) return a.error.code === 2 ? 'the connection broke while it was loading.' : a.error.code === 3 ? 'the phone couldn’t play the file.' : 'the site didn’t give the file.'
+    if (p.heard) return `read, after ${s(p.heard)}${p.stops ? `. It stopped to load ${p.stops === 1 ? 'once' : p.stops + ' times'}` : ''}.`; if (p.no) return 'the phone didn’t let the sound start.'
+    return p.got ? `the file came after ${s(p.got)}, ${this.ahead(n) > 6 ? 'but the phone didn’t start it in time.' : 'but not enough of it in time.'}` : `nothing came in ${s(performance.now() - p.w0)}.` }
+  drop() { this.now = null; for (const n in this.el) { const a = this.el[n].a; a.pause(); a.removeAttribute('src'); a.load() } this.el = {} }
 }
 export class Film {
   // h: { caption(text, line), time(T), part(name), fade(0..1), end(), wait(on), novoice(), stopped() }; url: where a reader's recording is
@@ -85,38 +102,61 @@ export class Film {
   open(T = 0) { this.keep = { mode: this.V.mode }; this.on = 1; this.T = T; this.i = -1; this.l = -1; this.V.pv = 'first'; this.shot(1); this.V.dirty = 1 }
   close() { if (!this.on) return; this.pause(); this.on = 0; this.rd?.drop(); this.day(); for (const I of this.V.story.fams || []) I.visible = false; this.V.vis(); this.V.lift = 0; this.V.sound.film = null; if (this.jets) this.jets.visible = false; this.l = -1 }
   // call it inside the tap
-  start() { if (this.T >= LONG - .1) this.T = 0; if (this.voice) this.rd.wake(['H', this.god]); this.play = 1; this.now = 0; this.bk = null; this.wt = 0; this.V.dirty = 1 }
-  pause() { this.play = 0; this.rd?.stop(); this.bk = null; this.h.wait?.(0) }
+  start() { if (this.T >= LONG - .1) this.T = 0; this.play = 1; this.now = 0; this.sub = 0; this.fresh(); this.V.dirty = 1 }
+  pause() { this.play = 0; if (this.rd) { this.notes(); this.rd.stop() } this.bk = null; this.h.wait?.(0) }
+  // inside the tap: wake the players and send each to its place
+  fresh() { this.bk = this.late = null; this.wt = 0; if (this.play && this.voice) { this.rd.wake(['H', this.god]); this.prime() } }
+  // the reader of block b: the second one steps aside when his reading is late
+  who(b) { return b.who === 'N' || this.sub ? 'H' : this.god }
   // a second reader's place is worked out from how long both readings are
-  sized(b) { return b.who === 'N' || this.god === 'H' || this.rd.len(this.god) && this.rd.len('H') || this.rd.el[this.god]?.error }
+  sized(b) { const n = this.who(b); return n === 'H' || this.rd.len(n) && this.rd.len('H') }
   // which reader has block b, and which seconds of that reading
-  src(b) { if (b.who === 'N' || this.god === 'H') return ['H', b.a0, b.a1, 1]; const n = this.god, k = this.rd.len(n) && this.rd.len('H') ? this.rd.len(n) / this.rd.len('H') : 1, d = this.nudge[n], a = GOD.from * k + d[0] - .12, z = GOD.to * k + d[1] + .25; return [n, a, z, (z - a) / (b.a1 - b.a0)] }
+  src(b) { const n = this.who(b); if (n === 'H') return ['H', b.a0, b.a1, 1]; const k = this.sized(b) ? this.rd.len(n) / this.rd.len('H') : 1, d = this.nudge[n], a = GOD.from * k + d[0] - .12, z = GOD.to * k + d[1] + .25; return [n, a, z, (z - a) / (b.a1 - b.a0)] }
+  spot(b, T) { const [n, a0, , k] = this.src(b); return [n, a0 + (Math.max(T, b.t0) - b.t0) * k] }
+  // each player waits at the next thing it has to say
+  prime() { const seen = {}; for (const b of BLOCKS) { if (b.t1 < this.T + .01) continue; const n = this.who(b); if (seen[n]) continue; seen[n] = 1; if (b === this.bk || !this.sized(b)) continue; if (n === 'H' && this.bk && this.who(this.bk) !== 'H' && !this.sure) continue; this.rd.aim(...this.spot(b, this.T)) } }
+  notes() { if (!this.rd || !Object.keys(this.rd.el).length) return; this.said = Object.keys(this.rd.el).map(n => [n, this.rd.tell(n)]); if (this.sub && this.rd.el.H?.heard && this.god !== 'H') this.said.push(['', 'The second reader was late, so Hays read God’s words.']) }
   // go to the start of the line that is nearest
-  seek(T) { const p = this.play; this.rd?.stop(); this.bk = null; if (p && this.voice) this.rd.wake(['H', this.god]); let b = 0; LINES.forEach((L, i) => { if (Math.abs(L.t0 - T) < Math.abs(LINES[b].t0 - T)) b = i }); const s = SHOTS.find(q => Math.abs(q.t0 - T) < 1.5); this.T = T < 2 ? 0 : s ? s.t0 : LINES[b].t0 - .05; this.l = -1; this.shot(1); this.h.time(this.T); this.V.dirty = 1; if (!p) this.words() }
+  seek(T) { const p = this.play; this.rd?.rest(); this.bk = null; this.sub = 0; let b = 0; LINES.forEach((L, i) => { if (Math.abs(L.t0 - T) < Math.abs(LINES[b].t0 - T)) b = i }); const s = SHOTS.find(q => Math.abs(q.t0 - T) < 1.5); this.T = T < 2 ? 0 : s ? s.t0 : LINES[b].t0 - .05; this.fresh(); this.l = -1; this.shot(1); this.h.time(this.T); this.V.dirty = 1; if (!p) this.words() }
   // one line on or back, for the arrow keys
   skip(d) { const L = d > 0 ? LINES.find(q => q.t0 > this.T + .3) : [...LINES].reverse().find(q => q.t0 < this.T - 1.2); this.seek(L ? L.t0 : d > 0 ? LONG - 1 : 0) }
-  setVoice(v) { this.voice = v && this.rd ? 1 : 0; this.bk = null; this.rd?.stop(); this.h.wait?.(0); if (v && this.play && this.rd) this.rd.wake(['H', this.god]) }
+  setVoice(v) { this.voice = v && this.rd ? 1 : 0; this.rd?.stop(); this.h.wait?.(0); this.fresh() }
   shot(now) { const i = SHOTS.findIndex(q => this.T < q.t1), s = SHOTS[i < 0 ? SHOTS.length - 1 : i]; if (s === this.s && !now) return s; const V = this.V; this.s = s; this.i = i; V.eo = V.ei = undefined
     this.day(); if (s.in) { V.story.off(); V.pv = 'first'; V.go(s.in[0], ...s.in[1]); V.ex = 1; this.home() } else { if (V.mode !== 'story') { V.setMode('story') } V.story.on(s.k, 1); V.far = 500 }
     V.ex = 1; return s }
   words() { const L = LINES.find(q => this.T >= q.t0 - .06 && this.T < q.t1 + .3); if (!L) return this.h.caption('', null); let c = L.c[0]; for (const q of L.c) if (this.T >= q.t - .06) c = q; this.h.caption(c.s, L) }
   step(dt) { if (!this.on) return; const V = this.V, now = performance.now(); if (!this.fake) { dt = Math.min(.5, (now - (this.now || now)) / 1000); this.now = now } // real time, also on a slow phone
-    if (this.play) { // the picture follows the reading, and waits for it when it is late
-      const b = this.voice ? BLOCKS.find(q => this.T >= q.t0 - .001 && this.T < q.t1 - .001) : null
-      if (!b) { const n = this.voice ? BLOCKS.find(q => q.t0 > this.T) : null; this.T = n ? Math.min(n.t0, this.T + dt) : this.T + dt; if (n) { if (this.sized(n)) { const [w, a] = this.src(n); this.rd.ready(w, a) } } }
-      else { const [n, a0, a1, k] = this.src(b); if (this.bk !== b && (this.sized(b) || this.wt > 8)) { this.bk = b; this.rd.to(n, a0 + (this.T - b.t0) * k) } const t = this.bk === b ? this.rd.at() : null
-        if (t === null) { this.wt = (this.wt || 0) + dt; if (this.wt > 1) this.h.wait?.(1) }
-        else if (t === -2) { this.pause(); this.h.stopped?.() }
-        else if (t < 0) { this.bk = null; this.h.wait?.(0); this.wt = 0; if (b.who === 'G' && this.god !== 'H') this.god = 'H'; else { this.rd.stop(); this.voice = 0; this.h.novoice?.() } }
-        else { this.wt = 0; this.h.wait?.(0); if (t >= a1) { this.T = b.t1; const i = BLOCKS.indexOf(b), x = BLOCKS[i + 1]; if (!x || x.t0 - b.t1 > .02 || x.who !== b.who) this.rd.stop(); const y = BLOCKS.slice(i + 1).find(q => q.who === b.who); if (y && this.sized(y)) { const [m, p] = this.src(y); this.rd.ready(m, p) } this.bk = null } else { const to = b.t0 + (t - a0) / k; this.T += dt; this.T += Math.abs(to - this.T) > .4 ? to - this.T : (to - this.T) * Math.min(1, dt * 5); this.T = Math.max(b.t0, Math.min(b.t1 - .002, this.T)) } } }
-      if (this.T >= LONG) { this.T = LONG; this.play = 0; this.rd?.stop(); this.h.end() } }
+    if (this.play) { if (this.voice) this.speak(dt); else this.T += dt
+      if (this.T >= LONG) { this.T = LONG; this.play = 0; this.notes(); this.rd?.stop(); this.h.end() } }
     const s = this.shot(), u = Math.max(0, Math.min(1, (this.T - s.t0) / (s.t1 - s.t0))), c = this.still ? .55 : soft(u); this.h.time(this.T); this.words(); V.dirty = 1
     // fades: short between shots, longer into a new part
-    const f = Math.min((this.T - s.t0) / (s.n ? .9 : .35), (s.t1 - this.T) / (s.tail ? 2.6 : .4)); this.h.fade(1 - ease(f)); this.h.part(s.n && this.T - s.t0 < (s.gap ?? 1.2) + 1.6 ? s.n : '')
+    const f = Math.min((this.T - s.t0) / (s.n ? .9 : .35), (s.t1 - this.T) / (s.tail ? 2.6 : .4)); this.h.fade(1 - ease(f)); this.h.part(s.n && this.T - s.t0 < Math.min(4, (s.gap ?? 1.2) + 1.6) ? s.n : '')
     if (s.in) { const [, a, b] = s.in, w = V.w; w.x = mix(a[0], b[0], c); w.y = mix(a[1], b[1], c); w.yaw = mix(a[2], b[2], c); w.pit = mix(a[3], b[3], c); V.lift = V.cv.clientHeight * .05 }
     else { const o = V.orb, q = s.a.map((x, i) => mix(x, s.b[i], c)), wide = V.asp > 1.1 ? .80 : 1; o.th = q[0]; o.ph = q[1]; o.r = q[2] * wide; o.t.set(q[3], q[4], q[5]); Object.assign(V.orbT, { th: o.th, ph: o.ph, r: o.r }); V.orbT.t.copy(o.t); V.lift = V.cv.clientHeight * .10
       const v = V.story.v; for (const k in s.d) { const x = s.d[k]; v[k] = typeof x === 'function' ? x(u) : mix(x[0], x[1], u) } v.door = s.door ? seg(u, ...s.door) : V.story.s.door; if (s.fam) this.walk(u * (s.t1 - s.t0)); V.story.herd?.forEach(h => h.visible = !!V.story.s.herd && !s.noah); if (s.noah) this.stand(u); this.water(s, u); V.story.apply() }
     this.mixer(s, u, dt) }
+  // the picture follows the reading. When a reading is late, it waits a few seconds at most, then goes on with captions until the voice is back
+  speak(dt) { const rd = this.rd, b = BLOCKS.find(q => this.T >= q.t0 - .001 && this.T < q.t1 - .001); this.prime(); rd.tick()
+    if (this.late) { // join again at the start of a line, once the reading is there
+      const L = this.late; if (L.t0 && this.T >= L.t0 - .04 && this.T < L.t0 + .3 && rd.near('H', L.at)) { this.late = null; this.bk = L.b; this.wt = 0; rd.to('H', L.at); this.T = L.t0; this.h.late?.(0); return }
+      if (!L.t0 || this.T > L.t0) { const q = LINES.find(x => x.t0 > this.T + 4); if (q) { L.b = BLOCKS.find(x => q.t0 >= x.t0 - .001 && q.t0 < x.t1); L.t0 = q.t0; L.at = this.spot(L.b, q.t0)[1] } else L.t0 = 1e9 } if (L.at) rd.aim('H', L.at); if (rd.el.H?.a.error || rd.el.H?.no) this.lose(); this.T += dt; return }
+    if (!b) { const n = BLOCKS.find(q => q.t0 > this.T); this.T = n ? Math.min(n.t0, this.T + dt) : this.T + dt; return }
+    const second = this.who(b) !== 'H', here = q => { const [n, at] = this.spot(q, this.T); return this.sized(q) && rd.near(n, at) && rd.ahead(n) > 3 }
+    // at the very start both readers may take a few seconds to arrive
+    if (b === BLOCKS[0] && this.bk !== b && this.T < b.t0 + .05) { const g = BLOCKS[1]; if (this.wt < 5 && !(here(b) && (this.who(g) === 'H' || here(g) || rd.el[this.god]?.a.error || rd.el[this.god]?.no)) && !rd.el.H?.a.error && !rd.el.H?.no) { this.wt += dt; rd.hurry = 1; if (this.wt > .8) this.h.wait?.(1); return } rd.hurry = 0; this.h.wait?.(0); if (this.wt >= 5 && !rd.near('H', this.spot(b, this.T)[1]) && !rd.el.H?.a.error && !rd.el.H?.no) return this.slow() }
+    if (this.bk !== b) { // a second reader has to be at his place already, or Hays goes on without a pause
+      const mid = this.T > b.t0 + .5; if (second) { const n = this.who(b); if (!here(b)) { this.wt += dt; if (rd.el[n]?.a.error || rd.el[n]?.no || this.wt > (mid ? 8 : 1)) { this.sub = 1; this.wt = 0 } else if (this.wt > 1.2) this.h.wait?.(1); return } }
+      this.bk = b; this.wt = 0; this.sure = 0; this.sp = 0; rd.to(...this.spot(b, this.T)) }
+    const [, a0, a1, k] = this.src(b), t = rd.at()
+    if (t === null) { this.wt += dt; if (this.wt > 1.2) this.h.wait?.(1); if (this.wt > (second ? 2.5 : 5)) { this.wt = 0; this.bk = null; rd.rest(); if (second) this.sub = 1; else this.slow() } }
+    else if (t === -2) { this.pause(); this.h.stopped?.() }
+    else if (t < 0) { this.bk = null; this.wt = 0; if (second) { this.sub = 1; rd.rest() } else this.lose() }
+    else { this.wt = 0; this.h.wait?.(0); if (second && !this.sure && (this.sp += dt) > 6 && rd.ahead(this.god) > 8) this.sure = 1
+      if (t >= a1) { this.T = b.t1; const x = BLOCKS[BLOCKS.indexOf(b) + 1]; this.bk = null; rd.rest(); if (x && x.t0 - b.t1 < .02 && this.who(x) === 'H' && this.sized(x)) rd.aim(...this.spot(x, x.t0)) }
+      else { const to = b.t0 + (t - a0) / k; this.T += dt; this.T += Math.abs(to - this.T) > .4 ? to - this.T : (to - this.T) * Math.min(1, dt * 5); this.T = Math.max(b.t0, Math.min(b.t1 - .002, this.T)) } } }
+  slow() { this.wt = 0; this.bk = null; this.rd.rest(); this.sub = 1; this.late = {}; this.notes(); this.h.wait?.(0); this.h.late?.(1) }
+  // no voice to be had at all
+  lose() { this.notes(); this.rd.stop(); this.voice = 0; this.late = null; this.h.wait?.(0); this.h.novoice?.() }
   // light and legs back to a still day outside
   day() { for (const I of this.V.story.fams || []) { const a = I.geometry.attributes.iD; for (let i = 0; i < I.count; i++) a.array.set([1, 1, 0, 0], i * 4); a.needsUpdate = true } }
   // all eight together on the upper deck, by lamplight
