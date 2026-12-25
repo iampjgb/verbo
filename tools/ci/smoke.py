@@ -265,7 +265,7 @@ with sync_playwright() as pw:
   pg=lambda:p.locator('.page:visible').last
   lib('^People and places');tap('people',pg().locator('.tpaz').filter(has_text='Abigail'),'Abigail','^Open full profile$')
   tap('well known',pg().locator('.ppf').filter(has_text='David'),'David','^Open full profile$')
-  tap('a person without an article',pg().locator('.tpaz').filter(has_text='Abagtha'),'Abagtha','^Open full profile$',('^Eunuch',))
+  tap('a person without an article',pg().locator('.tpaz').filter(has_text='Son of Gideon, king of Shechem'),'Abimelech','^Open full profile$',('^Son of Gideon, king of Shechem',))
   pg().get_by_role('button',name='Places',exact=True).click();tap('places',pg().locator('.tpaz').nth(5),'Place','^Open (full )?profile$')
   lib('^Events');tap('events',pg().locator('.evr').filter(has_text='Cain kills Abel'),'Cain kills Abel','^Open full page$',('^about 3875 BC$','^Eden$','First verse','^Genesis 4:1$','And Adam had relations'))
   lib('^Things');tap('things',pg().locator('.throw').filter(has_text='Anchor'),'Anchor','^Open full page$',('Key verses|In John',))
@@ -280,21 +280,23 @@ with sync_playwright() as pw:
   lib('^Highlights')
   hl=p.get_by_role('button',name=re.compile('^John 3:16 . ')).last;hl.wait_for();hl.click();d=dlg.filter(has_text='John 3:16').first;d.wait_for();d.get_by_role('button',name='Open in Bible').wait_for();p.go_back();p.wait_for_timeout(300);assert hl.is_visible() and not dlg.count();print('DRAWER',theme,width,ts,'highlights',flush=True)
   for _ in range(3):
-   if p.locator('.page:visible').count(): p.locator('.page:visible').last.get_by_role('button',name=re.compile('^Back')).first.click();p.wait_for_timeout(400)
-  nav=p.get_by_role('navigation',name='Main').last
-  nav.get_by_role('button',name='Journal',exact=True).click();v=p.locator('.dvtoday .dvq:visible');v.click();dlg.get_by_role('button',name='Open in Bible').wait_for();p.go_back();p.wait_for_timeout(300);assert v.is_visible() and not dlg.count();print('DRAWER',theme,width,ts,'journal',flush=True)
-  nav.get_by_role('button',name='Search',exact=True).click();q=p.locator('input[type=search]:visible, [role=searchbox]:visible').first;q.fill('Nicodemus');q.press('Enter');p.wait_for_timeout(800)
-  tap('search person',p.get_by_role('region',name='People').get_by_role('button',name=re.compile('^Joseph .of Arimathea')),'Joseph (of Arimathea)','^Open full profile$')
-  tap('search event',p.get_by_role('region',name='Events').get_by_role('button',name=re.compile('^Jesus and Nicodemus')),'Jesus and Nicodemus','^Open full page$',('^Jerusalem$',))
-  assert q.input_value()=='Nicodemus'
-  if theme=='paper':
-   # the photo of a place fills the drawer, with its credit under it
-   dlg_ev=p.get_by_role('region',name='Events').get_by_role('button',name=re.compile('^Jesus and Nicodemus'));dlg_ev.click();dlg.get_by_text('Jerusalem',exact=True).first.click()
-   f=p.locator('.lkpic.lkpl:visible');f.wait_for();fb=f.bounding_box();im=f.locator('img').bounding_box();cap=f.locator('figcaption').bounding_box()
-   assert abs(fb['width']-im['width'])<2 and cap['y']>=im['y']+im['height'],(fb,im,cap);assert f.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
-   p.go_back();p.wait_for_timeout(200);p.go_back();p.wait_for_timeout(200);assert not dlg.count()
-   p.get_by_role('region',name='People').get_by_role('button',name=re.compile('^Joseph .of Arimathea')).click();dlg.get_by_role('button',name='Open full profile').last.click();p.get_by_role('button',name=re.compile('^First mention')).wait_for()
-   assert not p.get_by_text('1 Samuel 1:19',exact=True).count(),'Joseph of Arimathea still has a verse about Ramah';print('Place photo and key verse are right',flush=True)
+   if not p.get_by_role('navigation',name='Main').count(): p.go_back();p.wait_for_timeout(500)
+  try:
+   nav=p.get_by_role('navigation',name='Main').last
+   nav.get_by_role('button',name='Journal',exact=True).click();v=p.locator('.dvtoday .dvq:visible');v.click();dlg.get_by_role('button',name='Open in Bible').wait_for();p.go_back();p.wait_for_timeout(300);assert v.is_visible() and not dlg.count();print('DRAWER',theme,width,ts,'journal',flush=True)
+   nav.get_by_role('button',name='Search',exact=True).click();q=p.locator('input[type=search]:visible, [role=searchbox]:visible').first;q.fill('Nicodemus');q.press('Enter');p.wait_for_timeout(800)
+   tap('search person',p.get_by_role('region',name='People').get_by_role('button',name=re.compile('^Joseph .of Arimathea')),'Joseph (of Arimathea)','^Open full profile$')
+   tap('search event',p.get_by_role('region',name='Events').get_by_role('button',name=re.compile('^Jesus and Nicodemus')),'Jesus and Nicodemus','^Open full page$',('^Jerusalem$',))
+   assert q.input_value()=='Nicodemus'
+   if theme=='paper':
+    # the photo of a place fills the drawer, with its credit under it
+    dlg_ev=p.get_by_role('region',name='Events').get_by_role('button',name=re.compile('^Jesus and Nicodemus'));dlg_ev.click();dlg.get_by_text('Jerusalem',exact=True).first.click()
+    f=p.locator('.lkpic.lkpl:visible');f.wait_for();fb=f.bounding_box();im=f.locator('img').bounding_box();cap=f.locator('figcaption').bounding_box()
+    assert abs(fb['width']-im['width'])<2 and cap['y']>=im['y']+im['height'],(fb,im,cap);assert f.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
+    p.go_back();p.wait_for_timeout(200);p.go_back();p.wait_for_timeout(200);assert not dlg.count()
+    p.get_by_role('region',name='People').get_by_role('button',name=re.compile('^Joseph .of Arimathea')).click();dlg.get_by_role('button',name='Open full profile').last.click();p.get_by_role('button',name=re.compile('^First mention')).wait_for()
+    assert not p.get_by_text('1 Samuel 1:19',exact=True).count(),'Joseph of Arimathea still has a verse about Ramah';print('Place photo and key verse are right',flush=True)
+  except Exception as e: drawer_errors.append((theme,width,ts,'journal, search or photo'));print('DRAWER FAILED',theme,width,ts,'journal, search or photo',str(e)[:900].replace('\n',' '),p.locator('button:visible').evaluate_all('l=>l.slice(0,25).map(b=>b.getAttribute("aria-label")||b.textContent)'),flush=True)
   c.close()
  lists('paper',390)
  lists('dark',390,motion='no-preference')

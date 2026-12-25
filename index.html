@@ -10754,7 +10754,7 @@ class Component extends DCLogic {
   nedFactPut(id){
     const fx = this._fx; if (!fx) return null; const f = fx.list[this._fxIx[id]]; if (!f) return null;
     if (!this._fxFrozen) { try { entRx(); } catch (x) {} this._fxFrozen = true; }
-    if (!D.facts[id]) D.facts[id] = { kind: f.kind, name: f.name, paras: [f.desc || this.whoOf(f) || f.name + ' appears in ' + f.count + (f.count === 1 ? ' verse.' : ' verses.')] };
+    if (!D.facts[id]) D.facts[id] = { kind: f.kind, name: f.name, paras: [f.desc || f.who || f.name + ' appears in ' + f.count + (f.count === 1 ? ' verse.' : ' verses.')] };
     return f;
   }
   get NED_AUTH(){ const R = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; }; return { 'John the Apostle': [42, 61, 62, 63, 65], 'Paul': R(44, 56), 'Peter': [59, 60], 'Simon Peter': [59, 60], 'Moses': R(0, 4), 'David': [18], 'Solomon': [19, 20, 21], 'Luke': [41, 43], 'John Mark': [40], 'Mark': [40], 'Matthew': [39], 'James (Brother of Jesus)': [58], 'Jude': [64], 'Isaiah': [22], 'Jeremiah': [23, 24], 'Ezekiel': [25], 'Daniel': [26] }; }
