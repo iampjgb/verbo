@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-273-feel",
+   "date": "2026-12-25",
+   "title": "Smoother, and easier to tap",
+   "items": [
+    "Every drawer now rises from the bottom and slides back down when you close it.",
+    "Movements share three speeds and one style, so the app feels the same everywhere.",
+    "Vibration means something: one tap when a thing is saved, two when it fails. The bottom bar is quiet.",
+    "Small buttons, switches and chips are easier to tap. They look the same.",
+    "Messages stay long enough to read, and Undo stays longer."
+   ]
+  },
+  {
    "v": "v3-proto-273-ark3d",
    "date": "2026-12-25",
    "title": "Walk through Noah’s ark in 3D",
