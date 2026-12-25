@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-285-wars",
+   "date": "2026-12-25",
+   "title": "Wars of the Jews, by Josephus",
+   "items": [
+    "Library, Classics: how Rome took Jerusalem and burned the temple in AD 70, by a Jewish historian who was there. All 7 books, 0.6 MB",
+    "It downloads when you open or save it, and then works offline",
+    "Tap a note number and the translator’s note opens in a drawer. This now also works in EPUB books you add that keep their notes the standard way"
+   ]
+  },
+  {
    "v": "v3-proto-284-wide2",
    "date": "2026-12-25",
    "title": "More room on tablets and desktops",
