@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-269-ark3d",
+   "date": "2026-12-25",
+   "title": "Walk through Noah’s ark in 3D",
+   "items": [
+    "Open Things, then Ark, ship, and tap Explore the ark in 3D. You can also search for Noah’s ark in 3D.",
+    "See it as a plain box or as a ship. Both have the size Genesis 6:15 gives.",
+    "Turn it around, cut it open, or walk up the ramp and through all three decks.",
+    "Tap any part to see its verse in Genesis, and what the text doesn’t say.",
+    "It downloads only when you open it, about 4 MB, and then works offline."
+   ]
+  },
+  {
    "v": "v3-proto-268-follow",
    "date": "2026-12-25",
    "title": "Verbo can follow your phone, and safer backups",

@@ -1,0 +1,37 @@
+.ak{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#9db4c8;font-family:Inter,system-ui,sans-serif;color:var(--ink,#1C1D1A);-webkit-user-select:none;user-select:none}
+.ak *{box-sizing:border-box}
+.ak canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0}
+.ak button{font:inherit;color:inherit;cursor:pointer}
+.ak-b{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.ak-b>*{pointer-events:auto}
+.ak-seg{display:flex;background:var(--chip,#CACCC6);border-radius:999px;padding:4px;gap:4px;box-shadow:0 2px 14px rgba(0,0,0,.22);max-width:520px;width:100%;margin:0 auto}
+.ak-seg button{flex:1 1 0;min-height:44px;border:0;border-radius:999px;font-size:14px;font-weight:600;background:transparent;padding:0 6px;white-space:nowrap}
+.ak .ak-seg button[aria-pressed=true]{background:var(--surface,#EFF1EA);box-shadow:inset 0 0 0 1.5px var(--ink,#1C1D1A)}
+.ak-row{display:flex;gap:8px;justify-content:center;align-items:flex-end}
+.ak-ch{min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--line,#B4B6B0);background:var(--surface,#EFF1EA);font-size:14px;font-weight:500;white-space:nowrap}
+.ak .ak-ch[aria-pressed=true]{background:var(--primary,#262823);color:var(--on-primary,#EFF1EA);border-color:transparent;font-weight:600}
+.ak-pad{position:absolute;left:16px;bottom:calc(140px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:rgba(239,241,234,.20);border:1.5px solid rgba(239,241,234,.55);touch-action:none}
+.ak-pad i{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:rgba(239,241,234,.88);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ak-tip{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:calc(100% - 28px);background:rgba(28,29,26,.80);color:#F2F3EE;border-radius:14px;padding:9px 14px;font-size:14px;line-height:1.4;text-align:center;width:max-content;transition:opacity .3s;pointer-events:none}
+.ak-tip[hidden]{display:block;opacity:0}
+.ak-sh{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--surface,#EFF1EA);border-radius:24px 24px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.28);z-index:5;max-height:66%;display:flex;flex-direction:column;animation:akup .22s ease-out}
+@keyframes akup{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.ak-sh{animation:none}}
+.ak-sh[hidden]{display:none}
+.ak-g{width:44px;height:5px;border-radius:3px;background:#777;opacity:.4;margin:9px auto 2px;flex:none}
+.ak-in{padding:8px 20px calc(20px + env(safe-area-inset-bottom));overflow:auto;font-size:15px;line-height:1.6}
+.ak-hd{display:flex;align-items:center;gap:10px;min-height:44px}
+.ak-hd h3{font:600 17px/1.3 Inter,system-ui,sans-serif;margin:0;flex:1}
+.ak-x{width:44px;height:44px;border:0;background:none;font-size:22px!important;margin-right:-10px;border-radius:50%}
+.ak-pill{font-size:13px;font-weight:600;border-radius:999px;padding:4px 11px;background:var(--chip,#CACCC6)}
+.ak-pill.no{background:transparent;border:1px dashed currentColor;opacity:.85}
+.ak-v{margin:8px 0 0}.ak-v b{display:block;font-weight:600;font-size:15px}.ak-v span{font:400 16px/1.55 Literata,Georgia,serif;-webkit-user-select:text;user-select:text}
+.ak-in p{margin:10px 0 0}.ak-no{border-top:1px solid var(--line,#B4B6B0);padding-top:10px;margin-top:14px!important}.ak-no b{font-weight:600}
+.ak-rd{min-height:44px;margin-top:14px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink,#1C1D1A);background:none;font-weight:600!important;font-size:14px!important}
+.ak-ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#cfd6da;color:#1C1D1A;font-size:15px;z-index:4}
+.ak-ld[hidden]{display:none}.ak-ld div{width:190px;height:6px;border-radius:3px;background:rgba(0,0,0,.14);overflow:hidden}.ak-ld i{display:block;height:100%;width:0;background:#262823}
+:focus-visible{outline:2px solid var(--ink,#1C1D1A);outline-offset:2px}
+.ak .ak-sw{z-index:5;position:absolute;top:12px;left:50%;transform:translateX(-50%);width:auto}.ak .ak-sw button{padding:0 22px}
+.ak-tip.lo{top:76px}
+.ak-ld button[hidden]{display:none}.ak-ld span{padding:0 30px;text-align:center;line-height:1.5}
+.ak-g{touch-action:none}.ak-hd{touch-action:none}
