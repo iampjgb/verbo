@@ -160,7 +160,6 @@ with sync_playwright() as pw:
  c.close()
  # Books: code in an added file or in a backup never runs, and the text still shows.
  c,p=init(b)
- p.on('dialog',lambda d:d.accept())
  body=lambda t:re.compile(re.escape(t))
  def openbook(title,says):
   p.get_by_role('button',name=re.compile('^'+re.escape(title))).last.click()
@@ -179,15 +178,17 @@ with sync_playwright() as pw:
   'secs':[{'title':'One','txt':'Kept text','e':False,'refs':[],'ents':[],'parts':['<p>Kept text<sup><a class="ufn" href="#" data-h="Note text&lt;img src=x onerror=&quot;window.__qaRan=1&quot;&gt;">1</a></sup></p><p><img src="x" onerror="window.__qaRan=1"></p>']}]}
  backup={'app':'verbo','kind':'backup','v':1,'meta':{'libUser':[{'id':'uqa1','user':True,'work':True,'title':'QA backup book','type':'Books','tag':'EPUB','sub':'QA','size':'1 KB'}],'notes':[{'id':'nqa1','title':'QA restored note','html':'<p>Hello</p>','body':'Hello','createdAt':1,'updatedAt':1}]},'works':{'uqa1':work},
   'local':{'verbo-read':json.dumps({'hl':{'Psalms 23:1':'y'},'marks':{},'book':'John','ch':3,'v':1})}}
- reloadhome(p)
+ c.close();c,p=init(b);p.on('dialog',lambda d:d.accept())
  p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click()
  with p.expect_navigation(timeout=30000):
   p.locator('#vb-in-restore').set_input_files({'name':'qa.json','mimeType':'application/json','buffer':json.dumps(backup).encode()})
  p.locator('.hqx .hqc, .page, .rinf').first.wait_for();p.wait_for_timeout(1500)
  assert p.evaluate("JSON.parse(localStorage.getItem('verbo-read')).hl['Psalms 23:1']")=='y'
- done=p.get_by_role('dialog').get_by_role('button',name=re.compile('^(Done|Close)$'))
- if done.count(): done.last.click();p.wait_for_timeout(500)
- if not p.locator('.hqx .hqc').count(): p.get_by_role('button',name='Home',exact=True).last.click()
+ for _ in range(5):
+  if p.locator('.hqx .hqc').count() and not p.locator('[role=dialog]:visible').count(): break
+  out=p.get_by_role('button',name=re.compile('^(Done|Close|Back)$'))
+  if out.count(): out.last.click()
+  p.wait_for_timeout(600)
  p.get_by_role('button',name='Library',exact=True).last.click()
  openbook('QA backup book','Kept text')
  p.locator('#ur-html a.ufn').click()
