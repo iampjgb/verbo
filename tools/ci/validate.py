@@ -78,4 +78,19 @@ with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / f'script-{i}.js'
         path.write_text(source, encoding='utf-8')
         subprocess.run(['node', '--check', str(path)], check=True)
+# One screen value set by two methods: the later one wins without a word (Home's Getting started once blanked the family tree)
+SHARED = {'closeOverlay', 'gs_refT', 'planBanner', 'plansMine', 'stThG', 'tlWait'}
+cut = html.index('<script type="text/x-dc"')
+shown = set(re.findall(r'\{\{ (\w+) \}\}', html[:cut])) - SHARED
+method, setby = '', {}
+for line in html[cut:].split('\n'):
+    m = re.match(r'  (?:async )?([A-Za-z_]\w*)\([^)]*\)\s*\{', line)
+    if m and m.group(1) not in ('if', 'for', 'while', 'switch', 'catch'):
+        method = {'msVals': 'mnVals'}.get(m.group(1), m.group(1))
+    for name in re.findall(r'(?<![\w.$])[Ro]\.([A-Za-z_]\w*)\s*=(?!=)', line):
+        if name in shown:
+            setby.setdefault(name, set()).add(method)
+twice = {k: sorted(v) for k, v in setby.items() if len(v) > 1}
+assert not twice, f'Set by two methods, so one hides the other. Rename one: {twice}'
+subprocess.run(['node', str(ROOT / 'tools/ci/unit.mjs')], check=True)
 print(f'PASS: {version}; {len(parser.scripts)} inline scripts, SW and support JS, version, manifest, cached shell files and core JSON')
