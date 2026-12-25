@@ -5,6 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from tempfile import TemporaryDirectory
 from threading import Thread
+import json
 import os
 import re
 
@@ -149,6 +150,69 @@ with sync_playwright() as pw:
  e.get_by_role('switch',name='Show Recent').click()
  assert e.get_by_role('switch',name='Show Recent').get_attribute('aria-checked')=='false'
  print('Storage failures do not claim success; retries work',flush=True)
+ c.close()
+ # The family tree draws, also while Getting started is still on Home.
+ c,p=init(b)
+ p.get_by_role('button',name='Library',exact=True).last.click()
+ p.get_by_role('button',name=re.compile('^Genealogy')).first.click()
+ p.locator('.gtv .gtc button').first.wait_for(timeout=30000)
+ print('Genealogy tree draws',flush=True)
+ c.close()
+ # Books: code in an added file or in a backup never runs, and the text still shows.
+ c,p=init(b)
+ p.on('dialog',lambda d:d.accept())
+ body=lambda t:re.compile(re.escape(t))
+ def openbook(title,says):
+  p.get_by_role('button',name=re.compile('^'+re.escape(title))).last.click()
+  p.get_by_role('dialog').get_by_role('button',name='Open',exact=True).click()
+  p.locator('#ur-html').get_by_text(body(says)).first.wait_for()
+  p.wait_for_timeout(600)
+  assert p.evaluate("window.__qaRan===undefined"),'Code in a book ran: '+title
+  assert p.locator('#ur-html').evaluate("e=>[...e.querySelectorAll('*')].every(x=>[...x.attributes].every(a=>!/^on/i.test(a.name)))"),title
+ p.get_by_role('button',name='Library',exact=True).last.click()
+ p.get_by_role('button',name='New',exact=True).last.click()
+ p.locator('.vri').filter(has_text='Add a file').click()
+ p.locator('#vb-in-doc').set_input_files({'name':'qa-book.md','mimeType':'text/markdown','buffer':b'# QA book\n\nGrace and *peace*.\n\n[Link](https://example.com/"onfocus="window.__qaRan=1"autofocus="1"tabindex="0) end'})
+ p.get_by_role('button',name=re.compile('^qa-book')).last.wait_for()
+ openbook('qa-book','Grace and')
+ work={'eng':4,'clean':2,'title':'QA backup book','author':'','cover':None,'nimg':1,'ntab':0,'nsec':1,'order':[0],'toc':[{'t':'One','sec':0,'id':'','lvl':0}],
+  'secs':[{'title':'One','txt':'Kept text','e':False,'refs':[],'ents':[],'parts':['<p>Kept text<sup><a class="ufn" href="#" data-h="Note text&lt;img src=x onerror=&quot;window.__qaRan=1&quot;&gt;">1</a></sup></p><p><img src="x" onerror="window.__qaRan=1"></p>']}]}
+ backup={'app':'verbo','kind':'backup','v':1,'meta':{'libUser':[{'id':'uqa1','user':True,'work':True,'title':'QA backup book','type':'Books','tag':'EPUB','sub':'QA','size':'1 KB'}],'notes':[{'id':'nqa1','title':'QA restored note','html':'<p>Hello</p>','body':'Hello','createdAt':1,'updatedAt':1}]},'works':{'uqa1':work},
+  'local':{'verbo-read':json.dumps({'hl':{'Psalms 23:1':'y'},'marks':{},'book':'John','ch':3,'v':1})}}
+ reloadhome(p)
+ p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click()
+ with p.expect_navigation(timeout=30000):
+  p.locator('#vb-in-restore').set_input_files({'name':'qa.json','mimeType':'application/json','buffer':json.dumps(backup).encode()})
+ p.locator('.hqx .hqc, .page, .rinf').first.wait_for();p.wait_for_timeout(1500)
+ assert p.evaluate("JSON.parse(localStorage.getItem('verbo-read')).hl['Psalms 23:1']")=='y'
+ done=p.get_by_role('dialog').get_by_role('button',name=re.compile('^(Done|Close)$'))
+ if done.count(): done.last.click();p.wait_for_timeout(500)
+ if not p.locator('.hqx .hqc').count(): p.get_by_role('button',name='Home',exact=True).last.click()
+ p.get_by_role('button',name='Library',exact=True).last.click()
+ openbook('QA backup book','Kept text')
+ p.locator('#ur-html a.ufn').click()
+ p.get_by_role('dialog').get_by_text('Note text').first.wait_for();p.wait_for_timeout(400)
+ assert p.evaluate("window.__qaRan===undefined"),'Code in a footnote ran'
+ print('Added book and restored backup: no code runs, text, note and highlights are there',flush=True)
+ c.close()
+ # Two windows of one person: neither undoes the other's highlights. A full phone says so and saves later.
+ c,p=init(b);p2=c.new_page();p2.set_default_timeout(12000);p2.on('pageerror',lambda e:page_errors.append(str(e)))
+ def reader(q):
+  q.get_by_role('button',name='Read',exact=True).last.click();q.locator('.rtop').wait_for();q.get_by_role('button',name=re.compile('^16For God so loved')).first.wait_for()
+ def mark(q,start):
+  q.get_by_role('button',name=re.compile('^'+start)).first.dispatch_event('click');q.locator('.vbdot').first.click();q.wait_for_timeout(500);q.keyboard.press('Escape');q.wait_for_timeout(300)
+ hl="Object.keys(JSON.parse(localStorage.getItem('verbo-read')).hl)"
+ p2.add_init_script("localStorage.setItem('verbo-welcomed','1');");p2.goto(URL,wait_until='domcontentloaded');p2.locator('.hqx .hqc').wait_for();p2.locator('.hqtab').first.wait_for()
+ reader(p);reader(p2)
+ mark(p2,'17For God did not');assert 'John 3:17' in p2.evaluate(hl),p2.evaluate(hl)
+ p.locator('.rscroll').evaluate("e=>{e.scrollTop+=900}");p.wait_for_timeout(600)
+ mark(p,'19And this is')
+ both=p.evaluate(hl);assert 'John 3:17' in both and 'John 3:19' in both,both
+ p.evaluate("""() => { window.__qaQuota=true; const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__qaQuota&&k==='verbo-read')throw new DOMException('QA quota','QuotaExceededError');return set.call(this,k,v)}; }""")
+ mark(p,'20Everyone who does');p.get_by_text(re.compile('^Not saved yet')).first.wait_for()
+ assert 'John 3:20' not in p.evaluate(hl)
+ p.evaluate('window.__qaQuota=false');p.wait_for_function(hl+".includes('John 3:20')",timeout=20000)
+ print('Two windows keep both highlights; a full phone says so and saves later',flush=True)
  c.close()
  # Run with the real service worker, not an interception or mock. Read an
  # actual locally-cached chapter after going offline and reload the app.

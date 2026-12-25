@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-286-safe",
+   "date": "2026-12-25",
+   "title": "Safer books and highlights",
+   "items": [
+    "The family tree in Genealogy draws again",
+    "Books you add, and books from a backup, are checked and cleaned before they open",
+    "With Verbo open in two windows, highlights, bookmarks, tags and books from both are kept",
+    "If your phone is full, Verbo says so, keeps trying, and tells you when it is saved"
+   ]
+  },
+  {
    "v": "v3-proto-285-wars",
    "date": "2026-12-25",
    "title": "Wars of the Jews, by Josephus",
