@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-274-mark3d",
+   "date": "2026-12-25",
+   "title": "See what has a 3D view",
+   "items": [
+    "A small 3D view mark now shows beside Noah’s ark and the flood events in Things, Events, search, word look-up, Media and the verse drawer.",
+    "Noah, his family, Ararat, the flood events and topics like Flood have a See the ark in 3D button. It opens the ark at the right verse."
+   ]
+  },
+  {
    "v": "v3-proto-273-ark3d",
    "date": "2026-12-25",
    "title": "Walk through Noah’s ark in 3D",
