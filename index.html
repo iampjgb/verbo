@@ -3117,10 +3117,10 @@ const AU_CODE = ['Gen','Exo','Lev','Num','Deu','Jos','Jdg','Rut','1Sa','2Sa','1K
 const AU_CACHE = 'verbo-audio-opq';
 const AUT = {};
 function auBi(b){ return D.books.findIndex(x => x[0] === b); }
-// three readers of the BSB recording, each in its own folder with its own letter at the end of the file name
+// three readers of the BSB recording, each in its own folder. Hays' and Gilbert's file names end in a letter, Souer's don't
 const AU_NAR = [['H', 'hays', 'Hays'], ['S', 'souer', 'Souer'], ['G', 'gilbert', 'Gilbert']];
 let AU_PREF = { nar: 'H', tts: '' }; try { const j = JSON.parse(localStorage.getItem('verbo-audio') || 'null'); if (j) AU_PREF = { nar: AU_NAR.some(x => x[0] === j.nar) ? j.nar : 'H', tts: String(j.tts || '') }; } catch (e) {}
-function auUrl(b, c, nar){ const i = auBi(b), n = AU_NAR.find(x => x[0] === (nar || AU_PREF.nar)) || AU_NAR[0]; return i < 0 ? '' : 'https://openbible.com/audio/' + n[1] + '/BSB_' + String(i + 1).padStart(2, '0') + '_' + AU_CODE[i] + '_' + String(c).padStart(3, '0') + '_' + n[0] + '.mp3'; }
+function auUrl(b, c, nar){ const i = auBi(b), n = AU_NAR.find(x => x[0] === (nar || AU_PREF.nar)) || AU_NAR[0]; return i < 0 ? '' : 'https://openbible.com/audio/' + n[1] + '/BSB_' + String(i + 1).padStart(2, '0') + '_' + AU_CODE[i] + '_' + String(c).padStart(3, '0') + (n[0] === 'S' ? '' : '_' + n[0]) + '.mp3'; }
 function auTimes(b){ const i = auBi(b); if (i < 0) return Promise.resolve(null); if (AUT[i]) return AUT[i]; AUT[i] = fetch('data/audio/' + i + '.json').then(r => r.ok ? r.json() : null).catch(() => { AUT[i] = null; return null; }); return AUT[i]; }
 function auClock(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
 // ---------- tabs for any page ----------
@@ -6700,7 +6700,8 @@ class Component extends DCLogic {
     g.globalCompositeOperation = 'destination-over'; g.fillStyle = bg; g.fillRect(0, 0, W, W);
     try { return { src: c.toDataURL('image/png'), n: n }; } catch (e) { return null; }
   }
-  async auSaved(){ const s = this.state, k = s.book + '|' + s.ch; let on = false; try { const c = await caches.open(AU_CACHE); on = !!(await c.match(auUrl(s.book, s.ch))); } catch (e) {} this.setState({ auHave: Object.assign({}, this.state.auHave || {}, { [k]: on }) }); }
+  async auSaved(){ const s = this.state, k = s.book + '|' + s.ch; let on = false; try { const c = await caches.open(AU_CACHE); if (!this._auOld) { this._auOld = 1; for (const r of await c.keys()) if (/\/souer\/.*_S\.mp3/.test(r.url)) await c.delete(r); } // saved under a name the site never had, so they hold no sound
+    on = !!(await c.match(auUrl(s.book, s.ch))); } catch (e) {} this.setState({ auHave: Object.assign({}, this.state.auHave || {}, { [k]: on }) }); }
   async auDownload(){
     const s = this.state, k = s.book + '|' + s.ch, url = auUrl(s.book, s.ch);
     if ((s.auHave || {})[k]) { try { const c = await caches.open(AU_CACHE); await c.delete(url); } catch (e) {} this.setState({ auHave: Object.assign({}, s.auHave, { [k]: false }) }); this.toast('Removed ' + s.book + ' ' + s.ch + ' audio from this phone'); return; }
@@ -7276,7 +7277,7 @@ class Component extends DCLogic {
     if (T === 'pics') { const C = s.mdC || 'all', q = String(s.mdQ || '').trim().toLowerCase(), N = s.mdN || 60; o.mdCats = [['all', 'All'], ['p', 'People'], ['e', 'Events'], ['l', 'Places'], ['t', 'Things']].map(c => ({ n: c[1], p: C === c[0] ? 'true' : 'false', bg: C === c[0] ? 'var(--raised)' : 'transparent', fg: C === c[0] ? 'var(--ink)' : 'var(--muted)', go: () => this.setState({ mdC: c[0], mdN: 60 }) }));
       const L = A ? A.filter(x => (C === 'all' || x.c === C) && (!q || (x.t + ' ' + (x.d || '') + ' ' + (x.r ? x.r[0] + ' ' + x.r[1] : '')).toLowerCase().indexOf(q) >= 0)) : [], ix = L.map(x => x.i); o.mdCount = A ? L.length.toLocaleString('en-US') + (L.length === 1 ? ' picture' : ' pictures') : 'Loading\u2026'; o.mdMore = L.length > N; o.mdMoreGo = () => this.setState({ mdN: N + 90 });
       o.mdGrid = L.slice(0, N).map((x, k) => ({ th: x.th, c: x.c, v3: x.thing != null && !!v3Of('thing', (this.thData().l[x.thing] || {}).t), a: x.t + (x.r ? ', ' + x.r[0] + ' ' + x.r[1] : ''), set: null, go: () => this.push('mview', { mv: { l: ix, k: k } }) })); }
-    if (T === 'snd') { if (!this._mdAu) { this._mdAu = 1; (async () => { let l = []; try { const c = await caches.open(AU_CACHE); l = (await c.keys()).map(r => /BSB_(\d+)_\w+_(\d+)_\w\.mp3/.exec(r.url)).filter(Boolean).map(m => [+m[1] - 1, +m[2]]); } catch (e) {} this.setState({ mdSv: l }); })(); }
+    if (T === 'snd') { if (!this._mdAu) { this._mdAu = 1; (async () => { let l = []; try { const c = await caches.open(AU_CACHE); l = (await c.keys()).map(r => /BSB_(\d+)_\w+_(\d+)(?:_\w)?\.mp3/.exec(r.url)).filter(Boolean).map(m => [+m[1] - 1, +m[2]]); } catch (e) {} this.setState({ mdSv: l }); })(); }
       const sv = Array.from(new Set((s.mdSv || []).map(x => x.join('.')))).map(x => x.split('.').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]); o.mdBible = [{ n: 'Listen to ' + s.book + ' ' + s.ch, s: 'Berean Standard Bible', go: () => this.push('player') }].concat(sv.slice(0, 80).map(x => ({ n: D.books[x[0]][0] + ' ' + x[1], s: 'Saved on this phone', go: () => { this.openPassage(D.books[x[0]][0], x[1]); this.push('player'); } }))); if (M.aud.length) o.mdLists.push({ t: 'Recordings in your notes', p: rows(M.aud, 'Voice recording') }); }
     else this._mdAu = 0;
     o.mdVid = T === 'vid'; o.vdRows = o.mdVid ? this.vdAll().map(v => this.vdRow(v)) : []; o.vdNone = o.mdVid && !o.vdRows.length; o.vdAddGo = () => this.vdOpen();
