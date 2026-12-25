@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-287-drawer",
+   "date": "2026-12-25",
+   "title": "Lists open the drawer first",
+   "items": [
+    "People, places, events, topics, things, maps, most used words and the concordance: tap a row and the drawer opens over your list. Its button opens the full page",
+    "Search does the same for people, places and events, and the Journal, highlights, bookmarks and tags do it for verses",
+    "The event drawer now shows when, where and the first verse. Maps and words have a drawer of their own",
+    "Photos of places fill the drawer again, and Joseph of Arimathea no longer has a verse about another place"
+   ]
+  },
+  {
    "v": "v3-proto-286-safe",
    "date": "2026-12-25",
    "title": "Safer books and highlights",
