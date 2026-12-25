@@ -13,3 +13,4 @@ Everything here is made by these scripts. No outside models, photos or textures 
 `src/ark-story.js` holds the 26 stops from Genesis 6:5 to 9:17 and draws the sea, rain, mountains, altar and rainbow. `src/ark-town.js` draws the village of Genesis 6:5 and 6:11. `src/ark-life.js` draws animals and people, `src/ark-marks.js` the landmarks, `src/ark-plan.js` the deck map and `src/ark-sound.js` makes the sounds.
 `src/ark-view.js` draws and walks, `src/ark-ui.js` holds the buttons and the drawer.
 Make `out` and `tex` first (`mkdir out tex`); they, and `node_modules`, are not kept in the repository.
+`python3 filmvoice.py HAYS SOUER` (pip `pocketsphinx`, and `ffmpeg`) makes the voice of the flood film from the two BSB recordings of Genesis 7 and writes `src/film-times.js`.

@@ -1,123 +1,56 @@
-// The flood as a short film, drawn live. Words: Genesis 7:1-4 and 7:11-24, Berean Standard Bible, every word.
-// The voices are the public domain BSB recordings that Listen plays. Barry Hays reads the story; a second reader has God's words.
+// The flood as a short film, drawn live. The words, times and shots are in film-cues.js.
+// The voice is one file, data/ark/film1.mp3, joined by filmvoice.py from the public domain BSB recordings. Its clock is the film's clock.
 import * as THREE from 'three'
 import { GEN } from './genesis.js'
 import { NAMES } from './ark-life.js'
-// | splits a caption. The numbers are seconds in Hays' reading: where each caption starts, then where the verse ends. They were
-// measured word by word (github.com/BSB-publishing/bsb-align, MIT), but three are estimates: 18.35 and 20.3 in verse 2 and 25.72 in verse 3
-const V_ = {
-  1: [[4.22, 6.22, 9.42, 12.68], 'Then the LORD said to Noah,|“Go into the ark, you and all your family,|because I have found you righteous in this generation.'],
-  2: [[13.54, 18.35, 20.3, 25.16], 'You are to take with you seven pairs of every kind of clean animal,|a male and its mate;|a pair of every kind of unclean animal, a male and its mate;'],
-  3: [[25.72, 31.16, 34.28], 'and seven pairs of every kind of bird of the air, male and female,|to preserve their offspring on the face of all the earth.'],
-  4: [[35.34, 39, 41.84, 44.28, 46.48], 'For seven days from now I will send rain on the earth|for forty days and forty nights,|and I will wipe from the face of the earth|every living thing I have made.”'],
-  11: [[83.39, 86.01, 89.03, 92.35, 94.57], 'In the six hundredth year of Noah’s life,|on the seventeenth day of the second month,|all the fountains of the great deep burst forth,|and the floodgates of the heavens were opened.'],
-  12: [[95.41, 97.47, 99.79], 'And the rain fell upon the earth|for forty days and forty nights.'],
-  13: [[100.93, 104.05, 107.49, 110.63], 'On that very day Noah entered the ark,|along with his sons Shem, Ham, and Japheth,|and his wife, and the three wives of his sons—'],
-  14: [[111.43, 115.05, 118.09], 'they and every kind of wild animal, livestock,|crawling creature, bird, and winged creature.'],
-  15: [[119.23, 121.43, 125.02], 'They came to Noah to enter the ark,|two by two of every creature with the breath of life.'],
-  16: [[125.41, 129.45, 132.05, 134.03], 'And they entered, the male and female of every living thing,|as God had commanded Noah.|Then the LORD shut him in.'],
-  17: [[135.63, 139.13, 142.53], 'For forty days the flood kept coming on the earth,|and the waters rose and lifted the ark high above the earth.'],
-  18: [[143.61, 148.33, 150.91], 'So the waters continued to surge and rise greatly on the earth,|and the ark floated on the surface of the waters.'],
-  19: [[152.13, 155.89, 159.43], 'Finally, the waters completely inundated the earth,|so that all the high mountains under all the heavens were covered.'],
-  20: [[160.99, 163.77, 165.63], 'The waters rose and covered the mountaintops|to a depth of fifteen cubits.'],
-  21: [[166.71, 170.59, 172.73, 177.13], 'And every living thing that moved upon the earth perished—|birds, livestock, animals,|every creature that swarms upon the earth, and all mankind.'],
-  22: [[178.09, 180.39, 183.97], 'Of all that was on dry land,|everything that had the breath of life in its nostrils died.'],
-  23: [[184.95, 188.85, 193.17, 195.57, 199.23], 'And every living thing on the face of the earth was destroyed—|man and livestock, crawling creatures and birds of the air;|they were blotted out from the earth,|and only Noah and those with him in the ark remained.'],
-  24: [[200.31, 204.27], 'And the waters prevailed upon the earth for 150 days.'],
-}
+import { V_, ease, mix, seg, soft, LINES, SHOTS, LONG, PARTS } from './film-cues.js'
+export { LONG, PARTS }
 const join = C => C.reduce((a, c) => a + (!a || a.endsWith('—') ? '' : ' ') + c, '')
-const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u) }, mix = (a, b, u) => a + (b - a) * u, seg = (u, a, b) => ease((u - a) / (b - a)), soft = u => { const k = .12; return u < k ? u * u / (2 * k) / (1 - k) : u > 1 - k ? 1 - (1 - u) ** 2 / (2 * k) / (1 - k) : (u - k / 2) / (1 - k) }
-// one shot: k the place in the story, v the verses it holds, a and b the camera [turn, tilt, distance, x, y, z], d what moves
-const SH = [
-  { n: 'God speaks to Noah', gap: 3.7, k: 'seven', v: [1], a: [.25, 1.50, 8.9, 8.2, .72, 31.2], b: [.12, 1.53, 6.6, 7.9, .75, 31.8], noah: 1, d: { storm: [.10, .16] }, m: { wind: .10 }, an: .2 },
-  { k: 'seven', v: [2, 3], a: [.50, 1.26, 21, 2.6, .1, 33.5], b: [.30, 1.33, 17, 9.4, .1, 31.6], d: { storm: [.16, .26] }, m: { wind: .10 }, an: 1 },
-  { k: 'build', v: [4], a: [.92, 1.45, 118, 4, 3, 0], b: [.80, 1.47, 104, 4, 4, 0], d: { storm: [.22, .62] }, m: { wind: .2 } },
-  { n: 'The flood begins', gap: 2.6, k: 'rain', v: [11], a: [1.12, 1.45, 132, 3, 6, 0], b: [.98, 1.46, 112, 3, 6, 0], jets: [.50, .66], d: { storm: [.62, 1], rain: (u) => seg(u, .74, .95) }, m: { wind: .26 } },
-  { k: 'rain', v: [12], a: [.46, 1.42, 52, 1, 3, 16], b: [.40, 1.44, 44, 1, 3.4, 15], jets: [-1, 0], d: { storm: [1, 1], rain: [1, 1] }, m: { wind: .2 } },
-  { n: 'On that very day', gap: 1, k: 'day', v: [13], a: [.36, 1.36, 27, -.4, 2.4, 20], b: [.26, 1.42, 19, -.1, 4.2, 16], fam: 1, d: { storm: [.9, .9], rain: [.8, .8] }, m: { wind: .14 }, an: .2 },
-  { k: 'come', v: [14, 15], a: [.42, 1.33, 44, -2, 1, 22], b: [.24, 1.39, 31, -.8, 2.8, 18], d: { storm: [.9, .92], rain: [.8, .85] }, m: { wind: .14 }, an: 1 },
-  { n: 'The LORD shuts the door', gap: 1, k: 'shut', v: [16], a: [.34, 1.42, 29, 0, 4.4, 11], b: [.12, 1.50, 17, 0, 6.2, 11.6], door: [.66, .90], d: { storm: [.92, .95], rain: [.85, .9], water: [-.86, -.70] }, m: { wind: .14 } },
-  { n: 'The ark is lifted', gap: 1, k: 'lift', v: [17], a: [.92, 1.44, 122, 4, 4, 0], b: [1.08, 1.41, 138, 4, 3, 0], d: { storm: [1, 1], rain: [1, 1], water: u => mix(-.7, 6.2, seg(u, 0, .62)), land: u => 14 * seg(u, .5, 1), sea: u => .25 + .75 * seg(u, .3, 1) }, m: { wind: .18 } },
-  { k: 'lift', v: [18], a: [.36, 1.53, 60, 12, 7, 6], b: [.60, 1.50, 74, 8, 7, 4], d: { storm: [1, 1], rain: [1, .9], water: [6.2, 6.2], land: [18, 26], sea: [1.15, 1.25] }, m: { wind: .22 } },
-  { n: 'The mountains are covered', gap: 1, k: 'cover', v: [19, 20], a: [.62, 1.45, 176, 0, 10, 0], b: [.86, 1.40, 206, 0, 4, 0], d: { storm: [.42, .66], rain: [.42, .5], water: [6.2, 6.2], land: u => mix(16, 124, seg(u, .02, .84)), sea: [1.1, 1] }, m: { wind: .24 } },
-  { n: 'Only those in the ark remain', gap: 1.2, k: 'left', v: [21, 22], a: [-1.05, 1.24, 230, 0, 0, 0], b: [-.86, 1.14, 330, 0, 0, 0], d: { storm: [.8, .74], rain: [.5, .3], water: [6.2, 6.2], land: [150, 150], sea: [1, .8] }, m: { wind: .2 } },
-  { k: 'left', v: ['23a'], a: [2.32, 1.50, 60, 0, 9, 210], b: [2.10, 1.47, 60, 0, 11, 210], d: { storm: [.78, .72], rain: [.32, .15], water: [6.2, 6.2], land: [150, 150], sea: [.8, .7] }, m: { wind: .18 } },
-  { in: [2, [-9.6, .5, 3.20, -.05], [-12.6, .1, 3.12, -.06]], v: ['23b'], m: { hold: .22 }, d: {}, an: .35 },
-  { k: 'left', v: [24], tail: 4, a: [.94, 1.42, 150, 2, 6, 0], b: [1.02, 1.34, 215, 2, 4, 0], d: { storm: [.55, .42], rain: [0, 0], water: [6.2, 6.2], land: [150, 150], sea: [.7, .5] }, m: { wind: .14 } },
-]
-// God speaks from 'Go into the ark' (7:1) to 'I have made' (7:4). In Hays' reading both ends are measured.
-// The other readers have no times, so there the two ends are estimates, by how long each reading is. To move them, change these seconds: [start, end]
-export const GOD = { from: 6.22, to: 46.48, nudge: { S: [0, 0], G: [0, 0] } }, SECOND = 'S'
-// lay the shots end to end. A block is one unbroken piece of a reading: it starts anew at each part title and when the voice changes
-export const LINES = [], SHOTS = [], BLOCKS = []; let T_ = .6
-{ let B = null; for (const s of SH) { const o = { ...s, t0: T_ }; let first = 1; if (s.n) { T_ += s.gap ?? 1.2; B = null }
-  for (const r of s.v) { const v = parseInt(r), part = String(r).slice(String(v).length), [q, txt] = V_[v], C = txt.split('|'); let L = null
-    C.forEach((c, i) => { if (part === 'a' && i > 2 || part === 'b' && i < 3) return; const who = v <= 4 && !(v === 1 && !i) ? 'G' : 'N', a = q[i], e = v === 1 && !i ? 5.56 : q[i + 1]
-      if (B?.who !== who) { if (B) T_ = B.t1 + .12; B = { who, a0: a - .12, t0: T_ }; BLOCKS.push(B) }
-      const t = B.t0 + a - B.a0; if (first && !s.n) { o.t0 = Math.max(SHOTS.at(-1).c1 + .05, t - .3); SHOTS.at(-1).t1 = o.t0 } first = 0
-      if (L?.who !== who) { L = { v, who, t0: t, c: [] }; LINES.push(L) } L.c.push({ t, s: c }); L.t1 = t + e - a; o.c1 = L.t1; B.a1 = e + .2; B.t1 = B.t0 + B.a1 - B.a0; T_ = B.t1 }) }
-  T_ += s.tail ?? 0; o.t1 = T_; SHOTS.push(o) } }
-export const LONG = T_, PARTS = SHOTS.map((s, i) => s.n ? { n: s.n, t: s.t0 } : 0).filter(Boolean)
 // the captions must be the verses, word for word
-export const same = () => Object.entries(V_).every(([v, q]) => join(q[1].split('|')) === GEN['7:' + v].replace(/— /g, '—').trim())
-
-// the recordings. iPhones start a sound only inside a tap, may ignore a jump made too early, and can be slow to fill up after one. So each
-// player is started silently at the tap and simply runs up to its place, where it waits. It jumps only when its place is far away, one jump at a time
-class Reading {
-  constructor(url) { this.url = url; this.el = {}; this.now = null }
-  // inside the tap: start a player for each reader
-  wake(ns) { for (const n of new Set(ns)) { let p = this.el[n]; if (!p || p.a.error) p = this.el[n] = this.make(n); if (this.now?.p !== p) { p.a.muted = true; this.go(p) } } }
-  make(n) { const a = new Audio(), p = { a, hold: null, sk: 0, w0: performance.now(), stops: 0 }; a.preload = 'auto'; a.addEventListener('loadedmetadata', () => { p.got ??= performance.now() - p.w0 }); a.addEventListener('waiting', () => { if (this.now?.p === p && this.now.on) p.stops++ }); a.src = this.url(n); return p }
-  go(p) { p.pl = performance.now(); p.a.play().then(() => { p.no = 0 }, e => { if (e?.name === 'NotAllowedError') p.no = 1 }) }
-  len(n) { const d = this.el[n]?.a.duration; return d > 0 && d < 1e5 ? d : 0 }
-  // seconds that are here already, from the place it stands on
-  ahead(n) { const a = this.el[n]?.a; if (!a) return 0; for (let i = 0; i < a.buffered.length; i++) if (a.buffered.start(i) <= a.currentTime + .2 && a.buffered.end(i) > a.currentTime) return a.buffered.end(i) - a.currentTime; return 0 }
-  near(n, t) { const a = this.el[n]?.a; return !!a && !a.error && !a.seeking && a.readyState >= 3 && Math.abs(a.currentTime - t) < .6 }
-  // where a player should wait for its turn
-  aim(n, t) { const p = this.el[n]; if (!p || this.now?.p === p || p.hold !== null && Math.abs(p.hold - t) < .05) return; p.hold = t; p.sk = 0 }
-  tick() { const now = performance.now(); for (const n in this.el) { const p = this.el[n], a = p.a; if (this.now?.p === p || a.error) continue; if (p.hold === null) { if (!a.paused && a.currentTime > .05) a.pause(); continue } if (a.readyState < 1 || a.seeking) continue
-    const d = p.hold - a.currentTime; if (d < .06 && d > -.6) { if (!a.paused) a.pause(); if (d < -.1) try { a.currentTime = p.hold } catch (e) { } } else if (d > 0 && d <= (p.sk ? 2.5 : 9) && !(this.solo && this.now) && !(d > .8 && (this.now?.on || this.hurry) && this.ahead(n) > d + 3)) { if (a.paused && now - p.pl > 1000) this.go(p) } else if (!p.sk || now - p.sk > 6000) { p.sk = now; a.pause(); try { a.currentTime = p.hold } catch (e) { } } } }
-  to(n, t) { const p = this.el[n]; this.rest(); if (!p) return; const a = p.a, d = t - a.currentTime, q = this.now = { p, a, t, l: -1, w: performance.now(), h: 0, tries: 0 }; p.hold = null
-    if (!a.seeking && d < .1 && d > -.6 && a.readyState >= 1) a.muted = false; else { a.muted = true; if (!(d > 0 && d < 3)) this.jump() } if (a.paused) this.go(p) }
-  jump() { const q = this.now; q.h = performance.now(); q.l = -1; if (q.a.readyState >= 1) { q.tries++; try { q.a.currentTime = Math.max(0, q.t - .05) } catch (e) { } } }
-  // where the reading is, null while it is on its way, -1 when it can't be had, -2 when the phone stopped it
-  at() { const q = this.now, now = performance.now(); if (!q) return null; const a = q.a, t = a.currentTime; if (a.error || q.p.no) return -1; if (a.ended) return 1e6
-    if (!q.on) { if (a.paused && now - q.p.pl > 1000) this.go(q.p); if (a.seeking || a.readyState < 1) return null
-      if (t >= q.t - .65 && t < q.t + 2.5) { if (q.l >= 0 && t > q.l + .02 && t >= q.t - .1) { q.on = 1; q.m = now; q.r = 0; q.p.heard ??= now - q.p.w0; a.muted = false } if (q.l < 0 || !q.on) q.l = q.l < 0 ? t : q.l } else if (!(t < q.t && q.t - t < 3) && q.tries < 4 && now - q.h > 2500) this.jump(); if (!q.on) return null }
-    if (a.paused) { this.solo = 1; if (now - q.p.pl < 400) return t; if (++q.r > 4) return -2; a.muted = false; this.go(q.p); return null }
-    if (t !== q.k) { q.k = t; q.m = now; q.r = 0 } else if (now - q.m > 500) return null; return t }
-  // the voice that was speaking stops, and waits where it is
-  rest() { if (this.now) { this.now.a.pause(); this.now.a.muted = true; this.now = null } }
-  stop() { this.rest(); for (const n in this.el) this.el[n].a.pause() }
-  // what became of a player, in plain words
-  tell(n) { const p = this.el[n]; if (!p) return 'not asked to read.'; const a = p.a, s = x => (x / 1000).toFixed(1).replace('.0', '') + ' seconds'
-    if (a.error) return a.error.code === 2 ? 'the connection broke while it was loading.' : a.error.code === 3 ? 'the phone couldn’t play the file.' : 'the site didn’t give the file.'
-    if (p.heard) return `read, after ${s(p.heard)}${p.stops ? `. It stopped to load ${p.stops === 1 ? 'once' : p.stops + ' times'}` : ''}.`; if (p.no) return 'the phone didn’t let the sound start.'
-    return p.got ? `the file came after ${s(p.got)}, ${this.ahead(n) > 6 ? 'but the phone didn’t start it in time.' : 'but not enough of it in time.'}` : `nothing came in ${s(performance.now() - p.w0)}.` }
-  drop() { this.now = null; for (const n in this.el) { const a = this.el[n].a; a.pause(); a.removeAttribute('src'); a.load() } this.el = {} }
+export const same = () => Object.entries(V_).every(([v, q]) => join(q.split('|')) === GEN['7:' + v].replace(/— /g, '—').trim())
+// The voice: one player, one file, started with its sound on inside the tap. iPhones let a sound start only in a tap, and turning the sound on
+// or starting a second player later can stop it, so none of that happens here. The whole file is fetched first and played from memory:
+// it never has to load again, a jump is instant, and a saved copy works with no signal. If the player still doesn't move, the same file is
+// played through the phone's other way, the one that makes the ark's sounds
+class Track {
+  constructor(url, ctx) { this.url = url; this.ctx = ctx; this.want = null }
+  // fetch the file, once. Called when the film's drawer opens, so it is mostly here by the tap
+  load() { if (this.buf || this.busy) return; this.err = null; const t0 = performance.now(), n = this.n = (this.n || 0) + 1; this.busy = 1
+    fetch(this.url).then(r => { if (!r.ok) throw new Error('site'); return r.arrayBuffer() }).then(b => { if (n !== this.n) return; this.buf = b; this.took = performance.now() - t0; this.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })) }, e => { if (n === this.n) this.err = e.message === 'site' ? 'site' : 'net' }).then(() => { if (n !== this.n) return; this.busy = 0; if (this.want !== null && this.src) this.begin() }) }
+  // in the tap: play from T. When the file isn't here yet, a silent moment keeps the phone's permission until it is
+  play(T) { this.stop(); this.want = T; this.dead = 0; this.w0 = performance.now(); if (this.err) this.load(); this.a ||= new Audio(); if (this.web) { if (this.dec) this.other(); return } if (this.src) this.begin(); else { this.a.src = HUSH; this.a.loop = true; this.a.play().catch(() => { }) } this.load() }
+  begin() { if (this.web) { this.other(); return } const a = this.a; this.t0 = performance.now(); if (a.src !== this.src) { a.loop = false; a.src = this.src } a.muted = false; a.volume = 1; this.at0(); a.play().then(() => { this.no = 0 }, e => { if (e?.name === 'NotAllowedError') this.no = 1 }) }
+  at0() { const a = this.a; if (Math.abs(a.currentTime - this.want) > .05) try { a.currentTime = this.want } catch (e) { } }
+  // the other way: the file is unpacked and played by the maker of the ark's sounds
+  other() { const c = this.ctx(); this.web = 1; this.a?.pause(); if (!c) { this.dead = 1; return } if (c.state !== 'running') { const n = this.wk = (this.wk || 0) + 1; c.resume().then(() => { if (n === this.wk && this.want !== null) { if (c.state === 'running') this.other(); else this.dead = 1 } }, () => { this.dead = 1 }); return } if (!this.dec) { if (!this.decing) { this.decing = 1; c.decodeAudioData(this.buf.slice(0), b => { this.dec = b; if (this.want !== null) this.other() }, () => { this.dead = 1 }) } return }
+    this.node?.stop(); const s = this.node = c.createBufferSource(); s.buffer = this.dec; s.connect(c.destination); this.c0 = c.currentTime - this.want; s.start(0, Math.max(0, this.want)); this.want = null; this.on = 1; this.heard ??= performance.now() - this.w0 }
+  // where the voice is, in seconds of the film. null while it is on its way, -1 when it can't be had, -2 when the phone stopped it
+  at() { const a = this.a, now = performance.now(); if (this.err || this.dead) return -1; if (this.web) return !this.on ? null : this.ctx().state === 'running' ? this.ctx().currentTime - this.c0 : -2; if (!this.on && this.want === null || !this.src || a.src !== this.src) return null
+    if (this.on) { if (a.ended) return 1e6; if (a.paused) return -2; return a.currentTime }
+    if (a.error || this.no || now - this.t0 > 2000) { this.why = a.error ? 'file' : this.no ? 'tap' : 'still'; this.other(); return null }
+    if (a.readyState >= 1 && !a.seeking) { if (Math.abs(a.currentTime - this.want) > 1.5) this.at0(); else if (!a.paused && a.currentTime > this.want + .02) { this.on = 1; this.want = null; this.heard ??= now - this.w0; return a.currentTime } } return null }
+  get here() { return !!this.src }
+  stop() { this.a?.pause(); try { this.node?.stop() } catch (e) { } this.node = null; this.want = null; this.on = 0 }
+  // what became of it, in plain words
+  tell() { const s = x => (x / 1000).toFixed(1).replace('.0', '') + ' seconds', o = []; if (this.err) return this.err === 'site' ? 'The site didn’t give the file.' : 'The file didn’t come: no connection, or it broke off.'
+    o.push(this.src ? `The file came in ${s(this.took)}.` : 'The file hadn’t come yet.'); if (this.why) o.push({ file: 'The player couldn’t play it.', tap: 'The phone didn’t let the player start.', still: 'The player didn’t move.' }[this.why] + (this.dead ? ' The second way failed too.' : this.heard ? ' The second way did.' : '')); if (this.heard) o.push(`The voice was playing after ${s(this.heard)}.`); return o.join(' ') }
+  drop() { this.stop(); this.heard = this.why = undefined; if (this.a) { this.a.removeAttribute('src'); this.a.load(); this.a = null } this.no = this.dead = this.web = 0 }
 }
+// a tenth of a second of silence
+const HUSH = 'data:audio/wav;base64,' + btoa(String.fromCharCode(82, 73, 70, 70, 68, 3, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0, 100, 97, 116, 97, 32, 3, 0, 0) + String.fromCharCode(128).repeat(800))
 export class Film {
-  // h: { caption(text, line), time(T), part(name), fade(0..1), end(), wait(on), novoice(), stopped() }; url: where a reader's recording is
-  constructor(V, h, url) { this.V = V; this.h = h; this.T = 0; this.on = 0; this.play = 0; this.voice = url ? 1 : 0; this.rd = url ? new Reading(url) : null; this.god = SECOND; this.nudge = JSON.parse(JSON.stringify(GOD.nudge)); this.still = matchMedia('(prefers-reduced-motion: reduce)').matches; V.x.push(this) }
+  // h: { caption(text, line), time(T), part(name), fade(0..1), end(), wait(on), late(on), novoice(), stopped() }; url: where the sound file is
+  constructor(V, h, url) { this.V = V; this.h = h; this.T = 0; this.on = 0; this.play = 0; this.voice = url ? 1 : 0; this.rd = url ? new Track(url, () => V.sound.c) : null; this.still = matchMedia('(prefers-reduced-motion: reduce)').matches; V.x.push(this) }
   open(T = 0) { this.keep = { mode: this.V.mode }; this.on = 1; this.T = T; this.i = -1; this.l = -1; this.V.pv = 'first'; this.shot(1); this.V.dirty = 1 }
   close() { if (!this.on) return; this.pause(); this.on = 0; this.rd?.drop(); this.day(); for (const I of this.V.story.fams || []) I.visible = false; this.V.vis(); this.V.lift = 0; this.V.sound.film = null; if (this.jets) this.jets.visible = false; this.l = -1 }
   // call it inside the tap
-  start() { if (this.T >= LONG - .1) this.T = 0; this.play = 1; this.now = 0; this.sub = 0; this.fresh(); this.V.dirty = 1 }
-  pause() { this.play = 0; if (this.rd) { this.notes(); this.rd.stop() } this.bk = null; this.h.wait?.(0) }
-  // inside the tap: wake the players and send each to its place
-  fresh() { this.bk = this.late = null; this.wt = 0; if (this.play && this.voice) { this.rd.wake(['H', this.god]); this.prime() } }
-  // the reader of block b: the second one steps aside when his reading is late
-  who(b) { return b.who === 'N' || this.sub ? 'H' : this.god }
-  // a second reader's place is worked out from how long both readings are
-  sized(b) { const n = this.who(b); return n === 'H' || this.rd.len(n) && this.rd.len('H') }
-  // which reader has block b, and which seconds of that reading
-  src(b) { const n = this.who(b); if (n === 'H') return ['H', b.a0, b.a1, 1]; const k = this.sized(b) ? this.rd.len(n) / this.rd.len('H') : 1, d = this.nudge[n], a = GOD.from * k + d[0] - .12, z = GOD.to * k + d[1] + .25; return [n, a, z, (z - a) / (b.a1 - b.a0)] }
-  spot(b, T) { const [n, a0, , k] = this.src(b); return [n, a0 + (Math.max(T, b.t0) - b.t0) * k] }
-  // each player waits at the next thing it has to say
-  prime() { const seen = {}; for (const b of BLOCKS) { if (b.t1 < this.T + .01) continue; const n = this.who(b); if (seen[n]) continue; seen[n] = 1; if (b === this.bk || !this.sized(b)) continue; if (n === 'H' && this.bk && this.who(this.bk) !== 'H' && !this.sure) continue; this.rd.aim(...this.spot(b, this.T)) } }
-  notes() { if (!this.rd || !Object.keys(this.rd.el).length) return; this.said = Object.keys(this.rd.el).map(n => [n, this.rd.tell(n)]); if (this.sub && this.rd.el.H?.heard && this.god !== 'H') this.said.push(['', 'The second reader was late, so Hays read God’s words.']) }
+  start() { if (this.T >= LONG - .1) this.T = 0; this.play = 1; this.now = 0; this.fresh(); this.V.dirty = 1 }
+  pause() { this.play = 0; if (this.rd) { this.notes(); this.rd.stop() } this.h.wait?.(0) }
+  // inside the tap: start the voice where the film is
+  fresh() { this.late = 0; this.wt = 0; if (this.play && this.voice) this.rd.play(this.T) }
+  notes() { if (this.rd?.a) this.said = this.rd.tell() }
   // go to the start of the line that is nearest
-  seek(T) { const p = this.play; this.rd?.rest(); this.bk = null; this.sub = 0; let b = 0; LINES.forEach((L, i) => { if (Math.abs(L.t0 - T) < Math.abs(LINES[b].t0 - T)) b = i }); const s = SHOTS.find(q => Math.abs(q.t0 - T) < 1.5); this.T = T < 2 ? 0 : s ? s.t0 : LINES[b].t0 - .05; this.fresh(); this.l = -1; this.shot(1); this.h.time(this.T); this.V.dirty = 1; if (!p) this.words() }
+  seek(T) { const p = this.play; let b = 0; LINES.forEach((L, i) => { if (Math.abs(L.t0 - T) < Math.abs(LINES[b].t0 - T)) b = i }); const s = SHOTS.find(q => Math.abs(q.t0 - T) < 1.5); this.T = T < 2 ? 0 : s ? s.t0 : LINES[b].t0 - .1; this.fresh(); this.l = -1; this.shot(1); this.h.time(this.T); this.V.dirty = 1; if (!p) this.words() }
   // one line on or back, for the arrow keys
   skip(d) { const L = d > 0 ? LINES.find(q => q.t0 > this.T + .3) : [...LINES].reverse().find(q => q.t0 < this.T - 1.2); this.seek(L ? L.t0 : d > 0 ? LONG - 1 : 0) }
   setVoice(v) { this.voice = v && this.rd ? 1 : 0; this.rd?.stop(); this.h.wait?.(0); this.fresh() }
@@ -135,28 +68,15 @@ export class Film {
     else { const o = V.orb, q = s.a.map((x, i) => mix(x, s.b[i], c)), wide = V.asp > 1.1 ? .80 : 1; o.th = q[0]; o.ph = q[1]; o.r = q[2] * wide; o.t.set(q[3], q[4], q[5]); Object.assign(V.orbT, { th: o.th, ph: o.ph, r: o.r }); V.orbT.t.copy(o.t); V.lift = V.cv.clientHeight * .10
       const v = V.story.v; for (const k in s.d) { const x = s.d[k]; v[k] = typeof x === 'function' ? x(u) : mix(x[0], x[1], u) } v.door = s.door ? seg(u, ...s.door) : V.story.s.door; if (s.fam) this.walk(u * (s.t1 - s.t0)); V.story.herd?.forEach(h => h.visible = !!V.story.s.herd && !s.noah); if (s.noah) this.stand(u); this.water(s, u); V.story.apply() }
     this.mixer(s, u, dt) }
-  // the picture follows the reading. When a reading is late, it waits a few seconds at most, then goes on with captions until the voice is back
-  speak(dt) { const rd = this.rd, b = BLOCKS.find(q => this.T >= q.t0 - .001 && this.T < q.t1 - .001); this.prime(); rd.tick()
-    if (this.late) { // join again at the start of a line, once the reading is there
-      const L = this.late; if (L.t0 && this.T >= L.t0 - .04 && this.T < L.t0 + .3 && rd.near('H', L.at)) { this.late = null; this.bk = L.b; this.wt = 0; rd.to('H', L.at); this.T = L.t0; this.h.late?.(0); return }
-      if (!L.t0 || this.T > L.t0) { const q = LINES.find(x => x.t0 > this.T + 4); if (q) { L.b = BLOCKS.find(x => q.t0 >= x.t0 - .001 && q.t0 < x.t1); L.t0 = q.t0; L.at = this.spot(L.b, q.t0)[1] } else L.t0 = 1e9 } if (L.at) rd.aim('H', L.at); if (rd.el.H?.a.error || rd.el.H?.no) this.lose(); this.T += dt; return }
-    if (!b) { const n = BLOCKS.find(q => q.t0 > this.T); this.T = n ? Math.min(n.t0, this.T + dt) : this.T + dt; return }
-    const second = this.who(b) !== 'H', here = q => { const [n, at] = this.spot(q, this.T); return this.sized(q) && rd.near(n, at) && rd.ahead(n) > 3 }
-    // at the very start both readers may take a few seconds to arrive
-    if (b === BLOCKS[0] && this.bk !== b && this.T < b.t0 + .05) { const g = BLOCKS[1]; if (this.wt < 5 && !(here(b) && (this.who(g) === 'H' || here(g) || rd.el[this.god]?.a.error || rd.el[this.god]?.no)) && !rd.el.H?.a.error && !rd.el.H?.no) { this.wt += dt; rd.hurry = 1; if (this.wt > .8) this.h.wait?.(1); return } rd.hurry = 0; this.h.wait?.(0); if (this.wt >= 5 && !rd.near('H', this.spot(b, this.T)[1]) && !rd.el.H?.a.error && !rd.el.H?.no) return this.slow() }
-    if (this.bk !== b) { // a second reader has to be at his place already, or Hays goes on without a pause
-      const mid = this.T > b.t0 + .5; if (second) { const n = this.who(b); if (!here(b)) { this.wt += dt; if (rd.el[n]?.a.error || rd.el[n]?.no || this.wt > (mid ? 8 : 1)) { this.sub = 1; this.wt = 0 } else if (this.wt > 1.2) this.h.wait?.(1); return } }
-      this.bk = b; this.wt = 0; this.sure = 0; this.sp = 0; rd.to(...this.spot(b, this.T)) }
-    const [, a0, a1, k] = this.src(b), t = rd.at()
-    if (t === null) { this.wt += dt; if (this.wt > 1.2) this.h.wait?.(1); if (this.wt > (second ? 2.5 : 5)) { this.wt = 0; this.bk = null; rd.rest(); if (second) this.sub = 1; else this.slow() } }
+  // the picture follows the voice. When the file is slow to come, the film waits 5 seconds at most, then goes on with captions, and the voice joins at a later line
+  speak(dt) { const rd = this.rd, t = rd.at()
+    if (this.late) { this.T += dt; if (t === -1) return this.lose(); const L = LINES.find(q => this.T >= q.t0 - .15 && this.T < q.t0 + .1); if (rd.here && L && this.late !== L) { this.late = 0; this.wt = 0; rd.play(this.T); this.h.late?.(0) } return }
+    if (t === null) { this.wt += dt; if (this.wt > .8) this.h.wait?.(1); if (this.wt > 5) { rd.stop(); this.notes(); this.late = LINES.find(q => this.T < q.t0 + .1 && this.T > q.t0 - .2) || 1; this.wt = 0; this.h.wait?.(0); this.h.late?.(1) } }
+    else if (t === -1) this.lose()
     else if (t === -2) { this.pause(); this.h.stopped?.() }
-    else if (t < 0) { this.bk = null; this.wt = 0; if (second) { this.sub = 1; rd.rest() } else this.lose() }
-    else { this.wt = 0; this.h.wait?.(0); if (second && !this.sure && (this.sp += dt) > 6 && rd.ahead(this.god) > 8) this.sure = 1
-      if (t >= a1) { this.T = b.t1; const x = BLOCKS[BLOCKS.indexOf(b) + 1]; this.bk = null; rd.rest(); if (x && x.t0 - b.t1 < .02 && this.who(x) === 'H' && this.sized(x)) rd.aim(...this.spot(x, x.t0)) }
-      else { const to = b.t0 + (t - a0) / k; this.T += dt; this.T += Math.abs(to - this.T) > .4 ? to - this.T : (to - this.T) * Math.min(1, dt * 5); this.T = Math.max(b.t0, Math.min(b.t1 - .002, this.T)) } } }
-  slow() { this.wt = 0; this.bk = null; this.rd.rest(); this.sub = 1; this.late = {}; this.notes(); this.h.wait?.(0); this.h.late?.(1) }
+    else { this.wt = 0; this.h.wait?.(0); this.T += dt; if (t < LONG) this.T += Math.abs(t - this.T) > .4 ? t - this.T : (t - this.T) * Math.min(1, dt * 5) } }
   // no voice to be had at all
-  lose() { this.notes(); this.rd.stop(); this.voice = 0; this.late = null; this.h.wait?.(0); this.h.novoice?.() }
+  lose() { this.notes(); this.rd.stop(); this.voice = 0; this.late = 0; this.h.wait?.(0); this.h.novoice?.() }
   // light and legs back to a still day outside
   day() { for (const I of this.V.story.fams || []) { const a = I.geometry.attributes.iD; for (let i = 0; i < I.count; i++) a.array.set([1, 1, 0, 0], i * 4); a.needsUpdate = true } }
   // all eight together on the upper deck, by lamplight
