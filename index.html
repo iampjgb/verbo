@@ -2559,6 +2559,8 @@ function covBg(id){
 function bkSecs(a, by){ return a.map(x => { const sc = Object.assign({}, x); if (Array.isArray(sc.parts)) sc.parts = sc.parts.map(p => typeof p === 'string' ? (by || wkHtml)(p) : ''); if (typeof sc.title !== 'string') sc.title = ''; if (typeof sc.txt !== 'string') sc.txt = ''; return sc; }); }
 // the ways one book can be stored: as it is in the backup, cleaned, or cleaned the way versions up to 285 did it
 function bkForms(a){ return [JSON.stringify(a), JSON.stringify(bkSecs(a)), JSON.stringify(bkSecs(a, nedClean))]; }
+// a backup holds photos, videos and books as text, so it may be bigger than one book: 512 MB is the longest text a browser can read
+const BIG_BK = 536870000;
 // the biggest file a phone can open safely: 300 MB as it is, 600 MB once unpacked
 const BIG_IN = 3e8, BIG_OUT = 6e8, tooBig = () => Object.assign(new Error('Too big'), { big: true });
 async function zipOpen(buf){
@@ -2724,6 +2726,14 @@ const VDB = {
   async put(st, k, v){ try { return await this.put0(st, k, v); } catch (e) { if (st !== 'files' || !(v instanceof Blob) || bkFull(e)) throw e; return this.put0(st, k, { buf: await v.arrayBuffer(), type: v.type || '' }); } },
   async put0(st, k, v){ const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'); t.objectStore(st).put(v, k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Not enough space')); }); },
   async upd(st, k, fn){ const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'), o = t.objectStore(st), q = o.get(k); q.onsuccess = () => { try { o.put(fn(q.result), k); } catch (e) { rej(e); try { t.abort(); } catch (x) {} } }; t.oncomplete = () => res(true); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Not enough space')); }); },
+  // many writes as one step: all of them are saved, or none. A write is { st, k, v } or { st, k, fn }, where fn gets what is saved now and gives the new value (undefined = leave it). last() runs when every write is accepted, just before they are kept; if it throws, nothing is kept
+  async all(list, last){ const d = await this.open(); return new Promise((res, rej) => { let t, left = list.length, why = null; const names = Array.from(new Set(list.map(w => w.st))); if (!names.length) names.push('meta');
+    try { t = d.transaction(names, 'readwrite', { durability: 'strict' }); } catch (e) { rej(e); return; }
+    const stop = e => { why = why || e; try { t.abort(); } catch (x) {} }, fin = () => { if (--left <= 0 && last && !why) { try { last(); } catch (e) { stop(e); } } };
+    t.oncomplete = () => res(true); t.onabort = () => rej(why || t.error || new Error('Not enough space'));
+    const put = (o, w, v) => { const q = o.put(v, w.k); q.onsuccess = fin; q.onerror = () => { why = why || q.error; }; };
+    try { if (!list.length) { const q = t.objectStore('meta').count(); left = 1; q.onsuccess = fin; }
+      for (const w of list) { const o = t.objectStore(w.st); if (!w.fn) { put(o, w, w.v); continue; } const g = o.get(w.k); g.onsuccess = () => { try { const v = w.fn(g.result); if (v === undefined) fin(); else put(o, w, v); } catch (e) { stop(e); } }; } } catch (e) { stop(e); } }); },
   async del(st, k){ const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'); t.objectStore(st).delete(k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
 };
 // kinds of file a browser only shows. Anything else is offered as a download, never opened as a page of the app
@@ -3134,6 +3144,14 @@ async function bkSha(b){ try { if (!(crypto && crypto.subtle)) return null; cons
 async function bkSame(a, b, shaB){ if (!a || !b || a.size !== b.size) return false; const x = await bkSha(a), y = shaB || await bkSha(b); return !!x && x === y; }
 // copies that an earlier restore kept beside this one (id-b...)
 async function bkTwins(id){ try { const d = await VDB.open(); return await new Promise((res, rej) => { const q = d.transaction('files').objectStore('files').getAllKeys(IDBKeyRange.bound(id + '-b', id + '-b\uffff')); q.onsuccess = () => res(q.result.map(String)); q.onerror = () => rej(q.error); }); } catch (e) { return []; } }
+// settings a restore writes, with what was there before, so they can be put back. put throws when the phone is full
+function bkLocal(store){ const was = []; return {
+  put(k, v){ const old = store.getItem(k); store.setItem(k, v); was.push([k, old, String(v)]); },
+  undo(){ for (const [k, old, now] of was.splice(0).reverse()) { try { if (store.getItem(k) !== now) continue; if (old == null) store.removeItem(k); else store.setItem(k, old); } catch (e) {} } } }; }
+// one saved list or settings group joined with the backup's: what is here stays, a newer copy wins. undefined = nothing to write
+function bkJoinMeta(cur, inc){ const tOf = x => (x && (x.updatedAt || x.createdAt)) || 0;
+  if (Array.isArray(inc) && Array.isArray(cur)) { const out = cur.slice(), at = {}; out.forEach((x, i) => { if (x && x.id != null) at[x.id] = i; }); inc.forEach(x => { if (!x || x.id == null) { out.push(x); return; } if (at[x.id] == null) { at[x.id] = out.length; out.push(x); } else if (tOf(x) > tOf(out[at[x.id]])) out[at[x.id]] = x; }); return out; }
+  if (cur === undefined || cur === null) return inc; if (inc && cur && typeof inc === 'object' && typeof cur === 'object' && !Array.isArray(inc) && !Array.isArray(cur)) return Object.assign({}, inc, cur); return undefined; }
 const bkFull = e => !!(e && (e.name === 'QuotaExceededError' || /quota|space/i.test(String(e.message || ''))));
 function bkJoin(a){ const t = a.slice(0, 5); const more = a.length - t.length; const s = t.length < 2 ? (t[0] || '') : t.slice(0, -1).join(', ') + ' and ' + t[t.length - 1]; return cap1(s) + (more > 0 ? ' and ' + more + ' more' : ''); }
 // Library titles kept with the app's core files, for the same check and the same real download as the sets above
@@ -4410,15 +4428,17 @@ class Component extends DCLogic {
     ready();
   }
   async bkRestore(ev){ const inp = ev.target, f = inp.files && inp.files[0]; if (!f) return; let stage = 0;
+    if (f.size > BIG_BK) { this.toast('This file is over 512 MB, too big to open. Nothing was changed.'); inp.value = ''; return; }
     try {
-      let j = null; try { j = JSON.parse(await f.text()); } catch (e) {}
+      let txt = null, j = null; try { txt = await f.text(); } catch (e) { this.toast('Couldn\u2019t read this file. Nothing was changed.'); inp.value = ''; return; }
+      try { j = JSON.parse(txt); } catch (e) {} txt = null;
       if (j && j.app === 'verbo' && j.kind === 'backup-locked') { inp.value = '';
         if (+j.v > 1) { this.toast('This backup is from a newer Verbo. Update Verbo, then try again. Nothing was changed.'); return; }
         this._bkLocked = j; this.setState({ encStep: 'unlock', encRec: false, encErr: '', encBusy: false, encFile: f.name || 'This backup', overlay: null }); return; }
       if (j && j.app === 'Verbo' && j.kind === 'backup' && j.data) { this.toast('This backup is from the older Verbo. It can\u2019t be restored here yet. Nothing was changed.'); inp.value = ''; return; }
-      if (!j || j.app !== 'verbo' || j.kind !== 'backup' || !j.meta) throw new Error('bad');
+      if (!j || j.app !== 'verbo' || j.kind !== 'backup' || !j.meta || typeof j.meta !== 'object' || Array.isArray(j.meta)) throw new Error('bad');
       if (+j.v > 1) { this.toast('This backup is from a newer Verbo. Update Verbo, then try again. Nothing was changed.'); inp.value = ''; return; }
-      j.meta = bkClean(j.meta);
+      stage = 1; j.meta = bkClean(j.meta);
       const res = { added: [], kept: [], bad: [] }, tOf = x => (x && (x.updatedAt || x.createdAt)) || 0, cur0 = {}; for (const k of Object.keys(j.meta)) { try { cur0[k] = await VDB.get('meta', k); } catch (e) {} }
       // read and check every file first; a file with the same id but different bytes never replaces the one on this phone
       const inF = {}, idMap = {}, vOk = {};
@@ -4445,34 +4465,43 @@ class Component extends DCLogic {
       const pn = {}; (Array.isArray(cur0.notes) ? cur0.notes : (this.state.notes || [])).forEach(x => { if (x && x.id != null) pn[x.id] = x; }); let nNew = 0, nUpd = 0; (j.meta.notes || []).forEach(x => { if (!x || x.id == null) return; const o = pn[x.id]; if (!o) nNew++; else if (tOf(x) > tOf(o)) nUpd++; });
       const parts = []; if (nNew) parts.push(nNew + (nNew === 1 ? ' new note' : ' new notes')); if (nUpd) parts.push(nUpd + (nUpd === 1 ? ' newer copy of a note' : ' newer copies of notes'));
       const kn = res.kept.length, ask = (parts.length ? 'Add ' + parts.join(' and ') + ' from this backup, with any highlights, bookmarks and settings this phone doesn\u2019t have?' : 'The notes in this backup are already on this phone. Add any highlights, bookmarks and settings this phone doesn\u2019t have?') + (kn ? ' ' + kn + (kn === 1 ? ' file in the backup is different from the one' : ' files in the backup are different from the ones') + ' on this phone: yours ' + (kn === 1 ? 'is' : 'are') + ' kept and the backup\u2019s ' + (kn === 1 ? 'copy is' : 'copies are') + ' added too.' : '') + ' Nothing on this phone is removed. Verbo will reload.';
-      if (!window.confirm(ask)) { inp.value = ''; return; } stage = 1;
-      // write each part and remember how it went
-      for (const id of Object.keys(inF)) { const x = inF[id]; try { await VDB.put('files', id, x.fx.name ? new File([x.bl], x.fx.name, { type: x.fx.type || x.bl.type }) : x.bl); } catch (e) { res.bad.push({ n: x.nm, why: bkFull(e) ? 'full' : 'write' }); x.no = 1; if (Array.isArray(j.meta.libUser)) j.meta.libUser = j.meta.libUser.filter(u => !(u && u.id === id)); } }
-      for (const id of Object.keys(inD)) { try { await VDB.put('files', id, { strokes: inD[id] }); } catch (e) { res.bad.push({ n: 'a drawing', why: bkFull(e) ? 'full' : 'write' }); } }
-      for (const id of Object.keys(inW)) { const w = inW[id]; w.secs = bkSecs(w.secs); if (w.cover && !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+$/.test(w.cover)) w.cover = null; try { await VDB.put('works', id, w); } catch (e) { res.bad.push({ n: w.title || 'a book', why: bkFull(e) ? 'full' : 'write' }); if (Array.isArray(j.meta.libUser)) j.meta.libUser = j.meta.libUser.filter(u => !(u && u.id === id)); } }
-      let nMb = 0; for (const k of Object.keys(j.mb && typeof j.mb === 'object' ? j.mb : {})) { if (!/^mb\/[A-Z]{3}\/c?[sml]\/\d{1,2}\/\d{1,3}$/.test(k)) continue; const inc = mbCheck(j.mb[k]); if (!inc) { res.bad.push({ n: 'a Margin Bible page', why: 'damaged' }); continue; } try { inc.ink.forEach(P => P.forEach(s => { if (s.t === 'md' && idMap[s.f]) s.f = idMap[s.f]; })); const cur = await VDB.get('meta', k), a = cur ? mbCheck(cur) : null, m = mbJoin(a, inc), n = mbMarks(m), n0 = a ? mbMarks(a) : 0; mbCount(k, n); if (a && n === n0) continue; await VDB.put('meta', k, m); delete MBS[k]; nMb++; } catch (e) { res.bad.push({ n: 'a Margin Bible page', why: bkFull(e) ? 'full' : 'write' }); } }
-      const LBL = { notes:'your notes', hls:'your highlights', bms:'your bookmarks', wnotes:'your book notes', ntpls:'your templates', ntplPrefs:'template settings', ntrash:'recently deleted notes', libUser:'your library list' };
-      for (const k of Object.keys(j.meta)) { const inc = j.meta[k], cur = cur0[k]; try { if (Array.isArray(inc) && Array.isArray(cur)) { const out = cur.slice(), at = {}; out.forEach((x, i) => { if (x && x.id != null) at[x.id] = i; }); inc.forEach(x => { if (!x || x.id == null) { out.push(x); return; } if (at[x.id] == null) { at[x.id] = out.length; out.push(x); } else if (tOf(x) > tOf(out[at[x.id]])) out[at[x.id]] = x; }); await VDB.put('meta', k, out); } else if (cur === undefined || cur === null) await VDB.put('meta', k, inc); else if (inc && cur && typeof inc === 'object' && typeof cur === 'object' && !Array.isArray(inc) && !Array.isArray(cur)) await VDB.put('meta', k, Object.assign({}, inc, cur)); } catch (e) { res.bad.push({ n: LBL[k] || k, why: bkFull(e) ? 'full' : 'write' }); } }
-      Object.keys(j.local || {}).forEach(k => { if (k.indexOf('verbo-') !== 0 || j.local[k] == null || k === MB_X) return; let have = null; try { have = localStorage.getItem(k); } catch (e) {}
+      if (!window.confirm(ask)) { inp.value = ''; return; }
+      // get every write ready, then do them as one step (VDB.all): if one can't be saved, or Verbo closes partway, the phone keeps what it had
+      const W = [];
+      for (const id of Object.keys(inF)) { const x = inF[id]; W.push({ st: 'files', k: id, v: x.fx.name ? new File([x.bl], x.fx.name, { type: x.fx.type || x.bl.type }) : x.bl }); }
+      for (const id of Object.keys(inD)) W.push({ st: 'files', k: id, v: { strokes: inD[id] } });
+      for (const id of Object.keys(inW)) { const w = inW[id]; w.secs = bkSecs(w.secs); if (w.cover && !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+$/.test(w.cover)) w.cover = null; W.push({ st: 'works', k: id, v: w }); }
+      let mbN = {}; for (const k of Object.keys(j.mb && typeof j.mb === 'object' ? j.mb : {})) { if (!/^mb\/[A-Z]{3}\/c?[sml]\/\d{1,2}\/\d{1,3}$/.test(k)) continue; let inc = null; try { inc = mbCheck(j.mb[k]); } catch (e) {} if (!inc) { res.bad.push({ n: 'a Margin Bible page', why: 'damaged' }); continue; }
+        inc.ink.forEach(P => P.forEach(s => { if (s.t === 'md' && idMap[s.f]) s.f = idMap[s.f]; })); W.push({ st: 'meta', k: k, fn: cur => { try { const a = cur ? mbCheck(cur) : null, m = mbJoin(a, inc), n = mbMarks(m), same = !!a && n === mbMarks(a); mbN[k] = { n: n, same: same }; return same ? undefined : m; } catch (e) { mbN[k] = { bad: 1 }; return undefined; } } }); }
+      for (const k of Object.keys(j.meta)) W.push({ st: 'meta', k: k, fn: cur => bkJoinMeta(cur, j.meta[k]) });
+      let noSet = false; const LS = bkLocal(localStorage), local = () => { noSet = false; const own = ['verbo-read', 'verbo-folders', 'verbo-mem', 'verbo-votdpics', 'verbo-videos'], ks = Object.keys(j.local || {}); own.filter(k => ks.indexOf(k) >= 0).concat(ks.filter(k => own.indexOf(k) < 0)).forEach(k => { if (k.indexOf('verbo-') !== 0 || typeof j.local[k] !== 'string' || k === MB_X) return; let have = null; try { have = localStorage.getItem(k); } catch (e) {}
         if (k === 'verbo-read' && have) { try { const a = JSON.parse(have) || {}, b = JSON.parse(j.local[k]) || {}, DEF = { fs: 18, font: 'Literata', spacing: 'comfortable', vnums: true, red: true, xrMarks: true, pics: true, mbPen: true, nmLk: true, parLk: true };
           a.hl = Object.assign({}, b.hl || {}, a.hl || {}); a.marks = Object.assign({}, b.marks || {}, a.marks || {}); a.hlNames = Object.assign({}, b.hlNames || {}, a.hlNames || {}); a.vtags = Object.assign({}, b.vtags || {}, a.vtags || {}); a.tagList = (Array.isArray(a.tagList) ? a.tagList : []).concat((Array.isArray(b.tagList) ? b.tagList : []).filter(t => !(a.tagList || []).some(x => String(x).toLowerCase() === String(t).toLowerCase()))); if (!Array.isArray(a.hlFav) && Array.isArray(b.hlFav)) a.hlFav = b.hlFav;
           Object.keys(DEF).forEach(f => { if ((a[f] === undefined || a[f] === DEF[f]) && b[f] !== undefined) a[f] = b[f]; });
           if ((!a.book || (a.book === 'John' && +a.ch === 3)) && b.book) { a.book = b.book; a.ch = b.ch; a.v = b.v; }
-          localStorage.setItem(k, JSON.stringify(a)); } catch (e) {} return; }
-        if (k === 'verbo-folders' && have) { try { const a = JSON.parse(have) || [], b = JSON.parse(j.local[k]) || []; localStorage.setItem(k, JSON.stringify(a.concat(b.filter(f => f && f.id && !a.some(x => x.id === f.id))))); } catch (e) {} return; }
-        if (k === 'verbo-mem' && have) { try { const a = JSON.parse(have) || [], b = JSON.parse(j.local[k]) || []; const m = {}; a.concat(b).forEach(x => { if (x && x.id && (!m[x.id] || (x.up || 0) > (m[x.id].up || 0))) m[x.id] = x; }); localStorage.setItem(k, JSON.stringify(Object.values(m))); } catch (e) {} return; }
-        if (k === 'verbo-votdpics') { try { const a = JSON.parse(have || '[]') || [], b = (JSON.parse(j.local[k]) || []).filter(p => p && p.id && !a.some(x => x.id === p.id) && (inF[idMap[p.id] || p.id] ? !inF[idMap[p.id] || p.id].no : vOk[p.id])).map(p => idMap[p.id] ? Object.assign({}, p, { id: idMap[p.id] }) : p); localStorage.setItem(k, JSON.stringify(a.concat(b).slice(0, 7))); } catch (e) {} return; }
-        if (k === 'verbo-videos') { try { const a = JSON.parse(have || '[]') || [], b = (JSON.parse(j.local[k]) || []).filter(v => v && v.id && !a.some(x => x.id === v.id)); const ok = b.filter(v => v.k !== 'file' || (inF[idMap[v.id] || v.id] ? !inF[idMap[v.id] || v.id].no : vOk[v.id])).map(v => idMap[v.id] ? Object.assign({}, v, { id: idMap[v.id] }) : v); localStorage.setItem(k, JSON.stringify(a.concat(ok))); } catch (e) {} return; }
-        if (have == null) { try { localStorage.setItem(k, j.local[k]); } catch (e) {} } });
+          LS.put(k, JSON.stringify(a)); } catch (e) { if (bkFull(e)) throw e; } return; }
+        if (k === 'verbo-folders' && have) { try { const a = JSON.parse(have) || [], b = JSON.parse(j.local[k]) || []; LS.put(k, JSON.stringify(a.concat(b.filter(f => f && f.id && !a.some(x => x.id === f.id))))); } catch (e) { if (bkFull(e)) throw e; } return; }
+        if (k === 'verbo-mem' && have) { try { const a = JSON.parse(have) || [], b = JSON.parse(j.local[k]) || []; const m = {}; a.concat(b).forEach(x => { if (x && x.id && (!m[x.id] || (x.up || 0) > (m[x.id].up || 0))) m[x.id] = x; }); LS.put(k, JSON.stringify(Object.values(m))); } catch (e) { if (bkFull(e)) throw e; } return; }
+        if (k === 'verbo-votdpics') { try { const a = JSON.parse(have || '[]') || [], b = (JSON.parse(j.local[k]) || []).filter(p => p && p.id && !a.some(x => x.id === p.id) && (inF[idMap[p.id] || p.id] || vOk[p.id])).map(p => idMap[p.id] ? Object.assign({}, p, { id: idMap[p.id] }) : p); LS.put(k, JSON.stringify(a.concat(b).slice(0, 7))); } catch (e) { if (bkFull(e)) throw e; } return; }
+        if (k === 'verbo-videos') { try { const a = JSON.parse(have || '[]') || [], b = (JSON.parse(j.local[k]) || []).filter(v => v && v.id && !a.some(x => x.id === v.id)); const ok = b.filter(v => v.k !== 'file' || (inF[idMap[v.id] || v.id] || vOk[v.id])).map(v => idMap[v.id] ? Object.assign({}, v, { id: idMap[v.id] }) : v); LS.put(k, JSON.stringify(a.concat(ok))); } catch (e) { if (bkFull(e)) throw e; } return; }
+        if (have == null) { try { LS.put(k, j.local[k]); } catch (e) { if (own.indexOf(k) >= 0) throw e; noSet = true; } } }); };
+      const go = () => navigator.locks ? navigator.locks.request('verbo-notes', () => VDB.all(W, local)) : VDB.all(W, local);
+      try { try { await go(); } catch (e) { LS.undo(); if (bkFull(e) || !W.some(w => w.v instanceof Blob)) throw e;
+          // some phones cannot store a file as a Blob: try once more with its bytes
+          for (const w of W) if (w.v instanceof Blob) w.v = { buf: await w.v.arrayBuffer(), type: w.v.type || '' }; mbN = {}; await go(); } }
+      catch (e) { LS.undo(); inp.value = ''; const full = bkFull(e);
+        this.setState({ overlay: 'bkres', bkRes: { title: 'Backup not restored', rows: [ { k: 'ok', t: 'Nothing was changed', s: 'Your notes, highlights and books are as they were.' }, { k: 'bad', t: full ? 'This phone is out of space' : 'The phone wouldn\u2019t save it', s: full ? 'Free up some space, then restore this backup again.' : 'Close Verbo, open it again, then restore this backup again.' } ], sec: 'Done' } }); return; }
+      if (noSet) res.bad.push({ n: 'Some settings', why: 'room' });
+      let nMb = 0; Object.keys(mbN).forEach(k => { if (mbN[k].bad) { res.bad.push({ n: 'a Margin Bible page', why: 'damaged' }); return; } mbCount(k, mbN[k].n); if (!mbN[k].same) nMb++; });
       // the result is shown after the reload, so the app starts from what is really saved
       const rows = [], bad = res.bad, nf = bad.length;
       rows.push({ k: 'ok', t: parts.length ? 'Added ' + parts.join(' and ') : 'Added what this phone didn\u2019t have', s: 'Nothing on this phone was removed.' });
       if (nMb) rows.push({ k: 'ok', t: 'Added marks to ' + nMb + (nMb === 1 ? ' chapter' : ' chapters') + ' in your Margin Bible', s: 'Marks already here were kept.' });
       res.kept.forEach(x => rows.push({ k: 'keep', t: 'Kept your copy of \u201C' + x.n + '\u201D', s: 'The backup has a different file with the same name. ' + (x.t ? 'It was added to your library as \u201C' + x.t + ' (from backup)\u201D' : 'The backup\u2019s copy was kept separately') + ', so you have both.' }));
-      bad.forEach(b => rows.push({ k: 'bad', t: '\u201C' + b.n + '\u201D wasn\u2019t restored', s: b.why === 'full' ? 'This phone is out of space. Free up some space, then restore this backup again.' : b.why === 'damaged' ? 'This part of the backup file is damaged.' : 'The phone wouldn\u2019t save it. Restore this backup again to try.' }));
+      bad.forEach(b => rows.push({ k: 'bad', t: b.why === 'room' ? b.n + ' weren\u2019t restored' : '\u201C' + b.n + '\u201D wasn\u2019t restored', s: b.why === 'room' ? 'There was no room for them. Your notes, highlights and books are saved.' : 'This part of the backup file is damaged.' }));
       try { sessionStorage.setItem('vb-bkres', JSON.stringify({ title: nf ? 'Restore finished with ' + nf + (nf === 1 ? ' problem' : ' problems') : 'Backup restored', rows: rows, sec: 'Done' })); } catch (e) {}
       this.toast(nf ? 'Restore finished with ' + nf + (nf === 1 ? ' problem' : ' problems') + '. Reloading' : 'Backup restored. Reloading'); setTimeout(() => location.reload(), 900);
-    } catch (e) { this.toast(stage ? 'Restoring stopped partway. Nothing on this phone was removed. Free up some space and try again.' : 'This is not a Verbo backup file'); } inp.value = ''; }
+    } catch (e) { this.toast(stage ? 'Couldn\u2019t read this backup. Nothing was changed.' : 'This is not a Verbo backup file'); } inp.value = ''; }
   async alTap(){
     const L = window.VLOCK; if (!L || this._alBusy) return;
     if (L.on()) { if (!window.confirm('Turn off the app lock? Verbo will open without asking.')) return; try { L.disable(); } catch (e) { this.toast('Couldn\u2019t turn it off. Try again.'); return; } this.setState({ alOn: false }); this.toast('App lock is off'); return; }
