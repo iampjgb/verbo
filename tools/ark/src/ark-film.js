@@ -15,26 +15,23 @@ export const same = () => Object.entries(V_).every(([v, q]) => join(q.split('|')
 class Track {
   constructor(url, ctx) { this.url = url; this.ctx = ctx; this.want = null }
   // fetch the file, once. Called when the film's drawer opens, so it is mostly here by the tap
-  load() { if (this.buf || this.busy) return; this.err = null; const t0 = performance.now(), n = this.n = (this.n || 0) + 1; this.busy = 1
-    fetch(this.url).then(r => { if (!r.ok) throw new Error('site'); return r.arrayBuffer() }).then(b => { if (n !== this.n) return; this.buf = b; this.took = performance.now() - t0; this.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })) }, e => { if (n === this.n) this.err = e.message === 'site' ? 'site' : 'net' }).then(() => { if (n !== this.n) return; this.busy = 0; if (this.want !== null && this.src) this.begin() }) }
+  load() { if (this.buf || this.busy) return; this.err = null; const n = this.n = (this.n || 0) + 1; this.busy = 1
+    fetch(this.url).then(r => { if (!r.ok) throw new Error('site'); return r.arrayBuffer() }).then(b => { if (n !== this.n) return; this.buf = b; this.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })) }, e => { if (n === this.n) this.err = e.message === 'site' ? 'site' : 'net' }).then(() => { if (n !== this.n) return; this.busy = 0; if (this.want !== null && this.src) this.begin() }) }
   // in the tap: play from T. When the file isn't here yet, a silent moment keeps the phone's permission until it is
-  play(T) { this.stop(); this.want = T; this.dead = 0; this.w0 = performance.now(); if (this.err) this.load(); this.a ||= new Audio(); if (this.web) { if (this.dec) this.other(); return } if (this.src) this.begin(); else { this.a.src = HUSH; this.a.loop = true; this.a.play().catch(() => { }) } this.load() }
+  play(T) { this.stop(); this.want = T; this.dead = 0; if (this.err) this.load(); this.a ||= new Audio(); if (this.web) { if (this.dec) this.other(); return } if (this.src) this.begin(); else { this.a.src = HUSH; this.a.loop = true; this.a.play().catch(() => { }) } this.load() }
   begin() { if (this.web) { this.other(); return } const a = this.a; this.t0 = performance.now(); if (a.src !== this.src) { a.loop = false; a.src = this.src } a.muted = false; a.volume = 1; this.at0(); a.play().then(() => { this.no = 0 }, e => { if (e?.name === 'NotAllowedError') this.no = 1 }) }
   at0() { const a = this.a; if (Math.abs(a.currentTime - this.want) > .05) try { a.currentTime = this.want } catch (e) { } }
   // the other way: the file is unpacked and played by the maker of the ark's sounds
   other() { const c = this.ctx(); this.web = 1; this.a?.pause(); if (!c) { this.dead = 1; return } if (c.state !== 'running') { const n = this.wk = (this.wk || 0) + 1; c.resume().then(() => { if (n === this.wk && this.want !== null) { if (c.state === 'running') this.other(); else this.dead = 1 } }, () => { this.dead = 1 }); return } if (!this.dec) { if (!this.decing) { this.decing = 1; c.decodeAudioData(this.buf.slice(0), b => { this.dec = b; if (this.want !== null) this.other() }, () => { this.dead = 1 }) } return }
-    this.node?.stop(); const s = this.node = c.createBufferSource(); s.buffer = this.dec; s.connect(c.destination); this.c0 = c.currentTime - this.want; s.start(0, Math.max(0, this.want)); this.want = null; this.on = 1; this.heard ??= performance.now() - this.w0 }
+    this.node?.stop(); const s = this.node = c.createBufferSource(); s.buffer = this.dec; s.connect(c.destination); this.c0 = c.currentTime - this.want; s.start(0, Math.max(0, this.want)); this.want = null; this.on = 1; }
   // where the voice is, in seconds of the film. null while it is on its way, -1 when it can't be had, -2 when the phone stopped it
   at() { const a = this.a, now = performance.now(); if (this.err || this.dead) return -1; if (this.web) return !this.on ? null : this.ctx().state === 'running' ? this.ctx().currentTime - this.c0 : -2; if (!this.on && this.want === null || !this.src || a.src !== this.src) return null
     if (this.on) { if (a.ended) return 1e6; if (a.paused) return -2; return a.currentTime }
-    if (a.error || this.no || now - this.t0 > 2000) { this.why = a.error ? 'file' : this.no ? 'tap' : 'still'; this.other(); return null }
-    if (a.readyState >= 1 && !a.seeking) { if (Math.abs(a.currentTime - this.want) > 1.5) this.at0(); else if (!a.paused && a.currentTime > this.want + .02) { this.on = 1; this.want = null; this.heard ??= now - this.w0; return a.currentTime } } return null }
+    if (a.error || this.no || now - this.t0 > 2000) { this.other(); return null }
+    if (a.readyState >= 1 && !a.seeking) { if (Math.abs(a.currentTime - this.want) > 1.5) this.at0(); else if (!a.paused && a.currentTime > this.want + .02) { this.on = 1; this.want = null; return a.currentTime } } return null }
   get here() { return !!this.src }
   stop() { this.a?.pause(); try { this.node?.stop() } catch (e) { } this.node = null; this.want = null; this.on = 0 }
-  // what became of it, in plain words
-  tell() { const s = x => (x / 1000).toFixed(1).replace('.0', '') + ' seconds', o = []; if (this.err) return this.err === 'site' ? 'The site didn’t give the file.' : 'The file didn’t come: no connection, or it broke off.'
-    o.push(this.src ? `The file came in ${s(this.took)}.` : 'The file hadn’t come yet.'); if (this.why) o.push({ file: 'The player couldn’t play it.', tap: 'The phone didn’t let the player start.', still: 'The player didn’t move.' }[this.why] + (this.dead ? ' The second way failed too.' : this.heard ? ' The second way did.' : '')); if (this.heard) o.push(`The voice was playing after ${s(this.heard)}.`); return o.join(' ') }
-  drop() { this.stop(); this.heard = this.why = undefined; if (this.a) { this.a.removeAttribute('src'); this.a.load(); this.a = null } this.no = this.dead = this.web = 0 }
+  drop() { this.stop(); if (this.a) { this.a.removeAttribute('src'); this.a.load(); this.a = null } this.no = this.dead = this.web = 0 }
 }
 // a tenth of a second of silence
 const HUSH = 'data:audio/wav;base64,' + btoa(String.fromCharCode(82, 73, 70, 70, 68, 3, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0, 100, 97, 116, 97, 32, 3, 0, 0) + String.fromCharCode(128).repeat(800))
@@ -45,10 +42,9 @@ export class Film {
   close() { if (!this.on) return; this.pause(); this.on = 0; this.rd?.drop(); this.day(); for (const I of this.V.story.fams || []) I.visible = false; this.V.vis(); this.V.lift = 0; this.V.sound.film = null; if (this.jets) this.jets.visible = false; this.l = -1 }
   // call it inside the tap
   start() { if (this.T >= LONG - .1) this.T = 0; this.play = 1; this.now = 0; this.fresh(); this.V.dirty = 1 }
-  pause() { this.play = 0; if (this.rd) { this.notes(); this.rd.stop() } this.h.wait?.(0) }
+  pause() { this.play = 0; this.rd?.stop(); this.h.wait?.(0) }
   // inside the tap: start the voice where the film is
   fresh() { this.late = 0; this.wt = 0; if (this.play && this.voice) this.rd.play(this.T) }
-  notes() { if (this.rd?.a) this.said = this.rd.tell() }
   // go to the start of the line that is nearest
   seek(T) { const p = this.play; let b = 0; LINES.forEach((L, i) => { if (Math.abs(L.t0 - T) < Math.abs(LINES[b].t0 - T)) b = i }); const s = SHOTS.find(q => Math.abs(q.t0 - T) < 1.5); this.T = T < 2 ? 0 : s ? s.t0 : LINES[b].t0 - .1; this.fresh(); this.l = -1; this.shot(1); this.h.time(this.T); this.V.dirty = 1; if (!p) this.words() }
   // one line on or back, for the arrow keys
@@ -60,7 +56,7 @@ export class Film {
   words() { const L = LINES.find(q => this.T >= q.t0 - .06 && this.T < q.t1 + .3); if (!L) return this.h.caption('', null); let c = L.c[0]; for (const q of L.c) if (this.T >= q.t - .06) c = q; this.h.caption(c.s, L) }
   step(dt) { if (!this.on) return; const V = this.V, now = performance.now(); if (!this.fake) { dt = Math.min(.5, (now - (this.now || now)) / 1000); this.now = now } // real time, also on a slow phone
     if (this.play) { if (this.voice) this.speak(dt); else this.T += dt
-      if (this.T >= LONG) { this.T = LONG; this.play = 0; this.notes(); this.rd?.stop(); this.h.end() } }
+      if (this.T >= LONG) { this.T = LONG; this.play = 0; this.rd?.stop(); this.h.end() } }
     const s = this.shot(), u = Math.max(0, Math.min(1, (this.T - s.t0) / (s.t1 - s.t0))), c = this.still ? .55 : soft(u); this.h.time(this.T); this.words(); V.dirty = 1
     // fades: short between shots, longer into a new part
     const f = Math.min((this.T - s.t0) / (s.n ? .9 : .35), (s.t1 - this.T) / (s.tail ? 2.6 : .4)); this.h.fade(1 - ease(f)); this.h.part(s.n && this.T - s.t0 < Math.min(4, (s.gap ?? 1.2) + 1.6) ? s.n : '')
@@ -71,12 +67,12 @@ export class Film {
   // the picture follows the voice. When the file is slow to come, the film waits 5 seconds at most, then goes on with captions, and the voice joins at a later line
   speak(dt) { const rd = this.rd, t = rd.at()
     if (this.late) { this.T += dt; if (t === -1) return this.lose(); const L = LINES.find(q => this.T >= q.t0 - .15 && this.T < q.t0 + .1); if (rd.here && L && this.late !== L) { this.late = 0; this.wt = 0; rd.play(this.T); this.h.late?.(0) } return }
-    if (t === null) { this.wt += dt; if (this.wt > .8) this.h.wait?.(1); if (this.wt > 5) { rd.stop(); this.notes(); this.late = LINES.find(q => this.T < q.t0 + .1 && this.T > q.t0 - .2) || 1; this.wt = 0; this.h.wait?.(0); this.h.late?.(1) } }
+    if (t === null) { this.wt += dt; if (this.wt > .8) this.h.wait?.(1); if (this.wt > 5) { rd.stop(); this.late = LINES.find(q => this.T < q.t0 + .1 && this.T > q.t0 - .2) || 1; this.wt = 0; this.h.wait?.(0); this.h.late?.(1) } }
     else if (t === -1) this.lose()
     else if (t === -2) { this.pause(); this.h.stopped?.() }
     else { this.wt = 0; this.h.wait?.(0); this.T += dt; if (t < LONG) this.T += Math.abs(t - this.T) > .4 ? t - this.T : (t - this.T) * Math.min(1, dt * 5) } }
   // no voice to be had at all
-  lose() { this.notes(); this.rd.stop(); this.voice = 0; this.late = 0; this.h.wait?.(0); this.h.novoice?.() }
+  lose() { this.rd.stop(); this.voice = 0; this.late = 0; this.h.wait?.(0); this.h.novoice?.() }
   // light and legs back to a still day outside
   day() { for (const I of this.V.story.fams || []) { const a = I.geometry.attributes.iD; for (let i = 0; i < I.count; i++) a.array.set([1, 1, 0, 0], i * 4); a.needsUpdate = true } }
   // all eight together on the upper deck, by lamplight

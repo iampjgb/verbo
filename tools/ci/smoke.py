@@ -5,6 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from tempfile import TemporaryDirectory
 from threading import Thread
+import json
 import os
 import re
 
@@ -150,6 +151,167 @@ with sync_playwright() as pw:
  assert e.get_by_role('switch',name='Show Recent').get_attribute('aria-checked')=='false'
  print('Storage failures do not claim success; retries work',flush=True)
  c.close()
+ # The family tree draws, also while Getting started is still on Home.
+ c,p=init(b)
+ p.get_by_role('button',name='Library',exact=True).last.click()
+ p.get_by_role('button',name=re.compile('^Genealogy')).first.click()
+ p.locator('.gtv .gtc button').first.wait_for(timeout=30000)
+ print('Genealogy tree draws',flush=True)
+ c.close()
+ # Books: code in an added file or in a backup never runs, and the text still shows.
+ c,p=init(b)
+ body=lambda t:re.compile(re.escape(t))
+ def openbook(title,says):
+  p.get_by_role('button',name=re.compile('^'+re.escape(title))).last.click()
+  p.get_by_role('dialog').get_by_role('button',name='Open',exact=True).click()
+  p.locator('#ur-html').get_by_text(body(says)).first.wait_for()
+  p.wait_for_timeout(600)
+  assert p.evaluate("window.__qaRan===undefined"),'Code in a book ran: '+title
+  assert p.locator('#ur-html').evaluate("e=>[...e.querySelectorAll('*')].every(x=>[...x.attributes].every(a=>!/^on/i.test(a.name)))"),title
+ p.get_by_role('button',name='Library',exact=True).last.click()
+ p.get_by_role('button',name='New',exact=True).last.click()
+ p.locator('.vri').filter(has_text='Add a file').click()
+ p.locator('#vb-in-doc').set_input_files({'name':'qa-book.md','mimeType':'text/markdown','buffer':b'# QA book\n\nGrace and *peace*.\n\n[Link](https://example.com/"onfocus="window.__qaRan=1"autofocus="1"tabindex="0) end'})
+ p.get_by_role('button',name=re.compile('^qa-book')).last.wait_for()
+ openbook('qa-book','Grace and')
+ work={'eng':4,'clean':2,'title':'QA backup book','author':'','cover':None,'nimg':1,'ntab':0,'nsec':1,'order':[0],'toc':[{'t':'One','sec':0,'id':'','lvl':0}],
+  'secs':[{'title':'One','txt':'Kept text','e':False,'refs':[],'ents':[],'parts':['<p>Kept text<sup><a class="ufn" href="#" data-h="Note text&lt;img src=x onerror=&quot;window.__qaRan=1&quot;&gt;">1</a></sup></p><p><img src="x" onerror="window.__qaRan=1"></p>']}]}
+ backup={'app':'verbo','kind':'backup','v':1,'meta':{'libUser':[{'id':'uqa1','user':True,'work':True,'title':'QA backup book','type':'Books','tag':'EPUB','sub':'QA','size':'1 KB'}],'notes':[{'id':'nqa1','title':'QA restored note','html':'<p>Hello</p>','body':'Hello','createdAt':1,'updatedAt':1}]},'works':{'uqa1':work},
+  'local':{'verbo-read':json.dumps({'hl':{'Psalms 23:1':'y'},'marks':{},'book':'John','ch':3,'v':1})}}
+ c.close();c,p=init(b);p.on('dialog',lambda d:d.accept())
+ p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click()
+ with p.expect_navigation(timeout=30000):
+  p.locator('#vb-in-restore').set_input_files({'name':'qa.json','mimeType':'application/json','buffer':json.dumps(backup).encode()})
+ p.locator('.hqx .hqc, .page, .rinf').first.wait_for();p.wait_for_timeout(1500)
+ assert p.evaluate("JSON.parse(localStorage.getItem('verbo-read')).hl['Psalms 23:1']")=='y'
+ for _ in range(5):
+  if p.locator('.hqx .hqc').count() and not p.locator('[role=dialog]:visible').count(): break
+  out=p.get_by_role('button',name=re.compile('^(Done|Close|Back)$'))
+  if out.count(): out.last.click()
+  p.wait_for_timeout(600)
+ p.get_by_role('button',name='Library',exact=True).last.click()
+ openbook('QA backup book','Kept text')
+ p.locator('#ur-html a.ufn').click()
+ p.get_by_role('dialog').get_by_text('Note text').first.wait_for();p.wait_for_timeout(400)
+ assert p.evaluate("window.__qaRan===undefined"),'Code in a footnote ran'
+ print('Added book and restored backup: no code runs, text, note and highlights are there',flush=True)
+ c.close()
+ # Two windows of one person: neither undoes the other's highlights. A full phone says so and saves later.
+ c,p=init(b);p2=c.new_page();p2.set_default_timeout(12000);p2.on('pageerror',lambda e:page_errors.append(str(e)))
+ def reader(q):
+  q.get_by_role('button',name='Read',exact=True).last.click();q.locator('.rtop').wait_for();q.get_by_role('button',name=re.compile('^16For God so loved')).first.wait_for()
+ def mark(q,start):
+  q.get_by_role('button',name=re.compile('^'+start)).first.dispatch_event('click');q.locator('.vbdot').first.click();q.wait_for_timeout(500);q.keyboard.press('Escape');q.wait_for_timeout(300)
+ hl="Object.keys(JSON.parse(localStorage.getItem('verbo-read')).hl)"
+ p2.add_init_script("localStorage.setItem('verbo-welcomed','1');");p2.goto(URL,wait_until='domcontentloaded');p2.locator('.hqx .hqc').wait_for();p2.locator('.hqtab').first.wait_for()
+ reader(p);reader(p2)
+ mark(p2,'17For God did not');assert 'John 3:17' in p2.evaluate(hl),p2.evaluate(hl)
+ p.locator('.rscroll').evaluate("e=>{e.scrollTop+=900}");p.wait_for_timeout(600)
+ mark(p,'19And this is')
+ both=p.evaluate(hl);assert 'John 3:17' in both and 'John 3:19' in both,both
+ p.evaluate("""() => { window.__qaQuota=true; const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__qaQuota&&k==='verbo-read')throw new DOMException('QA quota','QuotaExceededError');return set.call(this,k,v)}; }""")
+ mark(p,'20Everyone who does');p.get_by_text(re.compile('^Not saved yet')).first.wait_for()
+ assert 'John 3:20' not in p.evaluate(hl)
+ p.evaluate('window.__qaQuota=false');p.wait_for_function(hl+".includes('John 3:20')",timeout=20000)
+ print('Two windows keep both highlights; a full phone says so and saves later',flush=True)
+ c.close()
+ # Lists open the bottom drawer first: the list stays put behind it, Back closes it, and its button opens the page.
+ drawer_errors=[]
+ def lists(theme,width,height=844,ts=1,motion='reduce'):
+  c=b.new_context(viewport={'width':width,'height':height},timezone_id='Asia/Manila',reduced_motion=motion,service_workers='block')
+  p=c.new_page();p.set_default_timeout(8000);p.on('pageerror',lambda e:page_errors.append(str(e)));p.clock.set_fixed_time(FIXED_DATE)
+  read=json.dumps({'hl':{'John 3:16':'gold','Psalms 23:1':'gold'},'marks':{},'book':'John','ch':3,'v':1})
+  p.add_init_script(f"if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',{json.dumps(read)});localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');"+(f"localStorage.setItem('verbo-disp',JSON.stringify({{ts:{ts}}}));" if ts!=1 else ''))
+  p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
+  if ts!=1: assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ts0').trim()")==str(ts),'large text is not on'
+  dlg=p.locator('.sheet[role=dialog]:visible')
+  top="e=>{let x=e;while(x&&!(x.scrollHeight>x.clientHeight+4&&/auto|scroll/.test(getComputedStyle(x).overflowY)))x=x.parentElement;return x?Math.round(x.scrollTop):0}"
+  def tap(name,*a):
+   # Run every list and report all that fail together.
+   try: tap1(name,*a)
+   except Exception as e:
+    shown=[x[:400].replace('\n',' | ') for x in dlg.all_inner_texts()]
+    drawer_errors.append((theme,width,ts,name));print('DRAWER FAILED',theme,width,ts,name,str(e)[:500].replace('\n',' '),'SHOWN',shown,flush=True)
+    for _ in range(3):
+     if not dlg.count(): break
+     p.keyboard.press('Escape');p.wait_for_timeout(300)
+  def tap1(name,row,title,button,says=()):
+   row=row.first;row.wait_for();row.scroll_into_view_if_needed();p.wait_for_timeout(350)
+   t0=row.evaluate(top);y0=round(row.bounding_box()['y']);h=p.evaluate('location.href');row.click()
+   d=dlg.filter(has_text=title).first;d.wait_for()
+   if motion!='reduce': # in Search the tapped row itself grows into the drawer
+    an=d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]");assert an==['vbrise','0.32s'] or name[:6]=='search' and an[0]=='none',(name,an);p.wait_for_timeout(500)
+   for t in says: d.get_by_text(re.compile(t)).first.wait_for()
+   p.wait_for_timeout(250)
+   if name=='concordance': assert d.locator('.pvhit').first.evaluate("e=>[e,...e.parentElement.querySelectorAll('.sc-interp')].every(x=>getComputedStyle(x).display==='inline')")
+   assert dlg.count()==1,(name,'more than one drawer')
+   box=d.bounding_box();vw=p.viewport_size['width'];vh=p.viewport_size['height']
+   assert abs(box['y']+box['height']-vh)<3,(name,box);assert box['y']>vh*.08,(name,'fills the screen',box);assert box['width']<=min(vw,641),(name,box)
+   assert not d.evaluate("e=>[...e.querySelectorAll('.sbody')].some(x=>x.scrollWidth>x.clientWidth+1)"),(name,'too wide')
+   go=d.get_by_role('button',name=re.compile(button)).last;go.scroll_into_view_if_needed();g=go.bounding_box();assert g['height']>=43.9 and g['y']+g['height']<=vh+1,(name,g)
+   assert row.is_visible(),(name,'the list went away');assert row.evaluate(top)==t0 and abs(round(row.bounding_box()['y'])-y0)<2,(name,'the list moved')
+   p.go_back();p.wait_for_function("()=>![...document.querySelectorAll('.sheet[role=dialog]')].some(e=>e.offsetHeight)");p.wait_for_timeout(200)
+   assert p.evaluate('location.href')==h;assert row.is_visible(),(name,'Back left the list');assert row.evaluate(top)==t0 and abs(round(row.bounding_box()['y'])-y0)<2,(name,'the list moved after Back')
+   row.click();d=dlg.filter(has_text=title).first;d.wait_for();p.wait_for_timeout(250);t0=row.evaluate(top);d.get_by_role('button',name=re.compile(button)).last.click()
+   p.wait_for_function("()=>![...document.querySelectorAll('.sheet[role=dialog]')].some(e=>e.offsetHeight&&e.className==='sheet')");p.wait_for_timeout(300)
+   p.go_back();dlg.filter(has_text=title).first.wait_for();p.wait_for_timeout(200);dlg.get_by_role('button',name='Close',exact=True).last.click()
+   row.wait_for();p.wait_for_timeout(300);t1=row.evaluate(top);assert abs(t1-t0)<=60,(name,'the list lost its place',t0,t1)
+   print('DRAWER',theme,width,ts,name,'scroll',t0,flush=True)
+  def lib(start):
+   for _ in range(6):
+    if p.locator('.page:visible').count()==0: break
+    p.locator('.page:visible').last.get_by_role('button',name=re.compile('^Back')).first.click();p.wait_for_timeout(400)
+   p.get_by_role('navigation',name='Main').last.get_by_role('button',name='Library',exact=True).click();p.wait_for_timeout(300)
+   p.get_by_role('button',name=re.compile(start)).last.click();p.wait_for_timeout(400)
+  pg=lambda:p.locator('.page:visible').last
+  lib('^People and places');tap('people',pg().locator('.tpaz').filter(has_text='Abigail'),'Abigail','^Open full profile$')
+  tap('well known',pg().locator('.ppf').filter(has_text='David'),'David','^Open full profile$')
+  tap('a person with a short article',pg().locator('.tpaz').filter(has_text='signatory to the covenant document of Nehemiah').first,'Abijah','^Open full profile$')
+  pg().get_by_role('button',name='Places',exact=True).click();tap('places',pg().locator('.tpaz').nth(5),'Place','^Open (full )?profile$')
+  lib('^Events');tap('events',pg().locator('.evr').filter(has_text='Cain kills Abel'),'Cain kills Abel','^Open full page$',('^about 3875 BC$','^Eden$','First verse','^Genesis 4:1$','And Adam had relations'))
+  lib('^Things');tap('things',pg().locator('.throw').filter(has_text='Anchor'),'Anchor','^Open full page$',('Key verses|In John',))
+  lib('^Topics')
+  pg().get_by_role('button',name='A to Z',exact=True).click();tap('topics',pg().locator('.tpaz').filter(has_text='Abandonment'),'Abandonment','^Open full topic$',('deliberately abandon him','Jeremiah 2:13 . 7 more'))
+  tap('a topic that points on',pg().locator('.tpaz').filter(has_text='Abarim'),'Abarim','^Open full topic$',('^See$',))
+  lib('^Maps and journeys');tap('maps',pg().locator('.atrow').filter(has_text='Abraham’s journeys'),'Abraham’s journeys','^Open map$',('^9 stops$','^Haran$','^Genesis 11:31$'))
+  pg().get_by_role('button',name='Journeys',exact=True).click();tap('journeys',pg().locator('.atrow').nth(2),'step','^Open map$')
+  lib('^Most used words');tap('most used words',pg().locator('.twr').nth(2),'king','^See all 44 books$',('^2,381 times','^2 Kings$','^325$'))
+  pg().get_by_role('button',name='Hebrew, Greek',exact=True).click();tap('Hebrew and Greek words',pg().locator('.twr').nth(3),'text','^See all [0-9]+ books$',('^Most in$',))
+  lib('^Concordance');tap('concordance',pg().locator('.dcmain').filter(has_text='Abba'),'Abba','^See all 3 verses$',('^Greek behind it$','^Mark 14:36$','all things are possible'))
+  lib('^Highlights')
+  hl=p.get_by_role('button',name=re.compile('^John 3:16 . ')).last;hl.wait_for();hl.click();d=dlg.filter(has_text='John 3:16').first;d.wait_for();d.get_by_role('button',name='Open in Bible').wait_for();p.go_back();p.wait_for_timeout(300);assert hl.is_visible() and not dlg.count();print('DRAWER',theme,width,ts,'highlights',flush=True)
+  for _ in range(3):
+   if not p.get_by_role('navigation',name='Main').count(): p.go_back();p.wait_for_timeout(500)
+  try:
+   nav=p.get_by_role('navigation',name='Main').last
+   nav.get_by_role('button',name=re.compile('^Journal')).click();v=p.locator('.dvtoday .dvq:visible');v.click();dlg.get_by_role('button',name='Open in Bible').wait_for();p.go_back();p.wait_for_timeout(300);assert v.is_visible() and not dlg.count();print('DRAWER',theme,width,ts,'journal',flush=True)
+   nav.get_by_role('button',name='Search',exact=True).click();q=p.locator('input[type=search]:visible, [role=searchbox]:visible').first;q.fill('Nicodemus');q.press('Enter');p.wait_for_timeout(800)
+   tap('search person',p.get_by_role('region',name='People').get_by_role('button',name=re.compile('^Joseph .of Arimathea')),'Joseph (of Arimathea)','^Open full profile$')
+   tap('search event',p.get_by_role('region',name='Events').get_by_role('button',name=re.compile('^Jesus and Nicodemus')),'Jesus and Nicodemus','^Open full page$',('^Jerusalem$',))
+   assert q.input_value()=='Nicodemus'
+   if theme=='paper':
+    # the photo of a place fills the drawer, with its credit under it
+    dlg_ev=p.get_by_role('region',name='Events').get_by_role('button',name=re.compile('^Jesus and Nicodemus'));dlg_ev.click();dlg.get_by_text('Jerusalem',exact=True).first.click()
+    f=p.locator('.lkpic.lkpl:visible');f.wait_for();fb=f.bounding_box();im=f.locator('img').bounding_box();cap=f.locator('figcaption').bounding_box()
+    assert abs(fb['width']-im['width'])<2 and cap['y']>=im['y']+im['height'],(fb,im,cap);assert f.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
+    p.go_back();p.wait_for_timeout(200);p.go_back();p.wait_for_timeout(200);assert not dlg.count()
+    p.get_by_role('region',name='People').get_by_role('button',name=re.compile('^Joseph .of Arimathea')).click();dlg.get_by_role('button',name='Open full profile').last.click();p.get_by_role('button',name=re.compile('^First mention')).wait_for()
+    assert not p.get_by_text('1 Samuel 1:19',exact=True).count(),'Joseph of Arimathea still has a verse about Ramah';print('Place photo and key verse are right',flush=True)
+  except Exception as e: drawer_errors.append((theme,width,ts,'journal, search or photo'));print('DRAWER FAILED',theme,width,ts,'journal, search or photo',str(e)[:900].replace('\n',' '),p.locator('button:visible').evaluate_all('l=>l.slice(0,25).map(b=>b.getAttribute("aria-label")||b.textContent)'),flush=True)
+  c.close()
+ lists('paper',390)
+ lists('dark',390,motion='no-preference')
+ lists('paper',1280,800)
+ lists('dark',1280,800,ts=2)
+ lists('white',390,ts=2)
+ # The Study drawer still opens with one tap, at its usual height and motion.
+ c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name='Continue',exact=True).click();p.locator('.rtop').wait_for()
+ p.locator('.reader-scroll [data-v], [data-v]:visible').nth(2).click();p.locator('.act:visible',has_text='Study').click();d=p.locator('.sheet[aria-label=Study]:visible');d.wait_for()
+ assert d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]")==['vbrise','0.32s'];p.wait_for_timeout(500);assert abs(d.bounding_box()['height']-844*.88)<3
+ p.go_back();d.wait_for(state='hidden');p.locator('.rtop').wait_for();print('The Study drawer opens with one tap',flush=True)
+ c.close()
+ assert not drawer_errors,drawer_errors
  # Run with the real service worker, not an interception or mock. Read an
  # actual locally-cached chapter after going offline and reload the app.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='allow')

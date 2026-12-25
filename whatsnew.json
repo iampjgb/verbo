@@ -2,13 +2,112 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "v3-test-280-film",
-   "date": "2026-12-25",
+   "v": "v3-proto-288-film",
+   "date": "2026-12-26",
    "title": "The flood, a short film",
    "items": [
-    "In Noah’s ark in 3D, open Story and tap Film. Genesis 7 plays as a 3 minute film with the Bible recordings, captions and sounds.",
-    "The voice is one small file. Once it is on your phone, the film plays with no signal too. In Listen, Bob Souer’s recordings now play.",
+    "In Noah’s ark in 3D, open Story and tap Film. Genesis 7 plays as a 3 minute film, with Barry Hays reading the story, Bob Souer reading God’s words, captions and sounds.",
+    "The voice is one small file. Once it is on your phone, the film plays with no signal too.",
+    "If you saved the ark for offline, save it again to add the film.",
     "Listen now highlights Genesis 7:2 and 7:3 at the right time."
+   ]
+  },
+  {
+   "v": "v3-proto-287-drawer",
+   "date": "2026-12-25",
+   "title": "Lists open the drawer first",
+   "items": [
+    "People, places, events, topics, things, maps, most used words and the concordance: tap a row and the drawer opens over your list. Its button opens the full page",
+    "Search does the same for people, places and events, and the Journal, highlights, bookmarks and tags do it for verses",
+    "The event drawer now shows when, where and the first verse. Maps and words have a drawer of their own",
+    "Photos of places fill the drawer again, and Joseph of Arimathea no longer has a verse about another place"
+   ]
+  },
+  {
+   "v": "v3-proto-286-safe",
+   "date": "2026-12-25",
+   "title": "Safer books and highlights",
+   "items": [
+    "The family tree in Genealogy draws again",
+    "Books you add, and books from a backup, are checked and cleaned before they open",
+    "With Verbo open in two windows, highlights, bookmarks, tags and books from both are kept",
+    "If your phone is full, Verbo says so, keeps trying, and tells you when it is saved"
+   ]
+  },
+  {
+   "v": "v3-proto-285-wars",
+   "date": "2026-12-25",
+   "title": "Wars of the Jews, by Josephus",
+   "items": [
+    "Library, Classics: how Rome took Jerusalem and burned the temple in AD 70, by a Jewish historian who was there. All 7 books, 0.6 MB",
+    "It downloads when you open or save it, and then works offline",
+    "Tap a note number and the translator’s note opens in a drawer. This now also works in EPUB books you add that keep their notes the standard way"
+   ]
+  },
+  {
+   "v": "v3-proto-284-wide2",
+   "date": "2026-12-25",
+   "title": "More room on tablets and desktops",
+   "items": [
+    "Journal: your list stays beside the open note. Tap another to switch, and the open one is saved first. A button hides the list",
+    "Books: the contents open beside the page",
+    "Split view: the Bible and the commentary are side by side. Drag the line between them",
+    "Maps: the list of stops is beside the map",
+    "Plain notes: a few leftover translator lines are gone"
+   ]
+  },
+  {
+   "v": "v3-proto-283-wide",
+   "date": "2026-12-25",
+   "title": "Verbo on tablets and desktops",
+   "items": [
+    "On a tablet or desktop, the menu is on the left and pages use the wider screen",
+    "Tap a verse and Study opens beside the Bible, so you can keep reading. Tap it again for the small toolbar",
+    "Home has two columns, and the Library is wider",
+    "Keyboard: left and right arrows for the chapter before or after, / to search, Esc to close"
+   ]
+  },
+  {
+   "v": "v3-proto-282-souer",
+   "date": "2026-12-25",
+   "title": "Bob Souer reads in Listen",
+   "items": [
+    "Listen now plays Bob Souer’s recordings when you pick him. Before, it went back to Hays.",
+    "If you saved a chapter with Souer picked, save it again. The old copy held no sound."
+   ]
+  },
+  {
+   "v": "v3-proto-281-plainnotes",
+   "date": "2026-12-25",
+   "title": "Plain notes: what each phrase means",
+   "items": [
+    "Plain notes: open the study drawer on a verse, then Commentary. The verse is split into phrases, each with its meaning in simple English",
+    "Tap a phrase for the full note, with the customs behind it",
+    "About this passage gives a short summary of the story",
+    "It covers most of the New Testament and ten Old Testament books, and you can read it as a book in the Library"
+   ]
+  },
+  {
+   "v": "v3-proto-280-spelling",
+   "date": "2026-12-25",
+   "title": "Check spelling in notes and journal",
+   "items": [
+    "Check spelling: open a note, tap the three dots, then Check spelling. It shows each word with suggestions, and nothing changes until you tap",
+    "It works offline, knows Bible names and Filipino words, and leaves quoted verses alone",
+    "Add to my words stops it asking about a name or a word you use",
+    "Undo all puts every word back"
+   ]
+  },
+  {
+   "v": "v3-proto-279-themes",
+   "date": "2026-12-25",
+   "title": "Topics that explain",
+   "items": [
+    "Topics now opens with nine big themes, from God to Last things.",
+    "Each topic starts with what it means, then groups its verses under clear headings. Some verses say why they are there.",
+    "In Study, the Topics tab groups a verse’s topics by theme and says why the verse is listed.",
+    "Topics that were also in Nave’s are now one page. People and places are still from Nave’s.",
+    "From the Dictionary of Bible Themes by Martin H. Manser. Save it in Offline and backup to read it offline."
    ]
   },
   {
