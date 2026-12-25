@@ -2,17 +2,28 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "v3-proto-270-ark3d",
+   "v": "v3-proto-271-ark3d",
    "date": "2026-12-25",
    "title": "Walk through Noah’s ark in 3D",
    "items": [
-    "Open Things, then Ark, ship, and tap Explore the ark in 3D. You can also search for Noah’s ark in 3D.",
-    "See it as a plain box or as a ship. Both have the size Genesis 6:15 gives.",
-    "Turn it around, cut it open, or walk up the ramp and through all three decks.",
-    "Walk with two pads: the left one walks, the right one turns and looks up or down. Reset levels your view again.",
-    "Tap View for first person, third person or a top view, where you tap a spot to go there.",
-    "Tap any part to see its verse in Genesis, and what the text doesn’t say.",
+    "Open Things, then Ark, ship, and tap Explore the ark in 3D. In Genesis 6 to 9, tap See the ark in 3D in the study drawer. You can also search for Noah’s ark in 3D.",
+    "See it as a plain box or as a ship. Both have the size Genesis 6:15 gives. Turn it around, cut it open, or walk up the ramp and through all three decks.",
+    "Follow the flood in 25 stops, every verse from Genesis 6:5 to 9:17, with the dates Genesis gives. Tap Details for the full verses.",
+    "Walk with two pads: the left one walks, the right one turns and looks up or down. The small map shows where you are. Tap it to go anywhere.",
+    "Meet the animals and Noah’s family. Tap anything to see its verse, and what the text doesn’t say.",
+    "Tap Size to stand the ark beside the Rizal Monument, the Quezon Memorial Shrine, the Statue of Liberty, the Great Pyramid or the Eiffel Tower.",
+    "Tap Sound for footsteps, rain and creaking wood.",
     "It downloads only when you open it, about 4 MB, and then works offline."
+   ]
+  },
+  {
+   "v": "v3-proto-270-bibles",
+   "date": "2026-12-25",
+   "title": "Cebuano, Ilocano and Hiligaynon Bibles",
+   "items": [
+    "Three new Bibles to read, compare and search: Ang Pulong sa Dios (Cebuano), Ti Biblia (Ilocano) and Ang Pulong sang Dios (Hiligaynon). Choose them from the version button at the top of the reader.",
+    "Each one uses its own book names, and people and places in the text can be tapped.",
+    "They download only as you read them. To keep a whole one for offline, tap Save in Offline and backup."
    ]
   },
   {

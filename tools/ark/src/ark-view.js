@@ -21,10 +21,10 @@ attribute vec4 color; uniform vec4 uvm; uniform float gain;
 varying vec3 vC; varying vec2 vU; varying vec3 vP; varying vec3 vN;
 void main(){ vC=color.rgb; vU=uv*uvm.zw+uvm.xy; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`
 const FRAG = `
-uniform sampler2D map, nmap; uniform vec3 tint, L, sunC, fogC, lampP; uniform float gain, xp, ins, fill, relief, shine, cont, lampI, fogD, clipZ, clipY; uniform vec3 spec;
+uniform sampler2D map, nmap; uniform vec3 tint, L, sunC, fogC, lampP; uniform float gain, xp, ins, fill, relief, shine, cont, lampI, fogD, clipZ, clipY, nearC; uniform vec3 spec, amb;
 varying vec3 vC; varying vec2 vU; varying vec3 vP; varying vec3 vN;
 void main(){
-  if(vP.z>clipZ||vP.y>clipY) discard;
+  if(vP.z>clipZ||vP.y>clipY) discard; if(nearC>0.&&abs(vP.z)<.8&&vP.y>nearC&&vP.y<nearC+2.&&distance(cameraPosition,vP)<1.9) discard;
   vec3 E=vC*vC*gain*xp; if(ins>.5){ E+=vec3(.045,.043,.043)*fill; E=E/(1.+.22*E); }
   vec4 tx=texture2D(map,vU); vec3 alb=tx.rgb; float m=dot(alb,vec3(.33)); alb=mix(vec3(m),alb,.94); alb=max(mix(vec3(.17),alb,cont),0.)*tint;
   if(!gl_FrontFacing){ gl_FragColor=vec4(texture2D(map,vP.xy*.25).rgb*vec3(.17,.125,.09)*1.3,1.); 
@@ -41,6 +41,7 @@ void main(){
   vec3 Hh=normalize(Ld+V); float sp=pow(max(dot(n,Hh),0.),22.)*shine*nt.z; col+=E*sunC*sp*.42;
   float fr=pow(1.-max(dot(n,V),0.),4.); col+=E*spec*fr*shine*.35;
   if(lampI>0.){ vec3 l=lampP-vP; float d=length(l); l/=d; float nl=max(dot(n,l),0.); col+=(alb*nl+pow(max(dot(n,normalize(l+V)),0.),30.)*shine*nt.z*.5)*vec3(1.,.66,.36)*lampI/(1.+d*d*.55); }
+  if(ins<.5) col*=amb;
   col=mix(col,fogC,1.-exp(-pow(dist*fogD,1.6)));
   gl_FragColor=vec4(col,1.);
   #include <tonemapping_fragment>
@@ -50,13 +51,14 @@ void main(){
 const decoder = async () => { try { if (typeof WebAssembly !== 'object') throw 0; await MeshoptDecoder.ready; return MeshoptDecoder } catch (e) { return PlainDecoder } }
 const SUN = new THREE.Vector3(.52, .60, .62).normalize()
 
+export { decoder }
 export class ArkView {
   constructor(canvas, base, o = {}) {
     this.base = base; this.o = o; this.cv = canvas
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep })
     r.setPixelRatio(Math.min(devicePixelRatio || 1, o.dpr || 2)); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(42, 1, .08, 1500)
-    this.u = { L: { value: SUN.clone() }, sunC: { value: new THREE.Color(1, .92, .8) }, spec: { value: new THREE.Color(.7, .85, 1) }, fogC: { value: new THREE.Color(.50, .62, .76) }, fogD: { value: .0011 }, expo: { value: 1 }, expoI: { value: 3 }, fill: { value: 1 }, cutG: { value: 0 }, lampP: { value: new THREE.Vector3() }, lampI: { value: 0 }, clipZ: { value: 1e6 }, clipY: { value: 1e6 }, one: { value: 1 } }
+    this.u = { L: { value: SUN.clone() }, sunC: { value: new THREE.Color(1, .92, .8) }, spec: { value: new THREE.Color(.7, .85, 1) }, fogC: { value: new THREE.Color(.50, .62, .76) }, fogD: { value: .0011 }, expo: { value: 1 }, expoI: { value: 3 }, fill: { value: 1 }, cutG: { value: 0 }, lampP: { value: new THREE.Vector3() }, lampI: { value: 0 }, clipZ: { value: 1e6 }, nearC: { value: 0 }, clipY: { value: 1e6 }, one: { value: 1 }, amb: { value: new THREE.Color(1, 1, 1) }, storm: { value: 0 }, flat_: { value: 0 } }; this.x = []
     this.mode = 'out'; this.orb = { th: .55, ph: 1.475, r: 122, t: new THREE.Vector3(0, 9, 0) }; this.orbT = { ...this.orb, t: this.orb.t.clone() }
     this.w = { x: 0, y: -8, z: 4.6, yaw: 0, pit: 0, d: 1 }; this.mv = { f: 0, s: 0 }; this.look = { x: 0, y: 0 }; this.pv = 'first'; this.cd = 3; this.tp = { x: 0, y: 0, s: 46 }; this.keys = {}; this.models = {}; this.tex = {}
     this.ab = new AbortController(); this.bind(); this.size(); this.ro = new ResizeObserver(() => this.size()); this.ro.observe(canvas); this.sky()
@@ -64,7 +66,7 @@ export class ArkView {
     this.raf = requestAnimationFrame(loop)
   }
   // give the memory back when the page closes
-  dispose() { if (this.dead) return; this.dead = 1; cancelAnimationFrame(this.raf); this.ab.abort(); this.ro.disconnect(); this.scene.traverse(n => { n.geometry?.dispose(); [].concat(n.material || []).forEach(m => m.dispose()) }); for (const k in this.tex) this.tex[k].dispose(); this.r.dispose(); this.r.forceContextLoss(); this.models = {}; this.m = null }
+  dispose() { if (this.dead) return; this.dead = 1; cancelAnimationFrame(this.raf); this.ab.abort(); this.ro.disconnect(); this.scene.traverse(n => { n.geometry?.dispose(); [].concat(n.material || []).forEach(m => m.dispose()) }); for (const k in this.tex) this.tex[k].dispose(); this.r.dispose(); this.r.forceContextLoss(); this.models = {}; this.m = null; for (const q of this.x) q.dispose?.() }
   size() { if (this.dead) return; const w = this.cv.clientWidth || 1, h = this.cv.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.asp = w / h; this.dirty = 1 }
   t(name, srgb) { if (this.tex[name]) return this.tex[name]; const x = new THREE.TextureLoader().load(this.base + 'tex/' + name + '.webp', () => { this.dirty = 1 }); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 4; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return this.tex[name] = x }
   mat(m, gain, uv, grp) {
@@ -74,9 +76,10 @@ export class ArkView {
   sky() {
     const g = new THREE.SphereGeometry(900, 40, 20); const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...this.u, map: { value: this.t('sky') } },
       vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `uniform sampler2D map;uniform vec3 L,fogC;uniform float expo;varying vec3 d;void main(){vec3 v=normalize(d);float e=max(v.y,0.);vec3 c=mix(vec3(.36,.56,.80),vec3(.055,.17,.46),pow(clamp(e*1.3,0.,1.),.6));c=mix(fogC,c,smoothstep(-.01,.10,e));
+      fragmentShader: `uniform sampler2D map;uniform vec3 L,fogC,amb;uniform float expo,storm;varying vec3 d;void main(){vec3 v=normalize(d);float e=max(v.y,0.);vec3 c=mix(vec3(.36,.56,.80),vec3(.055,.17,.46),pow(clamp(e*1.3,0.,1.),.6));c=mix(fogC,c,smoothstep(-.01,.10,e));
       float a=atan(v.z,v.x)/6.28318+.5;float cl=textureLod(map,vec2(a,1.-asin(clamp(v.y,0.,1.))/1.5708),0.).r;cl=1.-(1.-cl);c=mix(c,vec3(1.,.97,.93),cl*.62*smoothstep(.03,.2,e));
       float s=max(dot(v,L),0.);c+=vec3(1.,.8,.55)*(pow(s,8.)*.12+pow(s,600.)*3.);
+      vec3 g=mix(vec3(.30,.34,.38),vec3(.10,.12,.145),clamp(e*1.6,0.,1.))*(.62+1.0*cl);c=mix(c*amb,mix(fogC,g,smoothstep(-.02,.22,e)),storm);
       gl_FragColor=vec4(c*min(expo,3.),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -85,10 +88,10 @@ export class ArkView {
     const rnd = (a, k) => Math.sin(a * 3 + k) * .5 + Math.sin(a * 7 + k * 2.3) * .3 + Math.sin(a * 17 + k * 4.1) * .16 + Math.sin(a * 41 + k * 7.7) * .07 + Math.sin(a * 97 + k * 3.1) * .025
     ;[[430, 20, 1.3, .42], [590, 46, 4.2, .62], [760, 86, 2.6, .78]].forEach(([R, H, k, hz]) => { const p = [], ix = [], N = 420; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, h = Math.max(1, H * (.62 + .62 * rnd(a, k))); p.push(Math.cos(a) * R, -8, Math.sin(a) * R, Math.cos(a) * R, h, Math.sin(a) * R); if (i < N) { const b = i * 2; ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2) } }
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setIndex(ix)
-      const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...this.u, hz: { value: hz }, H: { value: H } }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform vec3 fogC;uniform float hz,H,expo;varying vec3 p;void main(){vec3 c=mix(vec3(.33,.29,.20),vec3(.25,.27,.20),clamp(p.y/H,0.,1.));c=mix(c,fogC,clamp(hz+.25*(1.-clamp(p.y/H*1.4,0.,1.)),0.,1.));gl_FragColor=vec4(c*min(expo,3.),1.);
+      const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...this.u, hz: { value: hz }, H: { value: H } }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform vec3 fogC,amb;uniform float hz,H,expo,storm;varying vec3 p;void main(){vec3 c=mix(vec3(.33,.29,.20),vec3(.25,.27,.20),clamp(p.y/H,0.,1.))*amb;c=mix(c,fogC,clamp(hz+.25*(1.-clamp(p.y/H*1.4,0.,1.))+storm*.3,0.,1.));gl_FragColor=vec4(c*min(expo,3.),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }` })); M.frustumCulled = false; this.scene.add(M) })
+      }` })); M.frustumCulled = false; (this.hills ||= []).push(M); this.scene.add(M) })
     this.skyM = new THREE.Mesh(g, m); this.skyM.frustumCulled = false; this.skyM.renderOrder = -1; this.scene.add(this.skyM)
   }
   async load(shape, onp) {
@@ -117,10 +120,10 @@ export class ArkView {
     const g = new THREE.CircleGeometry(850, 64); g.rotateX(-Math.PI / 2)
     const m = new THREE.ShaderMaterial({ uniforms: { ...this.u, map: { value: this.t('ground', true) }, nmap: { value: this.t('ground_n') }, lm: { value: lm }, gk: { value: 1.46 } },
       vertexShader: 'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-      fragmentShader: `uniform sampler2D map,nmap,lm;uniform vec3 L,fogC;uniform float fogD,gk,expo,cutG;varying vec3 vP;void main(){vec2 u=vP.xz/9.;vec3 a=texture2D(map,u).rgb;mat2 r1=mat2(.8,.6,-.6,.8),r2=mat2(.36,.93,-.93,.36);vec3 b=texture2D(map,r1*u*.173+.3).rgb;vec3 c=texture2D(map,r2*u*.037+.1).rgb;float ds=length(cameraPosition-vP);a=mix(a,vec3(.235,.165,.092),smoothstep(25.,110.,ds)*.85);b=mix(b,vec3(.235,.165,.092),smoothstep(90.,330.,ds)*.8);float gm=dot(a*(.35+b*.75+c*.95),vec3(.33));a=mix(vec3(gm),a*(.35+b*.75+c*.95),.72)*vec3(1.0,.97,.95);a=mix(a,a*vec3(.80,.90,.62),smoothstep(.36,.50,c.g+b.g*.25-.12)*.75);
-        vec2 q=vec2((vP.x+140.)/280.,(-vP.z+70.)/140.);float l=texture2D(lm,clamp(q,.003,.997)).r;l=l*l*gk;vec2 e=smoothstep(vec2(.5),vec2(.46),abs(q-.5));l=mix(1.42,l,e.x*e.y*(1.-cutG*smoothstep(-6.,1.,vP.z)));
+      fragmentShader: `uniform sampler2D map,nmap,lm;uniform vec3 L,fogC,amb;uniform float fogD,gk,expo,cutG,flat_;varying vec3 vP;void main(){vec2 u=vP.xz/9.;vec3 a=texture2D(map,u).rgb;mat2 r1=mat2(.8,.6,-.6,.8),r2=mat2(.36,.93,-.93,.36);vec3 b=texture2D(map,r1*u*.173+.3).rgb;vec3 c=texture2D(map,r2*u*.037+.1).rgb;float ds=length(cameraPosition-vP);a=mix(a,vec3(.235,.165,.092),smoothstep(25.,110.,ds)*.85);b=mix(b,vec3(.235,.165,.092),smoothstep(90.,330.,ds)*.8);float gm=dot(a*(.35+b*.75+c*.95),vec3(.33));a=mix(vec3(gm),a*(.35+b*.75+c*.95),.72)*vec3(1.0,.97,.95);a=mix(a,a*vec3(.80,.90,.62),smoothstep(.36,.50,c.g+b.g*.25-.12)*.75);
+        vec2 q=vec2((vP.x+140.)/280.,(-vP.z+70.)/140.);float l=texture2D(lm,clamp(q,.003,.997)).r;l=l*l*gk;vec2 e=smoothstep(vec2(.5),vec2(.46),abs(q-.5));l=mix(1.42,l,e.x*e.y*(1.-cutG*smoothstep(-6.,1.,vP.z))*(1.-flat_));
         float dist=length(cameraPosition-vP);vec3 n=normalize(vec3((texture2D(nmap,u).xy*2.-1.)*.9*smoothstep(70.,5.,dist),1.));n=vec3(n.x,n.z,-n.y);float d=dot(n,L)/L.y;
-        vec3 col=a*l*expo*mix(vec3(.72,.82,1.),vec3(1.,.95,.86),smoothstep(.2,1.,l))*mix(1.,d,smoothstep(.25,1.,l)*.85);col=mix(col,fogC*min(expo,3.),1.-exp(-pow(dist*fogD*1.35,1.7)));gl_FragColor=vec4(col,1.);
+        vec3 col=a*l*expo*mix(vec3(.72,.82,1.),vec3(1.,.95,.86),smoothstep(.2,1.,l))*mix(1.,d,smoothstep(.25,1.,l)*.85)*amb;col=mix(col,fogC*min(expo,3.),1.-exp(-pow(dist*fogD*1.35,1.7)));gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` })
@@ -129,7 +132,7 @@ export class ArkView {
   async show(shape, onp) { const M = await this.load(shape, onp); for (const k in this.models) this.models[k].root.visible = false; M.root.visible = true; this.m = M; this.shape = shape; this.vis(); this.dirty = 1; return M }
   // which groups are drawn
   vis() {
-    const M = this.m; if (!M) return; const md = this.mode, d = this.w.d, x = this.w.x
+    const M = this.m; if (!M) return; const md = this.mode === 'story' ? 'out' : this.mode, d = this.w.d, x = this.w.x
     for (const n of M.list) { const g = n.userData.grp, z = n.userData.zone; let v = true
       if (md === 'out') v = g === 'ext' || (g === 'd2' && Math.abs(z) <= 1 && this.doorSide) || (g === 'd3' && ['roof', 'posts', 'hullin', 'opening'].includes(n.userData.part))
       else if (md === 'cut') v = n.userData.part !== 'ramp' && !(g === 'ext' && n.userData.part === 'door')
@@ -138,6 +141,7 @@ export class ArkView {
       n.visible = v }
     M.glow.forEach((p, i) => p.visible = md === 'cut' || md === 'walk' && this.pv !== 'top' && !this.outside && i === d)
     M.ground.visible = md !== 'walk' || this.outside || d > 0 || this.pv === 'top'
+    for (const q of this.x) q.vis?.(md, d)
   }
   setMode(md) { this.mode = md; const top = md === 'walk' && this.pv === 'top', both = md === 'cut' || top; this.u.clipZ.value = md === 'cut' ? 3.1 : 1e6; this.u.cutG.value = md === 'cut' ? 1 : 0; this.u.clipY.value = top ? this.m.nav.F[this.w.d] + 2.15 : 1e6
     if (this.ds !== both || this.dsm !== this.m) { this.ds = both; this.dsm = this.m; for (const n of this.m.list) { n.material.side = both ? THREE.DoubleSide : THREE.FrontSide; n.material.needsUpdate = true } }
@@ -183,6 +187,7 @@ export class ArkView {
     return best
   }
   step(dt) {
+    for (const q of this.x) q.step?.(dt)
     const k = this.keys, w = this.w
     if (this.mode === 'walk' && this.m) {
       let f = this.mv.f + (k.ArrowUp || k.w ? 1 : 0) - (k.ArrowDown || k.s ? 1 : 0), s = this.mv.s + (k.d ? 1 : 0) - (k.a ? 1 : 0); w.yaw += ((k.ArrowLeft ? 1 : 0) - (k.ArrowRight ? 1 : 0)) * dt * 1.6
@@ -193,7 +198,7 @@ export class ArkView {
       const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l }
       this.vf = (this.vf || 0) + (f - (this.vf || 0)) * Math.min(1, dt * 9); this.vs = (this.vs || 0) + (s - (this.vs || 0)) * Math.min(1, dt * 9)
       const sp = (this.outside ? 6.5 : 3.4) * dt, c = Math.cos(w.yaw), n = Math.sin(w.yaw), dx = (this.vf * c + this.vs * n) * sp, dy = (this.vf * n - this.vs * c) * sp
-      if (Math.abs(dx) + Math.abs(dy) > 1e-5) { this.dirty = 1; this.moved = (this.moved || 0) + Math.hypot(dx, dy)
+      if (Math.abs(dx) + Math.abs(dy) > 1e-5) { this.dirty = 1; this.moved = (this.moved || 0) + Math.hypot(dx, dy) * (this.outside ? .36 : .56)
         const px = w.x, py = w.y
         for (const [ax, ay] of [[dx, dy], [dx, 0], [0, dy]]) { const h = this.floor(w.x + ax, w.y + ay, w.z); if (h !== null) { w.x += ax; w.y += ay; w.z += (h - w.z) * Math.min(1, dt * 14 + .0); if (Math.abs(h - w.z) < .004) w.z = h; this.fl = h; break } }
         const F = this.m.nav.F, d = w.z < (F[0] + F[1]) / 2 ? 0 : w.z < (F[1] + F[2]) / 2 ? 1 : 2, out = w.y < -this.m.nav.HB - .2 || w.z < .2
@@ -202,27 +207,28 @@ export class ArkView {
     } else { const a = this.orb, b = this.orbT; let m = 0; for (const q of ['th', 'ph', 'r']) { const d = b[q] - a[q]; a[q] += d * Math.min(1, dt * 9); m += Math.abs(d) } m += a.t.distanceTo(b.t); a.t.lerp(b.t, Math.min(1, dt * 9)); if (m > 1e-4) this.dirty = 1 }
     // the eye gets used to the dark
     const inn = this.mode === 'walk' && !this.outside, nav = this.m?.nav; let e = 1
-    let eo = 1; if (inn) { e = this.pv === 'top' ? 4.4 : [2.9, 2.9, 4.4][w.d]; eo = this.pv === 'top' ? 1 : 1.5 } else e = this.mode === 'cut' ? 4.2 : 2.4
+    let eo = 1; if (inn) { e = this.pv === 'top' ? 4.4 : [2.9, 2.9, 4.4][w.d]; eo = this.pv === 'top' ? 1 : 1.5 } else e = this.mode === 'cut' ? 4.2 : 2.4; if (this.eo) eo = this.eo; if (this.ei) e = this.ei
     for (const [q, v] of [[this.u.expo, eo], [this.u.expoI, e]]) { const c = q.value, ne = this.ex ? v : c + (v - c) * Math.min(1, dt * 2.2); if (Math.abs(ne - c) > 1e-3) { q.value = ne; this.dirty = 1 } } this.ex = 0
-    this.u.lampI.value = inn && this.pv !== 'top' ? 1.5 : 0; this.u.fogD.value = this.mode === 'walk' && !this.outside ? .0006 : .0011
+    this.u.lampI.value = inn && this.pv !== 'top' ? 1.5 : 0; this.u.fogD.value = this.mode === 'walk' && !this.outside ? .0006 : this.fog || .0011
   }
   place() {
     const c = this.cam
-    const fig = this.fig ||= this.person(), mk = this.mk ||= this.mark(), wk = this.mode === 'walk'; fig.visible = wk && this.pv === 'third' && this.cd > .8; mk.visible = wk && this.pv === 'top'
+    this.u.nearC.value = 0; const fig = this.fig ||= this.person(), mk = this.mk ||= this.mark(), wk = this.mode === 'walk'; fig.visible = wk && this.pv === 'third' && this.cd > .8; if (this.walker) this.walker.pose(fig); mk.visible = wk && this.pv === 'top'
     if (wk && this.pv === 'top') { const T = this.tp, tall = this.asp < 1, F = this.m.nav.F[this.w.d], span = tall ? T.s : T.s * .62, D = span / 2 / Math.tan(14 * Math.PI / 180), w = this.w; c.up.set(tall ? 1 : 0, 0, tall ? 0 : -1); c.position.set(T.x, F + D, -T.y); c.lookAt(T.x, F, -T.y); this.u.L.value.set(.3, .8, .4).normalize(); const k = span / (this.cv.clientHeight || 600) * 13; mk.scale.setScalar(k); mk.position.set(w.x, F + 3, -w.y); mk.rotation.y = w.yaw }
     else if (wk && this.pv === 'third') { const w = this.w, cp = Math.cos(w.pit), sp = Math.sin(w.pit), D = this.cd, hx = w.x, hy = w.z + 1.55, hz = -w.y, wl = Math.min(1, Math.abs(this.vf || 0) + Math.abs(this.vs || 0)), st = (this.moved || 0) * 4.4
       c.up.set(0, 1, 0); const top = this.outside ? 1e3 : this.m.nav.F[w.d] + (w.d === 2 ? 2.75 : 3.2) + Math.max(0, w.z - this.m.nav.F[w.d]); c.position.set(hx - Math.cos(w.yaw) * cp * D, Math.max(w.z + .3, Math.min(top, hy + .35 - sp * D)), hz + Math.sin(w.yaw) * cp * D); c.lookAt(hx + Math.cos(w.yaw) * cp * 2.2, hy + sp * 2.2, hz - Math.sin(w.yaw) * cp * 2.2)
-      fig.position.set(hx, w.z + Math.abs(Math.sin(st)) * .025 * wl, hz); fig.rotation.set(0, w.yaw, Math.sin(st) * .02 * wl); this.arm.forEach((a, i) => { a.rotation.z = Math.sin(st) * (i ? .42 : -.42) * wl }); this.fe.value = this.outside ? 1.25 : .62
-      this.u.lampP.value.set(hx + Math.cos(w.yaw) * .5, w.z + 1.7, hz - Math.sin(w.yaw) * .5); if (this.outside) this.u.L.value.copy(SUN); else this.u.L.value.set(.25, .8, .35).normalize() }
+      fig.position.set(hx, w.z + Math.abs(Math.sin(st)) * .025 * wl, hz); fig.rotation.set(0, w.yaw, Math.sin(st) * .02 * wl); this.arm.forEach((a, i) => { a.rotation.z = Math.sin(st) * (i ? .42 : -.42) * wl }); this.st = Math.sin(st) * wl; this.fe.value = this.outside ? 1.25 : .62
+      this.u.nearC.value = this.outside ? 0 : this.m.nav.F[w.d] + 1; this.u.lampP.value.set(hx + Math.cos(w.yaw) * .5, w.z + 1.7, hz - Math.sin(w.yaw) * .5); if (this.outside) this.u.L.value.copy(SUN); else this.u.L.value.set(.25, .8, .35).normalize() }
     else if (wk) { const w = this.w, bob = Math.sin((this.moved || 0) * 4.4) * .022 * Math.min(1, Math.abs(this.vf || 0) + Math.abs(this.vs || 0)); c.position.set(w.x, w.z + 1.62 + bob, -w.y); const cp = Math.cos(w.pit); c.up.set(0, 1, 0); c.lookAt(c.position.x + Math.cos(w.yaw) * cp, c.position.y + Math.sin(w.pit), c.position.z - Math.sin(w.yaw) * cp); this.u.lampP.value.copy(c.position).add(new THREE.Vector3(0, -.25, 0)); this.u.L.value.set(.25, .8, .35).normalize(); if (this.outside) this.u.L.value.copy(SUN) }
-    else { c.up.set(0, 1, 0); const o = this.orb, fit = Math.max(1, 1.25 / Math.max(this.asp, .3) * .62); const r = o.r * fit; c.position.set(o.t.x + r * Math.sin(o.ph) * Math.sin(o.th), Math.max(-.2, o.t.y + r * Math.cos(o.ph)), o.t.z + r * Math.sin(o.ph) * Math.cos(o.th)); c.lookAt(o.t); this.u.L.value.copy(SUN); const ds = Math.cos(o.th) > 0; if (ds !== this.doorSide) { this.doorSide = ds; this.vis() } }
+    else { c.up.set(0, 1, 0); const o = this.orb, fit = Math.max(1, 1.25 / Math.max(this.asp, .3) * .62); const r = o.r * fit; c.position.set(o.t.x + r * Math.sin(o.ph) * Math.sin(o.th), Math.max(this.low ?? -.2, o.t.y + r * Math.cos(o.ph)), o.t.z + r * Math.sin(o.ph) * Math.cos(o.th)); c.lookAt(o.t); this.u.L.value.copy(SUN); const ds = Math.cos(o.th) > 0; if (ds !== this.doorSide) { this.doorSide = ds; this.vis() } }
+    for (const q of this.x) q.place?.()
     this.skyM.position.copy(c.position)
     const W = this.cv.clientWidth, H = this.cv.clientHeight; const up = (this.lift || 0) + (this.mode === 'walk' && this.pv === 'third' ? H * .09 : 0); if (up) c.setViewOffset(W, H, 0, up, W, H); else if (c.view?.enabled) c.clearViewOffset()
   }
   draw(force) { if (!this.m || (!this.dirty && !force)) return; this.dirty = 0; this.place(); this.r.render(this.scene, this.cam); this.fc = (this.fc || 0) + 1 }
   pick(px, py) {
     const b = this.cv.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((px - b.left) / b.width * 2 - 1, 1 - (py - b.top) / b.height * 2), this.cam)
-    const h = rc.intersectObjects(this.m.list.filter(n => n.visible), false).filter(q => q.point.z <= this.u.clipZ.value)[0]; return h ? { part: h.object.userData.part, grp: h.object.userData.grp, p: h.point, d: h.distance } : null
+    const h = rc.intersectObjects(this.m.list.concat(this.m.life || []).filter(n => n.visible), false).filter(q => q.point.z <= this.u.clipZ.value)[0]; return h ? { id: h.instanceId, part: h.object.userData.part, grp: h.object.userData.grp, p: h.point, d: h.distance } : null
   }
   bind() {
     const S = { signal: this.ab.signal }, c = this.cv, P = new Map(); let mv = 0, pinch = 0, t0 = 0; c.style.touchAction = 'none'
@@ -237,5 +243,5 @@ export class ArkView {
     c.addEventListener('wheel', e => { e.preventDefault(); if (this.mode !== 'walk' || this.pv === 'top') this.zoom(1 + Math.sign(e.deltaY) * .09) }, { passive: false })
     addEventListener('keydown', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName) && this.mode === 'walk') { this.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 1; if (/^Arrow/.test(e.key)) e.preventDefault() } }, S); addEventListener('keyup', e => { this.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 0 }, S); addEventListener('blur', () => { this.keys = {} }, S)
   }
-  zoom(k) { if (this.mode === 'walk') { this.tp.s = Math.max(12, Math.min(160, this.tp.s * k)); this.dirty = 1; return } this.orbT.r = Math.max(22, Math.min(260, this.orbT.r * k)); this.dirty = 1 }
+  zoom(k) { if (this.mode === 'walk') { this.tp.s = Math.max(12, Math.min(160, this.tp.s * k)); this.dirty = 1; return } this.orbT.r = Math.max(22, Math.min(this.far || 260, this.orbT.r * k)); this.dirty = 1 }
 }
