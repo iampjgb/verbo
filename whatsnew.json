@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-281-plainnotes",
+   "date": "2026-12-25",
+   "title": "Plain notes: what each phrase means",
+   "items": [
+    "Plain notes: open the study drawer on a verse, then Commentary. The verse is split into phrases, each with its meaning in simple English",
+    "Tap a phrase for the full note, with the customs behind it",
+    "About this passage gives a short summary of the story",
+    "It covers most of the New Testament and ten Old Testament books, and you can read it as a book in the Library"
+   ]
+  },
+  {
    "v": "v3-proto-280-spelling",
    "date": "2026-12-25",
    "title": "Check spelling in notes and journal",
