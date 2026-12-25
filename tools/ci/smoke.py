@@ -211,7 +211,13 @@ with sync_playwright() as pw:
   d=p.get_by_role('dialog').filter(has_text='Backup not restored');d.get_by_text('Nothing was changed').wait_for()
   assert p.evaluate(saved)==before,'A stopped restore changed something: '+stop
   d.get_by_role('button',name='Done').last.click();p.wait_for_timeout(500)
- p.evaluate("window.__qaStop=''")
+ # With no room for the files, the rest can come back now and the files later.
+ p.evaluate("window.__qaStop='put'");give()
+ with p.expect_navigation(timeout=30000): p.get_by_role('button',name='Restore without them').click()
+ p.get_by_role('dialog').get_by_text('Left out: 1 book and 1 file').wait_for();part=p.evaluate(saved)
+ assert 'nqa1' in part and 'Psalms 23:1' in part and 'uqa1' not in part and 'fqa1' not in part,part
+ p.get_by_role('dialog').get_by_role('button',name='Done').last.click();p.wait_for_timeout(500)
+ p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.wait_for_timeout(500)
  with p.expect_navigation(timeout=30000): give()
  p.wait_for_timeout(1500);after=p.evaluate(saved);assert all(x in after for x in ['uqa1','fqa1','nqa1','Psalms 23:1','QA']),after
  print('A stopped restore changes nothing; trying again brings everything',flush=True)
