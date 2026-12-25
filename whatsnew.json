@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-test-280-film",
+   "date": "2026-12-25",
+   "title": "The flood, a short film",
+   "items": [
+    "In Noah’s ark in 3D, open Story and tap Film. Genesis 7 plays as a 3 minute film with the Bible recordings, captions and sounds.",
+    "With no signal, the film plays with captions and sounds.",
+    "Listen now highlights Genesis 7:2 and 7:3 at the right time."
+   ]
+  },
+  {
    "v": "v3-proto-279-arkbar",
    "date": "2026-12-25",
    "title": "More of Noah’s ark in 3D",
