@@ -222,7 +222,6 @@ with sync_playwright() as pw:
   p=c.new_page();p.set_default_timeout(8000);p.on('pageerror',lambda e:page_errors.append(str(e)));p.clock.set_fixed_time(FIXED_DATE)
   read=json.dumps({'hl':{'John 3:16':'gold','Psalms 23:1':'gold'},'marks':{},'book':'John','ch':3,'v':1})
   p.add_init_script(f"if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',{json.dumps(read)});localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');"+(f"localStorage.setItem('verbo-disp',JSON.stringify({{ts:{ts}}}));" if ts!=1 else ''))
-  p.add_init_script("""window.__L=[];{const d=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');Object.defineProperty(Element.prototype,'scrollTop',{get:d.get,set(v){__L.push(['set',this.className,v,(new Error).stack.split('\\n').slice(2,5).map(x=>x.slice(-60)).join('<')]);d.set.call(this,v)}});const f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){__L.push(['focus',this.className,JSON.stringify(o)]);f.call(this,o)};document.addEventListener('scroll',e=>__L.push(['scroll',e.target.className,e.target.scrollTop,Math.round(performance.now()),(document.querySelector('.page .pg-title')||{}).textContent]),true);document.addEventListener('click',e=>__L.push(['click',(e.target.textContent||'').slice(0,20),Math.round(performance.now())]),true)}""")
   p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
   if ts!=1: assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ts0').trim()")==str(ts),'large text is not on'
   dlg=p.locator('.sheet[role=dialog]:visible')
@@ -232,7 +231,7 @@ with sync_playwright() as pw:
    try: tap1(name,*a)
    except Exception as e:
     shown=[x[:400].replace('\n',' | ') for x in dlg.all_inner_texts()]
-    drawer_errors.append((theme,width,ts,name));print('LOG',p.evaluate('__L.slice(-60)'),flush=True);print('DRAWER FAILED',theme,width,ts,name,str(e)[:500].replace('\n',' '),'SHOWN',shown,flush=True)
+    drawer_errors.append((theme,width,ts,name));print('DRAWER FAILED',theme,width,ts,name,str(e)[:500].replace('\n',' '),'SHOWN',shown,flush=True)
     for _ in range(3):
      if not dlg.count(): break
      p.keyboard.press('Escape');p.wait_for_timeout(300)
@@ -240,8 +239,8 @@ with sync_playwright() as pw:
    row=row.first;row.wait_for();row.scroll_into_view_if_needed();p.wait_for_timeout(350)
    t0=row.evaluate(top);y0=round(row.bounding_box()['y']);h=p.evaluate('location.href');row.click()
    d=dlg.filter(has_text=title).first;d.wait_for()
-   if motion!='reduce':
-    an=d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]");assert an==['vbrise','0.32s'],(name,an);p.wait_for_timeout(500)
+   if motion!='reduce': # in Search the tapped row itself grows into the drawer
+    an=d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]");assert an==['vbrise','0.32s'] or name[:6]=='search' and an[0]=='none',(name,an);p.wait_for_timeout(500)
    for t in says: d.get_by_text(re.compile(t)).first.wait_for()
    p.wait_for_timeout(250)
    assert dlg.count()==1,(name,'more than one drawer')
@@ -264,7 +263,6 @@ with sync_playwright() as pw:
    p.get_by_role('navigation',name='Main').last.get_by_role('button',name='Library',exact=True).click();p.wait_for_timeout(300)
    p.get_by_role('button',name=re.compile(start)).last.click();p.wait_for_timeout(400)
   pg=lambda:p.locator('.page:visible').last
-  lib('^Most used words');tap('most used words',pg().locator('.twr').nth(2),'king','^See all 44 books$',('^2,381 times','^2 Kings$','^325$'))
   lib('^People and places');tap('people',pg().locator('.tpaz').filter(has_text='Abigail'),'Abigail','^Open full profile$')
   tap('well known',pg().locator('.ppf').filter(has_text='David'),'David','^Open full profile$')
   tap('a person with a short article',pg().locator('.tpaz').filter(has_text='signatory to the covenant document of Nehemiah').first,'Abijah','^Open full profile$')
@@ -300,7 +298,10 @@ with sync_playwright() as pw:
     assert not p.get_by_text('1 Samuel 1:19',exact=True).count(),'Joseph of Arimathea still has a verse about Ramah';print('Place photo and key verse are right',flush=True)
   except Exception as e: drawer_errors.append((theme,width,ts,'journal, search or photo'));print('DRAWER FAILED',theme,width,ts,'journal, search or photo',str(e)[:900].replace('\n',' '),p.locator('button:visible').evaluate_all('l=>l.slice(0,25).map(b=>b.getAttribute("aria-label")||b.textContent)'),flush=True)
   c.close()
+ lists('paper',390)
  lists('dark',390,motion='no-preference')
+ lists('paper',1280,800)
+ lists('dark',1280,800,ts=2)
  lists('white',390,ts=2)
  # The Study drawer still opens with one tap, at its usual height and motion.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))

@@ -5449,12 +5449,14 @@ class Component extends DCLogic {
   }
   mapHit(el, e){ const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = this.state, H = el.clientHeight, W = el.clientWidth, g0 = s.mapC != null ? this.pgGeo(s.mapC) : null, lat = (s.mapLat != null ? s.mapLat : (g0 ? g0[0] : 31.8)) - (this._mapOff || 0), lon = s.mapLon != null ? s.mapLon : (g0 ? g0[1] : 35.2), span = s.mapSpan || 0.35, K = Math.cos(lat * Math.PI / 180), sx = H / span, lat1 = lat + span / 2, lon0 = lon - (W / sx) / K / 2; let best = null, bd = 22;
     const seen = new Set(Array.from(el.querySelectorAll('[data-k]')).map(t => +t.getAttribute('data-k'))); (this._fxGeo || []).forEach((g, i) => { if (!g || !seen.has(i)) return; const px = (g[1] - lon0) * K * sx, py = (lat1 - g[0]) * sx, d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = i; } }); return best; }
+  // the remembered place belongs to the page that drew the list, never to another page of the same look
+  lzPg(){ const k = this.state.stack; return k[k.length - 1]; }
   // long A–Z lists are drawn a screenful at a time; more rows are added as you near the end
-  lzN(page, key){ this._lz = this._lz || {}; let z = this._lz[page]; if (!z || z.key !== key) z = this._lz[page] = { key: key, n: 40, more: false }; return z; }
+  lzN(page, key){ this._lzTop = this.lzPg(); this._lz = this._lz || {}; let z = this._lz[page]; if (!z || z.key !== key) z = this._lz[page] = { key: key, n: 40, more: false }; return z; }
   lzOn(){ if (this._lzOn) return; this._lzOn = 1; document.addEventListener('scroll', ev => { const el = ev.target; if (!el || !el.classList || !el.classList.contains('pbody') || !/\b(az|tp)page\b/.test(el.parentNode.className)) return;
-    const z = (this._lz || {})[this._lzPage]; if (!z) return; z.y = el.scrollTop; if (!z.more || el.scrollHeight - el.scrollTop - el.clientHeight > 1200) return; z.more = false; z.n += 60; this.setState({ lzT: Date.now() }); }, { capture: true, passive: true }); }
+    const z = (this._lz || {})[this._lzPage]; if (!z || this._lzTop !== this.lzPg()) return; z.y = el.scrollTop; if (!z.more || el.scrollHeight - el.scrollTop - el.clientHeight > 1200) return; z.more = false; z.n += 60; this.setState({ lzT: Date.now() }); }, { capture: true, passive: true }); }
   // a list page that is drawn again (Back from a word or topic) goes to where it was
-  lzKeep(){ const el = document.querySelector('.azpage .pbody,.tppage .pbody'); if (el === this._lzEl) return; this._lzEl = el; const z = el && (this._lz || {})[this._lzPage]; if (z && z.y) el.scrollTop = z.y; }
+  lzKeep(){ const el = document.querySelector('.azpage .pbody,.tppage .pbody'); if (el === this._lzEl) return; this._lzEl = el; const z = el && (this._lz || {})[this._lzPage]; if (z && z.y && this._lzTop === this.lzPg()) el.scrollTop = z.y; }
   ccTop(){ setTimeout(() => { const p = document.querySelector('.ccpage .pbody'); if (p) p.scrollTop = 0; }, 30); }
   azTop(){ setTimeout(() => { const p = document.querySelector('.azpage .pbody,.tppage .pbody'); if (p) p.scrollTop = 0; }, 30); }
   // a contacts-style index down the right edge: tap or slide to jump, with a big letter bubble while sliding
