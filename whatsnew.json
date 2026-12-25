@@ -1,6 +1,18 @@
 {
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
+ {
+  "v": "v3-proto-289-media",
+  "date": "2026-12-26",
+  "title": "Photos and videos kept safe",
+  "items": [
+   "Each photo, video and voice note in a note says Saved on this phone once it is stored",
+   "Add to note has Take photo and Record video, and Photos and videos picks both from your gallery",
+   "Verbo checks whether your phone will keep its storage, and Keep them safe asks it to. On iPhone in Safari, Verbo shows how to add it to your Home Screen",
+   "Offline and backup shows your photos and videos, and how many aren’t in a backup yet",
+   "A note saves the moment a photo or video goes in, so closing the app right away keeps it"
+  ]
+ },
   {
    "v": "v3-proto-288-film",
    "date": "2026-12-26",
