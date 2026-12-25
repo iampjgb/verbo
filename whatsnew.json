@@ -2,7 +2,7 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "v3-proto-278-arkbar",
+   "v": "v3-proto-279-arkbar",
    "date": "2026-12-25",
    "title": "More of Noah’s ark in 3D",
    "items": [
@@ -10,6 +10,18 @@
     "The story has 26 stops. All eight of Noah’s family are there, and you can tap each one.",
     "Two stops show what Genesis says of the people: evil thoughts and violence on the earth.",
     "Size compares width as well as height, with the ark beside landmarks like the Rizal Monument and the Statue of Liberty. The bases of three landmarks are corrected."
+   ]
+  },
+  {
+   "v": "v3-proto-278-textsize",
+   "date": "2026-12-25",
+   "title": "Choose your text size",
+   "items": [
+    "New in Text and display: App text. Make menus, lists, cards, dictionaries and commentaries smaller, or up to twice as big.",
+    "On iPhone, Verbo can use the text size you set in iPhone Settings.",
+    "At big sizes the layout changes too: buttons and boxes stack so nothing is cut off.",
+    "The old Text size is now Bible text, and stays as you set it.",
+    "At 100% everything looks as before."
    ]
   },
   {
