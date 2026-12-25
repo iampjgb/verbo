@@ -21,7 +21,10 @@ concurrency:
   # Finish the active Pages release; GitHub may coalesce pending runs.
   cancel-in-progress: false
 jobs:
-  build:
+  # The v2 site hardly ever changes, but building it downloads about 25 books and data sets from other servers.
+  # So it is built once for each v2 commit and kept. A v3 release reuses the kept copy and never waits for those servers.
+  # If a new build fails, the release below goes out with the last good copy.
+  v2site:
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
@@ -29,57 +32,42 @@ jobs:
        github.event.workflow_run.head_branch == 'v3' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    continue-on-error: true
     outputs:
-      v3_sha: ${{ steps.v3-release.outputs.sha }}
-      v3_index_hash: ${{ steps.v3-release.outputs.index_hash }}
-      v3_sw_hash: ${{ steps.v3-release.outputs.sw_hash }}
+      key: ${{ steps.key.outputs.key }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-          path: site
-      # The UI/UX audit (docs/review/uiux-audit) is for review only; keep it off the live site.
-      - run: rm -rf site/docs/review/uiux-audit
-      - uses: actions/checkout@v4
-        with:
-          ref: v2
-          path: site/v2
-      - uses: actions/checkout@v4
-        with:
-          # For workflow_run, pin exactly the validated commit.
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'v3' }}
-          path: site/v3
-          persist-credentials: false
-      - name: Reject a stale v3 release before building
+          path: main
+          sparse-checkout: .github
+      - name: Name the copy after the v2 commit and the build steps in this file
+        id: key
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha="$(git -C site/v3 rev-parse HEAD)"
-          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/v3" --jq .object.sha)"
-          test "$sha" = "$latest" || { echo "::error::v3 has moved; let the newer commit validate and publish."; exit 1; }
-      # A workflow_run publish starts only after these same checks passed on this exact commit
-      # (see the job condition and the pinned ref above), so only other publishes run them here.
-      - name: Revalidate v3 release (manual and main-triggered publishes)
-        if: github.event_name != 'workflow_run'
-        working-directory: site/v3
-        run: |
-          # Keep the original v2 build's Python and Node environments unchanged.
-          python3 -m venv "$RUNNER_TEMP/verbo-v3-ci"
-          . "$RUNNER_TEMP/verbo-v3-ci/bin/activate"
-          python tools/ci/validate.py
-          python -m pip install -r tools/ci/requirements.txt
-          # The runner already has Chrome; the Playwright browser is only the fallback.
-          chrome="$(command -v google-chrome || true)"
-          if [ -n "$chrome" ]; then
-            export VERBO_TEST_CHROMIUM="$chrome"
-          else
-            python -m playwright install --with-deps chromium
-          fi
-          python tools/ci/smoke.py
-      # The fact-check report (docs/review/fact-check) is for review only; keep it off the live site.
-      - run: rm -rf site/docs/review/fact-check
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/v2" --jq .object.sha)"
+          test -n "$sha"
+          steps="$(sed -n '/^  v2site:/,/^  build:/p' main/.github/workflows/pages.yml | sha256sum | cut -c1-12)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "key=v2-site-$sha-$steps" >> "$GITHUB_OUTPUT"
+      - name: Is there a kept copy
+        id: kept
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            site/v2
+            site/ephesians-pilot
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - uses: actions/checkout@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          ref: ${{ steps.key.outputs.sha }}
+          path: site/v2
       - name: Bundle licensed Ephesians archaeological photographs
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           mkdir -p site/v2/resources/media
           python3 - <<'PY'
@@ -105,26 +93,32 @@ jobs:
                   raise RuntimeError("Required photograph unavailable: " + name) from e
           PY
       - name: Build and validate Ephesians research edition
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           python3 site/v2/tools/build-ephesians-research.py site/v2
           node --check site/v2/app.js
           node --check site/v2/sw.js
       - uses: actions/checkout@v4
+        if: steps.kept.outputs.cache-hit != 'true'
         with:
           ref: 4e2fad461504d8a757ae08c2e14935978498bc2e
           path: research-numbers
       - uses: actions/checkout@v4
+        if: steps.kept.outputs.cache-hit != 'true'
         with:
           ref: fe9ce39b32f3cabe1a4372e30b96a6117ea49a5f
           path: research-luke
       - name: Integrate Numbers and Luke into the native library
+        if: steps.kept.outputs.cache-hit != 'true'
         run: node site/v2/tools/integrate-numbers-luke.cjs site/v2 research-numbers research-luke
       - name: Integrate and test source-backed Word Family Explorer
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           node site/v2/tools/build-word-family.cjs site/v2
           node --check site/v2/app.js
           node --check site/v2/sw.js
       - name: Integrate and validate enhanced Lexicon across all three surfaces
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           node --check site/v2/tools/build-lexicon-study.cjs
           node --check site/v2/tools/build-lexicon-surfaces.cjs
@@ -132,10 +126,13 @@ jobs:
           node site/v2/tools/build-lexicon-surfaces.cjs site/v2
           node --check site/v2/app.js
       - name: Validate consolidated production before publication
+        if: steps.kept.outputs.cache-hit != 'true'
         run: node site/v2/tools/validate-preview-release.cjs site/v2
       - name: Build and validate preloaded My Library editions
+        if: steps.kept.outputs.cache-hit != 'true'
         run: node site/v2/tools/build-preloaded-library.cjs site/v2
       - name: Verify production version identifiers agree
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           python3 - <<'PY'
           import json, re
@@ -150,6 +147,7 @@ jobs:
           print("Production version identifiers agree:", v)
           PY
       - name: Gate production release on all 14 preloaded editions and retained user storage
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           node <<'JS'
           const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
@@ -184,10 +182,12 @@ jobs:
           console.log('Unified release gate passed:',expected.length,'editions,',Object.keys(manifest.assets).length,'offline assets,',manifest.records.reduce((n,r)=>n+r.ix.s,0),'indexed verses; user import and reading position retained.');
           JS
       - name: Build attributed research resource packages
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           python3 -m py_compile site/v2/tools/build-research-packs.py
           python3 site/v2/tools/build-research-packs.py site/v2
       - name: Integrate research library and validate release
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           node --check site/v2/tools/build-research-ui.cjs
           node site/v2/tools/build-research-ui.cjs site/v2
@@ -215,10 +215,12 @@ jobs:
           print("Research release:",[(r["id"],r["status"],r.get("count",0)) for r in manifest["catalog"]])
           PY
       - name: Stage identical release for isolated preview
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           rm -rf site/v2/.git site/v2/.github site/v2/tools site/v2/src
           cp -a site/v2 site/ephesians-pilot
       - name: Isolate preview device storage
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -238,6 +240,89 @@ jobs:
           f.write_text(json.dumps(m))
           PY
           rm -rf site/ephesians-pilot/.git site/ephesians-pilot/.github site/ephesians-pilot/tools site/ephesians-pilot/src
+      - name: Keep the finished v2 site
+        if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            site/v2
+            site/ephesians-pilot
+          key: ${{ steps.key.outputs.key }}
+
+  build:
+    needs: v2site
+    if: >-
+      !cancelled() && (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'v3' &&
+       github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      v3_sha: ${{ steps.v3-release.outputs.sha }}
+      v3_index_hash: ${{ steps.v3-release.outputs.index_hash }}
+      v3_sw_hash: ${{ steps.v3-release.outputs.sw_hash }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      # The UI/UX audit (docs/review/uiux-audit) is for review only; keep it off the live site.
+      - run: rm -rf site/docs/review/uiux-audit
+      - uses: actions/checkout@v4
+        with:
+          # For workflow_run, pin exactly the validated commit.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'v3' }}
+          path: site/v3
+          persist-credentials: false
+      - name: Reject a stale v3 release before building
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(git -C site/v3 rev-parse HEAD)"
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/v3" --jq .object.sha)"
+          test "$sha" = "$latest" || { echo "::error::v3 has moved; let the newer commit validate and publish."; exit 1; }
+      # A workflow_run publish starts only after these same checks passed on this exact commit
+      # (see the job condition and the pinned ref above), so only other publishes run them here.
+      - name: Revalidate v3 release (manual and main-triggered publishes)
+        if: github.event_name != 'workflow_run'
+        working-directory: site/v3
+        run: |
+          # Keep the original v2 build's Python and Node environments unchanged.
+          python3 -m venv "$RUNNER_TEMP/verbo-v3-ci"
+          . "$RUNNER_TEMP/verbo-v3-ci/bin/activate"
+          python tools/ci/validate.py
+          python -m pip install -r tools/ci/requirements.txt
+          # The runner already has Chrome; the Playwright browser is only the fallback.
+          chrome="$(command -v google-chrome || true)"
+          if [ -n "$chrome" ]; then
+            export VERBO_TEST_CHROMIUM="$chrome"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+          python tools/ci/smoke.py
+      - name: Get the finished v2 site
+        id: v2
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            site/v2
+            site/ephesians-pilot
+          key: ${{ needs.v2site.outputs.key || 'v2-site-none' }}
+          restore-keys: v2-site-
+      - name: Check the v2 site is there
+        env:
+          WANT: ${{ needs.v2site.outputs.key }}
+          GOT: ${{ steps.v2.outputs.cache-matched-key }}
+        run: |
+          test -n "$GOT" || { echo "::error::No finished v2 site is kept and building it failed. Run this again."; exit 1; }
+          test "$GOT" = "$WANT" || echo "::warning::The newest v2 site could not be built, so the last good one was used ($GOT)."
+          for d in site/v2 site/ephesians-pilot; do
+            for f in index.html app.js sw.js version.json manifest.webmanifest; do test -s "$d/$f" || { echo "::error::$d/$f is missing"; exit 1; }; done
+          done
+      # The fact-check report (docs/review/fact-check) is for review only; keep it off the live site.
+      - run: rm -rf site/docs/review/fact-check
       - name: Verify latest v3 revision and record exact production hashes
         id: v3-release
         env:
