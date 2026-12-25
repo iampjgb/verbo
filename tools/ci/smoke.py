@@ -196,6 +196,26 @@ with sync_playwright() as pw:
  assert p.evaluate("window.__qaRan===undefined"),'Code in a footnote ran'
  print('Added book and restored backup: no code runs, text, note and highlights are there',flush=True)
  c.close()
+ # A restore is one step: when a write is refused, everything stays as it was and Verbo says so.
+ c,p=init(b);p.on('dialog',lambda d:d.accept())
+ saved="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)});const o=[localStorage.getItem('verbo-read'),localStorage.getItem('verbo-folders')];
+ for(const s of ['works','files','meta']){const S=()=>d.transaction(s).objectStore(s),get=q=>new Promise(r=>{q.onsuccess=()=>r(q.result)});const k=await get(S().getAllKeys());o.push(k.filter(x=>!String(x).startsWith('pre')));if(s==='meta')o.push(await get(S().get('notes')))}d.close();return JSON.stringify(o)}"""
+ p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.wait_for_timeout(1500)
+ full=dict(backup,files={'fqa1':{'type':'text/plain','name':'a.txt','data':'data:text/plain;base64,aGk='}},local=dict(backup['local'],**{'verbo-folders':'[{"id":"fq","n":"QA"}]'}))
+ give=lambda:p.locator('#vb-in-restore').set_input_files({'name':'qa.json','mimeType':'application/json','buffer':json.dumps(full).encode()})
+ before=p.evaluate(saved)
+ p.evaluate("""()=>{const put=IDBObjectStore.prototype.put,set=Storage.prototype.setItem;window.__qaStop='put';IDBObjectStore.prototype.put=function(v,k){if(window.__qaStop==='put'&&k==='uqa1')throw new DOMException('QA quota','QuotaExceededError');return put.call(this,v,k)};
+ Storage.prototype.setItem=function(k,v){if(window.__qaStop==='set'&&k==='verbo-folders')throw new DOMException('QA quota','QuotaExceededError');return set.call(this,k,v)}}""")
+ for stop in ['put','set']:
+  p.evaluate('s=>{window.__qaStop=s}',stop);give()
+  d=p.get_by_role('dialog').filter(has_text='Backup not restored');d.get_by_text('Nothing was changed').wait_for()
+  assert p.evaluate(saved)==before,'A stopped restore changed something: '+stop
+  d.get_by_role('button',name='Done').last.click();p.wait_for_timeout(500)
+ p.evaluate("window.__qaStop=''")
+ with p.expect_navigation(timeout=30000): give()
+ p.wait_for_timeout(1500);after=p.evaluate(saved);assert all(x in after for x in ['uqa1','fqa1','nqa1','Psalms 23:1','QA']),after
+ print('A stopped restore changes nothing; trying again brings everything',flush=True)
+ c.close()
  # Two windows of one person: neither undoes the other's highlights. A full phone says so and saves later.
  c,p=init(b);p2=c.new_page();p2.set_default_timeout(12000);p2.on('pageerror',lambda e:page_errors.append(str(e)))
  def reader(q):

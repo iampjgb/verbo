@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-290-restore",
+  "date": "2026-12-26",
+  "title": "Restore everything, or change nothing",
+  "items": [
+   "Restoring a backup is now one step. If your phone runs out of space or Verbo closes partway, everything stays as it was",
+   "If a restore can’t finish, Verbo says why and that nothing was changed",
+   "A backup file too big to open gets a clear message"
+  ]
+ },
+ {
   "v": "v3-proto-289-media",
   "date": "2026-12-26",
   "title": "Photos and videos kept safe",
