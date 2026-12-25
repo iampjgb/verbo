@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-288-film",
+   "date": "2026-12-26",
+   "title": "The flood, a short film",
+   "items": [
+    "In Noah’s ark in 3D, open Story and tap Film. Genesis 7 plays as a 3 minute film, with Barry Hays reading the story, Bob Souer reading God’s words, captions and sounds.",
+    "The voice is one small file. Once it is on your phone, the film plays with no signal too.",
+    "If you saved the ark for offline, save it again to add the film.",
+    "Listen now highlights Genesis 7:2 and 7:3 at the right time."
+   ]
+  },
+  {
    "v": "v3-proto-287-drawer",
    "date": "2026-12-25",
    "title": "Lists open the drawer first",
