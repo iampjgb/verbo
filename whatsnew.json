@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "v3-proto-284-wide2",
+   "date": "2026-12-25",
+   "title": "More room on tablets and desktops",
+   "items": [
+    "Journal: your list stays beside the open note. Tap another to switch, and the open one is saved first. A button hides the list",
+    "Books: the contents open beside the page",
+    "Split view: the Bible and the commentary are side by side. Drag the line between them",
+    "Maps: the list of stops is beside the map",
+    "Plain notes: a few leftover translator lines are gone"
+   ]
+  },
+  {
    "v": "v3-proto-283-wide",
    "date": "2026-12-25",
    "title": "Verbo on tablets and desktops",
