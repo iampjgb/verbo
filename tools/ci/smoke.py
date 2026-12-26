@@ -207,6 +207,13 @@ with sync_playwright() as pw:
  p.evaluate("""()=>{localStorage.setItem('verbo-read',JSON.stringify({hl:{'John 3:16':'gold'},marks:{},book:'John',ch:3,v:5}));localStorage.setItem('verbo-search',JSON.stringify({recent:['jn 3:16'],pins:[]}));const d=new Date();localStorage.setItem('verbo-reading-plans',JSON.stringify([{id:'john21',start:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),read:{},remind:{on:true,time:'07:00'}}]));window.onpagehide=null}""")
  c2=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block',storage_state=c.storage_state());c.close();p=c2.new_page();p.set_default_timeout(12000);p.clock.set_fixed_time(FIXED_DATE);p.goto(URL);H=p.locator('.hqx');H.get_by_text('Continue reading',exact=True).wait_for();H.get_by_text('John 3:16 \u00b7 Highlight').wait_for();H.get_by_text('jn 3:16',exact=True).wait_for();H.get_by_text('John in 21 days \u00b7 day 1').wait_for()
  c2.close();print('First open has no sample data; saved highlights, searches and plans stay',flush=True)
+ # A slip in the first letter still finds the word, and the backup card says the day and the time.
+ c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input[aria-label="Search"]:visible').first;q.fill('Cukkah');q.press('Enter')
+ p.get_by_text('Showing results for Sukkah.').wait_for();p.get_by_text('H5521').first.wait_for()
+ q.fill('Sukkah');q.press('Enter');p.get_by_text('Nothing matched').wait_for(state='hidden');p.locator('.gsbest').get_by_text('H5521').wait_for()
+ p.evaluate("localStorage.setItem('verbo-lastbackup','2026-12-21T04:46:10.000Z')");p.get_by_role('button',name='Home',exact=True).last.click()
+ p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.get_by_text(re.compile('Last full backup: December 21, 2026 at 12:46.PM')).wait_for()
+ c.close();print('First-letter slips are corrected; the last backup shows its time',flush=True)
  # A restore is one step: when a write is refused, everything stays as it was and Verbo says so.
  c,p=init(b);p.on('dialog',lambda d:d.accept())
  saved="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)});const o=[localStorage.getItem('verbo-read'),localStorage.getItem('verbo-folders')];

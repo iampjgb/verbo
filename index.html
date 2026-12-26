@@ -2388,6 +2388,8 @@ const RF_FE = { pass: 'Pesach|Pesah|Pascha|Passover feast|Seder', bread: 'Matzot
 const RF_TR = { sabb: 'Sabbath|Shabbat|Sabbath day|Day of rest|Seventh day', moon: 'New moons|Rosh Chodesh|Rosh Hodesh', syear: 'Sabbatical year|Shmita|Shmitah|Shemitah|Year of release|Seventh year', jub: 'Jubilee year|Year of Jubilee|Yovel|Fiftieth year', fast: 'Fasts|Fasting|Tisha B’Av|Ninth of Av|9 Av|Fast of Gedaliah|17 Tammuz|Tenth of Tevet|10 Tevet' };
 const RF_MO = [[1, 'Nisan', 'Abib|Aviv|Nissan', 'March to April'], [2, 'Iyar', 'Ziv|Iyyar', 'April to May'], [3, 'Sivan', '', 'May to June'], [4, 'Tammuz', 'Tamuz', 'June to July'], [5, 'Av', 'Ab', 'July to August'], [6, 'Elul', '', 'August to September'], [7, 'Tishri', 'Tishrei|Ethanim', 'September to October'], [8, 'Cheshvan', 'Heshvan|Marcheshvan|Bul', 'October to November'], [9, 'Kislev', 'Chislev', 'November to December'], [10, 'Tevet', 'Tebeth|Tebet', 'December to January'], [11, 'Shevat', 'Shebat|Sebat', 'January to February'], [12, 'Adar', '', 'February to March']];
 const RF_AL = { Aleph: 'Alef', Bet: 'Beth|Vet', Gimel: 'Gimmel', Dalet: 'Daleth', He: 'Heh', Vav: 'Waw', Zayin: 'Zain', Het: 'Chet|Heth|Cheth', Tet: 'Teth', Yod: 'Yud|Jod|Yodh', Kaf: 'Kaph|Khaf', Lamed: 'Lamedh', Samekh: 'Samech', Ayin: 'Ain', Pe: 'Peh', Tsade: 'Tzadi|Tsadi|Zade|Tzade', Qof: 'Qoph|Kuf|Koph', Shin: 'Sin', Tav: 'Taw' };
+// the one-word names above, for spelling help in Search, and sukkah (booth), which opens its Hebrew word
+let _rfw = null; const RF_W = () => _rfw || (_rfw = Array.from(new Set([RF_FE, RF_TR, RF_AL].map(o => Object.keys(o).map(k => (o === RF_AL ? k + '|' : '') + o[k]).join('|')).concat(RF_MO.map(m => m[1] + '|' + m[2]), 'sukkah').join('|').toLowerCase().split('|').filter(w => /^[a-z]{4,}$/.test(w)))).map(w => [w, 99999]));
 const RF_NU = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 12: 'twelve', 20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety', 100: 'one hundred', 1000: 'one thousand' };
 const RF_D = { f: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', m: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2', a: 'M5 20l7-16 7 16M8 14h8', c: 'M12 20a8 8 0 100-16 8 8 0 000 16zM12 8v8M9.5 10h5M9.5 14h5', l: 'M3 9h18v7H3zM7 9v3M11 9v4M15 9v3M19 9v4', n: 'M9 4L7 20M17 4l-2 16M4 9h16M3 15h16', r: 'M5 11h14a7 7 0 01-14 0zM9 7c0-1 1-1 1-2M14 7c0-1 1-1 1-2', b: 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11', t: 'M12 3a6 6 0 00-3.5 10.9V17h7v-3.1A6 6 0 0012 3zM9.5 20h5' };
 const XP_AB = 'Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev'.split(' ').map(x => x.replace(/^(\d)/, '$1 '));
@@ -6745,8 +6747,8 @@ class Component extends DCLogic {
     R.mvUnbk = unbk > 0; R.mvUnbkT = unbk === mvN ? (mvN === 1 ? 'It isn\u2019t in a backup yet' : 'None of them are in a backup yet') : unbk + ' of them ' + (unbk === 1 ? 'isn\u2019t' : 'aren\u2019t') + ' in a backup yet';
     R.bkCounts = pl(nn, 'note') + ' \u00B7 ' + pl(nh, 'highlight') + ' \u00B7 ' + pl(nb, 'bookmark') + (mvN ? ' \u00B7 ' + mvN + (mvN === 1 ? ' photo or video' : ' photos and videos') : '');
     let lb = ''; try { lb = localStorage.getItem('verbo-lastbackup') || ''; } catch (e) {}
-    let lp = ''; try { lp = localStorage.getItem('verbo-lastbackup-part') || ''; } catch (e) {} const lbd = lb ? new Date(lb) : null, lpd = lp ? new Date(lp) : null, fmtD = d => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    R.bkLast = (lbd && !isNaN(lbd) ? 'Last full backup ' + fmtD(lbd) : 'No full backup yet. Save one now and then, so you can move them to a new phone.') + (lpd && !isNaN(lpd) && (!lbd || lpd > lbd) ? ' A partial backup was saved ' + fmtD(lpd) + '.' : '');
+    let lp = ''; try { lp = localStorage.getItem('verbo-lastbackup-part') || ''; } catch (e) {} const lbd = lb ? new Date(lb) : null, lpd = lp ? new Date(lp) : null, fmtD = d => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    R.bkLast = (lbd && !isNaN(lbd) ? 'Last full backup: ' + fmtD(lbd) + '.' : 'No full backup yet. Save one now and then, so you can move them to a new phone.') + (lpd && !isNaN(lpd) && (!lbd || lpd > lbd) ? ' A partial backup was saved ' + fmtD(lpd) + '.' : '');
     // About and All updates
     const wnAll = Array.isArray(s.wn) ? s.wn : [], run = s.rv || BUILD, num = (/(\d+)/.exec(String(run).replace(/^v3/, '')) || [])[1] || '';
     const dt = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? ['January','February','March','April','May','June','July','August','September','October','November','December'][+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : ''; };
@@ -9759,8 +9761,10 @@ class Component extends DCLogic {
     const zero = !same && !xRunWait && total(R) === 0;
     if (!same && !xRunWait && !ref && !exact && settle && total(R) === 0 && /^[a-z]{5,}$/.test(ql)) {
       const IX = xdGet('data/conc/en-index.json'); let best = null;
-      const cands = (IX || []).map(w => [w[0], w[1]]).concat(Object.keys(D.facts).map(id => [D.facts[id].name.toLowerCase(), 99999]));
+      const cands = (IX || []).map(w => [w[0], w[1]]).concat(Object.keys(D.facts).map(id => [D.facts[id].name.toLowerCase(), 99999]), RF_W());
       cands.forEach(c => { if (c[0][0] !== ql[0] || c[0].length < ql.length - 1) return; const d = xEdit(ql, c[0]); if (d <= (ql.length >= 8 ? 2 : 1) && (!best || d < best[1] || (d === best[1] && c[1] > best[2]))) best = [c[0], d, c[1]]; });
+      // the first letter itself can be the slip (cukkah for sukkah): one letter off, names first, then words used often
+      if (!best) cands.forEach(c => { if (c[0][0] === ql[0] || c[0].length !== ql.length || c[1] < 10 || c[0].slice(1) !== ql.slice(1)) return; if (!best || c[1] > best[2]) best = [c[0], 1, c[1]]; });
       if (best) { fixed = best[0]; R = run(fixed, true); }
     }
     if (!same && !xRunWait) this._runMemo = { k: rk, R: R, fixed: fixed, zero: zero, settle: settle };
