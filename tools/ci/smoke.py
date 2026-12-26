@@ -143,6 +143,9 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Library',exact=True).last.click()
  p.get_by_role('button',name=re.compile('^Genealogy')).first.click()
  p.locator('.gtv .gtc button').first.wait_for(timeout=30000)
+ # Names with no sure meaning say so, in the tree and on the card.
+ p.locator('.gtm').click();small=p.locator('.gtv .gtn[data-id="312"]');small.get_by_text('meaning uncertain').wait_for();assert p.locator('.gtv .gtn[data-id="1981"] small').text_content()=='meaning uncertain'
+ small.dispatch_event('click');p.get_by_text('Our sources give no sure meaning for this name.').wait_for()
  print('Genealogy tree draws',flush=True)
  c.close()
  # Books: code in an added file or in a backup never runs, and the text still shows.

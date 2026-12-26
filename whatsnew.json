@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-304-names",
+  "date": "2026-12-27",
+  "title": "Names with no sure meaning",
+  "items": [
+   "In Genealogy with Meanings on, Arphaxad and ten others in the line to Jesus now say “meaning uncertain”. Before, they showed a verse",
+   "Tap one to read why, with an old reading of the name where there is one",
+   "When the family tree comes to rest, it shifts a little so its buttons cover less of the names"
+  ]
+ },
+ {
   "v": "v3-proto-303-stays",
   "date": "2026-12-27",
   "title": "Question of the day stays open",
