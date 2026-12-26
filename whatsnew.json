@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-296-guard",
+  "date": "2026-12-26",
+  "title": "A safety rule behind the scenes",
+  "items": [
+   "Verbo now runs only its own code. Code hidden in a file or a page can’t run",
+   "Verbo connects only to its own site, openbible.com for Bible audio, and YouTube for its videos",
+   "A video you add by link can still come from any secure site"
+  ]
+ },
+ {
   "v": "v3-proto-295-names",
   "date": "2026-12-26",
   "title": "Hebrew and Greek book names",
