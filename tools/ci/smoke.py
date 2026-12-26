@@ -31,12 +31,13 @@ def lum(color):
  vs=[x/255 for x in rgb(color)];return sum(w*(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4) for x,w in zip(vs,(.2126,.7152,.0722)))
 def ratio(a,b):
  x,y=sorted((lum(a),lum(b)));return (y+.05)/(x+.05)
-def init(b,theme='dark',width=390):
+# fresh=True is a new person's first open; otherwise someone at John 3, on day 3 of a plan they started
+def init(b,theme='dark',width=390,fresh=False):
  c=b.new_context(viewport={'width':width,'height':844},timezone_id='Asia/Manila',reduced_motion='reduce',service_workers='block')
  p=c.new_page();p.set_default_timeout(12000)
  p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.clock.set_fixed_time(FIXED_DATE)
- p.add_init_script(f"localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');")
+ p.add_init_script(f"localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');"+('' if fresh else "if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',JSON.stringify({book:'John',ch:3,v:1}));if(!localStorage.getItem('verbo-reading-plans'))localStorage.setItem('verbo-reading-plans',JSON.stringify([{id:'john21',start:'2026-12-19',read:{'John.1':'2026-12-19','John.2':'2026-12-20'},remind:{on:true,time:'07:00'}}]));"))
  p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
  return c,p
 def reloadhome(p):
@@ -196,6 +197,16 @@ with sync_playwright() as pw:
  assert p.evaluate("window.__qaRan===undefined"),'Code in a footnote ran'
  print('Added book and restored backup: no code runs, text, note and highlights are there',flush=True)
  c.close()
+ # A new person starts with nothing of their own, and what someone already has stays.
+ c,p=init(b,fresh=True);H=p.locator('.hqx');H.get_by_text('Start reading',exact=True).wait_for();p.wait_for_timeout(1500);t=H.inner_text()
+ assert 'John 1' in t and 'day 3' not in t and 'Highlight' not in t and 'Search again' not in t and 'Continue reading' not in t,t
+ assert not H.get_by_role('heading',name='Recent',exact=True).count(),'Recent shows with nothing in it'
+ st=p.evaluate("[JSON.parse(localStorage.getItem('verbo-read')||'{}').hl||{},localStorage.getItem('verbo-reading-plans'),localStorage.getItem('verbo-search')]");assert st[0]=={} and st[1] is None and 'jn 3:16' not in (st[2] or ''),st
+ H.get_by_role('button',name='Choose a plan').click();p.get_by_text('John in 21 days').first.wait_for();c.close()
+ c,p=init(b)
+ p.evaluate("""()=>{localStorage.setItem('verbo-read',JSON.stringify({hl:{'John 3:16':'gold'},marks:{},book:'John',ch:3,v:5}));localStorage.setItem('verbo-search',JSON.stringify({recent:['jn 3:16'],pins:[]}));const d=new Date();localStorage.setItem('verbo-reading-plans',JSON.stringify([{id:'john21',start:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),read:{},remind:{on:true,time:'07:00'}}]));window.onpagehide=null}""")
+ c2=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block',storage_state=c.storage_state());c.close();p=c2.new_page();p.set_default_timeout(12000);p.clock.set_fixed_time(FIXED_DATE);p.goto(URL);H=p.locator('.hqx');H.get_by_text('Continue reading',exact=True).wait_for();H.get_by_text('John 3:16 \u00b7 Highlight').wait_for();H.get_by_text('jn 3:16',exact=True).wait_for();H.get_by_text('John in 21 days \u00b7 day 1').wait_for()
+ c2.close();print('First open has no sample data; saved highlights, searches and plans stay',flush=True)
  # A restore is one step: when a write is refused, everything stays as it was and Verbo says so.
  c,p=init(b);p.on('dialog',lambda d:d.accept())
  saved="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)});const o=[localStorage.getItem('verbo-read'),localStorage.getItem('verbo-folders')];
@@ -332,7 +343,7 @@ with sync_playwright() as pw:
  lists('white',390,ts=2)
  # The Study drawer still opens with one tap, at its usual height and motion.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))
- p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name='Continue',exact=True).click();p.locator('.rtop').wait_for()
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name=re.compile('^(Start|Continue)$')).click();p.locator('.rtop').wait_for()
  p.locator('.reader-scroll [data-v], [data-v]:visible').nth(2).click();p.locator('.act:visible',has_text='Study').click();d=p.locator('.sheet[aria-label=Study]:visible');d.wait_for()
  assert d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]")==['vbrise','0.32s'];p.wait_for_timeout(500);assert abs(d.bounding_box()['height']-844*.88)<3
  p.go_back();d.wait_for(state='hidden');p.locator('.rtop').wait_for();print('The Study drawer opens with one tap',flush=True)
@@ -349,10 +360,10 @@ with sync_playwright() as pw:
  p.wait_for_function("""async () => Boolean(await caches.match(new URL('data/bsb/42.json', location.href)))""",timeout=90000)
  c.set_offline(True)
  p.reload(wait_until='domcontentloaded')
- p.locator('.hqc').get_by_role('button',name='Continue',exact=True).click()
+ p.locator('.hqc').get_by_role('button',name='Start',exact=True).click()
  p.locator('.rtop').wait_for(timeout=15000)
- p.get_by_text('Nicodemus',exact=False).first.wait_for(timeout=15000)
- print('Actual service-worker cache: reload and read John 3 offline PASS',flush=True)
+ p.get_by_text('In the beginning was the Word',exact=False).first.wait_for(timeout=15000)
+ print('Actual service-worker cache: reload and read John 1 offline PASS',flush=True)
  c.close()
  assert not page_errors, page_errors
  b.close()
