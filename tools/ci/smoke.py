@@ -5,6 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from tempfile import TemporaryDirectory
 from threading import Thread
+import io, zipfile
 import json
 import os
 import re
@@ -214,6 +215,21 @@ with sync_playwright() as pw:
  p.evaluate("localStorage.setItem('verbo-lastbackup','2026-12-21T04:46:10.000Z')");p.get_by_role('button',name='Home',exact=True).last.click()
  p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.get_by_text(re.compile('Last full backup: December 21, 2026 at 12:46.PM')).wait_for()
  c.close();print('First-letter slips are corrected; the last backup shows its time',flush=True)
+ # A damaged book is not added, and Verbo says why. One wrong letter is enough. A good copy opens.
+ def epub(word=b'Word',cut=False):
+  o=io.BytesIO();z=zipfile.ZipFile(o,'w');X='<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>One</h1><p>In the beginning was the Word.</p></body></html>'
+  z.writestr('META-INF/container.xml','<container><rootfiles><rootfile full-path="c.opf"/></rootfiles></container>')
+  z.writestr('c.opf','<package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:title>QA Small Book</dc:title></metadata><manifest><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/></spine></package>')
+  z.writestr('a.xhtml',X);z.close();r=o.getvalue().replace(b'was the Word',b'was the '+word);return r[:len(r)//2] if cut else r
+ c,p=init(b);p.get_by_role('button',name='Library',exact=True).last.click()
+ def addbook(name,data):
+  p.get_by_role('button',name='New',exact=True).last.click();p.locator('.vri').filter(has_text='Add a file').click();p.locator('#vb-in-book').set_input_files({'name':name,'mimeType':'application/epub+zip','buffer':data})
+ note=p.locator('section[role=alert]')
+ addbook('qa.epub',epub(b'Lord'));note.get_by_text("1 of its 1 parts").or_(note.get_by_text('None of its text can be read')).wait_for()
+ addbook('qa.epub',epub(cut=True));note.get_by_text('didn\u2019t finish downloading').wait_for()
+ addbook('qa.epub',b'<!doctype html><p>Sign in</p>'*9);note.get_by_text('isn\u2019t an EPUB file').wait_for()
+ addbook('qa.epub',epub());p.get_by_text('QA Small Book was added').wait_for();note.wait_for(state='hidden')
+ c.close();print('Damaged books are refused with a reason; a good copy opens',flush=True)
  # A restore is one step: when a write is refused, everything stays as it was and Verbo says so.
  c,p=init(b);p.on('dialog',lambda d:d.accept())
  saved="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)});const o=[localStorage.getItem('verbo-read'),localStorage.getItem('verbo-folders')];
