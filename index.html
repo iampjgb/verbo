@@ -2570,8 +2570,8 @@ const BIG_IN = 3e8, BIG_OUT = 6e8, tooBig = () => Object.assign(new Error('Too b
 // a file that can't be trusted: why is cut (damaged or not all there), text (n of its parts can't be read), not (another kind of file), old (Word with a password, or an old .doc), empty
 const badFile = (why, n, of) => Object.assign(new Error('Damaged file: ' + why), { bad: { why: why, n: n || 0, of: of || 0 } });
 // why files weren't added, in words, and what to do about it
-function badText(L){ const one = L.length === 1, why = x => { const b = x.bad, word = /\.docx$/i.test(x.name); if (!b) return x.full ? 'there is no space for it on this phone.' : 'this phone wouldn\u2019t save it.';
-    return b.why === 'not' ? 'this isn\u2019t ' + (word ? 'a Word' : 'an EPUB') + ' file, even though its name says so.' : b.why === 'old' ? word ? 'it has a password, or it is in an older Word format.' : 'this isn\u2019t an EPUB file, even though its name says so.' : b.why === 'empty' ? 'there is nothing to read in it.' : b.why === 'text' ? 'this file is damaged. ' + (b.n === b.of ? 'None of its text can be read.' : b.n + ' of its ' + b.of + ' parts can\u2019t be read.') : 'this file is damaged, or it didn\u2019t finish downloading.'; };
+function badText(L){ const one = L.length === 1, why = x => { const b = x.bad, word = /\.docx$/i.test(x.name), pdf = /\.pdf$/i.test(x.name); if (!b) return x.full ? 'there is no space for it on this phone.' : 'this phone wouldn\u2019t save it.';
+    return b.why === 'not' ? 'this isn\u2019t ' + (word ? 'a Word' : pdf ? 'a PDF' : 'an EPUB') + ' file, even though its name says so.' : b.why === 'old' ? word ? 'it has a password, or it is in an older Word format.' : 'this isn\u2019t an EPUB file, even though its name says so.' : b.why === 'empty' ? 'there is nothing to read in it.' : b.why === 'text' ? 'this file is damaged. ' + (b.n === b.of ? 'None of its ' + (pdf ? 'pages' : 'text') + ' can be read.' : b.n + ' of its ' + b.of + ' parts can\u2019t be read.') : 'this file is damaged, or it didn\u2019t finish downloading.'; };
   const fix = b => !b ? '' : b.why === 'old' ? 'Open it in Word, save it as a .docx file without a password, then add that.' : b.why === 'empty' ? '' : 'Get a new copy from where you found it, then add that.';
   if (one) return (cap1(why(L[0])) + ' ' + fix(L[0].bad)).trim();
   return L.map(x => x.name + ': ' + why(x)).join('\n') + '\n' + (L.some(x => fix(x.bad)) ? 'Get new copies, then add those.' : ''); }
@@ -2999,18 +2999,71 @@ function pdfTables(L, W){
     i++; }
   return out;
 }
+// PDF has no checksum for the whole file, and pdf.js reads on past damage without a word. But most packed parts (zlib) end with their own checksum, so look at those.
+// 0: whole. 1: readable, but the checksum is wrong or the end is missing (some programs always write it so). 2: broken inside
+function pdfZ(u8, a, e){
+  if (e - a < 2 || (u8[a] & 15) !== 8 || ((u8[a] << 8) + u8[a + 1]) % 31) return 2; if (u8[a + 1] & 32) return 1;
+  let p = a + 2, hold = 0, have = 0, A = 1, B = 0, w = 0, tot = 0; const W = new Uint8Array(32768), END = {}, BAD = {};
+  const bits = n => { while (have < n) { if (p >= e) throw END; hold |= u8[p++] << have; have += 8; } const v = hold & ((1 << n) - 1); hold >>>= n; have -= n; return v; };
+  const put = c => { W[w] = c; w = (w + 1) & 32767; tot++; A += c; if (A > 65520) A -= 65521; B += A; if (B > 65520) B -= 65521; };
+  const tree = L => { const c = new Uint16Array(16), o = new Uint16Array(16), s = new Uint16Array(L.length); L.forEach(x => c[x]++); c[0] = 0; for (let i = 1; i < 16; i++) o[i] = o[i - 1] + c[i - 1]; L.forEach((x, i) => { if (x) s[o[x]++] = i; }); return { c: c, s: s }; };
+  const sym = t => { let code = 0, first = 0, ix = 0; for (let i = 1; i < 16; i++) { code |= bits(1); const c = t.c[i]; if (code - c < first) return t.s[ix + code - first]; ix += c; first = (first + c) << 1; code <<= 1; } throw BAD; };
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  try { for (let last = 0; !last;) { last = bits(1); const t = bits(2); if (t === 3) throw BAD;
+    if (!t) { hold = have = 0; if (p + 4 > e) throw END; const n = u8[p] | u8[p + 1] << 8; if ((n ^ 65535) !== (u8[p + 2] | u8[p + 3] << 8)) throw BAD; p += 4; for (let i = 0; i < n; i++) { if (p >= e) throw END; put(u8[p++]); } continue; }
+    let lt, dt; if (t === 1) { lt = tree(Array.from({ length: 288 }, (x, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)); dt = tree(new Array(30).fill(5)); }
+    else { const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Array(19).fill(0), L = []; for (let i = 0; i < nc; i++) cl[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]] = bits(3); const ct = tree(cl);
+      while (L.length < nl + nd) { const s = sym(ct); if (s < 16) L.push(s); else { if (s === 16 && !L.length) throw BAD; const v = s === 16 ? L[L.length - 1] : 0; for (let k = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); k--;) L.push(v); } } if (L.length > nl + nd) throw BAD; lt = tree(L.slice(0, nl)); dt = tree(L.slice(nl)); }
+    for (;;) { const s = sym(lt); if (s < 256) { put(s); continue; } if (s === 256) break; const i = s - 257; if (i > 28) throw BAD; const n = LB[i] + bits(i < 8 || i === 28 ? 0 : (i >> 2) - 1), j = sym(dt); if (j > 29) throw BAD; const d = DB[j] + bits(j < 4 ? 0 : (j >> 1) - 1); if (d > tot) throw BAD; for (let k = 0; k < n; k++) put(W[(w - d) & 32767]); } }
+  } catch (x) { if (x === END) return 1; return 2; }
+  return p + 4 <= e && ((u8[p] << 24 | u8[p + 1] << 16 | u8[p + 2] << 8 | u8[p + 3]) >>> 0) === ((B * 65536 + A) >>> 0) ? 0 : 1;
+}
+// how many packed parts of the file are damaged: { words, pics }, and stray: ends whose start is gone. Any doubt counts as fine
+async function pdfHurt(blob){
+  const none = { words: 0, stray: 0, pics: 0 }; if (blob.size > 100 * 1048576) return none;
+  const u8 = new Uint8Array(await blob.arrayBuffer()), N = u8.length, at = (i, w) => { for (let k = 0; k < w.length; k++) if (u8[i + k] !== w.charCodeAt(k)) return false; return true; }, eol = i => u8[i] === 13 && u8[i + 1] === 10 ? 2 : u8[i] === 10 || u8[i] === 13 ? 1 : 0;
+  const find = (w, i) => { for (const c = w.charCodeAt(0); (i = u8.indexOf(c, i)) >= 0; i++) if (at(i, w)) return i; return -1; };
+  let ok = 0, stray = 0, unz = 0, t0 = performance.now(); const soft = { words: 0, pics: 0 }, hard = { words: 0, pics: 0 };
+  for (let i = 0; i < N; i++) { const c = u8[i];
+    if (c === 47 && at(i, '/Encrypt')) return none; // its parts are scrambled, so they can't be checked
+    if (c === 101 && at(i, 'endstream')) { stray++; i += 8; continue; }
+    if (c !== 115 || !at(i, 'stream') || !eol(i + 6)) continue;
+    let q = i - 1; while (q > 0 && u8[q] <= 32) q--; if (u8[q] !== 62 || u8[q - 1] !== 62) continue;
+    let d = ''; for (let k = Math.max(0, i - 1500); k < i; k++) d += String.fromCharCode(u8[k]); const o = d.lastIndexOf(' obj'); if (o >= 0) d = d.slice(o); else d = '';
+    const st = i + 6 + eol(i + 6), lm = /\/Length\s+(\d+)(?!\d|\s+\d+\s+R)/.exec(d); let en = lm ? st + +lm[1] : -1, z = en;
+    if (en >= 0) { while (z < N && z < en + 4 && u8[z] <= 32) z++; if (en > N || !at(z, 'endstream')) en = -1; }
+    if (en < 0) { z = find('endstream', st); if (z < 0) { i = N; stray++; break; } en = z; } i = z + 8;
+    if (!/\/Filter\s*\[?\s*\/(FlateDecode|Fl)\b/.test(d) || en === st) continue;
+    const kind = /\/Subtype\s*\/Image\b/.test(d) ? 'pics' : 'words', len = en - st; let r = -1;
+    if (kind === 'pics') { unz += len; if (unz > 40 * 1048576) continue; }
+    if (len > 32768) { if (typeof DecompressionStream === 'undefined') continue; try { const rd = new Blob([u8.subarray(st, en)]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(); while (!(await rd.read()).done); r = 0; } catch (x) {} }
+    if (r < 0) r = pdfZ(u8, st, en); if (!r) ok++; else (r === 1 ? soft : hard)[kind]++;
+    if (performance.now() - t0 > 40) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } }
+  // wrong checksums all over a file are the habit of the program that made it. A few among many good ones are damage
+  const few = (soft.words + soft.pics) * 4 <= ok; return { words: hard.words + (few ? soft.words : 0), stray: stray, pics: hard.pics + (few ? soft.pics : 0) };
+}
+// the page count the file itself gives; pdf.js drops the pages that come after a broken one
+async function pdfCount(blob){ let n = 0; try { const S = 4194304; for (let a = 0; a < blob.size; a += S) { const t = new TextDecoder('latin1').decode(await blob.slice(a, a + S + 65536).arrayBuffer()); for (const x of t.matchAll(/\/Type\s*\/Pages\b/g)) { const o = t.lastIndexOf(' obj', x.index), e = t.indexOf('endobj', x.index), c = o < 0 || e < 0 ? null : /\/Count\s+(\d+)/.exec(t.slice(o, e)); if (c) n = Math.max(n, +c[1]); } } } catch (e) {} return n; }
 async function convertPdf(blob, title0, cb){
-  const m = await pdfLib(), doc = await pdfOpen(blob), n = doc.numPages, P = [], sizes = {}; let nimg = 0, ntab = 0, cover = null, meta = {};
+  const m = await pdfLib(); let doc; try { doc = await pdfOpen(blob); } catch (e) { if (e && e.name === 'InvalidPDFException') throw badFile('cut'); throw e; }
+  const n = doc.numPages, P = [], sizes = {}, hurt = await pdfHurt(blob).catch(() => ({ words: 0, stray: 0, pics: 0 })); let lost = 0, nopic = 0, nimg = 0, ntab = 0, cover = null, meta = {};
   try { meta = (await doc.getMetadata()).info || {}; } catch (e) {}
-  for (let k = 1; k <= n; k++) { const pg = await doc.getPage(k), vp = pg.getViewport({ scale: 1 }), W = vp.width, H = vp.height, page = { r: W / H, L: [], pics: [], W: W, H: H };
-    try { const ops = await pg.getOperatorList(), tc = await pg.getTextContent(), fc = {}; const fontOf = id => { if (fc[id]) return fc[id]; let o = {}; try { if (pg.commonObjs.has(id)) o = pg.commonObjs.get(id); } catch (e) {} const nm = o.name || ''; return fc[id] = { b: !!(o.bold || o.black) || /bold|black|heavy|semibold|demi/i.test(nm), i: !!o.italic || /ital|obliq/i.test(nm) }; };
+  for (let k = 1; k <= n; k++) { let pg = null; try { pg = await doc.getPage(k); } catch (e) { const q = P[P.length - 1]; P.push({ r: q ? q.r : .707, L: [], pics: [], W: q ? q.W : 420, H: q ? q.H : 595, bad: true }); lost++; if (cb) cb(k, n); continue; }
+    const vp = pg.getViewport({ scale: 1 }), W = vp.width, H = vp.height, page = { r: W / H, L: [], pics: [], W: W, H: H };
+    try { let ops, tc; try { ops = await pg.getOperatorList(); tc = await pg.getTextContent(); if (!pg.ref && !ops.fnArray.length) throw new Error('no page'); } catch (e) { page.bad = true; lost++; throw e; } const fc = {}; // pdf.js puts an empty page, without a place in the file, for a broken first page
+      // a picture that can't be opened comes back empty; on a page with nothing else, the page is lost
+      { let no = 0, yes = 0; for (let i = 0; i < ops.fnArray.length; i++) if (ops.fnArray[i] === m.OPS.paintImageXObject) { const id = ops.argsArray[i][0], at = id.startsWith('g_') ? pg.commonObjs : pg.objs; let tm; const v = await Promise.race([new Promise(r => at.get(id, r)), new Promise(r => { tm = setTimeout(() => r(1), 4000); })]); clearTimeout(tm); if (v) yes++; else { no++; ops.fnArray[i] = 0; } }
+        if (no && !yes && !tc.items.some(x => (x.str || '').trim()) && !ops.fnArray.includes(m.OPS.constructPath)) { page.bad = true; lost++; } else nopic += no; }
+      const fontOf = id => { if (fc[id]) return fc[id]; let o = {}; try { if (pg.commonObjs.has(id)) o = pg.commonObjs.get(id); } catch (e) {} const nm = o.name || ''; return fc[id] = { b: !!(o.bold || o.black) || /bold|black|heavy|semibold|demi/i.test(nm), i: !!o.italic || /ital|obliq/i.test(nm) }; };
       page.L = pdfLines(tc, vp.transform, fontOf); page.L.forEach(l => { const q = Math.round(l.s * 2) / 2; sizes[q] = (sizes[q] || 0) + pdfTxt(l).length; });
       const has = page.L.reduce((a, l) => a + pdfTxt(l).length, 0), box = pdfPics(ops, m.OPS, vp.transform, W, H).filter(b => { const big = (b[2] - b[0]) * (b[3] - b[1]) > W * H * .8; if (big && has < 40) page.scan = true; return !big; });
       if (box.length || k === 1) { const sc = Math.min(3, Math.max(1.5, 1100 / W)), v2 = pg.getViewport({ scale: sc }), cv = document.createElement('canvas'); cv.width = Math.ceil(v2.width); cv.height = Math.ceil(v2.height); const cx = cv.getContext('2d'); await pg.render({ canvas: cv, canvasContext: cx, viewport: v2, background: '#fff' }).promise;
         const crop = (b, w1, q) => { const w = (b[2] - b[0]) * sc, h = (b[3] - b[1]) * sc, z = Math.min(1, w1 / w), c2 = document.createElement('canvas'); c2.width = Math.max(1, Math.round(w * z)); c2.height = Math.max(1, Math.round(h * z)); const x2 = c2.getContext('2d'); x2.fillStyle = '#fff'; x2.fillRect(0, 0, c2.width, c2.height); x2.drawImage(cv, b[0] * sc, b[1] * sc, w, h, 0, 0, c2.width, c2.height); const u = c2.toDataURL('image/jpeg', q), o = [u, c2.width, c2.height]; c2.width = c2.height = 0; return o; };
         if (k === 1) cover = crop([0, 0, W, H], 300, .8)[0]; box.slice(0, 12).forEach(b => { const o = crop(b, 1100, .82); page.pics.push({ b: b, h: '<figure><img src="' + o[0] + '" width="' + o[1] + '" height="' + o[2] + '" alt="Picture from page ' + k + '"></figure>' }); nimg++; }); cv.width = cv.height = 0; }
     } catch (e) {}
-    P.push(page); pg.cleanup(); if (cb) cb(k, n); await new Promise(r => setTimeout(r, 0)); }
+    P.push(page); try { pg.cleanup(); } catch (e) {} if (cb) cb(k, n); await new Promise(r => setTimeout(r, 0)); }
+  if (lost === n) { await doc.loadingTask.destroy(); throw badFile('text', n, n); }
+  let of = n; if (lost) { of = Math.max(n, await pdfCount(blob)); if (of > n) lost += of - n; else if (P[n - 1].bad) of = 0; }
   const body = +(Object.keys(sizes).sort((a, b) => sizes[b] - sizes[a])[0] || 11), scan = P.filter(p => p.L.length < 2).length > n * .6;
   // running heads, footers and page numbers: the same words near the edge of many pages
   const edge = {}, key = t => t.replace(/\d+/g, '#').toLowerCase(), lowest = p => p._lo || (p._lo = Math.max(0, ...p.L.map(l => l.y))), top1 = p => p._hi || (p._hi = Math.min(1e9, ...p.L.map(l => l.y))), isEdge = (p, l) => l.y < p.H * .09 || l.y > p.H * .92 || (l.y > p.H * .8 && l.y > lowest(p) - 2) || (l.y < p.H * .16 && l.y < top1(p) + 2); P.forEach(p => { const sn = {}; p.L.forEach(l => { if (isEdge(p, l)) { const k = key(pdfTxt(l)); if (!sn[k]) { sn[k] = 1; edge[k] = (edge[k] || 0) + 1; } } }); });
@@ -3047,11 +3100,11 @@ async function convertPdf(blob, title0, cb){
   let cuts = []; ol.filter(x => x.lvl <= lv).forEach(x => { if (!cuts.length || x.p > cuts[cuts.length - 1].p) cuts.push({ p: x.p, t: x.t }); });
   if (cuts.length < 2) { cuts = []; for (let i = 0; i < n; i += 10) cuts.push({ p: i, t: n <= 10 ? title : i + 1 === Math.min(n, i + 10) ? 'Page ' + (i + 1) : 'Pages ' + (i + 1) + '\u2013' + Math.min(n, i + 10) }); ol = ol.length > 1 ? ol : []; } else if (cuts[0].p > 0) cuts.unshift({ p: 0, t: 'Start' });
   const pgsec = [], wrap = l => { const o = []; let ul = null; l.forEach(x => { if (x.li) { if (!ul) { ul = []; o.push(ul); } ul.push(x.h); } else { if (!x.mk) ul = null; if (x.mk && ul) ul.push(x.h); else o.push(x.h); } }); return o.map(x => Array.isArray(x) ? '<ul>' + x.join('').replace(/(<span class="upg"[^>]*><\/span>)(<li>)/g, '$2$1').replace(/(<span class="upg"[^>]*><\/span>)$/, '') + '</ul>' + (/(<span class="upg"[^>]*><\/span>)$/.exec(x.join('')) || [''])[0] : x); };
-  const secs = cuts.map((c, i) => { const to = i + 1 < cuts.length ? cuts[i + 1].p : n, l = []; for (let k = c.p; k < to; k++) { pgsec[k] = i; if (P[k].scan && blocks[k].length < 2) blocks[k].push({ h: '<p class="muted">Page ' + (k + 1) + ' is a picture. Tap Pages to see it.</p>' }); l.push(...blocks[k]); } const html = wrap(l); return { title: c.t, p0: c.p, parts: uParts(html), txt: html.join('').replace(/<\/(?:p|h\d|td|th|li)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), e: false }; });
+  const secs = cuts.map((c, i) => { const to = i + 1 < cuts.length ? cuts[i + 1].p : n, l = []; for (let k = c.p; k < to; k++) { pgsec[k] = i; if (P[k].bad) blocks[k].push({ h: '<p class="muted">Page ' + (k + 1) + ' is damaged and can\u2019t be read.</p>' }); else if (P[k].scan && blocks[k].length < 2) blocks[k].push({ h: '<p class="muted">Page ' + (k + 1) + ' is a picture. Tap Pages to see it.</p>' }); l.push(...blocks[k]); } const html = wrap(l); return { title: c.t, p0: c.p, parts: uParts(html), txt: html.join('').replace(/<\/(?:p|h\d|td|th|li)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), e: false }; });
   secs.forEach(x => { x.refs = indexRefs(x.txt); x.ents = scanEnts(x.txt).map(e => [e.i, e.id]); });
   const toc = ol.length ? (cuts[0].t === 'Start' ? [{ t: 'Start', sec: 0, id: '', lvl: 0 }] : []).concat(ol.map(x => ({ t: x.t, sec: pgsec[x.p], id: 'p' + (x.p + 1), lvl: x.lvl }))) : cuts.map((c, i) => ({ t: c.t, sec: i, id: 'p' + (c.p + 1), lvl: 0 }));
   await doc.loadingTask.destroy();
-  return { eng: 4, pdf: n, rat: P.map(p => Math.round(p.r * 1000) / 1000), scan: scan, pgsec: pgsec, title: title, author: /^\(?(anonymous|unknown|unspecified|administrator|admin|user|owner)\)?$/i.test((meta.Author || '').trim()) ? '' : (meta.Author || '').trim().slice(0, 120), cover: cover, secs: secs, toc: toc, order: secs.map((x, i) => i), nimg: nimg, ntab: ntab, nsec: secs.length };
+  return { eng: 4, pdf: n, rat: P.map(p => Math.round(p.r * 1000) / 1000), scan: scan, pgsec: pgsec, title: title, author: /^\(?(anonymous|unknown|unspecified|administrator|admin|user|owner)\)?$/i.test((meta.Author || '').trim()) ? '' : (meta.Author || '').trim().slice(0, 120), cover: cover, secs: secs, toc: toc, order: secs.map((x, i) => i), nimg: nimg, ntab: ntab, nsec: secs.length, flaw: { pages: lost ? of ? lost : -1 : 0, of: of, words: hurt.words + (lost ? 0 : hurt.stray), pdfpics: Math.max(hurt.pics, nopic) } };
 }
 function fmtSize(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function genBg(title, kind){
@@ -6452,7 +6505,7 @@ class Component extends DCLogic {
   // a PDF added before Verbo could read them: its text is made the first time it is opened
   async pdfAdopt(li){
     const f = await VDB.get('files', li.id).catch(() => null); if (!f) { this.toast('This file is not on this phone.'); return; } let w = null; this.setState({ overlay: null, libImp: { title: li.title, done: 0, total: 0 } });
-    try { w = await convertPdf(f, li.title, (d, t) => this.setState({ libImp: { title: li.title, done: d, total: t } })); WORKS[li.id] = w; await VDB.put('works', li.id, w); } catch (e) { w = null; }
+    try { w = await convertPdf(f, li.title, (d, t) => this.setState({ libImp: { title: li.title, done: d, total: t } })); delete w.flaw; WORKS[li.id] = w; await VDB.put('works', li.id, w); } catch (e) { w = null; }
     this.setState({ libImp: null, libUser: (this.state.libUser || []).map(x => x.id === li.id ? Object.assign({}, x, w ? { work: true, cover: x.cover || w.cover } : { nopdf: true }) : x) }); if (w) this.openWork(li.id); else this.toast('This PDF can\u2019t be read inside Verbo. Tap it again to open it in your PDF viewer.');
   }
   pdfItem(){ const u = this.state.ur; return u && (this.state.libUser || []).find(x => x.id === u.id); }
@@ -8281,15 +8334,15 @@ class Component extends DCLogic {
     this.setState({overlay:null}); this.toast('Adding ' + files.length + (files.length === 1 ? ' file…' : ' files…'));
     const added = [], failed = [], skipped = [], nosave = [], locked = [], big = [], bad = []; let flawT = '';
     // what is wrong inside a book that can still be read: said once, and kept in its description
-    const flawOf = w => { const f = w.flaw || {}, a = []; delete w.flaw; if (f.pics) a.push(f.pics === 1 ? 'One picture in this file is damaged and can\u2019t be shown.' : f.pics + ' pictures in this file are damaged and can\u2019t be shown.'); if (f.gone) a.push(f.gone === 1 ? 'One part of this file is missing.' : f.gone + ' parts of this file are missing.'); return flawT = a.join(' '); };
+    const flawOf = w => { const f = w.flaw || {}, a = []; delete w.flaw; if (f.pics) a.push(f.pics === 1 ? 'One picture in this file is damaged and can\u2019t be shown.' : f.pics + ' pictures in this file are damaged and can\u2019t be shown.'); if (f.gone) a.push(f.gone === 1 ? 'One part of this file is missing.' : f.gone + ' parts of this file are missing.'); if (f.pages) a.push(f.pages < 0 ? 'Some pages in this file can\u2019t be read.' : f.pages === 1 ? 'One page in this file can\u2019t be read.' : f.pages + ' of the ' + f.of + ' pages in this file can\u2019t be read.'); if (f.words) a.push((f.pages ? 'Other parts are' : 'Part of this file is') + ' damaged. Some words may be wrong or missing.'); if (f.pdfpics) a.push((f.pdfpics === 1 ? 'A picture' : 'Some pictures') + ' in this file ' + (f.pdfpics === 1 ? 'is' : 'are') + ' damaged and may not show.'); return flawT = a.join(' '); };
     for (const f of files) {
       try {
         if (f.size > BIG_IN) throw tooBig();
         const ext = (f.name.split('.').pop() || '').toLowerCase(), base = f.name.replace(/\.[^.]+$/, '');
         const sha = await bkSha(f); let dupe = null; for (const x of (this.state.libUser || []).concat(added)) if (x.fname === f.name && x.fsize === f.size && await this.libSame(x, f, ext, base, sha)) { dupe = x; break; } if (dupe) { skipped.push(dupe.title); continue; } let meta = { title:'', author:'', cover:null }, tag = ext.toUpperCase(), sub = '', wk = null, saveFail = false, flaw = '';
         if (ext === 'epub') { const wid = 'u' + Date.now() + '_' + added.length; this.setState({ libImp: { title: f.name.replace(/\.[^.]+$/, ''), done: 0, total: 0 } }); const w = await convertEpub(await f.arrayBuffer(), (d, t) => this.setState({ libImp: { title: f.name.replace(/\.[^.]+$/, ''), done: d, total: t } })); flaw = flawOf(w); WORKS[wid] = w; keepStorage(); try { await VDB.put('works', wid, w); } catch (e) { saveFail = e || true; } meta = { title: w.title, author: w.author, cover: w.cover, chapters: w.nsec }; wk = wid; sub = (w.author || 'Your file') + ' · EPUB'; }
-        else if (ext === 'pdf') { const pi = await pdfInfo(f); if (!pi) throw new Error('Not a PDF'); const pid = 'u' + Date.now() + '_' + added.length; let w = null; this.setState({ libImp: { title: base, done: 0, total: 0 } });
-          try { w = await convertPdf(f, pi.title || base, (d, t) => this.setState({ libImp: { title: base, done: d, total: t } })); } catch (e) { if (e && e.pdfLock) { e.locked = 'pdf'; throw e; } }
+        else if (ext === 'pdf') { if (!f.size) throw badFile('empty'); const pi = await pdfInfo(f) || { none: true }; const pid = 'u' + Date.now() + '_' + added.length; let w = null; this.setState({ libImp: { title: base, done: 0, total: 0 } });
+          try { w = await convertPdf(f, pi.title || base, (d, t) => this.setState({ libImp: { title: base, done: d, total: t } })); flaw = flawOf(w); } catch (e) { if (e && e.pdfLock) { e.locked = 'pdf'; throw e; } if (e && e.bad) throw e.bad.why === 'cut' && pi.none ? badFile('not') : e; if (pi.none) throw e; }
           try { await VDB.put('files', pid, f).catch(e => { if (e && e.name === 'QuotaExceededError') throw e; return f.arrayBuffer().then(b => VDB.put('files', pid, b)); }); keepStorage(); meta.fileId = pid; if (w) { WORKS[pid] = w; await VDB.put('works', pid, w); } } catch (e) { saveFail = e || true; }
           if (w) { wk = pid; meta = { title: w.title, author: w.author, cover: w.cover, fileId: pid, pages: w.pdf }; } else { meta.title = pi.title; meta.author = pi.author; } sub = (meta.author ? meta.author + ' \u00B7 ' : '') + 'PDF \u00B7 ' + (w ? w.pdf + (w.pdf === 1 ? ' page' : ' pages') : fmtSize(f.size)); }
         else if (ext === 'docx') { const wid = 'u' + Date.now() + '_' + added.length, w = await convertDocx(await f.arrayBuffer(), base); flaw = flawOf(w); WORKS[wid] = w; keepStorage(); try { await VDB.put('works', wid, w); } catch (e) { saveFail = e || true; } meta = { title: w.title, author: w.author, cover: null, chapters: w.nsec }; wk = wid; sub = (w.author || 'Your file') + ' · Word · ' + w.nsec + (w.nsec === 1 ? ' section' : ' sections'); }

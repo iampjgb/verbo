@@ -5,7 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from tempfile import TemporaryDirectory
 from threading import Thread
-import io, zipfile
+import io, zipfile, zlib
 import json
 import os
 import re
@@ -235,6 +235,23 @@ with sync_playwright() as pw:
  addbook('qa.epub',b'<!doctype html><p>Sign in</p>'*9);note.get_by_text('isn\u2019t an EPUB file').wait_for()
  addbook('qa.epub',epub());p.get_by_text('QA Small Book was added').wait_for();note.wait_for(state='hidden')
  c.close();print('Damaged books are refused with a reason; a good copy opens',flush=True)
+ # The same for a PDF: one that can't open is refused, one with damage inside is added with a line that says so, an odd but whole one is added with no line.
+ def pdf(n=3):
+  z=lambda k:zlib.compress(('BT /F1 14 Tf 40 300 Td (Page %d says grace and peace to you all.) Tj ET'%k).encode())
+  o=[b'<</Type/Catalog/Pages 2 0 R>>',b'<</Type/Pages/Count %d/Kids[%s]>>'%(n,b' '.join(b'%d 0 R'%(4+2*k) for k in range(n))),b'<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>']
+  for k in range(n):o+=[b'<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 400]/Resources<</Font<</F1 3 0 R>>>>/Contents %d 0 R>>'%(5+2*k),b'<</Filter/FlateDecode/Length %d>>\nstream\n%s\nendstream'%(len(z(k+1)),z(k+1))]
+  r=b'%PDF-1.4\n';at=[]
+  for i,x in enumerate(o):at.append(len(r));r+=b'%d 0 obj\n%s\nendobj\n'%(i+1,x)
+  return r+b'xref\n0 %d\n0000000000 65535 f \n%s'%(len(o)+1,b''.join(b'%010d 00000 n \n'%x for x in at))+b'trailer\n<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n'%(len(o)+1,len(r))
+ c,p=init(b);p.get_by_role('button',name='Library',exact=True).last.click();note=p.locator('section[role=alert]')
+ g=pdf();q=g.rindex(b'endstream')-20;w=g.index(b'8 0 obj');e=g.index(b'endobj',w)+6
+ addbook('cut.pdf',g[:len(g)//2]);note.get_by_text('didn\u2019t finish downloading').wait_for()
+ addbook('page.pdf',b'<!doctype html><p>Sign in</p>'*9);note.get_by_text('isn\u2019t a PDF file').wait_for()
+ addbook('empty.pdf',b'');note.get_by_text('empty.pdf: there is nothing to read in it').wait_for()
+ addbook('letter.pdf',g[:q]+bytes([g[q]^4])+g[q+1:]);p.get_by_text('letter was added. Part of this file is damaged').wait_for()
+ addbook('gone.pdf',g[:w]+b' '*(e-w)+g[e:]);p.get_by_text('gone was added. One page in this file can\u2019t be read').or_(p.get_by_text('gone was added. Some pages')).wait_for()
+ addbook('odd.pdf',b'junk\n'+g.replace(b'startxref\n',b'startxref\n7')+b'\0'*50);p.get_by_text(re.compile(r'^odd was added\.$')).wait_for()
+ c.close();print('Damaged PDFs are refused or marked; an odd but whole one is added as it is',flush=True)
  # A restore is one step: when a write is refused, everything stays as it was and Verbo says so.
  c,p=init(b);p.on('dialog',lambda d:d.accept())
  saved="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)});const o=[localStorage.getItem('verbo-read'),localStorage.getItem('verbo-folders')];
