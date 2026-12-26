@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-301-tidy",
+  "date": "2026-12-27",
+  "title": "Tidier Library, clearer Search",
+  "items": [
+   "On tablets and computers, Library covers are smaller, so you see 4 or 5 books in a row",
+   "Search says “No results” only when it has finished looking",
+   "If part of Search can’t load, it says so. Try again picks it up",
+   "Screen readers hear the result once, not on every key"
+  ]
+ },
+ {
   "v": "v3-proto-300-big",
   "date": "2026-12-27",
   "title": "Backups of any size",

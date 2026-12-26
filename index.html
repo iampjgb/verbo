@@ -10060,7 +10060,7 @@ class Component extends DCLogic {
       o.gsMenuClose = () => this.setState({ gsMenu: null }); o.gsMenuVer = () => this.setState({ gsMenu: 'ver' }); o.gsMenuRng = () => this.setState({ gsMenu: 'rng', gsBk: null }); o.gsMenuSort = () => this.setState({ gsMenu: 'sort' }); } o.gsScopeEmpty = scope !== 'all' && total(R) > 0 && !(G.find(g => g[0] === scope) || [0, 0, 0])[2];
     // downloads and errors
     const have = sBibles(s.ver).reduce((n, k) => n + D.books.filter(b => VERS[k].t[b[0]]).length, 0), off = typeof navigator !== 'undefined' && navigator.onLine === false;
-    o.gsOff = off; o.gsSaveAll = () => { this.push('offline'); dlScan('BSB'); }; o.gsPartialText = off ? 'You\u2019re offline. Searched only the Bible books saved on this phone.' : 'Getting the rest of the Bible versions\u2026 ' + Math.floor(have / 198 * 100) + '% searched so far.';
+    o.gsOff = off; o.gsSaveAll = () => { this.push('offline'); dlScan('BSB'); }; o.gsPartialText = off ? 'You\u2019re offline. Searched only the Bible books saved on this phone.' : 'Getting the rest of the Bible versions\u2026 ' + Math.floor(have / (sBibles(s.ver).length * 66) * 100) + '% searched so far.';
     Object.assign(o, this.xSearchMore(q, ql, ref, exact, R, scope));
     if (o.gsBestOn && o.gsBest.kind === 'word') { const nb = o.gsBest; ['gs_owL'].forEach(kk => { o[kk] = (o[kk] || []).filter(w => !(w.b === nb.num && w.a === nb.name)); }); if (!o.gs_owL.length) { o.gs_owTop = false; o.gs_ow = false; } }
     if (o.gsBestOn && o.gsBest.kind !== 'word' && o.gs_people) { const isP = String(o.gsBest.id || '').charAt(1) === 'p'; o.gs_peopleL = o.gs_peopleL.filter(p => p.id !== o.gsBest.id); o.gs_people = !isP && o.gs_peopleL.length > 0; o.gs_peopleTop = isP && o.gs_peopleL.length > 0; }
@@ -10076,7 +10076,7 @@ class Component extends DCLogic {
       o.gsScopeEmpty = o.gsScopeEmpty && done && !W.bad; o.gsNone = none && total(R) === 0 && !W.bad; o.gsSoFar = none && n === 0 && W.bad; o.gsSoFarT = off ? 'Some parts aren\u2019t saved on this phone.' : 'Some parts couldn\u2019t be searched.';
       o.gsMissOn = o.gsMissOn && done && !W.bad; o.gsFixedSure = done && !W.bad;
       // for screen readers: nothing on each key, then one line when it takes a while and one with the outcome
-      o.gsStatus = !settle || xRunWait || ql.length < 2 ? '' : ref ? 'Go to ' + refLabel(ref) : !done ? (W.slow ? 'Searching\u2026' : '') : total(R) ? total(R).toLocaleString('en-US') + ' results' : o.gsOrOn ? o.gsOrN + ' results' : o.gsOrWait ? '' : W.bad ? 'Nothing found so far. ' + o.gsSoFarT : 'No results'; }
+      o.gsStatus = !settle || xRunWait || ql.length < 2 ? '' : ref ? 'Go to ' + refLabel(ref) : !done ? (W.slow ? 'Searching\u2026' : '') : total(R) ? total(R).toLocaleString('en-US') + (total(R) === 1 ? ' result' : ' results') : o.gsOrOn ? o.gsOrN + ' results' : o.gsOrWait ? '' : W.bad ? 'Nothing found so far. ' + o.gsSoFarT : 'No results'; }
     o.gsShort = !ref && ql.length < 2;
     o.gsAny = total(R) > 0; o.gsTop = o.gsAny ? 124 : 69; o.gsSugTop = o.gsTop + 3;
     return o;
