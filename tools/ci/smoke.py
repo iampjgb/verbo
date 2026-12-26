@@ -402,6 +402,17 @@ with sync_playwright() as pw:
  assert d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]")==['vbrise','0.32s'];p.wait_for_timeout(500);assert abs(d.bounding_box()['height']-844*.88)<3
  p.go_back();d.wait_for(state='hidden');p.locator('.rtop').wait_for();print('The Study drawer opens with one tap',flush=True)
  c.close()
+ # The question of the day stays open after the answer, through a held key and a restart, until Done.
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
+ row=p.locator('button.hqli:visible',has_text='Trivia');title=p.locator('.pg-title:visible',has_text='Question of the day');done=p.locator('.tqnx:visible');opts="()=>[...document.querySelectorAll('.tvo button')].map(e=>e.className+'|'+e.innerText)"
+ row.click();title.wait_for();p.locator('.tvo button').nth(1).focus();p.keyboard.down('Enter');p.wait_for_timeout(150);p.keyboard.down('Enter');p.wait_for_timeout(600);p.keyboard.down('Enter');p.keyboard.up('Enter')
+ p.wait_for_timeout(400);assert title.is_visible() and done.is_visible();was=p.evaluate(opts);score=p.evaluate("JSON.parse(localStorage.getItem('verbo-triv')).n")
+ p.reload(wait_until='domcontentloaded');title.wait_for();done.wait_for();assert p.evaluate(opts)==was
+ done.click();title.wait_for(state='hidden');row.wait_for();assert 'Question of the day' not in row.inner_text()
+ row.click();title.wait_for();assert p.evaluate(opts)==was and p.evaluate("JSON.parse(localStorage.getItem('verbo-triv')).n")==score==1
+ done.click();title.wait_for(state='hidden');p.wait_for_timeout(900);p.reload(wait_until='domcontentloaded');row.wait_for();p.wait_for_timeout(1500);assert not title.is_visible()
+ print('Question of the day stays until Done',flush=True);c.close()
  # Run with the real service worker, not an interception or mock. Read an
  # actual locally-cached chapter after going offline and reload the app.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='allow')
