@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-293-time",
+  "date": "2026-12-26",
+  "title": "When you last backed up",
+  "items": [
+   "Offline and backup shows the time of your last backup, beside the date",
+   "Search now helps when the first letter is wrong. Cukkah finds Sukkah, and Bicodemus finds Nicodemus"
+  ]
+ },
+ {
   "v": "v3-proto-292-first",
   "date": "2026-12-26",
   "title": "A clean start for new people",
