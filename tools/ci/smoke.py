@@ -413,6 +413,25 @@ with sync_playwright() as pw:
  d.get_by_role('button',name='Hear Shemuel Alef',exact=True).click();assert p.evaluate("__said.pop().endsWith('|he-IL')")
  d.locator('.bgab').click();p.locator('.bkoc:visible',has_text='Shemuel Alef').wait_for();print('Hebrew and Greek book names PASS',flush=True)
  c.close()
+ # Listen: each reader has measured verse times, and the verse changes right where that reader begins it.
+ FAKE_AUDIO="""window.__a=[];window.Audio=class extends EventTarget{constructor(){super();this.t=0;this.paused=true;this.duration=600;this.readyState=0;this.playbackRate=1;this._s='';__a.push(this)}
+  get src(){return this._s}set src(v){this._s=v;this.t=0;this.readyState=4;setTimeout(()=>this.dispatchEvent(new Event('loadedmetadata')),20)}get currentTime(){return this.t}set currentTime(v){this.t=v}
+  getAttribute(){return this._s}load(){}pause(){this.paused=true;this.dispatchEvent(new Event('pause'))}play(){this.paused=false;this.dispatchEvent(new Event('play'));this.dispatchEvent(new Event('playing'));return Promise.resolve()}};"""
+ for nar,folder in (('H','hays'),('S','souer'),('G','gilbert')):
+  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+  p.add_init_script(FAKE_AUDIO+"localStorage.setItem('verbo-welcomed','1');localStorage.setItem('verbo-audio',JSON.stringify({nar:'%s'}));"%nar)
+  with p.expect_response(lambda r:r.url.endswith('/data/audio/%s42.json'%nar.lower())):
+   p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name=re.compile('^(Start|Continue)$')).click();p.locator('.rtop').wait_for();p.get_by_role('button',name='Read aloud').first.click()
+  p.wait_for_function("window.__a.length&&!__a[0].paused");p.wait_for_timeout(400);assert '/'+folder+'/' in p.evaluate("__a[0].src")
+  T=json.loads((ROOT/('data/audio/%s42.json'%nar.lower())).read_text())['1'];assert len(T)==51 and T==sorted(T)
+  for v in (2,18,29,51):
+   for t,want in ((T[v-1]/10-.3,v-1),(T[v-1]/10+.1,v)):
+    p.evaluate("t=>{__a[0].t=t;__a[0].dispatchEvent(new Event('timeupdate'))}",t);p.wait_for_function("w=>navigator.mediaSession.metadata&&navigator.mediaSession.metadata.title==='John 1:'+w",arg=want)
+  if nar=='G':
+   p.locator('.rtop button[aria-label*="go to a chapter"]').first.click();p.locator('.sheet[aria-label="Go to passage"] .pqf').fill('Judges 17');p.get_by_role('button',name='Go to Judges 17').click()
+   p.wait_for_function("__a[0].src.includes('/hays/BSB_07_Jdg_017_H')");p.get_by_text('has the wrong chapter. Playing Hays').wait_for()
+  c.close()
+ print('Listen follows each reader at the measured times PASS',flush=True)
  # The policy lets the app work, and stops code or connections slipped into the page.
  assert not csp_hits,csp_hits[:5]
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);asked=[];p.on('request',lambda r:asked.append(r) if 'bad.example' in r.url else None)
