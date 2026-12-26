@@ -7,18 +7,34 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: v3-validation-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  validate:
-    name: v3 release checks
+  # Quick file checks, every time. Also finds out whether the browser tests already passed on exactly these files.
+  files:
+    name: files
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
+    outputs:
+      run: ${{ steps.tested.outputs.run }}
+      tree: ${{ steps.tested.outputs.tree }}
     steps:
+      # A download that hangs is stopped and tried once more.
       - uses: actions/checkout@v4
+        id: get
+        timeout-minutes: 3
+        continue-on-error: true
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@v4
+        if: steps.get.outcome != 'success'
+        timeout-minutes: 3
+        with:
+          persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -27,6 +43,46 @@ jobs:
           python-version: '3.12'
       - name: Validate JavaScript, version, manifest and offline assets
         run: python tools/ci/validate.py
+      - name: Were these exact files already tested
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python tools/ci/tested.py >> "$GITHUB_OUTPUT"
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+  # The full browser test, in parts that run side by side.
+  browser:
+    name: browser (${{ matrix.part }})
+    needs: files
+    if: needs.files.outputs.run != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: app
+            command: smoke.py --without-drawers
+          - part: drawers 1 of 2
+            command: drawers.py 1/2
+          - part: drawers 2 of 2
+            command: drawers.py 2/2
+    steps:
+      - uses: actions/checkout@v4
+        id: get
+        timeout-minutes: 3
+        continue-on-error: true
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: steps.get.outcome != 'success'
+        timeout-minutes: 3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       # The runner already has Chrome, so nothing large is downloaded. The Playwright browser is only the fallback.
       - name: Prepare the test browser
         run: |
@@ -38,5 +94,32 @@ jobs:
           else
             python -m playwright install --with-deps chromium
           fi
-      - name: Run mobile, desktop, contrast, persistence and offline browser checks
-        run: python tools/ci/smoke.py
+      - name: Run the browser checks
+        run: python tools/ci/${{ matrix.command }}
+
+  # The one result that counts. A release may be merged only when this one is green.
+  validate:
+    name: v3 release checks
+    needs: [files, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Everything passed
+        env:
+          FILES: ${{ needs.files.result }}
+          BROWSER: ${{ needs.browser.result }}
+          RUN: ${{ needs.files.outputs.run }}
+          TREE: ${{ needs.files.outputs.tree }}
+        run: |
+          echo "files: $FILES, browser tests: $BROWSER, needed: $RUN"
+          test "$FILES" = success
+          test "$BROWSER" = success || { test "$BROWSER" = skipped && test "$RUN" = false; }
+          echo "$TREE" > tested.txt
+      # Leaves the marker that tested.py looks for after the merge.
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && needs.browser.result == 'success'
+        with:
+          name: tested-${{ needs.files.outputs.tree }}
+          path: tested.txt
+          retention-days: 30
