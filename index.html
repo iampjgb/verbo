@@ -3293,7 +3293,7 @@ const SRCS = [
 // A devotion is a journal entry (Journal tab). A note on a verse or a book page is a reader note (Library, Your notes and marks).
 function isDevN(n){ return !!n && (n.kind === 'dev' || (!n.kind && !n.work && !n.ref)); }
 function qnPlain(n){ const x = String((n && n.html) || ''); return !x || /^(<p>([^<]|<br>)*<\/p>)*$/.test(x); }
-// Bible audio: BSB recording (public domain), one MP3 per chapter on openbible.com; verse times in data/audio/{h|s|g}{book}.json, one set for each reader, measured from the recordings themselves (build/audio_align.py)
+// Bible audio: BSB recording (public domain), one MP3 per chapter on openbible.com; verse times in data/audio/{h|s|g}{book}.json, one set for each reader, measured from the recordings themselves (build/audio_align)
 const AU_CODE = ['Gen','Exo','Lev','Num','Deu','Jos','Jdg','Rut','1Sa','2Sa','1Ki','2Ki','1Ch','2Ch','Ezr','Neh','Est','Job','Psa','Pro','Ecc','Sng','Isa','Jer','Lam','Ezk','Dan','Hos','Jol','Amo','Oba','Jon','Mic','Nam','Hab','Zep','Hag','Zec','Mal','Mat','Mrk','Luk','Jhn','Act','Rom','1Co','2Co','Gal','Eph','Php','Col','1Th','2Th','1Ti','2Ti','Tts','Phm','Heb','Jas','1Pe','2Pe','1Jn','2Jn','3Jn','Jud','Rev'];
 const AU_CACHE = 'verbo-audio-opq';
 const AUT = {};
@@ -3301,7 +3301,10 @@ function auBi(b){ return D.books.findIndex(x => x[0] === b); }
 // three readers of the BSB recording, each in its own folder. Hays' and Gilbert's file names end in a letter, Souer's don't
 const AU_NAR = [['H', 'hays', 'Hays'], ['S', 'souer', 'Souer'], ['G', 'gilbert', 'Gilbert']];
 let AU_PREF = { nar: 'H', tts: '' }; try { const j = JSON.parse(localStorage.getItem('verbo-audio') || 'null'); if (j) AU_PREF = { nar: AU_NAR.some(x => x[0] === j.nar) ? j.nar : 'H', tts: String(j.tts || '') }; } catch (e) {}
-function auUrl(b, c, nar){ const i = auBi(b), n = AU_NAR.find(x => x[0] === (nar || AU_PREF.nar)) || AU_NAR[0]; return i < 0 ? '' : 'https://openbible.com/audio/' + n[1] + '/BSB_' + String(i + 1).padStart(2, '0') + '_' + AU_CODE[i] + '_' + String(c).padStart(3, '0') + (n[0] === 'S' ? '' : '_' + n[0]) + '.mp3'; }
+// files that hold another chapter on openbible.com (Gilbert's Judges 17 is Judges 16; his Luke 14 isn't Luke 14): Hays reads these
+const AU_WRONG = { G: ['Judges 17', 'Luke 14'] };
+function auNar(b, c, nar){ const n = nar || AU_PREF.nar; return (AU_WRONG[n] || []).indexOf(b + ' ' + c) >= 0 ? 'H' : n; }
+function auUrl(b, c, nar){ const i = auBi(b), n = AU_NAR.find(x => x[0] === auNar(b, c, nar)) || AU_NAR[0]; return i < 0 ? '' : 'https://openbible.com/audio/' + n[1] + '/BSB_' + String(i + 1).padStart(2, '0') + '_' + AU_CODE[i] + '_' + String(c).padStart(3, '0') + (n[0] === 'S' ? '' : '_' + n[0]) + '.mp3'; }
 function auTimes(b, nar){ const i = auBi(b), n = nar || 'H', k = n + i; if (i < 0) return Promise.resolve(null); if (AUT[k]) return AUT[k]; const get = u => fetch('data/audio/' + u + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
   // offline with only the older times saved: use those for Hays rather than none
   AUT[k] = get(n.toLowerCase() + i).then(r => r || (n === 'H' ? get(i ? i : '0b') : null)).then(r => { if (!r) AUT[k] = null; return r; }); return AUT[k]; }
@@ -6959,7 +6962,7 @@ class Component extends DCLogic {
     this._auBusy = true; a.src = (s.auHave || {})[s.book + '|' + s.ch] ? url : this.auSrc(url); a.playbackRate = s.speed || 1; this._auBusy = false;
     a.play().catch(e => { if (e && e.name === 'NotAllowedError') this.setState({ playing: false, auLoad: false }); });
     this.setState({ auLoad: true, auPos: 0, auDur: 0 }); this.auSaved();
-    const tm = await auTimes(s.book, AU_PREF.nar); if (this._auK !== key) return; this._auT = tm && tm[String(s.ch)] || null;
+    const nr = auNar(s.book, s.ch); if (nr !== AU_PREF.nar) this.toast('Gilbert\u2019s recording of ' + s.book + ' ' + s.ch + ' has the wrong chapter. Playing Hays.'); const tm = await auTimes(s.book, nr); if (this._auK !== key) return; this._auT = tm && tm[String(s.ch)] || null;
     if (v > 1) { const go = () => { const t = this.auVT(v); if (t > 0) { try { a.currentTime = t; } catch (e) {} } }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true }); }
   }
   // start time of verse v in seconds: from the verse times, or by its share of the chapter's letters
@@ -7063,7 +7066,7 @@ class Component extends DCLogic {
     if ((s.auHave || {})[k]) { try { const c = await caches.open(AU_CACHE); await c.delete(url); } catch (e) {} this.setState({ auHave: Object.assign({}, s.auHave, { [k]: false }) }); this.toast('Removed ' + s.book + ' ' + s.ch + ' audio from this phone'); return; }
     if (navigator.onLine === false) { this.toast('You\u2019re offline. Connect to download.'); return; }
     this.setState({ auGet: k });
-    try { const r = await fetch(url, { mode: 'no-cors', cache: 'no-store' }); const c = await caches.open(AU_CACHE); await c.put(url, r); auTimes(s.book, AU_PREF.nar); this.setState({ auGet: null, auHave: Object.assign({}, this.state.auHave || {}, { [k]: true }) }); if (!this._fEl || !this._fEl.isConnected) this.toast(s.book + ' ' + s.ch + ' is saved for listening offline'); }
+    try { const r = await fetch(url, { mode: 'no-cors', cache: 'no-store' }); const c = await caches.open(AU_CACHE); await c.put(url, r); auTimes(s.book, auNar(s.book, s.ch)); this.setState({ auGet: null, auHave: Object.assign({}, this.state.auHave || {}, { [k]: true }) }); if (!this._fEl || !this._fEl.isConnected) this.toast(s.book + ' ' + s.ch + ' is saved for listening offline'); }
     catch (e) { this.setState({ auGet: null }); this.toast('The download didn\u2019t finish. Try again with internet.'); }
   }
   auSleepNext(){
