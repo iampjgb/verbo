@@ -264,13 +264,34 @@ jobs:
       v3_index_hash: ${{ steps.v3-release.outputs.index_hash }}
       v3_sw_hash: ${{ steps.v3-release.outputs.sw_hash }}
     steps:
+      # A download normally takes seconds. One that hangs is stopped after 3 minutes and tried once more.
       - uses: actions/checkout@v4
+        id: get-main
+        timeout-minutes: 3
+        continue-on-error: true
+        with:
+          ref: main
+          path: site
+      - uses: actions/checkout@v4
+        if: steps.get-main.outcome != 'success'
+        timeout-minutes: 5
         with:
           ref: main
           path: site
       # The UI/UX audit (docs/review/uiux-audit) is for review only; keep it off the live site.
       - run: rm -rf site/docs/review/uiux-audit
       - uses: actions/checkout@v4
+        id: get-v3
+        timeout-minutes: 3
+        continue-on-error: true
+        with:
+          # For workflow_run, pin exactly the validated commit.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'v3' }}
+          path: site/v3
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: steps.get-v3.outcome != 'success'
+        timeout-minutes: 5
         with:
           # For workflow_run, pin exactly the validated commit.
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'v3' }}
