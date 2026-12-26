@@ -252,6 +252,21 @@ with sync_playwright() as pw:
  addbook('gone.pdf',g[:w]+b' '*(e-w)+g[e:]);p.get_by_text('gone was added. One page in this file can\u2019t be read').or_(p.get_by_text('gone was added. Some pages')).wait_for()
  addbook('odd.pdf',b'junk\n'+g.replace(b'startxref\n',b'startxref\n7')+b'\0'*50);p.get_by_text(re.compile(r'^odd was added\.$')).wait_for()
  c.close();print('Damaged PDFs are refused or marked; an odd but whole one is added as it is',flush=True)
+ # A book whose saved text is gone can be added again, into its own place; one that is still there is not added twice.
+ c,p=init(b);qa=epub();DB="""(f)=>new Promise((ok,no)=>{const q=indexedDB.open('verbo-lib',2);q.onerror=no;q.onsuccess=()=>{const d=q.result,t=d.transaction(['meta','works','files'],'readwrite'),m=t.objectStore('meta').get('libUser');let r;m.onsuccess=()=>{r=(m.result||[]).filter(x=>x.user&&x.id[0]==='u');
+  if(f==='lose')r.forEach(x=>{t.objectStore('works').delete(x.id);t.objectStore('files').delete(x.id)});if(f==='old')t.objectStore('meta').put(m.result.map(x=>{const y={...x};delete y.fsha;return y}),'libUser')};t.oncomplete=()=>{d.close();ok(r.map(x=>[x.id,x.title]))}}})"""
+ def reopen(how):
+  p.wait_for_timeout(700);r=p.evaluate(DB,how);p.reload(wait_until='domcontentloaded');p.locator('.hqc').wait_for();p.get_by_role('button',name='Library',exact=True).last.click();return r
+ p.get_by_role('button',name='Library',exact=True).last.click();addbook('qa.epub',qa);p.get_by_text('QA Small Book was added').wait_for();p.clock.set_fixed_time(datetime(2026,12,21,9,tzinfo=timezone.utc));addbook('note.txt',b'Alpha and Omega');p.get_by_text('note was added').wait_for()
+ first=reopen('look');assert len(first)==2,first
+ addbook('qa.epub',qa);p.get_by_text('QA Small Book is already in your library').wait_for()
+ for how in ('lose','old'):
+  if how=='old': reopen('old')
+  reopen('lose');addbook('qa.epub',qa);p.get_by_text('QA Small Book is back in your library').wait_for();addbook('note.txt',b'Alpha and Omega');p.get_by_text('note is back in your library').wait_for()
+  assert sorted(reopen('look'))==sorted(first),(how,first)
+ p.clock.set_fixed_time(datetime(2026,12,21,10,tzinfo=timezone.utc));reopen('old');addbook('note.txt',b'Alpha and Order');p.get_by_text('note was added').wait_for();assert len(reopen('look'))==3 # same name and size, other words
+ p.clock.set_fixed_time(datetime(2026,12,21,11,tzinfo=timezone.utc));addbook('good.pdf',pdf());p.get_by_text('good was added').wait_for();reopen('lose');addbook('good.pdf',pdf());p.get_by_text('good is back in your library').wait_for();assert len(reopen('look'))==4
+ c.close();print('A lost book can be added again',flush=True)
  # A restore is one step: when a write is refused, everything stays as it was and Verbo says so.
  c,p=init(b);p.on('dialog',lambda d:d.accept())
  saved="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)});const o=[localStorage.getItem('verbo-read'),localStorage.getItem('verbo-folders')];
