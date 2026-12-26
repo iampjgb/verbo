@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-294-check",
+  "date": "2026-12-26",
+  "title": "Damaged books are caught",
+  "items": [
+   "EPUB and Word files you add are checked part by part. A damaged one is not added, and Verbo says why",
+   "Before, a damaged chapter could be left out or open with wrong words, and Verbo didn’t say so",
+   "If only a picture is damaged or a part is missing, the book is still added, and Verbo tells you",
+   "Notices now use the colors of your theme"
+  ]
+ },
+ {
   "v": "v3-proto-293-time",
   "date": "2026-12-26",
   "title": "When you last backed up",
