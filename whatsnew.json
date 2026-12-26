@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-295-names",
+  "date": "2026-12-26",
+  "title": "Hebrew and Greek book names",
+  "items": [
+   "Open a book in Go to passage to see its Hebrew or Greek name, the transliteration and what it means",
+   "Tap the speaker to hear the name, if your phone has a Hebrew or Greek voice",
+   "The same names are at the top of each “About” page",
+   "You can type a name like Bereshit, Tehillim or Pros Romaious to find the book"
+  ]
+ },
+ {
   "v": "v3-proto-294-check",
   "date": "2026-12-26",
   "title": "Damaged books are caught",

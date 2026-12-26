@@ -364,6 +364,18 @@ with sync_playwright() as pw:
  lists('paper',1280,800)
  lists('dark',1280,800,ts=2)
  lists('white',390,ts=2)
+ # Each book shows its Hebrew or Greek name, the passage field finds a book by it, and the speaker says it.
+ c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("window.__said=[];speechSynthesis.speak=u=>__said.push(u.text+'|'+u.lang);speechSynthesis.getVoices=()=>[];localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name=re.compile('^(Start|Continue)$')).click();p.locator('.rtop').wait_for()
+ p.locator('.rtop button[aria-label*="go to a chapter"]').first.click();d=p.locator('.sheet[aria-label="Go to passage"]');d.wait_for();q=d.locator('.pqf')
+ for typed,book,line in (('Bereshit','Genesis','Hebrew: “In the beginning”'),('tehillim','Psalms','Hebrew: “Praises”'),('kata ioannen','John','Greek: “According to John”'),('apokal','Revelation','Greek: “Revelation of John”'),('בראשית','Genesis','Hebrew: “In the beginning”'),('1 sam','1 Samuel','Hebrew: a man’s name, first book')):
+  q.fill(typed);t=d.locator('.bgk[data-bk="%s"]'%book);t.wait_for();assert d.locator('.bgk').count()==1,(typed,d.locator('.bgk').all_inner_texts())
+  if t.get_attribute('aria-expanded')!='true': t.click()
+  d.locator('.bko small',has_text=line).wait_for()
+ assert d.locator('.bgab').evaluate("e=>{const r=e.getBoundingClientRect(),a=e.querySelector('svg').getBoundingClientRect();return r.right-a.right<20&&getComputedStyle(e).paddingLeft==='14px'}"),'the About row lost its spacing'
+ d.get_by_role('button',name='Hear Shemuel Alef',exact=True).click();assert p.evaluate("__said.pop().endsWith('|he-IL')")
+ d.locator('.bgab').click();p.locator('.bkoc:visible',has_text='Shemuel Alef').wait_for();print('Hebrew and Greek book names PASS',flush=True)
+ c.close()
  # The Study drawer still opens with one tap, at its usual height and motion.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name=re.compile('^(Start|Continue)$')).click();p.locator('.rtop').wait_for()
