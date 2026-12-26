@@ -418,5 +418,20 @@ with sync_playwright() as pw:
  p.get_by_text('In the beginning was the Word',exact=False).first.wait_for(timeout=15000)
  print('Actual service-worker cache: reload and read John 1 offline PASS',flush=True)
  c.close()
+ # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
+ ready="localStorage.getItem('verbo-offready')==='1'";p.wait_for_function(ready,timeout=120000)
+ lose="""async re=>{let n=0;for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys())if(new RegExp(re).test(r.url)){await c.delete(r);n++}}return n}"""
+ have="""async re=>{let n=0;for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())if(new RegExp(re).test(r.url))n++;return n}"""
+ part=p.locator('.okpill:visible',has_text='Partly offline')
+ assert p.evaluate(lose,'/data/bsb/')==66;c.set_offline(True);p.reload(wait_until='domcontentloaded');part.wait_for(timeout=15000)
+ c.set_offline(False);p.wait_for_function(ready,timeout=30000);part.wait_for(state='hidden');assert p.evaluate(have,'/data/bsb/')==66
+ fonts=p.evaluate(lose,'woff2');assert fonts>30,fonts;p.wait_for_timeout(3200)
+ p.get_by_role('button',name='Open menu').first.click();p.get_by_role('button',name='Offline and backup').click();p.locator('.offst',has_text='Ready offline').wait_for()
+ p.wait_for_timeout(4000);got=p.evaluate(have,'woff2');assert got==fonts,(got,fonts)
+ # a font that is gone with no internet: not ready, and it says what is missing
+ p.go_back();p.evaluate(lose,'woff2');c.set_offline(True);p.reload(wait_until='domcontentloaded');part.wait_for(timeout=15000);part.click();p.locator('.offss',has_text='The Bible opens and reads without internet').filter(has_text='some fonts').wait_for()
+ print('Ready offline: lost files noticed, and saved again when the internet is back',flush=True);c.close()
  finish(b)
 print('All browser release checks passed',flush=True)
