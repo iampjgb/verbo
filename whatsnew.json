@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-303-stays",
+  "date": "2026-12-27",
+  "title": "Question of the day stays open",
+  "items": [
+   "After you answer the question of the day, it stays open until you tap Done or Back",
+   "If Verbo restarts before that, it comes back to your answer and the verse",
+   "Open it again the same day to see what you chose, the right answer and the verse"
+  ]
+ },
+ {
   "v": "v3-proto-302-ready",
   "date": "2026-12-27",
   "title": "A more careful “Ready offline”",
