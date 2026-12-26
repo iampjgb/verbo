@@ -2183,13 +2183,13 @@ function needFirst(v1, rest){ needAll(v1); if (D.books.every(x => DL.mem[v1 + '|
 function dlScan(v){ if (!('caches' in window)) return Promise.resolve(0); const k = v || CUR; return Promise.all(D.books.map((x, i) => caches.match(new URL('data/' + k.toLowerCase() + '/' + i + '.json', location.href).href).then(r => { if (r) DL.ok[k + '|' + x[0]] = 1; }).catch(() => {}))).then(() => { if (DL.refresh) DL.refresh(); return D.books.filter(x => DL.ok[k + '|' + x[0]]).length; }); }
 // ---------- study tools data (parallels, concordance, topics) ----------
 const XD = { j:{}, st:{}, at:{}, n:{} };
-// data/people1.json (tools/people_build.py): what the people and event lists lack. ppProf adds it to data/prof.json, nedFact to the names, stVix to the verses
+// data/people2.json (tools/people_build.py): what the people and event lists lack. ppProf adds it to data/prof.json, nedFact to the names, stVix to the verses
 let PPM = null; const PP0 = 3069;
-function ppData(){ return PPM || (PPM = dataGet('data/people1.json').catch(() => { PPM = null; return null; })); }
-// key verses an old dictionary cites for something else: Joseph of Arimathea's is about the town of Ramah
-const KV_NO = { 1702: ['1 Samuel 1:19'] };
-function ppProf(j, m){ if (j && j.p) Object.keys(KV_NO).forEach(i => { const o = j.p[i]; if (o && o.kv) o.kv = o.kv.filter(v => KV_NO[i].indexOf(v) < 0); }); if (!m || !j || !j.p || j.p.length !== PP0) return j; const P = j.p, at = i => P[i] || (P[i] = {}), put = (i, k, x) => { const o = at(i); o[k] = o[k] || []; if (o[k].indexOf(x) < 0) o[k].push(x); };
+function ppData(){ return PPM || (PPM = dataGet('data/people2.json').catch(() => { PPM = null; return null; })); }
+function ppProf(j, m){ if (!m || !j || !j.p || j.p.length !== PP0) return j; const P = j.p, at = i => P[i] || (P[i] = {}), put = (i, k, x) => { const o = at(i); o[k] = o[k] || []; if (o[k].indexOf(x) < 0) o[k].push(x); };
   Object.keys(m.b).forEach(i => { const o = at(i); o.a = [m.b[i]].concat((o.a || []).filter(a => a !== m.b[i])); }); Object.keys(m.kv).forEach(i => { if (!(at(i).kv || []).length) P[i].kv = m.kv[i]; });
+  // key verses read and corrected by hand (tools/people_keys.json): Easton also cites verses about other people and things
+  Object.keys(m.k || {}).forEach(i => { at(i).kv = m.k[i].slice(); });
   ['f', 'm'].forEach(k => Object.keys(m[k]).forEach(i => m[k][i].forEach(x => { put(i, k, x); put(x, 'c', +i); })));
   m.n.forEach((x, k) => { const id = PP0 + k, r = x[5] || {}; P[id] = { kv: x[4] }; (r.s || []).forEach(y => { put(id, 's', y); put(y, 's', id); }); (r.f || []).forEach(y => { put(id, 'f', y); put(y, 'c', id); }); (r.c || []).forEach(y => { put(id, 'c', y); if (!((P[y] || {}).m || []).length) put(y, 'm', id); }); });
   Object.keys(m.ev).forEach(i => { const e = j.ev[i], c = m.ev[i]; if (!e) return; if (c.y != null) { e.y = c.y; e.k = c.y + 0.9; } if (c.g) e.v = c.g; }); return j; }

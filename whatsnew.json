@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-298-keys",
+  "date": "2026-12-26",
+  "title": "Key verses that fit the person",
+  "items": [
+   "Key verses on a person’s page are about that person. Lot no longer shows verses about casting lots, and Stephen starts at Acts 6:5",
+   "Verses with a wrong number are corrected, such as Philemon 1:24 for Demas and Jude 1:14 for Enoch"
+  ]
+ },
+ {
   "v": "v3-proto-297-pdf",
   "date": "2026-12-26",
   "title": "Damaged PDFs are caught",
