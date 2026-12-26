@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-300-big",
+  "date": "2026-12-27",
+  "title": "Backups of any size",
+  "items": [
+   "Backing up many photos and videos needs far less memory. Before, a backup with about 400 MB of them failed",
+   "Big backups are now a .zip file with your photos, videos and books as they are. Smaller backups stay as before",
+   "Restore without photos, videos and books now reads only your notes, so it works on a phone with little memory",
+   "All your older backups still restore. To restore a .zip backup on another phone, update Verbo there first"
+  ]
+ },
+ {
   "v": "v3-proto-299-listen",
   "date": "2026-12-26",
   "title": "Listen follows the reader",
