@@ -1,5 +1,5 @@
 import json,re,collections,urllib.parse
-D='/home/claude/v3/data/'; P=json.load(open(D+'fact.json'))['p']; Q=json.load(open(D+'prof.json'))['p']; m1=json.load(open(D+'people1.json')); W=json.load(open(D+'who.json'))['p']; R=json.load(open('wd.json')); M=json.load(open('lic.json'))
+D='/home/claude/v3/data/'; P=json.load(open(D+'fact.json'))['p']; Q=json.load(open(D+'prof.json'))['p']; m1=json.load(open(D+'people2.json')); W=json.load(open(D+'who.json'))['p']; R=json.load(open('wd.json')); M=json.load(open('lic.json'))
 n=lambda s:re.sub('[^a-z]','',re.sub(r'\(.*?\)','',s.lower())); by=collections.defaultdict(set)
 for i,x in enumerate(P):
     for a in [x[0]]+(Q[i].get('a') or [])+([m1['b'][str(i)]] if str(i) in m1['b'] else []): by[n(a)].add(i)

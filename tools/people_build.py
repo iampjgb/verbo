@@ -1,8 +1,8 @@
-"""Builds data/people1.json: what data/fact.json, data/prof.json and data/who.json lack about people and events.
-r role, t tribe, kv key verses, f/m parents, w one-line answers, ev corrected events, n people the lists do not have (tools/people_new.py).
+"""Builds data/people2.json: what data/fact.json, data/prof.json and data/who.json lack about people and events.
+r role, t tribe, kv key verses, k corrected key verses (tools/people_keys.json, read by hand; they win over Easton's in data/prof.json), f/m parents, w one-line answers, ev corrected events, n people the lists do not have (tools/people_new.py).
 python3 tools/people_build.py <ACAI folder>   (from the repository root). A role or tribe is kept only when Verbo's own text about the person
 (summary, one-line answer or Easton) says it too; key verses only when they name the person or are already listed for them.
-The data cache is cache-first: after a change, write a NEW file name (people2.json) and change it in index.html and sw.js."""
+The data cache is cache-first: after a change, write a NEW file name (people3.json) and change it in index.html and sw.js."""
 import collections, glob, json, re, sys
 sys.path.insert(0, 'tools')
 from things_versif import eng
@@ -103,5 +103,6 @@ for a, b in zip(F['ev'], PE):
     for v, d in zip(a[2], b['v']): n += d; NUM[v] = n
 for e in o['ev'].values():
     if 'v' in e: g = [NUM[v] for v in e['v']]; e['g'] = [g[0]] + [y - x for x, y in zip(g, g[1:])]
+o['k'] = json.load(open('tools/people_keys.json'))['fix']
 if __name__ == '__main__':
-    json.dump(o, open('data/people1.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(P2A), 'matched', {k: len(v) for k, v in o.items() if k != 'src'})
+    json.dump(o, open('data/people2.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(P2A), 'matched', {k: len(v) for k, v in o.items() if k != 'src'})

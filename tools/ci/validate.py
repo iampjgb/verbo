@@ -66,8 +66,12 @@ for path in ('data/bsb/42.json', 'data/heads.json', 'data/map/base.json', 'data/
     json.loads((ROOT / path).read_text(encoding='utf-8'))
 import datalock
 datalock.run()
+import keys
+keys.run()
 import datalock
 datalock.run()
+import keys
+keys.run()
 for path in ('sw.js', 'support.js'):
     subprocess.run(['node', '--check', str(ROOT / path)], check=True)
 import csp
