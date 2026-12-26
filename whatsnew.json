@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-298-back",
+  "date": "2026-12-26",
+  "title": "Get a lost book back",
+  "items": [
+   "If a book you added is no longer on this phone, you can add the same file again. Before, Verbo said it was already in your library",
+   "It goes back into its own place, with your highlights and where you stopped reading",
+   "Two different files with the same name and size are both kept"
+  ]
+ },
+ {
   "v": "v3-proto-297-pdf",
   "date": "2026-12-26",
   "title": "Damaged PDFs are caught",
