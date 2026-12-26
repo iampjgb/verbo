@@ -70,6 +70,8 @@ import datalock
 datalock.run()
 for path in ('sw.js', 'support.js'):
     subprocess.run(['node', '--check', str(ROOT / path)], check=True)
+import csp
+csp.check(html)
 parser = InlineScripts()
 parser.feed(html)
 assert parser.scripts, 'No inline app scripts parsed'
