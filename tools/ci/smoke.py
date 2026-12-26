@@ -200,6 +200,29 @@ with sync_playwright() as pw:
  p.evaluate("localStorage.setItem('verbo-lastbackup','2026-12-21T04:46:10.000Z')");p.get_by_role('button',name='Home',exact=True).last.click()
  p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.get_by_text(re.compile('Last full backup: December 21, 2026 at 12:46.PM')).wait_for()
  c.close();print('First-letter slips are corrected; the last backup shows its time',flush=True)
+ # Library covers: about phone size on every screen, more in a row on a wide one.
+ for width,row,cover in ((390,2,165),(768,4,165),(1024,5,162),(1440,5,188)):
+  c,p=init(b,width=width);p.get_by_role('button',name='Library',exact=True).last.click();p.locator('.libpin button',has_text='Bibles').first.click();p.locator('.vgrid:not(.vshelf) .vcv').first.wait_for()
+  g=p.locator('.vgrid:not(.vshelf) .vcv').evaluate_all("L=>L.map(e=>e.getBoundingClientRect()).map((r,i,a)=>[r.top===a[0].top,Math.round(r.width),r.height/r.width])")
+  assert sum(x[0] for x in g)==row and all(abs(x[1]-cover)<2 and abs(x[2]-1.5)<.02 for x in g),(width,g);c.close()
+ print('Library covers keep a sensible size at every width',flush=True)
+ # Search says No results only when it has finished with nothing; a list that is late or missing is said as it is, once.
+ for late in (True,False):
+  c,p=init(b);held=[];p.route(re.compile('/data/(heads|conc/en-index)[.]json'),lambda r:held.append(r) if late else r.fulfill(status=404,body=''))
+  p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input[aria-label="Search"]:visible').first
+  p.evaluate("""()=>{const e=document.querySelector('.srchbox [role=status]');window.__say=[];window.__none=0;let was='';new MutationObserver(()=>{const t=e.textContent;if(t!==was){was=t;if(t)__say.push(t)}if([...document.querySelectorAll('.card')].some(x=>/^No results for/.test(x.textContent)))__none=1}).observe(document.body,{subtree:true,childList:true,characterData:true})}""")
+  q.press_sequentially('qzxvbn',delay=60);q.press('Enter')
+  if late:
+   p.get_by_text('Searching\u2026',exact=True).last.wait_for();p.get_by_text(re.compile('^Getting the rest')).wait_for(state='hidden',timeout=60000);p.wait_for_timeout(1500)
+   assert p.evaluate('[__say,__none]')==[['Searching\u2026'],0],p.evaluate('[__say,__none]')
+   for r in held: r.continue_()
+   p.get_by_text(re.compile('^No results for')).wait_for();assert p.evaluate('__say')==['Searching\u2026','No results'],p.evaluate('__say')
+   q.fill('mercy');q.press('Enter');p.wait_for_function("__say.length>2");p.wait_for_timeout(1500);say=p.evaluate('__say');assert len(say)==3 and say[2].endswith(' results'),say
+  else:
+   p.get_by_text(re.compile('^Nothing found for')).wait_for(timeout=60000);p.get_by_text(re.compile('KJV words.* couldn\u2019t load')).wait_for();assert not p.evaluate('__none')
+   p.unroute(re.compile('/data/(heads|conc/en-index)[.]json'));p.get_by_role('button',name='Try again').click();p.get_by_text(re.compile('^No results for')).wait_for()
+  c.close()
+ print('Search says No results only when it has finished',flush=True)
  # A damaged book is not added, and Verbo says why. One wrong letter is enough. A good copy opens.
  def epub(word=b'Word',cut=False):
   o=io.BytesIO();z=zipfile.ZipFile(o,'w');X='<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>One</h1><p>In the beginning was the Word.</p></body></html>'
