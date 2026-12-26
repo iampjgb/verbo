@@ -3301,8 +3301,8 @@ function auBi(b){ return D.books.findIndex(x => x[0] === b); }
 // three readers of the BSB recording, each in its own folder. Hays' and Gilbert's file names end in a letter, Souer's don't
 const AU_NAR = [['H', 'hays', 'Hays'], ['S', 'souer', 'Souer'], ['G', 'gilbert', 'Gilbert']];
 let AU_PREF = { nar: 'H', tts: '' }; try { const j = JSON.parse(localStorage.getItem('verbo-audio') || 'null'); if (j) AU_PREF = { nar: AU_NAR.some(x => x[0] === j.nar) ? j.nar : 'H', tts: String(j.tts || '') }; } catch (e) {}
-// files that hold another chapter on openbible.com (Gilbert's Judges 17 is Judges 16; his Luke 14 isn't Luke 14): Hays reads these
-const AU_WRONG = { G: ['Judges 17', 'Luke 14'] };
+// files that hold another chapter on openbible.com (Gilbert's Judges 17 is Judges 16; his 2 Chronicles 16 and Luke 14 hold something else): Hays reads these
+const AU_WRONG = { G: ['Judges 17', '2 Chronicles 16', 'Luke 14'] };
 function auNar(b, c, nar){ const n = nar || AU_PREF.nar; return (AU_WRONG[n] || []).indexOf(b + ' ' + c) >= 0 ? 'H' : n; }
 function auUrl(b, c, nar){ const i = auBi(b), n = AU_NAR.find(x => x[0] === auNar(b, c, nar)) || AU_NAR[0]; return i < 0 ? '' : 'https://openbible.com/audio/' + n[1] + '/BSB_' + String(i + 1).padStart(2, '0') + '_' + AU_CODE[i] + '_' + String(c).padStart(3, '0') + (n[0] === 'S' ? '' : '_' + n[0]) + '.mp3'; }
 function auTimes(b, nar){ const i = auBi(b), n = nar || 'H', k = n + i; if (i < 0) return Promise.resolve(null); if (AUT[k]) return AUT[k]; const get = u => fetch('data/audio/' + u + '.json').then(r => r.ok ? r.json() : null).catch(() => null);

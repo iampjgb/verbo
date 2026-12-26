@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-299-listen",
+  "date": "2026-12-26",
+  "title": "Listen follows the reader",
+  "items": [
+   "The verse on screen now changes when the reader begins it. The times were measured from the recordings of Hays, Souer and Gilbert. Before, about 1 in 3 verses with Hays and 3 in 4 with Souer and Gilbert were off by more than a second",
+   "Jumping to a verse, repeating a verse and memory verses start at the right place",
+   "Three Gilbert recordings hold the wrong chapter: Judges 17, 2 Chronicles 16 and Luke 14. Verbo plays Hays there and tells you",
+   "A few recordings leave verses out. Verbo steps over them"
+  ]
+ },
+ {
   "v": "v3-proto-298-back",
   "date": "2026-12-26",
   "title": "Get a lost book back",

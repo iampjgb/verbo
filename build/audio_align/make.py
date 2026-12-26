@@ -4,16 +4,18 @@ import json,glob,os,sys,math
 from post import fix
 OUT=sys.argv[1] if len(sys.argv)>1 else 'data'
 def T(n,i,c):
+    if (n,i,c) in (('G',6,'17'),('G',41,'14'),('G',13,'16')): return None   # these files hold another chapter; the app plays Hays
     f=f'out/{n}/{i}_{c}.json'
     if not os.path.exists(f): return None
     r=json.load(open(f))
+    if 'starts' in r: return ([None if z is None else (z,) for z in r['starts']],r)
     return (fix(r),r) if 'v' in r else None
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     for n in 'HSG':
         miss=[];nv=0;size=0;order=0
         for i in range(66):
-            vs=json.load(open(fos.environ.get('VERBO','.')+'/data/bsb/{i}.json'));B={}
+            vs=json.load(open(os.environ.get('VERBO','.')+f'/data/bsb/{i}.json'));B={}
             for c in vs:
                 a=T(n,i,c)
                 if not a: miss.append(f'{i}_{c}');continue
