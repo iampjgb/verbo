@@ -1,29 +1,13 @@
 from playwright.sync_api import sync_playwright
-from pathlib import Path
 from datetime import datetime, timezone
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from tempfile import TemporaryDirectory
-from threading import Thread
 import io, zipfile, zlib
 import json
-import os
 import re
+import sys
 
-# Serve the real application at its production subpath, with an ephemeral
-# loopback-only port; no external services or test user accounts.
-ROOT = Path(__file__).resolve().parents[2]
-class QuietHandler(SimpleHTTPRequestHandler):
-    def log_message(self, *_args):
-        pass
+from testsite import ROOT, URL, FIXED_DATE, page_errors, csp_hits, launch, finish
+import drawers
 
-site = TemporaryDirectory()
-(Path(site.name) / 'v3').symlink_to(ROOT, target_is_directory=True)
-server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=site.name))
-Thread(target=server.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{server.server_port}/v3/'
-FIXED_DATE = datetime(2026, 12, 21, 8, tzinfo=timezone.utc)
-page_errors=[]
 def rgb(v):
  nums=re.findall(r'[\d.]+',v)
  if v.startswith('#'):return tuple(int(v[i:i+2],16) for i in (1,3,5))
@@ -53,12 +37,7 @@ def dialog(p):
  p.locator('[role=dialog]:visible').first.wait_for()
  return p.locator('[role=dialog]:visible').evaluate_all("es=>es.map(e=>[e.getAttribute('aria-label'),e.innerText.slice(0,120)])")
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('VERBO_TEST_CHROMIUM') or None)
- # Every page in this run reports anything the content security policy stops: the app's own work must never be stopped.
- csp_hits=[];_ctx=b.new_context
- def _new_context(*a,**k):
-   c=_ctx(*a,**k);c.on('console',lambda m:csp_hits.append(m.text[:300]) if 'Content Security Policy' in m.text else None);return c
- b.new_context=_new_context
+ b=launch(pw)
  for theme,width in [('paper',390),('white',320),('dark',390),('dark',1024)]:
   c,p=init(b,theme,width)
   tok=p.locator('.vb').evaluate("e=>Object.fromEntries(['bg','surface','chip','ink','ink2','muted','primary','on-primary','control','tint','ok','ok-tint','ref','ent','word'].map(k=>[k,getComputedStyle(e).getPropertyValue('--'+k).trim()]))")
@@ -312,95 +291,8 @@ with sync_playwright() as pw:
  p.evaluate('window.__qaQuota=false');p.wait_for_function(hl+".includes('John 3:20')",timeout=20000)
  print('Two windows keep both highlights; a full phone says so and saves later',flush=True)
  c.close()
- # Lists open the bottom drawer first: the list stays put behind it, Back closes it, and its button opens the page.
- drawer_errors=[]
- def lists(theme,width,height=844,ts=1,motion='reduce'):
-  c=b.new_context(viewport={'width':width,'height':height},timezone_id='Asia/Manila',reduced_motion=motion,service_workers='block')
-  p=c.new_page();p.set_default_timeout(8000);p.on('pageerror',lambda e:page_errors.append(str(e)));p.clock.set_fixed_time(FIXED_DATE)
-  read=json.dumps({'hl':{'John 3:16':'gold','Psalms 23:1':'gold'},'marks':{},'book':'John','ch':3,'v':1})
-  p.add_init_script(f"if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',{json.dumps(read)});localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');"+(f"localStorage.setItem('verbo-disp',JSON.stringify({{ts:{ts}}}));" if ts!=1 else ''))
-  p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
-  if ts!=1: assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ts0').trim()")==str(ts),'large text is not on'
-  dlg=p.locator('.sheet[role=dialog]:visible')
-  top="e=>{let x=e;while(x&&!(x.scrollHeight>x.clientHeight+4&&/auto|scroll/.test(getComputedStyle(x).overflowY)))x=x.parentElement;return x?Math.round(x.scrollTop):0}"
-  def tap(name,*a):
-   # Run every list and report all that fail together.
-   try: tap1(name,*a)
-   except Exception as e:
-    shown=[x[:400].replace('\n',' | ') for x in dlg.all_inner_texts()]
-    drawer_errors.append((theme,width,ts,name));print('DRAWER FAILED',theme,width,ts,name,str(e)[:500].replace('\n',' '),'SHOWN',shown,flush=True)
-    for _ in range(3):
-     if not dlg.count(): break
-     p.keyboard.press('Escape');p.wait_for_timeout(300)
-  def tap1(name,row,title,button,says=()):
-   row=row.first;row.wait_for();row.scroll_into_view_if_needed();p.wait_for_timeout(350)
-   t0=row.evaluate(top);y0=round(row.bounding_box()['y']);h=p.evaluate('location.href');row.click()
-   d=dlg.filter(has_text=title).first;d.wait_for()
-   if motion!='reduce': # in Search the tapped row itself grows into the drawer
-    an=d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]");assert an==['vbrise','0.32s'] or name[:6]=='search' and an[0]=='none',(name,an);p.wait_for_timeout(500)
-   for t in says: d.get_by_text(re.compile(t)).first.wait_for()
-   p.wait_for_timeout(250)
-   if name=='concordance': assert d.locator('.pvhit').first.evaluate("e=>[e,...e.parentElement.querySelectorAll('.sc-interp')].every(x=>getComputedStyle(x).display==='inline')")
-   assert dlg.count()==1,(name,'more than one drawer')
-   box=d.bounding_box();vw=p.viewport_size['width'];vh=p.viewport_size['height']
-   assert abs(box['y']+box['height']-vh)<3,(name,box);assert box['y']>vh*.08,(name,'fills the screen',box);assert box['width']<=min(vw,641),(name,box)
-   assert not d.evaluate("e=>[...e.querySelectorAll('.sbody')].some(x=>x.scrollWidth>x.clientWidth+1)"),(name,'too wide')
-   go=d.get_by_role('button',name=re.compile(button)).last;go.scroll_into_view_if_needed();g=go.bounding_box();assert g['height']>=43.9 and g['y']+g['height']<=vh+1,(name,g)
-   assert row.is_visible(),(name,'the list went away');assert row.evaluate(top)==t0 and abs(round(row.bounding_box()['y'])-y0)<2,(name,'the list moved')
-   p.go_back();p.wait_for_function("()=>![...document.querySelectorAll('.sheet[role=dialog]')].some(e=>e.offsetHeight)");p.wait_for_timeout(200)
-   assert p.evaluate('location.href')==h;assert row.is_visible(),(name,'Back left the list');assert row.evaluate(top)==t0 and abs(round(row.bounding_box()['y'])-y0)<2,(name,'the list moved after Back')
-   row.click();d=dlg.filter(has_text=title).first;d.wait_for();p.wait_for_timeout(250);t0=row.evaluate(top);d.get_by_role('button',name=re.compile(button)).last.click()
-   p.wait_for_function("()=>![...document.querySelectorAll('.sheet[role=dialog]')].some(e=>e.offsetHeight&&e.className==='sheet')");p.wait_for_timeout(300)
-   p.go_back();dlg.filter(has_text=title).first.wait_for();p.wait_for_timeout(200);dlg.get_by_role('button',name='Close',exact=True).last.click()
-   row.wait_for();p.wait_for_timeout(300);t1=row.evaluate(top);assert abs(t1-t0)<=60,(name,'the list lost its place',t0,t1)
-   print('DRAWER',theme,width,ts,name,'scroll',t0,flush=True)
-  def lib(start):
-   for _ in range(6):
-    if p.locator('.page:visible').count()==0: break
-    p.locator('.page:visible').last.get_by_role('button',name=re.compile('^Back')).first.click();p.wait_for_timeout(400)
-   p.get_by_role('navigation',name='Main').last.get_by_role('button',name='Library',exact=True).click();p.wait_for_timeout(300)
-   p.get_by_role('button',name=re.compile(start)).last.click();p.wait_for_timeout(400)
-  pg=lambda:p.locator('.page:visible').last
-  lib('^People and places');tap('people',pg().locator('.tpaz').filter(has_text='Abigail'),'Abigail','^Open full profile$')
-  tap('well known',pg().locator('.ppf').filter(has_text='David'),'David','^Open full profile$')
-  tap('a person with a short article',pg().locator('.tpaz').filter(has_text='signatory to the covenant document of Nehemiah').first,'Abijah','^Open full profile$')
-  pg().get_by_role('button',name='Places',exact=True).click();tap('places',pg().locator('.tpaz').nth(5),'Place','^Open (full )?profile$')
-  lib('^Events');tap('events',pg().locator('.evr').filter(has_text='Cain kills Abel'),'Cain kills Abel','^Open full page$',('^about 3875 BC$','^Eden$','First verse','^Genesis 4:1$','And Adam had relations'))
-  lib('^Things');tap('things',pg().locator('.throw').filter(has_text='Anchor'),'Anchor','^Open full page$',('Key verses|In John',))
-  lib('^Topics')
-  pg().get_by_role('button',name='A to Z',exact=True).click();tap('topics',pg().locator('.tpaz').filter(has_text='Abandonment'),'Abandonment','^Open full topic$',('deliberately abandon him','Jeremiah 2:13 . 7 more'))
-  tap('a topic that points on',pg().locator('.tpaz').filter(has_text='Abarim'),'Abarim','^Open full topic$',('^See$',))
-  lib('^Maps and journeys');tap('maps',pg().locator('.atrow').filter(has_text='Abraham’s journeys'),'Abraham’s journeys','^Open map$',('^9 stops$','^Haran$','^Genesis 11:31$'))
-  pg().get_by_role('button',name='Journeys',exact=True).click();tap('journeys',pg().locator('.atrow').nth(2),'step','^Open map$')
-  lib('^Most used words');tap('most used words',pg().locator('.twr').nth(2),'king','^See all 44 books$',('^2,381 times','^2 Kings$','^325$'))
-  pg().get_by_role('button',name='Hebrew, Greek',exact=True).click();tap('Hebrew and Greek words',pg().locator('.twr').nth(3),'text','^See all [0-9]+ books$',('^Most in$',))
-  lib('^Concordance');tap('concordance',pg().locator('.dcmain').filter(has_text='Abba'),'Abba','^See all 3 verses$',('^Greek behind it$','^Mark 14:36$','all things are possible'))
-  lib('^Highlights')
-  hl=p.get_by_role('button',name=re.compile('^John 3:16 . ')).last;hl.wait_for();hl.click();d=dlg.filter(has_text='John 3:16').first;d.wait_for();d.get_by_role('button',name='Open in Bible').wait_for();p.go_back();p.wait_for_timeout(300);assert hl.is_visible() and not dlg.count();print('DRAWER',theme,width,ts,'highlights',flush=True)
-  for _ in range(3):
-   if not p.get_by_role('navigation',name='Main').count(): p.go_back();p.wait_for_timeout(500)
-  try:
-   nav=p.get_by_role('navigation',name='Main').last
-   nav.get_by_role('button',name=re.compile('^Journal')).click();v=p.locator('.dvtoday .dvq:visible');v.click();dlg.get_by_role('button',name='Open in Bible').wait_for();p.go_back();p.wait_for_timeout(300);assert v.is_visible() and not dlg.count();print('DRAWER',theme,width,ts,'journal',flush=True)
-   nav.get_by_role('button',name='Search',exact=True).click();q=p.locator('input[type=search]:visible, [role=searchbox]:visible').first;q.fill('Nicodemus');q.press('Enter');p.wait_for_timeout(800)
-   tap('search person',p.get_by_role('region',name='People').get_by_role('button',name=re.compile('^Joseph .of Arimathea')),'Joseph (of Arimathea)','^Open full profile$')
-   tap('search event',p.get_by_role('region',name='Events').get_by_role('button',name=re.compile('^Jesus and Nicodemus')),'Jesus and Nicodemus','^Open full page$',('^Jerusalem$',))
-   assert q.input_value()=='Nicodemus'
-   if theme=='paper':
-    # the photo of a place fills the drawer, with its credit under it
-    dlg_ev=p.get_by_role('region',name='Events').get_by_role('button',name=re.compile('^Jesus and Nicodemus'));dlg_ev.click();dlg.get_by_text('Jerusalem',exact=True).first.click()
-    f=p.locator('.lkpic.lkpl:visible');f.wait_for();fb=f.bounding_box();im=f.locator('img').bounding_box();cap=f.locator('figcaption').bounding_box()
-    assert abs(fb['width']-im['width'])<2 and cap['y']>=im['y']+im['height'],(fb,im,cap);assert f.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
-    p.go_back();p.wait_for_timeout(200);p.go_back();p.wait_for_timeout(200);assert not dlg.count()
-    p.get_by_role('region',name='People').get_by_role('button',name=re.compile('^Joseph .of Arimathea')).click();dlg.get_by_role('button',name='Open full profile').last.click();p.get_by_role('button',name=re.compile('^First mention')).wait_for()
-    assert not p.get_by_text('1 Samuel 1:19',exact=True).count(),'Joseph of Arimathea still has a verse about Ramah';print('Place photo and key verse are right',flush=True)
-  except Exception as e: drawer_errors.append((theme,width,ts,'journal, search or photo'));print('DRAWER FAILED',theme,width,ts,'journal, search or photo',str(e)[:900].replace('\n',' '),p.locator('button:visible').evaluate_all('l=>l.slice(0,25).map(b=>b.getAttribute("aria-label")||b.textContent)'),flush=True)
-  c.close()
- lists('paper',390)
- lists('dark',390,motion='no-preference')
- lists('paper',1280,800)
- lists('dark',1280,800,ts=2)
- lists('white',390,ts=2)
+ # Lists open the bottom drawer first (drawers.py). GitHub runs those beside this file; on its own, this file runs everything.
+ if '--without-drawers' not in sys.argv: drawers.run(b)
  # Each book shows its Hebrew or Greek name, the passage field finds a book by it, and the speaker says it.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("window.__said=[];speechSynthesis.speak=u=>__said.push(u.text+'|'+u.lang);speechSynthesis.getVoices=()=>[];localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name=re.compile('^(Start|Continue)$')).click();p.locator('.rtop').wait_for()
@@ -449,7 +341,6 @@ with sync_playwright() as pw:
  assert d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]")==['vbrise','0.32s'];p.wait_for_timeout(500);assert abs(d.bounding_box()['height']-844*.88)<3
  p.go_back();d.wait_for(state='hidden');p.locator('.rtop').wait_for();print('The Study drawer opens with one tap',flush=True)
  c.close()
- assert not drawer_errors,drawer_errors
  # Run with the real service worker, not an interception or mock. Read an
  # actual locally-cached chapter after going offline and reload the app.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='allow')
@@ -466,9 +357,5 @@ with sync_playwright() as pw:
  p.get_by_text('In the beginning was the Word',exact=False).first.wait_for(timeout=15000)
  print('Actual service-worker cache: reload and read John 1 offline PASS',flush=True)
  c.close()
- assert not page_errors, page_errors
- assert not csp_hits, csp_hits[:5]
- b.close()
-server.shutdown()
-site.cleanup()
+ finish(b)
 print('All browser release checks passed',flush=True)
