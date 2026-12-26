@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-302-ready",
+  "date": "2026-12-27",
+  "title": "A more careful “Ready offline”",
+  "items": [
+   "If the internet drops while Verbo is saving for offline, the rest is saved by itself when it comes back",
+   "“Ready offline” is checked again when you come back to Verbo and when you open Offline and backup",
+   "The check now covers the fonts and Verbo’s own files too"
+  ]
+ },
+ {
   "v": "v3-proto-301-tidy",
   "date": "2026-12-27",
   "title": "Tidier Library, clearer Search",

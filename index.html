@@ -3227,7 +3227,7 @@ const OFFS = [
   {g:'Study tools', id:'lex', name:'Strong\u2019s Greek and Hebrew', files:['data/lex/G.json','data/lex/H.json','data/lex/GF.json'], mb:6.2}
 ];
 // what the offline download could not save, by group (sent by sw.js with the last warm message)
-const MISS_N = { bsb: 'the Berean Standard Bible', mh: 'Matthew Henry', scofield: 'Scofield', xref: 'the cross-references', core: 'some study files' };
+const MISS_N = { bsb: 'the Berean Standard Bible', mh: 'Matthew Henry', scofield: 'Scofield', xref: 'the cross-references', core: 'some study files', fonts: 'some fonts', app: 'some of Verbo\u2019s own files' };
 function missCount(m){ return Object.keys(m || {}).reduce((a, k) => a + (+m[k] || 0), 0); }
 function missList(m){ const a = Object.keys(m || {}).filter(k => +m[k] > 0).map(k => MISS_N[k] || k); return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 const cap1 = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
@@ -4544,8 +4544,13 @@ class Component extends DCLogic {
       else if (d.end) { // the download finished with files missing: never say ready, and say what is missing
         try { localStorage.removeItem('verbo-offready'); } catch (e) {} const miss = d.miss && missCount(d.miss) ? d.miss : null;
         this.setState({ offReady: false, offPct: pct, offStuck: true, offMiss: miss });
-        if (miss && navigator.onLine !== false && !this._missTold) { this._missTold = true; this.toast((miss.bsb ? '' : 'Saved for offline: the Bible. ') + cap1(missList(miss)) + ' couldn\u2019t be saved. Try again in Offline and backup.'); } }
-      else this.setState({ offPct: pct, offStuck: false }); }); }
+        if (miss && navigator.onLine !== false && !this._missTold) { this._missTold = true; this.toast((miss.bsb || miss.app ? '' : 'Saved for offline: the Bible. ') + cap1(missList(miss)) + ' couldn\u2019t be saved. Try again in Offline and backup.'); } }
+      else if (!this.state.offReady) this.setState(this.state.offStuck ? { offPct: pct } : { offPct: pct, offStuck: false }); });
+    // files can go missing while Verbo stays open, and a download that lost its signal has to go on: look again when the internet is back and when the person comes back to Verbo (and on opening Offline and backup, in push)
+    addEventListener('online', () => this.offCheck(this.state.offReady ? 60000 : 0)); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.offCheck(this.state.offReady ? 600000 : 30000); }); this._offAt = Date.now(); }
+  // a quiet check of the saved files, at most once in `gap` ms: what is on the screen stays until the answer is known
+  offCheck(gap){ if (Date.now() - (this._offAt || 0) < gap) return; this._offAt = Date.now(); this.offAsk(); }
+  offAsk(){ try { const sw = navigator.serviceWorker; if (!sw) return; if (sw.controller) sw.controller.postMessage({ type: 'warm' }); else sw.ready.then(r => r.active && r.active.postMessage({ type: 'warm' })).catch(() => {}); } catch (e) {} }
   // ---- backup and restore: say exactly what was saved, what was kept and what failed ----
   async bkSave(){
     let lock = null, flag = false; try { flag = localStorage.getItem('vblock-on') === '1'; } catch (e) {}
@@ -4746,7 +4751,7 @@ class Component extends DCLogic {
     this.encClose(); await this.bkRestore({ target: { files: [key ? j._f : new Blob([text])], value: '' } }, false, key);
   }
   bkResShow(){ try { const raw = sessionStorage.getItem('vb-bkres'); if (!raw) return; sessionStorage.removeItem('vb-bkres'); const r = JSON.parse(raw); if (r && r.rows) this.setState({ overlay: 'bkres', bkRes: r }); } catch (e) {} }
-  offRetry(){ this._missTold = false; this.setState({ offStuck: false, offMiss: null }); try { const sw = navigator.serviceWorker; if (sw.controller) sw.controller.postMessage({ type: 'warm' }); else sw.ready.then(r => r.active && r.active.postMessage({ type: 'warm' })); } catch (e) {} }
+  offRetry(){ this._missTold = false; this.setState({ offStuck: false, offMiss: null }); this._offAt = Date.now(); this.offAsk(); }
   initSheets(){ document.addEventListener('focusin', e => { const t = e.target; if (t && t.matches && t.matches('[contenteditable="true"],textarea,.ned-title') && !t.hasAttribute('spellcheck')) t.setAttribute('spellcheck', 'true'); }, true); this.shWire(); this.chipWire(); let d = null;
     const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ease = 'transform .32s cubic-bezier(.32,.72,0,1),height .32s cubic-bezier(.32,.72,0,1)';
@@ -4988,7 +4993,7 @@ class Component extends DCLogic {
     if (page === 'note' && this.wdJn() && !this._wdSwap) { this.wdNote(extra); return; }
     if (page === 'note' && extra && extra.edit && extra.edit.id && !(this.state.notes || []).some(n => n.id === extra.edit.id)) this._navUp = 1; else if (page !== 'plans') this._navUp = 0;
     if (this._histLast) this.xHistPage(page, extra);
-    if (page === 'offline') { try { dlScan('BSB'); dlScan('KJV'); } catch (e) {} }
+    if (page === 'offline') { this.offCheck(3000); try { dlScan('BSB'); dlScan('KJV'); } catch (e) {} }
     const s = this.state, d = s.stack.length + 1, rets = Object.assign({}, s.rets || {}), N = this._navS && Date.now() - this._navS.at < 4000 ? this._navS : null, was = N ? N.s : s;
     // remember the Study drawer, so Back from the page opens it again on the same verse and tab
     if (s.overlay === 'study') { const sc = document.querySelector('.sheet[aria-label="Study"] .sbody'); rets[d] = { overlay:'study', ovFrom:s.ovFrom || null, stBk:s.stBk || null, studyScope:s.studyScope, studyTab:s.studyTab, chapTab:s.chapTab, studyV:s.studyV, sel:s.sel, vOpen:s.vOpen, top: sc ? sc.scrollTop : 0 }; }
@@ -6924,7 +6929,7 @@ class Component extends DCLogic {
     R.offBusy = !!G; R.offBusyTxt = G ? 'Saving\u2026 ' + (G.total ? Math.round(G.done / G.total * 100) : 0) + '%' : '';
     const part = !s.offReady && !!s.offStuck && missCount(s.offMiss) > 0, mn = missCount(s.offMiss);
     R.offSumT = s.offReady ? 'Ready offline' : part ? 'Partly ready offline' : 'Getting ready for offline';
-    R.offSumS = (s.offReady ? '' : part ? (s.offMiss.bsb ? '' : 'The Bible opens and reads without internet. ') + mn + (mn === 1 ? ' file' : ' files') + ' couldn\u2019t be downloaded: ' + missList(s.offMiss) + '.' : 'Keep Verbo open with internet for a minute to finish.') + (s.offUse ? (s.offReady ? '' : ' Using ') + mbf(s.offUse / 1048576) + ' on this phone' + (s.offReady ? '' : '.') : s.offReady ? 'Verbo opens and reads without internet' : '');
+    R.offSumS = (s.offReady ? '' : part ? (s.offMiss.bsb || s.offMiss.app ? '' : 'The Bible opens and reads without internet. ') + mn + (mn === 1 ? ' file' : ' files') + ' couldn\u2019t be downloaded: ' + missList(s.offMiss) + '.' : 'Keep Verbo open with internet for a minute to finish.') + (s.offUse ? (s.offReady ? '' : ' Using ') + mbf(s.offUse / 1048576) + ' on this phone' + (s.offReady ? '' : '.') : s.offReady ? 'Verbo opens and reads without internet' : '');
     R.offSumIc = s.offReady ? '#i-check' : '#i-i13'; R.offPart = part; R.offStSt = part ? 'color:var(--warn)' : ''; R.offSiSt = part ? 'background:var(--chip);color:var(--warn)' : '';
     R.offRetryLbl = 'Try the ' + mn + ' missing ' + (mn === 1 ? 'file' : 'files') + ' again'; R.offRetry = () => this.offRetry();
     if (part) R.offAll = false;
