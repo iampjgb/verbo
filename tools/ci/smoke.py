@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import io, zipfile, zlib
 import json
 import re
+from pathlib import Path
 import sys
 
 from testsite import ROOT, URL, FIXED_DATE, page_errors, csp_hits, launch, finish
@@ -272,6 +273,43 @@ with sync_playwright() as pw:
  p.wait_for_timeout(1500);after=p.evaluate(saved);assert all(x in after for x in ['uqa1','fqa1','nqa1','Psalms 23:1','QA']),after
  print('A stopped restore changes nothing; trying again brings everything',flush=True)
  c.close()
+ # With a lot of photos and videos, a backup is a zip read one part at a time: locked or not, damaged, repacked, with or without the files.
+ def shut(raw,how):
+  z=zipfile.ZipFile(io.BytesIO(raw));o=io.BytesIO();q=zipfile.ZipFile(o,'w',zipfile.ZIP_DEFLATED,compresslevel=1)
+  for n in z.namelist():q.writestr('verbo-backup/'+n,z.read(n))
+  q.writestr('__MACOSX/verbo-backup/._backup.json','x');q.close();return o.getvalue()
+ BIG="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)}),a=new Uint8Array(27*1048576);for(let i=0;i<a.length;i+=4)a[i]=i>>9;
+  await new Promise((ok,no)=>{const t=d.transaction(['files','works','meta'],'readwrite');t.objectStore('files').put(new File([a],'my film.mp4',{type:'video/mp4'}),'vdqa1');t.objectStore('works').put({title:'QA zip book',secs:[{title:'One',parts:['<p>Grace and peace</p>'],txt:'Grace and peace'}]},'uzip1');
+   t.objectStore('meta').put([{id:'uzip1',user:true,work:true,title:'QA zip book',type:'Books',tag:'EPUB',at:1}],'libUser');t.objectStore('meta').put([{id:'nzip1',title:'QA zip note',html:'<p>Kept safe</p>',createdAt:1,updatedAt:1}],'notes');t.oncomplete=ok;t.onabort=()=>no(t.error)});d.close();
+  localStorage.setItem('verbo-videos',JSON.stringify([{id:'vdqa1',k:'file',t:'My film',sz:a.length,at:1}]))}"""
+ HAVE="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)}),g=(s,m,k)=>new Promise(r=>{const q=d.transaction(s).objectStore(s)[m](k);q.onsuccess=()=>r(q.result)});const ids=(await g('files','getAllKeys')).filter(k=>k.startsWith('vdqa')),b=ids.length?await g('files','get',ids[0]):null;let ok=null;if(b){const a=new Uint8Array(await b.arrayBuffer());ok=b.type+' '+a.length;for(let i=0;i<a.length;i+=4)if(a[i]!==((i>>9)&255)){ok='wrong at '+i;break}}
+  const w=await g('works','get','uzip1'),n=(await g('meta','get','notes'))||[];d.close();return [ids.length,ok,!!w&&w.secs[0].txt,n.filter(x=>x.id==='nzip1').length]}"""
+ FULL=[1,'video/mp4 28311552','Grace and peace',1]
+ def backups(p): p.get_by_role('button',name='Open menu').click();p.get_by_role('button',name='Offline and backup').click();p.get_by_role('button',name='Restore',exact=True).wait_for()
+ def saved(p):
+  with p.expect_download(timeout=60000) as d: p.get_by_role('button',name='Save a backup',exact=True).click()
+  assert re.match(r'verbo-backup-(locked-)?[0-9-]+[.]zip$',d.value.suggested_filename),d.value.suggested_filename;return Path(d.value.path()).read_bytes()
+ def give(p,raw,name='b.zip'): p.locator('#vb-in-restore').set_input_files({'name':name,'mimeType':'application/zip','buffer':raw})
+ def restored(p): p.get_by_role('dialog').filter(has_text='Backup restored').wait_for(timeout=60000)
+ c,p=init(b);p.evaluate(BIG);reloadhome(p);backups(p);plain=saved(p);z=zipfile.ZipFile(io.BytesIO(plain));assert z.testzip() is None and sorted(z.namelist())==['backup.json','books/uzip1.json','files/vdqa1-my_film.mp4'],z.namelist()
+ p.get_by_role('button',name=re.compile('^Backups are not locked')).first.click();p.locator('#vb-enc-1').fill('grace and peace to you');p.locator('#vb-enc-2').fill('grace and peace to you');p.get_by_role('dialog',name='Protect your backups').locator('.pill.pri').click();d=p.get_by_role('dialog',name='Save your recovery key');d.get_by_role('checkbox').check(timeout=30000);d.locator('.pill.pri').click();p.get_by_text('Backups are now locked').first.wait_for()
+ locked=saved(p);z=zipfile.ZipFile(io.BytesIO(locked));assert sorted(z.namelist())==['index','lock.json','part-1','part-2'] and b'QA zip' not in locked and b'my_film' not in locked;c.close()
+ for name,raw in (('plain',plain),('repacked',shut(plain,1))):
+  c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());backups(p);give(p,raw);restored(p);assert p.evaluate(HAVE)==FULL,(name,p.evaluate(HAVE))
+  if name=='plain': p.get_by_role('button',name='Done',exact=True).click();p.goto(URL);p.locator('.hqc').wait_for();backups(p);give(p,raw);restored(p);assert p.evaluate(HAVE)==FULL # a second time adds nothing twice
+  c.close()
+ c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());backups(p)
+ give(p,plain[:len(plain)//2]);p.get_by_text('This backup is damaged, or it didn\u2019t finish downloading').wait_for();assert p.evaluate(HAVE)==[0,None,False,0]
+ give(p,shut(epub(),1).replace(b'backup.json',b'backup.txtt'));p.get_by_text('This file isn\u2019t a Verbo backup').wait_for()
+ give(p,locked);p.locator('#vb-enc-open').fill('not the passphrase');p.get_by_role('dialog',name='This backup is locked').locator('.pill.pri').click();p.get_by_text('That passphrase doesn\u2019t open this backup').wait_for();p.locator('#vb-enc-open').fill('grace and peace to you');p.get_by_role('dialog',name='This backup is locked').locator('.pill.pri').click();restored(p);assert p.evaluate(HAVE)==FULL,p.evaluate(HAVE);c.close()
+ # one changed byte: that file is left out and named, the rest comes back
+ i=plain.index(b'files/vdqa1')+9000000
+ c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());backups(p);give(p,plain[:i]+bytes([plain[i]^1])+plain[i+1:]);p.get_by_role('dialog').filter(has_text='wasn\u2019t restored').wait_for(timeout=60000);assert p.evaluate(HAVE)==[0,None,'Grace and peace',1],p.evaluate(HAVE);c.close()
+ # no room: nothing changes; without the files, the notes come back and the big parts are not read
+ c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());backups(p);p.evaluate("()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(v,k){if(v instanceof Blob)throw new DOMException('no space','QuotaExceededError');return put.call(this,v,k)}}")
+ give(p,plain);p.get_by_text('This phone is out of space').wait_for(timeout=60000);assert p.evaluate(HAVE)==[0,None,False,0];p.get_by_role('button',name='Restore without them').click();restored(p);p.get_by_text(re.compile('Left out: 1 video and 1 book')).wait_for();assert p.evaluate(HAVE)==[0,None,False,1],p.evaluate(HAVE)
+ p.get_by_role('button',name='Done',exact=True).click();p.goto(URL);p.locator('.hqc').wait_for();backups(p);give(p,plain);restored(p);assert p.evaluate(HAVE)==FULL;c.close()
+ print('Big backups: zip, lock, damage, repacked, no room, and twice PASS',flush=True)
  # Two windows of one person: neither undoes the other's highlights. A full phone says so and saves later.
  c,p=init(b);p2=c.new_page();p2.set_default_timeout(12000);p2.on('pageerror',lambda e:page_errors.append(str(e)))
  def reader(q):
