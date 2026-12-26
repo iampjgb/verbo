@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-305-family",
+  "date": "2026-12-27",
+  "title": "Family cards checked",
+  "items": [
+   "Every family card was checked against the Bible text. About 50 people had a wrong or missing parent, husband or wife, and are now corrected",
+   "Obed-edom, Eshek and a Jahath are new. Obed-edom’s eight sons were under the wrong father",
+   "Where the Bible names two fathers, the card shows both, each with its verse: Shelah, Zerubbabel, Joseph and Maacah",
+   "Where Bible versions differ, or the Bible doesn’t say, a short note tells you"
+  ]
+ },
+ {
   "v": "v3-proto-304-names",
   "date": "2026-12-27",
   "title": "Names with no sure meaning",

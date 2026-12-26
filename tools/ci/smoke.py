@@ -146,6 +146,11 @@ with sync_playwright() as pw:
  # Names with no sure meaning say so, in the tree and on the card.
  p.locator('.gtm').click();small=p.locator('.gtv .gtn[data-id="312"]');small.get_by_text('meaning uncertain').wait_for();assert p.locator('.gtv .gtn[data-id="1981"] small').text_content()=='meaning uncertain'
  small.dispatch_event('click');p.get_by_text('Our sources give no sure meaning for this name.').wait_for()
+ # Family corrections: two named fathers each with a verse, and a father the records lacked.
+ p.keyboard.press('Escape');p.wait_for_timeout(500);p.locator('.gtv .gtn[data-id="2440"]').dispatch_event('click')
+ for x in ('Arphaxad · Genesis 11:12','Cainan · Luke 3:36'): p.locator('.sheet:visible').get_by_text(x).wait_for()
+ p.keyboard.press('Escape');p.wait_for_timeout(500);p.locator('.gth input').fill('Obed-edom');p.locator('button:visible',has_text='Obed-edom').first.click()
+ for x in ('Shemaiah','Peulthai'): p.locator('.page:visible .gtn',has_text=x).first.wait_for()
  print('Genealogy tree draws',flush=True)
  c.close()
  # Books: code in an added file or in a backup never runs, and the text still shows.
