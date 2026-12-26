@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-297-pdf",
+  "date": "2026-12-26",
+  "title": "Damaged PDFs are caught",
+  "items": [
+   "Verbo now checks a PDF when you add it. If it can’t be opened, it isn’t added, and Verbo says why",
+   "If only part of it is damaged, it is added, and Verbo tells you what is missing",
+   "Some damage can’t be seen, such as a fault in the middle of a photo"
+  ]
+ },
+ {
   "v": "v3-proto-296-guard",
   "date": "2026-12-26",
   "title": "A safety rule behind the scenes",
