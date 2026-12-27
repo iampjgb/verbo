@@ -410,6 +410,12 @@ with sync_playwright() as pw:
  assert d.evaluate("e=>[getComputedStyle(e).animationName,getComputedStyle(e).animationDuration]")==['vbrise','0.32s'];p.wait_for_timeout(500);assert abs(d.bounding_box()['height']-844*.88)<3
  p.go_back();d.wait_for(state='hidden');p.locator('.rtop').wait_for();print('The Study drawer opens with one tap',flush=True)
  c.close()
+ # A mouse can't swipe: on wide screens every Library filter is in view.
+ for w,h in ((768,1024),(1280,800)):
+  c=b.new_context(viewport={'width':w,'height':h},service_workers='block');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)));p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
+  p.locator('button:visible',has_text='Library').first.click();p.locator('.libpin .chip',has_text='Saved').wait_for()
+  cut=p.evaluate("()=>{const r=document.querySelector('.libpin .chips').getBoundingClientRect();return [...document.querySelectorAll('.libpin .chip')].filter(e=>{const q=e.getBoundingClientRect();return q.right>r.right+1||q.left<r.left-1}).map(e=>e.innerText)}");assert not cut,(w,cut);c.close()
+ print('Library filters all in view on wide screens',flush=True)
  # A verse that ends a speech has one closing mark: the verse of the day on this date is Joshua 1:9.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.clock.set_fixed_time(datetime(2026,12,27,4,tzinfo=timezone.utc));p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
