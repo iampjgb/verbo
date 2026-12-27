@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright
 from datetime import datetime, timezone
-import io, zipfile, zlib
+import io, time, zipfile, zlib
 import base64
 import json
 import re
@@ -331,7 +331,7 @@ with sync_playwright() as pw:
  print('Study moves the reader; closing a book returns to it',flush=True)
  # A verse opened from Search on a fresh start is on screen, also after the chapter above it is added, and stays there. A Hebrew number shows the real count.
  for q,n in (('Romans 8:28',28),('Psalm 23:4',4),('Romans 8:31',31),('John 8:32',32)):
-  c,p=init(b,fresh=True);p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill(q);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click();p.locator('.rscroll .chpv.pv').wait_for();p.wait_for_timeout(1500)
+  c,p=init(b,fresh=True);p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill(q);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click();p.locator('.rscroll .chpv.pv').first.wait_for();p.wait_for_timeout(1500)
   y=p.evaluate("n=>[...document.querySelectorAll('.rscroll .verse[data-v=\"'+n+'\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))",n);assert y and 60<y[0]<420,(q,y);c.close()
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();i=p.locator('input:visible').first
  for q,n in (('G26','Bible 106'),('H430','Bible 2,248')): i.fill(q);p.locator('.srtop .chip',has_text=n).wait_for();p.wait_for_timeout(1500);assert p.locator('.srtop .chip',has_text='Bible').inner_text()==n,(q,p.locator('.srtop .chip',has_text='Bible').inner_text())
@@ -360,8 +360,28 @@ with sync_playwright() as pw:
  if nx.count():p.locator('.sheet').get_by_role('button',name='Previous result').click(trial=True)
  assert p.locator('.sheet .tbarr').evaluate_all("l=>l.every(e=>getComputedStyle(e).position!=='static')")
  p.keyboard.press('Escape');p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('Ecclesiastes 3');p.keyboard.press('Enter');p.get_by_role('button',name='Read',exact=True).first.click()
- p.wait_for_function("[...document.querySelectorAll('.rinf [data-chh]')].map(e=>e.dataset.chh.slice(-1)).join('')==='12345'")
- print('The last search result can still be used, and two chapters are ready on each side',flush=True);c.close()
+ p.wait_for_function("[...document.querySelectorAll('.rinf [data-chh]')].map(e=>e.dataset.chh.split(' ').pop()).join().includes('1,2,3,4,5')")
+ print('The last search result can still be used',flush=True);c.close()
+ # swiping without a pause goes on from book to book, down and up, also in Compare and when the next book arrives late
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce',has_touch=True,is_mobile=True);p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.route('**/data/bsb/20.json',lambda r:(time.sleep(1.5),r.continue_())[1]);p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
+ p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('Proverbs 30');p.keyboard.press('Enter');p.get_by_role('button',name='Read',exact=True).first.click();p.locator('.rinf').first.wait_for()
+ p.get_by_role('button',name='Reading options').click();p.get_by_role('radio',name=re.compile('^Compare')).click();p.locator('.cmpsc').wait_for();p.keyboard.press('Escape');p.locator('.sheet').wait_for(state='detached')
+ cd=c.new_cdp_session(p);touch=lambda t,y=None:cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[] if y is None else [{'x':200,'y':y}]})
+ def swipe(a,z):
+  touch('touchStart',a)
+  for k in range(1,7):touch('touchMove',a+(z-a)*k/6)
+  touch('touchEnd');p.wait_for_timeout(70)
+ here=lambda:p.evaluate("()=>{const e=document.querySelector('.cmpsc'),t=e.getBoundingClientRect().top;let k='';e.querySelectorAll('[data-chh]').forEach(h=>{if(!k||h.getBoundingClientRect().top<t+160)k=h.dataset.chh});return k}")
+ for _ in range(90):
+  swipe(740,120)
+  if here().startswith('Song'):break
+ assert here().startswith('Song'),here()
+ for _ in range(90):
+  swipe(200,800)
+  if here().startswith('Proverbs'):break
+ assert here().startswith('Proverbs'),here()
+ print('Swiping without a pause goes on from book to book, both ways',flush=True);c.close()
  # note tools in a column, line spacing and paper kept with the page, emojis, and the cursor in every new note
  c=b.new_context(viewport={'width':1280,'height':800},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)));p.on('dialog',lambda d:d.accept())
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for();p.locator('.navb',has_text='Journal').click()

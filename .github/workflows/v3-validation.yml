@@ -119,8 +119,9 @@ jobs:
           TREE: ${{ needs.files.outputs.tree }}
         run: |
           echo "files: $FILES, browser tests: $BROWSER, needed: $RUN"
-          test "$FILES" = success
-          test "$BROWSER" = success || { test "$BROWSER" = skipped && test "$RUN" = false; }
+          # Written out with if and exit: "a || { b && c; }" does not stop the script when b fails.
+          if [ "$FILES" != success ]; then echo "The file checks did not pass."; exit 1; fi
+          if [ "$BROWSER" != success ] && ! { [ "$BROWSER" = skipped ] && [ "$RUN" = false ]; }; then echo "The browser tests did not pass."; exit 1; fi
           echo "$TREE" > tested.txt
       # Leaves the marker that tested.py looks for after the merge.
       - uses: actions/upload-artifact@v4
