@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-318-books",
+  "date": "2026-12-27",
+  "title": "Book passages under the right verse",
+  "items": [
+   "In Study, Library shows a book passage only under the verse it cites. Some passages were shown under every verse of the chapter. Books you already added are corrected too",
+   "Headings, verses and paragraphs in a book passage are on separate lines",
+   "In Search, Study works right away. Before, a quick tap did nothing while the chapter was still loading"
+  ]
+ },
+ {
   "v": "v3-proto-317-pens",
   "date": "2026-12-27",
   "title": "New writing tools for tablets and computers",

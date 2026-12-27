@@ -42,6 +42,7 @@ def dialog(p):
  return p.locator('[role=dialog]:visible').evaluate_all("es=>es.map(e=>[e.getAttribute('aria-label'),e.innerText.slice(0,120)])")
 with sync_playwright() as pw:
  b=launch(pw)
+ # == part 1
  for theme,width in [('paper',390),('white',320),('dark',390),('dark',1024)]:
   c,p=init(b,theme,width)
   tok=p.locator('.vb').evaluate("e=>Object.fromEntries(['bg','surface','chip','ink','ink2','muted','primary','on-primary','control','tint','ok','ok-tint','ref','ent','word'].map(k=>[k,getComputedStyle(e).getPropertyValue('--'+k).trim()]))")
@@ -346,6 +347,7 @@ with sync_playwright() as pw:
  c,p=init(b);p.get_by_role('button',name='Library',exact=True).last.click();p.locator('[data-fid="smith"] button:not([tabindex="-1"])').last.click();p.get_by_role('button',name='Open',exact=True).last.click()
  p.locator('.page input:visible').first.fill('Altar');p.locator('.page button:visible',has_text=re.compile('^Altar')).first.click();p.locator('.page button:visible',has_text='Smith’s').first.click();p.locator('.page .uref:visible',has_text=re.compile('^13:18')).first.click();p.locator('[role=dialog]:visible').get_by_text('Hebron').wait_for();c.close()
  print('Research editions and dictionaries open the right verses',flush=True)
+ # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))
  chip=lambda t:p.locator('.srtop .chip:visible').filter(has_text=re.compile('^'+t));tap=lambda t:(p.clock.set_fixed_time(FIXED_DATE.replace(minute=next(taps))),chip(t).click());note=p.locator('.gsnote')
@@ -419,6 +421,7 @@ with sync_playwright() as pw:
  c,p=init(b);p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.get_by_text('Dictionary of Bible Themes').wait_for();t=p.locator('.page:visible').last.inner_text();t=t[t.index('Dictionaries'):t.index('Tools')]
  assert [x for x in t.split('\n') if x in lib]==lib,(lib,t);c.close()
  print('Library and offline lists agree',flush=True)
+ # == part 3
  # With a lot of photos and videos, a backup is a zip read one part at a time: locked or not, damaged, repacked, with or without the files.
  def shut(raw,how):
   z=zipfile.ZipFile(io.BytesIO(raw));o=io.BytesIO();q=zipfile.ZipFile(o,'w',zipfile.ZIP_DEFLATED,compresslevel=1)
@@ -487,6 +490,7 @@ with sync_playwright() as pw:
  give(p,plain);p.get_by_text('This phone is out of space').wait_for(timeout=60000);assert p.evaluate(HAVE)==[0,None,False,0];p.get_by_role('button',name='Restore without them').click();restored(p);p.get_by_text(re.compile('Left out: 1 video and 1 book')).wait_for();assert p.evaluate(HAVE)==[0,None,False,1],p.evaluate(HAVE)
  p.get_by_role('button',name='Done',exact=True).click();p.goto(URL);p.locator('.hqc').wait_for();backups(p);give(p,plain);restored(p);assert p.evaluate(HAVE)==FULL;c.close()
  print('Big backups: zip, lock, damage, repacked, no room, and twice PASS',flush=True)
+ # == part 2
  # Two windows of one person: neither undoes the other's highlights. A full phone says so and saves later.
  c,p=init(b);p2=c.new_page();p2.set_default_timeout(12000);p2.on('pageerror',lambda e:page_errors.append(str(e)))
  def reader(q):
@@ -637,6 +641,18 @@ with sync_playwright() as pw:
  g=p.locator('.mb-wt.grip').bounding_box();p.mouse.move(g['x']+15,g['y']+20);p.mouse.down();p.mouse.move(300,300,steps=4);p.mouse.move(15,380,steps=4);p.mouse.up();p.locator('.mb.el').wait_for();p.wait_for_timeout(900)
  thick=p.locator('.mb-wp').nth(3).get_attribute('aria-label');p.locator('.mb-ib').first.click();p.locator('.mb').wait_for(state='detached');p.reload(wait_until='domcontentloaded');p.locator('.navb').first.wait_for();margins();p.locator('.mb.el .mb-tn.emo').wait_for();p.locator('.mb-ov path[stroke^="url(#mbg"]').wait_for(state='attached');assert p.locator('.mb-wp').nth(3).get_attribute('aria-label')==thick
  print('Writing bar: pencil, thickness, side and emoji are kept',flush=True);c.close()
+ # a book passage goes with the verse it cites, also when a heading touches the verse number in the page ("27:23Every")
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
+ p.locator('.navb',has_text='Library').click();p.get_by_role('button',name='New',exact=True).last.click();p.locator('.vri').filter(has_text='Add a file').click()
+ p.locator('#vb-in-doc').set_input_files(str(ROOT/'data/books/morning-and-evening.epub'));p.get_by_text(re.compile('was added')).first.wait_for(timeout=60000)
+ for v,want in ((17,0),(23,1)):
+  p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('Proverbs 27:%d'%v);p.keyboard.press('Enter');p.get_by_role('button',name='Study',exact=True).first.click();p.locator('.sheet .tabbar .tab',has_text='Library').click()
+  p.locator('.sheet .muted' if want else '.sheet').filter(has_text='Passages in your books' if want else 'No book in your library cites Proverbs 27:17').first.wait_for();assert p.locator('.sheet button:has(.clip2)').count()==want,v
+  if want:
+   p.locator('.sheet button:has(.clip2)').click();p.locator('.pvq').wait_for();t=p.locator('.pvq').inner_text();assert p.locator('.pvq mark').inner_text()=='Proverbs 27:23';assert 'lamentation.\nEvening\n' in t and '27:23\nEvery wise' in t,t
+  else:p.keyboard.press('Escape')
+ print('Book passages go with the verse they cite, one paragraph to a line',flush=True);c.close()
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
@@ -652,5 +668,6 @@ with sync_playwright() as pw:
  # a font that is gone with no internet: not ready, and it says what is missing
  p.go_back();p.evaluate(lose,'woff2');c.set_offline(True);p.reload(wait_until='domcontentloaded');part.wait_for(timeout=15000);part.click();p.locator('.offss',has_text='The Bible opens and reads without internet').filter(has_text='some fonts').wait_for()
  print('Ready offline: lost files noticed, and saved again when the internet is back',flush=True);c.close()
+ # == part 0
  finish(b)
 print('All browser release checks passed',flush=True)
