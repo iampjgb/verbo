@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-308-filters",
+  "date": "2026-12-27",
+  "title": "All Library filters in view",
+  "items": [
+   "On tablets and computers, every Library filter now shows, with Documents and Saved. Before, the last ones were cut off"
+  ]
+ },
+ {
   "v": "v3-proto-307-keys",
   "date": "2026-12-27",
   "title": "Key verses that fit the person",
