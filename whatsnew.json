@@ -2,6 +2,20 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-313-place",
+  "date": "2026-12-27",
+  "title": "Search opens the right verse",
+  "items": [
+   "A verse opened from Search now lands on that verse. In some browsers, Romans 8:28 could open at Romans 9",
+   "Continue on Home opens exactly where you stopped",
+   "Search counts are the real ones, by book too, and a list that is cut short says so",
+   "Verse references in the Ephesians and Deuteronomy editions open the verse. References in dictionaries and commentaries that opened nothing, or the wrong book, are fixed",
+   "In a note, Back closes an open sheet first, and keeps your drawing",
+   "Clearer entries for people and places, such as Paul and the Water Gate",
+   "Easier to use with a keyboard or screen reader. Small buttons are easier to tap, and very large text stays on the screen"
+  ]
+ },
+ {
   "v": "v3-proto-312-choose",
   "date": "2026-12-27",
   "title": "Choose what to restore",
