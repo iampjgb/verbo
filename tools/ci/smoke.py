@@ -617,6 +617,15 @@ with sync_playwright() as pw:
  p.mouse.move(200,420);p.mouse.wheel(0,700);p.wait_for_function(at+'>300');p.wait_for_timeout(600);tab('Home');p.wait_for_timeout(600);tab('Library');p.wait_for_function(at+'>300');p.wait_for_timeout(500);tab('Library');p.wait_for_function(at+'===0')
  tab('Search');p.locator('input:visible').first.fill('Josue');p.keyboard.press('Enter');p.locator('.gsbest',has_text='Son of Nun').wait_for()
  print('Tabs go to the top, filter arrows, and names in Filipino Bibles',flush=True);c.close()
+ # the verse or verses that were opened are marked, with the searched words, until the text is tapped
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
+ tab=lambda n:p.locator('.navb',has_text=n).click();mk=lambda:p.locator('.verse.vmk').evaluate_all('l=>l.map(e=>e.dataset.v)')
+ tab('Search');p.locator('input:visible').first.fill('Philippians 4:6-7');p.keyboard.press('Enter');p.get_by_role('button',name='Read',exact=True).first.click();p.locator('.verse.vmk.e[data-v="7"]').wait_for();assert mk()==['6','7'],mk()
+ p.wait_for_timeout(4200);assert mk()==['6','7'],mk();p.locator('.verse[data-v="8"]').click();p.locator('.verse.vmk').first.wait_for(state='detached');p.keyboard.press('Escape')
+ tab('Search');p.locator('input:visible').first.fill('angels to Abraham');p.keyboard.press('Enter');p.get_by_text(re.compile('^Luke 16:22')).first.click();p.locator('.lka',has_text='Open').click();p.locator('.verse.vmk[data-v="22"]').wait_for()
+ p.wait_for_function("(h=>h&&[...h].map(r=>r.toString()).join('|')==='angels to Abraham')(CSS.highlights.get('vb-vm'))")
+ print('The opened verses are marked until the text is tapped',flush=True);c.close()
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
