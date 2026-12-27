@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-310-groups",
+  "date": "2026-12-27",
+  "title": "Same groups in both lists",
+  "items": [
+   "The Dictionary of Bible Themes is now in the Library, under Dictionaries. It opens Topics",
+   "Offline and backup now lists Strong’s under Dictionaries, in the same order as the Library",
+   "The Tyndale dictionary has its own cover. Before, it was labelled as a Bible"
+  ]
+ },
+ {
   "v": "v3-proto-309-safe",
   "date": "2026-12-27",
   "title": "Safer restore",
