@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-320-next",
+  "date": "2026-12-27",
+  "title": "Read on without stopping",
+  "items": [
+   "Fixed: when you keep swiping, the next and the previous chapters now keep coming, also from one book into the next. Before, the page could get stuck with empty space at the end or at the top",
+   "The app draws its pages and lists faster"
+  ]
+ },
+ {
   "v": "v3-proto-319-notes",
   "date": "2026-12-27",
   "title": "New tools for notes and devotions",
