@@ -331,7 +331,7 @@ with sync_playwright() as pw:
  print('Study moves the reader; closing a book returns to it',flush=True)
  # A verse opened from Search on a fresh start is on screen, also after the chapter above it is added, and stays there. A Hebrew number shows the real count.
  for q,n in (('Romans 8:28',28),('Psalm 23:4',4),('Romans 8:31',31),('John 8:32',32)):
-  c,p=init(b,fresh=True);p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill(q);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click();p.locator('.rscroll .chpv.pv').wait_for();p.wait_for_timeout(1500)
+  c,p=init(b,fresh=True);p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill(q);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click();p.locator('.rscroll .chpv.pv').first.wait_for();p.wait_for_timeout(1500)
   y=p.evaluate("n=>[...document.querySelectorAll('.rscroll .verse[data-v=\"'+n+'\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))",n);assert y and 60<y[0]<420,(q,y);c.close()
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();i=p.locator('input:visible').first
  for q,n in (('G26','Bible 106'),('H430','Bible 2,248')): i.fill(q);p.locator('.srtop .chip',has_text=n).wait_for();p.wait_for_timeout(1500);assert p.locator('.srtop .chip',has_text='Bible').inner_text()==n,(q,p.locator('.srtop .chip',has_text='Bible').inner_text())
