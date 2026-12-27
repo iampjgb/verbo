@@ -347,6 +347,35 @@ with sync_playwright() as pw:
  c,p=init(b);p.get_by_role('button',name='Library',exact=True).last.click();p.locator('[data-fid="smith"] button:not([tabindex="-1"])').last.click();p.get_by_role('button',name='Open',exact=True).last.click()
  p.locator('.page input:visible').first.fill('Altar');p.locator('.page button:visible',has_text=re.compile('^Altar')).first.click();p.locator('.page button:visible',has_text='Smith’s').first.click();p.locator('.page .uref:visible',has_text=re.compile('^13:18')).first.click();p.locator('[role=dialog]:visible').get_by_text('Hebron').wait_for();c.close()
  print('Research editions and dictionaries open the right verses',flush=True)
+ # the last search result: its buttons stay in sight and a tap reaches them (the switched-off arrow once covered the whole card)
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce',has_touch=True);p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
+ p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('angels to Abraham');p.keyboard.press('Enter');p.get_by_text(re.compile('^Luke 16:22')).first.click();p.locator('.lka',has_text='Open').wait_for()
+ nx=p.locator('.sheet').get_by_role('button',name='Next result')
+ for _ in range(60):
+  if not nx.count() or nx.is_disabled():break
+  nx.tap()
+ f=p.locator('.lkacts').bounding_box();assert f['y']+f['height']<=846,f
+ for w in ('Open','Copy','Add note'):p.locator('.lka',has_text=w).click(trial=True)
+ if nx.count():p.locator('.sheet').get_by_role('button',name='Previous result').click(trial=True)
+ assert p.locator('.sheet .tbarr').evaluate_all("l=>l.every(e=>getComputedStyle(e).position!=='static')")
+ p.keyboard.press('Escape');p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('Ecclesiastes 3');p.keyboard.press('Enter');p.get_by_role('button',name='Read',exact=True).first.click()
+ p.wait_for_function("[...document.querySelectorAll('.rinf [data-chh]')].map(e=>e.dataset.chh.slice(-1)).join('')==='12345'")
+ print('The last search result can still be used, and two chapters are ready on each side',flush=True);c.close()
+ # note tools in a column, line spacing and paper kept with the page, emojis, and the cursor in every new note
+ c=b.new_context(viewport={'width':1280,'height':800},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)));p.on('dialog',lambda d:d.accept())
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for();p.locator('.navb',has_text='Journal').click()
+ def newnote(word):
+  p.get_by_role('button',name='New',exact=True).last.click();p.get_by_text('Note',exact=True).last.click();p.wait_for_function("document.activeElement.className==='ned'");p.keyboard.type(word);p.wait_for_timeout(700)
+ plain=lambda:p.locator('.ned').evaluate('e=>getComputedStyle(e).lineHeight')
+ newnote('Old page');was=plain();p.get_by_role('button',name='Close',exact=True).first.click();newnote('New page');assert p.locator('.ned').inner_text().strip()=='New page';assert p.locator('.ned-page.ned-w .ned-bar small',has_text='Checklist').is_visible()
+ p.get_by_role('button',name='Line spacing and paper').click();p.locator('.npg button',has_text='Wide').click();p.locator('.npg button',has_text='Lines').click();p.get_by_role('button',name='Emoji',exact=True).click();p.locator('.emo-c').first.click();p.wait_for_timeout(900);assert plain()=='32px',plain()
+ text=p.locator('.ned').inner_text().strip();assert text.startswith('New page') and len(text)>8,text
+ p.get_by_role('button',name='Close',exact=True).first.click();p.reload(wait_until='domcontentloaded');p.locator('.navb').first.wait_for();p.locator('.navb',has_text='Journal').click()
+ p.locator('.scroll').get_by_text('New page').first.click();p.locator('.ned-page.npg-l').wait_for();assert plain()=='32px';p.get_by_role('button',name='Close',exact=True).first.click()
+ p.locator('.scroll').get_by_text('Old page').first.click();p.locator('.ned',has_text='Old page').wait_for();assert plain()==was and p.locator('.ned-page.npg-on').count()==0;p.get_by_role('button',name='Close',exact=True).first.click()
+ newnote('Third page');p.locator('.ned-page.npg-l').wait_for()
+ print('Notes: tools in a column, spacing and paper stay with the page, emojis',flush=True);c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))
