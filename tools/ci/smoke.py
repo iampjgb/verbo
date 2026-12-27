@@ -1,6 +1,7 @@
 from playwright.sync_api import sync_playwright
 from datetime import datetime, timezone
 import io, zipfile, zlib
+import base64
 import json
 import re
 from pathlib import Path
@@ -361,6 +362,28 @@ with sync_playwright() as pw:
  give(p,plain[:len(plain)//2]);p.get_by_text('This backup is damaged, or it didn\u2019t finish downloading').wait_for();assert p.evaluate(HAVE)==[0,None,False,0]
  give(p,shut(epub(),1).replace(b'backup.json',b'backup.txtt'));p.get_by_text('This file isn\u2019t a Verbo backup').wait_for()
  give(p,locked);p.locator('#vb-enc-open').fill('not the passphrase');p.get_by_role('dialog',name='This backup is locked').locator('.pill.pri').click();p.get_by_text('That passphrase doesn\u2019t open this backup').wait_for();p.locator('#vb-enc-open').fill('grace and peace to you');p.get_by_role('dialog',name='This backup is locked').locator('.pill.pri').click();restored(p);assert p.evaluate(HAVE)==FULL,p.evaluate(HAVE);c.close()
+ # Notes first, files later: every note ends with the backup's own picture and drawing, what is on this phone stays, and doing it again adds nothing.
+ def two(kind,mine,at='2026-12-01T00:00:00.000Z'):
+  nt=[{'id':'nl1','title':'QA link','html':'<p>Hi</p><figure data-file="flk1"></figure><figure data-file="flk2"></figure>','body':'Hi','createdAt':5,'updatedAt':5}];im=b'BACKUP PIC'
+  j={'app':'verbo','kind':'backup','v':1,'at':at,'meta':{'notes':nt},'local':{},'works':{},'draws':{'flk2':[{'t':'pen','c':'ink','w':2,'p':[[1,1],[9,9]]}]},'files':{'flk1':{'type':'image/png','name':'p.png','size':len(im),'data':'data:image/png;base64,'+base64.b64encode(im).decode()}}};raw=json.dumps(j).encode()
+  if kind=='zip': del j['files']['flk1']['data'];j['files']['flk1']['path']='files/flk1-p.png';j['v']=2;o=io.BytesIO();q=zipfile.ZipFile(o,'w');q.writestr('backup.json',json.dumps(j));q.writestr('files/flk1-p.png',im);q.close();raw=o.getvalue()
+  LK="""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)}),g=(s,m,k)=>new Promise(r=>{const q=d.transaction(s).objectStore(s)[m](k);q.onsuccess=()=>r(q.result)}),n=(await g('meta','get','notes')).find(x=>x.id==='nl1'),o=[];for(const [,k] of n.html.matchAll(/data-file="([^"]+)"/g)){const f=await g('files','get',k);o.push(!f?null:f instanceof Blob?await f.text():JSON.stringify(f.strokes).length)}
+   const a=await g('files','get','flk1'),c=(await g('files','getAllKeys')).filter(k=>/^flk/.test(k)).length;d.close();return [o,a&&await a.text(),c]}"""
+  c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept())
+  if mine: p.evaluate("""async m=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib',2);q.onsuccess=()=>r(q.result)});await new Promise(r=>{const t=d.transaction('files','readwrite'),o=t.objectStore('files');o.put(new File([m],'p.png',{type:'image/png'}),'flk1');o.put({strokes:[{t:'marker',c:'red',w:9,p:[[2,2],[3,3],[4,4],[5,5]]}]},'flk2');t.oncomplete=r});d.close()}""",mine)
+  out=[]
+  for step in ('light','full','full'):
+   backups(p)
+   if step=='light': p.evaluate("()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(v,k){if(v instanceof Blob)throw new DOMException('no space','QuotaExceededError');return put.call(this,v,k)}}")
+   give(p,raw,'b.zip' if kind=='zip' else 'b.json')
+   if step=='light' and mine!='BACKUP PIC': p.get_by_role('button',name='Restore without them').click()
+   restored(p);out.append(p.evaluate(LK));p.get_by_role('button',name='Done',exact=True).click();p.goto(URL);p.locator('.hqx .hqc').wait_for()
+  c.close();return out
+ for kind in ('json','zip'):
+  for mine,n in (('PHONE PIC',4),('OTHER PIC!',4),('BACKUP PIC',3),(None,2)):
+   r=two(kind,mine);assert r[1]==r[2] and r[1][0][0]=='BACKUP PIC' and r[1][0][1] and r[1][1]==(mine or 'BACKUP PIC') and r[1][2]==n,(kind,mine,r)
+   assert r[0][0][0] in (None,'BACKUP PIC'),(kind,mine,r)
+ print('Notes first, files later: every note finds its own picture',flush=True)
  # one changed byte: that file is left out and named, the rest comes back
  i=plain.index(b'files/vdqa1')+9000000
  c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());backups(p);give(p,plain[:i]+bytes([plain[i]^1])+plain[i+1:]);p.get_by_role('dialog').filter(has_text='wasn\u2019t restored').wait_for(timeout=60000);assert p.evaluate(HAVE)==[0,None,'Grace and peace',1],p.evaluate(HAVE);c.close()
@@ -443,7 +466,11 @@ with sync_playwright() as pw:
   c=b.new_context(viewport={'width':w,'height':h},service_workers='block');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)));p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
   p.locator('button:visible',has_text='Library').first.click();p.locator('.libpin .chip',has_text='Saved').wait_for()
   cut=p.evaluate("()=>{const r=document.querySelector('.libpin .chips').getBoundingClientRect();return [...document.querySelectorAll('.libpin .chip')].filter(e=>{const q=e.getBoundingClientRect();return q.right>r.right+1||q.left<r.left-1}).map(e=>e.innerText)}");assert not cut,(w,cut);c.close()
- print('Library filters all in view on wide screens',flush=True)
+ for w,h in ((768,1024),(1280,800)):
+  c=b.new_context(viewport={'width':w,'height':h},service_workers='block');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)));p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
+  p.locator('button:visible',has_text='Search').first.click();p.locator('input:visible').first.fill('bread');p.locator('.srtop .chip',has_text='Commentary').wait_for();p.wait_for_timeout(1200)
+  r=p.evaluate("()=>{const R=q=>document.querySelector(q).getBoundingClientRect(),r=R('.srtop .chips'),g=R('.gsug');return [[...document.querySelectorAll('.srtop .chip')].filter(e=>e.getBoundingClientRect().right>r.right+1).length,g.top>=r.bottom,g.bottom<=innerHeight]}");assert r==[0,True,True],(w,r);c.close()
+ print('Library and Search filters all in view on wide screens',flush=True)
  # A verse that ends a speech has one closing mark: the verse of the day on this date is Joshua 1:9.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.clock.set_fixed_time(datetime(2026,12,27,4,tzinfo=timezone.utc));p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')

@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-311-links",
+  "date": "2026-12-27",
+  "title": "The right picture in a restored note",
+  "items": [
+   "If you restore without photos first and add the rest later, each note now shows its own picture or drawing. In rare cases it showed another one, or none",
+   "On tablets and computers, every Search filter now shows",
+   "The list of suggestions in Search no longer runs past the bottom of the screen"
+  ]
+ },
+ {
   "v": "v3-proto-310-groups",
   "date": "2026-12-27",
   "title": "Same groups in both lists",
