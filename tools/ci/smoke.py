@@ -395,7 +395,29 @@ with sync_playwright() as pw:
  p.locator('.scroll').get_by_text('New page').first.click();p.locator('.ned-page.npg-l').wait_for();assert plain()=='32px';p.get_by_role('button',name='Close',exact=True).first.click()
  p.locator('.scroll').get_by_text('Old page').first.click();p.locator('.ned',has_text='Old page').wait_for();assert plain()==was and p.locator('.ned-page.npg-on').count()==0;p.get_by_role('button',name='Close',exact=True).first.click()
  newnote('Third page');p.locator('.ned-page.npg-l').wait_for()
- print('Notes: tools in a column, spacing and paper stay with the page, emojis',flush=True);c.close()
+ p.get_by_role('button',name='Close',exact=True).first.click()
+ # handwriting: written, undone, erased, saved in the note and the same after a reload; a note with only handwriting is kept, an empty one is not
+ inks=lambda:p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink')].map(f=>f.querySelector('svg>g:last-of-type').children.length)")
+ def stroke(i,x=30,y=26,to=160):
+  p.locator('.ned figure.nink').nth(i).scroll_into_view_if_needed();r=p.locator('.ned figure.nink').nth(i).bounding_box();p.mouse.move(r['x']+x,r['y']+y);p.mouse.down()
+  for k in range(1,21):p.mouse.move(r['x']+x+to*k/20,r['y']+y+(8 if k%4<2 else -8))
+  p.mouse.up()
+ p.get_by_role('button',name='New',exact=True).last.click();p.get_by_text('Devotion',exact=True).last.click();p.locator('.ned [data-hint]').first.wait_for()
+ p.get_by_role('button',name='Write by hand on the page').click();p.locator('.inkh .mb-wb').wait_for();assert inks()==[0,0,0,0],inks()
+ stroke(0);stroke(0,220);stroke(2);assert inks()==[2,0,1,0],inks()
+ p.get_by_role('button',name='Undo',exact=True).click();assert inks()==[2,0,0,0];p.get_by_role('button',name='Redo',exact=True).click();assert inks()==[2,0,1,0]
+ p.get_by_role('button',name='Eraser').click();p.locator('.ned figure.nink').first.scroll_into_view_if_needed();r=p.locator('.ned figure.nink').first.bounding_box();p.mouse.move(r['x']+300,r['y']+4);p.mouse.down();p.mouse.move(r['x']+300,r['y']+48,steps=12);p.mouse.up();assert inks()==[1,0,1,0],inks()
+ p.get_by_role('button',name='Shapes').click();p.get_by_role('button',name='Circle').click();stroke(2,240);assert inks()==[1,0,2,0],inks()
+ ink=p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML).filter(Boolean)");p.get_by_role('button',name='Finish').click();p.locator('.ned').wait_for(state='detached');p.wait_for_timeout(500)
+ p.reload(wait_until='domcontentloaded');p.locator('.navb').first.wait_for();p.locator('.navb',has_text='Journal').click();p.locator('.scroll').get_by_text('Joshua 1:9',exact=True).last.click();p.locator('.ned figure.nink').first.wait_for()
+ assert p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML)")==ink and p.locator('.ned').get_attribute('contenteditable')=='true';p.get_by_role('button',name='Finish').click();p.locator('.ned').wait_for(state='detached')
+ count=lambda:p.evaluate("()=>new Promise(r=>{const q=indexedDB.open('verbo-lib');q.onsuccess=()=>{const t=q.result.transaction('meta').objectStore('meta').get('notes');t.onsuccess=()=>r(t.result.map(n=>n.title))}})")
+ was=len(count())
+ for write in (False,True):
+  p.get_by_role('button',name='New',exact=True).last.click();p.get_by_text('Note',exact=True).last.click();p.locator('.ned').wait_for();p.get_by_role('button',name='Write by hand on the page').click();p.locator('.ned figure.nink').first.wait_for()
+  if write:stroke(0)
+  p.get_by_role('button',name='Close',exact=True).first.click();p.locator('.ned').wait_for(state='detached');p.wait_for_timeout(600);t=count();assert len(t)==was+write and (not write or 'Handwritten note' in t),(write,t)
+ print('Notes: tools in a column, spacing and paper stay with the page, emojis, handwriting',flush=True);c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))

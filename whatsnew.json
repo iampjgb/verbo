@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-321-ink",
+  "date": "2026-12-27",
+  "title": "Write by hand in notes and devotions",
+  "items": [
+   "Write right under each heading, such as Scripture or Prayer, and mix it with typing. Tap Write on a computer or tablet. On a phone, tap + and then Write on the page",
+   "Five pens, an eraser that takes whole strokes, undo, and shapes: line, arrow, box and circle",
+   "A pen like Apple Pencil writes while your finger scrolls. Without a pen, one finger writes and two scroll",
+   "Handwriting is part of the note, so every backup has it. Your older notes stay as they are",
+   "New template: Gratitude"
+  ]
+ },
+ {
   "v": "v3-proto-320-next",
   "date": "2026-12-27",
   "title": "Read on without stopping",
