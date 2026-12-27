@@ -12,7 +12,7 @@ RULES = [
     "font-src 'self' data:",
     "media-src 'self' data: blob: https:",  # Bible audio, and videos the person adds by link
     "connect-src 'self' data: blob: https://openbible.com https://www.youtube.com",
-    "frame-src https://www.youtube-nocookie.com",
+    "frame-src 'self' https://www.youtube-nocookie.com",  # 'self': the right page of two pages side by side
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'none'",

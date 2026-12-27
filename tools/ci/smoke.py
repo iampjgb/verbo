@@ -428,6 +428,28 @@ with sync_playwright() as pw:
   if write:stroke(0)
   p.get_by_role('button',name='Close',exact=True).first.click();p.locator('.ned').wait_for(state='detached');p.wait_for_timeout(600);t=count();assert len(t)==was+write and (not write or 'Handwritten note' in t),(write,t)
  print('Notes: tools in a column, spacing and paper stay with the page, emojis, handwriting',flush=True);c.close()
+ # Two pages side by side on a tablet: each its own page; linked three ways; both save, nothing is lost; swap, close and come back
+ c=b.new_context(viewport={'width':1180,'height':820},timezone_id='Asia/Manila',reduced_motion='reduce',service_workers='block',has_touch=True);p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1')");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for()
+ def says(n,t,ms=12000):p.wait_for_function("([n,t])=>{const e=document.querySelector('.sbs-h'+n+' .sbs-t');return !!e&&e.textContent.startsWith(t)}",arg=[n,t],timeout=ms)
+ p.locator('.navb',has_text='Read').click();p.locator('.rscroll').wait_for();p.get_by_role('button',name='Reading options').click();p.get_by_role('button',name=re.compile('^Two pages')).click()
+ F=p.frame_locator('iframe[title="Right page"]');F.get_by_role('heading',name='Journal').first.wait_for(timeout=20000);f=[x for x in p.frames if 'side=2' in x.url][-1];T=lambda n:p.locator('.sbs-h%d .sbs-t'%n)
+ go=lambda w,b,ch:w.evaluate("([b,c])=>__vbApp.openPassage(b,c)",[b,ch]);link=lambda n:(p.locator('.sbs-l').click(),p.locator('.sbs-m').get_by_role('menuitemradio',name=re.compile('^'+n)).click())
+ p.locator('.sbs-r button',has_text='Read').click();F.locator('.rscroll').wait_for();go(p,'Psalms',46);go(f,'Romans',8);says(1,'Psalms 46');says(2,'Romans 8')
+ link('Same');says(1,'Romans 8');p.wait_for_timeout(1700);go(p,'Joshua',1);says(2,'Joshua 1');p.wait_for_timeout(1700);go(f,'Mark',4);says(1,'Mark 4')
+ link('Links');T(1).click();p.locator('.sbs-r button',has_text='Search').click();p.locator('.srchbox input').first.fill('Jn 3:16');p.keyboard.press('Enter');p.locator('.vb').get_by_role('button',name='Read',exact=True).first.click();says(2,'John 3');says(1,'Search')
+ p.locator('.sbs-l').click();p.get_by_role('menuitem',name='Swap the two pages').click();says(1,'John 3');says(2,'Search');link('Not linked')
+ new=lambda w,i:w.evaluate("i=>__vbApp.push('note',{edit:{id:i,title:i,body:'',html:'',ref:'',book:'Other',kind:'note',method:'Blank',tags:[],when:'Just now'}})",i)
+ new(p,'left');new(f,'right');p.locator('.ned').click();p.keyboard.type('On the left');F.locator('.ned').click();p.keyboard.type('On the right')
+ got=lambda k:p.evaluate("k=>new Promise(r=>{const q=indexedDB.open('verbo-lib');q.onsuccess=()=>{const t=q.result.transaction('meta').objectStore('meta').get(k);t.onsuccess=()=>{r(t.result||[]);q.result.close()}}})",k)
+ p.wait_for_timeout(2500);assert {n['id']:n['body'] for n in got('notes')}=={'left':'On the left','right':'On the right'},got('notes')
+ p.evaluate("__vbApp.goTab('notes')");p.wait_for_function("__vbApp.state.notes.some(n=>n.id==='right')");p.evaluate("__vbApp.push('note',{edit:Object.assign({},__vbApp.state.notes.find(n=>n.id==='right'))})");p.get_by_text('This note is already open on the other side.').wait_for();assert p.evaluate("__vbApp.state.stack.length")==0
+ for w,i in ((p,'b1'),(f,'b2')):w.evaluate("i=>__vbApp.setState({bms:[...__vbApp.state.bms,{id:i,t:1}],ntrash:[...(__vbApp.state.ntrash||[]),{id:'t'+i,deletedAt:Date.now()}],hl:{...__vbApp.state.hl,['John 3:1'+i.slice(1)]:'yellow'}})",i);p.wait_for_timeout(900)
+ for w in (p,f):assert w.evaluate("[__vbApp.state.bms.map(x=>x.id).sort().join(),__vbApp.state.ntrash.map(x=>x.id).sort().join(),Object.keys(__vbApp.state.hl).length]")==['b1,b2','tb1,tb2',2]
+ p.evaluate("__vbApp.goTab('read')");p.wait_for_timeout(900);p.reload(wait_until='domcontentloaded');F.locator('.vb').wait_for(timeout=20000);says(1,'John 3',9000);says(2,'Note',9000)
+ p.set_viewport_size({'width':390,'height':844});p.locator('.sbs').wait_for(state='hidden');p.locator('.rnav').wait_for();p.set_viewport_size({'width':1180,'height':820});p.locator('.sbs').wait_for()
+ p.locator('.sbs-h1 .sbs-x').click();p.locator('.sbs').wait_for(state='detached');p.locator('.ned').wait_for();assert 'On the right' in p.locator('.ned').inner_text() and 'viewport-fit=cover' in p.locator('meta[name=viewport]').get_attribute('content')
+ print('Two pages side by side: own places, three links, both save, swap, close and come back',flush=True);c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))
