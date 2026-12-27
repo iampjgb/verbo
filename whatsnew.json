@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-323-two",
+  "date": "2026-12-28",
+  "title": "Two pages side by side",
+  "items": [
+   "New on tablets and computers: two pages side by side. Read on one side, and write, search or study on the other. Open it in Reading options, in the menu, or by holding the tabs button",
+   "Each side has its own page, Bible version, layout and tabs. Drag the handle between them to change their width",
+   "Link the two pages with the button between them. Same passage: both sides stay on the same chapter. Links open on the other side: tap a verse in a search or a note, and your place stays",
+   "Swap the two pages, or close either one. What you see comes back the next time you open Verbo",
+   "In a note, tap a verse and choose Open on the other side",
+   "Fixed: going from the Margin Bible to another tab no longer changes the chapter of that tab"
+  ]
+ },
+ {
   "v": "v3-proto-322-line",
   "date": "2026-12-28",
   "title": "Small fixes for notes and devotions",
