@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-312-choose",
+  "date": "2026-12-27",
+  "title": "Choose what to restore",
+  "items": [
+   "When a backup has photos, videos, drawings or books, Verbo shows what is inside before it starts",
+   "Choose Restore everything or Notes only. You can add the rest later from the same backup",
+   "If your phone looks short on space, Verbo tells you first"
+  ]
+ },
+ {
   "v": "v3-proto-311-links",
   "date": "2026-12-27",
   "title": "The right picture in a restored note",

@@ -25,6 +25,8 @@ def init(b,theme='dark',width=390,fresh=False):
  p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.clock.set_fixed_time(FIXED_DATE)
  p.add_init_script(f"localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');"+('' if fresh else "if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',JSON.stringify({book:'John',ch:3,v:1}));if(!localStorage.getItem('verbo-reading-plans'))localStorage.setItem('verbo-reading-plans',JSON.stringify([{id:'john21',start:'2026-12-19',read:{'John.1':'2026-12-19','John.2':'2026-12-20'},remind:{on:true,time:'07:00'}}]));"))
+ # a restore first asks what to bring back; the tests say everything, unless they set __qaPick
+ p.add_init_script("setInterval(()=>{const d=document.querySelector('.sheet[aria-label=\"Restore this backup?\"]'),w=window.__qaPick===undefined?'Restore everything':window.__qaPick;if(d&&w)[...d.querySelectorAll('button')].filter(b=>b.innerText.trim()===w).forEach(b=>b.click())},100)")
  p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
  return c,p
 def reloadhome(p):
@@ -176,7 +178,7 @@ with sync_playwright() as pw:
   'local':{'verbo-read':json.dumps({'hl':{'Psalms 23:1':'y'},'marks':{},'book':'John','ch':3,'v':1})}}
  c.close();c,p=init(b);p.on('dialog',lambda d:d.accept())
  p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click()
- with p.expect_navigation(timeout=30000):
+ with p.expect_event('domcontentloaded',timeout=30000):
   p.locator('#vb-in-restore').set_input_files({'name':'qa.json','mimeType':'application/json','buffer':json.dumps(backup).encode()})
  p.locator('.hqx .hqc, .page, .rinf').first.wait_for();p.wait_for_timeout(1500)
  assert p.evaluate("JSON.parse(localStorage.getItem('verbo-read')).hl['Psalms 23:1']")=='y'
@@ -300,19 +302,19 @@ with sync_playwright() as pw:
   d.get_by_role('button',name='Done').last.click();p.wait_for_timeout(500)
  # With no room for the files, the rest can come back now and the files later.
  p.evaluate("window.__qaStop='put'");give()
- with p.expect_navigation(timeout=30000): p.get_by_role('button',name='Restore without them').click()
+ with p.expect_event('domcontentloaded',timeout=30000): p.get_by_role('button',name='Restore without them').click()
  p.get_by_role('dialog').get_by_text('Left out: 1 book and 1 file').wait_for();part=p.evaluate(saved)
  assert 'nqa1' in part and 'Psalms 23:1' in part and 'uqa1' not in part and 'fqa1' not in part,part
  p.get_by_role('dialog').get_by_role('button',name='Done').last.click();p.wait_for_timeout(500)
  p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.wait_for_timeout(500)
- with p.expect_navigation(timeout=30000): give()
+ with p.expect_event('domcontentloaded',timeout=30000): give()
  p.wait_for_timeout(1500);after=p.evaluate(saved);assert all(x in after for x in ['uqa1','fqa1','nqa1','Psalms 23:1','QA']),after
  print('A stopped restore changes nothing; trying again brings everything',flush=True)
  c.close()
  # The phone dies just after a restore: localStorage was not kept yet, the notes were. Verbo puts the highlights back once, and leaves later changes alone.
  c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click()
  HL="(()=>{try{return JSON.parse(localStorage.getItem('verbo-read')).hl['Psalms 23:1']||null}catch(e){return null}})()"
- with p.expect_navigation(timeout=30000): give()
+ with p.expect_event('domcontentloaded',timeout=30000): give()
  p.wait_for_timeout(1500);assert p.evaluate(HL)=='y'
  p.goto(URL.rsplit('/',1)[0]+'/manifest.json');q=c.new_page();q.goto(URL.rsplit('/',1)[0]+'/manifest.json');q.evaluate("()=>{localStorage.removeItem('verbo-read');localStorage.removeItem('verbo-folders');localStorage.removeItem('vb-rj')}");q.close()
  p.goto(URL,wait_until='domcontentloaded');p.wait_for_function(HL+"==='y'");p.wait_for_function("localStorage.getItem('vb-rj')&&/QA/.test(localStorage.getItem('verbo-folders'))");p.wait_for_timeout(2500)
@@ -384,6 +386,15 @@ with sync_playwright() as pw:
    r=two(kind,mine);assert r[1]==r[2] and r[1][0][0]=='BACKUP PIC' and r[1][0][1] and r[1][1]==(mine or 'BACKUP PIC') and r[1][2]==n,(kind,mine,r)
    assert r[0][0][0] in (None,'BACKUP PIC'),(kind,mine,r)
  print('Notes first, files later: every note finds its own picture',flush=True)
+ # The question before a restore: it says what is inside before any part is read, closing it changes nothing, and Notes only brings the notes.
+ c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());asks=[];p.evaluate("()=>{window.__qaPick=null;const s=Blob.prototype.stream;window.__read=0;const a=Blob.prototype.arrayBuffer;Blob.prototype.arrayBuffer=function(){window.__read+=this.size;return a.call(this)}}")
+ backups(p);give(p,plain);d=p.get_by_role('dialog',name='Restore this backup?');d.get_by_text('1 video and 1 book').wait_for();d.get_by_text('1 note',exact=True).wait_for();d.get_by_text('27 MB').wait_for();assert p.evaluate('window.__read')<2000000,p.evaluate('window.__read')
+ d.get_by_role('button',name='Close').click();d.wait_for(state='hidden');p.wait_for_timeout(1500);assert p.evaluate(HAVE)==[0,None,False,0]
+ give(p,plain);d.wait_for();p.keyboard.press('Escape');d.wait_for(state='hidden');p.wait_for_timeout(1000);assert p.evaluate(HAVE)==[0,None,False,0]
+ p.evaluate("()=>{navigator.storage.estimate=async()=>({quota:20e6,usage:10e6})}");give(p,plain);d.get_by_text('may not have room').wait_for();assert d.locator('.pill.pri').inner_text()=='Notes only'
+ d.get_by_role('button',name='Notes only').click();restored(p);p.get_by_text(re.compile('Left out: 1 video and 1 book')).wait_for();assert p.evaluate(HAVE)==[0,None,False,1],p.evaluate(HAVE)
+ p.get_by_role('button',name='Done',exact=True).click();p.goto(URL);p.locator('.hqc').wait_for();backups(p);give(p,plain);restored(p);assert p.evaluate(HAVE)==FULL;c.close()
+ print('A restore asks first: what is inside, everything or notes only, and closing it changes nothing',flush=True)
  # one changed byte: that file is left out and named, the rest comes back
  i=plain.index(b'files/vdqa1')+9000000
  c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());backups(p);give(p,plain[:i]+bytes([plain[i]^1])+plain[i+1:]);p.get_by_role('dialog').filter(has_text='wasn\u2019t restored').wait_for(timeout=60000);assert p.evaluate(HAVE)==[0,None,'Grace and peace',1],p.evaluate(HAVE);c.close()
