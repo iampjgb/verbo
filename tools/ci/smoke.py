@@ -242,6 +242,10 @@ with sync_playwright() as pw:
   p.get_by_role('button',name='New',exact=True).last.click();p.locator('.vri').filter(has_text='Add a file').click();p.locator('#vb-in-book').set_input_files({'name':name,'mimeType':'application/epub+zip','buffer':data})
  note=p.locator('section[role=alert]')
  addbook('qa.epub',epub(b'Lord'));note.get_by_text("1 of its 1 parts").or_(note.get_by_text('None of its text can be read')).wait_for()
+ def hid(raw,at,v): # the same change inside the file's list, for the page of text
+  i=raw.rindex(b'a.xhtml')-46;assert raw[i:i+4]==b'PK\x01\x02';return raw[:i+at]+v+raw[i+at+len(v):]
+ for bad in (hid(epub(b'Lord'),16,bytes(4)),hid(epub(),10,b'\x0c\x00')): # a checksum of 0, and a kind of packing that isn't in book files
+  addbook('qa.epub',bad);note.get_by_text('None of its text can be read').or_(note.get_by_text('1 of its 1 parts')).wait_for();assert not p.get_by_text('QA Small Book was added').count();note.get_by_role('button').last.click();note.wait_for(state='hidden')
  addbook('qa.epub',epub(cut=True));note.get_by_text('didn\u2019t finish downloading').wait_for()
  addbook('qa.epub',b'<!doctype html><p>Sign in</p>'*9);note.get_by_text('isn\u2019t an EPUB file').wait_for()
  addbook('qa.epub',epub());p.get_by_text('QA Small Book was added').wait_for();note.wait_for(state='hidden')
@@ -304,6 +308,23 @@ with sync_playwright() as pw:
  p.wait_for_timeout(1500);after=p.evaluate(saved);assert all(x in after for x in ['uqa1','fqa1','nqa1','Psalms 23:1','QA']),after
  print('A stopped restore changes nothing; trying again brings everything',flush=True)
  c.close()
+ # The phone dies just after a restore: localStorage was not kept yet, the notes were. Verbo puts the highlights back once, and leaves later changes alone.
+ c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click()
+ HL="(()=>{try{return JSON.parse(localStorage.getItem('verbo-read')).hl['Psalms 23:1']||null}catch(e){return null}})()"
+ with p.expect_navigation(timeout=30000): give()
+ p.wait_for_timeout(1500);assert p.evaluate(HL)=='y'
+ p.goto(URL.rsplit('/',1)[0]+'/manifest.json');q=c.new_page();q.goto(URL.rsplit('/',1)[0]+'/manifest.json');q.evaluate("()=>{localStorage.removeItem('verbo-read');localStorage.removeItem('verbo-folders');localStorage.removeItem('vb-rj')}");q.close()
+ p.goto(URL,wait_until='domcontentloaded');p.wait_for_function(HL+"==='y'");p.wait_for_function("localStorage.getItem('vb-rj')&&/QA/.test(localStorage.getItem('verbo-folders'))");p.wait_for_timeout(2500)
+ p.evaluate("()=>{const r=JSON.parse(localStorage.getItem('verbo-read'));r.hl['Psalms 23:1']='g';localStorage.setItem('verbo-read',JSON.stringify(r))}");p.goto(URL.rsplit('/',1)[0]+'/manifest.json');p.goto(URL,wait_until='domcontentloaded');p.wait_for_timeout(2500);assert p.evaluate(HL)=='g',p.evaluate(HL)
+ c.close();print('A phone that dies after a restore keeps the highlights',flush=True)
+ # Search, then Study: the reader behind it is at the verse too. Closing a book in the Library goes back to that book, though the list moved.
+ for w in (390,1363):
+  c,p=init(b,width=w);p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill('John 3:16');p.get_by_role('button',name=re.compile('^Study')).first.click()
+  p.wait_for_function("()=>{const e=document.querySelector('.rscroll .verse[data-v=\"16\"]');if(!e)return false;const t=e.getBoundingClientRect().top;return t>0&&t<innerHeight*.6}");c.close()
+ c,p=init(b,width=1363);p.get_by_role('button',name='Library',exact=True).last.click();p.get_by_role('button',name=re.compile('^Dictionaries')).first.click()
+ x=p.locator('[data-fid] button:not([tabindex="-1"]):visible').filter(has_text='International Standard').last;x.focus();p.keyboard.press('Enter');p.get_by_role('dialog').first.wait_for();p.wait_for_timeout(500);p.keyboard.press('Escape')
+ p.wait_for_function("()=>/^International Standard/.test(document.activeElement.innerText||'')");c.close()
+ print('Study moves the reader; closing a book returns to it',flush=True)
  # With a lot of photos and videos, a backup is a zip read one part at a time: locked or not, damaged, repacked, with or without the files.
  def shut(raw,how):
   z=zipfile.ZipFile(io.BytesIO(raw));o=io.BytesIO();q=zipfile.ZipFile(o,'w',zipfile.ZIP_DEFLATED,compresslevel=1)
