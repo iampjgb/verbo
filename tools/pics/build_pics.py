@@ -14,7 +14,7 @@ for i,c in C.items():
 BN=sys.argv[1]
 if BN!='1':
     A=json.load(open(f'b{BN}.json')); X={f'{i}_{j}':x for i,c in C.items() for j,x in enumerate(c[3])}; X.update(json.load(open('more.json')) if os.path.exists('more.json') else {}); pick={int(i):(k,X[k]) for i,k in A.items()}
-P=json.load(open('/home/claude/v3/data/fact.json'))['p']+json.load(open('/home/claude/v3/data/people1.json'))['n']
+P=json.load(open('/home/claude/v3/data/fact.json'))['p']+json.load(open('/home/claude/v3/data/people2.json'))['n']
 det=cv2.FaceDetectorYN.create('yunet.onnx','',(320,320),.5,.3,50)
 CR=json.load(open('crop.json')) if os.path.exists('crop.json') else {}
 O='/home/claude/v3/data/people/'; os.makedirs(O+'w',exist_ok=True); os.makedirs(O+'a',exist_ok=True); meta={}; sh=[]
