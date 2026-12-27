@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-319-notes",
+  "date": "2026-12-27",
+  "title": "New tools for notes and devotions",
+  "items": [
+   "Fixed: at the last search result, taps on the verse card did nothing. Open chapter, Copy, Highlight and Add note now stay in sight at the bottom",
+   "Line spacing for notes and devotions: Narrow, Normal, Wide or your own. Paper can be plain, lined or dotted. Each page keeps its own, and new pages start like your last choice",
+   "Fixed: a quick swipe no longer ends in empty space between chapters. More chapters are kept ready",
+   "Emojis in notes and devotions. On phones they are under +",
+   "On computers and wide tablets, the note tools stand in a column with names, and undo and redo are at the top",
+   "Fixed: tab rows no longer slide up and down, the first words of a new note are no longer lost, and the top of the app should no longer look blurred on iPhone"
+  ]
+ },
+ {
   "v": "v3-proto-318-books",
   "date": "2026-12-27",
   "title": "Book passages under the right verse",
