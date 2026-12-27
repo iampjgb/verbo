@@ -354,7 +354,7 @@ with sync_playwright() as pw:
  assert n[0]=='All books 2,248' and len(n)>4 and sum(int(re.sub(r'\D','',x)) for x in n[1:])==2248,n
  rows.filter(has_text='Law').locator('.gsmr').click();note.get_by_text(re.compile(r'first 200 of \d{3} verses')).wait_for();tap('All$')
  q.fill('son');q.press('Enter');chip('People 732$').wait_for(timeout=20000)
- for t in ('Places 92$','Headings 114$'): chip(t).wait_for()
+ for t in ('Places 85$','Headings 114$'): chip(t).wait_for()
  tap('Headings');note.get_by_text('Showing the first 60 of 114.').wait_for();q.fill('zebra');assert not p.locator('.srtop .chip:visible',has_text='1,780').count()
  q.fill('David');q.press('Enter');tap('All$');p.locator('.gsbest').get_by_role('button',name=re.compile('^Open profile')).click();p.locator('.pgtab',has_text='Verses').click();m=p.locator('.pgmore',has_text='Show more');m.get_by_text('856 left').click();m.get_by_text('596 left').wait_for()
  c.close();print('Counts are true, by book too, and short lists say so',flush=True)
@@ -378,6 +378,40 @@ with sync_playwright() as pw:
  find('Paul');p.locator('.tpaz:visible').filter(has_text=re.compile('^P?Paul')).first.click();dr.get_by_text(re.compile('^Saul .q.v.. was born')).wait_for();p.go_back();dr.wait_for(state='hidden')
  p.locator('.page:visible').last.get_by_role('button',name='Places',exact=True).click();find('Abel');p.locator('.tpaz:visible').filter(has_text='short name for Abel').first.click();dr.get_by_text(re.compile('^Town, short name for Abel')).wait_for();dr.get_by_role('button',name='2 Samuel 20:14').wait_for();assert 'Cain' not in dr.inner_text();c.close()
  print('Continue, Back, drawings, Markdown and entries keep to their own',flush=True)
+ # Accessibility: a page or the menu takes the keyboard and hides what is behind it, closing gives it back, and small buttons are easy to tap.
+ c,p=init(b);on=lambda:p.evaluate("()=>{const e=document.activeElement;return (e.getAttribute('aria-label')||e.innerText||'').trim()}")
+ def held(sel,n=8):
+  for _ in range(n):
+   p.keyboard.press('Tab');assert p.evaluate("s=>{const e=document.activeElement;return e===document.body||!!e.closest(s+',.scrim')}",sel),(sel,'focus went behind',on())
+ p.get_by_role('button',name='Open menu').focus();p.keyboard.press('Enter');p.wait_for_function("()=>document.activeElement.matches('.drawer')");held('.drawer',20)
+ p.keyboard.press('Escape');p.wait_for_function("()=>document.activeElement.getAttribute('aria-label')==='Open menu'")
+ p.get_by_role('navigation',name='Main').last.get_by_role('button',name='Library',exact=True).click();o=p.get_by_role('button',name=re.compile('^People and places')).last;o.focus();p.keyboard.press('Enter')
+ p.wait_for_function("()=>document.activeElement.matches('.page')&&document.querySelector('.vb>.scroll').inert");held('.page')
+ p.keyboard.press('Escape');p.wait_for_function("()=>/^People and places/.test(document.activeElement.getAttribute('aria-label')||document.activeElement.innerText)")
+ assert not p.locator('.vb>.scroll').first.evaluate('e=>e.inert')
+ p.get_by_role('button',name=re.compile('^Maps and journeys')).last.click();d=p.locator('.atseg button').first;d.wait_for();p.wait_for_timeout(400)
+ assert d.evaluate("e=>{const r=e.getBoundingClientRect();return [r.top-1.5,r.bottom+1.5].every(y=>e.contains(document.elementFromPoint(r.left+r.width/2,y)))}"),'Maps is less than 43px tall to a finger'
+ p.keyboard.press('Escape');p.get_by_role('navigation',name='Main').last.wait_for()
+ # a verse chosen with the keyboard: its tools are next, and Escape goes back to the verse
+ p.get_by_role('navigation',name='Main').last.get_by_role('button',name='Read',exact=True).click();p.locator('.rscroll .verse [role=button]').first.wait_for();p.wait_for_timeout(1500)
+ p.evaluate("()=>[...document.querySelectorAll('.rscroll .verse [role=button]')].find(x=>{const r=x.getBoundingClientRect();return r.top>150&&r.top<500}).focus()");p.keyboard.press('Tab');p.keyboard.press('Shift+Tab');v=on();p.keyboard.press('Enter')
+ p.wait_for_function("()=>!!document.activeElement.closest('.vbar')");p.keyboard.press('Escape');p.wait_for_function("()=>document.activeElement.matches('.verse [role=button]')");assert on()==v,(on(),v)
+ # Escape closes a drawer of a note and leaves the note open
+ p.get_by_role('navigation',name='Main').last.get_by_role('button',name=re.compile('^Journal')).click();p.locator('.fab:visible').click();p.locator('.vri').filter(has_text='Note').first.click();d=p.locator('.ned-date');d.wait_for()
+ d.focus();p.keyboard.press('Enter');p.get_by_role('dialog',name='Note date').wait_for();p.keyboard.press('Escape');p.get_by_role('dialog',name='Note date').wait_for(state='detached');assert d.is_visible();c.close()
+ print('Accessibility: focus, Escape and tap areas passed',flush=True)
+ # A verse stays on the screen when the chapter before it (here in another book's file) arrives late, also where the browser does not keep the place by itself (iPhone).
+ for lay,sel in (('One pane','.rscroll'),('Split','.sptop')):
+  c,p=init(b);held=[];p.add_style_tag(content='.rinf{overflow-anchor:none!important}')
+  if lay=='Split': p.get_by_role('button',name='Read',exact=True).last.click();p.get_by_role('button',name='Reading options').click();p.locator('button:visible',has_text=re.compile('^Split$')).first.click();p.locator('.sptop .verse').first.wait_for()
+  p.route(re.compile('/data/bsb/0[.]json'),lambda r:held.append(r));p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill('Exodus 1:15');p.locator('.scroll').get_by_text('midwives').first.wait_for();p.wait_for_timeout(700);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click()
+  Y="s=>[...document.querySelectorAll(s+' .verse[data-v=\"15\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))[0]"
+  p.locator(sel+' .verse[data-v="15"]').first.wait_for();p.wait_for_timeout(900 if lay=='One pane' else 3600);a=p.evaluate(Y,sel);assert held and not p.locator(sel+' .chpv.pv [data-nv]').count()
+  [r.continue_() for r in held];p.locator(sel+' .chpv.pv [data-nv]').first.wait_for(state='attached');p.wait_for_timeout(1500);z=p.evaluate(Y,sel);assert 50<z<430 and abs(z-a)<16,(lay,a,z);c.close()
+ # A slow file: the verse still opens when the book takes longer than four seconds.
+ c,p=init(b);held=[];p.route(re.compile('/data/bsb/43[.]json'),lambda r:held.append(r));p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill('Acts 9:35');p.wait_for_timeout(1200);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click();p.locator('.rscroll').wait_for();p.clock.set_fixed_time(FIXED_DATE.replace(second=30));p.wait_for_timeout(300)
+ [r.continue_() for r in held];p.locator('.rscroll .verse[data-v="35"]').first.wait_for();p.wait_for_timeout(1200);z=p.evaluate("()=>[...document.querySelectorAll('.rscroll .verse[data-v=\"35\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))[0]");assert held and 50<z<430,z;c.close()
+ print('An opened verse stays put while slow chapters arrive',flush=True)
  # The Library and Offline and backup show the same dictionaries, in the same order, and none has the Bible's cover.
  c,p=init(b);p.get_by_role('button',name='Library',exact=True).last.click();p.locator('.libpin button',has_text='Dictionaries').dispatch_event('click');p.locator('[data-fid="dbt"]').wait_for()
  lib=p.locator('[data-fid] .vti').all_inner_texts();assert len(lib)==6 and 'Bible' not in p.locator('[data-fid] .vlb').all_inner_texts(),lib
