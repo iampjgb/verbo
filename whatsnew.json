@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-316-verse",
+  "date": "2026-12-27",
+  "title": "See the verse you opened",
+  "items": [
+   "A verse opened from Search, a link, a note, a topic or “go to verse” now has a box around it, gold in most themes and lighter paper in Paper. It stays while you scroll, and goes when you tap the text or open another place",
+   "A range such as Philippians 4:6-7 marks every verse, also across two chapters",
+   "From Search, the words you looked for are marked too",
+   "It works in One pane, Compare, Split and Two columns. Your own highlights keep their color, and the box is never saved"
+  ]
+ },
+ {
   "v": "v3-proto-315-tabs",
   "date": "2026-12-27",
   "title": "Easier to move around",
