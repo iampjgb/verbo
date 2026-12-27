@@ -598,6 +598,17 @@ with sync_playwright() as pw:
  p.get_by_text('In the beginning was the Word',exact=False).first.wait_for(timeout=15000)
  print('Actual service-worker cache: reload and read John 1 offline PASS',flush=True)
  c.close()
+ # section titles in the language of the Bible, and a memory verse that changes Bible
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("""localStorage.setItem('verbo-welcomed','1');if(!localStorage.getItem('qa')){localStorage.setItem('qa','1');localStorage.setItem('verbo-me','{"ver":"ASD"}');localStorage.setItem('verbo-read','{"book":"Joshua","ch":3,"v":1}');localStorage.setItem('verbo-mem','[{"id":"m1","b":"John","c":3,"v":16,"v2":16,"ver":"BSB","tx":"For God so loved the world","at":1,"s":2,"due":"2026-01-01","last":"2025-12-20","up":1}]')}""")
+ p.goto(URL,wait_until='domcontentloaded');p.get_by_role('button',name='Read',exact=True).last.click();p.locator('h2[data-v="1"]',has_text='Tumawid ang mga Israelita sa Jordan').first.wait_for()
+ p.get_by_role('button',name='Reading options').click();p.get_by_role('radio',name=re.compile('^Compare')).click();p.get_by_role('button',name=re.compile('^Right version')).click();p.locator('.sheet button.row',has_text='BSB').first.click()
+ p.locator('.cmh',has_text='Tumawid ang mga Israelita sa Jordan').filter(has_text='Crossing the Jordan').first.wait_for()
+ p.get_by_role('button',name='Library',exact=True).last.click();p.get_by_text(re.compile('^Memor')).first.click();p.get_by_text(re.compile('^John 3:16')).first.click()
+ p.locator('.hd:visible .rver').click();p.locator('.sheet button.row',has_text='KJV').first.click();p.wait_for_function("(x=>x.ver==='KJV'&&/only begotten/.test(x.tx)&&x.s===2)(JSON.parse(localStorage.getItem('verbo-mem'))[0])")
+ p.get_by_role('button',name='Undo').click();p.wait_for_function("(x=>x.ver==='BSB'&&x.tx==='For God so loved the world')(JSON.parse(localStorage.getItem('verbo-mem'))[0])")
+ p.locator('.mpall',has_text='2 of 6 steps').click();p.locator('.pg-title:visible',has_text='Memory verses').wait_for();p.locator('.mml .mmsp[aria-label^="2 of 6"]').wait_for()
+ print('Titles in the Bible’s own language, and a memory verse in another Bible',flush=True);c.close()
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
