@@ -2,6 +2,20 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-321-ink",
+  "date": "2026-12-27",
+  "title": "Write by hand in notes and devotions",
+  "items": [
+   "Write right under each heading, such as Scripture or Prayer, and mix it with typing. Tap Write on a computer or tablet. On a phone, tap + and then Write on the page",
+   "Five pens, now fine, medium and bold from the start, also in Margin Bible. An eraser that takes whole strokes, undo, and shapes",
+   "In the Paper theme, pens and highlighters have quiet colors that suit the paper. Your own colors stay as they are in the other themes",
+   "Tap the space after any section to put the cursor on a new line there, also under your handwriting",
+   "A pen like Apple Pencil writes while your finger scrolls. Without a pen, one finger writes and two scroll",
+   "Handwriting is part of the note, so every backup has it. Your older notes stay as they are",
+   "New template: Gratitude"
+  ]
+ },
+ {
   "v": "v3-proto-320-next",
   "date": "2026-12-27",
   "title": "Read on without stopping",
