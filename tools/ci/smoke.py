@@ -325,6 +325,13 @@ with sync_playwright() as pw:
  x=p.locator('[data-fid] button:not([tabindex="-1"]):visible').filter(has_text='International Standard').last;x.focus();p.keyboard.press('Enter');p.get_by_role('dialog').first.wait_for();p.wait_for_timeout(500);p.keyboard.press('Escape')
  p.wait_for_function("()=>/^International Standard/.test(document.activeElement.innerText||'')");c.close()
  print('Study moves the reader; closing a book returns to it',flush=True)
+ # The Library and Offline and backup show the same dictionaries, in the same order, and none has the Bible's cover.
+ c,p=init(b);p.get_by_role('button',name='Library',exact=True).last.click();p.locator('.libpin button',has_text='Dictionaries').dispatch_event('click');p.locator('[data-fid="dbt"]').wait_for()
+ lib=p.locator('[data-fid] .vti').all_inner_texts();assert len(lib)==6 and 'Bible' not in p.locator('[data-fid] .vlb').all_inner_texts(),lib
+ p.locator('[data-fid="dbt"] button:not([tabindex="-1"])').last.click();p.get_by_role('dialog').get_by_role('button',name=re.compile('^Open')).first.click();p.get_by_text('Who he is and what he did').wait_for();c.close()
+ c,p=init(b);p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.get_by_text('Dictionary of Bible Themes').wait_for();t=p.locator('.page:visible').last.inner_text();t=t[t.index('Dictionaries'):t.index('Tools')]
+ assert [x for x in t.split('\n') if x in lib]==lib,(lib,t);c.close()
+ print('Library and offline lists agree',flush=True)
  # With a lot of photos and videos, a backup is a zip read one part at a time: locked or not, damaged, repacked, with or without the files.
  def shut(raw,how):
   z=zipfile.ZipFile(io.BytesIO(raw));o=io.BytesIO();q=zipfile.ZipFile(o,'w',zipfile.ZIP_DEFLATED,compresslevel=1)
