@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-315-tabs",
+  "date": "2026-12-27",
+  "title": "Easier to move around",
+  "items": [
+   "Tap the tab you are on to go to the top. In the Bible it goes to the start of the chapter, with a button to go back to your verse",
+   "Rows of filters show an arrow when there are more, as Study does",
+   "Search finds people and places by their names in Tagalog, Cebuano, Ilocano and Hiligaynon, such as Josue, Santiago or Ehipto",
+   "Searching for John no longer puts Jonas first"
+  ]
+ },
+ {
   "v": "v3-proto-314-titles",
   "date": "2026-12-27",
   "title": "Titles in the language of your Bible",

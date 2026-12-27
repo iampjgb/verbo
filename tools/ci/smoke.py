@@ -609,6 +609,14 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Undo').click();p.wait_for_function("(x=>x.ver==='BSB'&&x.tx==='For God so loved the world')(JSON.parse(localStorage.getItem('verbo-mem'))[0])")
  p.locator('.mpall',has_text='2 of 6 steps').click();p.locator('.pg-title:visible',has_text='Memory verses').wait_for();p.locator('.mml .mmsp[aria-label^="2 of 6"]').wait_for()
  print('Titles in the Bible’s own language, and a memory verse in another Bible',flush=True);c.close()
+ # the open tab goes to the top, filter rows have arrows, and names are found as the Filipino Bibles spell them
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
+ tab=lambda n:p.locator('.navb',has_text=n).click();at="(y=>y)([...document.querySelectorAll('.vb>.scroll:not(.rinf)')].find(e=>e.offsetHeight).scrollTop)"
+ tab('Library');p.locator('.cw[data-r="1"] .tbarr.r').wait_for();p.locator('.cw .tbarr.r').click();p.locator('.cw[data-l="1"] .tbarr.l').wait_for()
+ p.mouse.move(200,420);p.mouse.wheel(0,700);p.wait_for_function(at+'>300');p.wait_for_timeout(600);tab('Home');p.wait_for_timeout(600);tab('Library');p.wait_for_function(at+'>300');p.wait_for_timeout(500);tab('Library');p.wait_for_function(at+'===0')
+ tab('Search');p.locator('input:visible').first.fill('Josue');p.keyboard.press('Enter');p.locator('.gsbest',has_text='Son of Nun').wait_for()
+ print('Tabs go to the top, filter arrows, and names in Filipino Bibles',flush=True);c.close()
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')

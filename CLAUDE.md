@@ -441,3 +441,7 @@ ls data/audio | wc -l; ls data/conc/f | wc -l; ls data/xref | wc -l; ls data/adb
   - `data/heads-asd.json`, `heads-ceb.json` and `heads-hil.json` are built by `tools/books/heads_build.py` from the official USFM (the words are not changed). A changed file needs a new name. ADB takes the ASD titles; ILO has none; BSB, KJV and WEB use `data/heads.json`.
   - Never read `data/heads.json` directly for the reader: `hdMaps` and `hdCh` give what stands above the verses, `hdMain` gives a chapter's list (it falls back to the BSB titles), `hdTagOf` gives the small tag. `cmHd` gives Compare a title for each column. Pictures sit at the verse of the BSB title, with or without a title there.
   - A memory verse changes Bible with `mmVer` (`pickFor: 'mem'`), keeping its review day. `mmStep` words its progress; `.mmsp` draws it.
+- - v315: moving around.
+  - `tabTop`: a tap on the open tab goes to the top; the reader goes to the start of the chapter with a toast to go back. Other tabs still keep their place (`_tbT`).
+  - Filter rows sit in `.tbw.cw` with two `.tbarr` (`cwL`, `cwR`, `cwStep`); `tbSync` sets `data-l` and `data-r`. The fade is a mask, so it works on any background. Give a new long `.chips` row the same wrapper.
+  - `data/names-tl1.json` (built by `tools/books/names_build.py` from the Bible texts) holds how each Filipino Bible spells names; `nmLocal` turns typed words into the English ones for People, Places and the best match. Rebuild it under a new name if a Bible text changes.
