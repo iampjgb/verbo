@@ -7,7 +7,7 @@
   "title": "Joined verses in Compare",
   "items": [
    "Fixed: some Bibles translate a few verses as one piece, such as Daniel 5:1–3 in Ang Salita ng Diyos. Compare now shows that piece as 1–3, beside verses 1, 2 and 3 of the other Bible, with no empty verses",
-   "The reader and Split view also show the joined number, such as 1–3. This covers the Tagalog, Cebuano, Hiligaynon and Ilocano Bibles",
+   "The reader, Split view and the Margin Bible also show the joined number, such as 1–3. Your handwriting stays where it was. This covers the Tagalog, Cebuano, Hiligaynon and Ilocano Bibles",
    "Where a Bible leaves a verse out, Compare now says so instead of showing only a number"
   ]
  },

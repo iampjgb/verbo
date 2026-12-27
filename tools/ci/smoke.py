@@ -460,6 +460,10 @@ with sync_playwright() as pw:
   assert not p.evaluate("()=>[...document.querySelectorAll('.cmpsc .xrverse-action')].some(e=>!e.textContent.replace(/^[\\d\u2013]+/,'').trim()&&e.querySelector('.sup'))"),'a number with no words'
  p.evaluate("__vbApp.openPassage('Daniel',5,2)");p.locator('.cmj [data-v="1"][data-vmk]').wait_for()
  p.evaluate("__vbApp.setState({ver:'BSB'})");p.evaluate("__vbApp.openPassage('Daniel',5,2)");p.locator('.cmj [data-v="2"][data-vmk]').wait_for();assert not p.locator('.cmj [data-v="1"][data-vmk]').count()
+ # the Margin Bible says 1-3 too, and no word moves: with the label taken away, every line stands where it was
+ p.evaluate("()=>{__vbApp.setState({ver:'HIL',layout:'single'});__vbApp.openPassage('Daniel',5)}");p.wait_for_function("__vbApp.state.ver==='HIL'");p.wait_for_timeout(1500);p.evaluate("__vbApp.mbOpen()");p.locator('.mb-l sup[data-j]').first.wait_for(state='attached')
+ m=p.evaluate("()=>{const L=[...document.querySelectorAll('.mb-l')],at=()=>L.map(e=>{const R=document.createRange();R.selectNodeContents(e.lastChild);const r=R.getBoundingClientRect();return r.left+','+r.top}).join(' '),J=L.map(e=>e.querySelector('sup[data-j]')).filter(Boolean),t=J.map(e=>e.dataset.j),was=at();J.forEach(e=>{e.removeAttribute('data-j');e.className=''});return [t,was===at()]}")
+ assert m==[['1\u20133','24\u201325'],True],m
  print('Joined verses: one piece in Compare, each verse once',flush=True);c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
