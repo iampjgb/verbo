@@ -5988,7 +5988,7 @@ class Component extends DCLogic {
     if (F && !F.w && Date.now() > F.until) this._scrollFlash = null;
     if (this._scrollFlash) { v = F.v; this._scrollFlash = null; this._rdJump = null; } else if (this._chTop === s.book + '|' + s.ch) p = 0; else if (this._tcEnd === key) p = 1e6; else if (J && J.key === s.book + s.ch) { v = J.v; this._rdJump = null; }
     else if (sc._sig === sig && A) { this.tcFollow(sc); return; } else if (A) { if (A.sig === sig) p = A.p; else v = A.v; } else p = 0;
-    this._chTop = null; this._tcEnd = null; sc._sig = sig; if (v) p = this.tcPage(sc, v); this.tcSet(sc, p < 0 ? 0 : p); this.tcFollow(sc); }
+    this._chTop = null; this._tcEnd = null; sc._sig = sig; if (v) p = this.tcPage(sc, v); this.tcSet(sc, p < 0 ? 0 : p); if (v && p >= 0) this._tcAt.v = v; this.tcFollow(sc); }
   // a tapped verse near the bottom would sit behind its own menu: the page moves up just enough, and back down after
   tcLift(){ const sc = this.tcEl(), s = this.state; if (!sc) return; const B = sc.querySelector('.tcb'), bar = s.overlay === 'verse' && s.sel && document.querySelector('.vbar'); let dy = 0;
     if (bar && bar.offsetHeight) { const now = sc._dy || 0, z = B.getBoundingClientRect().width / B.offsetWidth || 1, all = Array.from(B.querySelectorAll('.verse')).filter(e => { const n = +e.getAttribute('data-v'); return n >= s.sel && n <= (s.selR && s.selR.b || s.sel); }), S = sc.getBoundingClientRect(), Q = [].concat(...all.map(e => Array.from(e.getClientRects()))).filter(q => q.right > S.left + 2 && q.left < S.right - 2);
@@ -7320,6 +7320,7 @@ class Component extends DCLogic {
     const s = this.state, snap = {}; PT_KEYS.forEach(k => { if (s[k] !== undefined) snap[k] = s[k]; });
     let cl; try { cl = JSON.parse(JSON.stringify(snap)); } catch (e) { cl = Object.assign({}, snap, { edit: null }); }
     const sc = {}; PT_SC.forEach(q => { const e = document.querySelector(q); if (e && e.scrollTop) sc[q] = e.scrollTop; }); if (this.tcEl() && this._tcAt) sc.tcv = this._tcAt.v;
+    if (s.tab === 'read' && !s.stack.length) { const pos = {}; this.wherePanes().forEach(x => { const a = this.whereAt(x[1]); if (a) pos[x[0]] = a; }); if (Object.keys(pos).length) sc.at = { k: s.book + ' ' + s.ch, l: s.layout, pos: pos }; }
     const top = s.stack.length ? s.stack[s.stack.length - 1] : null, pg = top && typeof top === 'object' ? top.page : top;
     let kind = '', title = '', prev = '', chip = '', ic = PT_IC[pg] || PT_IC[s.tab] || '#i-i31';
     const pgs = document.querySelectorAll('.page .pg-title'), pgt = pgs.length ? pgs[pgs.length - 1].textContent.trim() : '';
@@ -7342,7 +7343,7 @@ class Component extends DCLogic {
     const snap = Object.assign({}, t.snap || { tab: 'home', stack: [] });
     if (snap.edit && snap.edit.id != null) { const now = (this.state.notes || []).find(n => n.id === snap.edit.id); if (now) snap.edit = Object.assign({}, now); }
     PT_KEYS.forEach(k => { if (!(k in snap)) snap[k] = k === 'stack' ? [] : k === 'tab' ? 'home' : this.state[k]; });
-    const sc = t.sc || {}; if (sc['.rscroll'] != null) this._rdRet = sc['.rscroll']; this._rdJump = sc.tcv && snap.book ? { key: snap.book + snap.ch, v: sc.tcv } : null; this._chTop = null; this._infKeep = null; this._scrollFlash = null; this._land = null;
+    const sc = Object.assign({}, t.sc), at = sc.at; delete sc.at; if (at) Object.keys(at.pos).forEach(q => delete sc[q]); this._wherePos = at || null; if (sc['.rscroll'] != null) this._rdRet = sc['.rscroll']; this._rdJump = sc.tcv && snap.book ? { key: snap.book + snap.ch, v: sc.tcv } : null; this._chTop = null; this._infKeep = null; this._scrollFlash = null; this._land = null;
     this._navOff = 1; try { this.setState(Object.assign(snap, { overlay: null, sel: null, flash: null, ptCur: t.id })); } finally { this._navOff = 0; }
     [80, 300, 700].forEach(ms => setTimeout(() => { if (this.state.ptCur !== t.id) return; Object.keys(sc).forEach(q => { const e = document.querySelector(q); if (e && Math.abs(e.scrollTop - sc[q]) > 4) e.scrollTop = sc[q]; }); }, ms));
   }
@@ -8679,7 +8680,7 @@ class Component extends DCLogic {
     const f = this._scrollFlash; if (s.layout !== 'single' && f && !f.vw && f.v && Date.now() < f.until) { f.vw = 1; this._vwStart({ key: ck, v: f.v, n: 0 }); return; }
     if (!was || was.ck !== ck || was.k === k) return; const t = this._vTop; if (!t || t.key !== ck || t.v <= 1) return;
     this._vwStart({ key: ck, v: t.v, n: 0 }); }
-  _vwStart(g){ if (!this._vwStop) { this._vwStop = () => { this._vwGoal = null; }; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => document.addEventListener(ev, this._vwStop, { passive: true, capture: true })); }
+  _vwStart(g){ this._vTop = { key: g.key, v: g.v }; if (!this._vwStop) { this._vwStop = () => { this._vwGoal = null; }; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => document.addEventListener(ev, this._vwStop, { passive: true, capture: true })); }
     this._vwGoal = g; clearTimeout(this._vwT); this._vwT = setTimeout(() => this.vwApply(), 0); }
   vwApply(){ const g = this._vwGoal, s = this.state; if (!g) return; if (s.book + '|' + s.ch !== g.key || s.tab !== 'read') { this._vwGoal = null; return; }
     const seen = []; document.querySelectorAll('[data-v="' + g.v + '"]:not([data-i])').forEach(el => { if (el.closest('.sheet')) return; let sc = el.parentElement; while (sc && sc !== document.body) { const o = getComputedStyle(sc).overflowY; if ((o === 'auto' || o === 'scroll') && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; } if (!sc || sc === document.body || seen.indexOf(sc) >= 0) return; seen.push(sc); sc.scrollTop = g.v < 2 && sc.classList.contains('rinf') ? this.chTopIn(sc) : Math.max(0, el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 2); });
