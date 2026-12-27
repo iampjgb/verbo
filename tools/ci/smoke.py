@@ -626,6 +626,17 @@ with sync_playwright() as pw:
  tab('Search');p.locator('input:visible').first.fill('angels to Abraham');p.keyboard.press('Enter');p.get_by_text(re.compile('^Luke 16:22')).first.click();p.locator('.lka',has_text='Open').click();p.locator('.verse.vmk[data-v="22"]').wait_for()
  p.wait_for_function("(h=>h&&[...h].map(r=>r.toString()).join('|')==='angels to Abraham')(CSS.highlights.get('vb-vm'))")
  print('The opened verses are marked until the text is tapped',flush=True);c.close()
+ # the writing bar on wide screens: a pencil, its thickness, the side it stands on, and an emoji, all kept
+ c=b.new_context(viewport={'width':1024,'height':768},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
+ def margins():
+  p.locator('.navb',has_text='Read').click();p.get_by_role('button',name='Reading options').click();p.get_by_role('radio',name=re.compile('^Margins')).click();p.locator('.mb-pg .mb-l.v').first.wait_for()
+ margins();p.get_by_text('Start writing').click();p.locator('.mb-wp').nth(3).click();p.locator('.mb-wp').nth(3).click();p.locator('.mb-pw input').evaluate("e=>{e.value=70;e.dispatchEvent(new Event('input'))}");assert 'Pencil' in p.locator('.mb-wp').nth(3).get_attribute('aria-label');p.keyboard.press('Escape')
+ m=p.locator('.mb-mg:visible').first.bounding_box();p.mouse.move(m['x']+14,200);p.mouse.down();p.mouse.move(m['x']+70,230,steps=8);p.mouse.up();p.locator('.mb-ov path[stroke^="url(#mbg"]').wait_for(state='attached')
+ p.locator('.mb-wt[aria-label="Emoji"]').click();p.locator('.emo-f input').fill('bible');p.locator('.emo-c').first.click();p.locator('.mb-tn.emo').wait_for()
+ g=p.locator('.mb-wt.grip').bounding_box();p.mouse.move(g['x']+15,g['y']+20);p.mouse.down();p.mouse.move(300,300,steps=4);p.mouse.move(15,380,steps=4);p.mouse.up();p.locator('.mb.el').wait_for();p.wait_for_timeout(900)
+ thick=p.locator('.mb-wp').nth(3).get_attribute('aria-label');p.locator('.mb-ib').first.click();p.locator('.mb').wait_for(state='detached');p.reload(wait_until='domcontentloaded');p.locator('.navb').first.wait_for();margins();p.locator('.mb.el .mb-tn.emo').wait_for();p.locator('.mb-ov path[stroke^="url(#mbg"]').wait_for(state='attached');assert p.locator('.mb-wp').nth(3).get_attribute('aria-label')==thick
+ print('Writing bar: pencil, thickness, side and emoji are kept',flush=True);c.close()
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
