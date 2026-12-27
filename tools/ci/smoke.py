@@ -450,6 +450,17 @@ with sync_playwright() as pw:
  p.set_viewport_size({'width':390,'height':844});p.locator('.sbs').wait_for(state='hidden');p.locator('.rnav').wait_for();p.set_viewport_size({'width':1180,'height':820});p.locator('.sbs').wait_for()
  p.locator('.sbs-h1 .sbs-x').click();p.locator('.sbs').wait_for(state='detached');p.locator('.ned').wait_for();assert 'On the right' in p.locator('.ned').inner_text() and 'viewport-fit=cover' in p.locator('meta[name=viewport]').get_attribute('content')
  print('Two pages side by side: own places, three links, both save, swap, close and come back',flush=True);c.close()
+ # Verses that one Bible joins: Compare shows them as one piece beside the other Bible's verses, and every verse is there once
+ c,p=init(b)
+ for v,v2,labels in (('BSB','ASD',['1\u20133']),('ASD','BSB',['1\u20133']),('CEB','ASD',['1\u20133','1\u20133'])):
+  p.evaluate("([v,w])=>{__vbApp.setState({ver:v,ver2:w,layout:'compare'});__vbApp.openPassage('Daniel',5)}",[v,v2]);p.locator('.cmj:has([data-v="1"])').wait_for()
+  p.wait_for_function('''n=>[...document.querySelectorAll('.cmj:has([data-v="1"]) .sup')].filter(e=>e.textContent.includes('\u2013')).length===n''',arg=len(labels))
+  assert [x for x in p.locator('.cmj:has([data-v="1"])').locator('.sup').all_inner_texts() if '\u2013' in x]==labels
+  got=p.evaluate("()=>[...document.querySelectorAll('.cmpsc [data-v]')].map(e=>+e.dataset.v).sort((a,b)=>a-b)");assert got==list(range(1,32)),(v,v2,got)
+  assert not p.evaluate("()=>[...document.querySelectorAll('.cmpsc .xrverse-action')].some(e=>!e.textContent.replace(/^[\\d\u2013]+/,'').trim()&&e.querySelector('.sup'))"),'a number with no words'
+ p.evaluate("__vbApp.openPassage('Daniel',5,2)");p.locator('.cmj [data-v="1"][data-vmk]').wait_for()
+ p.evaluate("__vbApp.setState({ver:'BSB'})");p.evaluate("__vbApp.openPassage('Daniel',5,2)");p.locator('.cmj [data-v="2"][data-vmk]').wait_for();assert not p.locator('.cmj [data-v="1"][data-vmk]').count()
+ print('Joined verses: one piece in Compare, each verse once',flush=True);c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))
