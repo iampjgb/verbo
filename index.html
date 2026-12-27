@@ -1691,9 +1691,9 @@ html[data-wd=l] .mapp .mapsheet{left:auto;top:0;width:360px;max-height:none;bord
 <p class="lbl" style="color:var(--primary)">{{ b.label }}</p>
 <sc-if value="{{ b.hasTitle }}"><h3 class="h1" style="margin:0;font-size:calc(19px*var(--ts,1));line-height:1.3">{{ b.title }}</h3></sc-if>
 <sc-if value="{{ b.hasSub }}"><p class="muted" style="margin:0;font-size:calc(14px*var(--ts,1));line-height:1.4">{{ b.sub }}</p></sc-if>
-<sc-for list="{{ b.paras }}" as="p" hint-placeholder-count="1"><p class="lit" style="margin:0;font-size:calc(16px*var(--ts,1));line-height:1.65;color:var(--ink2)">{{ p.p }}</p></sc-for>
-<sc-if value="{{ b.hasOutline }}"><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:calc(14px*var(--ts,1));color:var(--ink2)"><sc-for list="{{ b.outline }}" as="o" hint-placeholder-count="2"><li>{{ o.o }}</li></sc-for></ul></sc-if>
-<sc-if value="{{ b.hasRefs }}"><p style="margin:0;font-size:calc(13px*var(--ts,1));color:var(--muted)"><b style="font-weight:600">See also</b> {{ b.refs }}</p></sc-if>
+<sc-for list="{{ b.paras }}" as="p" hint-placeholder-count="1"><p class="lit" ref="{{ p.set }}" onClick="{{ urClick }}" style="margin:0;font-size:calc(16px*var(--ts,1));line-height:1.65;color:var(--ink2)"></p></sc-for>
+<sc-if value="{{ b.hasOutline }}"><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:calc(14px*var(--ts,1));color:var(--ink2)"><sc-for list="{{ b.outline }}" as="o" hint-placeholder-count="2"><li ref="{{ o.set }}" onClick="{{ urClick }}"></li></sc-for></ul></sc-if>
+<sc-if value="{{ b.hasRefs }}"><p style="margin:0;font-size:calc(13px*var(--ts,1));color:var(--muted)"><b style="font-weight:600">See also</b> <span ref="{{ b.setRefs }}" onClick="{{ urClick }}"></span></p></sc-if>
 <sc-if value="{{ b.canOpen }}"><button type="button" class="pill" onClick="{{ b.open }}" style="align-self:flex-start;min-height:40px;font-size:calc(14px*var(--ts,1))"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-i6"/></svg>Read the passage</button></sc-if>
 </article></sc-for>
 <sc-if value="{{ hasRSrc }}"><p class="muted" style="margin:6px 0 0;font-size:max(11px,calc(12.5px*var(--ts,1)));line-height:1.5">{{ rSrc }}</p></sc-if>
@@ -4198,7 +4198,7 @@ function xGFold(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u0
 function refLabel(r){ return r.book + ' ' + r.ch + (r.v != null ? ':' + r.v : '') + (r.ch2 ? '\u2013' + r.ch2 + (r.v2 ? ':' + r.v2 : '') : r.v2 ? '\u2013' + r.v2 : ''); }
 function parseRef(q){ const r = readRefs(q); return r.refs.length ? r.refs[0] : null; }
 function parseRefs(q){ const r = readRefs(q); return r.refs.length > 1 ? r.refs : null; }
-const REFRX = '\\b([1-3]\\s?)?([A-Z][a-z]{1,13}(?:\\sof\\s[A-Z][a-z]{3,9})?)\\.?\\s(\\d{1,3})(?::(\\d{1,3})(?:[\\u200B\\uFEFF\\u2060]*[\\u2010-\\u2015\\u2212-][\\u200B\\uFEFF\\u2060]*(\\d{1,3}))?)?(?![\\w])';
+const REFRX = '\\b([1-3]\\s?)?([A-Z][a-z]{1,13}(?:\\sof\\s[A-Z][a-z]{3,9})?)\\.?\\s(\\d{1,3})(?::(\\d{1,3})(?:[\\u200B\\uFEFF\\u2060]*[\\u2010-\\u2015\\u2212-][\\u200B\\uFEFF\\u2060]*(\\d{1,3}))?)?(?!(?!(?:ff?|[a-d])\\b)\\w)';
 // ---------- Check spelling: words that no list knows, and the likeliest right ones. Everything is on the phone; data/spell is made by tools/spell_build.py
 const SP = {
   un(s, f){ let p = ''; s.split(' ').forEach(x => { if (!x) return; const w = p.slice(0, parseInt(x[0], 36)) + x.slice(1); p = w; f(w); }); },
@@ -4344,22 +4344,28 @@ function tdySafe(L, was, now){ const a = document.createElement('div'); a.innerH
 const tdyHas = L => L.some(x => x.pre || /^(h1|h2|h3|ul|ol|chk|q|sm|more)$/.test(x.k));
 function scanRefs(text){
   const out = [], rx = new RegExp(REFRX, 'g'); let m;
-  const tail = /^(?:,\s?(\d{1,3})(?![\d:\w]|\s?[A-Z][a-z])(?:[\u200B\uFEFF\u2060]*[\u2010-\u2015\u2212-][\u200B\uFEFF\u2060]*(\d{1,3}))?|;\s?(\d{1,3}):(\d{1,3})(?:[\u200B\uFEFF\u2060]*[\u2010-\u2015\u2212-][\u200B\uFEFF\u2060]*(\d{1,3}))?)/;
+  const tail = /^(?:,\s?(\d{1,3})(?![\d:\w]|\s?[A-Z][a-z])(?:[\u200B\uFEFF\u2060]*[\u2010-\u2015\u2212-][\u200B\uFEFF\u2060]*(\d{1,3}))?|[;,]\s?(\d{1,3}):(\d{1,3})(?!\d|\s?[AaPp]\.?\s?[Mm]\b)(?:[\u200B\uFEFF\u2060]*[\u2010-\u2015\u2212-][\u200B\uFEFF\u2060]*(\d{1,3}))?)/;
   while ((m = rx.exec(text))) {
     const low = (m[1] || '').replace(/\s/g, '') + m[2].toLowerCase().replace(/\s/g, '');
-    if (low.length < 3 && !m[4]) { rx.lastIndex = m.index + 1; continue; }
-    if (!ABBR[low] && !D.books.some(b => b[0].toLowerCase().replace(/\s+/g, '').startsWith(low))) { rx.lastIndex = m.index + 1; continue; }
+    if (low.length < 3 && !m[4] && (low !== 'ps' || /^\s?\(/.test(text.slice(m.index + m[0].length)))) { rx.lastIndex = m.index + 1; continue; }
+    if (!ABBR[low] && !((m[1] || m[4]) && (ABBR2[low] || REF_OLD[low])) && !D.books.some(b => b[0].toLowerCase().replace(/\s+/g, '').startsWith(low))) { rx.lastIndex = m.index + 1; continue; }
     const p = parseRef(low + ' ' + m[3] + (m[4] ? ':' + m[4] : '')); if (!p) { rx.lastIndex = m.index + 1; continue; }
-    out.push({ i: m.index, t: m[0], q: m[0], ft: m[0], b: p.book, c: p.ch, v: p.v, v2: m[5] ? parseInt(m[5], 10) : null });
+    let T = m[0], z2 = m[5] ? parseInt(m[5], 10) : null, ec = p.ch; const nc = (bookInfo(p.book) || [])[1] || 0;
+    { const rest = text.slice(m.index + T.length), k = m[5] ? /^:\d{1,3}(?![\d:\w])/.exec(rest) : m[4] ? null : /^[\u2010-\u2015-](\d{1,3})(?::\d{1,3})?(?![\d:\w])/.exec(rest);
+      if (k && m[5]) { if (z2 > p.ch && z2 <= nc) { T += k[0]; ec = z2; z2 = null; } } else if (k && p.v != null) { if (/^.\d+$/.test(k[0]) && +k[1] > p.v) { T += k[0]; z2 = +k[1]; } } else if (k && +k[1] > p.ch && +k[1] <= nc) T += k[0]; }
+    out.push({ i: m.index, t: T, q: T, ft: T, b: p.book, c: p.ch, v: p.v, v2: z2 }); rx.lastIndex = m.index + T.length;
     if (m[4]) {
-      let at = m.index + m[0].length, ch = p.ch;
+      let at = m.index + T.length, ch = ec;
       for (;;) {
         const tm = tail.exec(text.slice(at)); if (!tm) break;
         const lead = tm[0].match(/^[,;]\s?/)[0].length; let v1, v2 = null, c2 = ch;
+        const kx = tm[2] || tm[5] ? /^:\d{1,3}(?![\d:\w])/.exec(text.slice(at + tm[0].length)) : null; let tx = tm[0].slice(lead);
         if (tm[1]) { v1 = parseInt(tm[1], 10); if (tm[2]) v2 = parseInt(tm[2], 10); } else { c2 = parseInt(tm[3], 10); v1 = parseInt(tm[4], 10); if (tm[5]) v2 = parseInt(tm[5], 10); ch = c2; }
         const info = bookInfo(p.book); if (!info || c2 < 1 || c2 > info[1]) break;
-        out.push({ i: at + lead, t: tm[0].slice(lead), q: p.book + ' ' + c2 + ':' + v1, ft: m[0], b: p.book, c: c2, v: v1, v2: v2 });
-        at += tm[0].length; rx.lastIndex = at;
+        if (!parseRef(p.book + ' ' + c2 + ':' + v1)) break; let end = v2 > v1 ? '\u2013' + v2 : '';
+        if (kx && v2 > c2 && v2 <= info[1]) { tx += kx[0]; end = '\u2013' + v2 + kx[0]; ch = v2; v2 = null; }
+        out.push({ i: at + lead, t: tx, q: p.book + ' ' + c2 + ':' + v1 + end, ft: T, b: p.book, c: c2, v: v1, v2: v2 });
+        at += lead + tx.length; rx.lastIndex = at;
       }
     }
   }
@@ -4479,21 +4485,29 @@ function scanWords(text, inEm){
   return out;
 }
 // "verse 5", "ver. 5", "vv. 3-5" in a book: the chapter is the one the commentary is on, or the one named shortly before
-const VSRX = /(^|[^A-Za-z.])((?:[Vv]erses?|[Vv]ers?\.|[Vv]v?\.)\s?(\d{1,3})(?:\s?[\u2010-\u2015-]\s?(\d{1,3}))?)(?![\d:])/g, CHRX = /(^|[^A-Za-z])((?:[Cc]hap(?:ter|\.)|[Cc]h\.)\s?(\d{1,3}|[ivxlc]{1,7}|[IVXLC]{1,7})(?:(?:\.\s?|:|,?\s(?:verses?|vers?\.|vv?\.)\s?)(\d{1,3})(?:\s?[\u2010-\u2015-]\s?(\d{1,3}))?)?)(?![\w:])/g;
+const VSRX = /(^|[^A-Za-z.])((?:[Vv]erses?|[Vv]ers?\.|[Vv]v?\.)\s?(\d{1,3})(?:\s?[\u2010-\u2015-]\s?(\d{1,3}))?)(?!\d|:\d)/g, CHRX = /(^|[^A-Za-z])((?:[Cc]hap(?:ter|\.)|[Cc]h\.)\s?(\d{1,3}|[ivxlc]{1,7}|[IVXLC]{1,7})(?:(?:\.\s?|:|,?\s(?:verses?|vers?\.|vv?\.)\s?)(\d{1,3})(?:\s?[\u2010-\u2015-]\s?(\d{1,3}))?)?)(?![\w:])/g;
 const BK_STOP = {}; 'Angle,Beer,Cherub,Destruction,East,Ephah,Ephod,Field,Forest,Highway,Judgment,Melech,Mortar,Pavement,Pillars,Place,Plain,Pool,Put,Ram,River,Rock,Rocks,Salt,Selah,Sin,Skull,So,South,There,Throne,Tower,Willows,Media,Ash,Nun,Nod,Sur,Ain,Ether,Hen,Tidal,Mash,Mark,Rosh,Gate,City,House,Valley,Mount,Sea,Well,Hill,Son,Lord,King,Queen,Israelites,Spirit,Father,Mother,Wisdom,Folly,Love,Hope,Faith,Grace,Joy,Peace,Word,Church,Temple,Adam Clarke,The'.split(',').forEach(n => { BK_STOP[n] = 1; });
 const BK_PICK = { Antioch: 'l67', Moab: 'l826', Canaan: 'l276', Midian: 'l806', Amalek: 'l52', Shechem: 'l1090', Dan: 'p651', Gad: 'p933', Naphtali: 'p2134', Asher: 'p336', Zebulun: 'p2954', Issachar: 'p1320', Ishmael: 'p1306', Judah: 'l668' }; // the one a book nearly always means
 function romN(t){ const M = { i: 1, v: 5, x: 10, l: 50, c: 100 }; t = t.toLowerCase(); let n = 0; for (let k = 0; k < t.length; k++) { const a = M[t[k]], b = M[t[k + 1]] || 0; n += a < b ? -a : a; } return n; }
-// verse words in one piece of text. cx: { b, c, at, sure }; sure means a commentary, where "chap. 4" is a chapter of the Bible book and not of the book being read
+const BAREX = /(^|[^\w:.\u2010-\u2015-])((\d{1,3}):(\d{1,3})(?:[\u2013-](\d{1,3}))?)(?![\w:]|[\u2013-]\d)/g, CHSX = /(^|[^A-Za-z])([Cc]hapters\s(\d{1,3})(?:[\u2013-]\d{1,3})?)(?![\w:])/g;
+// verse words in one piece of text. cx: { b, c, at, sure, bare }; sure means a commentary, where "chap. 4" is a chapter of the Bible book and not of the book being read
 function scanVerseWords(txt, hits, cx, pos){
   const ev = hits.filter(x => x.k === 'r').map(x => ({ i: x.i, h: x.h })), free = (i, n) => !hits.some(x => i < x.i + x.len && i + n > x.i); let m;
   if (cx.sure) { CHRX.lastIndex = 0; while ((m = CHRX.exec(txt))) { const i = m.index + m[1].length, c = /^\d/.test(m[3]) ? +m[3] : romN(m[3]), info = bookInfo(cx.b); if (!info || c < 1 || c > info[1] || !free(i, m[2].length)) continue; ev.push({ i: i, ch: c, t: m[2], v: m[4], v2: m[5] }); } }
-  VSRX.lastIndex = 0; while ((m = VSRX.exec(txt))) { const i = m.index + m[1].length; if (free(i, m[2].length) && !ev.some(e => e.ch && i >= e.i && i < e.i + e.t.length)) ev.push({ i: i, vs: +m[3], v2: m[4], t: m[2] }); }
+  if (cx.bare) [BAREX, CHSX].forEach(rx => { rx.lastIndex = 0; while ((m = rx.exec(txt))) { const i = m.index + m[1].length, info = bookInfo(cx.b); if (info && +m[3] > 0 && +m[3] <= info[1] && free(i, m[2].length) && !/(?:\d\s|[A-Z][A-Za-z]*\.?\s)$/.test(txt.slice(0, i))) ev.push({ i: i, ch: +m[3], t: m[2], v: m[4], v2: m[5] }); } });
+  VSRX.lastIndex = 0; while ((m = VSRX.exec(txt))) { const i = m.index + m[1].length; if (free(i, m[2].length) && (cx.bare || txt[i + m[2].length] !== ':') && !ev.some(e => e.ch && i >= e.i && i < e.i + e.t.length)) ev.push({ i: i, vs: +m[3], v2: m[4], t: m[2] }); }
   ev.sort((a, b) => a.i - b.i);
   ev.forEach(e => { if (e.h) { if (!cx.sure) { cx.b = e.h.b; cx.c = e.h.c; cx.at = pos + e.i; } return; }
     const c = e.ch || cx.c, v = e.vs || (e.v ? +e.v : 0); if (!cx.b || !c || (!cx.sure && pos + e.i - cx.at > 2500)) return;
     const n = v && VCNT(cx.b, c); if (v && n && v > n) return; const q = cx.b + ' ' + c + (v ? ':' + v + (e.v2 && +e.v2 > v ? '-' + e.v2 : '') : ''), h = scanRefs(q)[0]; if (h) hits.push({ k: 'r', h: { q: q, t: e.t, b: h.b, c: h.c, v: h.v }, i: e.i, len: e.t.length }); });
 }
 function VCNT(b, c){ const a = chapOf('KJV', b, c) || chapOf('BSB', b, c); return a ? a.length : 0; }
+// a link in the data that holds only numbers ("Ro 1:23, 24") goes on from the link before it; where its address says something else, the words win. p: { b, c, v } of the link before, v only when its words named a verse
+function carryRef(p, sep, t, q){
+  const m = /^(\d{1,3})(?::(\d{1,3}))?(?:[\u2010-\u2015-](\d{1,3}))?(?=[,;\s]|$)/.exec(t), h = scanRefs(q)[0]; if (!h) return { q: q, p: null };
+  if (p && m && /^[,;]\s?$/.test(sep) && (m[2] || (p.v && sep[0] === ','))) { const c = m[2] ? +m[1] : p.c, v = +(m[2] || m[1]), n = p.b + ' ' + c + ':' + v + (m[3] ? '-' + m[3] : ''), k = scanRefs(n)[0];
+    if (k && k.v) return { q: h.b === k.b && h.c === k.c && h.v === k.v ? q : n, p: { b: k.b, c: k.c, v: k.v } }; }
+  return { q: q, p: { b: h.b, c: h.c, v: /\d:\d/.test(t) ? h.v : null } }; }
 function indexRefs(txt){
   const seen = {}, out = []; let lm = 0;
   scanRefs(txt || '').forEach(r => { if (r.ft === r.t) { r.nth = seen[r.t] || 0; seen[r.t] = r.nth + 1; lm = r.nth; } else r.nth = lm; out.push(r); });
@@ -5312,7 +5326,7 @@ class Component extends DCLogic {
     sents.forEach(t => { cur += t; if (cur.length >= 180) { paras.push(cur.trim()); cur = ''; } }); if (cur.trim()) paras.push(cur.trim());
     const fx = this._fx, seen = {};
     return paras.map(t0 => { const hits = []; let t = t0, tyN = 0;
-      if (given && /[\ue000\ue003]/.test(t)) { let o = '', at = 0, m; const rx = /([\ue000\ue003])([^\ue001]*)\ue001([^\ue002]*)\ue002/g; while ((m = rx.exec(t0))) { o += t0.slice(at, m.index); if (m[1] === '\ue000') hits.push({ i: o.length, len: m[2].length, k: 'q', q: m[3] }); else { const n = /#(\d+)/.exec(m[2]); hits.push({ i: o.length, len: m[2].length, k: 'a', a: +m[3], n: n ? +n[1] : 0 }); } o += m[2]; at = m.index + m[0].length; } t = o + t0.slice(at); tyN = hits.length; }
+      if (given && /[\ue000\ue003]/.test(t)) { let o = '', at = 0, m, cp = null; const rx = /([\ue000\ue003])([^\ue001]*)\ue001([^\ue002]*)\ue002/g; while ((m = rx.exec(t0))) { o += t0.slice(at, m.index); if (m[1] === '\ue000') { const r = carryRef(cp, t0.slice(at, m.index), m[2], m[3]); cp = r.p; hits.push({ i: o.length, len: m[2].length, k: 'q', q: r.q }); } else { cp = null; const n = /#(\d+)/.exec(m[2]); hits.push({ i: o.length, len: m[2].length, k: 'a', a: +m[3], n: n ? +n[1] : 0 }); } o += m[2]; at = m.index + m[0].length; } t = o + t0.slice(at); tyN = hits.length; }
       if (given) { const nr = /\[((?:Heb|Gr|Chald|Aram|Lat)\.[^\]]{1,40})\]/g; let nm; while ((nm = nr.exec(t))) hits.push({ i: nm.index, len: nm[0].length, k: 'n', t: nm[1] }); }
       if (/\d/.test(t)) scanRefs(t).filter(h => !hits.some(x => h.i < x.i + x.len && h.i + h.t.length > x.i)).forEach(h => hits.push({ i: h.i, len: h.t.length, k: 'r', h: h }));
       if (fx && fx.rx) { fx.rx.lastIndex = 0; let m; while ((m = fx.rx.exec(t))) { const name = m[2], i0 = m.index + m[1].length;
@@ -5325,7 +5339,7 @@ class Component extends DCLogic {
       hits.sort((a, b) => a.i - b.i); const segs = []; let at = 0;
       hits.forEach(x => { if (x.i < at) return; if (x.i > at) segs.push({ isTxt: true, isLink: false, t: t.slice(at, x.i) });
         const tx = t.substr(x.i, x.len);
-        segs.push(x.k === 'q' ? { isTxt: false, isLink: true, t: tx, cls: 'pglk uref', label: x.q + '. Show the verse', go: () => this.lkOpen('ref', x.q) } : x.k === 'a' ? { isTxt: false, isLink: true, t: tx, cls: 'pglk uent', label: tx + '. Open the article', go: (w => () => w === 'i' ? this.isGo(x.a) : this.tyGo(x.a, x.n))(this._rdWho) } : x.k === 'n' ? { isTxt: false, isLink: false, isNote: true, t: x.t } : x.k === 'r' ? { isTxt: false, isLink: true, t: tx, cls: 'pglk uref', label: x.h.q + '. Show the verse', go: () => this.lkOpen('ref', tx) } : { isTxt: false, isLink: true, t: tx, cls: 'pglk uent', label: x.name + ', ' + String(x.kind || '').toLowerCase() + '. Show details', go: () => this.pgPeekE(x.id) });
+        segs.push(x.k === 'q' ? { isTxt: false, isLink: true, t: tx, cls: 'pglk uref', label: x.q + '. Show the verse', go: () => this.lkOpen('ref', x.q) } : x.k === 'a' ? { isTxt: false, isLink: true, t: tx, cls: 'pglk uent', label: tx + '. Open the article', go: (w => () => w === 'i' ? this.isGo(x.a) : this.tyGo(x.a, x.n))(this._rdWho) } : x.k === 'n' ? { isTxt: false, isLink: false, isNote: true, t: x.t } : x.k === 'r' ? { isTxt: false, isLink: true, t: tx, cls: 'pglk uref', label: x.h.q + '. Show the verse', go: () => this.lkOpen('ref', x.h.q) } : { isTxt: false, isLink: true, t: tx, cls: 'pglk uent', label: x.name + ', ' + String(x.kind || '').toLowerCase() + '. Show details', go: () => this.pgPeekE(x.id) });
         at = x.i + x.len; });
       if (at < t.length) segs.push({ isTxt: true, isLink: false, t: t.slice(at) });
       return { segs: segs }; });
@@ -6329,7 +6343,8 @@ class Component extends DCLogic {
     return out;
   }
   urRefs(el, bc){
-    const cx = bc ? { b: D.books[bc[0]][0], c: bc[1], at: 0, sure: true } : { b: '', c: 0, at: -1e9 }; let pos = 0; el.dataset.nm = this.bkNames() ? '1' : '';
+    const cx = bc ? { b: D.books[bc[0]][0], c: bc[1], at: 0, sure: true, bare: !!bc[2] } : { b: '', c: 0, at: -1e9 }; let pos = 0; el.dataset.nm = this.bkNames() ? '1' : '';
+    { let pa = null, p = null; el.querySelectorAll('a.uref[data-ref]').forEach(a => { const s = a.previousSibling, r = carryRef(s && s.nodeType === 3 && pa && s.previousSibling === pa ? p : null, s ? s.nodeValue || '' : '', a.textContent, a.dataset.ref); if (r.q !== a.dataset.ref) { a.dataset.ref = r.q; if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', r.q + '. Open details'); } pa = a; p = r.p; }); }
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
     while ((n = w.nextNode())) { if (n.nodeValue.length > 3 && !(n.parentNode.closest && n.parentNode.closest('a,button,sup,script,style,math'))) nodes.push(n); }
     // po: in Josephus most Simons, Johns and Josephs are not the ones in the Bible, so only places are links there
@@ -12039,21 +12054,25 @@ class Component extends DCLogic {
 
     // ---------- library readers ----------
     const rid = s.reader === 'fathers' || s.reader === 'tdv' ? 'mh' : s.reader; const rc = s.rCh[rid] || '1';
-    const mkChips = (keys, label) => keys.map(k => ({ name: label + k, cls: String(k) === String(rc) ? 'chip on' : 'chip', pressed: String(k) === String(rc) ? 'true' : 'false', pick: () => { const m = Object.assign({}, this.state.rCh); m[rid] = String(k); this.setState({rCh:m}); } }));
+    const mkChips = (keys, label) => keys.map(k => ({ name: label + k, cls: String(k) === String(rc) ? 'chip on' : 'chip', pressed: String(k) === String(rc) ? 'true' : 'false', pick: () => { const m = Object.assign({}, this.state.rCh); m[rid] = String(k); const go = String(k) !== String(rc); this.setState({rCh:m}, () => { const e = document.querySelector('.page .pbody'); if (go && e) e.scrollTop = 0; }); } }));
     const openOr = (b, c, v) => () => this.openPassage(b, c, v);
+    const rdBk = rid === 'eph' ? 48 : rid === 'deut' ? 4 : D.books.findIndex(x => x[0] === (rid === 'tdv' ? 'Psalms' : s.book)), rdSet = (o, k, t) => this.cmSet('rd' + rid + rc + o.label + o.title + k, uEsc(t), [rdBk, rid === 'eph' || rid === 'deut' ? +rc : s.ch, rid === 'eph' || rid === 'deut']);
     const blk = (o) => Object.assign({ label:'', title:'', sub:'', paras:[], refs:'', outline:[], canOpen:false, open:() => {} }, o, {
+      setRefs: o.refs ? rdSet(o, 'r', o.refs) : null,
       hasTitle: !!o.title, hasSub: !!o.sub, hasRefs: !!o.refs, hasOutline: !!(o.outline && o.outline.length),
-      paras: (o.paras || []).filter(Boolean).map(p => ({p:p})), outline: (o.outline || []).map(x => ({o:x})) });
+      paras: (o.paras || []).filter(Boolean).map((p, i) => ({ set: rdSet(o, 'p' + i, p) })), outline: (o.outline || []).map((x, i) => ({ set: rdSet(o, 'o' + i, x) })) });
+    // data/embed.json gives these 14 notes on one verse the range of their passage, and cuts ten overviews (the passage notes joined) at 600 characters
+    const DT1 = { 'Num 33:38; Deut 2:14': 3, 'Exod 20:8–11; Deut 24:18': 15, 'Mark 12:29; Deut 4:35': 4, 'Matt 22:37; Deut 10:12': 5, 'Deut 7:8; Eph 1:4–5': 7, 'Exod 16:4; Matt 4:4': 3, 'Gen 17:10–14; Deut 30:6; Rom 2:29': 16, 'Deut 18:9–22; Acts 3:22': 15, '2 Kgs 14:6; Ezek 18:20': 16, 'Deut 30:11–14; Rom 11:33': 29, 'Deut 10:16; Jer 31:33; Ezek 36:26': 6, 'Deut 30:20; Josh 24:15': 19, 'Gen 10:32; Deut 32:9; Ps 82:1': 8, 'Exod 33:11; Deut 18:15; Heb 3:1–6': 10 }; // by its See also line
     let rTitle = '', rSub = '', rStatus = '', rChips = [], rBlocks = [];
     if (rid === 'eph' || rid === 'deut') {
       const R = L[rid]; const bk = rid === 'eph' ? 'Ephesians' : 'Deuteronomy';
       rTitle = rid === 'eph' ? 'Ephesians exegesis' : 'Deuteronomy research draft'; rSub = 'Research edition · ' + bk + ' ' + rc; rStatus = R.status;
       rChips = mkChips(Object.keys(R.ov).sort((a, b) => a - b), '');
       const ov = R.ov[rc];
-      if (ov) rBlocks.push(blk({ label:'Chapter ' + rc + ' overview', title:ov.t, sub:ov.st, paras:[ov.ov], outline:ov.out }));
+      if (ov) rBlocks.push(blk({ label:'Chapter ' + rc + ' overview', title:ov.t, sub:ov.st, paras:[(full => full.indexOf(ov.ov.trim()) === 0 ? full : ov.ov)(rid === 'deut' ? R.n.filter(n => String(n[0]) === rc && !DT1[n[5]]).map(n => n[4]).join('  ') : '')], outline: ov.out.map(x => x.replace(/^(\d+:(\d+))\u2013\2(?= )/, '$1')) }));
       R.n.filter(n => String(n[0]) === rc).forEach(n => {
         if (rid === 'eph') rBlocks.push(blk({ label: bk + ' ' + n[0] + ':' + n[1], title:n[2], paras:[n[3]], refs:n[4], canOpen:true, open: openOr(bk, n[0], n[1]) }));
-        else rBlocks.push(blk({ label: bk + ' ' + n[0] + ':' + n[1] + (n[2] !== n[1] ? '–' + n[2] : ''), title:n[3], paras:[n[4]], refs:n[5], canOpen:true, open: openOr(bk, n[0], n[1]) }));
+        else { const v1 = DT1[n[5]] || n[1], v2 = DT1[n[5]] || n[2]; rBlocks.push(blk({ label: bk + ' ' + n[0] + ':' + v1 + (v2 !== v1 ? '–' + v2 : ''), title:n[3], paras:[n[4]], refs:n[5], canOpen:true, open: openOr(bk, n[0], v1) })); }
       });
     } else if (rid === 'mh' || rid === 'sco' || rid === 'tdv') {
       const rb = rid === 'tdv' ? 'Psalms' : s.book, mk = String(s.rCh[rid] || '').split('|'), mb = mk.length === 2 && (rid === 'tdv' || mk[0] === s.book) ? mk[0] : rb, bi = D.books.findIndex(x => x[0] === mb), mc = mk.length === 2 && (rid === 'tdv' || mk[0] === s.book) ? parseInt(mk[1], 10) : (rid === 'tdv' && s.book !== 'Psalms' ? 1 : s.ch), M = commOf(rid, mb, mc), CM = COMMS.find(x => x.id === rid);
