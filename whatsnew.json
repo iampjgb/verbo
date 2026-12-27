@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-306-quotes",
+  "date": "2026-12-27",
+  "title": "Quotation marks",
+  "items": [
+   "A verse with speech in it no longer shows two quotation marks in a row. This covers Home, Copy, Share, devotions, highlights and bookmarks",
+   "Speech inside a verse now has single marks, so you can see where it begins and ends"
+  ]
+ },
+ {
   "v": "v3-proto-305-family",
   "date": "2026-12-27",
   "title": "Family cards checked",
