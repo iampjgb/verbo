@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-322-line",
+  "date": "2026-12-28",
+  "title": "Small fixes for notes and devotions",
+  "items": [
+   "Fixed: tap the line under a question, such as Why was this book written?, and the cursor now goes to a new line there. The question stays above it",
+   "Fixed: a note or devotion no longer gets wider than the screen, so Finish and Done stay in reach",
+   "Fixed: the Shapes panel no longer slips under the buttons of the note"
+  ]
+ },
+ {
   "v": "v3-proto-321-ink",
   "date": "2026-12-27",
   "title": "Write by hand in notes and devotions",
