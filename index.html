@@ -2186,11 +2186,11 @@ function needFirst(v1, rest){ needAll(v1); if (D.books.every(x => DL.mem[v1 + '|
 function dlScan(v){ if (!('caches' in window)) return Promise.resolve(0); const k = v || CUR; return Promise.all(D.books.map((x, i) => caches.match(new URL('data/' + k.toLowerCase() + '/' + i + '.json', location.href).href).then(r => { if (r) DL.ok[k + '|' + x[0]] = 1; }).catch(() => {}))).then(() => { if (DL.refresh) DL.refresh(); return D.books.filter(x => DL.ok[k + '|' + x[0]]).length; }); }
 // ---------- study tools data (parallels, concordance, topics) ----------
 const XD = { j:{}, st:{}, at:{}, n:{}, no:{}, r:0, log:null }; // no: the site has no such file; r: how often Try again ran; log: the files a search still misses
-// data/people1.json (tools/people_build.py): what the people and event lists lack. ppProf adds it to data/prof.json, nedFact to the names, stVix to the verses
+// data/people2.json (tools/people_build.py): what the people and event lists lack. ppProf adds it to data/prof.json, nedFact to the names, stVix to the verses
 let PPM = null; const PP0 = 3069;
-function ppData(){ return PPM || (PPM = dataGet('data/people1.json').then(m => { if (m && m.n && !m.fx) { m.fx = 1; m.n = m.n.concat(PP_NEW); m.w = Object.assign({}, m.w, PP_WHO); } return m; }).catch(() => { PPM = null; return null; })); }
+function ppData(){ return PPM || (PPM = dataGet('data/people2.json').then(m => { if (m && m.n && !m.fx) { m.fx = 1; m.n = m.n.concat(PP_NEW); m.w = Object.assign({}, m.w, PP_WHO); } return m; }).catch(() => { PPM = null; return null; })); }
 // ---- corrections to the family records, each read in its verse (December 27, 2026). Never change the order of PP_NEW: a person's number is the place in the list
-// three fathers the records lack: they get the numbers after people1.json, 3133 to 3135
+// three fathers the records lack: they get the numbers after people2.json, 3133 to 3135
 const PP_NEW = [
   ['Obed-edom', 'Gatekeeper and musician who cared for the ark', 'David left the ark in the house of Obed-edom the Gittite for three months, and the LORD blessed his household (2 Samuel 6:10\u201311). A gatekeeper named Obed-edom served when the ark came to Jerusalem, and he had eight sons (1 Chronicles 15:24; 26:4\u20135). 1 Chronicles 16:38 calls him a son of Jeduthun. Many take the two as one man, because 1 Chronicles 26:5 also says God had blessed him.', ['9.6.10', '9.6.11', '9.6.12', '12.13.13', '12.13.14', '12.15.18', '12.15.21', '12.15.24', '12.15.25', '12.16.5', '12.16.38', '12.26.4', '12.26.5', '12.26.8', '12.26.15'], ['2 Samuel 6:11', '1 Chronicles 16:38', '1 Chronicles 26:5'], {}],
   ['Eshek', 'Brother of Azel, from the family of Saul', 'Eshek was a brother of Azel, a descendant of Saul (1 Chronicles 8:38\u201339). His sons were Ulam, Jeush and Eliphelet. The sons of Ulam were mighty men of valor and archers (1 Chronicles 8:40).', ['12.8.39'], ['1 Chronicles 8:39'], {}],
@@ -2209,10 +2209,10 @@ function ppFix(P){ const at = i => P[i] || (P[i] = {}), put = (i, k, x) => { con
   // brothers and sisters again, for everyone whose parents or whose parents' children changed: half when a father or a mother is known for both and differs
   Object.keys(hit).forEach(i => ups(+i).forEach(mark)); Object.keys(hit).map(Number).forEach(i => { const o = at(i), kin = [], far = (o.sib || []).filter(q => !gone[i + '|' + q] && !ups(q).some(p => ups(i).indexOf(p) >= 0)); ups(i).forEach(p => (at(p).c || []).forEach(q => { if (q !== i && kin.indexOf(q) < 0) kin.push(q); })); const dif = (q, k) => (o[k] || []).length > 0 && (at(q)[k] || []).length > 0 && !o[k].some(x => at(q)[k].indexOf(x) >= 0), hs = kin.filter(q => dif(q, 'f') || dif(q, 'm')), sib = far.concat(kin.filter(q => hs.indexOf(q) < 0)); if (sib.length) o.sib = sib; else delete o.sib; if (hs.length) o.hs = hs; else delete o.hs; });
   PP_NOSIB.forEach(([a, b]) => { out(a, 'sib', b); out(b, 'sib', a); }); PP_SIB.forEach(([a, b]) => { put(a, 'sib', b); put(b, 'sib', a); }); }
-// key verses an old dictionary cites for something else: Joseph of Arimathea's is about the town of Ramah
-const KV_NO = { 1702: ['1 Samuel 1:19'] };
-function ppProf(j, m){ if (j && j.p) Object.keys(KV_NO).forEach(i => { const o = j.p[i]; if (o && o.kv) o.kv = o.kv.filter(v => KV_NO[i].indexOf(v) < 0); }); if (!m || !j || !j.p || j.p.length !== PP0) return j; const P = j.p, at = i => P[i] || (P[i] = {}), put = (i, k, x) => { const o = at(i); o[k] = o[k] || []; if (o[k].indexOf(x) < 0) o[k].push(x); };
+function ppProf(j, m){ if (!m || !j || !j.p || j.p.length !== PP0) return j; const P = j.p, at = i => P[i] || (P[i] = {}), put = (i, k, x) => { const o = at(i); o[k] = o[k] || []; if (o[k].indexOf(x) < 0) o[k].push(x); };
   Object.keys(m.b).forEach(i => { const o = at(i); o.a = [m.b[i]].concat((o.a || []).filter(a => a !== m.b[i])); }); Object.keys(m.kv).forEach(i => { if (!(at(i).kv || []).length) P[i].kv = m.kv[i]; });
+  // key verses read and corrected by hand (tools/people_keys.json): Easton also cites verses about other people and things
+  Object.keys(m.k || {}).forEach(i => { at(i).kv = m.k[i].slice(); });
   ['f', 'm'].forEach(k => Object.keys(m[k]).forEach(i => m[k][i].forEach(x => { put(i, k, x); put(x, 'c', +i); })));
   m.n.forEach((x, k) => { const id = PP0 + k, r = x[5] || {}; P[id] = { kv: x[4] }; (r.s || []).forEach(y => { put(id, 's', y); put(y, 's', id); }); (r.f || []).forEach(y => { put(id, 'f', y); put(y, 'c', id); }); (r.c || []).forEach(y => { put(id, 'c', y); if (!((P[y] || {}).m || []).length) put(y, 'm', id); }); });
   Object.keys(m.ev).forEach(i => { const e = j.ev[i], c = m.ev[i]; if (!e) return; if (c.y != null) { e.y = c.y; e.k = c.y + 0.9; } if (c.g) e.v = c.g; }); if (m.n.length === 67) ppFix(P); return j; }
