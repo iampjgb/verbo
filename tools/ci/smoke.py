@@ -464,6 +464,7 @@ with sync_playwright() as pw:
  p.evaluate("()=>{__vbApp.setState({ver:'HIL',layout:'single'});__vbApp.openPassage('Daniel',5)}");p.wait_for_function("__vbApp.state.ver==='HIL'");p.wait_for_timeout(1500);p.evaluate("__vbApp.mbOpen()");p.locator('.mb-l sup[data-j]').first.wait_for(state='attached')
  m=p.evaluate("()=>{const L=[...document.querySelectorAll('.mb-l')],at=()=>L.map(e=>{const R=document.createRange();R.selectNodeContents(e.lastChild);const r=R.getBoundingClientRect();return r.left+','+r.top}).join(' '),J=L.map(e=>e.querySelector('sup[data-j]')).filter(Boolean),t=J.map(e=>e.dataset.j),was=at();J.forEach(e=>{e.removeAttribute('data-j');e.className=''});return [t,was===at()]}")
  assert m==[['1\u20133','24\u201325'],True],m
+ assert 'gone' in p.evaluate("()=>__vbApp._mb.fns().join.toString()"),'mbJoin must merge margin pages'
  print('Joined verses: one piece in Compare, each verse once',flush=True);c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
