@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-309-safe",
+  "date": "2026-12-27",
+  "title": "Safer restore",
+  "items": [
+   "If your phone dies just after you restore a backup, your highlights and memory verses are still there when it starts again",
+   "A damaged book or Word file that hid its damage is no longer added. Verbo tells you to get a new copy",
+   "Search, then Study, now also moves the reader to that verse",
+   "With a keyboard or screen reader, closing a book in the Library puts you back on that book"
+  ]
+ },
+ {
   "v": "v3-proto-308-filters",
   "date": "2026-12-27",
   "title": "All Library filters in view",
