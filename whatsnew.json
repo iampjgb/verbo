@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-333-phone",
+  "date": "2026-12-28",
+  "title": "The notebook on your phone",
+  "items": [
+   "New on phones: open a note or devotion and tap the open book at the top to see it as a notebook, one page at a time. Swipe to turn the page. The covers and papers are there too",
+   "The tools are folded at the bottom. Tap the left button to open them, or the pencil to write by hand on the page",
+   "The plain look stays the default. To go back, tap the three dots, then Plain look",
+   "Fixed: in the plain look, a note with handwriting could show large empty gaps between its parts"
+  ]
+ },
+ {
   "v": "v3-proto-332-covers",
   "date": "2026-12-28",
   "title": "Covers and paper for the notebook",
