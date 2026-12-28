@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-344-safe-notes",
+  "date": "2026-12-28",
+  "title": "Safer notes in two windows",
+  "items": [
+   "With Verbo open in two tabs or two pages, saving a note no longer undoes a newer note or brings back a deleted one",
+   "If the same note is changed in two windows, both versions are kept",
+   "Restoring a locked backup compares large files properly, and handwriting words you erased stay erased",
+   "On wide screens, all the verse tools in Study fit without scrolling",
+   "The Privacy page says more about the app lock and about erasing your data"
+  ]
+ },
+ {
   "v": "v3-proto-343-tidy-start",
   "date": "2026-12-28",
   "title": "A better start",

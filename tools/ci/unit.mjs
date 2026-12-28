@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const h = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const cut = (a, b) => { const i = h.indexOf(a), j = h.indexOf(b, i); assert.ok(i > 0 && j > i, 'not found: ' + a); return h.slice(i, j); };
-const { idJoin, rdJoin, wkPlain, xEsc } = new Function(cut('const jEq =', 'function libClean(') + cut('const WK_TAG =', 'function wkHtml(') + cut('function uEsc(', '\n') + '\n' + cut('function xEsc(', '\n') + '\nreturn { idJoin, rdJoin, wkPlain, xEsc };')();
+const { idJoin, ntJoin, rdJoin, wkPlain, xEsc } = new Function(cut('const jEq =', 'function libClean(') + cut('const WK_TAG =', 'function wkHtml(') + cut('function uEsc(', '\n') + '\n' + cut('function xEsc(', '\n') + '\nreturn { idJoin, ntJoin, rdJoin, wkPlain, xEsc };')();
 // two windows
 const was = { hl: { a: 1, b: 1 }, tagList: ['x'], fs: 18, book: 'John', ch: 3, v: 1 };
 assert.deepEqual(rdJoin(was, { ...was, ch: 4 }, { ...was, hl: { a: 1, b: 1, c: 2 }, fs: 20 }), { ...was, ch: 4, hl: { a: 1, b: 1, c: 2 }, fs: 20 }, 'a turned page keeps the other window\u2019s highlight');
@@ -12,6 +12,23 @@ assert.deepEqual(rdJoin(was, { ...was, tagList: ['y'] }, { ...was, tagList: ['x'
 assert.deepEqual(rdJoin(null, was, null), was);
 const A = { id: 'A' }, B = { id: 'B' }, C = { id: 'C' };
 assert.deepEqual(idJoin([A], [A, B], [C, A]), [C, A, B]); assert.deepEqual(idJoin([A, B], [B], [A, B, C]), [C, B]); assert.deepEqual(idJoin([A, B], [A, B], [A]), [A]); assert.deepEqual(idJoin([A], [{ id: 'A', t: 1 }], [{ id: 'A', t: 0 }]), [{ id: 'A', t: 1 }]);
+// notes in two windows
+{ const n = (id, body, at, x) => ({ id, title: id, body, html: '<p>' + body + '</p>', updatedAt: at, ...x }), a = n('a', 'one', 1), b = n('b', 'two', 1), c = n('c', 'three', 1), a2 = n('a', 'one more', 5), b2 = n('b', 'two more', 6), W = [a, b, c], ids = r => r.out.map(x => x.id).sort().join();
+  let r = ntJoin(W, [a, b2, c], [a2, b]); assert.deepEqual(r.out.map(x => x.body).sort(), ['one more', 'two more'], 'an old list keeps the newer note and leaves the deleted one out');
+  r = ntJoin([a], [a, b], [a, c]); assert.equal(ids(r), 'a,b,c', 'two new notes at once');
+  r = ntJoin(W, [n('a', 'mine', 7), b, c], [a2, b, c]); assert.equal(r.out.find(x => x.id === 'a').body, 'mine'); assert.equal(r.out.find(x => x.id === 'a-c').body, 'one more'); assert.equal(r.copies.length, 1);
+  r = ntJoin(r.out, [n('a', 'mine 2', 9), ...r.out.slice(1)], r.out); assert.equal(r.copies.length, 0, 'no copy of our own writing');
+  r = ntJoin(W, [n('a', 'one more and more', 7), b, c], [a2, b, c]); assert.equal(r.copies.length, 0, 'no copy when it is all in there');
+  r = ntJoin([a], [{ ...a, tags: ['x'], updatedAt: 8 }], [a2]); assert.deepEqual([r.out[0].body, r.out[0].tags], ['one more', ['x']], 'a tag here and writing there');
+  r = ntJoin([a, b], [{ ...a, updatedAt: 9 }, b], [b]); assert.equal(ids(r), 'b', 'only opened: stays deleted'); r = ntJoin([a, b], [a2, b], [b]); assert.equal(ids(r), 'a,b'); assert.deepEqual(r.back, ['a']);
+  r = ntJoin(W, [a2, b, c], undefined); assert.equal(ids(r), 'a,b,c'); assert.equal(ids(ntJoin([a, b], [b], [a, b, c])), 'b,c'); }
+// margins: erased words stay erased, words come with writing that is new here
+{ const mbJoin = new Function(cut('function mbJoin(', '\n// a joined passage') + '\nreturn mbJoin;')(), s = i => ({ i, t: 'pen' }), m = (ink, wd, at, gone) => ({ lines: [[{ k: 't' }]], bl: [0], ink: [ink], gone: gone || {}, at, ...(wd ? { wd } : {}) });
+  assert.equal(mbJoin(m([], '', 9, { x: 1 }), m([s('x')], 'old', 5)).wd, undefined); assert.equal(mbJoin(m([s('x')], 'new', 9), m([s('x')], 'old', 5)).wd, 'new'); assert.equal(mbJoin(m([s('x')], '', 3), m([s('x')], 'said', 5)).wd, 'said'); assert.equal(mbJoin(m([s('x')], 'grace', 9), m([s('y')], 'peace', 5)).wd, 'grace peace'); }
+// a locked backup: a file is the same only when every byte is, however big it is
+{ const S = await new Function('const BK_BIT = 4096, bkRand = n => crypto.getRandomValues(new Uint8Array(n)); let _crcT = null;' + cut('const badFile =', '\n') + '\n' + cut('function crc32(', '\n') + '\n' + cut('const bkTie =', '\nasync function bkOpenBlob(') + '\nreturn { bkSealBlob, bkSameSealed };')(), key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const u = new Uint8Array(10000).map((_, i) => i * 7), v = u.slice(); v[9999] ^= 1; const x = await S.bkSealBlob(key, 'b', 'files/a', new Blob([u])), box = x instanceof Blob ? x : x.b || x.blob || x[0], same = (b, h) => S.bkSameSealed(key, 'b', 'files/a', b, new Blob([h]));
+  assert.equal(await same(box, u), true); assert.equal(await same(box, v), false, 'same size, one byte differs'); assert.equal(await same(box, u.slice(1)), false); assert.equal(await same(box.slice(0, 6000), u), null, 'can\u2019t be read'); }
 // books
 for (const s of ['<p id="x">a &lt; b</p>', '<a class="uext" href="https://a.test/" target="_blank" rel="noopener">x</a>', '<a data-sec="1" data-id="y">x</a>', '<img src="data:image/png;base64,AA" alt="">', '<math><mi>x</mi></math>', 'a<br>b<hr/>']) assert.ok(wkPlain(s), s);
 for (const s of ['<img src="x">', '<img src="https://a.test/a.png">', '<p onclick="x">', '<p style="x">', '<a href="' + 'java' + 'script:x">', '<a href=x>', '<script>', '<svg>', '<!--x-->', '<P>', 'a < b', '<p x', '<a href="https://a.test/']) assert.ok(!wkPlain(s), s);
