@@ -1365,6 +1365,8 @@ html:not([data-wd]) .ndraw-tray{display:none}html:not([data-wd]) .ndraw-page .nd
 .mb-cps{display:grid;gap:7px;padding:8px 0 12px}.mb-cps span{font-size:calc(14.5px*var(--ts,1));color:var(--ink2)}.mb-cps button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border:0;border-radius:12px;background:var(--chip);color:var(--ink);text-align:left}.mb-cps small{flex:none;font-size:calc(13.5px*var(--ts,1));color:var(--muted)}.mb .mb-cps [aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--primary)}
 .lefty:is(.eb,.et) .mb-wb,.mb.np.lefty .mb-wb{flex-direction:row-reverse}
 .mb-fb:not(.bx):has(>:nth-child(8)) button{width:43px}
+/* the long tools hang below the bar: clip, not hidden, so nothing can scroll the page up into that space */
+.mb,.ndraw-page,.ndraw-page .ndraw-host{overflow:hidden;overflow:clip}
 /* thickness: a row under the colors, and a label on each pen */
 .mb-cr:not(.dot){flex-direction:column;border-radius:24px}.mb-cr.v:not(.dot){flex-direction:row}.mb-cr :is(.crc,.crw){display:flex}.mb-cr.v :is(.crc,.crw){flex-direction:column}.mb-cr .crw{width:100%;justify-content:space-between;border-top:1px solid var(--line)}.mb-cr.v .crw{width:auto;border-top:0;border-left:1px solid var(--line)}.mb-cr .crw button{border-radius:12px;height:38px;flex:1 1 0}.mb-cr.v .crw button{flex:none;height:44px}.mb-cr .crw [aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 13%,transparent)}
 .mb-tw{position:absolute;left:50%;bottom:9px;margin-left:-15px;border-radius:7px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,var(--surface));pointer-events:none}:is(.mb,.pbh).et:not(.flat) .mb-tw{bottom:auto;top:9px}:is(.mb,.pbh):is(.el,.er) .mb-tw{display:none}

@@ -483,6 +483,7 @@ with sync_playwright() as pw:
  bar('Eraser').click();drag(x+70,y+165,x+70,y+180);assert 'box' not in ink() and ink().count('pen')==3,ink();bar('Undo').click();assert 'box' in ink() and len(ink())==8,ink()
  drag(x+70,y-8,x+70,y+12);assert ink().count('pen')==2 and len(ink())==9,ink();bar('Eraser').click();assert p.locator('.mb-pan').get_by_text('Whole line').count()==0;bar('Eraser').click()
  bar('Eraser').click();p.locator('.mb-pan').get_by_role('button',name=re.compile('^Clear')).click();p.locator('.mb-pan').get_by_role('button',name=re.compile('^Tap again')).click();assert ink()==[]
+ assert p.evaluate("()=>{const r=document.querySelector('.mb');r.scrollTop=60;return r.scrollTop}")==0,'the Margin Bible must not slide up'
  # the tool in use stands higher than the others, and every tool is drawn
  y=lambda n:p.locator('.mb-wb .tl').nth(n).locator('.mb-tl3').bounding_box()['y'];bar('Pen').nth(1).click();p.wait_for_timeout(300);assert y(0)-y(1)>10 and abs(y(0)-y(2))<1,(y(0),y(1),y(2));assert p.locator('.mb-wb .tl .mb-tl3').count()==7
  bar('Undo').click();assert len(ink())==9;p.evaluate("__vbApp.goTab('notes')");p.locator('.mb').wait_for(state='detached')
