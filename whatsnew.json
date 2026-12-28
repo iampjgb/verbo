@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-325-tools",
+  "date": "2026-12-28",
+  "title": "One set of writing tools",
+  "items": [
+   "The Margin Bible on phones now has the same bar as tablets and notes: three pens that show their real thickness, a highlighter, underline, eraser and shapes. The pens no longer disappear when you choose a shape",
+   "Shapes have their own button and all show at once: line, arrow, two-way arrow, box, circle, triangle and bracket. The same shapes are in notes",
+   "The eraser now removes a whole line or shape in one rub. Tap it again to erase only a part, select several things and delete them together, or clear the page",
+   "On a phone, Undo now offers Redo right after"
+  ]
+ },
+ {
   "v": "v3-proto-324-joined",
   "date": "2026-12-28",
   "title": "Joined verses in Compare",

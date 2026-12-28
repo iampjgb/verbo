@@ -466,6 +466,23 @@ with sync_playwright() as pw:
  assert m==[['1\u20133','24\u201325'],True],m
  assert 'gone' in p.evaluate("()=>__vbApp._mb.fns().join.toString()"),'mbJoin must merge margin pages'
  print('Joined verses: one piece in Compare, each verse once',flush=True);c.close()
+ # One writing bar: on a phone the pens stay when a shape is chosen, every shape draws, the eraser takes a whole shape or a part, several go at once; Drawing has the same bar
+ c,p=init(b)
+ bar=lambda n:p.locator('.mb-wb').get_by_role('button',name=re.compile('^'+n));ink=lambda:p.evaluate("()=>__vbApp._mb.rec.ink.flat().map(s=>s.k||s.t)")
+ def drag(x,y,x2,y2):p.mouse.move(x,y);p.mouse.down();p.mouse.move((x+x2)/2,(y+y2)/2,steps=4);p.mouse.move(x2,y2,steps=4);p.mouse.up();p.wait_for_timeout(120)
+ p.evaluate("__vbApp.openPassage('Daniel',5)");p.locator('.rscroll [data-v="5"]').first.wait_for();p.evaluate("__vbApp.mbOpen()");p.get_by_text('Start writing').click();bar('Shapes').wait_for();r=p.locator('.mb-l').nth(3).bounding_box();x,y=r['x']+30,r['y']+30
+ assert bar('Pen').count()==3 and all(e.is_visible() for e in bar('Pen').all());drag(x,y,x+140,y+4)
+ for i,(n,k) in enumerate((('Line','line'),('Arrow','arrow'),('Two ways','dbl'),('Box','box'),('Circle','circle'),('Triangle','tri'),('Bracket','brack'))):
+  bar('Shapes').click();p.locator('.mb-pan').get_by_role('button',name=n,exact=True).click();assert bar('Pen').count()==3 and bar('Shapes').get_attribute('aria-label')=='Shapes, now '+n;drag(x,y+30+i*48,x+140,y+66+i*48);assert ink()[-1]==k,(n,ink())
+ bar('Eraser').click();drag(x+70,y+165,x+70,y+180);assert 'box' not in ink() and len(ink())==7,ink()
+ bar('Undo').click();assert 'box' in ink();p.locator('.mb-msg').get_by_role('button',name='Redo').click();assert 'box' not in ink()
+ bar('Eraser').click();p.locator('.mb-pan').get_by_role('button',name='Only the part').click();bar('Eraser').click();drag(x+70,y-8,x+70,y+12);assert ink().count('pen')==2,ink()
+ bar('Eraser').click();p.locator('.mb-pan').get_by_role('button',name=re.compile('^Clear')).click();p.locator('.mb-pan').get_by_role('button',name=re.compile('^Tap again')).click();assert ink()==[]
+ bar('Undo').click();assert len(ink())==8;p.evaluate("__vbApp.goTab('notes')");p.locator('.mb').wait_for(state='detached')
+ p.get_by_role('button',name='New',exact=True).last.click();p.get_by_text('Note',exact=True).last.click();p.locator('.ned').wait_for();p.get_by_role('button',name='Draw or write by hand').click();p.locator('.ndraw-host .mb-wb').wait_for()
+ st=lambda:p.evaluate("()=>__vbApp._nedDraw.strokes.length");drag(60,150,300,170);bar('Shapes').click();p.locator('.ndraw-host .mb-pan').get_by_role('button',name='Arrow',exact=True).click();drag(80,220,280,320);assert st()==3
+ bar('Eraser').click();drag(180,262,180,278);assert st()==1,st();bar('Undo stroke').click();assert st()==3;p.get_by_role('button',name='Done',exact=True).last.click();p.locator('.ned figure.ndraw svg').wait_for();assert p.locator('.ned figure.ndraw svg path').count()==3
+ print('One writing bar: pens stay, seven shapes, whole or part, Drawing the same',flush=True);c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))
