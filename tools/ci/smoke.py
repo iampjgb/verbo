@@ -478,6 +478,8 @@ with sync_playwright() as pw:
  bar('Undo').click();assert 'box' in ink();p.locator('.mb-msg').get_by_role('button',name='Redo').click();assert 'box' not in ink()
  bar('Eraser').click();p.locator('.mb-pan').get_by_role('button',name='Only the part').click();bar('Eraser').click();drag(x+70,y-8,x+70,y+12);assert ink().count('pen')==2,ink()
  bar('Eraser').click();p.locator('.mb-pan').get_by_role('button',name=re.compile('^Clear')).click();p.locator('.mb-pan').get_by_role('button',name=re.compile('^Tap again')).click();assert ink()==[]
+ # the tool in use stands higher than the others, and every tool is drawn
+ y=lambda n:p.locator('.mb-wb .tl').nth(n).locator('.mb-tl3').bounding_box()['y'];bar('Pen').nth(1).click();p.wait_for_timeout(300);assert y(0)-y(1)>10 and abs(y(0)-y(2))<1,(y(0),y(1),y(2));assert p.locator('.mb-wb .tl .mb-tl3').count()==7
  bar('Undo').click();assert len(ink())==8;p.evaluate("__vbApp.goTab('notes')");p.locator('.mb').wait_for(state='detached')
  p.get_by_role('button',name='New',exact=True).last.click();p.get_by_text('Note',exact=True).last.click();p.locator('.ned').wait_for();p.get_by_role('button',name='Draw or write by hand').click();p.locator('.ndraw-host .mb-wb').wait_for()
  st=lambda:p.evaluate("()=>__vbApp._nedDraw.strokes.length");drag(60,150,300,170);bar('Shapes').click();p.locator('.ndraw-host .mb-pan').get_by_role('button',name='Arrow',exact=True).click();drag(80,220,280,320);assert st()==3
