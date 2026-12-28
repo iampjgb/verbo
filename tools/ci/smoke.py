@@ -411,7 +411,7 @@ with sync_playwright() as pw:
  def rubit(): p.mouse.move(r['x']+300,r['y']+1);p.mouse.down();p.mouse.move(r['x']+300,r['y']+60);p.mouse.up() # one quick move: the eraser takes what lies between
  cuts=lambda:p.evaluate("document.querySelector('.ned figure.nink svg>g:last-of-type').querySelectorAll('path').length");n0=cuts();rubit();assert inks()==[2,0,1,0] and cuts()==n0+1,(inks(),n0,cuts());p.get_by_role('button',name='Undo',exact=True).click();assert cuts()==n0
  p.get_by_role('button',name='Shapes').click();p.get_by_role('button',name='Circle').click();stroke(2,240);assert inks()==[2,0,2,0],inks()
- ink=p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML).filter(Boolean)");p.get_by_role('button',name='Finish').click();p.locator('.ned').wait_for(state='detached');p.wait_for_timeout(500)
+ ink=p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML.split(' class=\"nk-on\"').join('')).filter(Boolean)");p.get_by_role('button',name='Finish').click();p.locator('.ned').wait_for(state='detached');p.wait_for_timeout(500)
  p.reload(wait_until='domcontentloaded');p.locator('.navb').first.wait_for();p.locator('.navb',has_text='Journal').click();p.locator('.scroll').get_by_text('SOAP',exact=True).last.click();p.locator('.ned figure.nink').first.wait_for()
  assert p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML)")==ink and p.locator('.ned').get_attribute('contenteditable')=='true'
  # the cursor goes to the next line after a section: under the writing, and in the space above the next heading
