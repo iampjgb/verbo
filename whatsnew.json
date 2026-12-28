@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-347-journal",
+  "date": "2026-12-29",
+  "title": "A calmer Journal",
+  "items": [
+   "Journal has no lines between entries, in the list and in the cards"
+  ]
+ },
+ {
   "v": "v3-proto-346-offline-audio",
   "date": "2026-12-29",
   "title": "Saved Bible audio can jump to a verse offline",
