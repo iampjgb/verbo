@@ -27,7 +27,7 @@ def init(b,theme='dark',width=390,fresh=False):
  p.add_init_script(f"localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');"+('' if fresh else "if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',JSON.stringify({book:'John',ch:3,v:1}));if(!localStorage.getItem('verbo-reading-plans'))localStorage.setItem('verbo-reading-plans',JSON.stringify([{id:'john21',start:'2026-12-19',read:{'John.1':'2026-12-19','John.2':'2026-12-20'},remind:{on:true,time:'07:00'}}]));"))
  # a restore first asks what to bring back; the tests say everything, unless they set __qaPick
  p.add_init_script("setInterval(()=>{const d=document.querySelector('.sheet[aria-label=\"Restore this backup?\"]'),w=window.__qaPick===undefined?'Restore everything':window.__qaPick;if(d&&w)[...d.querySelectorAll('button')].filter(b=>b.innerText.trim()===w).forEach(b=>b.click())},100)")
- p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready')
+ p.goto(URL,wait_until='domcontentloaded');p.locator('.hqx .hqc').wait_for();p.locator('.hqtab').first.wait_for();p.evaluate('document.fonts.ready');p.wait_for_function('window.__vbApp&&__vbApp.state.notesReady')
  return c,p
 def reloadhome(p):
  p.reload(wait_until='domcontentloaded')
