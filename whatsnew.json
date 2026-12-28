@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-328-rub",
+  "date": "2026-12-28",
+  "title": "The eraser takes only what you rub",
+  "items": [
+   "The eraser now always takes away only what you rub, in the Margin Bible, in Drawing and in handwriting in notes. There is nothing to choose. To delete a whole shape in the Margin Bible, tap it with the hand, then tap the bin",
+   "The thickness of your pen is back where you can see it: five lines to choose from, under the colors. Tap the one in use for any thickness",
+   "Each pen in the bar has a small label with its line, as thick as it writes",
+   "Drawing and handwriting in notes now have all the colors too. Tap the color in use to see them",
+   "Fixed: the Margin Bible page could slide up a little by itself"
+  ]
+ },
+ {
   "v": "v3-proto-327-page",
   "date": "2026-12-28",
   "title": "Your own page in the Margin Bible",
