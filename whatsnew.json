@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-331-notebook",
+  "date": "2026-12-28",
+  "title": "Your notes as an open notebook, on a tablet",
+  "items": [
+   "New on tablets: open a note or devotion and tap the open book at the top. Held sideways you see the left and right page, held upright one page. The menu and the list are out of the way",
+   "Leather cover, lined paper, a ribbon, and pages that turn. Swipe to turn a page, or tap the numbers at the bottom. After the last page comes the next note",
+   "Type or write by hand on the same lines. What you write by hand keeps its place on the page",
+   "The three lines at the top show all your notes, and start a new page. The tools at the side fold away. In the Dark theme the paper is dark",
+   "Your notes stay the same. The plain look is still there: tap the three dots, then Plain look"
+  ]
+ },
+ {
   "v": "v3-proto-330-margins",
   "date": "2026-12-28",
   "title": "One card for each chapter, and Remove margin",
