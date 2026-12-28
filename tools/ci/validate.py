@@ -49,6 +49,8 @@ assert version.startswith('v3-'), version
 notes = json.loads((ROOT / 'whatsnew.json').read_text(encoding='utf-8'))
 assert notes['versions'][0]['v'] == version, 'Release notes and service worker versions differ'
 manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
+tablet = json.loads((ROOT / 'manifest-tablet.webmanifest').read_text(encoding='utf-8'))
+assert manifest.get('orientation') == 'portrait' and dict(manifest, orientation=None) == dict(tablet, orientation=None) and 'orientation' not in tablet, 'The two manifests may only differ in orientation'
 assert manifest['start_url'].startswith('./') and manifest['scope'] == './', 'PWA must stay inside /v3/'
 checked_asset(manifest['start_url'])
 for icon in manifest['icons']:

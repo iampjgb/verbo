@@ -2,6 +2,19 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-330-margins",
+  "date": "2026-12-28",
+  "title": "One card for each chapter, and Remove margin",
+  "items": [
+   "The Margins list in Journal shows a chapter once for each Bible version. If you wrote in it with more than one font or size, the card opens the newest, and you can show the older pages under it. Nothing was deleted",
+   "New: filter the list by version, book and chapter",
+   "From now on a chapter has one page to write on. Its font, size, spacing and center margin stay as they are until you remove its margin, so Start a clean copy is gone",
+   "New: Remove margin, for one chapter in one Bible version. Tap the three dots on its card in Margins, or go to the end of Page and margins. It waits in Recently deleted for 30 days, and you can bring it back",
+   "Each chapter now keeps its own margin side and widths. A new chapter starts with the ones you used last",
+   "On a phone, Verbo on the Home Screen is set to stay upright. If your phone still turns it, the layout for sideways is there. Tablets turn as before"
+  ]
+ },
+ {
   "v": "v3-proto-329-turn",
   "date": "2026-12-28",
   "title": "Turn your phone sideways",
