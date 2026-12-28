@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-340-notebooks",
+  "date": "2026-12-28",
+  "title": "Separate notebooks",
+  "items": [
+   "Each main folder in Journal is its own notebook, like Sermons or Prayer. Notes in no folder are in My notebook",
+   "Each notebook can have its own cover and usual paper. In a note with the notebook look, choose More, then Cover and paper",
+   "Swiping and the Pages list stay inside the notebook, and a new page starts there"
+  ]
+ },
+ {
   "v": "v3-proto-339-three",
   "date": "2026-12-28",
   "title": "A test for three pages",
