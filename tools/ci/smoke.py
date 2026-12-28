@@ -488,6 +488,23 @@ with sync_playwright() as pw:
  st=lambda:p.evaluate("()=>__vbApp._nedDraw.strokes.length");drag(60,150,300,170);bar('Shapes').click();p.locator('.ndraw-host .mb-pan').get_by_role('button',name='Arrow',exact=True).click();drag(80,220,280,320);assert st()==3
  bar('Eraser').click();drag(180,262,180,278);assert st()==1,st();bar('Undo stroke').click();assert st()==3;p.get_by_role('button',name='Done',exact=True).last.click();p.locator('.ned figure.ndraw svg').wait_for();assert p.locator('.ned figure.ndraw svg path').count()==3
  print('One writing bar: pens stay, seven shapes, whole or part, Drawing the same',flush=True);c.close()
+ # The look of a Margin Bible page: old writing stays, a mark locks the look, a clean copy is a page of its own, each margin has its width, a shape takes any color and width
+ print('Page look: old copy kept, locked by a mark, clean copy, own margins, shape color and width')
+ c,p=init(b,'white',390);p.evaluate("localStorage.setItem('verbo-mb',JSON.stringify({side:'right',mw:150,size:'l',set:1}))");p.evaluate("__vbApp.openPassage('Daniel',5)");p.wait_for_timeout(900);p.evaluate("__vbApp.mbOpen()");mbk=lambda:p.evaluate("[__vbApp._mb.rkey,__vbApp._mb.locked()]")
+ p.wait_for_function("__vbApp._mb&&__vbApp._mb.rkey");assert mbk()==['mb/BSB/l/26/5',False],mbk()
+ p.evaluate("(()=>{const m=__vbApp._mb,o=m.pg[0];m.put(o,[{i:'aa1',t:'pen',c:'blue',w:2,p:[20,200,60,220]}],[]);return m.flush()})()");lines=p.evaluate("JSON.stringify(__vbApp._mb.rec.lines)")
+ p.evaluate("(()=>{const m=__vbApp._mb;m.pref({f:1,fs:22,ls:200});m.go('Daniel',6)})()");p.wait_for_function("(__vbApp._mb.rkey||'')=='mb/BSB/f1-22-200/26/6'")
+ p.evaluate("__vbApp._mb.go('Daniel',5)");p.wait_for_function("(__vbApp._mb.rkey||'')=='mb/BSB/l/26/5'");assert lines==p.evaluate("JSON.stringify(__vbApp._mb.rec.lines)") and mbk()[1]
+ pan=p.locator('.mb-pan');p.evaluate("__vbApp._mb.panel('set')");assert p.locator('.mb-lk').count()==1 and pan.get_by_role('slider',name='Text size').count()==0
+ pan.get_by_role('button',name='Start a clean copy').click();pan.get_by_role('button',name='Atkinson',exact=True).click();p.wait_for_function("(__vbApp._mb.rkey||'')=='mb/BSB/f6-20-162/26/5'");assert not mbk()[1] and p.locator('.mb-cps button').count()==1
+ sl=pan.get_by_role('slider',name='Text size');sl.focus();p.keyboard.press('ArrowRight');p.wait_for_function("(__vbApp._mb.rkey||'')=='mb/BSB/f6-21-162/26/5'")
+ p.locator('.mb-cps button').first.click();p.wait_for_function("(__vbApp._mb.rkey||'')=='mb/BSB/l/26/5'");assert p.evaluate("__vbApp._mb.rec.ink.flat().length")==1
+ pan.get_by_role('button',name='Both').click();pan.get_by_role('slider',name='Left margin').focus();p.keyboard.press('Home');p.wait_for_function("__vbApp._mb.L==60&&__vbApp._mb.Rr==150")
+ pan.get_by_role('switch',name='I write with my left hand').click();assert p.locator('.mb.lefty').count()==1;p.evaluate("__vbApp._mb.panel(null)")
+ p.evaluate("(()=>{const m=__vbApp._mb,o=m.pg[0];m.put(o,[{i:'sh1',t:'pen',k:'circle',c:'blue',w:2,p:[20,200,90,270]}],m.rec.ink[0]);m.choose(o,'sh1')})()");fb=p.locator('.mb-fb');shp=lambda:p.evaluate("__vbApp._mb.rec.ink[0].map(s=>[s.c,s.w])")
+ fb.get_by_role('button',name='Color',exact=True).click();fb.locator('.mb-pg9 button').nth(13).click();assert shp()[0][0].startswith('#'),shp()
+ fb.get_by_role('button',name='Back').click();fb.get_by_role('button',name='Thickness').click();fb.get_by_role('slider').focus();p.keyboard.press('End');assert shp()[0][1]==9,shp()
+ fb.get_by_role('button',name='Back').click();fb.get_by_role('button',name='Delete').click();assert shp()==[] and p.locator('.mb-fr').count()==0;p.context.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))

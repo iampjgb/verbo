@@ -76,6 +76,12 @@ csp.check(html)
 names = re.findall(r'^(?:async )?function (\w+)\(', html, re.M)
 twice = sorted({n for n in names if names.count(n) > 1})
 assert not twice, f'Functions defined twice in index.html: {twice}'
+# the same inside a class (get and set of one name are a pair, not a clash)
+for m in re.finditer(r'^class (\w+)[^\n]*\{\s*$', html, re.M):
+    body = html[m.end():html.index('\n}', m.end())]
+    names = re.findall(r'^  (?:async |static )*([A-Za-z_$][\w$]*)\([^\n]*?\)\s*\{', body, re.M)
+    twice = sorted({n for n in names if names.count(n) > 1 and n not in ('if', 'for', 'while', 'switch', 'catch')})
+    assert not twice, f'Methods defined twice in class {m.group(1)}: {twice}'
 parser = InlineScripts()
 parser.feed(html)
 assert parser.scripts, 'No inline app scripts parsed'
