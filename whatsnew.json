@@ -8,8 +8,10 @@
   "items": [
    "The writing tools now look like the real things: a fine pen, a pen with a grip, a bold marker, a pencil, a highlighter, a ruler for underline and an eraser",
    "The tool you use rises out of the bar. Its tip and body show the color, and a thicker line has a wider tip",
+   "New: a row of colors above the tools, with a ring around the color in use. Tap a color to change to it, or tap the one in use for more colors. On a phone the row leaves while you write, and a small dot brings it back",
    "The panel of a pen shows the real line it draws, at its real thickness",
-   "The same tools are in the Margin Bible, in notes and in Drawing, and they follow your theme"
+   "The same tools are in the Margin Bible, in notes and in Drawing, and they follow your theme",
+   "Fixed: the full color palette no longer runs off the right side of a phone"
   ]
  },
  {

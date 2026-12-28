@@ -472,6 +472,9 @@ with sync_playwright() as pw:
  def drag(x,y,x2,y2):p.mouse.move(x,y);p.mouse.down();p.mouse.move((x+x2)/2,(y+y2)/2,steps=4);p.mouse.move(x2,y2,steps=4);p.mouse.up();p.wait_for_timeout(120)
  p.evaluate("__vbApp.openPassage('Daniel',5)");p.locator('.rscroll [data-v="5"]').first.wait_for();p.evaluate("__vbApp.mbOpen()");p.get_by_text('Start writing').click();bar('Shapes').wait_for();r=p.locator('.mb-l').nth(3).bounding_box();x,y=r['x']+30,r['y']+30
  assert bar('Pen').count()==3 and all(e.is_visible() for e in bar('Pen').all());drag(x,y,x+140,y+4)
+ # the color row: the color in use has a ring, a tap changes it, it leaves while writing and a dot brings it back
+ row=lambda:p.locator('.mb-cr button');assert row().count()==1 and row().get_attribute('aria-label').startswith('Colors, now');row().click();assert row().count()==6 and p.locator('.mb-cr [aria-pressed="true"]').count()==1
+ p.locator('.mb-cr').get_by_role('button',name='Green',exact=True).click();assert p.locator('.mb-cr [aria-pressed="true"]').get_attribute('aria-label').startswith('Green, in use');p.locator('.mb-cr [aria-pressed="true"]').click();p.get_by_text('Pen color').wait_for();b0=p.locator('.mb-pan').bounding_box();assert b0['x']>=0 and b0['x']+b0['width']<=390,b0;p.locator('.mb-pan').get_by_role('button',name='Done').click()
  for i,(n,k) in enumerate((('Line','line'),('Arrow','arrow'),('Two ways','dbl'),('Box','box'),('Circle','circle'),('Triangle','tri'),('Bracket','brack'))):
   bar('Shapes').click();p.locator('.mb-pan').get_by_role('button',name=n,exact=True).click();assert bar('Pen').count()==3 and bar('Shapes').get_attribute('aria-label')=='Shapes, now '+n;drag(x,y+30+i*48,x+140,y+66+i*48);assert ink()[-1]==k,(n,ink())
  bar('Eraser').click();drag(x+70,y+165,x+70,y+180);assert 'box' not in ink() and len(ink())==7,ink()
