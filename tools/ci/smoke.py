@@ -817,6 +817,28 @@ with sync_playwright() as pw:
  p.evaluate('window.__qaQuota=false');p.wait_for_function(hl+".includes('John 3:20')",timeout=20000)
  print('Two windows keep both highlights; a full phone says so and saves later',flush=True)
  c.close()
+ # Wide screens: every tool of a verse is in view in Study
+ c=b.new_context(viewport={'width':1363,'height':936},service_workers='block',reduced_motion='reduce');p=c.new_page();p.goto(URL);p.wait_for_function("window.__vbApp&&__vbApp.state.notesReady");p.evaluate("__vbApp.openPassage('John',3,1)");p.wait_for_timeout(900);p.evaluate("__vbApp.setState({studyV:1,studyScope:'verse',overlay:'study'})");p.get_by_role('toolbar',name='Verse tools').wait_for();p.wait_for_timeout(500)
+ r=p.evaluate("()=>{const e=document.querySelector('[aria-label=\"Verse tools\"]'),b=e.getBoundingClientRect();return [e.scrollWidth<=e.clientWidth+1,[...e.querySelectorAll('.chip')].every(x=>x.getBoundingClientRect().right<=b.right),new Set([...e.querySelectorAll('.chip')].map(x=>Math.round(x.getBoundingClientRect().top))).size]}");assert r==[True,True,1],r;c.close()
+ # Notes in two windows: an old list never undoes a newer note or brings back a deleted one, and the same note changed twice keeps both
+ def twOpen(q,i): q.evaluate("async i=>{const a=__vbApp;a.goTab('notes');await new Promise(r=>setTimeout(r,400));a.push('note',{edit:Object.assign({},a.state.notes.find(n=>n.id===i))})}",i);q.wait_for_function("i=>__vbApp.nedLive()&&__vbApp.state.edit.id===i",arg=i);q.wait_for_timeout(300)
+ def twWrite(q,x): q.evaluate("async x=>{const a=__vbApp;a._nedEl.innerHTML='<p>'+x+'</p>';await a.nedSave(false)}",x)
+ def twOut(q): q.evaluate("async()=>{await __vbApp.nedSave(true);__vbApp.back()}");q.wait_for_timeout(500)
+ def twGot(p): return p.evaluate("()=>new Promise(r=>{const q=indexedDB.open('verbo-lib');q.onsuccess=()=>{const m=q.result.transaction('meta').objectStore('meta'),a=m.get('notes'),t=m.get('ntrash');t.onsuccess=()=>{r([Object.fromEntries(a.result.map(n=>[n.id,n.body])),(t.result||[]).map(n=>n.id)]);q.result.close()}}})")
+ for asleep in (False,True):
+  c,p=init(b);p.evaluate("()=>new Promise(r=>__vbApp.setState({notes:['A','B','C','D'].map(i=>({id:i,kind:'note',title:i,ref:'',book:'Other',tags:[],html:'<p>old '+i+'</p>',body:'old '+i,createdAt:1e12,updatedAt:1e12}))},r))");p.wait_for_timeout(900)
+  p2=c.new_page();p2.set_default_timeout(12000);p2.on('pageerror',lambda e:page_errors.append(str(e)));p2.goto(URL,wait_until='domcontentloaded');p2.wait_for_function("window.__vbApp&&__vbApp.state.notesReady&&__vbApp.state.notes.length===4&&__vbApp._luLoaded");p2.wait_for_timeout(500)
+  if asleep: p2.evaluate("()=>{__vbApp._nBC2.onmessage=null}")
+  twOpen(p2,'D');twOpen(p,'A');twWrite(p,'new A');twOut(p);p.evaluate("__vbApp.setState({notes:__vbApp.state.notes.filter(n=>n.id!=='C'),ntrash:[Object.assign({},__vbApp.state.notes.find(n=>n.id==='C'),{deletedAt:Date.now()})]})");p.wait_for_timeout(700)
+  twOut(p2);twOpen(p2,'B');twWrite(p2,'new B');twOut(p2);g=twGot(p);assert g==[{'A':'new A','B':'new B','D':'old D'},['C']],(asleep,g)
+  p.wait_for_function("__vbApp.state.notes.some(n=>n.body==='new B')");p2.wait_for_function("__vbApp.state.notes.length===3&&__vbApp.state.notes.some(n=>n.body==='new A')")
+  p.evaluate("()=>{const a=__vbApp;a.setState({notes:a.state.notes.map(n=>n.id==='A'?Object.assign({},n,{body:'A at once',updatedAt:Date.now()}):n)})}");p2.evaluate("()=>{const a=__vbApp;a.setState({notes:a.state.notes.map(n=>n.id==='B'?Object.assign({},n,{body:'B at once',updatedAt:Date.now()}):n)})}");p.wait_for_timeout(900);g=twGot(p);assert g[0]=={'A':'A at once','B':'B at once','D':'old D'},g
+  twOpen(p,'D');twOpen(p2,'D');twWrite(p,'left words');twWrite(p2,'right words');p2.get_by_text('That version is kept').first.wait_for();twWrite(p,'left words again');twOut(p);twOut(p2);p.wait_for_timeout(500);g=twGot(p)[0];assert sorted([g['D'],g['D-c']])==['left words again','right words'] and len(g)==4,g
+  # each window has its own unsaved draft: one left by a window that closed comes back, one of a window that is open is left alone
+  p.evaluate("()=>{const d=(i,x)=>JSON.stringify({e:{id:i,title:'',kind:'note',book:'Other',ref:'',tags:[]},html:'<p>'+x+'</p>',body:x,at:Date.now()+5000});localStorage.setItem('vb-nd-gone',d('A','draft A'));localStorage.setItem('verbo-ned-draft',d('E','draft E'));localStorage.setItem(sessionStorage.getItem('vb-nd'),d('B','not yet'))}")
+  p2.reload(wait_until='domcontentloaded');p2.wait_for_function("window.__vbApp&&__vbApp.state.notesReady&&__vbApp._luLoaded");p2.wait_for_timeout(500);g=twGot(p)[0];assert (g['A'],g['E'],g['B'])==('draft A','draft E','B at once'),g;assert p.evaluate("[Object.keys(localStorage).filter(k=>/vb-nd-gone|ned-draft/.test(k)).length,!!localStorage.getItem(sessionStorage.getItem('vb-nd'))].join()")=='0,true'
+  c.close()
+ print('Notes in two windows: nothing undone, nothing back from the bin, both versions kept, own drafts',flush=True)
  # Lists open the bottom drawer first (drawers.py). GitHub runs those beside this file; on its own, this file runs everything.
  if '--without-drawers' not in sys.argv: drawers.run(b)
  # Each book shows its Hebrew or Greek name, the passage field finds a book by it, and the speaker says it.
