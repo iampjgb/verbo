@@ -2,13 +2,11 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
-  "v": "v3-proto-347-feedback",
+  "v": "v3-proto-347-journal",
   "date": "2026-12-29",
-  "title": "Send feedback from inside Verbo",
+  "title": "A calmer Journal",
   "items": [
-   "Send feedback in the menu: tell what went wrong, or share an idea. You see what is sent before you send it, and your notes are never included",
-   "Without internet, your message waits and goes out later",
-   "Journal has no lines between entries"
+   "Journal has no lines between entries, in the list and in the cards"
   ]
  },
  {

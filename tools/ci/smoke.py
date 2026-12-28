@@ -822,6 +822,10 @@ with sync_playwright() as pw:
  p.evaluate('window.__qaQuota=false');p.wait_for_function(hl+".includes('John 3:20')",timeout=20000)
  print('Two windows keep both highlights; a full phone says so and saves later',flush=True)
  c.close()
+ # Without a form nothing of the feedback shows, not even on the Privacy page
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');c.route('**/v3/',lambda r:r.fulfill(body=re.sub(r'const FB_FORM = [^\n]*','const FB_FORM = {form:""};',(ROOT/'index.html').read_text(encoding='utf-8')),content_type='text/html; charset=utf-8'));p=c.new_page();p.goto(URL);p.wait_for_function("window.__vbApp&&__vbApp.state.notesReady")
+ for j in ("__vbApp.setState({overlay:'menu'})","__vbApp.setState({overlay:'settings'})","__vbApp.setState({overlay:null});__vbApp.push('about')","__vbApp.push('privacy')"): p.evaluate(j);p.wait_for_timeout(500);assert 'feedback' not in p.evaluate("document.body.innerText").lower().replace('light tap feedback',''),j
+ c.close()
  # Send feedback: shown first, sent to the form, kept while offline, and no line between Journal entries
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');sent=[];c.route('https://docs.google.com/**',lambda r:(sent.append((r.request.url,r.request.post_data)),r.fulfill(status=200,body='ok'))[1])
  c.route('**/v3/',lambda r:r.fulfill(body=re.sub(r'const FB_FORM = [^\n]*','const FB_FORM = {form:"QA",kind:"1",msg:"2",info:"3"};',(ROOT/'index.html').read_text(encoding='utf-8')),content_type='text/html; charset=utf-8'))
