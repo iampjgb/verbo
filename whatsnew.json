@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-342-find-handwriting",
+  "date": "2026-12-28",
+  "title": "Find your handwriting in Search",
+  "items": [
+   "Add words to handwriting or a drawing in a note, and Search finds it with a picture of the writing. In the note, tap the three dots, then Words for handwriting",
+   "It works in Margin Bible too: open Page and margins, then Words for handwriting",
+   "Search now finds the notes you typed in Margin Bible",
+   "With the Bible and Study side by side, Study keeps the right verse after a quick note, also when the phone or tablet is slow"
+  ]
+ },
+ {
   "v": "v3-proto-341-shelf",
   "date": "2026-12-28",
   "title": "A shelf for your notebooks",
