@@ -822,6 +822,15 @@ with sync_playwright() as pw:
  p.evaluate('window.__qaQuota=false');p.wait_for_function(hl+".includes('John 3:20')",timeout=20000)
  print('Two windows keep both highlights; a full phone says so and saves later',flush=True)
  c.close()
+ # Send feedback: shown first, sent to the form, kept while offline, and no line between Journal entries
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');sent=[];c.route('https://docs.google.com/**',lambda r:(sent.append((r.request.url,r.request.post_data)),r.fulfill(status=200,body='ok'))[1])
+ c.route('**/v3/',lambda r:r.fulfill(body=re.sub(r'const FB_FORM = [^\n]*','const FB_FORM = {form:"QA",kind:"1",msg:"2",info:"3"};',(ROOT/'index.html').read_text(encoding='utf-8')),content_type='text/html; charset=utf-8'))
+ p=c.new_page();p.goto(URL);p.wait_for_function("window.__vbApp&&__vbApp.state.notesReady");p.evaluate("()=>new Promise(r=>__vbApp.setState({overlay:'menu',notes:['Secret one','Secret two'].map((x,i)=>({id:'s'+i,kind:'note',title:x,ref:'',book:'Other',tags:[],html:'<p>x</p>',body:'x',createdAt:Date.now(),updatedAt:Date.now()}))},r))")
+ p.get_by_role('button',name='Send feedback').click();snd=p.get_by_role('button',name='Send',exact=True);snd.wait_for();assert snd.is_disabled();p.get_by_label('What went wrong?').fill('It stopped & went back');shown=p.locator('.fbi p').text_content();snd.click();p.get_by_text('Sent. Thank you!').first.wait_for()
+ d=__import__('urllib.parse',fromlist=['x']).parse_qs(sent[0][1]);assert sent[0][0].endswith('/e/QA/formResponse') and d['entry.1']==['Problem'] and d['entry.2']==['It stopped & went back'] and d['entry.3'][0].startswith(shown) and 'Secret' not in sent[0][1],sent
+ c.set_offline(True);p.evaluate("__vbApp.fbOpen()");p.get_by_role('button',name='Idea',exact=True).click();p.get_by_label('What would make Verbo better?').fill('More');snd.click();p.get_by_text('It is sent when you have internet').first.wait_for();assert len(sent)==1;c.set_offline(False);p.wait_for_function("!localStorage.getItem('vb-fbq')");assert len(sent)==2 and 'entry.1=Idea' in sent[1][1]
+ for v in ('list','cards'): p.evaluate("v=>{__vbApp.goTab('notes');__vbApp.jnGo('nt');__vbApp.jnSetV({v})}",v);p.wait_for_timeout(500);assert p.evaluate("[...document.querySelectorAll('.jnr,.dvrow')].length>1&&[...document.querySelectorAll('.jnr,.dvrow')].every(e=>{const s=getComputedStyle(e);return s.borderTopWidth==='0px'&&s.boxShadow==='none'})"),v
+ c.close()
  # Saved Bible audio: a readable copy that matches its checksum is kept, a changed one never is, and an older plain copy is replaced once it is played with internet
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block');au={'x':b'ID3 the right recording','ok':True};asked=[];_crc=lambda:'%08x'%__import__('zlib').crc32(b'ID3 the right recording')
  c.route('https://openbible.com/**',lambda r:r.fulfill(status=200,headers={'content-type':'audio/mpeg'},body=b'plain'));c.route('**/data/audio/crc1.json',lambda r:r.fulfill(json={'H':[_crc()*150]*66,'S':[_crc()*150]*66}))
