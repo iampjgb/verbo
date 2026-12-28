@@ -581,6 +581,7 @@ with sync_playwright() as pw:
  p.wait_for_function("()=>!!document.activeElement.closest('.vbar')");p.keyboard.press('Escape');p.wait_for_function("()=>document.activeElement.matches('.verse [role=button]')");assert on()==v,(on(),v)
  # Escape closes a drawer of a note and leaves the note open
  p.get_by_role('navigation',name='Main').last.get_by_role('button',name=re.compile('^Journal')).click();p.locator('.fab:visible').click();p.locator('.vri').filter(has_text='Note').first.click();d=p.locator('.ned-date');d.wait_for()
+ p.wait_for_timeout(700) # a new note takes the focus for its own text first
  d.focus();p.keyboard.press('Enter');p.get_by_role('dialog',name='Note date').wait_for();p.keyboard.press('Escape');p.get_by_role('dialog',name='Note date').wait_for(state='detached');assert d.is_visible();c.close()
  print('Accessibility: focus, Escape and tap areas passed',flush=True)
  # A verse stays on the screen when the chapter before it (here in another book's file) arrives late, also where the browser does not keep the place by itself (iPhone).
