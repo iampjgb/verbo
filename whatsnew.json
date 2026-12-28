@@ -2,6 +2,21 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-327-page",
+  "date": "2026-12-28",
+  "title": "Your own page in the Margin Bible",
+  "items": [
+   "Choose from ten fonts for the page. Tap the Bible's name at the top to find it",
+   "Drag to set the text size and the line spacing, and see the page change as you drag",
+   "The left and the right margin now have their own width",
+   "After your first mark in a chapter, its font, size and spacing are locked, so your marks stay beside the words. Delete the marks to unlock it, or start a clean copy in another look. Your copies are listed, and you can go from one to the other",
+   "Pages you already wrote on are not changed. They open in the look you wrote them in",
+   "New: I write with my left hand. The tools turn around and the margin moves to the left",
+   "Tap a shape, then its color, to choose from all the colors. Tap its line to drag it thinner or thicker. The same works for handwriting you select",
+   "Fixed: on an iPhone the turn handle could stay on the page after the shape was deleted"
+  ]
+ },
+ {
   "v": "v3-proto-326-pens",
   "date": "2026-12-28",
   "title": "Tools that look real",
