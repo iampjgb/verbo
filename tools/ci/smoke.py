@@ -410,8 +410,7 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Eraser').click();p.locator('.ned figure.nink').first.scroll_into_view_if_needed();r=p.locator('.ned figure.nink').first.bounding_box()
  def rubit(): p.mouse.move(r['x']+300,r['y']+4);p.mouse.down();p.mouse.move(r['x']+300,r['y']+48,steps=12);p.mouse.up()
  cuts=lambda:p.evaluate("document.querySelector('.ned figure.nink svg>g:last-of-type').querySelectorAll('path').length");n0=cuts();rubit();assert inks()==[2,0,1,0] and cuts()==n0+1,(inks(),n0,cuts());p.get_by_role('button',name='Undo',exact=True).click();assert cuts()==n0
- p.get_by_role('button',name='Eraser').click();p.locator('.inkh .mb-pan').get_by_role('button',name='Whole line or shape').click();p.get_by_role('button',name='Eraser').click();rubit();assert inks()==[1,0,1,0],inks()
- p.get_by_role('button',name='Shapes').click();p.get_by_role('button',name='Circle').click();stroke(2,240);assert inks()==[1,0,2,0],inks()
+ p.get_by_role('button',name='Shapes').click();p.get_by_role('button',name='Circle').click();stroke(2,240);assert inks()==[2,0,2,0],inks()
  ink=p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML).filter(Boolean)");p.get_by_role('button',name='Finish').click();p.locator('.ned').wait_for(state='detached');p.wait_for_timeout(500)
  p.reload(wait_until='domcontentloaded');p.locator('.navb').first.wait_for();p.locator('.navb',has_text='Journal').click();p.locator('.scroll').get_by_text('SOAP',exact=True).last.click();p.locator('.ned figure.nink').first.wait_for()
  assert p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML)")==ink and p.locator('.ned').get_attribute('contenteditable')=='true'
@@ -469,7 +468,7 @@ with sync_playwright() as pw:
  assert m==[['1\u20133','24\u201325'],True],m
  assert 'gone' in p.evaluate("()=>__vbApp._mb.fns().join.toString()"),'mbJoin must merge margin pages'
  print('Joined verses: one piece in Compare, each verse once',flush=True);c.close()
- # One writing bar: on a phone the pens stay when a shape is chosen, every shape draws, the eraser takes a whole shape or a part, several go at once; Drawing has the same bar
+ # One writing bar: on a phone the pens stay when a shape is chosen, every shape draws, the eraser takes only what it rubs; Drawing has the same bar
  c,p=init(b)
  bar=lambda n:p.locator('.mb-wb').get_by_role('button',name=re.compile('^'+n));ink=lambda:p.evaluate("()=>__vbApp._mb.rec.ink.flat().map(s=>s.k||s.t)")
  def drag(x,y,x2,y2):p.mouse.move(x,y);p.mouse.down();p.mouse.move((x+x2)/2,(y+y2)/2,steps=4);p.mouse.move(x2,y2,steps=4);p.mouse.up();p.wait_for_timeout(120)
@@ -481,17 +480,16 @@ with sync_playwright() as pw:
  p.locator('.mb-cr').get_by_role('button',name='Green',exact=True).click();assert p.locator('.mb-cr .crc [aria-pressed="true"]').get_attribute('aria-label').startswith('Green, in use');p.locator('.mb-cr .crc [aria-pressed="true"]').click();p.get_by_text('Pen color').wait_for();b0=p.locator('.mb-pan').bounding_box();assert b0['x']>=0 and b0['x']+b0['width']<=390,b0;p.locator('.mb-pan').get_by_role('button',name='Done').click()
  for i,(n,k) in enumerate((('Line','line'),('Arrow','arrow'),('Two ways','dbl'),('Box','box'),('Circle','circle'),('Triangle','tri'),('Bracket','brack'))):
   bar('Shapes').click();p.locator('.mb-pan').get_by_role('button',name=n,exact=True).click();assert bar('Pen').count()==3 and bar('Shapes').get_attribute('aria-label')=='Shapes, now '+n;drag(x,y+30+i*48,x+140,y+66+i*48);assert ink()[-1]==k,(n,ink())
- bar('Eraser').click();bar('Eraser').click();assert p.locator('.mb-pan').get_by_role('button',name='Only what I rub').get_attribute('aria-pressed')=='true';p.locator('.mb-pan').get_by_role('button',name='Whole line or shape').click();bar('Eraser').click();drag(x+70,y+165,x+70,y+180);assert 'box' not in ink() and len(ink())==7,ink()
- bar('Undo').click();assert 'box' in ink();p.locator('.mb-msg').get_by_role('button',name='Redo').click();assert 'box' not in ink()
- bar('Eraser').click();p.locator('.mb-pan').get_by_role('button',name='Only what I rub').click();bar('Eraser').click();drag(x+70,y-8,x+70,y+12);assert ink().count('pen')==2,ink()
+ bar('Eraser').click();drag(x+70,y+165,x+70,y+180);assert 'box' not in ink() and ink().count('pen')==3,ink();bar('Undo').click();assert 'box' in ink() and len(ink())==8,ink()
+ drag(x+70,y-8,x+70,y+12);assert ink().count('pen')==2 and len(ink())==9,ink();bar('Eraser').click();assert p.locator('.mb-pan').get_by_text('Whole line').count()==0;bar('Eraser').click()
  bar('Eraser').click();p.locator('.mb-pan').get_by_role('button',name=re.compile('^Clear')).click();p.locator('.mb-pan').get_by_role('button',name=re.compile('^Tap again')).click();assert ink()==[]
  # the tool in use stands higher than the others, and every tool is drawn
  y=lambda n:p.locator('.mb-wb .tl').nth(n).locator('.mb-tl3').bounding_box()['y'];bar('Pen').nth(1).click();p.wait_for_timeout(300);assert y(0)-y(1)>10 and abs(y(0)-y(2))<1,(y(0),y(1),y(2));assert p.locator('.mb-wb .tl .mb-tl3').count()==7
- bar('Undo').click();assert len(ink())==8;p.evaluate("__vbApp.goTab('notes')");p.locator('.mb').wait_for(state='detached')
+ bar('Undo').click();assert len(ink())==9;p.evaluate("__vbApp.goTab('notes')");p.locator('.mb').wait_for(state='detached')
  p.get_by_role('button',name='New',exact=True).last.click();p.get_by_text('Note',exact=True).last.click();p.locator('.ned').wait_for();p.get_by_role('button',name='Draw or write by hand').click();p.locator('.ndraw-host .mb-wb').wait_for()
  st=lambda:p.evaluate("()=>__vbApp._nedDraw.strokes.length");drag(60,150,300,170);bar('Shapes').click();p.locator('.ndraw-host .mb-pan').get_by_role('button',name='Arrow',exact=True).click();drag(80,220,280,320);assert st()==3
- bar('Eraser').click();bar('Eraser').click();p.locator('.ndraw-host .mb-pan').get_by_role('button',name='Whole line or shape').click();bar('Eraser').click();drag(180,262,180,278);assert st()==1,st();bar('Undo stroke').click();assert st()==3;p.get_by_role('button',name='Done',exact=True).last.click();p.locator('.ned figure.ndraw svg').wait_for();assert p.locator('.ned figure.ndraw svg path').count()==3
- print('One writing bar: pens stay, seven shapes, whole or part, Drawing the same',flush=True);c.close()
+ bar('Eraser').click();drag(180,262,180,278);assert p.evaluate("__vbApp._nedDraw.strokes.map(s=>s.t).join()")=='pen,pen,pen,eraser';bar('Undo stroke').click();assert st()==3;p.get_by_role('button',name='Done',exact=True).last.click();p.locator('.ned figure.ndraw svg').wait_for();assert p.locator('.ned figure.ndraw svg path').count()==3
+ print('One writing bar: pens stay, seven shapes, rubbing out, Drawing the same',flush=True);c.close()
  # The look of a Margin Bible page: old writing stays, a mark locks the look, a clean copy is a page of its own, each margin has its width, a shape takes any color and width
  print('Page look: old copy kept, locked by a mark, clean copy, own margins, shape color and width')
  c,p=init(b,'white',390);p.evaluate("localStorage.setItem('verbo-mb',JSON.stringify({side:'right',mw:150,size:'l',set:1}))");p.evaluate("__vbApp.openPassage('Daniel',5)");p.wait_for_timeout(900);p.evaluate("__vbApp.mbOpen()");mbk=lambda:p.evaluate("[__vbApp._mb.rkey,__vbApp._mb.locked()]")
