@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-345-checked-files';
+const VERSION = 'v3-proto-346-offline-audio';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -37,12 +37,19 @@ self.addEventListener('activate', e => {
 });
 // finish saving a copy even if the page closes; a full phone only means there is no saved copy, never an error in the page
 const keep = (e, p) => { const q = p.catch(() => {}); try { e.waitUntil(q); } catch (x) {} };
+// phones ask for a sound in parts, and only jump inside it when they get the part they asked for. A copy that can't be read (opaque) goes out whole
+async function part(hit, range){
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range || ''); if (hit.type === 'opaque' || !m || !(m[1] || m[2])) return hit;
+  const b = await hit.blob(), n = b.size, from = m[1] ? +m[1] : Math.max(0, n - m[2]), to = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1, type = hit.headers.get('content-type') || 'audio/mpeg';
+  if (from >= n || to < from) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+  return new Response(b.slice(from, to + 1, type), { status: 206, headers: { 'Content-Type': type, 'Content-Length': String(to - from + 1), 'Content-Range': 'bytes ' + from + '-' + to + '/' + n, 'Accept-Ranges': 'bytes' } });
+}
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // Bible audio: a chapter saved with Download chapter in focus mode (a locked copy) plays from here, so it works offline; otherwise it streams as usual
   if (url.hostname === 'openbible.com' && url.pathname.indexOf('/audio/') === 0) { if (url.search) return; // asked for straight from the site, so the phone can jump inside it
-     e.respondWith(caches.open('verbo-audio-opq').then(c => c.match(url.origin + url.pathname)).then(hit => hit || fetch(req)).catch(() => fetch(req))); return; }
+     e.respondWith(caches.open('verbo-audio-opq').then(c => c.match(url.origin + url.pathname)).then(hit => hit ? part(hit, req.headers.get('range')) : fetch(req)).catch(() => fetch(req))); return; }
   if (url.origin !== location.origin) return;
   if (url.pathname.includes('/data/')) {
     e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) keep(e, c.put(req, r.clone())); return r; }))));

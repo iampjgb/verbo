@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-346-offline-audio",
+  "date": "2026-12-29",
+  "title": "Saved Bible audio can jump to a verse offline",
+  "items": [
+   "Chapters you save with Hays or Souer can now jump to any verse without internet. Memory verses too",
+   "A chapter you saved before is updated the next time you play it with internet",
+   "Gilbert’s saved chapters still play from the start on iPhones, and Verbo now says so"
+  ]
+ },
+ {
   "v": "v3-proto-345-checked-files",
   "date": "2026-12-28",
   "title": "Stricter checks on backups and books",
