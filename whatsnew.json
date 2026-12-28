@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-334-flip",
+  "date": "2026-12-28",
+  "title": "Turning pages is easier",
+  "items": [
+   "In the notebook the page now follows your finger. A short swipe is enough, and if you change your mind, move back and let go",
+   "New: a hand among the pens. While the hand is chosen, your finger turns pages and never writes. Tap a pen to write again",
+   "The next note turns like a page too. After your last page you can start a new one"
+  ]
+ },
+ {
   "v": "v3-proto-333-phone",
   "date": "2026-12-28",
   "title": "The notebook on your phone",
