@@ -66,6 +66,10 @@ assert "'verbo-v3-shell-'" in sw and "'verbo-v3-data-v'" in sw, 'Cache namespace
 for path in ('data/bsb/42.json', 'data/heads.json', 'data/map/base.json', 'data/topics/index.json'):
     checked_asset(path)
     json.loads((ROOT / path).read_text(encoding='utf-8'))
+src = json.loads((ROOT / 'tools/sources.json').read_text(encoding='utf-8'))['data']; have = {x.name for x in (ROOT / 'data').iterdir()}
+said = {json.loads('"' + x.replace("\\'", "'") + '"') for x in re.findall(r"^  \['((?:[^'\\]|\\.)+)', '", html[html.index('const SRCS = ['):html.index('// ---------- notes: quick verse notes')], re.M)}
+assert have == set(src), f'tools/sources.json must name everything in data/: {sorted(have ^ set(src))}'
+assert all(n == 'verbo' or n in said for v in src.values() for n in v), f"Not in About and sources: {sorted({n for v in src.values() for n in v} - said - {'verbo'})}"
 import datalock
 datalock.run()
 import keys

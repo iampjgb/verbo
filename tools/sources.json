@@ -1,0 +1,228 @@
+{
+ "note": "Where every file or folder in data/ comes from. The names are the ones in About and sources (SRCS in index.html), which hold the licence and the credit. \"verbo\" means written or worked out for Verbo. validate.py stops a release when something in data/ is missing here, or a name is not in About. Fingerprints of the files are in ci/datalock.json.",
+ "data": {
+  "adb": [
+   "Ang Dating Biblia (1905)"
+  ],
+  "ark": [
+   "3D ark"
+  ],
+  "asd": [
+   "Biblica® Open Ang Salita ng Diyos"
+  ],
+  "audio": [
+   "bsb-align",
+   "BSB audio recording"
+  ],
+  "books": [
+   "Morning and Evening, C. H. Spurgeon",
+   "Antiquities of the Jews, Josephus",
+   "Wars of the Jews, Josephus"
+  ],
+  "bsb": [
+   "Berean Standard Bible"
+  ],
+  "ceb": [
+   "Biblica® Open Ang Pulong sa Dios™"
+  ],
+  "cm": [
+   "Matthew Henry’s Complete and Concise Commentaries",
+   "Jamieson, Fausset and Brown (1871); Adam Clarke; Albert Barnes, New Testament",
+   "Calvin’s Commentaries; Keil and Delitzsch on the Old Testament",
+   "Catena Aurea",
+   "Spurgeon’s Treasury of David",
+   "Open Translator’s Notes, © 2024 SIL International"
+  ],
+  "conc": [
+   "STEPBible.org, Tyndale House Cambridge",
+   "King James Version",
+   "Strong’s Greek and Hebrew dictionaries"
+  ],
+  "dbt": [
+   "Dictionary of Bible Themes"
+  ],
+  "eas.json": [
+   "Easton’s Bible Dictionary (1897)",
+   "Theographic Bible Metadata, Robert Rouse"
+  ],
+  "embed.json": [
+   "Words of Jesus in red",
+   "Matthew Henry’s Complete and Concise Commentaries",
+   "verbo"
+  ],
+  "emoji1.json": [
+   "Emoji names"
+  ],
+  "fact.json": [
+   "Theographic Bible Metadata, Robert Rouse",
+   "Easton’s Bible Dictionary (1897)"
+  ],
+  "gen": [
+   "Hitchcock’s Bible Names (1874)",
+   "STEPBible.org, Tyndale House Cambridge",
+   "verbo"
+  ],
+  "harmony-moments.json": [
+   "verbo"
+  ],
+  "harmony.json": [
+   "Theographic Bible Metadata, Robert Rouse",
+   "verbo"
+  ],
+  "heads-asd.json": [
+   "Biblica® Open Ang Salita ng Diyos"
+  ],
+  "heads-ceb.json": [
+   "Biblica® Open Ang Pulong sa Dios™"
+  ],
+  "heads-hil.json": [
+   "Biblica® Libre Ang Pulong Sang Dios™"
+  ],
+  "heads.json": [
+   "Berean Standard Bible"
+  ],
+  "hil": [
+   "Biblica® Libre Ang Pulong Sang Dios™"
+  ],
+  "ilo": [
+   "Ti Biblia, Unlocked Literal Bible in Ilocano"
+  ],
+  "ilx": [
+   "STEPBible.org, Tyndale House Cambridge"
+  ],
+  "intros1.gz": [
+   "Tyndale Open Study Notes (2022)"
+  ],
+  "isbe": [
+   "International Standard Bible Encyclopedia, 1915"
+  ],
+  "kjv": [
+   "King James Version"
+  ],
+  "lex": [
+   "STEPBible.org, Tyndale House Cambridge",
+   "Strong’s Greek and Hebrew dictionaries"
+  ],
+  "map": [
+   "Natural Earth",
+   "OpenStreetMap contributors",
+   "Ancient World Mapping Center",
+   "Mapzen Terrain Tiles",
+   "OpenBible.info",
+   "Bible Routes, Dr. Leen Ritmeyer, United Bible Societies",
+   "verbo"
+  ],
+  "measure.json": [
+   "verbo"
+  ],
+  "mh": [
+   "Matthew Henry’s Complete and Concise Commentaries"
+  ],
+  "money.json": [
+   "verbo"
+  ],
+  "names-tl1.json": [
+   "verbo"
+  ],
+  "names1.json": [
+   "verbo"
+  ],
+  "names2.json": [
+   "verbo"
+  ],
+  "orig": [
+   "STEPBible.org, Tyndale House Cambridge"
+  ],
+  "ot-parallels.json": [
+   "verbo"
+  ],
+  "pdfjs": [
+   "pdf.js by Mozilla"
+  ],
+  "people": [
+   "Sweet Publishing Bible illustrations, Jim Padgett",
+   "Wikimedia Commons",
+   "Open Bible Images",
+   "James Tissot’s Old Testament, 1904"
+  ],
+  "people2.json": [
+   "ACAI, Mission Mutual"
+  ],
+  "place": [
+   "Photos of places"
+  ],
+  "prof.json": [
+   "Theographic Bible Metadata, Robert Rouse"
+  ],
+  "scene": [
+   "Open Bible Images",
+   "James Tissot’s Old Testament, 1904"
+  ],
+  "scofield": [
+   "Scofield Reference Notes (1917)"
+  ],
+  "smith-map1.json": [
+   "verbo"
+  ],
+  "smith.gz": [
+   "Smith’s Bible Dictionary (1884)"
+  ],
+  "spell": [
+   "SCOWL and Hunspell word lists, wordfreq, codespell"
+  ],
+  "story": [
+   "Sweet Publishing Bible illustrations, Jim Padgett"
+  ],
+  "sum": [
+   "verbo"
+  ],
+  "things": [
+   "United Bible Societies handbooks"
+  ],
+  "things.json": [
+   "United Bible Societies handbooks",
+   "ACAI, Mission Mutual",
+   "Easton’s Bible Dictionary (1897)"
+  ],
+  "topics": [
+   "Nave’s Topical Bible"
+  ],
+  "triv-facts3.json": [
+   "verbo"
+  ],
+  "triv-rare1.json": [
+   "STEPBible.org, Tyndale House Cambridge",
+   "verbo"
+  ],
+  "trivia.json": [
+   "unfoldingWord® Translation Questions",
+   "verbo"
+  ],
+  "tyn": [
+   "Tyndale Open Bible Dictionary (2023)"
+  ],
+  "vix.json": [
+   "Theographic Bible Metadata, Robert Rouse"
+  ],
+  "web": [
+   "World English Bible"
+  ],
+  "who.json": [
+   "UBS Dictionary of Biblical Hebrew and UBS Greek New Testament Dictionary, United Bible Societies",
+   "ACAI, Mission Mutual",
+   "Theographic Bible Metadata, Robert Rouse",
+   "verbo"
+  ],
+  "words": [
+   "Hebrew word index, Open Scriptures",
+   "Strong’s Greek and Hebrew dictionaries",
+   "STEPBible.org, Tyndale House Cambridge"
+  ],
+  "world.json": [
+   "verbo"
+  ],
+  "xref": [
+   "OpenBible.info"
+  ]
+ }
+}

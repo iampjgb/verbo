@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-345-checked-files",
+  "date": "2026-12-28",
+  "title": "Stricter checks on backups and books",
+  "items": [
+   "If Verbo closes in the middle of restoring a backup, everything goes back to how it was",
+   "A damaged or altered backup or book file is caught before anything is added",
+   "The question before a restore counts the space needed more exactly",
+   "About and sources now credits the trivia questions, the Hebrew word roots and the name meanings"
+  ]
+ },
+ {
   "v": "v3-proto-344-safe-notes",
   "date": "2026-12-28",
   "title": "Safer notes in two windows",

@@ -9,7 +9,7 @@
   var root = D.documentElement, bar = el('div', 'position:fixed;left:0;right:0;top:0;height:56px;z-index:2147483400;background:#121212;color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px;font:600 15px Inter,system-ui,sans-serif'), msg = el('span', 'flex:1;min-width:0');
   msg.setAttribute('role', 'status');
   var btn = function (t, go, main) { var b = el('button', 'border:0;border-radius:22px;min-height:44px;padding:0 20px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;background:' + (main ? '#FF7A92' : '#3a3a3a') + ';color:' + (main ? '#121212' : '#fff'), t); b.type = 'button'; b.addEventListener('click', go); return b; };
-  var leave = function () { live = false; put(null); try { raw.del(KEY); } catch (e) {} location.href = './'; };
+  var leave = function () { live = false; put(null); try { indexedDB.deleteDatabase('verbo-lib-test'); } catch (e) {} try { raw.del(KEY); } catch (e) {} location.href = './'; };
   bar.append(msg, btn('Stop and go back', leave)); root.appendChild(bar);
   // a card over everything: before the test and after it
   var card = null, show = function (title, lines, buttons) {
