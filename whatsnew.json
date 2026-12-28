@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-343-tidy-start",
+  "date": "2026-12-28",
+  "title": "A better start",
+  "items": [
+   "On iPhone and iPad, Home shows how to add Verbo to your Home Screen, where your notes are safer than in a Safari tab",
+   "Greek and Hebrew words are saved for the books you read, so Study has them without internet",
+   "Start opens the top of the chapter, and a tip no longer covers the New menu",
+   "Media says so when pictures need internet"
+  ]
+ },
+ {
   "v": "v3-proto-342-find-handwriting",
   "date": "2026-12-28",
   "title": "Find your handwriting in Search",
