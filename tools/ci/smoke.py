@@ -519,6 +519,15 @@ with sync_playwright() as pw:
  p.evaluate("__vbApp._mb.setLefty(true)");assert p.evaluate("__vbApp._mb.edge()")=='l';c.close()
  c,p=init(b,'white',390);p.evaluate("__vbApp.goTab('notes')");p.get_by_role('button',name='New',exact=True).last.click();p.get_by_text('Note',exact=True).last.click();p.locator('.ned-page').get_by_role('button',name=re.compile('^Draw')).first.click();p.locator('.ndraw-host canvas').wait_for();p.evaluate("(()=>{const a=__vbApp;a._nedDraw.strokes.push({t:'pen',c:'ink',w:3,p:[[60,100,.5],[300,600,.5]]});a.nedDrawPaint()})()")
  p.set_viewport_size({'width':844,'height':390});p.wait_for_function("__vbApp._nedDrawZ<.7");assert p.evaluate("614*__vbApp._nedDrawZ<=document.querySelector('.ndraw-host').clientHeight+1") and p.locator('.pbh.sh.er').count()==1 and box('.pbh .mb-wb')[3]<=390;c.close()
+ # Write big: the tall page and the strip use the same bar as the page
+ print('Write big: the same tools, tall and as a strip')
+ c,p=init(b,'white',390);p.evaluate("localStorage.setItem('verbo-mb',JSON.stringify({side:'right',set:1,bf:1,fw1:1}))");p.evaluate("__vbApp.openPassage('Daniel',5)");p.wait_for_timeout(900);p.evaluate("__vbApp.mbOpen()");p.wait_for_function("__vbApp._mb&&__vbApp._mb.rkey");p.evaluate("__vbApp._mb.bigOpen()");p.locator('.mb-fw').wait_for()
+ tool=lambda n:p.locator('.mb-wb').get_by_role('button',name=re.compile('^'+n));ink=lambda:p.evaluate("__vbApp._mb.rec.ink.flat().map(s=>s.k||s.t)")
+ def pull(x,y,x2,y2): p.mouse.move(x,y);p.mouse.down();p.mouse.move((x+x2)/2,(y+y2)/2,steps=4);p.mouse.move(x2,y2,steps=4);p.mouse.up()
+ pull(60,330,300,336);p.locator('.mb-cr.dot button').click();p.locator('.mb-cr .crw button').last.click();pull(60,380,300,386);assert ink()==['pen','pen'] and p.evaluate("(()=>{const a=__vbApp._mb.rec.ink.flat();return a[1].w>a[0].w*2})()")
+ tool('Shapes').click();p.locator('.mb-pan').get_by_role('button',name='Circle').click();pull(80,440,220,520);assert ink()[-1]=='circle';tool('Underline').click();pull(60,560,300,566);assert ink()[-1]=='ul'
+ tool('Eraser').click();pull(180,310,180,400);assert len(ink())==6,ink();tool('Undo').click();assert len(ink())==4
+ p.get_by_role('button',name='Smaller').click();p.locator('.mb-bs').wait_for();assert p.locator('.mb-fw').count()==0;tool('Shapes').click();p.locator('.mb-pan').get_by_role('button',name='Box').click();p.locator('.mb-bs').wait_for();q=p.locator('.mb-bs').bounding_box();pull(q['x']+40,q['y']+20,q['x']+120,q['y']+80);assert ink()[-1]=='box' and p.locator('.mb-bs').count()==1,ink();c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))
