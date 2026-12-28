@@ -408,7 +408,7 @@ with sync_playwright() as pw:
  stroke(0);stroke(0,220);stroke(2);assert inks()==[2,0,1,0],inks()
  p.get_by_role('button',name='Undo',exact=True).click();assert inks()==[2,0,0,0];p.get_by_role('button',name='Redo',exact=True).click();assert inks()==[2,0,1,0]
  p.get_by_role('button',name='Eraser').click();p.locator('.ned figure.nink').first.scroll_into_view_if_needed();r=p.locator('.ned figure.nink').first.bounding_box()
- def rubit(): p.mouse.move(r['x']+300,r['y']+4);p.mouse.down();p.mouse.move(r['x']+300,r['y']+48,steps=12);p.mouse.up()
+ def rubit(): p.mouse.move(r['x']+300,r['y']+1);p.mouse.down();p.mouse.move(r['x']+300,r['y']+60);p.mouse.up() # one quick move: the eraser takes what lies between
  cuts=lambda:p.evaluate("document.querySelector('.ned figure.nink svg>g:last-of-type').querySelectorAll('path').length");n0=cuts();rubit();assert inks()==[2,0,1,0] and cuts()==n0+1,(inks(),n0,cuts());p.get_by_role('button',name='Undo',exact=True).click();assert cuts()==n0
  p.get_by_role('button',name='Shapes').click();p.get_by_role('button',name='Circle').click();stroke(2,240);assert inks()==[2,0,2,0],inks()
  ink=p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML).filter(Boolean)");p.get_by_role('button',name='Finish').click();p.locator('.ned').wait_for(state='detached');p.wait_for_timeout(500)
