@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-332-covers",
+  "date": "2026-12-28",
+  "title": "Covers and paper for the notebook",
+  "items": [
+   "New on tablets: choose a cover for your notebook. Brown leather, black leather or green linen. Tap the three dots, then Cover and paper",
+   "Choose the paper for each note: lined, dotted or blank. A new note starts with the paper you used last",
+   "You can change the paper at any time. What you typed and wrote by hand stays where it is"
+  ]
+ },
+ {
   "v": "v3-proto-331-notebook",
   "date": "2026-12-28",
   "title": "Your notes as an open notebook, on a tablet",
