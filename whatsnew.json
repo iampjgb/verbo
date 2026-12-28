@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-330-margins",
+  "date": "2026-12-28",
+  "title": "One card for each chapter in Margins",
+  "items": [
+   "The Margins list in Journal shows a chapter once for each Bible version. If you wrote in it with more than one font or size, the card opens the newest, and you can show the older pages under it. Nothing was deleted",
+   "New: filter the list by version, book and chapter",
+   "From now on a chapter has one page to write on. Its font, size, spacing and center margin stay as they are until you delete your marks, so Start a clean copy is gone"
+  ]
+ },
+ {
   "v": "v3-proto-329-turn",
   "date": "2026-12-28",
   "title": "Turn your phone sideways",
