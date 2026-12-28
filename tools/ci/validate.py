@@ -72,6 +72,10 @@ for path in ('sw.js', 'support.js'):
     subprocess.run(['node', '--check', str(ROOT / path)], check=True)
 import csp
 csp.check(html)
+# two functions with one name: the later one silently replaces the other, and whatever used the first one breaks
+names = re.findall(r'^(?:async )?function (\w+)\(', html, re.M)
+twice = sorted({n for n in names if names.count(n) > 1})
+assert not twice, f'Functions defined twice in index.html: {twice}'
 parser = InlineScripts()
 parser.feed(html)
 assert parser.scripts, 'No inline app scripts parsed'
