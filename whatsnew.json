@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-336-study",
+  "date": "2026-12-28",
+  "title": "Bible and Study, side by side",
+  "items": [
+   "On a tablet or a computer, Study can be a page of its own beside the Bible. In Study, tap the new button with two pages",
+   "Study follows the verse you are reading, and keeps the tab and commentary you chose",
+   "Next and Previous in Study move the Bible too. Tap a verse in the Bible to study it",
+   "A note you are writing in Study is saved, and Study waits until you are done",
+   "The details of a commentary show in one column again, also on phones"
+  ]
+ },
+ {
   "v": "v3-proto-335-fixes",
   "date": "2026-12-28",
   "title": "Four small fixes",
