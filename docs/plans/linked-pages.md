@@ -37,3 +37,28 @@ Example on a tablet: Bible at the left, commentary in the middle, your notes at 
 ## Not in this plan
 
 Links to outside apps, more than three pages, saved layouts.
+
+## Update, 28 December 2026: drawings and simpler choices
+
+Where this part differs from the text above, this part counts. Zee has seen the drawings. Building has not been approved yet.
+
+![Bible and Study](linked-pages/two.webp)
+![Three pages](linked-pages/three.webp)
+![The link button](linked-pages/link.webp)
+
+- **No groups A and B.** With three pages at most, one linked group is enough. Each page is Linked or On its own.
+- **One Study page.** The Study panel becomes a full page that follows the verse. It already holds commentary, words, cross-references and notes on the verse, so those need no pages of their own.
+- **A button on each page** replaces the one between the pages. Its menu: Linked, On its own, a switch "Open verse links in the Bible page", Move this page.
+
+### Step 1, v336: Bible and Study, two pages
+
+- v335 already follows the verse between two Bible pages (`sbVerse`, `sbToV`, `_sbIn`). `sbVerse` only sends when the other page's `sbAt()` is the same chapter, so `sbAt()` and `sbToV()` must also answer for Study.
+- Study in the side page fills it: no gray behind it, no handle, full width. Today it is a 540 px sheet.
+- Wait until scrolling rests before Study loads a verse. Keep the chosen Study tab and commentary.
+- Previous and next verse in Study move the Bible too.
+- Save a note being written in Study before the verse changes, or do not move.
+- Show real screens before publishing.
+
+### Later
+
+- Step 2: the button on each page. Step 3: a third page, from 1172 px wide (three times 360 and the bar), after a memory test on a real iPad.
