@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-337-home",
+  "date": "2026-12-28",
+  "title": "A tidier Home",
+  "items": [
+   "The New button on Home is a small round +, so it covers less",
+   "The lines between the rows on Home are gone",
+   "The book is called Psalms everywhere, as in Psalms 46:1"
+  ]
+ },
+ {
   "v": "v3-proto-336-study",
   "date": "2026-12-28",
   "title": "Bible and Study, side by side",
