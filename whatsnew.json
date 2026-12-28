@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-329-turn",
+  "date": "2026-12-28",
+  "title": "Turn your phone sideways",
+  "items": [
+   "Verbo now turns when you turn your phone or tablet. The menu moves to the left, and nothing is cut off at the bottom",
+   "Devotions held sideways show the verse at the left while you write at the right. On a tablet, hide the list of notes to see this",
+   "In the Margin Bible and in Drawing, the tools stand at the side when a phone is held sideways. They are at the left if you write with your left hand",
+   "A drawing you made upright is shown whole when you turn the phone",
+   "To keep the screen upright, use the rotation lock of your phone"
+  ]
+ },
+ {
   "v": "v3-proto-328-rub",
   "date": "2026-12-28",
   "title": "The eraser takes only what you rub",
