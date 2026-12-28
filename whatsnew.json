@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-341-shelf",
+  "date": "2026-12-28",
+  "title": "A shelf for your notebooks",
+  "items": [
+   "In Journal, the folder button now opens your notebooks as covers, side by side. Choose List to see folders as before",
+   "Every cover has a label with the notebook’s name. Tap a cover to open it at the note you had open last",
+   "Tap the three dots by a notebook to change its cover, rename it, see its notes in a list or delete it. Deleting keeps the notes"
+  ]
+ },
+ {
   "v": "v3-proto-340-notebooks",
   "date": "2026-12-28",
   "title": "Separate notebooks",
