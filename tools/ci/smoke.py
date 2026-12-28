@@ -508,6 +508,26 @@ with sync_playwright() as pw:
  fb.get_by_role('button',name='Color',exact=True).click();fb.locator('.mb-pg9 button').nth(13).click();assert shp()[0][0].startswith('#'),shp()
  fb.get_by_role('button',name='Back').click();fb.get_by_role('button',name='Thickness').click();fb.get_by_role('slider').focus();p.keyboard.press('End');assert shp()[0][1]==9,shp()
  fb.get_by_role('button',name='Back').click();fb.get_by_role('button',name='Delete').click();assert shp()==[] and p.locator('.mb-fr').count()==0;p.context.close()
+ # Turned sideways: a phone has the menu at the left and nothing below the screen, a devotion shows the verse beside the writing, the tools stand at the side, a drawing stays whole
+ print('Turned sideways: phone layout, devotion, Margin Bible, Drawing')
+ c,p=init(b,'white',390);p.set_viewport_size({'width':844,'height':390});p.wait_for_function("document.documentElement.hasAttribute('data-ls')")
+ box=lambda q:p.evaluate("q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}",q);n=box('.rnav');assert n[0]==0 and n[2]<=70 and n[3]==390 and box('.vb')[3]==390 and p.locator('.rnav .navb').last.bounding_box()['y']+p.locator('.rnav .navb').last.bounding_box()['height']<=390,n
+ p.evaluate("__vbApp.goTab('notes')");p.get_by_role('button',name=re.compile('^Write SOAP')).first.click();p.locator('.ned-lft .ned-src').wait_for();p.wait_for_timeout(400);v,w=box('.ned-lft .ned-src'),box('.ned-host');assert v[2]<=w[0] and box('.ned-page')[:1]==[0] and box('.ned-bar')[3]<=390,(v,w)
+ p.set_viewport_size({'width':390,'height':844});p.wait_for_function("!document.documentElement.hasAttribute('data-ls')");assert box('.ned-lft .ned-src')[3]<=box('.ned-host')[1] and box('.ned-bar')[3]<=844;c.close()
+ c,p=init(b,'white',390);p.evaluate("localStorage.setItem('verbo-mb',JSON.stringify({side:'right',set:1}))");p.evaluate("__vbApp.openPassage('Daniel',5)");p.wait_for_timeout(900);p.evaluate("__vbApp.mbOpen()");p.wait_for_function("__vbApp._mb&&__vbApp._mb.rkey");p.evaluate("__vbApp._mb.view.scrollTop=1500")
+ top="()=>{const m=__vbApp._mb,t=m.view.getBoundingClientRect().top;return m.pg.findIndex(o=>o.n.getBoundingClientRect().bottom>t+24)}";i0=p.evaluate(top);p.set_viewport_size({'width':844,'height':390});p.wait_for_function("__vbApp._mb.root.classList.contains('sh')");p.wait_for_timeout(200);assert p.evaluate("__vbApp._mb.edge()")=='r' and abs(p.evaluate(top)-i0)<=1 and box('.mb-wb')[3]<=390,(i0,p.evaluate(top))
+ p.evaluate("__vbApp._mb.setLefty(true)");assert p.evaluate("__vbApp._mb.edge()")=='l';c.close()
+ c,p=init(b,'white',390);p.evaluate("__vbApp.goTab('notes')");p.get_by_role('button',name='New',exact=True).last.click();p.get_by_text('Note',exact=True).last.click();p.locator('.ned-page').get_by_role('button',name=re.compile('^Draw')).first.click();p.locator('.ndraw-host canvas').wait_for();p.evaluate("(()=>{const a=__vbApp;a._nedDraw.strokes.push({t:'pen',c:'ink',w:3,p:[[60,100,.5],[300,600,.5]]});a.nedDrawPaint()})()")
+ p.set_viewport_size({'width':844,'height':390});p.wait_for_function("__vbApp._nedDrawZ<.7");assert p.evaluate("614*__vbApp._nedDrawZ<=document.querySelector('.ndraw-host').clientHeight+1") and p.locator('.pbh.sh.er').count()==1 and box('.pbh .mb-wb')[3]<=390;c.close()
+ # Write big: the tall page and the strip use the same bar as the page
+ print('Write big: the same tools, tall and as a strip')
+ c,p=init(b,'white',390);p.evaluate("localStorage.setItem('verbo-mb',JSON.stringify({side:'right',set:1,bf:1,fw1:1}))");p.evaluate("__vbApp.openPassage('Daniel',5)");p.wait_for_timeout(900);p.evaluate("__vbApp.mbOpen()");p.wait_for_function("__vbApp._mb&&__vbApp._mb.rkey");p.evaluate("__vbApp._mb.bigOpen()");p.locator('.mb-fw').wait_for()
+ tool=lambda n:p.locator('.mb-wb').get_by_role('button',name=re.compile('^'+n));ink=lambda:p.evaluate("__vbApp._mb.rec.ink.flat().map(s=>s.k||s.t)")
+ def pull(x,y,x2,y2): p.mouse.move(x,y);p.mouse.down();p.mouse.move((x+x2)/2,(y+y2)/2,steps=4);p.mouse.move(x2,y2,steps=4);p.mouse.up()
+ pull(60,330,300,336);p.locator('.mb-cr.dot button').click();p.locator('.mb-cr .crw button').last.click();pull(60,380,300,386);assert ink()==['pen','pen'] and p.evaluate("(()=>{const a=__vbApp._mb.rec.ink.flat();return a[1].w>a[0].w*2})()")
+ tool('Shapes').click();p.locator('.mb-pan').get_by_role('button',name='Circle').click();pull(80,440,220,520);assert ink()[-1]=='circle';tool('Underline').click();pull(60,560,300,566);assert ink()[-1]=='ul'
+ tool('Eraser').click();pull(180,310,180,400);assert len(ink())==6,ink();tool('Undo').click();assert len(ink())==4
+ p.get_by_role('button',name='Smaller').click();p.locator('.mb-bs').wait_for();assert p.locator('.mb-fw').count()==0;tool('Shapes').click();p.locator('.mb-pan').get_by_role('button',name='Box').click();p.locator('.mb-bs').wait_for();q=p.locator('.mb-bs').bounding_box();pull(q['x']+40,q['y']+20,q['x']+120,q['y']+80);assert ink()[-1]=='box' and p.locator('.mb-bs').count()==1,ink();c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))
@@ -561,6 +581,7 @@ with sync_playwright() as pw:
  p.wait_for_function("()=>!!document.activeElement.closest('.vbar')");p.keyboard.press('Escape');p.wait_for_function("()=>document.activeElement.matches('.verse [role=button]')");assert on()==v,(on(),v)
  # Escape closes a drawer of a note and leaves the note open
  p.get_by_role('navigation',name='Main').last.get_by_role('button',name=re.compile('^Journal')).click();p.locator('.fab:visible').click();p.locator('.vri').filter(has_text='Note').first.click();d=p.locator('.ned-date');d.wait_for()
+ p.wait_for_timeout(700) # a new note takes the focus for its own text first
  d.focus();p.keyboard.press('Enter');p.get_by_role('dialog',name='Note date').wait_for();p.keyboard.press('Escape');p.get_by_role('dialog',name='Note date').wait_for(state='detached');assert d.is_visible();c.close()
  print('Accessibility: focus, Escape and tap areas passed',flush=True)
  # A verse stays on the screen when the chapter before it (here in another book's file) arrives late, also where the browser does not keep the place by itself (iPhone).
