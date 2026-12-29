@@ -54,7 +54,8 @@ with sync_playwright() as pw:
  for how in ('reload','a new page'):
   if how=='reload': p.reload(wait_until='domcontentloaded')
   else: p.close();p=c.new_page();p.set_default_timeout(20000);p.goto(T.URL,wait_until='domcontentloaded')
-  p.wait_for_function('window.__vbApp&&__vbApp.state.notesReady');p.evaluate("__vbApp.openPassage('Romans',8,28)");p.locator('.rinf button[data-v="28"], .rinf .verse[data-v="28"]',has_text='God works all things together').first.wait_for()
+  p.wait_for_function('window.__vbApp&&__vbApp.state.notesReady');assert p.evaluate("""()=>{const v=new URL(document.querySelector('script[src*="app.js?v="]').src).searchParams.get('v');return Promise.all(['./app.js?v='+v,'./app.js?v=1'].map(u=>fetch(u).then(r=>r.ok,()=>false)))}""")==[True,False],'app files of another version'
+  p.evaluate("__vbApp.openPassage('Romans',8,28)");p.locator('.rinf button[data-v="28"], .rinf .verse[data-v="28"]',has_text='God works all things together').first.wait_for()
   p.evaluate("__vbApp.goTab('search')");p.locator('input:visible').first.fill('grace and peace');p.keyboard.press('Enter');p.locator('.gsgh',has_text='Bible').first.wait_for();p.wait_for_function("[...document.fonts].some(f=>f.family.includes('Literata')&&f.status==='loaded')");print('Offline after',how,'PASS',flush=True)
  c.close()
 T.site.cleanup()
