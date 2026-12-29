@@ -2346,8 +2346,8 @@ function ntJoin(was, now, cur){
     const fx = x => !jEq(ntFmt(x), ntFmt(w)), mt = ntTxt(n) !== ntTxt(w), ct = ntTxt(c) !== ntTxt(w), mC = mt || fx(n), cC = ct || fx(c), m = mapJoin(w, n, c), top = mt || (!ct && (mC || !cC)) ? n : c, low = top === n ? c : n; m.html = top.html; m.body = top.body; fix.set(k, m);
     if (mC && cC && !ntIn(low, top)) copies.push(low); return n; });
   let out = idJoin(was, mine, cur).map(n => (n && n.id != null && fix.get(String(n.id))) || n);
-  // every version gets a name of its own. An older copy nobody touched only gives way when all of it is in the new one
-  copies.forEach(c => { const old = out.filter(x => x && x.cpAt != null && String(x.id).indexOf(c.id + '-c') === 0); if (old.some(x => ntIn(c, x) && ntIn(x, c))) return; const gone = old.filter(x => x.cpAt === x.updatedAt && ntIn(x, c)); out = out.filter(x => gone.indexOf(x) < 0);
+  // every version gets a name of its own. An older copy nobody touched only gives way when all of it is in the new one or in the note itself
+  copies.forEach(c => { const old = out.filter(x => x && x.cpAt != null && String(x.id).indexOf(c.id + '-c') === 0); if (old.some(x => ntIn(c, x) && ntIn(x, c))) return; const main = out.find(x => x && x.id === c.id), gone = old.filter(x => x.cpAt === x.updatedAt && (ntIn(x, c) || (main && ntIn(x, main)))); out = out.filter(x => gone.indexOf(x) < 0);
     const at = c.updatedAt || 0; let id = c.id + '-c' + at.toString(36); while (out.some(x => x && x.id === id) || gone.some(x => x.id === id)) id += 'x'; out = out.concat(Object.assign({}, c, { id: id, title: (c.title || 'Untitled note') + ' (other copy)', autoTitle: false, updatedAt: at, cpAt: at })); });
   return { out: out, copies: copies, back: back };
 }
