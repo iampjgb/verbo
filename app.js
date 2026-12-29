@@ -34,7 +34,7 @@ const PB = { BC: {}, BW: [], VR: {} };
 const L = { kjv: {}, web: {}, asd: {}, adb: {}, mh: {}, heads: {}, eph: { status: '', ov: {}, n: [] }, deut: { status: '', ov: {}, n: [] } };
 // L and PB are filled from data/embed.json just after the app starts, so the page itself stays small
 const EMB = { ok: false, p: null };
-EMB.p = fetch('data/embed.json').then(r => { if (!r.ok) throw new Error('embed ' + r.status); return r.json(); }).then(j => {
+EMB.p = (window.__side === 2 && shHub() ? shHub().emb() : fetch('data/embed.json').then(r => { if (!r.ok) throw new Error('embed ' + r.status); return r.json(); })).then(j => {
   ['kjv', 'web', 'asd', 'adb', 'mh', 'heads'].forEach(k => { const t = L[k], f = j.L[k] || {}; Object.keys(f).forEach(b => { if (t[b] && typeof t[b] === 'object' && !Array.isArray(t[b])) Object.keys(f[b]).forEach(c => { if (!t[b][c]) t[b][c] = f[b][c]; }); else if (!t[b]) t[b] = f[b]; }); });
   L.eph = j.L.eph; L.deut = j.L.deut; Object.assign(PB.BC, j.PB.BC); PB.BW.push.apply(PB.BW, j.PB.BW); Object.assign(PB.VR, j.PB.VR); EMB.ok = true;
 }).catch(e => { console.warn('Verbo: built-in extras not loaded', e); });
@@ -60,10 +60,9 @@ function ilxNeed(b){
   if (ILX.st[b]) return;
   const i = D.books.findIndex(x => x[0] === b); if (i < 0) { ILX.st[b] = 'fail'; return; }
   ILX.st[b] = 'loading';
-  const rel = 'data/ilx/' + i + '.json', tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel];
-  const go = n => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => n + 1 < tries.length ? go(n + 1) : Promise.reject(e));
+  const rel = 'data/ilx/' + i + '.json';
   const kick = () => { if (!DL.refresh) { setTimeout(kick, 300); return; } dlKick(); };
-  go(0).then(j => {
+  dataGet(rel).then(j => {
     ILX.d[b] = j; ILX.st[b] = 'ok'; const g = {};
     Object.keys(j).forEach(k => { const p = k.split(':'); (g[p[0]] = g[p[0]] || [])[parseInt(p[1], 10) - 1] = j[k].map(w => w[0]).filter(Boolean).join(' '); });
     Object.keys(g).forEach(c => { const a = g[c]; for (let x = 0; x < a.length; x++) if (a[x] == null) a[x] = ''; });
@@ -247,7 +246,21 @@ Object.keys(D.words).forEach(k => D.words[k].forEach(w => { w[0] = (w[0] || '').
 if (D.strongs.G611 && /\band\s*;?$/.test(D.strongs.G611.der)) D.strongs.G611.der = 'from G575 (ἀπό) and G2919 (κρίνω);'; if (!D.strongs.G6063 && D.strongs.G1492) D.strongs.G6063 = Object.assign({}, D.strongs.G1492, {lemma:'οἶδα', tr:'oida', pr:'OY-dah'});
 // Every data file is read through here. The service worker answers from the offline copy first; when it isn't in charge (right after an update), the page looks in that copy itself and saves what it gets,
 // and when the site can't be reached or answers with an error, a file that was opened before still opens
-function dataGet(rel){
+// Two pages side by side keep one copy of the data. The left page loads and prepares it; the right page (window.__side 2) asks for it here and uses the same objects.
+// The left page remembers what it handed out only weakly (WeakRef), so nothing stays in memory for longer than one of the two uses it. Everything handed out is only read, never changed.
+// Never the other way round: an object made by the right page and kept by the left one would keep the whole closed page in memory
+const SHW = {}, SHJ = {};
+// only between two pages of the same version
+function shVer(){ const e = document.querySelector('script[src*="app.js?v="]'); return e ? e.src.split('v=').pop() : ''; }
+function shHub(){ try { const h = window.__side === 2 ? window.parent.__vbShare : null; return h && !h.off && h.v === shVer() ? h : null; } catch (e) { return null; } }
+function shKeep(k, o){ if (o && typeof o === 'object' && typeof WeakRef === 'function') SHW[k] = new WeakRef(o); return o; }
+function shOnce(k, make){ const o = SHW[k] && SHW[k].deref(); if (o) return Promise.resolve(o); if (SHJ[k]) return SHJ[k]; const p = SHJ[k] = make().then(j => { delete SHJ[k]; return shKeep(k, j); }, e => { delete SHJ[k]; throw e; }); return p; }
+// these get notes of their own while they are used, so each page has its own copy
+const SH_OWN = /^data\/(things\.json|people2\.json|dbt\/ix1\.gz|isbe\/(ix1\.gz|map1\.json))$/;
+function dataGet(rel){ const h = shHub(); return SH_OWN.test(rel) ? dataNet(rel) : h ? h.get(rel) : shOnce(rel, () => dataNet(rel)); }
+// data/prof.json is changed once, when data/people2.json is added to it
+function dataFull(rel){ const h = shHub(); return h ? (SH_OWN.test(rel) ? dataNet(rel) : h.full(rel)) : rel === 'data/prof.json' ? shOnce('+' + rel, () => dataNet(rel).then(j => ppData().then(m => ppProf(j, m)).catch(() => j))) : dataGet(rel); }
+function dataNet(rel){
   const u = new URL(rel, location.href).href, sw = navigator.serviceWorker, ctl = !!(sw && sw.controller), tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel];
   const hit = () => 'caches' in window ? caches.match(u).then(r => r || null).catch(() => null) : Promise.resolve(null);
   const go = (n, e0) => fetch(tries[n]).then(r => r.ok ? r : Promise.reject(r.status)).catch(e => { const f = e0 === undefined ? e : e0; return n + 1 < tries.length ? go(n + 1, f) : Promise.reject(f); });
@@ -262,7 +275,7 @@ function need(v, b){
   const i = D.books.findIndex(x => x[0] === b); if (i < 0) return;
   const rel = 'data/' + k.toLowerCase() + '/' + i + '.json';
   dataGet(rel).then(j => {
-    const T = VERS[k].t; T[b] = Object.assign({}, j, T[b] || {}); DL.ok[key] = 1; DL.mem[key] = 1; delete DL.bad[key];
+    const T = VERS[k].t; if (shHub()) T[b] = j; else { T[b] = Object.assign({}, j, T[b] || {}); shKeep(rel, T[b]); } DL.ok[key] = 1; DL.mem[key] = 1; delete DL.bad[key];
     if (DL.then) DL.then();
     dlKick();
   }).catch(() => { delete DL.got[key]; if (DL.want[key] && !DL.bad[key]) { DL.bad[key] = 1; if (DL.then) DL.then(); dlKick(); } });
@@ -277,7 +290,7 @@ function dlScan(v){ if (!('caches' in window)) return Promise.resolve(0); const 
 const XD = { j:{}, st:{}, at:{}, n:{}, no:{}, r:0, log:null }; // no: the site has no such file; r: how often Try again ran; log: the files a search still misses
 // data/people2.json (tools/people_build.py): what the people and event lists lack. ppProf adds it to data/prof.json, nedFact to the names, stVix to the verses
 let PPM = null; const PP0 = 3069;
-function ppData(){ return PPM || (PPM = dataGet('data/people2.json').then(m => { if (m && m.n && !m.fx) { m.fx = 1; m.n = m.n.concat(PP_NEW); m.w = Object.assign({}, m.w, PP_WHO); } return m; }).catch(() => { PPM = null; return null; })); }
+function ppData(){ const h = shHub(); if (h) return h.pp(); return PPM || (PPM = dataGet('data/people2.json').then(m => { if (m && m.n && !m.fx) { m.fx = 1; m.n = m.n.concat(PP_NEW); m.w = Object.assign({}, m.w, PP_WHO); } return m; }).catch(() => { PPM = null; return null; })); }
 // ---- corrections to the family records, each read in its verse (December 27, 2026). Never change the order of PP_NEW: a person's number is the place in the list
 // three fathers the records lack: they get the numbers after people2.json, 3133 to 3135
 const PP_NEW = [
@@ -510,8 +523,8 @@ const XP_AB = 'Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Ch
 function xdGet(rel){
   if (XD.j[rel]) return XD.j[rel]; if (XD.log) XD.log[rel] = 1; if (XD.st[rel] === 'fail' && XD.at[rel] && Date.now() >= XD.at[rel]) delete XD.st[rel]; if (XD.st[rel]) return null; XD.st[rel] = 'wait';
   // a weak signal can drop one request, so it tries twice more, a little later, before it says the file isn't on this phone
-  const again = (k) => dataGet(rel).catch(e => k > 0 && typeof e !== 'number' ? new Promise(r => setTimeout(r, k === 2 ? 1200 : 3000)).then(() => again(k - 1)) : Promise.reject(e));
-  again(2).then(j => rel === 'data/prof.json' ? ppData().then(m => ppProf(j, m)).catch(() => j) : j).then(j => { XD.j[rel] = j; XD.st[rel] = 'ok'; delete XD.n[rel]; dlKick(); }).catch(e => { XD.st[rel] = 'fail'; XD.no[rel] = e === 404; const n = XD.n[rel] = (XD.n[rel] || 0) + 1, w = typeof e !== 'number' ? 6000 : [8000, 30000, 90000][n - 1] || 0; XD.at[rel] = w ? Date.now() + w : 0; dlKick();
+  const again = (k) => dataFull(rel).catch(e => k > 0 && typeof e !== 'number' ? new Promise(r => setTimeout(r, k === 2 ? 1200 : 3000)).then(() => again(k - 1)) : Promise.reject(e));
+  again(2).then(j => { XD.j[rel] = j; XD.st[rel] = 'ok'; delete XD.n[rel]; dlKick(); }).catch(e => { XD.st[rel] = 'fail'; XD.no[rel] = e === 404; const n = XD.n[rel] = (XD.n[rel] || 0) + 1, w = typeof e !== 'number' ? 6000 : [8000, 30000, 90000][n - 1] || 0; XD.at[rel] = w ? Date.now() + w : 0; dlKick();
     // while the page that needs it is open, it tries again by itself: the site may only be busy publishing a new version
     if (w && navigator.onLine !== false && n < 8) setTimeout(dlKick, w + 60); });
   return null;
@@ -2826,6 +2839,7 @@ function lexFix(){ const a = LEX_N.split(' '); for (let i = 0; i < a.length; i +
 function lexLoad(cb){
   if (LEX.done) { cb && cb(); return; } if (cb) LEX.cbs.push(cb);
   if (LEX.started) return; LEX.started = true;
+  const h = shHub(); if (h) { h.lex().then(P => { ['G', 'H', 'GF', 'hx', 'hv', 'gx'].forEach(k => { LEX[k] = P[k]; }); const x = widx(), y = h.widx(); WELL.forEach(w => { if (!x.tr[w] && y.tr[w]) x.tr[w] = y.tr[w]; }); LEX.ready = P.ready; LEX.done = true; LEX.cbs.splice(0).forEach(f => { try { f(); } catch (e) {} }); }); return; }
   const get = f => { const rel = 'data/lex/' + f + '.json', tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel]; const go = n => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => n + 1 < tries.length ? go(n + 1) : Promise.reject(e)); return go(0); };
   Promise.all(['G', 'H', 'GF'].map(f => get(f).then(j => { LEX[f] = j; }).catch(() => {}))).then(() => {
     const SK = /^[GH]:(CONJ|PREP|ART|PRT|COND|ADV|INJ|PRON|SFX|DEM|REL|INT|PERS)/;
@@ -8339,7 +8353,7 @@ class Component extends DCLogic {
   xUses(n){ n = +n || 0; return n ? (n < 1000 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')) + (n === 1 ? ' use' : ' uses') : ''; }
   // the Greek and Hebrew dictionary by English-letter spelling, built once the dictionary has loaded
   // ms: work for so long and give null when it isn't done yet (after the start, in short steps); without it, finish now
-  xTrIx(ms){ if (this._trIx && this._trR === XD.r) return this._trIx; if (!LEX.done) return null; let B = this._trB; if (!B || B.r !== XD.r) B = this._trB = { r: XD.r, i: 0, ks: [].concat(...['G', 'H'].map(L => Object.keys(LEX[L] || {}))), ex: {}, lo: {}, sk: {}, mg: new Map() };
+  xTrIx(ms){ const sh = shHub(); if (sh && LEX.done) { const IX = sh.app().xTrIx(ms); if (IX) { this._trIx = IX; this._trR = XD.r; } return IX; } if (this._trIx && this._trR === XD.r) return this._trIx; if (!LEX.done) return null; let B = this._trB; if (!B || B.r !== XD.r) B = this._trB = { r: XD.r, i: 0, ks: [].concat(...['G', 'H'].map(L => Object.keys(LEX[L] || {}))), ex: {}, lo: {}, sk: {}, mg: new Map() };
     const add = (m, key, k) => { if (key) (m[key] = m[key] || []).push(k); }, t0 = performance.now();
     while (B.i < B.ks.length) { if (ms && (B.i & 63) === 0 && performance.now() - t0 > ms) return null; const k = B.ks[B.i++], e = LEX[k.charAt(0)][k]; if (/^N:/.test(e[2] || '')) continue; add(B.ex, xTrKey(e[1]), k); add(B.lo, xTrLoose(e[1]), k); const g = String(e[3] || '').toLowerCase(); if (g) { const a = B.mg.get(g); if (a) a.push(k); else B.mg.set(g, [k]); } if (k.charAt(0) === 'H') { const x = HEB_SK(e[1]); if (x.length >= 3) add(B.sk, x, k); } }
     this._trR = B.r; this._trB = null; this._trIx = { ex: B.ex, lo: B.lo, sk: B.sk, mg: B.mg, ek: Object.keys(B.ex), lk: Object.keys(B.lo) }; return this._trIx; }
@@ -9547,7 +9561,7 @@ class Component extends DCLogic {
     this.nedPutCaret(last, co - at); return true;
   }
   // ---------- Study drawer: notes, people, places, events, media ----------
-  stVix(){ if (this._vix) return Promise.resolve(this._vix); if (!this._vixP) this._vixP = Promise.all([fetch('data/vix.json').then(r => r.json()), ppData()]).then(([d, m]) => { if (m && d && d.v) m.n.forEach((x, k) => x[3].forEach(v => { const q = v.split('.'), c = q[0] + '.' + q[1], o = d.v[c] || (d.v[c] = {}); o[q[2]] = (o[q[2]] ? o[q[2]] + ' ' : '') + 'p' + (PP0 + k); })); this._vix = d; this.setState({ _vixAt: Date.now() }); return d; }).catch(() => { this._vixP = null; return null; }); return this._vixP; }
+  stVix(){ if (this._vix) return Promise.resolve(this._vix); const sh = shHub(); if (sh) return this._vixP || (this._vixP = sh.app().stVix().then(d => { this._vix = d; if (d) this.setState({ _vixAt: Date.now() }); else this._vixP = null; return d; })); if (!this._vixP) this._vixP = Promise.all([fetch('data/vix.json').then(r => r.json()), ppData()]).then(([d, m]) => { if (m && d && d.v) m.n.forEach((x, k) => x[3].forEach(v => { const q = v.split('.'), c = q[0] + '.' + q[1], o = d.v[c] || (d.v[c] = {}); o[q[2]] = (o[q[2]] ? o[q[2]] + ' ' : '') + 'p' + (PP0 + k); })); this._vix = d; this.setState({ _vixAt: Date.now() }); return d; }).catch(() => { this._vixP = null; return null; }); return this._vixP; }
   // the place's modern name and coordinates, for the verse drawer's Map tab
   stToday(i){ const g = (this._fxGeo || [])[i]; if (!g) return ''; const PX = this.mapPl(), un = PX && PX._unc && PX._unc.has(+i) ? 'Possible location \u00B7 ' : ''; const N = xdGet('data/map/now.json'), m = N && N.m[String(i)]; return un + (m ? 'Today: ' + m[0] + (m[1] ? ', near ' + m[1] : '') + ' \u00B7 ' : '') + Math.abs(g[0]).toFixed(3) + '\u00B0 ' + (g[0] >= 0 ? 'N' : 'S') + ', ' + Math.abs(g[1]).toFixed(3) + '\u00B0 ' + (g[1] >= 0 ? 'E' : 'W'); }
   // Map tab in the Study drawer: a real map of the chapter's or verse's places, the chapter's atlas map and its route
@@ -9982,6 +9996,7 @@ class Component extends DCLogic {
   // ---------- people, places and events in notes ----------
   nedFact(){
     if (this._fx) return Promise.resolve(this._fx);
+    const sh = shHub(); if (sh) return this._fxP || (this._fxP = sh.app().nedFact().then(fx => { const A = sh.app(); if (!fx) { this._fxP = null; return null; } ['_who', '_pp', '_fxType', '_fxGeo', '_fxIx'].forEach(k => { this[k] = A[k]; }); const px = 'data/map/places.json'; if (sh.xd(px)) { XD.j[px] = sh.xd(px); XD.st[px] = 'ok'; } this._fx = fx; return fx; }));
     if (!this._fxP) this._fxP = Promise.all([fetch('data/fact.json').then(r => { if(!r.ok) throw new Error('People and places unavailable'); return r.json(); }), fetch('data/map/places.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('data/who.json').then(r => r.ok ? r.json() : null).catch(() => null), ppData()]).then(([d, px, who, pm]) => {
       // data/who.json: one line on who or what each one is (tools/who_build.py), and the summaries data/sum lacks
       this._who = who || { p: {}, l: {}, s: {} }; if (pm && (d.p || []).length === PP0) { Object.assign(this._who.p, pm.w); Object.keys(pm.ev).forEach(i => { const e = d.ev[i], c = pm.ev[i]; if (!e) return; if (c.n) e[0] = c.n; if (c.v) e[2] = c.v; if (c.y != null) e[1] = String(c.y); });
@@ -11694,6 +11709,9 @@ Object.assign(Component.prototype, {
   }
 });
 
+
+// what the left page shares with the right one (see shHub). off: only for tests
+if (window.__side !== 2) window.__vbShare = { v: shVer(), off: false, app: () => SB.app, get: dataGet, full: dataFull, pp: ppData, xd: rel => XD.j[rel] || null, emb: () => EMB.p.then(() => ({ L: L, PB: PB })), lex: () => new Promise(done => lexLoad(() => done(LEX))), widx: widx };
 
 return Component;
 });
