@@ -1,0 +1,3131 @@
+{
+ "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
+ "versions": [
+ {
+  "v": "v3-proto-354-fixes",
+  "date": "2026-12-29",
+  "title": "Safer notes, restores and erasing",
+  "items": [
+   "The same note changed in two or more Verbo windows keeps every version, and bold, lists and ticks are no longer lost",
+   "Erase Verbo asks you to close older Verbo windows first, and says Verbo is erased only after checking everything itself",
+   "A restore stops before changing anything when your phone has no room for a safety copy",
+   "Offline and backup shows that it is checking, instead of looking as if nothing is saved"
+  ]
+ },
+ {
+  "v": "v3-proto-353-erase",
+  "date": "2026-12-29",
+  "title": "Start over when you want to",
+  "items": [
+   "Offline and backup has a new row at the bottom: Erase Verbo from this phone. It lists what will go, offers a backup first, and asks you to type a word before anything is erased",
+   "It erases only this Verbo. An older version in the same browser keeps its own notes"
+  ]
+ },
+ {
+  "v": "v3-proto-352-shared",
+  "date": "2026-12-29",
+  "title": "Two pages use less memory",
+  "items": [
+   "Two pages side by side now use the same Bibles and dictionaries instead of loading everything twice, so a tablet has more room to spare",
+   "The second page has its Bibles, names and word lists sooner"
+  ]
+ },
+ {
+  "v": "v3-proto-351-tags",
+  "date": "2026-12-29",
+  "title": "Clearer tags",
+  "items": [
+   "A tag without a color has a small tag icon instead of an empty dashed circle that looked like a button",
+   "Colors in front of tags are bright enough to see in dark mode",
+   "With Study beside the Bible, Study always goes to the verse you open, also on a slow phone or tablet"
+  ]
+ },
+ {
+  "v": "v3-proto-350-split",
+  "date": "2026-12-29",
+  "title": "A safer, lighter Verbo",
+  "items": [
+   "Nothing looks different: Verbo's code now sits in its own file, so your phone can prepare it while the page loads",
+   "Text can no longer be turned into running code inside Verbo, which closes a door for harmful files"
+  ]
+ },
+ {
+  "v": "v3-proto-349-start",
+  "date": "2026-12-29",
+  "title": "Verbo opens faster",
+  "items": [
+   "Home shows sooner when you open Verbo, and taps right after that no longer wait",
+   "Study opens with its lists ready once you have been reading for a few seconds"
+  ]
+ },
+ {
+  "v": "v3-proto-348-speed",
+  "date": "2026-12-29",
+  "title": "Verbo is faster",
+  "items": [
+   "Tapping a verse, opening and closing Study, and typing in Search answer much sooner, most of all on older phones",
+   "Search opens faster from the Bible",
+   "Verbo starts a little sooner and uses less memory"
+  ]
+ },
+ {
+  "v": "v3-proto-347-journal",
+  "date": "2026-12-29",
+  "title": "A calmer Journal",
+  "items": [
+   "Journal has no lines between entries, in the list and in the cards"
+  ]
+ },
+ {
+  "v": "v3-proto-346-offline-audio",
+  "date": "2026-12-29",
+  "title": "Saved Bible audio can jump to a verse offline",
+  "items": [
+   "Chapters you save with Hays or Souer can now jump to any verse without internet. Memory verses too",
+   "A chapter you saved before is updated the next time you play it with internet",
+   "Gilbert’s saved chapters still play from the start on iPhones, and Verbo now says so",
+    "The New button is a round plus in Library and Journal too, as on Home"
+  ]
+ },
+ {
+  "v": "v3-proto-345-checked-files",
+  "date": "2026-12-28",
+  "title": "Stricter checks on backups and books",
+  "items": [
+   "If Verbo closes in the middle of restoring a backup, everything goes back to how it was",
+   "A damaged or altered backup or book file is caught before anything is added",
+   "The question before a restore counts the space needed more exactly",
+   "About and sources now credits the trivia questions, the Hebrew word roots and the name meanings"
+  ]
+ },
+ {
+  "v": "v3-proto-344-safe-notes",
+  "date": "2026-12-28",
+  "title": "Safer notes in two windows",
+  "items": [
+   "With Verbo open in two tabs or two pages, saving a note no longer undoes a newer note or brings back a deleted one",
+   "If the same note is changed in two windows, both versions are kept",
+   "Restoring a locked backup compares large files properly, and handwriting words you erased stay erased",
+   "On wide screens, all the verse tools in Study fit without scrolling",
+   "The Privacy page says more about the app lock and about erasing your data"
+  ]
+ },
+ {
+  "v": "v3-proto-343-tidy-start",
+  "date": "2026-12-28",
+  "title": "A better start",
+  "items": [
+   "On iPhone and iPad, Home shows how to add Verbo to your Home Screen, where your notes are safer than in a Safari tab",
+   "Greek and Hebrew words are saved for the books you read, so Study has them without internet",
+   "Start opens the top of the chapter, and a tip no longer covers the New menu",
+   "Media says so when pictures need internet"
+  ]
+ },
+ {
+  "v": "v3-proto-342-find-handwriting",
+  "date": "2026-12-28",
+  "title": "Find your handwriting in Search",
+  "items": [
+   "Add words to handwriting or a drawing in a note, and Search finds it with a picture of the writing. In the note, tap the three dots, then Words for handwriting",
+   "It works in Margin Bible too: open Page and margins, then Words for handwriting",
+   "Search now finds the notes you typed in Margin Bible",
+   "With the Bible and Study side by side, Study keeps the right verse after a quick note, also when the phone or tablet is slow"
+  ]
+ },
+ {
+  "v": "v3-proto-341-shelf",
+  "date": "2026-12-28",
+  "title": "A shelf for your notebooks",
+  "items": [
+   "In Journal, the folder button now opens your notebooks as covers, side by side. Choose List to see folders as before",
+   "Every cover has a label with the notebook’s name. Tap a cover to open it at the note you had open last",
+   "Tap the three dots by a notebook to change its cover, rename it, see its notes in a list or delete it. Deleting keeps the notes"
+  ]
+ },
+ {
+  "v": "v3-proto-340-notebooks",
+  "date": "2026-12-28",
+  "title": "Separate notebooks",
+  "items": [
+   "Each main folder in Journal is its own notebook, like Sermons or Prayer. Notes in no folder are in My notebook",
+   "Each notebook can have its own cover and usual paper. In a note with the notebook look, choose More, then Cover and paper",
+   "Swiping and the Pages list stay inside the notebook, and a new page starts there"
+  ]
+ },
+ {
+  "v": "v3-proto-339-three",
+  "date": "2026-12-28",
+  "title": "A test for three pages",
+  "items": [
+   "On a large iPad or a computer, About and sources has a button that tests three pages side by side",
+   "The test takes a few minutes and saves nothing. Your notes and reading place stay as they are",
+   "Study beside the Bible no longer shows verse 1 at times on a slower device"
+  ]
+ },
+ {
+  "v": "v3-proto-338-links",
+  "date": "2026-12-28",
+  "title": "A link button on each page",
+  "items": [
+   "With two pages side by side, each page has its own button at the top, instead of one between them",
+   "Choose Linked, so both pages stay on the same verse, or On its own",
+   "New for each page: a switch to open its verse links on the other page",
+   "Move this page puts it on the other side"
+  ]
+ },
+ {
+  "v": "v3-proto-337-home",
+  "date": "2026-12-28",
+  "title": "A tidier Home",
+  "items": [
+   "The New button on Home is a small round +, so it covers less",
+   "The lines between the rows on Home are gone",
+   "The book is called Psalms everywhere, as in Psalms 46:1"
+  ]
+ },
+ {
+  "v": "v3-proto-336-study",
+  "date": "2026-12-28",
+  "title": "Bible and Study, side by side",
+  "items": [
+   "On a tablet or a computer, Study can be a page of its own beside the Bible. In Study, tap the new button with two pages",
+   "Study follows the verse you are reading, and keeps the tab and commentary you chose",
+   "Next and Previous in Study move the Bible too. Tap a verse in the Bible to study it",
+   "A note you are writing in Study is saved, and Study waits until you are done",
+   "The details of a commentary show in one column again, also on phones"
+  ]
+ },
+ {
+  "v": "v3-proto-335-fixes",
+  "date": "2026-12-28",
+  "title": "Four small fixes",
+  "items": [
+   "In a note and in Drawing, you can change the color and thickness of a shape after you draw it. Choose Shapes and tap the shape or line",
+   "Two pages side by side with Same passage: the other side now follows the verse, not only the chapter",
+   "In the plain look, the empty rows below handwriting are gone too",
+   "Verse cards say Psalm 46:1, not Psalms 46:1"
+  ]
+ },
+ {
+  "v": "v3-proto-334-flip",
+  "date": "2026-12-28",
+  "title": "Turning pages is easier",
+  "items": [
+   "In the notebook the page now follows your finger. A short swipe is enough, and if you change your mind, move back and let go",
+   "New: a hand among the pens. While the hand is chosen, your finger turns pages and never writes. Tap a pen to write again",
+   "The next note turns like a page too. After your last page you can start a new one"
+  ]
+ },
+ {
+  "v": "v3-proto-333-phone",
+  "date": "2026-12-28",
+  "title": "The notebook on your phone",
+  "items": [
+   "New on phones: open a note or devotion and tap the open book at the top to see it as a notebook, one page at a time. Swipe to turn the page. The covers and papers are there too",
+   "The tools are folded at the bottom. Tap the left button to open them, or the pencil to write by hand on the page",
+   "The plain look stays the default. To go back, tap the three dots, then Plain look",
+   "Fixed: in the plain look, a note with handwriting could show large empty gaps between its parts"
+  ]
+ },
+ {
+  "v": "v3-proto-332-covers",
+  "date": "2026-12-28",
+  "title": "Covers and paper for the notebook",
+  "items": [
+   "New on tablets: choose a cover for your notebook. Brown leather, black leather or green linen. Tap the three dots, then Cover and paper",
+   "Choose the paper for each note: lined, dotted or blank. A new note starts with the paper you used last",
+   "You can change the paper at any time. What you typed and wrote by hand stays where it is"
+  ]
+ },
+ {
+  "v": "v3-proto-331-notebook",
+  "date": "2026-12-28",
+  "title": "Your notes as an open notebook, on a tablet",
+  "items": [
+   "New on tablets: open a note or devotion and tap the open book at the top. Held sideways you see the left and right page, held upright one page. The menu and the list are out of the way",
+   "Leather cover, lined paper, a ribbon, and pages that turn. Swipe to turn a page, or tap the numbers at the bottom. After the last page comes the next note",
+   "Type or write by hand on the same lines. What you write by hand keeps its place on the page",
+   "The three lines at the top show all your notes, and start a new page. The tools at the side fold away. In the Dark theme the paper is dark",
+   "Your notes stay the same. The plain look is still there: tap the three dots, then Plain look"
+  ]
+ },
+ {
+  "v": "v3-proto-330-margins",
+  "date": "2026-12-28",
+  "title": "One card for each chapter, and Remove margin",
+  "items": [
+   "The Margins list in Journal shows a chapter once for each Bible version. If you wrote in it with more than one font or size, the card opens the newest, and you can show the older pages under it. Nothing was deleted",
+   "New: filter the list by version, book and chapter",
+   "From now on a chapter has one page to write on. Its font, size, spacing and center margin stay as they are until you remove its margin, so Start a clean copy is gone",
+   "New: Remove margin, for one chapter in one Bible version. Tap the three dots on its card in Margins, or go to the end of Page and margins. It waits in Recently deleted for 30 days, and you can bring it back",
+   "Each chapter now keeps its own margin side and widths. A new chapter starts with the ones you used last",
+   "On a phone, Verbo on the Home Screen is set to stay upright. If your phone still turns it, the layout for sideways is there. Tablets turn as before"
+  ]
+ },
+ {
+  "v": "v3-proto-329-turn",
+  "date": "2026-12-28",
+  "title": "Turn your phone sideways",
+  "items": [
+   "Verbo now turns when you turn your phone or tablet. The menu moves to the left, and nothing is cut off at the bottom",
+   "Devotions held sideways show the verse at the left while you write at the right. On a tablet, hide the list of notes to see this",
+   "In the Margin Bible and in Drawing, the tools stand at the side when a phone is held sideways. They are at the left if you write with your left hand",
+   "A drawing you made upright is shown whole when you turn the phone",
+   "Write big has the same tools as the page now: your pens, the thicknesses, all the colors, the ruler, the shapes and the eraser. To write on a wide page, turn your phone",
+   "To keep the screen upright, use the rotation lock of your phone"
+  ]
+ },
+ {
+  "v": "v3-proto-328-rub",
+  "date": "2026-12-28",
+  "title": "The eraser takes only what you rub",
+  "items": [
+   "The eraser now always takes away only what you rub, in the Margin Bible, in Drawing and in handwriting in notes. There is nothing to choose. To delete a whole shape in the Margin Bible, tap it with the hand, then tap the bin",
+   "The thickness of your pen is back where you can see it: five lines to choose from, under the colors. Tap the one in use for any thickness",
+   "Each pen in the bar has a small label with its line, as thick as it writes",
+   "Drawing and handwriting in notes now have all the colors too. Tap the color in use to see them",
+   "Fixed: the Margin Bible page could slide up a little by itself"
+  ]
+ },
+ {
+  "v": "v3-proto-327-page",
+  "date": "2026-12-28",
+  "title": "Your own page in the Margin Bible",
+  "items": [
+   "Choose from ten fonts for the page. Tap the Bible's name at the top to find it",
+   "Drag to set the text size and the line spacing, and see the page change as you drag",
+   "The left and the right margin now have their own width",
+   "After your first mark in a chapter, its font, size and spacing are locked, so your marks stay beside the words. Delete the marks to unlock it, or start a clean copy in another look. Your copies are listed, and you can go from one to the other",
+   "Pages you already wrote on are not changed. They open in the look you wrote them in",
+   "New: I write with my left hand. The tools turn around and the margin moves to the left",
+   "Tap a shape, then its color, to choose from all the colors. Tap its line to drag it thinner or thicker. The same works for handwriting you select",
+   "Fixed: on an iPhone the turn handle could stay on the page after the shape was deleted"
+  ]
+ },
+ {
+  "v": "v3-proto-326-pens",
+  "date": "2026-12-28",
+  "title": "Tools that look real",
+  "items": [
+   "The writing tools now look like the real things: a fine pen, a pen with a grip, a bold marker, a pencil, a highlighter, a ruler for underline and an eraser",
+   "The tool you use rises out of the bar. Its tip and body show the color, and a thicker line has a wider tip",
+   "New: a row of colors above the tools, with a ring around the color in use. Tap a color to change to it, or tap the one in use for more colors. On a phone the row leaves while you write, and a small dot brings it back",
+   "The panel of a pen shows the real line it draws, at its real thickness",
+   "The same tools are in the Margin Bible, in notes and in Drawing, and they follow your theme",
+   "Fixed: the full color palette no longer runs off the right side of a phone"
+  ]
+ },
+ {
+  "v": "v3-proto-325-tools",
+  "date": "2026-12-28",
+  "title": "One set of writing tools",
+  "items": [
+   "The Margin Bible on phones now has the same bar as tablets and notes: three pens that show their real thickness, a highlighter, underline, eraser and shapes. The pens no longer disappear when you choose a shape",
+   "Shapes have their own button and all show at once: line, arrow, two-way arrow, box, circle, triangle and bracket. The same shapes are in notes",
+   "The eraser now removes a whole line or shape in one rub. Tap it again to erase only a part, select several things and delete them together, or clear the page",
+   "On a phone, Undo now offers Redo right after"
+  ]
+ },
+ {
+  "v": "v3-proto-324-joined",
+  "date": "2026-12-28",
+  "title": "Joined verses in Compare",
+  "items": [
+   "Fixed: some Bibles translate a few verses as one piece, such as Daniel 5:1–3 in Ang Salita ng Diyos. Compare now shows that piece as 1–3, beside verses 1, 2 and 3 of the other Bible, with no empty verses",
+   "The reader, Split view and the Margin Bible also show the joined number, such as 1–3. Your handwriting stays where it was. This covers the Tagalog, Cebuano, Hiligaynon and Ilocano Bibles",
+   "Where a Bible leaves a verse out, Compare now says so instead of showing only a number"
+  ]
+ },
+ {
+  "v": "v3-proto-323-two",
+  "date": "2026-12-28",
+  "title": "Two pages side by side",
+  "items": [
+   "New on tablets and computers: two pages side by side. Read on one side, and write, search or study on the other. Open it in Reading options, in the menu, or by holding the tabs button",
+   "Each side has its own page, Bible version, layout and tabs. Drag the handle between them to change their width",
+   "Link the two pages with the button between them. Same passage: both sides stay on the same chapter. Links open on the other side: tap a verse in a search or a note, and your place stays",
+   "Swap the two pages, or close either one. What you see comes back the next time you open Verbo",
+   "In a note, tap a verse and choose Open on the other side",
+   "Fixed: going from the Margin Bible to another tab no longer changes the chapter of that tab"
+  ]
+ },
+ {
+  "v": "v3-proto-322-line",
+  "date": "2026-12-28",
+  "title": "Small fixes for notes and devotions",
+  "items": [
+   "Fixed: tap the line under a question, such as Why was this book written?, and the cursor now goes to a new line there. The question stays above it",
+   "Fixed: a note or devotion no longer gets wider than the screen, so Finish and Done stay in reach",
+   "Fixed: the Shapes panel no longer slips under the buttons of the note"
+  ]
+ },
+ {
+  "v": "v3-proto-321-ink",
+  "date": "2026-12-27",
+  "title": "Write by hand in notes and devotions",
+  "items": [
+   "Write right under each heading, such as Scripture or Prayer, and mix it with typing. Tap Write on a computer or tablet. On a phone, tap + and then Write on the page",
+   "Five pens, now fine, medium and bold from the start, also in Margin Bible. An eraser that takes whole strokes, undo, and shapes",
+   "In the Paper theme, pens and highlighters have quiet colors that suit the paper. Your own colors stay as they are in the other themes",
+   "Tap the space after any section to put the cursor on a new line there, also under your handwriting",
+   "A pen like Apple Pencil writes while your finger scrolls. Without a pen, one finger writes and two scroll",
+   "Handwriting is part of the note, so every backup has it. Your older notes stay as they are",
+   "New template: Gratitude"
+  ]
+ },
+ {
+  "v": "v3-proto-320-next",
+  "date": "2026-12-27",
+  "title": "Read on without stopping",
+  "items": [
+   "Fixed: when you keep swiping, the next and the previous chapters now keep coming, also from one book into the next. Before, the page could get stuck with empty space at the end or at the top",
+   "The app draws its pages and lists faster"
+  ]
+ },
+ {
+  "v": "v3-proto-319-notes",
+  "date": "2026-12-27",
+  "title": "New tools for notes and devotions",
+  "items": [
+   "Fixed: at the last search result, taps on the verse card did nothing. Open chapter, Copy, Highlight and Add note now stay in sight at the bottom",
+   "Line spacing for notes and devotions: Narrow, Normal, Wide or your own. Paper can be plain, lined or dotted. Each page keeps its own, and new pages start like your last choice",
+   "Fixed: a quick swipe no longer ends in empty space between chapters. More chapters are kept ready",
+   "Emojis in notes and devotions. On phones they are under +",
+   "On computers and wide tablets, the note tools stand in a column with names, and undo and redo are at the top",
+   "Fixed: tab rows no longer slide up and down, the first words of a new note are no longer lost, and the top of the app should no longer look blurred on iPhone"
+  ]
+ },
+ {
+  "v": "v3-proto-318-books",
+  "date": "2026-12-27",
+  "title": "Book passages under the right verse",
+  "items": [
+   "In Study, Library shows a book passage only under the verse it cites. Some passages were shown under every verse of the chapter. Books you already added are corrected too",
+   "Headings, verses and paragraphs in a book passage are on separate lines",
+   "In Search, Study works right away. Before, a quick tap did nothing while the chapter was still loading"
+  ]
+ },
+ {
+  "v": "v3-proto-317-pens",
+  "date": "2026-12-27",
+  "title": "New writing tools for tablets and computers",
+  "items": [
+   "Margin Bible has one slim bar on wide screens. Drag it by the dots to the bottom, top, left or right, or fold it away",
+   "Five pens remember their own color and thickness. Tap the pen you are using to change it while you write. The line above each pen shows its real thickness",
+   "A pencil, softer than the pen. With Apple Pencil, press harder for a thicker line, or turn that off",
+   "Emojis in Margin Bible: find one, put it beside a verse, then drag, turn or size it. On phones too, under +",
+   "Drawing in notes has the same bar on wide screens, with a redo button",
+   "On a keyboard, 1 to 5 picks a pen, and [ and ] change its thickness"
+  ]
+ },
+ {
+  "v": "v3-proto-316-verse",
+  "date": "2026-12-27",
+  "title": "See the verse you opened",
+  "items": [
+   "A verse opened from Search, a link, a note, a topic or “go to verse” now has a box around it, gold in most themes and lighter paper in Paper. It stays while you scroll, and goes when you tap the text or open another place",
+   "A range such as Philippians 4:6-7 marks every verse, also across two chapters",
+   "From Search, the words you looked for are marked too",
+   "It works in One pane, Compare, Split and Two columns. Your own highlights keep their color, and the box is never saved"
+  ]
+ },
+ {
+  "v": "v3-proto-315-tabs",
+  "date": "2026-12-27",
+  "title": "Easier to move around",
+  "items": [
+   "Tap the tab you are on to go to the top. In the Bible it goes to the start of the chapter, with a button to go back to your verse",
+   "Rows of filters show an arrow when there are more, as Study does",
+   "Search finds people and places by their names in Tagalog, Cebuano, Ilocano and Hiligaynon, such as Josue, Santiago or Ehipto",
+   "Searching for John no longer puts Jonas first"
+  ]
+ },
+ {
+  "v": "v3-proto-314-titles",
+  "date": "2026-12-27",
+  "title": "Titles in the language of your Bible",
+  "items": [
+   "Section titles now come from the Bible you read: Ang Salita ng Diyos, Ang Pulong sa Dios and Ang Pulong sang Dios each show their own. Ang Dating Biblia uses the Tagalog titles",
+   "In Compare, each Bible shows its own titles above its own words",
+   "Search finds titles in your Bible's language and in English",
+   "Memory verses: tap the version button to change the Bible of a verse. It keeps its place in your reviews",
+   "Memory verses: see how well you know each verse, and open your full list while you practice"
+  ]
+ },
+ {
+  "v": "v3-proto-313-place",
+  "date": "2026-12-27",
+  "title": "Search opens the right verse",
+  "items": [
+   "A verse opened from Search now lands on that verse. In some browsers, Romans 8:28 could open at Romans 9",
+   "Continue on Home opens exactly where you stopped",
+   "Search counts are the real ones, by book too, and a list that is cut short says so",
+   "Verse references in the Ephesians and Deuteronomy editions open the verse. References in dictionaries and commentaries that opened nothing, or the wrong book, are fixed",
+   "In a note, Back closes an open sheet first, and keeps your drawing",
+   "Clearer entries for people and places, such as Paul and the Water Gate",
+   "Easier to use with a keyboard or screen reader. Small buttons are easier to tap, and very large text stays on the screen"
+  ]
+ },
+ {
+  "v": "v3-proto-312-choose",
+  "date": "2026-12-27",
+  "title": "Choose what to restore",
+  "items": [
+   "When a backup has photos, videos, drawings or books, Verbo shows what is inside before it starts",
+   "Choose Restore everything or Notes only. You can add the rest later from the same backup",
+   "If your phone looks short on space, Verbo tells you first"
+  ]
+ },
+ {
+  "v": "v3-proto-311-links",
+  "date": "2026-12-27",
+  "title": "The right picture in a restored note",
+  "items": [
+   "If you restore without photos first and add the rest later, each note now shows its own picture or drawing. In rare cases it showed another one, or none",
+   "On tablets and computers, every Search filter now shows",
+   "The list of suggestions in Search no longer runs past the bottom of the screen"
+  ]
+ },
+ {
+  "v": "v3-proto-310-groups",
+  "date": "2026-12-27",
+  "title": "Same groups in both lists",
+  "items": [
+   "The Dictionary of Bible Themes is now in the Library, under Dictionaries. It opens Topics",
+   "Offline and backup now lists Strong’s under Dictionaries, in the same order as the Library",
+   "The Tyndale dictionary has its own cover. Before, it was labelled as a Bible"
+  ]
+ },
+ {
+  "v": "v3-proto-309-safe",
+  "date": "2026-12-27",
+  "title": "Safer restore",
+  "items": [
+   "If your phone dies just after you restore a backup, your highlights and memory verses are still there when it starts again",
+   "A damaged book or Word file that hid its damage is no longer added. Verbo tells you to get a new copy",
+   "Search, then Study, now also moves the reader to that verse",
+   "With a keyboard or screen reader, closing a book in the Library puts you back on that book"
+  ]
+ },
+ {
+  "v": "v3-proto-308-filters",
+  "date": "2026-12-27",
+  "title": "All Library filters in view",
+  "items": [
+   "On tablets and computers, every Library filter now shows, with Documents and Saved. Before, the last ones were cut off"
+  ]
+ },
+ {
+  "v": "v3-proto-307-keys",
+  "date": "2026-12-27",
+  "title": "Key verses that fit the person",
+  "items": [
+   "Key verses on a person’s page are about that person. Lot no longer shows verses about casting lots, and Stephen starts at Acts 6:5",
+   "Verses with a wrong number are corrected, such as Philemon 1:24 for Demas and Jude 1:14 for Enoch"
+  ]
+ },
+ {
+  "v": "v3-proto-306-quotes",
+  "date": "2026-12-27",
+  "title": "Quotation marks",
+  "items": [
+   "A verse with speech in it no longer shows two quotation marks in a row. This covers Home, Copy, Share, devotions, highlights and bookmarks",
+   "Speech inside a verse now has single marks, so you can see where it begins and ends"
+  ]
+ },
+ {
+  "v": "v3-proto-305-family",
+  "date": "2026-12-27",
+  "title": "Family cards checked",
+  "items": [
+   "Every family card was checked against the Bible text. About 50 people had a wrong or missing parent, husband or wife, and are now corrected",
+   "Obed-edom, Eshek and a Jahath are new. Obed-edom’s eight sons were under the wrong father",
+   "Where the Bible names two fathers, the card shows both, each with its verse: Shelah, Zerubbabel, Joseph and Maacah",
+   "Where Bible versions differ, or the Bible doesn’t say, a short note tells you"
+  ]
+ },
+ {
+  "v": "v3-proto-304-names",
+  "date": "2026-12-27",
+  "title": "Names with no sure meaning",
+  "items": [
+   "In Genealogy with Meanings on, Arphaxad and ten others in the line to Jesus now say “meaning uncertain”. Before, they showed a verse",
+   "Tap one to read why, with an old reading of the name where there is one",
+   "When the family tree comes to rest, it shifts a little so its buttons cover less of the names"
+  ]
+ },
+ {
+  "v": "v3-proto-303-stays",
+  "date": "2026-12-27",
+  "title": "Question of the day stays open",
+  "items": [
+   "After you answer the question of the day, it stays open until you tap Done or Back",
+   "If Verbo restarts before that, it comes back to your answer and the verse",
+   "Open it again the same day to see what you chose, the right answer and the verse"
+  ]
+ },
+ {
+  "v": "v3-proto-302-ready",
+  "date": "2026-12-27",
+  "title": "A more careful “Ready offline”",
+  "items": [
+   "If the internet drops while Verbo is saving for offline, the rest is saved by itself when it comes back",
+   "“Ready offline” is checked again when you come back to Verbo and when you open Offline and backup",
+   "The check now covers the fonts and Verbo’s own files too"
+  ]
+ },
+ {
+  "v": "v3-proto-301-tidy",
+  "date": "2026-12-27",
+  "title": "Tidier Library, clearer Search",
+  "items": [
+   "On tablets and computers, Library covers are smaller, so you see 4 or 5 books in a row",
+   "Search says “No results” only when it has finished looking",
+   "If part of Search can’t load, it says so. Try again picks it up",
+   "Screen readers hear the result once, not on every key"
+  ]
+ },
+ {
+  "v": "v3-proto-300-big",
+  "date": "2026-12-27",
+  "title": "Backups of any size",
+  "items": [
+   "Backing up many photos and videos needs far less memory. Before, a backup with about 400 MB of them failed",
+   "Big backups are now a .zip file with your photos, videos and books as they are. Smaller backups stay as before",
+   "Restore without photos, videos and books now reads only your notes, so it works on a phone with little memory",
+   "All your older backups still restore. To restore a .zip backup on another phone, update Verbo there first"
+  ]
+ },
+ {
+  "v": "v3-proto-299-listen",
+  "date": "2026-12-26",
+  "title": "Listen follows the reader",
+  "items": [
+   "The verse on screen now changes when the reader begins it. The times were measured from the recordings of Hays, Souer and Gilbert. Before, about 1 in 3 verses with Hays and 3 in 4 with Souer and Gilbert were off by more than a second",
+   "Jumping to a verse, repeating a verse and memory verses start at the right place",
+   "Three Gilbert recordings hold the wrong chapter: Judges 17, 2 Chronicles 16 and Luke 14. Verbo plays Hays there and tells you",
+   "A few recordings leave verses out. Verbo steps over them"
+  ]
+ },
+ {
+  "v": "v3-proto-298-back",
+  "date": "2026-12-26",
+  "title": "Get a lost book back",
+  "items": [
+   "If a book you added is no longer on this phone, you can add the same file again. Before, Verbo said it was already in your library",
+   "It goes back into its own place, with your highlights and where you stopped reading",
+   "Two different files with the same name and size are both kept"
+  ]
+ },
+ {
+  "v": "v3-proto-297-pdf",
+  "date": "2026-12-26",
+  "title": "Damaged PDFs are caught",
+  "items": [
+   "Verbo now checks a PDF when you add it. If it can’t be opened, it isn’t added, and Verbo says why",
+   "If only part of it is damaged, it is added, and Verbo tells you what is missing",
+   "Some damage can’t be seen, such as a fault in the middle of a photo"
+  ]
+ },
+ {
+  "v": "v3-proto-296-guard",
+  "date": "2026-12-26",
+  "title": "A safety rule behind the scenes",
+  "items": [
+   "Verbo now runs only its own code. Code hidden in a file or a page can’t run",
+   "Verbo connects only to its own site, openbible.com for Bible audio, and YouTube for its videos",
+   "A video you add by link can still come from any secure site"
+  ]
+ },
+ {
+  "v": "v3-proto-295-names",
+  "date": "2026-12-26",
+  "title": "Hebrew and Greek book names",
+  "items": [
+   "Open a book in Go to passage to see its Hebrew or Greek name, the transliteration and what it means",
+   "Tap the speaker to hear the name, if your phone has a Hebrew or Greek voice",
+   "The same names are at the top of each “About” page",
+   "You can type a name like Bereshit, Tehillim or Pros Romaious to find the book"
+  ]
+ },
+ {
+  "v": "v3-proto-294-check",
+  "date": "2026-12-26",
+  "title": "Damaged books are caught",
+  "items": [
+   "EPUB and Word files you add are checked part by part. A damaged one is not added, and Verbo says why",
+   "Before, a damaged chapter could be left out or open with wrong words, and Verbo didn’t say so",
+   "If only a picture is damaged or a part is missing, the book is still added, and Verbo tells you",
+   "Notices now use the colors of your theme"
+  ]
+ },
+ {
+  "v": "v3-proto-293-time",
+  "date": "2026-12-26",
+  "title": "When you last backed up",
+  "items": [
+   "Offline and backup shows the time of your last backup, beside the date",
+   "Search now helps when the first letter is wrong. Cukkah finds Sukkah, and Bicodemus finds Nicodemus"
+  ]
+ },
+ {
+  "v": "v3-proto-292-first",
+  "date": "2026-12-26",
+  "title": "A clean start for new people",
+  "items": [
+   "On a new phone, Home says Start reading, at John 1, with Choose a plan beside it",
+   "The sample highlight, searches and reading plan are gone. A plan starts only when you start one",
+   "Your own highlights, searches and plans stay as they are"
+  ]
+ },
+ {
+  "v": "v3-proto-291-light",
+  "date": "2026-12-26",
+  "title": "Get your notes back on a full phone",
+  "items": [
+   "If a backup doesn’t fit, you can restore your notes, highlights and bookmarks without the photos, videos and books",
+   "Verbo lists what was left out. Restore the same backup again when there is space, and only the missing files are added"
+  ]
+ },
+ {
+  "v": "v3-proto-290-restore",
+  "date": "2026-12-26",
+  "title": "Restore everything, or change nothing",
+  "items": [
+   "Restoring a backup is now one step. If your phone runs out of space or Verbo closes partway, everything stays as it was",
+   "If a restore can’t finish, Verbo says why and that nothing was changed",
+   "A backup file too big to open gets a clear message"
+  ]
+ },
+ {
+  "v": "v3-proto-289-media",
+  "date": "2026-12-26",
+  "title": "Photos and videos kept safe",
+  "items": [
+   "Each photo, video and voice note in a note says Saved on this phone once it is stored",
+   "Add to note has Take photo and Record video, and Photos and videos picks both from your gallery",
+   "Verbo checks whether your phone will keep its storage, and Keep them safe asks it to. On iPhone in Safari, Verbo shows how to add it to your Home Screen",
+   "Offline and backup shows your photos and videos, and how many aren’t in a backup yet",
+   "A note saves the moment a photo or video goes in, so closing the app right away keeps it"
+  ]
+ },
+  {
+   "v": "v3-proto-288-film",
+   "date": "2026-12-26",
+   "title": "The flood, a short film",
+   "items": [
+    "In Noah’s ark in 3D, open Story and tap Film. Genesis 7 plays as a 3 minute film, with Barry Hays reading the story, Bob Souer reading God’s words, captions and sounds.",
+    "The voice is one small file. Once it is on your phone, the film plays with no signal too.",
+    "If you saved the ark for offline, save it again to add the film.",
+    "Listen now highlights Genesis 7:2 and 7:3 at the right time."
+   ]
+  },
+  {
+   "v": "v3-proto-287-drawer",
+   "date": "2026-12-25",
+   "title": "Lists open the drawer first",
+   "items": [
+    "People, places, events, topics, things, maps, most used words and the concordance: tap a row and the drawer opens over your list. Its button opens the full page",
+    "Search does the same for people, places and events, and the Journal, highlights, bookmarks and tags do it for verses",
+    "The event drawer now shows when, where and the first verse. Maps and words have a drawer of their own",
+    "Photos of places fill the drawer again, and Joseph of Arimathea no longer has a verse about another place"
+   ]
+  },
+  {
+   "v": "v3-proto-286-safe",
+   "date": "2026-12-25",
+   "title": "Safer books and highlights",
+   "items": [
+    "The family tree in Genealogy draws again",
+    "Books you add, and books from a backup, are checked and cleaned before they open",
+    "With Verbo open in two windows, highlights, bookmarks, tags and books from both are kept",
+    "If your phone is full, Verbo says so, keeps trying, and tells you when it is saved"
+   ]
+  },
+  {
+   "v": "v3-proto-285-wars",
+   "date": "2026-12-25",
+   "title": "Wars of the Jews, by Josephus",
+   "items": [
+    "Library, Classics: how Rome took Jerusalem and burned the temple in AD 70, by a Jewish historian who was there. All 7 books, 0.6 MB",
+    "It downloads when you open or save it, and then works offline",
+    "Tap a note number and the translator’s note opens in a drawer. This now also works in EPUB books you add that keep their notes the standard way"
+   ]
+  },
+  {
+   "v": "v3-proto-284-wide2",
+   "date": "2026-12-25",
+   "title": "More room on tablets and desktops",
+   "items": [
+    "Journal: your list stays beside the open note. Tap another to switch, and the open one is saved first. A button hides the list",
+    "Books: the contents open beside the page",
+    "Split view: the Bible and the commentary are side by side. Drag the line between them",
+    "Maps: the list of stops is beside the map",
+    "Plain notes: a few leftover translator lines are gone"
+   ]
+  },
+  {
+   "v": "v3-proto-283-wide",
+   "date": "2026-12-25",
+   "title": "Verbo on tablets and desktops",
+   "items": [
+    "On a tablet or desktop, the menu is on the left and pages use the wider screen",
+    "Tap a verse and Study opens beside the Bible, so you can keep reading. Tap it again for the small toolbar",
+    "Home has two columns, and the Library is wider",
+    "Keyboard: left and right arrows for the chapter before or after, / to search, Esc to close"
+   ]
+  },
+  {
+   "v": "v3-proto-282-souer",
+   "date": "2026-12-25",
+   "title": "Bob Souer reads in Listen",
+   "items": [
+    "Listen now plays Bob Souer’s recordings when you pick him. Before, it went back to Hays.",
+    "If you saved a chapter with Souer picked, save it again. The old copy held no sound."
+   ]
+  },
+  {
+   "v": "v3-proto-281-plainnotes",
+   "date": "2026-12-25",
+   "title": "Plain notes: what each phrase means",
+   "items": [
+    "Plain notes: open the study drawer on a verse, then Commentary. The verse is split into phrases, each with its meaning in simple English",
+    "Tap a phrase for the full note, with the customs behind it",
+    "About this passage gives a short summary of the story",
+    "It covers most of the New Testament and ten Old Testament books, and you can read it as a book in the Library"
+   ]
+  },
+  {
+   "v": "v3-proto-280-spelling",
+   "date": "2026-12-25",
+   "title": "Check spelling in notes and journal",
+   "items": [
+    "Check spelling: open a note, tap the three dots, then Check spelling. It shows each word with suggestions, and nothing changes until you tap",
+    "It works offline, knows Bible names and Filipino words, and leaves quoted verses alone",
+    "Add to my words stops it asking about a name or a word you use",
+    "Undo all puts every word back"
+   ]
+  },
+  {
+   "v": "v3-proto-279-themes",
+   "date": "2026-12-25",
+   "title": "Topics that explain",
+   "items": [
+    "Topics now opens with nine big themes, from God to Last things.",
+    "Each topic starts with what it means, then groups its verses under clear headings. Some verses say why they are there.",
+    "In Study, the Topics tab groups a verse’s topics by theme and says why the verse is listed.",
+    "Topics that were also in Nave’s are now one page. People and places are still from Nave’s.",
+    "From the Dictionary of Bible Themes by Martin H. Manser. Save it in Offline and backup to read it offline."
+   ]
+  },
+  {
+   "v": "v3-proto-279-arkbar",
+   "date": "2026-12-25",
+   "title": "More of Noah’s ark in 3D",
+   "items": [
+    "The story card is now a slim bar, so the ark stays in view. Slide along its dots to move through the flood, or tap the title to read the verse.",
+    "The story has 26 stops. All eight of Noah’s family are there, and you can tap each one.",
+    "Two stops show what Genesis says of the people: evil thoughts and violence on the earth.",
+    "Size compares width as well as height, with the ark beside landmarks like the Rizal Monument and the Statue of Liberty. The bases of three landmarks are corrected."
+   ]
+  },
+  {
+   "v": "v3-proto-278-textsize",
+   "date": "2026-12-25",
+   "title": "Choose your text size",
+   "items": [
+    "New in Text and display: App text. Make menus, lists, cards, dictionaries and commentaries smaller, or up to twice as big.",
+    "On iPhone, Verbo can use the text size you set in iPhone Settings.",
+    "At big sizes the layout changes too: buttons and boxes stack so nothing is cut off.",
+    "The old Text size is now Bible text, and stays as you set it.",
+    "At 100% everything looks as before."
+   ]
+  },
+  {
+   "v": "v3-proto-277-verses",
+   "date": "2026-12-25",
+   "title": "Find a verse in a word list",
+   "items": [
+    "In a Greek or Hebrew word, Every use is now called Verses.",
+    "Type a book, chapter or verse any way you like, such as 1 cor 13, and pick from the suggestions. Each one shows how many verses have the word.",
+    "A clear button empties the box.",
+    "Words with 10 verses or fewer show them all at once, without the box."
+   ]
+  },
+  {
+   "v": "v3-proto-276-slide",
+   "date": "2026-12-25",
+   "title": "Filters slide",
+   "items": [
+    "Tap a filter in Library, Topics, Things, Events or Maps and the list slides in from that side.",
+    "The filter you chose is always in view, also when you come back."
+   ]
+  },
+  {
+   "v": "v3-proto-275-feel",
+   "date": "2026-12-25",
+   "title": "Smoother, and easier to tap",
+   "items": [
+    "Every drawer now rises from the bottom and slides back down when you close it.",
+    "Movements share three speeds and one style, so the app feels the same everywhere.",
+    "Vibration means something: one tap when a thing is saved, two when it fails. The bottom bar is quiet.",
+    "Small buttons, switches and chips are easier to tap. They look the same.",
+    "Messages stay long enough to read, and Undo stays longer."
+   ]
+  },
+  {
+   "v": "v3-proto-274-mark3d",
+   "date": "2026-12-25",
+   "title": "See what has a 3D view",
+   "items": [
+    "A small 3D view mark now shows beside Noah’s ark and the flood events in Things, Events, search, word look-up, Media and the verse drawer.",
+    "Noah, his family, Ararat, the flood events and topics like Flood have a See the ark in 3D button. It opens the ark at the right verse."
+   ]
+  },
+  {
+   "v": "v3-proto-273-ark3d",
+   "date": "2026-12-25",
+   "title": "Walk through Noah’s ark in 3D",
+   "items": [
+    "Open Things, then Ark, ship, and tap Explore the ark in 3D. In Genesis 6 to 9, tap See the ark in 3D in the study drawer. You can also search for Noah’s ark in 3D.",
+    "See it as a plain box or as a ship. Both have the size Genesis 6:15 gives. Turn it around, cut it open, or walk up the ramp and through all three decks.",
+    "Follow the flood in 25 stops, every verse from Genesis 6:5 to 9:17, with the dates Genesis gives. Tap Details for the full verses.",
+    "Walk with two pads: the left one walks, the right one turns and looks up or down. The small map shows where you are. Tap it to go anywhere.",
+    "Meet the animals and Noah’s family. Tap anything to see its verse, and what the text doesn’t say.",
+    "Tap Size to stand the ark beside the Rizal Monument, the Quezon Memorial Shrine, the Statue of Liberty, the Great Pyramid or the Eiffel Tower.",
+    "Tap Sound for footsteps, rain and creaking wood.",
+    "It downloads only when you open it, about 4 MB, and then works offline."
+   ]
+  },
+  {
+   "v": "v3-proto-272-authors",
+   "date": "2026-12-25",
+   "title": "In depth: who wrote each article",
+   "items": [
+    "In depth articles now say who wrote them at the top, instead of at the very end.",
+    "When several people wrote one article, each part shows its own writer, like the Seventh-day Adventist section of Sabbath.",
+    "The sections of long articles have more room between them.",
+    "A few In depth entries that had no text are no longer offered."
+   ]
+  },
+  {
+   "v": "v3-proto-271-isbe",
+   "date": "2026-12-25",
+   "title": "In depth: a large Bible encyclopedia",
+   "items": [
+    "A new optional dictionary, In depth: the International Standard Bible Encyclopedia from 1915, with about 9,300 articles.",
+    "Save it from Library or Offline and backup (9.5 MB). It then shows as In depth beside the other dictionaries, and in search.",
+    "Long articles open as short sections you can expand.",
+    "Tyndale stays first. In depth is over 100 years old, so its dates and archaeology are often out of date.",
+    "Fixed: Open on the Tyndale dictionary in Library now goes to the dictionary."
+   ]
+  },
+  {
+   "v": "v3-proto-270-bibles",
+   "date": "2026-12-25",
+   "title": "Cebuano, Ilocano and Hiligaynon Bibles",
+   "items": [
+    "Three new Bibles to read, compare and search: Ang Pulong sa Dios (Cebuano), Ti Biblia (Ilocano) and Ang Pulong sang Dios (Hiligaynon). Choose them from the version button at the top of the reader.",
+    "Each one uses its own book names, and people and places in the text can be tapped.",
+    "They download only as you read them. To keep a whole one for offline, tap Save in Offline and backup."
+   ]
+  },
+  {
+   "v": "v3-proto-269-back",
+   "date": "2026-12-25",
+   "title": "Back where it was missing, and Continue first",
+   "items": [
+    "In Study, a verse opened from the trivia list now has a way back at the top, and the phone’s back swipe returns to the list too.",
+    "Back now returns one step instead of closing everything: from a quick note, from choosing what Study shows, from parallels side by side, from a commentary opened as a book, from the tour, and from Study to the verse tools.",
+    "On a new phone, Continue comes first on Home. Setup is one small Getting started card that you can hide."
+   ]
+  },
+  {
+   "v": "v3-proto-268-follow",
+   "date": "2026-12-25",
+   "title": "Verbo can follow your phone, and safer backups",
+   "items": [
+    "Verbo can follow your phone’s light or dark setting. Turn it on in Text and display, under Change theme by itself. Going by time still works.",
+    "A verse opened from search always shows the whole verse.",
+    "A damaged item in a backup can no longer stop Verbo from opening. Restoring the same backup again no longer adds more copies.",
+    "Two different files with the same name can both be added.",
+    "Old search results no longer stay under a new word.",
+    "Offline and backup now lists the dictionaries and classics too, and Save everything includes them."
+   ]
+  },
+  {
+   "v": "v3-proto-267-trivia",
+   "date": "2026-12-25",
+   "title": "Trivia for each verse",
+   "items": [
+    "In Study, Trivia for a verse now shows only facts about that verse. Whole chapter shows only facts about the chapter, so nothing is repeated.",
+    "About 12,400 verses now have a fact of their own, up from about 2,500. The new ones point out rare Hebrew and Greek words, with links to the other places they are used.",
+    "A verse without a fact has a button to the next verse that has one."
+   ]
+  },
+  {
+   "v": "v3-proto-266-smaller",
+   "date": "2026-12-25",
+   "title": "Smaller reading text, and Media filters that stay",
+   "items": [
+    "Dictionary, commentary, introductions, trivia and word meanings use smaller text, so more fits on the screen. The Bible text keeps the size you chose.",
+    "In Media, the filters and the search box stay in place while the pictures scroll."
+   ]
+  },
+  {
+   "v": "v3-proto-265-tyndale",
+   "date": "2026-12-25",
+   "title": "Introductions, and easier reading",
+   "items": [
+    "Every book of the Bible now has an introduction. Tap About Genesis above chapter 1, or open a book in Go to passage.",
+    "A modern Bible dictionary: Tyndale Open Bible Dictionary, with 6,000 articles. It comes first, and Easton’s and Smith’s are one tap away.",
+    "One reading style in Study, the dictionary and word meanings: the same font, size and spacing, in short paragraphs.",
+    "Greek word meanings are tidier. Each use is on its own line, and every verse is a link.",
+    "Trivia: name meanings sit together in one short list, and each fact says who or what it is about."
+   ]
+  },
+  {
+   "v": "v3-proto-264-hear",
+   "date": "2026-12-25",
+   "title": "Hear the word, and quicker definitions",
+   "items": [
+    "Hear a Hebrew or Greek word: tap the speaker beside it. It uses the voices on your phone, so the sound is modern Hebrew and Greek.",
+    "In the Bible dictionary, a tap opens the definition at once.",
+    "An entry that only says “See Alpha” now takes you to Alpha."
+   ]
+  },
+  {
+   "v": "v3-proto-263-lookup",
+   "date": "2026-12-25",
+   "title": "Search finds more, and one Bible dictionary",
+   "items": [
+    "Search now finds feasts, Hebrew months, Hebrew and Greek letters, numbers, money, weights, measures, food, trivia and dictionary articles. Try Sukkot, aleph or denarius.",
+    "It knows other names too, such as Yom Kippur, Shavuot, Abib, mite and penny.",
+    "New pages in the Hebrew calendar: the Sabbath, New Moon, Sabbath year, Jubilee and Fast days.",
+    "Easton’s and Smith’s are now one Bible dictionary. On a person or place, switch between the two.",
+    "The dictionaries replace the summaries made with AI. A summary stays only where neither dictionary has an entry."
+   ]
+  },
+  {
+   "v": "v3-proto-262-books",
+   "date": "2026-12-24",
+   "title": "New books in your Library",
+   "items": [
+    "World English Bible: a fifth Bible, in modern English, that uses the name Yahweh. Use it to read, compare and search.",
+    "Smith’s Bible Dictionary: more than 4,600 articles, beside Easton’s.",
+    "A new Classics shelf, with Morning and Evening by Spurgeon and Antiquities of the Jews by Josephus. They download only when you ask.",
+    "Spurgeon’s reading for today can show on Home. Switch it on in Edit Home, under Today."
+   ]
+  },
+  {
+   "v": "v3-proto-261-realsave",
+   "date": "2026-12-24",
+   "title": "Saving in Library is real",
+   "items": [
+    "Save in the Library now really downloads the book, shows how far it has got, and says Saved only when every part is on your phone. Before, it could say saved without saving.",
+    "Ang Dating Biblia and Ang Salita ng Diyos are now in the Library.",
+    "The number on this phone is counted from what is really there.",
+    "Restoring a backup compares the full text of your books. Files over 300 MB are refused with a clear message."
+   ]
+  },
+  {
+   "v": "v3-proto-260-factrefs",
+   "date": "2026-12-24",
+   "title": "Trivia references open on their own",
+   "items": [
+    "In the Trivia tab, each verse reference is now its own button. Verse 35 opens verse 35, and 1 Thessalonians 5:16 opens that verse."
+   ]
+  },
+  {
+   "v": "v3-proto-259-morefacts",
+   "date": "2026-12-24",
+   "title": "Trivia for every chapter",
+   "items": [
+    "Every chapter of the Bible now has at least one fact in the Trivia tab, all 150 psalms included.",
+    "237 new facts: where the New Testament quotes a psalm, what the psalm titles say, everyday sayings that come from the Bible, and more."
+   ]
+  },
+  {
+   "v": "v3-proto-258-xlabels",
+   "date": "2026-12-24",
+   "title": "Every linked book is named",
+   "items": [
+    "In the cross-reference picture, every linked book now has its name under it. Tap a name to see only its verses.",
+    "Very busy verses use short names, such as 1 Cor and Eph."
+   ]
+  },
+  {
+   "v": "v3-proto-257-studytrivia",
+   "date": "2026-12-24",
+   "title": "Trivia in Study",
+   "items": [
+    "A Trivia tab in the study drawer, for a verse and for the whole chapter. The facts are already open, nothing to answer.",
+    "Rare Greek and Hebrew words, sizes and weights in today’s units, name meanings, and 176 facts we wrote and checked.",
+    "Move or hide the tab in Edit Study."
+   ]
+  },
+  {
+   "v": "v3-proto-256-trivia",
+   "date": "2026-12-24",
+   "title": "Bible trivia",
+   "items": [
+    "Bible trivia, in Library: 314 questions, ten a round, by subject or by book of the Bible. After each answer you see the verse.",
+    "A Facts tab, a score you can keep, and practice for the questions you missed.",
+    "A question of the day on Home. Switch it off in Edit Home if you do not want it."
+   ]
+  },
+  {
+   "v": "v3-proto-255-food",
+   "date": "2026-12-24",
+   "title": "Cross-references as a picture, and food in the Bible",
+   "items": [
+    "Cross-refs in the study drawer now open with a picture: the 66 books in a row, with an arc to each book your verse links to. Tap an arc or a book to see only those verses.",
+    "Library, Food in the Bible: 19 meals, with what the verse says and what it leaves out.",
+    "Four meals have a simple home recipe you can save as a note.",
+    "Foods opens the plant, animal and food pages with every verse, and Did you know? has short facts, each with its verse."
+   ]
+  },
+  {
+   "v": "v3-proto-254-letters",
+   "date": "2026-12-24",
+   "title": "Hebrew and Greek letters, and Bible measures",
+   "items": [
+    "Library, Hebrew and Greek: every letter with its name, sound and number. Tap one to hear it, trace it with your finger and see common words that begin with it.",
+    "Numbers: type a number to see it in Hebrew and Greek letters, with the counting words from one to a thousand.",
+    "Money and weights is now Money and measures. Length and Volume turn cubits, spans, ephahs, baths and more into metres and litres, or feet and gallons.",
+    "Each measure has its own page with every verse that uses the Hebrew or Greek word."
+   ]
+  },
+  {
+   "v": "v3-proto-253-hebcal",
+   "date": "2026-12-24",
+   "title": "Hebrew calendar",
+   "items": [
+    "Library, Hebrew calendar: today’s Hebrew date, with the feasts of the Bible and the events the Bible dates to a day or a month. Tap a day or an event to read more.",
+    "Feasts shows when Passover, Pentecost, Tabernacles and the others come next, with their verses in the Old and New Testaments. Remind me adds the next five years to your phone’s calendar.",
+    "Year shows the months in the Bible’s own order, from Nisan. It all works offline."
+   ]
+  },
+  {
+   "v": "v3-proto-252-swipe",
+   "date": "2026-12-24",
+   "title": "Swipe to delete in every list, better word families",
+   "items": [
+    "Your margin notes can now be deleted by sliding the row left, in All and in Margins. So can Recent on Home and in Library, open passages, and notes in Recently deleted.",
+    "Word families are rebuilt. Hebrew words follow the Brown-Driver-Briggs word index, and doubtful Greek links are gone, so craftsman no longer sits with honor and to pay.",
+    "The rows in a word family now line up, and long Greek words stay on one line.",
+    "Search boxes now have a clear button."
+   ]
+  },
+  {
+   "v": "v3-proto-251-lives",
+   "date": "2026-12-24",
+   "title": "Timeline of lives",
+   "items": [
+    "Library, Events, Lives: see who lived when. Each bar is one life, so you can see that Methuselah was born while Adam was alive, and died in the year of the flood.",
+    "Slide the timeline or drag the year to see who was alive, and how old they were. Pinch to zoom, or jump to Abraham, David or the exile.",
+    "Switch on World to see what was happening in Egypt, Babylon, Greece, China, India and the Americas. Tap the i for where the dates come from."
+   ]
+  },
+  {
+   "v": "v3-proto-250-words",
+   "date": "2026-12-24",
+   "title": "Word families and most used words",
+   "items": [
+    "Tap a Hebrew or Greek word, then Word family, to see its root and every word that comes from it. Tsayad, hunter, is now one tap from tsayid, hunting.",
+    "Library, Most used words: the top 10, then the full list, for the whole Bible, the Old or New Testament, or one book. In English, or in Hebrew and Greek.",
+    "Tap a word to see how often each book uses it, then tap a book to read the verses."
+   ]
+  },
+  {
+   "v": "v3-proto-249-names",
+   "date": "2026-12-24",
+   "title": "Ancestors, descendants and name meanings",
+   "items": [
+    "On a person’s Family tab, arrows open their ancestors above and their descendants below, one generation at a time, with how many there are.",
+    "Switch on Name meanings to see what each name means, there and in the big family tree. Tap a person for the Hebrew or Greek word and other readings.",
+    "In the family tree, Jeremiah is back in his place under Hilkiah, and Mary is no longer drawn under Heli, because the Bible does not name her father."
+   ]
+  },
+  {
+   "v": "v3-proto-248-generations",
+   "date": "2026-12-24",
+   "title": "Count generations",
+   "items": [
+    "Count how many generations lie between any two people: 32 from Adam to David, and 27 or 42 from David to Jesus, in Matthew and in Luke. Tap Count in the family tree.",
+    "If two people are not in one line, Verbo finds the closest ancestor they share.",
+    "On a person, the Family tab shows their place between Adam and Jesus. See in the tree takes you to them, and Back returns you."
+   ]
+  },
+  {
+   "v": "v3-proto-247-swipedelete",
+   "date": "2026-12-24",
+   "title": "Swipe left to delete",
+   "items": [
+    "Swipe a row left to delete it: notes, devotions, folders, memory verses, bookmarks, highlights, tags, reading plans, your templates, videos and books. A short swipe shows Delete, a long swipe deletes at once, and Undo brings it back.",
+    "On Offline and backup, the same swipe removes a download from your phone.",
+    "The strip behind the clock now matches the page when you dim the screen. It was black before."
+   ]
+  },
+  {
+   "v": "v3-proto-246-familytree",
+   "date": "2026-12-24",
+   "title": "Family tree from Adam to Jesus",
+   "items": [
+    "Genealogy opens as a real family tree. The dark line runs from Adam to Jesus, and after David it splits into the lines in Matthew and Luke.",
+    "Drag to move and pinch to zoom. Tap +9 under Cain to open his family, or tap a person for their verse, parents and children.",
+    "Follow the line to Jesus moves down the tree for you. Find a person takes you to their place in it. The old view is under List."
+   ]
+  },
+  {
+   "v": "v3-proto-245-journallist",
+   "date": "2026-12-24",
+   "title": "Journal list, a shorter Offline page, and voices",
+   "items": [
+    "Your Journal is now a list, grouped by date, book, tag, folder or type, with filters. The button on the right switches to cards.",
+    "Offline and backup fits on far less screen. To remove something from your phone, tap Manage.",
+    "Memory verses: tap Listen’s voice to choose who reads. Berean verses start with the recorded Bible, and each Bible keeps its own voice."
+   ]
+  },
+  {
+   "v": "v3-proto-244-direct",
+   "date": "2026-12-24",
+   "title": "Straight to writing",
+   "items": [
+    "New, then Devotion opens the page at once with your first favorite template and today’s verse. Change the verse, template or date at the top. If you write nothing, nothing is kept.",
+    "Change verse understands any way of typing it, and verse ranges too.",
+    "New, then Reading plan opens the form at once, with the ready-made plans on top.",
+    "Press and hold Devotion to choose from all templates."
+   ]
+  },
+  {
+   "v": "v3-proto-243-memlist",
+   "date": "2026-12-24",
+   "title": "Memory verses: suggestions and your list",
+   "items": [
+    "Memory verse now shows your list of memory verses straight away. Tap one to practise it.",
+    "Suggestions appear as you type, however you write it: phil 4 6, 1peter2:9, john316, juan 3 16, or a few words like for god so loved. Tap one to add it."
+   ]
+  },
+  {
+   "v": "v3-proto-242-fullwrite",
+   "date": "2026-12-24",
+   "title": "Write big, full height",
+   "items": [
+    "In your Margin Bible, Write big can now fill the screen: tap the arrows button in its strip. One finger writes, two fingers scroll, and the verse stays on top.",
+    "A turn button lays the page on its side for longer lines, even when the phone is locked upright.",
+    "Pen and highlighter colors, an eraser and undo are there too. It opens the way you last used it.",
+    "The strip behind the clock should match your theme again."
+   ]
+  },
+  {
+   "v": "v3-proto-241-newcircle",
+   "date": "2026-12-24",
+   "title": "New button and your own reading plans",
+   "items": [
+    "Tap New on Home, Library or Journal: Devotion, Note, Reading plan and Memory verse open in a circle around the button.",
+    "While reading, press and hold Journal in the bottom bar for the same circle, so nothing covers the text.",
+    "Make your own reading plan: choose books or chapters, a pace or an end date, and rest days. Edit, restart or delete any plan, with undo.",
+    "Whatever you create rises from the bottom and goes back down when you close it.",
+    "Verse of the day now has 365 verses, so none comes back within a year.",
+    "Tap a verse, then More, to start a devotion on it."
+   ]
+  },
+  {
+   "v": "v3-proto-240-steady",
+   "date": "2026-12-24",
+   "title": "Steady reader and a themed time wheel",
+   "items": [
+    "Going from the Study outline to the text and back no longer shakes the Bible reader.",
+    "Times are now chosen on a Verbo wheel in your theme colours, for day and night themes, plans and reminders.",
+    "The strip behind the clock matches your theme again."
+   ]
+  },
+  {
+   "v": "v3-proto-239-opening",
+   "date": "2026-12-24",
+   "title": "Smoother opening screen",
+   "items": [
+    "The logo and name now stay in exactly the same place from the iPhone launch picture to the Verbo opening screen.",
+    "Only the colours change, with a short fade into your theme.",
+    "If your theme follows day and night, Verbo now opens in the right one straight away."
+   ]
+  },
+  {
+   "v": "v3-proto-238-themelist",
+   "date": "2026-12-24",
+   "title": "Drop-down lists match your theme",
+   "items": [
+    "Every drop-down list now opens in the colours of your theme, and dims with the brightness you set. Before, the phone showed its own white list.",
+    "This covers day and night themes, Bible choices, note sorting, coins and weights, and chapter lists."
+   ]
+  },
+  {
+   "v": "v3-proto-237-searchslide",
+   "date": "2026-12-24",
+   "title": "Search tabs slide",
+   "items": [
+    "In Search, tapping All, Bible, People, Places or another name now slides the results to that side, like the other tabs.",
+    "The dark mark glides to the name you tapped, and the row moves so the whole name can be seen."
+   ]
+  },
+  {
+   "v": "v3-proto-236-keyboard",
+   "date": "2026-12-23",
+   "title": "The keyboard stays open",
+   "items": [
+    "Tapping Search on an iPhone now keeps the cursor in the box and the keyboard open. The small vibration was taking the cursor away.",
+    "The same fix covers other places where you type, such as notes."
+   ]
+  },
+  {
+   "v": "v3-proto-235-searchflow",
+   "date": "2026-12-23",
+   "title": "A smoother Search",
+   "items": [
+    "Tap Search and the bar rises out of the button, with the cursor and keyboard ready.",
+    "Suggestions come in one after another, and stay in place while you type.",
+    "Tap a result and it grows into the verse. Close it and you are back at the same row.",
+    "Search a Greek or Hebrew phrase, with or without accents. For example, βοήθει μου τῇ ἀπιστίᾳ finds Mark 9:24."
+   ]
+  },
+  {
+   "v": "v3-proto-234-listenverse",
+   "date": "2026-12-23",
+   "title": "Listen plays the right verse",
+   "items": [
+    "Memory verses: Listen now plays only your verse, the number of times you chose, and then stops. On some iPhones it started at verse 1 and kept going.",
+    "If the recording cannot jump to your verse, Verbo uses your phone’s voice instead."
+   ]
+  },
+  {
+   "v": "v3-proto-233-listen",
+   "date": "2026-12-23",
+   "title": "Listen works again in Memorize",
+   "items": [
+    "Memory verses: Listen, and Listen and repeat, now start on iPhones that stayed silent before.",
+    "If the recording or your phone’s voice does not start, Verbo now tells you instead of staying quiet."
+   ]
+  },
+  {
+   "v": "v3-proto-232-selectturn",
+   "date": "2026-12-23",
+   "title": "Select, drag and rotate",
+   "items": [
+    "Margin Bible: tap anything with the hand to choose it, then drag it, turn it with the round handle, or size it from the corner. This works for handwriting, Write big, shapes, typed notes, pictures, voice notes and files.",
+    "Handwriting: one tap chooses the whole word you wrote together.",
+    "Move several things at once: tap the hand again, choose Select several, and draw a circle around them.",
+    "Highlights and underlines on Bible words can slide to other words or stretch from either end. They always stay on words.",
+    "Lined and dotted margins: set the line height in Page and margins.",
+    "Study panel, Outline: each section has an arrow, and Back returns you to the list."
+   ]
+  },
+  {
+   "v": "v3-proto-231-basicpro",
+   "date": "2026-12-23",
+   "title": "Basic, Pro, or your own mix",
+   "items": [
+    "Choose Basic or Pro in Settings. Basic is a clean page with one short commentary, cross-references, words and notes. Pro shows everything. You start on Pro, so nothing has changed for you.",
+    "Edit Study: tap the sliders button in the study panel to show, hide or drag its tabs. This verse and Whole chapter each have their own list.",
+    "Choose which commentaries appear and in what order. For example, only Matthew Henry Concise and JFB.",
+    "You can also switch name links, cross-reference markers, pictures and parallel passages on the reading page. Basic and Pro each remember your changes, and Reset brings them back."
+   ]
+  },
+  {
+   "v": "v3-proto-230-marginpencils",
+   "date": "2026-12-23",
+   "title": "See where you wrote",
+   "items": [
+    "A small pencil now appears after each verse you wrote beside in Margin Bible. Tap it to see that part of your margin.",
+    "Turn the pencils on or off in Reading options: Margin pencils.",
+    "Journal has a new Margins tab. It lists every chapter you wrote in, with a small picture of your page, the verses and the date. They also appear under All."
+   ]
+  },
+  {
+   "v": "v3-proto-229-darktools",
+   "date": "2026-12-23",
+   "title": "Darker tools, movable Write big",
+   "items": [
+    "The writing tools in Margin Bible now have the same dark look as the note tools, with matching icons. The tool in use is white.",
+    "Write big: drag it by its top row to put it anywhere, and drag its corner to change its size. It stays there next time.",
+    "Write big can be turned. Tap the turn button, or drag the round handle on the small box, to write sideways or slanted in the margin. The corner of the small box makes your writing bigger or smaller.",
+    "After you add or delete a note, picture, voice note, shape or blank page, one finger moves the page again. Pen, highlighter, underline and eraser stay on until you change them."
+   ]
+  },
+  {
+   "v": "v3-proto-228-centermargin",
+   "date": "2026-12-23",
+   "title": "A center margin",
+   "items": [
+    "Margin Bible can now have its margin in the center, between two columns, like many printed study Bibles. Tap +, then Page and margins, then Center.",
+    "The center margin is its own copy with its own marks. Your marks with the left, right or both margins stay as they are.",
+    "Drag the handle to make the center margin wider or narrower. Marks on the right column move with their words.",
+    "Very long, thin pictures now stay on the page after you reopen it."
+   ]
+  },
+  {
+   "v": "v3-proto-227-marginmedia",
+   "date": "2026-12-23",
+   "title": "Pictures, voice notes and files in the Margin Bible",
+   "items": [
+    "Tap + and then Picture or file. Move it, resize it, add a caption, or draw on it. What you draw on a picture moves with it.",
+    "Voice note: tap to record, then Stop and keep. With the hand, one tap plays it.",
+    "PDFs, pictures and text files open inside Verbo.",
+    "Fixed: restoring a backup could leave out an empty blank page."
+   ]
+  },
+  {
+   "v": "v3-proto-226-blankpages",
+   "date": "2026-12-23",
+   "title": "Blank pages and Write big",
+   "items": [
+    "In the Margin Bible, tap + and then Blank page to add one after the page you are on. Add as many as you like: plain, lined or dotted.",
+    "Write big: write large in the strip at the bottom and it lands small on the page. It moves along by itself.",
+    "Tap the page while writing big to move the box there."
+   ]
+  },
+  {
+   "v": "v3-proto-225-shapes",
+   "date": "2026-12-23",
+   "title": "Shapes and typed notes in the Margin Bible",
+   "items": [
+    "Tap the new + for a typed note. It sits in the margin, and verses like Acts 5:37 open when you tap them with the hand.",
+    "Tap the pen again for shapes: line, arrow, box, circle and bracket.",
+    "With the hand, tap a shape or note to move, resize, recolor or delete it."
+   ]
+  },
+  {
+   "v": "v3-proto-224-classicoffline",
+   "date": "2026-12-23",
+   "title": "Two columns, like a printed Bible",
+   "items": [
+    "In Read, open Reading options and turn on Two columns. Swipe up or sideways to turn the page.",
+    "It keeps its own font and text size, so your usual reading page stays the same.",
+    "Two new fonts for the whole app: Classic, like older printed Bibles, and Narrow, which fits more words on a line. Both work offline."
+   ]
+  },
+  {
+   "v": "v3-proto-223-twocolumns",
+   "date": "2026-12-23",
+   "title": "Two columns, like a printed Bible",
+   "items": [
+    "In Read, open Reading options and turn on Two columns. Swipe up or sideways to turn the page.",
+    "It keeps its own font and text size, so your usual reading page stays the same.",
+    "Two new fonts for the whole app: Classic, like older printed Bibles, and Narrow, which fits more words on a line."
+   ]
+  },
+  {
+   "v": "v3-proto-222-bookfilter",
+   "date": "2026-12-23",
+   "title": "Search inside one book",
+   "items": [
+    "In Bible search, open All books and tap the arrow beside a group, like Gospels, to choose one book.",
+    "Only books with matches are listed, with how many verses each has."
+   ]
+  },
+  {
+   "v": "v3-proto-221-palette",
+   "date": "2026-12-23",
+   "title": "Write in any color",
+   "items": [
+    "In the Margin Bible, tap the pen again and then the color wheel: 45 colors, or mix your own. The underline has them too, and the highlighter has 27 light ones.",
+    "Your six colors look after themselves. A new color takes the place of the one you haven’t used the longest.",
+    "In the dark theme your marks are shown lighter so you can read them. The colors you chose are kept."
+   ]
+  },
+  {
+   "v": "v3-proto-220-zoom",
+   "date": "2026-12-23",
+   "title": "Margin Bible stays in place",
+   "items": [
+    "Pinching near the tools no longer zooms the whole screen and pushes them out of sight. Only the page zooms."
+   ]
+  },
+  {
+   "v": "v3-proto-219-margin",
+   "date": "2026-12-23",
+   "title": "Margin Bible",
+   "items": [
+    "Write on your own copy of the Bible. In Read, open the view options and tap Margins.",
+    "Pen, highlighter, underline and an eraser that removes only what you rub. Highlights and underlines follow the words.",
+    "Put the margin on the left, right or both sides, and drag the handle to set its width.",
+    "Switch between Clean and Marked at the top. One finger writes, two fingers move and zoom.",
+    "On a tablet or computer it fills the screen, with two pages side by side. A pencil writes while your finger moves the page.",
+    "Your marks are kept on this device and go into your backups."
+   ]
+  },
+  {
+   "v": "v3-proto-218-home1",
+   "date": "2026-12-23",
+   "title": "One tap from Home",
+   "items": [
+    "The Devotion card on Home now opens your first favorite template at once, on today’s verse."
+   ]
+  },
+  {
+   "v": "v3-proto-217-quiz",
+   "date": "2026-12-23",
+   "title": "Verse quiz",
+   "items": [
+    "Test yourself with five questions from your own memory verses. Open Memory verses and tap Verse quiz.",
+    "Four kinds: which verse is this, the missing word, how it ends, and putting the words in order.",
+    "A verse you miss comes back tomorrow in your review. Works offline, in English and Tagalog."
+   ]
+  },
+  {
+   "v": "v3-proto-216-start",
+   "date": "2026-12-23",
+   "title": "Start writing in one tap",
+   "items": [
+    "Tap Write SOAP under today’s verse and the page opens at once. The arrow beside it lets you choose another template or verse.",
+    "Star your favorite templates. They stay on top and in the New menu. Drag them to change the order; the first one is what the button starts.",
+    "Hold a template to see it before you use it.",
+    "Folders now open inside Journal, with devotions and notes together. New in a folder saves right there.",
+    "If you open a devotion and write nothing, going back leaves no empty draft."
+   ]
+  },
+  {
+   "v": "v3-proto-215-paste",
+   "date": "2026-12-23",
+   "title": "Pasting into a new note",
+   "items": [
+    "Text pasted into a new, empty note is now shaped too. Before, only notes with some writing in them did this.",
+    "Lists copied from chat apps keep their separate lines."
+   ]
+  },
+  {
+   "v": "v3-proto-214-tidy",
+   "date": "2026-12-23",
+   "title": "Tidy your notes",
+   "items": [
+    "Tap the new Tidy button under a note or devotion to give it a title, headings, bullets, numbers and checkboxes. You see it first, and your words never change.",
+    "Tap any line in the preview to change its style. Undo brings your note back.",
+    "Type - for a bullet, 1. for a number, [] for a checkbox or # for a heading. Pasted text is shaped too, with Keep plain if you prefer it as it was.",
+    "It all works offline. You can turn shaping while typing off at the bottom of the Tidy screen.",
+    "Undo now works properly after turning a list into a quote, and lines under an indented bullet are found by search."
+   ]
+  },
+  {
+   "v": "v3-proto-213-journal",
+   "date": "2026-12-23",
+   "title": "Journal: your devotions and notes together",
+   "items": [
+    "The last tab is now Journal. It holds your devotions and your notes in one list, with tabs for All, Devotions and Notes.",
+    "Today’s verse sits on top until you write. After that it becomes one line you can open again.",
+    "Folders, calendar and search are at the top of Journal. Library has one Journal card in place of two.",
+    "Devotions have a new icon, a Bible with a heart, everywhere in Verbo.",
+    "A small dot on Journal shows while today’s devotion is waiting. You can turn it off in Text and display."
+   ]
+  },
+  {
+   "v": "v3-proto-212-votd",
+   "date": "2026-12-23",
+   "title": "Your picture behind the verse of the day",
+   "items": [
+    "Put your own picture behind the verse of the day. On its card, tap the three dots, then Background, then Add.",
+    "Drag the picture to place it. Verbo darkens it just enough for the verse to stay easy to read.",
+    "Keep up to 7 pictures and switch between them. They stay on your phone, go in your backups, and are used when you share the verse."
+   ]
+  },
+  {
+   "v": "v3-proto-211-money",
+   "date": "2026-12-23",
+   "title": "Bible money in pesos",
+   "items": [
+    "Money and weights now shows what Bible coins and weights compare to today, in pesos or seven other currencies. You can also type your own daily wage.",
+    "Tap a coin or weight for where its word comes from, the verses that name it, what each amount compares to, and cross-references.",
+    "Weights show the price in silver or gold.",
+    "Search puts the page, parallel story or coin you name first, such as Parallel stories. The same place no longer shows twice."
+   ]
+  },
+  {
+   "v": "v3-proto-210-fit",
+   "date": "2026-12-23",
+   "title": "Parallel stories fit their text",
+   "items": [
+    "Each card in Parallel stories is now only as tall as its text. Opening one no longer leaves a big empty space, and the others use the room left.",
+    "The verses there now use the font you chose for reading.",
+    "Small cards show whole lines only."
+   ]
+  },
+  {
+   "v": "v3-proto-209-parallels",
+   "date": "2026-12-23",
+   "title": "Old Testament parallels",
+   "items": [
+    "Parallel stories now has an Old Testament tab: 66 stories told more than once, such as Samuel and Kings beside Chronicles, with Psalms, Isaiah, Jeremiah and Deuteronomy.",
+    "They open in the same view as the Gospels, with the same moment lit in every account.",
+    "While you read those chapters, a button such as Also in 2 Kings 20 opens them at your place."
+   ]
+  },
+  {
+   "v": "v3-proto-208-harmony",
+   "date": "2026-12-23",
+   "title": "All four Gospels at once",
+   "items": [
+    "The harmony is now a table: every event in the life of Jesus, with a column for Matthew, Mark, Luke and John. Tap a box to read that Gospel, or the event to see its accounts together.",
+    "See the same moment in all four Gospels on one screen. Use the arrows or swipe for the next moment, and tap a Gospel to make it bigger.",
+    "The Gospels move together when you scroll one. Tap the link button to scroll each by itself.",
+    "The 13 stories told by all four Gospels were lined up by hand. The other shared stories are matched automatically and say so.",
+    "While you read, shared stories show one button, such as Also in Mark, Luke and John. It opens at the place you are reading."
+   ]
+  },
+  {
+   "v": "v3-proto-207-voice",
+   "date": "2026-12-23",
+   "title": "Compare your voice, listen and repeat",
+   "items": [
+    "Record yourself saying a memory verse, then play your voice and the Bible recording one after the other. Your recording is never saved: it goes when you move on.",
+    "Listen and repeat plays all your memory verses in turn, with quiet time after each one to say it back. Choose how many times each verse plays, and how fast.",
+    "The Privacy page now covers these recordings."
+   ]
+  },
+  {
+   "v": "v3-proto-206-memory",
+   "date": "2026-12-23",
+   "title": "Memory verses",
+   "items": [
+    "Memorize now works with any verse. Tap a verse while reading and choose Memorize, or add one in Memory verses. It saves in the Bible you are reading.",
+    "Practise in four steps: read it, fill in blanks, use only first letters, then say it by heart.",
+    "Say how well you remembered, and Verbo brings the verse back after 1, 3, 7, 14, 30, then 60 days. Forgot brings it back the same day.",
+    "Listen plays just that verse from the recorded Bible, once, 3 times or on repeat, and slower if you like. Other Bibles use your phone’s voice.",
+    "Find Memory verses in Library, under My study. Home shows what is due today, and Daily reminder can include it."
+   ]
+  },
+  {
+   "v": "v3-proto-205-videos",
+   "date": "2026-12-23",
+   "title": "Videos in Media",
+   "items": [
+    "Media has a new Videos tab. It holds videos from your phone, YouTube links, and videos already in your notes, and they play inside Verbo.",
+    "Tap Add a video to choose one from your phone or paste a link. YouTube titles fill in by themselves.",
+    "Give a video a verse and it also shows in Study, under Media, for that verse.",
+    "Videos from your phone play without internet and go in your backups, up to 100 MB each. YouTube needs internet and can see what you watch. The Privacy page now says so.",
+    "Photos and files are saved more reliably on phones that refused some of them."
+   ]
+  },
+  {
+   "v": "v3-proto-204-display",
+   "date": "2026-12-23",
+   "title": "Themes, brightness, fonts and a cleaner notes page",
+   "items": [
+    "Themes are now in three easy places: Reading options, the top of Text and display, and the side menu.",
+    "Follow day and night changes the theme by itself. You choose the two themes and the hours.",
+    "Brightness makes Verbo darker than your phone’s own setting, and Dim a little at night does it for you.",
+    "Five new fonts: Source Serif, Garamond, Merriweather, Gentium and Dyslexic. They work offline, and changing the font or size keeps your verse in place.",
+    "Notes and marks has one row of tabs and one small bar for tag, order and calendar. Clear a tag with one tap.",
+    "Paper is easier to read, most of all in devotions and notes: less grain, darker letters, brighter verse cards.",
+    "Search suggestions start with the words you typed.",
+    "Every reading plan link opens the newer plan view."
+   ]
+  },
+  {
+   "v": "v3-proto-203-note-sheet",
+   "date": "2026-12-23",
+   "title": "Notes on a verse: easier to use",
+   "items": [
+    "Note on a verse shows the whole verse. Very long verses scroll inside the box.",
+    "Typing a tag no longer zooms the page and pushes things off the screen. Every other text box in Verbo is fixed the same way.",
+    "Tap Tag and you can type right away."
+   ]
+  },
+  {
+   "v": "v3-proto-202-devotion-calendar",
+   "date": "2026-12-23",
+   "title": "The calendar follows the tab",
+   "items": [
+    "In Your notes and marks, the calendar under Devotions now shows your devotions. It was showing your notes."
+   ]
+  },
+  {
+   "v": "v3-proto-201-my-study-cards",
+   "date": "2026-12-23",
+   "title": "A clearer My study",
+   "items": [
+    "In Library, Devotions and Notes are now two cards with a large count and your latest one. Tap that line to open it.",
+    "A draft is marked on the card.",
+    "Highlights, Bookmarks, Tags and Plan share one row below."
+   ]
+  },
+  {
+   "v": "v3-proto-200-my-study",
+   "date": "2026-12-23",
+   "title": "My study, and tidier lists",
+   "items": [
+    "Library opens with My study: Devotions, Notes, Highlights, Bookmarks, Tags and your Reading plan, each with its count. It is also a category beside All.",
+    "Library search now finds your notes and devotions.",
+    "Your notes and marks has a Devotions tab.",
+    "Devotion: shorter rows, a label only on drafts, one date per day, and one card for My notes, Folders and Recently deleted.",
+    "Home: one clean Today card, Life and verses inside the person card, and small cards as single rows. Cross-references now names the verses.",
+    "Memorize no longer says a verse was added when it was not. Saving memory verses is coming."
+   ]
+  },
+  {
+   "v": "v3-proto-199-back-arrow",
+   "date": "2026-12-23",
+   "title": "A back arrow on every page",
+   "items": [
+    "The Back to pill over the verses is gone. When you come to the Bible from Home, Library, Search, a devotion, a note or a page, a back arrow sits at the top left instead.",
+    "Pages slide in when you open them and slide away when you go back, and you return to the same spot in the list.",
+    "Back goes one step at a time: from a cross-reference to its drawer, then Study, then where you started.",
+    "Pages opened from the menu go back to the menu. Settings, Your details and Daily reminder have a Menu button at the top.",
+    "If Reduce Motion is on in your phone settings, nothing slides."
+   ]
+  },
+  {
+   "v": "v3-proto-198-study-rows",
+   "date": "2026-12-23",
+   "title": "Study lists open in place",
+   "items": [
+    "In Study, every row that opens something now has an arrow: words, cross-references, notes, people, places, events, things, topics and passages in your books. It works the same for This verse and Whole chapter.",
+    "Tap a row and the details slide in. Back slides them away, and your list is where you left it.",
+    "Things, topics, notes and book passages now open inside Study first, with a button for the full page.",
+    "Tap the text of a note in Study to type at that spot.",
+    "In a cross-reference, the button for the next verse is no longer cut off."
+   ]
+  },
+  {
+   "v": "v3-proto-197-motion",
+   "date": "2026-12-23",
+   "title": "Pages and tabs slide",
+   "items": [
+    "Tap a tab at the bottom and the page slides in from that side, while a soft pill glides to the new tab.",
+    "Each bottom tab keeps its place in the page when you come back.",
+    "Tabs inside Study, people, places, Things, word study, notes and Home slide the same way.",
+    "If Reduce Motion is on in your phone settings, nothing slides."
+   ]
+  },
+  {
+   "v": "v3-proto-196-genealogy-media",
+   "date": "2026-12-23",
+   "title": "Genealogy and Media",
+   "items": [
+    "Library has a Genealogy page: Adam to Jesus, the twelve tribes, the kings and the priests, with a verse under every name. Search anyone to open their family.",
+    "After David, the lines in Matthew and Luke stand side by side.",
+    "Library has a Media page: 1,739 pictures of people, events, places and things, each with its verse or page, its credit and Share.",
+    "Media also lists saved Bible audio and the photos, recordings, videos and drawings in your notes."
+   ]
+  },
+  {
+   "v": "v3-proto-195-note-kind",
+   "date": "2026-12-23",
+   "title": "New notes stay notes",
+   "items": [
+    "A new note without a verse is now listed under Notes, not Devotions. This was announced in the last update but had not taken effect."
+   ]
+  },
+  {
+   "v": "v3-proto-194-folders",
+   "date": "2026-12-23",
+   "title": "Folders for notes and devotions",
+   "items": [
+    "Sort notes and devotions into folders, up to three levels deep. Open them from Library, Your notes and marks, or from the Devotion tab.",
+    "Move one note from its menu, or tap Select to move several at once. Undo is one tap.",
+    "Deleting a folder never deletes a note. What is inside moves up one level.",
+    "Calendar moved to a button beside the title.",
+    "A new note without a verse is now listed under Notes, not Devotions."
+   ]
+  },
+  {
+   "v": "v3-proto-193-fabs",
+   "date": "2026-12-23",
+   "title": "Floating buttons and a privacy page",
+   "items": [
+    "Add a file, New devotion and New note are floating buttons now. They shrink to a plus while you scroll down.",
+    "The number of books on this phone moved under the Library title.",
+    "New: a Privacy page in About, in plain words.",
+    "A light tap when you turn a page or make a choice, if your phone allows it. Turn it off in Text and display."
+   ]
+  },
+  {
+   "v": "v3-proto-192-last-read",
+   "date": "2026-12-23",
+   "title": "Back where you were reading",
+   "items": [
+    "Verbo opens on the page you were reading, in the same view, versions and line. This works for the Bible, books, commentaries and research notes, and after updates too.",
+    "Commentaries keep their own place. Opened from the Library, a small button takes you to your Bible passage.",
+    "Continue reading on Home also shows the book or commentary you read last.",
+    "Calvin, Keil and Delitzsch, Jamieson, Fausset and Brown, Adam Clarke and Matthew Henry were missing many notes. They are complete now. Sets saved for offline are fetched again once.",
+    "In Compare with Greek or Hebrew, the verse and the word meanings now use one size and font, and follow your text size.",
+    "The Commentary tab in Study no longer slides sideways."
+   ]
+  },
+  {
+   "v": "v3-proto-191-flip-all",
+   "date": "2026-12-23",
+   "title": "Flip pages in every view",
+   "items": [
+    "Swipe sideways to turn a page in Split, Compare and word by word too.",
+    "In Split, the Bible and the commentary each turn their own page. When the panes are linked, the other one follows.",
+    "New pages start clean, with no sliver of the line before."
+   ]
+  },
+  {
+   "v": "v3-proto-190-scroll-flip",
+   "date": "2026-12-23",
+   "title": "Scroll and flip together",
+   "items": [
+    "Drag up or down to scroll, or swipe sideways to turn one page. Both work at any time, in the Bible and in books.",
+    "After the last page, a swipe opens the next chapter, or the next book of the Bible.",
+    "The text no longer slides when the top bar hides or comes back.",
+    "A swipe you let go of returns you to the same line.",
+    "Books scroll smoothly and no longer stop partway through a chapter."
+   ]
+  },
+  {
+   "v": "v3-proto-189-paper-edges",
+   "date": "2026-12-23",
+   "title": "Paper reaches every edge",
+   "items": [
+    "The strip behind the clock and the area around the page now match your theme instead of showing white.",
+    "The page no longer shrinks to one side when the keyboard opens.",
+    "Your notes list no longer shows behind the keyboard while you write.",
+    "Book covers in Add a link are grey in Paper, like the rest."
+   ]
+  },
+  {
+   "v": "v3-proto-188-paper",
+   "date": "2026-12-23",
+   "title": "A new Paper look",
+   "items": [
+    "Paper is a new theme for the whole app: soft grey paper with a fine grain, and charcoal ink. Pictures and maps are grey; highlights keep their colors.",
+    "The cream theme is now called Cream. Change themes in Settings, under Theme.",
+    "The Calendar shows the real date and the days you read, counted from today.",
+    "Add a widget lines up again.",
+    "Small labels on Home no longer use capitals."
+   ]
+  },
+  {
+   "v": "v3-proto-187-pdf",
+   "date": "2026-12-23",
+   "title": "Read PDFs inside Verbo",
+   "items": [
+    "PDFs open inside Verbo, with or without internet. Pages shows the original; pinch or tap + to zoom.",
+    "Text shows the same PDF in your own font size, with tappable verses, people and places, highlights, notes and search.",
+    "PDFs you added before open this way too, the first time you tap them.",
+    "Scanned PDFs show their pages only. PDFs that need a password can’t be added."
+   ]
+  },
+  {
+   "v": "v3-proto-186-commentaries",
+   "date": "2026-12-23",
+   "title": "Seven more commentaries",
+   "items": [
+    "New: Matthew Henry Complete, Jamieson Fausset and Brown, Adam Clarke, Calvin, Keil and Delitzsch, Barnes, and the Catena Aurea of the church fathers.",
+    "Commentaries open in the book reader, with their tables, italics and footnotes, and with tappable verses, people and places.",
+    "In Contents, tap Go to verse to jump anywhere in a commentary.",
+    "Study lets you pick which commentary to read on a verse.",
+    "Save the ones you want under Offline and backup."
+   ]
+  },
+  {
+   "v": "v3-proto-185-books",
+   "date": "2026-12-23",
+   "title": "Better books, and more tappable words",
+   "items": [
+    "Word files keep their pictures, tables, lists, links and footnotes.",
+    "EPUB books keep drawings, fractions and styled text.",
+    "In books, names of people and places and words like \"verse 9\" are tappable.",
+    "Hold a word in a book and tap Look up to see it in the Bible and the dictionary.",
+    "Books you added before stay as they were. Remove and add one again to get its missing drawings."
+   ]
+  },
+  {
+   "v": "v3-proto-184-letters",
+   "date": "2026-12-23",
+   "title": "Small letters stay with their verse",
+   "items": [
+    "The small cross-reference letter at the end of a verse no longer drops to a line by itself."
+   ]
+  },
+  {
+   "v": "v3-proto-183-place-photos",
+   "date": "2026-12-23",
+   "title": "Photos of 700 places",
+   "items": [
+    "700 places in the Bible have a real photo: Jericho, Bethel, Ephesus, the Euphrates and many more.",
+    "You see them in Study under Map, when you tap a place in the text, and on the place’s page.",
+    "Each photo says what it shows, who took it and its licence. When the site is only a likely one, it says so.",
+    "A photo is saved on your phone after you first see it."
+   ]
+  },
+  {
+   "v": "v3-proto-182-asd-names",
+   "date": "2026-12-23",
+   "title": "Full Ang Salita ng Diyos, and names in every Bible",
+   "items": [
+    "Ang Salita ng Diyos now has the whole Bible. Before, only 27 chapters were in Verbo, so the others never loaded. You can save it for offline use too.",
+    "Names of people and places are links in all four Bibles, with the Tagalog spellings.",
+    "Names that were missed, such as Rachel and Laban in Genesis 31:35, are links now.",
+    "In Study, People, Events and the journeys under Map show pictures."
+   ]
+  },
+  {
+   "v": "v3-proto-181-names",
+   "date": "2026-12-23",
+   "title": "Tap any name while you read",
+   "items": [
+    "In the BSB and KJV, people’s names in the text now open their page: Judah, Issachar, Dan, Perez, Tabitha and many more. Before, it was mostly places.",
+    "Zebulun, Gad and other names shared with a place now open the person when the verse means the person.",
+    "New pictures for Paul, Elisha, Naaman, Elijah, the sons of Jacob and more, and for scenes in Acts and Kings.",
+    "The new pictures are old paintings. The painter and the licence are named under each one."
+   ]
+  },
+  {
+   "v": "v3-proto-180-ot-pictures",
+   "date": "2026-12-22",
+   "title": "Old Testament pictures while you read",
+   "items": [
+    "167 more section titles have a picture, nearly all in the Old Testament: the plagues, the Red Sea, Jericho, Samson, David and Goliath, Esther and more. That makes 474.",
+    "They are paintings from James Tissot’s Bible of 1904.",
+    "Gideon, Benaiah, Othniel and Judah’s Tamar have new pictures."
+   ]
+  },
+  {
+   "v": "v3-proto-179-tissot",
+   "date": "2026-12-22",
+   "title": "Moses, Joseph and more in old paintings",
+   "items": [
+    "Moses, Joseph, Rebekah, Goliath, Mordecai, Absalom and others have new pictures from James Tissot’s Bible of 1904.",
+    "39 more events show a picture, such as the Tower of Babel, the Ten Commandments, Jericho and Esther before the king.",
+    "29 more people have a picture, such as Stephen, Titus, Andrew, Mark, Josiah and Jehoshaphat."
+   ]
+  },
+  {
+   "v": "v3-proto-178-verse-pictures",
+   "date": "2026-12-22",
+   "title": "Pictures while you read",
+   "items": [
+    "307 section titles in the Bible text now have a small picture beside them. Tap it to see it large.",
+    "Tapping a verse reference shows a picture under the verse when there is one. The chapter outline has them too.",
+    "Turn them off in Settings with Pictures while reading.",
+    "Library tiles, People and Events use more Open Bible Images. Abraham, Aaron, Jacob and Daniel have new pictures, and 165 events now show one."
+   ]
+  },
+  {
+   "v": "v3-proto-177-scenes",
+   "date": "2026-12-22",
+   "title": "Pictures for events, and new ones for people",
+   "items": [
+    "Events now shows pictures: 95 scenes, and the face of the king, judge or prophet for 31 more.",
+    "Opening one of those 95 events shows its picture at the top, with its source.",
+    "New watercolour pictures for Jesus, David, Peter, Ruth, Mary, Hagar, Zacchaeus and others. They are from Open Bible Images, made with AI and checked by people.",
+    "70 more people have a picture from old art, such as Ezekiel, Barnabas, Philip and Timothy. 245 people now have one."
+   ]
+  },
+  {
+   "v": "v3-proto-176-people-pictures",
+   "date": "2026-12-22",
+   "title": "Pictures for 132 more people",
+   "items": [
+    "132 more people now have a picture, such as Aaron, Deborah, Hezekiah, Mordecai, Thomas and the Ethiopian eunuch.",
+    "They are old paintings, icons, prints and sculpture. The artist, licence and source are under each one.",
+    "Faces also show in the People list."
+   ]
+  },
+  {
+   "v": "v3-proto-175-people-events",
+   "date": "2026-12-22",
+   "title": "People, places and events to explore",
+   "items": [
+    "Library > Explore has People and places, A to Z, and Events in time order.",
+    "64 people who were missing now have profiles, such as the Samaritan woman, the widow of Zarephath and the Ethiopian eunuch.",
+    "Profiles show a role and tribe where the Bible gives them, and more of them have key verses.",
+    "Names can be found by their BSB spelling, such as Elizabeth, Bezalel and Xerxes.",
+    "Atlas is now called Maps and journeys. A few event verses and dates were corrected."
+   ]
+  },
+  {
+   "v": "v3-proto-174-steady-data",
+   "date": "2026-12-22",
+   "title": "Steadier when the site or signal drops",
+   "items": [
+    "Anything you opened before still opens when the site can’t be reached.",
+    "Files that couldn’t be downloaded are tried again by themselves.",
+    "Offline and backup checks what is saved before it offers Save, and says why when saving fails."
+   ]
+  },
+  {
+   "v": "v3-proto-173-library",
+   "date": "2026-12-22",
+   "title": "A better organised Library",
+   "items": [
+    "The Library has four groups: Explore, Look up, Your study and Books, with books on a shelf for each kind.",
+    "The filters at the top now control the whole page, and there is a new Tools filter.",
+    "Cover and list view change everything, including the tools. Your filter and view are remembered.",
+    "Searching the Library also finds the tools."
+   ]
+  },
+  {
+   "v": "v3-proto-172-verses-topics",
+   "date": "2026-12-22",
+   "title": "Topics moved where they belong",
+   "items": [
+    "People and place pages: the Topics tab is gone. Easton’s article is now a Dictionary card in About.",
+    "Verses can be shown in Bible order or by topic. When there is only one topic, its words sit above the verse.",
+    "A closing bracket no longer drops to the next line after a link."
+   ]
+  },
+  {
+   "v": "v3-proto-171-topics",
+   "date": "2026-12-22",
+   "title": "Topics, one style everywhere",
+   "items": [
+    "Topics look the same everywhere: on people and place pages, topic pages, Study and Search. Each entry shows its first verse and how many more; tap it to read them all.",
+    "Entries read as full phrases, such as Rahab the harlot lived in Jericho.",
+    "In Study, each topic of a verse says why the verse is there.",
+    "Easton’s notes sit together at the end of each section.", "Back closes the verse list first, and returns to the earlier person, place or topic."
+   ]
+  },
+  {
+   "v": "v3-proto-170-who-ai",
+   "date": "2026-12-22",
+   "title": "Clear labels for AI-written lines",
+   "items": [
+    "Short lines written with AI are now marked Made with AI on their person or place page."
+   ]
+  },
+  {
+   "v": "v3-proto-169-who",
+   "date": "2026-12-22",
+   "title": "Who is this? One clear line",
+   "items": [
+    "Every person and place now has one short line that says who or what it is, in Search, the Study drawer and at the top of its page.",
+    "It is easier to tell people with the same name apart, like the 26 men named Shemaiah.",
+    "Solomon, Thomas, Gabriel and 23 other pages now have a summary."
+   ]
+  },
+  {
+   "v": "v3-proto-168-search-people",
+   "date": "2026-12-22",
+   "title": "People are back in Search",
+   "items": [
+    "Searching a name shared by many people, like Shemaiah or Azariah, lists all of them again."
+   ]
+  },
+  {
+   "v": "v3-proto-167-journeys",
+   "date": "2026-12-22",
+   "title": "Journeys in the Atlas",
+   "items": [
+    "The Atlas now has 66 Bible journeys, from Abram leaving Ur to Paul reaching Rome.",
+    "Tap Follow the journey to go one step at a time, with the verse and distance for each step.",
+    "Clearer routes on the Abraham, Jacob, Exodus and Paul maps, with solid lines on land and dots by sea.",
+    "Search and the Map tab in the Study drawer now show journeys."
+   ]
+  },
+  {
+   "v": "v3-proto-166-things",
+   "date": "2026-12-22",
+   "title": "Things: objects, animals and plants",
+   "items": [
+    "New Things pages in Library: 617 objects, animals and plants of the Bible, many with a picture.",
+    "Each one has a short description, its key verses, every verse, and the Hebrew, Aramaic and Greek words.",
+    "Search now shows Things, and the Study drawer has a Things tab for the verse or chapter you are reading."
+   ]
+  },
+  {
+   "v": "v3-proto-165-map-in-page",
+   "date": "2026-12-22",
+   "title": "The map is in the page",
+   "items": [
+    "Place, person and event pages show the map right in the page, with Then and Now on it. The corner button opens the full map.",
+    "Below the map: what the place is called today, where it is, and Google Maps.",
+    "Place pages start with their tabs; the card above them is gone."
+   ]
+  },
+  {
+   "v": "v3-proto-164-word-header",
+   "date": "2026-12-22",
+   "title": "A clearer word drawer",
+   "items": [
+    "Hebrew and Greek words now sit beside their pronunciation, with the part of speech underneath, like Hebrew noun, feminine.",
+    "The Related tab says what it shows, and is hidden when a word has no related words.",
+    "Fixed faint lines between pieces of the hill shading on close-up maps."
+   ]
+  },
+  {
+   "v": "v3-proto-163-area-maps",
+   "date": "2026-12-22",
+   "title": "Maps that fit the place",
+   "items": [
+    "The small map on a country, region, sea or island now shows the whole area, not just the middle of it.",
+    "The letter marker in the Concordance is no longer cut off."
+   ]
+  },
+  {
+   "v": "v3-proto-162-new-maps",
+   "date": "2026-12-22",
+   "title": "New maps",
+   "items": [
+    "Every map in Verbo now has the same clear look, with real shapes for the Dead Sea, the Sea of Galilee, the Jordan and smaller rivers.",
+    "Moving and zooming a map is much smoother, and pinching zooms where your fingers are.",
+    "Jerusalem, Galilee, Samaria and other places that were missing from the Time of Jesus map are back.",
+    "Added 35 places, such as Gadara and Gerasa, and a location for 28 more. A hollow dot marks a possible location.",
+    "Stops on Atlas journeys no longer cover each other."
+   ]
+  },
+  {
+   "v": "v3-proto-161-topic-pages",
+   "date": "2026-12-22",
+   "title": "Topic pages and a faster Library",
+   "items": [
+    "Topics with one subtopic, like Trinity, now fit the screen, show every verse and are grouped by book, with Old and New Testament filters when there are many verses.",
+    "Tap anywhere on a verse in a topic to see the verses around it.",
+    "Atlas uses ready-made small maps, and the Dictionary gets ready in the background, so both open faster."
+   ]
+  },
+  {
+   "v": "v3-proto-160-pronounce-under",
+   "date": "2026-12-22",
+   "title": "Pronunciation under the word",
+   "items": [
+    "In the Dictionary and in the Hebrew and Greek lists of the Concordance, the pronunciation now sits under each word."
+   ]
+  },
+  {
+   "v": "v3-proto-159-keep-place",
+   "date": "2026-12-22",
+   "title": "Back keeps your place",
+   "items": [
+    "Back from a word or topic returns you to the same place in the Concordance, Dictionary and Topics lists.",
+    "Removed the Recent section from the Dictionary."
+   ]
+  },
+  {
+   "v": "v3-proto-158-fast-lists",
+   "date": "2026-12-22",
+   "title": "Faster lists",
+   "items": [
+    "Dictionary, Concordance, Topics and Atlas open much faster. More rows appear as you scroll.",
+    "The filter buttons on Topics are full size again.",
+    "Removed the Key words and Popular words buttons."
+   ]
+  },
+  {
+   "v": "v3-proto-157-widget-crash",
+   "date": "2026-12-22",
+   "title": "Fixed a blank screen",
+   "items": [
+    "Fixed a red error and blank screen that could appear after the Map tile was removed."
+   ]
+  },
+  {
+   "v": "v3-proto-156-back-arrows",
+   "date": "2026-12-22",
+   "title": "Arrows and a proper Back",
+   "items": [
+    "The chapter card has arrows to move between People, Places and Topics.",
+    "+more opens a list over Home, so closing it keeps you on Home.",
+    "Back from a full profile reopens the card you came from, and a topic verse has a Back arrow.",
+    "The small maps on Home were removed. Place cards still show a map."
+   ]
+  },
+  {
+   "v": "v3-proto-155-home-card",
+   "date": "2026-12-22",
+   "title": "A tidier Home",
+   "items": [
+    "In this chapter: People, Places and Topics come first, and you can swipe between them.",
+    "A +more button shows how many are left.",
+    "The map now shows only under Places.",
+    "Edit Home is a shorter, clearer list."
+   ]
+  },
+  {
+   "v": "v3-proto-154-family-tree",
+   "date": "2026-12-22",
+   "title": "A real family tree",
+   "items": [
+    "The Family tab is now a family tree: parents on top, then brothers and sisters, then each wife or husband with their children below.",
+    "Tap any name to see that person."
+   ]
+  },
+  {
+   "v": "v3-proto-153-devotion-fit",
+   "date": "2026-12-22",
+   "title": "Devotion fits the screen",
+   "items": [
+    "The devotion and note screens no longer slide sideways while typing.",
+    "The keyboard button is now a shorter Done, so the whole toolbar fits."
+   ]
+  },
+  {
+   "v": "v3-proto-152-family",
+   "date": "2026-12-22",
+   "title": "Clearer family page",
+   "items": [
+    "The family page is more compact: the person on top in the theme color, then parents, brothers and sisters, and children grouped by mother.",
+    "Open in Bible now uses the theme color."
+   ]
+  },
+  {
+   "v": "v3-proto-151-faces-tabs",
+   "date": "2026-12-22",
+   "title": "Better faces and steadier tabs",
+   "items": [
+    "Round pictures now show the whole head and shoulders.",
+    "The tabs on person, place and event pages stay put and no longer drag sideways."
+   ]
+  },
+  {
+   "v": "v3-proto-150-story-pictures",
+   "date": "2026-12-22",
+   "title": "Story pictures",
+   "items": [
+    "Well-known people now have a picture at the top of their page, with more pictures in the summary.",
+    "The person of the day shows their face, with a From their story row in Explore.",
+    "Open full profile is in your theme color on event drawers too."
+   ]
+  },
+  {
+   "v": "v3-proto-149-person-pictures",
+   "date": "2026-12-22",
+   "title": "Pictures on people",
+   "items": [
+    "Tap a well-known person, such as Elisha or Moses, to see a picture with its credit.",
+    "The person drawer has Family, Life and Verses buttons.",
+    "Open full profile is now in your theme color and stays at the bottom."
+   ]
+  },
+  {
+   "v": "v3-proto-148-clean-devotion",
+   "date": "2026-12-22",
+   "title": "Cleaner Devotion screen and widget editor",
+   "items": [
+    "Your passage shows once. Tap Mark up in note to put it in your writing and highlight it.",
+    "The Devotion screen is less crowded: smaller text, template and date side by side, Undo moved to the bottom.",
+    "Hide all and Show all cards are in the menu.",
+    "Edit widgets is now a short list with switches and drag handles."
+   ]
+  },
+  {
+   "v": "v3-proto-147-home-calm",
+   "date": "2026-12-22",
+   "title": "A calmer Home header",
+   "items": [
+    "The date now sits above the greeting, and your name has its own line.",
+    "Text on Home is smaller, so more of Today fits on screen.",
+    "The initial circle and Ready offline label are gone from the header. Edit your details from the menu."
+   ]
+  },
+  {
+   "v": "v3-proto-146-personal",
+   "date": "2026-12-22",
+   "title": "Make Home yours, and a daily reminder",
+   "items": [
+    "Add your name, preferred Bible and a life verse (optional). They stay on your phone and go into your backup.",
+    "Daily reminder: Verbo makes a repeating calendar event for reading and devotion. Find it in the menu.",
+    "An unfinished devotion or reading stands out in Today.",
+    "The Also open buttons are gone; use the tabs button instead."
+   ]
+  },
+  {
+   "v": "v3-proto-145-home-norepeat",
+   "date": "2026-12-22",
+   "title": "Home no longer repeats itself",
+   "items": [
+    "Widgets that repeat something already on Home (such as Memorize, Reading plan, Map or Latest note) are no longer shown twice.",
+    "Recent no longer lists the devotion already in Today."
+   ]
+  },
+  {
+   "v": "v3-proto-144-home-onecol",
+   "date": "2026-12-22",
+   "title": "A tidier Home screen",
+   "items": [
+    "Home is now one column. Person of the day and Word of the day have their own cards, with shortcuts to Family, Life and Verses.",
+    "In this chapter, People, Places and Topics are now three tabs with coloured buttons.",
+    "Devotion, Memorize and Recent are easier-to-read lists."
+   ]
+  },
+  {
+   "v": "v3-proto-143-install-steps",
+   "date": "2026-12-22",
+   "title": "Clearer iPhone install steps",
+   "items": [
+    "Share Verbo now gives separate install steps for newer iPhones (iOS 26 and up) and older ones (iOS 18 and earlier)."
+   ]
+  },
+  {
+   "v": "v3-proto-142-compact-about",
+   "date": "2026-12-22",
+   "title": "A shorter About and sources page",
+   "items": [
+    "Sources are grouped, one line each with the licence showing. Tap a line to see what it is used for.",
+    "The top card and the latest update take less space."
+   ]
+  },
+  {
+   "v": "v3-proto-141-share-backup",
+   "date": "2026-12-22",
+   "title": "Save a backup from the share menu",
+   "items": [
+    "On iPhone and iPad, Save a backup now ends with Save or share, which opens the share menu. Choose Save to Files.",
+    "Verbo records the backup only after you pick something in that menu."
+   ]
+  },
+  {
+   "v": "v3-proto-140-visible-passphrase",
+   "date": "2026-12-22",
+   "title": "See your passphrase as you type",
+   "items": [
+    "When you set a backup passphrase it now shows as you type. Tick Hide what I type to mask it.",
+    "This should stop iPhone from filling in a password for you."
+   ]
+  },
+  {
+   "v": "v3-proto-139-drawing-backup",
+   "date": "2026-12-22",
+   "title": "Drawings are backed up",
+   "items": [
+    "Drawings in your notes are now fully saved in backups and can be edited after a restore.",
+    "A drawing no longer makes a backup say it is missing an item."
+   ]
+  },
+  {
+   "v": "v3-proto-138-pass-missing",
+   "date": "2026-12-22",
+   "title": "Clearer backups",
+   "items": [
+    "If a backup is missing a file, Verbo now names the note it belongs to and offers to open it.",
+    "Passphrase boxes are now plain text boxes shown as dots, so Show passphrase should work on iPhone. Your phone may no longer offer to suggest or save the passphrase."
+   ]
+  },
+  {
+   "v": "v3-proto-137-app-lock",
+   "date": "2026-12-22",
+   "title": "App lock",
+   "items": [
+    "You can lock Verbo with Face ID, or fingerprint or face on Android: Offline and backup, then Unlock with.",
+    "Verbo then asks when you open it and after 5 minutes away. Your passphrase or recovery key also opens it.",
+    "It hides the screen only: notes stored on the phone are not encrypted. Your phone passcode or PIN can also pass the check."
+   ]
+  },
+  {
+   "v": "v3-proto-136-locked-backups",
+   "date": "2026-12-22",
+   "title": "Locked backups",
+   "items": [
+    "You can lock your backup files with a passphrase: Offline and backup, then Lock them.",
+    "You get a recovery key, shown once. Keep it somewhere safe: without the passphrase or this key, a locked backup cannot be opened.",
+    "Restoring a locked backup asks for either one. Older backups still restore as before.",
+    "Notes on your phone, shared notes and exported files are not encrypted. On a new phone, turn locking on again."
+   ]
+  },
+  {
+   "v": "v3-proto-135-home-card",
+   "date": "2026-12-22",
+   "title": "Home waits for your notes",
+   "items": [
+    "The devotion card on Home now waits for your notes to load, so it no longer offers Start when today’s devotion is already written."
+   ]
+  },
+  {
+   "v": "v3-proto-134-notes-redesign",
+   "date": "2026-12-22",
+   "title": "A cleaner notes screen",
+   "items": [
+    "One row of filters, with tags in a Tag picker. New note now floats at the bottom.",
+    "Notes are grouped by date under Newest, and By book follows Bible order.",
+    "Cards show what you wrote, not the template headings, and use the passage when a note has no title of its own.",
+    "Highlights can be filtered by color, and bookmarks take one line each.",
+    "Keyboard and screen reader focus now stays inside an open panel."
+   ]
+  },
+  {
+   "v": "v3-proto-133-delete-ask",
+   "date": "2026-12-22",
+   "title": "Ask before deleting for good",
+   "items": [
+    "Recently deleted now asks before Delete all and Delete forever. Undo still works.",
+    "A new devotion is named after its passage instead of the template.",
+    "Long lists of notes and marks have a Show more button after 300 items."
+   ]
+  },
+  {
+   "v": "v3-proto-132-devotion",
+   "date": "2026-12-22",
+   "title": "Devotions and notes",
+   "items": [
+    "Finishing a devotion you have not written in keeps it as a draft.",
+    "Changing template keeps your ticked items.",
+    "New note button on your notes screen, and My notes on the Devotion tab.",
+    "The verse button opens today’s devotion only when it is about the verse shown."
+   ]
+  },
+  {
+   "v": "v3-proto-131-editor",
+   "date": "2026-12-22",
+   "title": "Editor fixes",
+   "items": [
+    "Undo on a new devotion no longer wipes the template.",
+    "Checklist and list buttons keep your cursor where it was.",
+    "You can tap below a verse card to keep writing.",
+    "A comma after a linked word no longer closes its card.",
+    "Show all and Hide all keep your line where it is."
+   ]
+  },
+  {
+   "v": "v3-proto-130-safety",
+   "date": "2026-12-22",
+   "title": "Safer saving",
+   "items": [
+    "A note says Saved only after it is really stored, and shows Not saved if the phone refuses.",
+    "Deleting a note keeps what you had just typed.",
+    "A photo or file that finishes late goes to the note you picked it for.",
+    "Attached web files are downloaded, not opened inside Verbo, and restored or pasted text is cleaned more strictly.",
+    "Offline readiness is checked on every start, and large tag lists load faster."
+   ]
+  },
+  {
+   "v": "v3-proto-129-typing",
+   "date": "2026-12-22",
+   "title": "Easier typing",
+   "items": [
+    "Tapping a link or verse card while typing keeps the keyboard up, and the link menu stays open.",
+    "A tap just above or below a link opens it instead of putting the cursor inside the word.",
+    "A low line you tap now moves above the keyboard.",
+    "Backspace on an empty template line no longer pulls your words into the heading."
+   ]
+  },
+  {
+   "v": "v3-proto-128-keepnotes",
+   "date": "2026-12-22",
+   "title": "Safer notes",
+   "items": [
+    "A deleted note no longer comes back after you lock the phone or switch apps.",
+    "Text added from a verse's quick note is no longer replaced by an older copy.",
+    "A note you empty now goes to Recently deleted, with Undo."
+   ]
+  },
+  {
+   "v": "v3-proto-127-toolbargap",
+   "date": "2026-12-22",
+   "title": "No more blank gap under the note tool bar",
+   "items": [
+    "On iPhone the tool bar now sits just above the keyboard's arrows bar, with more room for your writing."
+   ]
+  },
+  {
+   "v": "v3-proto-126-pinnedheader",
+   "date": "2026-12-22",
+   "title": "The note header stays put while you type",
+   "items": [
+    "The top bar and the template button stay on screen while the keyboard is up, and only your writing scrolls.",
+    "On iPhone, the tool bar sits above the keyboard's arrows and checkmark bar."
+   ]
+  },
+  {
+   "v": "v3-proto-125-plaintemplates",
+   "date": "2026-12-22",
+   "title": "Cleaner devotion templates",
+   "items": [
+    "Templates are now plain headings you write under, with no box around them. Tap the template button to change the template, remove its headings and keep your writing, or remove it all, with Undo.",
+    "People and places in an open verse card can be tapped.",
+    "The date chip is shorter, such as Tue, 22 Dec 2026.",
+    "Future dates can no longer be chosen for a note or started from the calendar."
+   ]
+  },
+  {
+   "v": "v3-proto-124-donetyping",
+   "date": "2026-12-22",
+   "title": "Done typing in notes, and pasted verses in Search",
+   "items": [
+    "Notes have a Done typing button at the right end of the tool bar. It hides the keyboard and the format panel and keeps your note open. The top button now says Close in a note and Finish in a devotion.",
+    "Paste a verse into Search and it is understood: 1 Peter 2:9, 1 Pet 2:9-10, I Peter, a dash from a website, a version tag such as (NIV), or a quote that ends with its reference.",
+    "The verse card in Search shows every verse of a range and has Copy and Add to note. Copy adds the reference and version."
+   ]
+  },
+  {
+   "v": "v3-proto-123-calendar",
+   "date": "2026-12-22",
+   "title": "See your devotions and notes on a calendar",
+   "items": [
+    "In Your devotions, switch between List and Calendar. A rose dot marks a devotion and a grey dot marks a note, by the date you gave it.",
+    "Everything, Devotions and Notes choose what the calendar shows.",
+    "Your notes and marks has Calendar next to All, By book and Tags.",
+    "Tap a day to see what you wrote in a drawer, and tap an entry to open it.",
+    "On an empty day, New devotion and New note start one already dated for that day."
+   ]
+  },
+  {
+   "v": "v3-proto-122-lockcover",
+   "date": "2026-12-21",
+   "title": "Your verses on the lock screen",
+   "items": [
+    "While Bible audio plays, the lock screen picture shows the verses just as the player does, with the verse being read in full colour and the next one faded.",
+    "The picture changes with each new verse, and it is light or dark to match Focus.",
+    "The lock screen shows the chapter and verse with the reader's name, such as Isaiah 9:1 and Gilbert \u00b7 BSB.",
+    "Back and forward buttons on the lock screen, AirPods and car jump 10 seconds."
+   ]
+  },
+  {
+   "v": "v3-proto-121-plans",
+   "date": "2026-12-21",
+   "title": "A clearer Reading plans page",
+   "items": [
+    "Your plan shows this week's days, today's reading with Read and Mark read, and your reminder time.",
+    "Start a plan lists only plans you haven't started, grouped by length.",
+    "Tap a plan to open it in a drawer that slides in from the right. Swipe right or tap Back to close it.",
+    "A new plan shows a preview first and starts only when you tap Start today.",
+    "Tap a day to read it in a drawer first, or tick it to mark it read."
+   ]
+  },
+  {
+   "v": "v3-proto-120-addlink",
+   "date": "2026-12-21",
+   "title": "Add a link now searches everything",
+   "items": [
+    "In notes and devotions, Add a link searches everything in Verbo: verses, people, places, maps, events, topics, Greek and Hebrew words, headings, commentary, your books and your notes.",
+    "It uses the same search and filter pills as the Search page, with results in groups and See all under each.",
+    "Tap a result to add a link. Its card opens under the paragraph, and tapping the link or card opens a drawer first.",
+    "New map and book cards, and links to your other notes. Recent shows what you linked last, of every kind.",
+    "Search has a Maps group too, for the atlas maps.",
+    "Book covers and chapter names are in proper case, and Augustine's author line is fixed."
+   ]
+  },
+  {
+   "v": "v3-proto-119-notedate",
+   "date": "2026-12-21",
+   "title": "Change a note\u2019s date",
+   "items": [
+    "Every note and devotion shows its date under the title. It starts as the day you wrote it.",
+    "Tap the date, or the Date line a template filled in, to pick another day in a drawer with Today, Yesterday and a calendar. Use the day I wrote it puts it back, and Undo is there right after.",
+    "Your devotions and Your notes and marks show that date and sort by it. A devotion moved to another day says when you wrote it."
+   ]
+  },
+  {
+   "v": "v3-proto-118-bookgroups",
+   "date": "2026-12-21",
+   "title": "Bible books grouped by section",
+   "items": [
+    "Go to passage groups the books like a study Bible: Law, History, Poetry and wisdom, Major prophets and Minor prophets, then Gospels, History, Paul’s letters, General letters and Prophecy.",
+    "A row of group chips at the top takes you straight to a group, and the chip of the group you are in lights up as you scroll.",
+    "Books sit two to a row, and a book’s chapters open right under it. While you type, each book shows its group.",
+    "With Ang Dating Biblia or Ang Salita ng Diyos the groups and the testament switch are in Tagalog.",
+    "The Books filter in Search and Where it appears in a word study use the same groups."
+   ]
+  },
+  {
+   "v": "v3-proto-117-playertabs",
+   "date": "2026-12-21",
+   "title": "A cleaner player, tabs with pictures and a tidier Search",
+   "items": [
+    "The read-aloud player is smaller, so you see more verses. One row of buttons sets the voice, the sleep timer, saving the chapter for offline and Focus.",
+    "Focus makes the player page dark while it reads, with the current verse bright. The rest of the app keeps your theme.",
+    "Pick a BSB reader or a phone voice from a short list, and tap play to hear a voice first.",
+    "Go to passage has one clean search box and a switch for All, Old Testament and New Testament.",
+    "The verse menu no longer has Listen. Use the headphones at the top to read aloud. The chapter tools icon is gone too: tap a verse, Study, then Whole chapter.",
+    "The tabs square is always the last button at the top, with one outline. Your tabs show as cards with a picture of each page; touch and hold a card to pin it.",
+    "Search shows your recent searches one line each, and smaller suggestions on one line."
+   ]
+  },
+  {
+   "v": "v3-proto-116-home",
+   "date": "2026-12-21",
+   "title": "A clearer and customizable Home",
+   "items": [
+    "Continue reading comes first, with a full daily verse and visible Devotion and Memorize cards.",
+    "Explore recent activity, maps, people, places and topics from your current chapter. Edit Home to reorder or hide sections.",
+    "Improved Dark mode contrast, consistent spacing and larger touch targets for Home and Edit Home.",
+    "Reading plan progress and Home preferences are saved on this device; changes that cannot be saved are reported."
+   ]
+  },
+  {
+   "v": "v3-proto-115-dvtabs",
+   "date": "2026-12-21",
+   "title": "Tabs square back at the end on Devotion",
+   "items": [
+    "On the Devotion page the tabs square is back at the top right, after the menu button, like every other page."
+   ]
+  },
+  {
+   "v": "v3-proto-114-safety",
+   "date": "2026-12-21",
+   "title": "Your files and backups are safer",
+   "items": [
+    "Verbo says Ready offline only when every file is really saved. If some couldn\u2019t be downloaded, it says Partly offline, names what\u2019s missing and lets you try again.",
+    "If your phone is out of space, a book you add isn\u2019t shown as saved. Verbo tells you it wasn\u2019t saved and lets you try again.",
+    "A backup that couldn\u2019t read some books or files names them, and your last full backup date stays as it was.",
+    "Restoring a backup shows what was added, what was kept and what failed. A different file with the same name never replaces yours; you get both.",
+    "A backup from a newer Verbo, or from the older Verbo, is not restored by mistake."
+   ]
+  },
+  {
+   "v": "v3-proto-113-devotion",
+   "date": "2026-12-21",
+   "title": "A clearer Devotion experience",
+   "items": [
+    "One primary action on the Devotion home screen, with a heart in the bottom navigation.",
+    "Choose today's verse, another verse or no verse and preview templates before writing.",
+    "Browse devotion history and distinguish drafts from completed entries; failed saves can be retried.",
+    "Improved contrast for shared controls and semantic colors in Dark mode."
+   ]
+  },
+  {
+   "v": "v3-proto-112-crossrefs",
+   "date": "2026-12-21",
+   "title": "Cross-reference letters in the Bible reader",
+   "items": [
+    "Small lowercase letters show which verses have cross-references. Tap a letter to open Cross-refs directly in Study.",
+    "The letters work in single, split, Compare and word-by-word reading, with no duplicate markers in the second translation.",
+    "Turn Cross-reference markers on or off in Text and display. The setting is remembered, and the letters are not included when copying a verse."
+   ]
+  },
+  {
+   "v": "v3-proto-111-notewords",
+   "date": "2026-12-21",
+   "title": "Tappable words in notes and devotions",
+   "items": [
+    "Greek and Hebrew words like agape and chesed, and topics like Grace or Faith, get an underline as you type, along with verses, people and places.",
+    "Tap an underlined word for a small menu: show the verse, map, definition or summary right under the paragraph, open it in a drawer, or keep it as plain text.",
+    "Each card folds back with its arrow. Show all and Hide all open or close every card in the note, and open cards are kept with the note.",
+    "Touch and hold a word to keep it plain here or everywhere in the note, or to choose which person or place it means.",
+    "The verse a SOAP devotion starts with is now a link, and the Which person? sheet uses proper case."
+   ]
+  },
+  {
+   "v": "v3-proto-110-readaloud",
+   "date": "2026-12-21",
+   "title": "A tidier reader header and Read aloud one tap away",
+   "items": [
+    "The header shows the book and chapter in full, like Mga Kawikaan 19. On narrow phones the book name shortens and the chapter number always shows.",
+    "Read aloud has its own headphones button in the header. It starts from the verse at the top of the page, and tapping it again opens the player.",
+    "The mini player has previous verse, pause and next verse, and uses the version's own book names.",
+    "Layout, Text and display, Open tabs and Focus mode are together under Reading options. Study stays one tap away.",
+    "If your phone has no Filipino voice, the player says so and offers the BSB in English or how to add a voice."
+   ]
+  },
+  {
+   "v": "v3-proto-109-atlas",
+   "date": "2026-12-21",
+   "title": "An atlas of Bible maps",
+   "items": [
+    "Library has an Atlas: 23 maps in Bible order, from Abraham to the seven churches, with the map for the chapter you're reading first.",
+    "Each map shows its route with numbered stops, or its areas such as the twelve tribes. Tap a stop or a name for its drawer.",
+    "Then and Now works on every atlas map, and routes, borders and areas are marked as approximate.",
+    "The Places tab in the Study drawer is now Map: a real map of the chapter's or verse's places, with Full map and the chapter's atlas map.",
+    "Place names in the chapter text open their drawer, and the full map can show areas and only the places of its time."
+   ]
+  },
+  {
+   "v": "v3-proto-108-endless",
+   "date": "2026-12-21",
+   "title": "Smoother reading from chapter to chapter",
+   "items": [
+    "The chapters before and after look just like the one you're reading, with headings, colors and the Greek or Hebrew words in Compare.",
+    "Your place stays put when you scroll into the next or previous chapter, and the chapter name at the top changes as soon as you reach it.",
+    "You can tap a verse or a word in the next chapter as soon as you see it.",
+    "In Compare and word by word, the bars slide away while you read and come back when you scroll up. A slim line keeps the version names and the chapter."
+   ]
+  },
+  {
+   "v": "v3-proto-107-dictconc",
+   "date": "2026-12-20",
+   "title": "A Dictionary in the Library and a clearer concordance",
+   "items": [
+    "The Library has a Dictionary next to the Concordance. Searching your library for dictionary, lexicon or Strong’s finds it, and Easton’s Bible Dictionary is listed as its own book.",
+    "The Dictionary opens on a word of the day, key words and an A to Z list. Searching love shows the Greek and Hebrew words the KJV translates as love, most used first.",
+    "A word’s Meaning starts with the plain meaning, then numbered senses with verses you can tap. The scholar’s notes fold away.",
+    "Concordance results come grouped by book, with Old Testament, New Testament and Book filters that stay at the top, and the Greek and Hebrew words shown with their meanings.",
+    "Tapping a verse, a name or a Greek or Hebrew word in the concordance opens a drawer, so you stay in your results.",
+    "The concordance list shows plain verse counts, joins forms like abase, abased and abasing, and tags people and places."
+   ]
+  },
+  {
+   "v": "v3-proto-106-tagalog",
+   "date": "2026-12-20",
+   "title": "Search groups results and reads Tagalog better",
+   "items": [
+    "Results come in groups in the same order every time, each with an icon, a name and a count. The group name stays at the top while you scroll.",
+    "Typing a word shows Bible verses first in the list, then people, places, topics, words, your books and notes.",
+    "Short words like na, sa and ang only match whole words, so they no longer mark the start of longer words.",
+    "A Tagalog result shows the BSB wording under it, with English words to try, like wife for asawa.",
+    "Tapping a verse in Search opens it in a drawer first, with the verses around it, Open chapter, New tab, Copy, Highlight and Add note. Swipe for the next result.",
+    "Ang Dating Biblia shows Tagalog book names, like Mga Kawikaan, and you can type them to go to a chapter.",
+    "Section headings in other versions are marked BSB, and labels no longer use all capitals."
+   ]
+  },
+  {
+   "v": "v3-proto-105-searchspeed",
+   "date": "2026-12-20",
+   "title": "Faster search on phones",
+   "items": [
+    "Typing in Search no longer freezes while the Bibles download the first time.",
+    "Search waits until you pause typing for a moment, so each letter stays quick.",
+    "Your reading version downloads first, so its results show sooner. The other versions follow."
+   ]
+  },
+  {
+   "v": "v3-proto-104-relief",
+   "date": "2026-12-20",
+   "title": "Relief shading on the maps",
+   "items": [
+    "Maps now show hills and valleys as shading, in the Then and Now views. It gets finer as you zoom in on the Holy Land.",
+    "The shading is saved on your phone the first time it shows. Save relief for offline, under the full map, saves all of it at once (1.1 MB).",
+    "Relief on / Off under the full map turns it off."
+   ]
+  },
+  {
+   "v": "v3-proto-103-mapnow",
+   "date": "2026-12-20",
+   "title": "Then and Now on the maps",
+   "items": [
+    "The full map and the map drawer on a place page have a Then / Now switch.",
+    "Now shows today’s countries, borders and towns, with the modern name of each Bible site, like Shechem: Tell Balatah, near Nablus.",
+    "A place’s drawer and map sheet show its modern site name too.",
+    "Credits for OpenBible.info are in Sources and dates and under the full map."
+   ]
+  },
+  {
+   "v": "v3-proto-102-mapnames",
+   "date": "2026-12-20",
+   "title": "More place names on the maps",
+   "items": [
+    "Maps now show every Bible place that fits on screen, in smaller print. Zoom in to see more names.",
+    "Regions like Samaria show as spaced capital letters, without a dot.",
+    "Tap any name on the full map to pick it."
+   ]
+  },
+  {
+   "v": "v3-proto-101-topics",
+   "date": "2026-12-20",
+   "title": "Clearer topic pages and Topics A to Z",
+   "items": [
+    "Topic headings are shorter. Other names show as small tags, like Also called Ebal.",
+    "Topics with one or two entries open straight away, without the find box.",
+    "When a topic covers several people or places of the same name, each one gets its own card.",
+    "Tap a verse to see it with the verses around it, with the name marked. Names and verses in the text open a drawer.",
+    "A card at the top links to the person or place. Tap it for details.",
+    "Topics A to Z has People, Places and Themes filters and an icon on each row."
+   ]
+  },
+  {
+   "v": "v3-proto-100-coords",
+   "date": "2026-12-20",
+   "title": "Coordinates open Google Maps",
+   "items": [
+    "Places now show their coordinates in a card. Tap it to open the spot in Google Maps, or hold it to copy the coordinates.",
+    "Tapping a place name now opens a drawer with a small map, the coordinates, Full map and Open profile.",
+    "The full map and the map drawer on a place page show the same card."
+   ]
+  },
+  {
+   "v": "v3-proto-99-tabsq",
+   "date": "2026-12-20",
+   "title": "Tabs moved to the top right",
+   "items": [
+    "The bottom bar is back to Home, Read, Library, Search and Devotion.",
+    "A tabs square with the number of open tabs sits at the top right of every page. Tap it to see your tabs.",
+    "Hold the square for New tab, Close this tab and Show all tabs."
+   ]
+  },
+  {
+   "v": "v3-proto-98-topicsrc",
+   "date": "2026-12-20",
+   "title": "Topics from both sources, by the parts of a life",
+   "items": [
+    "A profile's About tab no longer repeats the Nave's and Easton's links. Both now live on the Topics tab.",
+    "The Topics tab has source pills: All, Nave's and Easton's, each with a count.",
+    "Under All, each part of a person's life shows the Nave's entries and the matching Easton's passages together. Passages that fit no part are under General.",
+    "Tapping a Nave's entry opens a drawer with its full wording and the verses.",
+    "A Nave's topic page about a person is grouped by the parts of their life, with that person first and others of the same name below. Headings are shorter, Find highlights matches as you type, and a small icon expands or collapses the parts."
+   ]
+  },
+  {
+   "v": "v3-proto-97-clearall",
+   "date": "2026-12-20",
+   "title": "Clearing a search starts fresh",
+   "items": [
+    "Tapping the X in Search also puts the filters back to All, with the Bible version, books and order reset.",
+    "The Library search has its own X, which also puts its filter back to All.",
+    "Clearing the search when adding a link to a note puts its filter back to All."
+   ]
+  },
+  {
+   "v": "v3-proto-96-easton",
+   "date": "2026-12-20",
+   "title": "Easton's entries in full, and tidier Bible results",
+   "items": [
+    "Easton's Bible Dictionary entries on a profile are now in short paragraphs, with verses and names you can tap.",
+    "Long entries, like Joseph's, can now be read in full, even offline.",
+    "Hebrew notes in an entry show as small tags, and the name's meaning has its own line.",
+    "In Bible search results, the version, books and order are one row of buttons that open a drawer.",
+    "The whole matching word is highlighted, so Jose highlights all of Joseph."
+   ]
+  },
+  {
+   "v": "v3-proto-95-pillsall",
+   "date": "2026-12-20",
+   "title": "Search filters work while you type",
+   "items": [
+    "The filter pills under the search bar now stay in view while you type, above the suggestions.",
+    "Picking a pill, like People or Topics, narrows the suggestions to that kind too.",
+    "In the Library, the search box and its filters stay at the top as you scroll.",
+    "When adding a link to a note, the All and This book filters sit right under the search box."
+   ]
+  },
+  {
+   "v": "v3-proto-94-lifeparts",
+   "date": "2026-12-20",
+   "title": "Topics grouped by the parts of a life",
+   "items": [
+    "On a person's Topics tab, long Nave's lists are grouped by the events of their life, like Sold to Egypt and Imprisoned for Joseph, each closed with a count.",
+    "Headings are shorter, and verses show as one blue line with + more.",
+    "Other people with the same name are in one small list, one line each.",
+    "The person's own entry is found by which entry holds the most of their verses."
+   ]
+  },
+  {
+   "v": "v3-proto-93-pinfilters",
+   "date": "2026-12-20",
+   "title": "Search filters stay at the top",
+   "items": [
+    "The All, Bible and Original words filters sit right under the search bar and stay there while you scroll the results."
+   ]
+  },
+  {
+   "v": "v3-proto-92-mapdrawer",
+   "date": "2026-12-20",
+   "title": "Map opens in a drawer first",
+   "items": [
+    "On a person, place or event page, Open map shows a larger map in a drawer first, with Open full map at the bottom."
+   ]
+  },
+  {
+   "v": "v3-proto-91-profile2",
+   "date": "2026-12-20",
+   "title": "Profiles: tap to preview, readable summaries",
+   "items": [
+    "On a person, place or event page, a tap on a verse, a name, a family member or a topic verse opens a drawer first, with Open full profile or Open in Bible.",
+    "The summary comes in short paragraphs, and its verses and names can be tapped.",
+    "Topics shows the real entry when Nave's only says See another name, keeps each See button with its own entry, and puts this person's entry first when Nave's lists several with the same name.",
+    "Darker arrows, and Sources and dates starts closed on each page."
+   ]
+  },
+  {
+   "v": "v3-proto-90-profile",
+   "date": "2026-12-20",
+   "title": "Clearer person, place and event pages",
+   "items": [
+    "The Topics tab now lists the Nave's Topical Bible entries, and marks the ones about this person when others share the name.",
+    "The top card shows more facts, like father and first mention, and the tabs fit on one row with an underline.",
+    "The summary shows three lines with Read more, and Nave's and Easton's sit together in one card.",
+    "Arrows point down to open and up to close, and the sources note is one Sources and dates line on About."
+   ]
+  },
+  {
+   "v": "v3-proto-89-sugtap",
+   "date": "2026-12-20",
+   "title": "Search suggestions open with one tap",
+   "items": [
+    "Tapping a person, topic or other suggestion under the search box while you type now opens it. Before, the tap only closed the keyboard and showed all results."
+   ]
+  },
+  {
+   "v": "v3-proto-88-tabs",
+   "date": "2026-12-20",
+   "title": "Tabs for any page",
+   "items": [
+    "A Tabs button in the bottom bar shows how many tabs are open. Tap it to see every tab as a card and switch between them.",
+    "Any page can be a tab: the Bible, a book, a note, a devotion, Home, Library, Search, Settings and the study tools. Each tab keeps its own place and its own Back.",
+    "Touch and hold a link or a row to open it here, in a new tab, or in a new pinned tab.",
+    "Swipe a card sideways to close it, or use Close all. Pinned tabs stay. Up to 8 tabs, and a new one closes the oldest unpinned tab, with Undo."
+   ]
+  },
+  {
+   "v": "v3-proto-87-search",
+   "date": "2026-12-20",
+   "title": "Search finds people first, and the lock screen shows the verse",
+   "items": [
+    "When you type the start of a name, such as Josh, the people come before the word list, and each person opens their full page.",
+    "A word that is also a name says it opens the list of verses with that word.",
+    "On a weak signal, the concordance, topics and other study lists try again by themselves before they say they aren't on this phone.",
+    "While a recording plays, the lock screen shows the words of the verse being read, with its reference under them."
+   ]
+  },
+  {
+   "v": "v3-proto-86-player",
+   "date": "2026-12-19",
+   "title": "Focus mode: a black player, voices and Zen",
+   "items": [
+    "The player in focus mode is black, like the verse bar, with soft touches of the theme color and a white play button.",
+    "Voice lets you pick the BSB recording by Hays, Souer or Gilbert, or any voice on your phone.",
+    "The Aa button in focus mode switches between Focus and Zen, and sets the text size.",
+    "Zen mode hides the title and the player, so only the words stay on the screen. Show controls brings them back."
+   ]
+  },
+  {
+   "v": "v3-proto-85-focus",
+   "date": "2026-12-19",
+   "title": "Focus mode: listen to the Bible with the verse in view",
+   "items": [
+    "Play now reads the BSB aloud from a real recording, and the verse being read is lit up as it plays.",
+    "Focus mode fills the screen with the chapter. The verse being read stays in focus and the rest fades. Tap any verse to jump to it.",
+    "Loop a verse or the chapter, change the speed, set a sleep timer, and go on to the next chapter by itself.",
+    "Download chapter saves the audio on your phone for listening offline. It keeps playing when your phone is locked.",
+    "Other versions, like KJV and Ang Dating Biblia, are read with your phone’s own voice. The verse highlight follows free timing data that is rough in some chapters.",
+    "The Audio test in Settings is gone, since focus mode replaces it."
+   ]
+  },
+  {
+   "v": "v3-proto-84-audiolocked",
+   "date": "2026-12-19",
+   "title": "A sixth audio check: saving a copy only Verbo can play",
+   "items": [
+    "The Audio test has a sixth check. It saves John 3 in a way only Verbo can play, to see if chapters can play offline without hosting the audio elsewhere."
+   ]
+  },
+  {
+   "v": "v3-proto-83-audiotest",
+   "date": "2026-12-19",
+   "title": "An audio test for Bible listening",
+   "items": [
+    "Settings has an Audio test. It checks if Bible audio plays, downloads, plays offline and keeps playing when your phone is locked, before focus mode is built.",
+    "Copy results gives a short report to paste in the chat."
+   ]
+  },
+  {
+   "v": "v3-proto-82-devotion",
+   "date": "2026-12-19",
+   "title": "Quick notes, a Devotion tab, Share Verbo, and Home fixes",
+   "items": [
+    "Note on a verse or a book page opens a quick note that saves as you type, with tags. Full note opens the editor with templates.",
+    "The Notes tab is now Devotion: today's verse, Start today's devotion with a template like SOAP or Prayer (ACTS), and your devotions by date.",
+    "Your verse notes, highlights and bookmarks are in Library, under Your notes and marks.",
+    "The verse of the day card keeps one height on every day, with smaller type for long verses, and Today brings you back.",
+    "After Continue or the verse of the day opens a chapter, Back to Home takes you back.",
+    "Dragging a widget is smoother and others move out of the way as you go. Pick several widgets at once to add or remove.",
+    "Share Verbo, in the menu and in About, shows a QR code and link so friends can install the app, with steps for iPhone and Android."
+   ]
+  },
+  {
+   "v": "v3-proto-81-home",
+   "date": "2026-12-19",
+   "title": "A new Home, your own widgets, and a cleaner look",
+   "items": [
+    "The verse of the day can go back up to 30 days. Change its background, copy it, save it, share it, or make a Lock Screen picture from it.",
+    "Your widgets are yours to arrange: add, remove, drag to move, and make each one small or wide. New ones include Word of the day, Cross-references and Latest note.",
+    "Continue reading shows how far you are in the chapter.",
+    "Offline and backup shows what is on this phone with sizes, saves or removes each Bible, commentary and study tool, and has Save everything.",
+    "About and sources shows your version, the newest changes, an All updates page, and every source with its license.",
+    "No more lines between rows, under tabs or along the side of cards and quotes. Spacing and soft color do that job now."
+   ]
+  },
+  {
+   "v": "v3-proto-80-a11y",
+   "date": "2026-12-19",
+   "title": "Easier to use with a screen reader, and easier to read",
+   "items": [
+    "Screen readers now read the chapter and version buttons by what they show, and the section headings in order.",
+    "Words of Jesus in red stay easy to read on every highlight color, in light and dark mode.",
+    "The light yellow highlight is a little softer, so text on it is easier to read."
+   ]
+  },
+  {
+   "v": "v3-proto-79-hebrew-offline",
+   "date": "2026-12-19",
+   "title": "Hebrew names in Search, and a sign when Verbo is ready offline",
+   "items": [
+    "Search knows the Hebrew names of the Old Testament books. Type Bereshit, Shemot or Tehillim to open Genesis, Exodus or Psalms.",
+    "Hebrew words are found even with a small word joined to the front, like be- (in) or ha- (the), or with other vowels, like Berishit for bereshit.",
+    "The first time you open Verbo, it starts saving the Bible and commentaries right away. Home shows how far it has got, and a note says when it's ready to use offline."
+   ]
+  },
+  {
+   "v": "v3-proto-78-tags",
+   "date": "2026-12-19",
+   "title": "More highlight colors and tags",
+   "items": [
+    "13 highlight colors in three sets: Soft, Bold and Earth. Tap Colors in the verse bar to see them all.",
+    "Give a color a name, like Promises or Prayer, and pick the 5 colors that show in the verse bar.",
+    "Tags: tap Tags in the verse bar to tag a verse. A tag with a color also highlights the verse.",
+    "Notes now shows your highlights and bookmarks too, and you can filter everything by tag.",
+    "Memorize is now under More in the verse bar."
+   ]
+  },
+  {
+   "v": "v3-proto-77-bookmark",
+   "date": "2026-12-19",
+   "title": "Easier to see a bookmark",
+   "items": [
+    "When a verse is bookmarked, the bookmark button in the verse bar turns red and says Saved.",
+    "Screen readers now say whether the bookmark is on.",
+    "A selected verse no longer has a red line under it. It keeps its light fill."
+   ]
+  },
+  {
+   "v": "v3-proto-76-offline",
+   "date": "2026-12-19",
+   "title": "Works with no internet",
+   "items": [
+    "Verbo opens with no internet once you have opened it online.",
+    "The Berean Standard Bible, Matthew Henry, Scofield and cross-references are saved on your phone in the background, so you can read them offline. Other versions and Treasury of David are saved as you open them, or all at once from Offline.",
+    "The app's fonts are kept on your phone, so text looks the same offline.",
+    "On the home screen the app is now called Verbo."
+   ]
+  },
+  {
+   "v": "v3-proto-75-commentaries",
+   "date": "2026-12-19",
+   "title": "Two more commentaries",
+   "items": [
+    "Scofield Reference Notes (1917): short notes on key verses and words in every book.",
+    "Spurgeon's Treasury of David on every psalm, with his exposition and notes from older writers.",
+    "Pick them in Split view, find them in the Study drawer's Commentary tab, or read them in the Library."
+   ]
+  },
+  {
+   "v": "v3-proto-74-endless-reading",
+   "date": "2026-12-19",
+   "title": "Keep scrolling from chapter to chapter",
+   "items": [
+    "The Bible reader scrolls on into the next chapter, and back into the one before, with no buttons to tap. It carries on across books, like Genesis 50 into Exodus 1.",
+    "The chapter name at the top follows the chapter you are reading, and Continue reading remembers it.",
+    "Works in Single, Compare and Split view. Swiping left or right still turns the page."
+   ]
+  },
+  {
+   "v": "v3-proto-73-matthew-henry",
+   "date": "2026-12-19",
+   "title": "Matthew Henry on every chapter",
+   "items": [
+    "Matthew Henry's Concise Commentary now covers every chapter of the Bible, in Split view, in the Study drawer's Commentary tab and in the Library.",
+    "The Strong's list in the Library now has every Greek and Hebrew word, most used first. Search it by spelling, meaning or number.",
+    "Removed leftover test wording from a few screens."
+   ]
+  },
+  {
+   "v": "v3-proto-72-search-words-dates",
+   "date": "2026-12-19",
+   "title": "Search finds Greek and Hebrew words and dates",
+   "items": [
+    "Type a Greek or Hebrew word in English letters, like ezer, agape or logos, and it shows first with its meaning and how often it is used. Spellings like 'ezer, ēzer, hesed or a small typo still find it.",
+    "Greek and Hebrew words have their own Original words chip. The English concordance is now KJV words.",
+    "Type a year like 30 BC, 30 B.C., BC 30, AD 30 or 30 A.D. to see the events and people of that time under a Timeline chip.",
+    "The search button at the top of Home is gone. Use the Search tab at the bottom."
+   ]
+  },
+  {
+   "v": "v3-proto-71-page-turn",
+   "date": "2026-12-19",
+   "title": "Page turn in Compare and Split view",
+   "items": [
+    "Swiping to the next or previous chapter in Compare and Split view turns the page, as in Single view.",
+    "In Split view, the linked lower pane turns its page together with the top one. You can swipe on either pane.",
+    "With reduce motion on, the swipe changes the chapter without the animation."
+   ]
+  },
+  {
+   "v": "v3-proto-70-study-verse",
+   "date": "2026-12-19",
+   "title": "More room for the verse in the Study drawer",
+   "items": [
+    "The Study drawer shows the verse in up to 5 lines, in the same type as the Bible text, so most verses show whole.",
+    "Read more appears only for longer verses.",
+    "The This verse and Whole chapter switch is smaller."
+   ]
+  },
+  {
+   "v": "v3-proto-69-xref-drawer",
+   "date": "2026-12-19",
+   "title": "Cross-refs and events open in a small drawer",
+   "items": [
+    "Tapping a cross-ref or an event in the Study drawer opens a small drawer with the verses, over the Study drawer.",
+    "Use ‹ › to step through the other cross-refs or events, and Open to go to the chapter.",
+    "It opens at the same height as the other drawers, 88%, with Open pinned at the bottom.",
+    "Back returns to the same Study tab and place. Listen and chapters opened from there have a way back too.",
+    "Tab rows in the drawers no longer show an empty space after you tap ‹."
+   ]
+  },
+  {
+   "v": "v3-proto-68-word-sheet-height",
+   "date": "2026-12-19",
+   "title": "Word study sheet keeps one height",
+   "items": [
+    "The Word study sheet stays the same height on every tab, so it no longer jumps when you switch tabs.",
+    "Drag it down to half the screen, and it stays there as you switch tabs.",
+    "Its tabs show a fade and arrows when there are more to see."
+   ]
+  },
+  {
+   "v": "v3-proto-67-study-tabs",
+   "date": "2026-12-19",
+   "title": "Study drawer tabs and height",
+   "items": [
+    "The Study tabs fade at the edge, with arrows, when there are more tabs to see.",
+    "The tab you're on always scrolls into view.",
+    "Drag the Study drawer down to half the screen, with the colors still there. Drag further to close it."
+   ]
+  },
+  {
+   "v": "v3-proto-66-update-switch",
+   "date": "2026-12-19",
+   "title": "Update switches over every time",
+   "items": [
+    "Update shows Updating straight away.",
+    "If your phone does not switch to the new version within a few seconds, Verbo loads it fresh. Your notes and saved books stay."
+   ]
+  },
+  {
+   "v": "v3-proto-65-updates",
+   "date": "2026-12-19",
+   "title": "Updates you can always reach",
+   "items": [
+    "The Update button now shows above pages and drawers, so you can always tap it. Later hides it for now.",
+    "Check for updates says Checking while it looks.",
+    "This list of what changed in each version."
+   ]
+  },
+  {
+   "v": "v3-proto-64-side",
+   "date": "2026-12-19",
+   "title": "Side by side spacing and keeping your place",
+   "items": [
+    "Side by side gives the original words more room, with Hebrew words two per row on phones.",
+    "Switching version or view keeps you at the verse you were reading."
+   ]
+  },
+  {
+   "v": "v3-proto-63-wordsheet",
+   "date": "2026-12-19",
+   "title": "One Word study sheet",
+   "items": [
+    "Tapping a word opens one sheet with tabs: This verse, Meaning, Stats, Every use and Related.",
+    "Stats show how often the word is used, in which books, and the KJV words for it.",
+    "Back steps back inside the sheet before it closes."
+   ]
+  },
+  {
+   "v": "v3-proto-62-fact-check",
+   "date": "2026-12-19",
+   "title": "Fact-check fixes",
+   "items": [
+    "Nave’s topics include Song of Songs and Jude again, and references that pointed to the wrong book are fixed.",
+    "Some people, places and family links are corrected, with a note where a family line is disputed.",
+    "Several credits and notes now say more exactly where the data comes from."
+   ]
+  },
+  {
+   "v": "v3-proto-61-verses-dates",
+   "date": "2026-12-19",
+   "title": "Verse numbers and BC dates",
+   "items": [
+    "64 places where words sat under the wrong verse number now match the Berean Standard Bible.",
+    "BC years show the right year, for example the birth of Jesus about 4 BC."
+   ]
+  },
+  {
+   "v": "v3-proto-60-words",
+   "date": "2026-12-19",
+   "title": "Word study for every word",
+   "items": [
+    "Every Greek, Hebrew and Aramaic word opens with its meaning.",
+    "Aramaic verses are labeled Aramaic.",
+    "Side by side shows all three lines on phones.",
+    "Swipe to change the chapter in compare, side by side and split views."
+   ]
+  }
+ ]
+}

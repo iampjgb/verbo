@@ -1,175 +1,75 @@
-/* Verbo service worker: the app opens offline, and Bible text you have read stays available. */
-const VERSION = "old20261229";
-const SHELL = "verbo-shell-" + VERSION;
-const DATA = "verbo-data-v1";      // Bible and library files: kept across app updates
-const FONTS = "verbo-fonts-v1";
-
-const SHELL_FILES = [
-  "./",
-  "./index.html",
-  "./old.html", // the first Verbo itself; index.html only opens the new one
-  "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png",
-  "./offline-packs.json",
-];
-// Small files every page needs, saved on install
-const CORE_DATA = ["bible/titles/ceb.json", "bible/titles/syr.json", "bible/titles/tl.json", "bible/fonts/NotoSansSyriac-400.woff2", "bible/fonts/NotoSansSyriac-700.woff2", "bible/fonts/NotoSansSyriac-OFL.txt", "bible/fonts/journey.css", "bible/fonts/pixel.css", "bible/fonts/sketch.css", "bible/fact/facts.json", "bible/fact/vmap.json", "bible/fact/aramaic.json"];
-
-self.addEventListener("install", (e) => {
-  e.waitUntil((async () => {
-    self.skipWaiting(); // the copy before this one knows only index.html, and would show it in place of old.html offline
-    const shell = await caches.open(SHELL);
-    await shell.addAll(SHELL_FILES);
-    const data = await caches.open(DATA);
-    await Promise.all(CORE_DATA.map(async (u) => { if (!(await data.match(u))) { try { await data.add(u); } catch (_) {} } }));
-  })());
+// Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
+// After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
+const VERSION = 'v3-proto-354-fixes';
+const SHELL = 'verbo-v3-shell-' + VERSION;
+const DATA_V = 5;
+// data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
+const CHANGED = /\/data\/(bsb\/\d+|ilx\/\d+|topics\/(v\/)?[^/]+|conc\/(s\/G\d+|f\/[^/]+)|sum\/[ej]|heads|fact|prof|vix|embed)\.json$/;
+const DATA = 'verbo-v3-data-v' + DATA_V;
+const FILES = ['./', './index.html', './erase.html', './erase.js', './support.js', './app.js', './whatsnew.json', './manifest.webmanifest', './manifest-tablet.webmanifest', './icons/grain.png', './icons/nbk-leather.webp', './icons/nbk-linen.webp', './icons/nbk-paper.webp', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-192.png', './icons/maskable-512.png'];
+const FONTS = ['./fonts/fonts.css', './fonts/stix-two-text-latin-400-65f8cdee.woff2', './fonts/stix-two-text-latin-700-84e39d01.woff2', './fonts/noto-serif-narrow-latin-400-b6f4ca71.woff2', './fonts/noto-serif-narrow-latin-700-ae7905ff.woff2', './fonts/atkinson-hyperlegible-latin-16709f93.woff2', './fonts/atkinson-hyperlegible-latin-d4c6b24c.woff2', './fonts/atkinson-hyperlegible-latin-ext-0fa996f6.woff2', './fonts/atkinson-hyperlegible-latin-ext-98740c23.woff2', './fonts/inter-greek-e883ad4b.woff2', './fonts/inter-greek-ext-f8c7cf72.woff2', './fonts/inter-latin-988aaad3.woff2', './fonts/inter-latin-ext-267d5ef5.woff2', './fonts/literata-greek-ecaac8a2.woff2', './fonts/literata-greek-ext-e81feed5.woff2', './fonts/literata-latin-87bf0650.woff2', './fonts/literata-latin-ext-a94ca91a.woff2', './fonts/lora-latin-ba465564.woff2', './fonts/lora-latin-ext-b74390d4.woff2', './fonts/source-serif-4-latin-ext-400-51744a8d.woff2', './fonts/source-serif-4-latin-ext-700-23faa0a8.woff2', './fonts/source-serif-4-latin-400-95bbd98f.woff2', './fonts/source-serif-4-latin-700-45959eef.woff2', './fonts/eb-garamond-latin-ext-400-d0dfa016.woff2', './fonts/eb-garamond-latin-ext-700-2acf895f.woff2', './fonts/eb-garamond-latin-400-005abdc3.woff2', './fonts/eb-garamond-latin-700-0621f078.woff2', './fonts/merriweather-latin-ext-400-68402820.woff2', './fonts/merriweather-latin-ext-700-cb911660.woff2', './fonts/merriweather-latin-400-115e2bcd.woff2', './fonts/merriweather-latin-700-f365ae59.woff2', './fonts/gentium-book-plus-latin-ext-400-50c0d049.woff2', './fonts/gentium-book-plus-latin-ext-700-ae1e0d32.woff2', './fonts/gentium-book-plus-greek-ext-400-15fdc104.woff2', './fonts/gentium-book-plus-greek-ext-700-5a57b4fe.woff2', './fonts/gentium-book-plus-greek-400-bdbfbeb3.woff2', './fonts/gentium-book-plus-greek-700-5cca8631.woff2', './fonts/gentium-book-plus-latin-400-aad67dc2.woff2', './fonts/gentium-book-plus-latin-700-f4af6fe3.woff2', './fonts/opendyslexic-latin-400-209dda5c.woff2', './fonts/opendyslexic-latin-700-df553171.woff2'];
+// saved in the background after install, so reading works offline from the start
+const WARM = [].concat(...['bsb', 'mh', 'scofield', 'xref'].map(d => Array.from({ length: 66 }, (x, i) => './data/' + d + '/' + i + '.json')));
+const PICS = [].concat([57, 79, 671, 810, 831, 896, 912, 985, 1524, 1576, 1661, 1696, 1701, 1744, 1798, 1924, 2094, 2106, 2193, 2274, 2304, 2342].map(i => './data/people/' + i + '.jpg'), [57, 79, 671, 810, 831, 896, 912, 985, 1576, 1661, 1696, 1701, 1744, 1798, 1924, 2094, 2106, 2193, 2274, 2304, 2342].map(i => './data/people/h' + i + '.jpg'), ["09-12", "13-10", "12-07", "13-12", "17-03", "17-02", "17-04", "04-08", "05-05", "05-08", "03-08", "03-04", "03-12", "03-16", "24-07", "23-05", "37-09", "38-04", "41-08", "39-08", "38-09", "19-11", "19-03", "19-04", "08-08", "08-01", "08-12", "46-02", "46-07", "46-10", "19-15", "19-14"].map(f => './data/story/' + f + '.jpg'));
+// the PDF reader (pdf.js): the engine, its picture decoders and the standard fonts, so a PDF can be added and read with no internet; its Asian character maps are saved when first needed
+const PDFJS = ['pdf.min.mjs', 'pdf.worker.min.mjs', 'wasm/openjpeg.wasm', 'wasm/jbig2.wasm', 'wasm/qcms_bg.wasm'].concat(['Dingbats', 'Fixed', 'FixedBold', 'FixedBoldItalic', 'FixedItalic', 'Serif', 'SerifBold', 'SerifBoldItalic', 'SerifItalic', 'Symbol'].map(f => 'fonts/Foxit' + f + '.pfb'), ['Regular', 'Bold', 'Italic', 'BoldItalic'].map(f => 'fonts/LiberationSans-' + f + '.ttf')).map(f => './data/pdfjs/' + f);
+const BOOKS = ['./data/embed.json', './data/fact.json', './data/who.json', './data/names-tl1.json', './data/emoji1.json', './data/people2.json', './data/people/pics1b.json', './data/people/pics2.json', './data/people/pics4.json', './data/people/pics8.json', './data/people/pics6.json', './data/scene/scenes5.json', './data/place/pics1.json', './data/vix.json', './data/books/pilgrims-progress.epub', './data/books/confessions.epub', './data/lex/G.json', './data/lex/H.json', './data/lex/GF.json', './data/harmony.json', './data/harmony-moments.json', './data/ot-parallels.json', './data/money.json', './data/measure.json', './data/trivia.json', './data/triv-facts3.json', './data/triv-rare1.json', './data/prof.json', './data/eas.json', './data/smith.gz', './data/smith-map1.json', './data/intros1.gz', './data/tyn/ix1.gz', './data/tyn/map1.json', './data/tyn/c0-1.gz', './data/tyn/c1-1.gz', './data/tyn/c2-1.gz', './data/tyn/c3-1.gz', './data/tyn/c4-1.gz', './data/tyn/c5-1.gz', './data/tyn/c6-1.gz', './data/tyn/c7-1.gz', './data/tyn/c8-1.gz', './data/tyn/c9-1.gz', './data/tyn/c10-1.gz', './data/tyn/c11-1.gz', './data/tyn/c12-1.gz', './data/tyn/c13-1.gz', './data/tyn/c14-1.gz', './data/tyn/c15-1.gz', './data/tyn/c16-1.gz', './data/tyn/c17-1.gz', './data/tyn/c18-1.gz', './data/tyn/c19-1.gz', './data/tyn/c20-1.gz', './data/tyn/c21-1.gz', './data/tyn/c22-1.gz', './data/tyn/c23-1.gz', './data/tyn/c24-1.gz', './data/tyn/c25-1.gz', './data/tyn/c26-1.gz', './data/tyn/c27-1.gz', './data/tyn/c28-1.gz', './data/tyn/c29-1.gz', './data/tyn/c30-1.gz', './data/tyn/c31-1.gz', './data/tyn/c32-1.gz', './data/tyn/c33-1.gz', './data/tyn/c34-1.gz', './data/tyn/c35-1.gz', './data/tyn/c36-1.gz', './data/tyn/c37-1.gz', './data/tyn/c38-1.gz', './data/tyn/c39-1.gz', './data/tyn/c40-1.gz', './data/map/base3.json', './data/things.json', './data/things/lib-a.webp', './data/things/lib-b.webp', './data/things/lib-c.webp', './data/things/sheet0.webp', './data/things/sheet1.webp', './data/things/sheet2.webp', './data/things/sheet3.webp', './data/map/atlas2.json', './data/map/thumbs/abraham-3.jpg', './data/map/thumbs/ane-3.jpg', './data/map/thumbs/church-3.jpg', './data/map/thumbs/churches-3.jpg', './data/map/thumbs/conquest-3.jpg', './data/map/thumbs/david-3.jpg', './data/map/thumbs/divided-3.jpg', './data/map/thumbs/empires-3.jpg', './data/map/thumbs/exodus-3.jpg', './data/map/thumbs/galilee-3.jpg', './data/map/thumbs/israel_nt-3.jpg', './data/map/thumbs/j-absalom-3.jpg', './data/map/thumbs/j-ark-3.jpg', './data/map/thumbs/j-ascension-3.jpg', './data/map/thumbs/j-assyria-3.jpg', './data/map/thumbs/j-babylon-3.jpg', './data/map/thumbs/j-balaam-3.jpg', './data/map/thumbs/j-barnabas-3.jpg', './data/map/thumbs/j-brothers-3.jpg', './data/map/thumbs/j-burial-3.jpg', './data/map/thumbs/j-cana-3.jpg', './data/map/thumbs/j-canaan-3.jpg', './data/map/thumbs/j-capernaum-3.jpg', './data/map/thumbs/j-census-3.jpg', './data/map/thumbs/j-circuit-3.jpg', './data/map/thumbs/j-council-3.jpg', './data/map/thumbs/j-crossing-3.jpg', './data/map/thumbs/j-damascus-3.jpg', './data/map/thumbs/j-ebal-3.jpg', './data/map/thumbs/j-egypt-3.jpg', './data/map/thumbs/j-elijah-3.jpg', './data/map/thumbs/j-elizabeth-3.jpg', './data/map/thumbs/j-emmaus-3.jpg', './data/map/thumbs/j-ezra-3.jpg', './data/map/thumbs/j-flight-3.jpg', './data/map/thumbs/j-fugitive-3.jpg', './data/map/thumbs/j-gerar-3.jpg', './data/map/thumbs/j-gibeon-3.jpg', './data/map/thumbs/j-goliath-3.jpg', './data/map/thumbs/j-goshen-3.jpg', './data/map/thumbs/j-hannah-3.jpg', './data/map/thumbs/j-isaac-3.jpg', './data/map/thumbs/j-jacob1-3.jpg', './data/map/thumbs/j-jacob2-3.jpg', './data/map/thumbs/j-jeremiah-3.jpg', './data/map/thumbs/j-jerowife-3.jpg', './data/map/thumbs/j-jonah-3.jpg', './data/map/thumbs/j-joseph-3.jpg', './data/map/thumbs/j-kadesh-3.jpg', './data/map/thumbs/j-lastday-3.jpg', './data/map/thumbs/j-lastroad-3.jpg', './data/map/thumbs/j-lazarus-3.jpg', './data/map/thumbs/j-lotres-3.jpg', './data/map/thumbs/j-midian-3.jpg', './data/map/thumbs/j-moab-3.jpg', './data/map/thumbs/j-moriah-3.jpg', './data/map/thumbs/j-naaman-3.jpg', './data/map/thumbs/j-nain-3.jpg', './data/map/thumbs/j-nehemiah-3.jpg', './data/map/thumbs/j-night-3.jpg', './data/map/thumbs/j-peter-3.jpg', './data/map/thumbs/j-philip-3.jpg', './data/map/thumbs/j-rahab-3.jpg', './data/map/thumbs/j-rebekah-3.jpg', './data/map/thumbs/j-ruth-3.jpg', './data/map/thumbs/j-samson-3.jpg', './data/map/thumbs/j-sheba-3.jpg', './data/map/thumbs/j-shunem-3.jpg', './data/map/thumbs/j-sinai-3.jpg', './data/map/thumbs/j-spies-3.jpg', './data/map/thumbs/j-storm-3.jpg', './data/map/thumbs/j-tyre-3.jpg', './data/map/thumbs/j-ur-3.jpg', './data/map/thumbs/jacob-3.jpg', './data/map/thumbs/jerusalem_nt-3.jpg', './data/map/thumbs/jerusalem_ot-3.jpg', './data/map/thumbs/judges-3.jpg', './data/map/thumbs/library-3.jpg', './data/map/thumbs/paul1-3.jpg', './data/map/thumbs/paul2-3.jpg', './data/map/thumbs/paul3-3.jpg', './data/map/thumbs/prophets-3.jpg', './data/map/thumbs/return-3.jpg', './data/map/thumbs/rome-3.jpg', './data/map/thumbs/solomon-3.jpg', './data/map/thumbs/tribes-3.jpg',  './data/map/anc.json', './data/map/places.json', './data/map/terrain/index2.json', './data/map/terrain/r0b.jpg', './data/map/terrain/r1.jpg', './data/map/now.json', './data/conc/vmap.json', './data/conc/en-index.json', './data/topics/index.json', './data/dbt/ix1.gz', './data/spell/en1.gz', './data/spell/ph1.gz', './data/topics/name.json', './data/heads.json'].concat(PICS);
+// a copy that went through a redirect can't be served for a page on iPhone, so keep the body without the redirect
+const plain = r => r.redirected ? r.blob().then(b => new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers })) : Promise.resolve(r);
+const save = (cache, u) => fetch(new Request(u, { cache:'reload' })).then(r => r.ok ? plain(r).then(x => cache.put(u, x)) : null);
+self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => Promise.all(FILES.map(u => fetch(new Request(u, { cache:'reload' })).then(r => { if (!r.ok) throw new Error(u); return plain(r).then(x => c.put(u, x)); }))).then(() => Promise.allSettled(FONTS.map(u => (/\.woff2$/.test(u) ? caches.match(u) : Promise.resolve(null)).then(h => h ? c.put(u, h) : save(c, u))))))); });
+// the data files: the ones already saved stay; the missing ones are fetched a few at a time
+let warming = null, again = false, run = 0; // run: goes up when Verbo was erased (erase.js), and the saving that was going on ends; what is asked for after that starts from nothing
+// tell open pages how much is saved, so they can show when the app is ready to use offline
+const tell = m => self.clients.matchAll({ includeUncontrolled: true }).then(cs => cs.forEach(c => c.postMessage(m))).catch(() => {});
+// a file counts as saved only once it is really in the offline copy; a missing file (404), a failed download or a failed save is counted under its group, so the app can say what is missing
+// the app's own files and the fonts are checked too, in their own copy. A check asked for while one is running starts another when it ends, if files are still missing
+function warm(){ if (warming) { again = true; return warming; } again = false; let left = 0; const my = run, W = Promise.all([caches.open(DATA), caches.open(SHELL)]).then(async ([data, shell]) => { const own = new Set(FILES.concat(FONTS)), list = [...own].concat(BOOKS, WARM, PDFJS), n = list.length; let done = 0, last = 0; const fails = {}; const miss = u => { const m = /\/data\/(bsb|mh|scofield|xref)\//.exec(u); const g = m ? m[1] : FONTS.includes(u) ? 'fonts' : own.has(u) ? 'app' : 'core'; fails[g] = (fails[g] || 0) + 1; };
+  for (let i = 0; i < n; i += 6) { if (my !== run) return; const r = await Promise.allSettled(list.slice(i, i + 6).map(async u => { const c = own.has(u) ? shell : data; if (await c.match(u)) return true; try { const r = await fetch(new Request(u, { cache:'reload' })); if (r.ok) { await c.put(u, await plain(r)); if (await c.match(u)) return true; } } catch (err) {} miss(u); return false; })); done += r.filter(x => x.status === 'fulfilled' && x.value).length; if (Date.now() - last > 700) { last = Date.now(); tell({ type: 'warm', done: done, total: n }); } }
+  if (my !== run) return; tell({ type: 'warm', done: done, total: n, end: true, miss: fails }); left = n - done; }).catch(() => {}).then(() => { if (my !== run) return; warming = null; if (again && left) return warm(); }); return warming = W; }
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(async keys => {
+    // keep what the person already saved: copy older data caches into the current one (never over a fresh copy), then drop them
+    const cur = await caches.open(DATA);
+    for (const k of keys.filter(k => k.startsWith('verbo-v3-data-') && k !== DATA)) { try { const old = await caches.open(k); for (const rq of await old.keys()) { if (!(await cur.match(rq))) { let rs = await old.match(rq); if (CHANGED.test(new URL(rq.url).pathname)) { try { const f = await fetch(new Request(rq.url, { cache:'reload' })); if (f.ok) rs = f; } catch (err) {} } if (rs) await cur.put(rq, rs); } } await caches.delete(k); } catch (err) {} }
+    await Promise.all(keys.filter(k => k.startsWith('verbo-v3-shell-') && k !== SHELL).map(k => caches.delete(k)));
+  }).then(() => self.clients.claim()).then(() => { warm(); }));
 });
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith("verbo-shell-") && k !== SHELL) await caches.delete(k);
-    await dropChangedData();
-    await self.clients.claim();
-  })());
-});
-
-// Saved study files are kept across updates, so any file whose content changed is dropped here
-async function dropChangedData() {
-  try {
-    const res = await fetch("./data-hashes.json", { cache: "no-store" }); if (!res.ok) return;
-    const now = await res.clone().json();
-    const meta = await caches.open("verbo-meta");
-    const prevRes = await meta.match("./__data-hashes");
-    const prev = prevRes ? await prevRes.json() : null;
-    const data = await caches.open(DATA);
-    if (prev) { for (const k of Object.keys(now)) if (prev[k] && prev[k] !== now[k]) await data.delete("./" + k); }
-    else { for (const k of ["bible/ilx/lex/H.json", "bible/ilx/lex/G.json"]) await data.delete("./" + k); }
-    await meta.put("./__data-hashes", res);
-  } catch (_) {}
+// finish saving a copy even if the page closes; a full phone only means there is no saved copy, never an error in the page
+// put a file away, unless Verbo was erased since it was asked for (run)
+const put = (my, name, req, r) => my !== run ? null : caches.open(name).then(c => my !== run ? null : c.put(req, r).then(() => my !== run ? c.delete(req) : null));
+const keep = (e, p) => { const q = p.catch(() => {}); try { e.waitUntil(q); } catch (x) {} };
+// phones ask for a sound in parts, and only jump inside it when they get the part they asked for. A copy that can't be read (opaque) goes out whole
+async function part(hit, range){
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range || ''); if (hit.type === 'opaque' || !m || !(m[1] || m[2])) return hit;
+  const b = await hit.blob(), n = b.size, from = m[1] ? +m[1] : Math.max(0, n - m[2]), to = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1, type = hit.headers.get('content-type') || 'audio/mpeg';
+  if (from >= n || to < from) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+  return new Response(b.slice(from, to + 1, type), { status: 206, headers: { 'Content-Type': type, 'Content-Length': String(to - from + 1), 'Content-Range': 'bytes ' + from + '-' + to + '/' + n, 'Accept-Ranges': 'bytes' } });
 }
-
-self.addEventListener("message", (e) => {
-  const m = e.data || {};
-  if (m.type === "skipWaiting") self.skipWaiting();
-  if (m.type === "savePack") e.waitUntil(savePack(m.id, m.files, e.source));
-  if (m.type === "removePack") e.waitUntil(removePack(m.files, e.source, m.id));
-  if (m.type === "packStatus") e.waitUntil(packStatus(m.packs, e.source));
-});
-
-async function savePack(id, files, client) {
-  const c = await caches.open(DATA);
-  let done = 0, failed = 0;
-  for (const u of files) {
-    let ok = false;
-    for (let k = 0; k < 3 && !ok; k++) { // a file that fails is tried again; it never stops the others
-      try { if (!(await c.match(u))) await c.add(u); ok = true; } catch (_) { if (k < 2) await new Promise((r) => setTimeout(r, 800 * (k + 1))); }
-    }
-    if (!ok) failed++;
-    done++;
-    if (client && (done % 3 === 0 || done === files.length)) client.postMessage({ type: "packProgress", id, done, total: files.length, failed });
-  }
-  if (client) client.postMessage({ type: "packDone", id, failed });
-}
-async function removePack(files, client, id) {
-  const c = await caches.open(DATA);
-  await Promise.all(files.map((u) => c.delete(u)));
-  if (client) client.postMessage({ type: "packRemoved", id });
-}
-async function packStatus(packs, client) {
-  const c = await caches.open(DATA);
-  const out = {};
-  for (const p of packs) { let n = 0; for (const u of p.files) if (await c.match(u)) n++; out[p.id] = n; }
-  if (client) client.postMessage({ type: "packStatus", status: out });
-}
-
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET") return;
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // the new Verbo at /v3/ has its own offline worker
-  if (/\/v[23]\//.test(url.pathname)) return;
-
-  // the page itself: newest when online, saved copy when offline
-  if (req.mode === "navigate") {
-    const page = /\/old\.html$/.test(url.pathname) ? "./old.html" : /(\/|\/index\.html)$/.test(url.pathname) && !/\/widget\//.test(url.pathname) ? "./index.html" : null;
-    if (!page) return;
-    e.respondWith((async () => {
-      try {
-        // always ask the server (a quick "has it changed?" check), so a new version shows on the next open
-        const res = await fetch(req, { cache: "no-cache" });
-        if (res.ok) { const c = await caches.open(SHELL); c.put(page, res.clone()); }
-        return res;
-      } catch (_) {
-        return (await caches.match(page, { ignoreSearch: true })) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  // Google Fonts: saved copy first, refreshed in the background
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    e.respondWith(staleWhileRevalidate(req, FONTS));
-    return;
-  }
-
+  // Bible audio: a chapter saved with Download chapter in focus mode (a locked copy) plays from here, so it works offline; otherwise it streams as usual
+  if (url.hostname === 'openbible.com' && url.pathname.indexOf('/audio/') === 0) { if (url.search) return; // asked for straight from the site, so the phone can jump inside it
+     e.respondWith(caches.open('verbo-audio-opq').then(c => c.match(url.origin + url.pathname)).then(hit => hit ? part(hit, req.headers.get('range')) : fetch(req)).catch(() => fetch(req))); return; }
   if (url.origin !== location.origin) return;
-
-  // Bible texts are saved by the app itself (IndexedDB), so they go straight to the network here
-  if (/\/bible\/(kjv|bsb|asv|web|drc|adb|asd|ceb|occb|orig|xref|notes)\//.test(url.pathname)) return;
-  // commentary, Hebrew/Greek, maps, library: these never change, so the saved copy is used and anything opened is kept
-  if (url.pathname.includes("/bible/")) {
-    e.respondWith((async () => {
-      const c = await caches.open(DATA);
-      const hit = await c.match(req, { ignoreSearch: true });
-      if (hit) return hit;
-      const res = await fetch(req);
-      if (res.ok) c.put(req, res.clone());
-      return res;
-    })());
+  const my = run;
+  if (url.pathname.includes('/data/')) {
+    e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) keep(e, put(my, DATA, req, r.clone()) || Promise.resolve()); return r; }))));
     return;
   }
-
-  // icons, manifest
-  e.respondWith((async () => (await caches.match(req, { ignoreSearch: true })) || fetch(req))());
+  // the list of what changed, and this file, come from the network when it can be reached, so a new version can be described before it is installed
+  if (/\/(whatsnew\.json|sw\.js)$/.test(url.pathname)) {
+    e.respondWith(fetch(req.url, { cache:'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); keep(e, put(my, SHELL, req, cp) || Promise.resolve()); } return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
+    return;
+  }
+  // opening the app: the saved copy first, so it starts with no internet
+  // erase.html works with the app closed, so it must never be answered with the app
+  if (req.mode === 'navigate' && /\/erase\.html$/.test(url.pathname)) { e.respondWith(caches.match('./erase.html').then(hit => hit || fetch(req))); return; }
+  if (req.mode === 'navigate') { e.respondWith(caches.match('./index.html').then(hit => hit || fetch(req)).catch(() => caches.match('./'))); return; }
+  // the app's own files, from this version's copy only. app.js?v=353 is never answered with the app.js of another version: two versions mixed would not start
+  const want = url.searchParams.get('v'), mine = (/-(\d+)-/.exec(VERSION) || [])[1], own = !want || want === mine;
+  e.respondWith((own ? caches.open(SHELL).then(c => c.match(req, { ignoreSearch: true })) : caches.match(req)).then(hit => hit || fetch(req).then(r => { if (r.ok && own) { const cp = r.clone(); keep(e, plain(cp).then(x => put(my, SHELL, req, x))); } return r; })).catch(() => Response.error()));
 });
 
-async function staleWhileRevalidate(req, name) {
-  const c = await caches.open(name);
-  const hit = await c.match(req);
-  const net = fetch(req).then((res) => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; }).catch(() => hit);
-  return hit || net;
-}
-
-/* Daily reading reminder. Chrome on Android can wake an installed app about once a day
-   (periodic background sync); other browsers get the reminder when the app opens. */
-async function remindCheck() {
-  try {
-    const c = await caches.open("verbo-meta");
-    const r = await c.match("./__remind"); if (!r) return;
-    const cfg = await r.json(); if (!cfg || !cfg.on) return;
-    const now = new Date(), p2 = (n) => String(n).padStart(2, "0"), day = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
-    const [h, m] = String(cfg.time || "07:00").split(":").map(Number);
-    if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
-    if (cfg.lastShown === day || cfg.readDay === day) return;
-    // Do not disturb: switched on, or inside quiet hours
-    const dnd = cfg.dnd || {}, mins = now.getHours() * 60 + now.getMinutes(), tm = (t) => { const [a, b] = String(t || "0:0").split(":").map(Number); return a * 60 + b; };
-    if (dnd.on) return;
-    if (dnd.sched) { const f = tm(dnd.from || "22:00"), t = tm(dnd.to || "06:00"); if (f <= t ? mins >= f && mins < t : mins >= f || mins < t) return; }
-    cfg.lastShown = day;
-    await c.put("./__remind", new Response(JSON.stringify(cfg), { headers: { "content-type": "application/json" } }));
-    await self.registration.showNotification(cfg.title || "Time for today's reading", { body: cfg.body || "Open Verbo to read today's chapter.", tag: "verbo-remind", icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: "./?a=read" } });
-  } catch (e) {}
-}
-self.addEventListener("periodicsync", (e) => { if (e.tag === "verbo-remind") e.waitUntil(remindCheck()); });
-self.addEventListener("notificationclick", (e) => {
-  e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "./";
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
-    for (const c of cs) { if ("focus" in c) { c.postMessage({ type: "remind-open" }); return c.focus(); } }
-    return self.clients.openWindow(url);
-  }));
-});
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'gone') { run++; warming = null; again = false; if (e.ports && e.ports[0]) e.ports[0].postMessage(1); } else if (e.data && e.data.type === 'who' && e.ports && e.ports[0]) e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => e.ports[0].postMessage(cs.filter(c => c.url.indexOf(self.registration.scope) === 0 && !/\/erase\.html(\?|#|$)/.test(c.url)).length)).catch(() => e.ports[0].postMessage(0))); else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });
