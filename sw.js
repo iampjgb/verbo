@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-353-erase';
+const VERSION = 'v3-proto-354-fixes';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -36,6 +36,8 @@ self.addEventListener('activate', e => {
   }).then(() => self.clients.claim()).then(() => { warm(); }));
 });
 // finish saving a copy even if the page closes; a full phone only means there is no saved copy, never an error in the page
+// put a file away, unless Verbo was erased since it was asked for (run)
+const put = (my, name, req, r) => my !== run ? null : caches.open(name).then(c => my !== run ? null : c.put(req, r).then(() => my !== run ? c.delete(req) : null));
 const keep = (e, p) => { const q = p.catch(() => {}); try { e.waitUntil(q); } catch (x) {} };
 // phones ask for a sound in parts, and only jump inside it when they get the part they asked for. A copy that can't be read (opaque) goes out whole
 async function part(hit, range){
@@ -51,20 +53,23 @@ self.addEventListener('fetch', e => {
   if (url.hostname === 'openbible.com' && url.pathname.indexOf('/audio/') === 0) { if (url.search) return; // asked for straight from the site, so the phone can jump inside it
      e.respondWith(caches.open('verbo-audio-opq').then(c => c.match(url.origin + url.pathname)).then(hit => hit ? part(hit, req.headers.get('range')) : fetch(req)).catch(() => fetch(req))); return; }
   if (url.origin !== location.origin) return;
+  const my = run;
   if (url.pathname.includes('/data/')) {
-    e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) keep(e, c.put(req, r.clone())); return r; }))));
+    e.respondWith(caches.open(DATA).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) keep(e, put(my, DATA, req, r.clone()) || Promise.resolve()); return r; }))));
     return;
   }
   // the list of what changed, and this file, come from the network when it can be reached, so a new version can be described before it is installed
   if (/\/(whatsnew\.json|sw\.js)$/.test(url.pathname)) {
-    e.respondWith(fetch(req.url, { cache:'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); keep(e, caches.open(SHELL).then(c => c.put(req, cp))); } return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
+    e.respondWith(fetch(req.url, { cache:'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); keep(e, put(my, SHELL, req, cp) || Promise.resolve()); } return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
     return;
   }
   // opening the app: the saved copy first, so it starts with no internet
   // erase.html works with the app closed, so it must never be answered with the app
   if (req.mode === 'navigate' && /\/erase\.html$/.test(url.pathname)) { e.respondWith(caches.match('./erase.html').then(hit => hit || fetch(req))); return; }
   if (req.mode === 'navigate') { e.respondWith(caches.match('./index.html').then(hit => hit || fetch(req)).catch(() => caches.match('./'))); return; }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); keep(e, caches.open(SHELL).then(c => plain(cp).then(x => c.put(req, x)))); } return r; })).catch(() => Response.error()));
+  // the app's own files, from this version's copy only. app.js?v=353 is never answered with the app.js of another version: two versions mixed would not start
+  const want = url.searchParams.get('v'), mine = (/-(\d+)-/.exec(VERSION) || [])[1], own = !want || want === mine;
+  e.respondWith((own ? caches.open(SHELL).then(c => c.match(req, { ignoreSearch: true })) : caches.match(req)).then(hit => hit || fetch(req).then(r => { if (r.ok && own) { const cp = r.clone(); keep(e, plain(cp).then(x => put(my, SHELL, req, x))); } return r; })).catch(() => Response.error()));
 });
 
-self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'gone') { run++; warming = null; again = false; if (e.ports && e.ports[0]) e.ports[0].postMessage(1); } else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'gone') { run++; warming = null; again = false; if (e.ports && e.ports[0]) e.ports[0].postMessage(1); } else if (e.data && e.data.type === 'who' && e.ports && e.ports[0]) e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => e.ports[0].postMessage(cs.filter(c => c.url.indexOf(self.registration.scope) === 0 && !/\/erase\.html(\?|#|$)/.test(c.url)).length)).catch(() => e.ports[0].postMessage(0))); else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });

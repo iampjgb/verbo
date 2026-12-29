@@ -16,12 +16,22 @@ assert.deepEqual(idJoin([A], [A, B], [C, A]), [C, A, B]); assert.deepEqual(idJoi
 { const n = (id, body, at, x) => ({ id, title: id, body, html: '<p>' + body + '</p>', updatedAt: at, ...x }), a = n('a', 'one', 1), b = n('b', 'two', 1), c = n('c', 'three', 1), a2 = n('a', 'one more', 5), b2 = n('b', 'two more', 6), W = [a, b, c], ids = r => r.out.map(x => x.id).sort().join();
   let r = ntJoin(W, [a, b2, c], [a2, b]); assert.deepEqual(r.out.map(x => x.body).sort(), ['one more', 'two more'], 'an old list keeps the newer note and leaves the deleted one out');
   r = ntJoin([a], [a, b], [a, c]); assert.equal(ids(r), 'a,b,c', 'two new notes at once');
-  r = ntJoin(W, [n('a', 'mine', 7), b, c], [a2, b, c]); assert.equal(r.out.find(x => x.id === 'a').body, 'mine'); assert.equal(r.out.find(x => x.id === 'a-c').body, 'one more'); assert.equal(r.copies.length, 1);
+  r = ntJoin(W, [n('a', 'mine', 7), b, c], [a2, b, c]); assert.equal(r.out.find(x => x.id === 'a').body, 'mine'); assert.equal(r.out.find(x => /^a-c/.test(x.id)).body, 'one more'); assert.equal(r.copies.length, 1);
   r = ntJoin(r.out, [n('a', 'mine 2', 9), ...r.out.slice(1)], r.out); assert.equal(r.copies.length, 0, 'no copy of our own writing');
   r = ntJoin(W, [n('a', 'one more and more', 7), b, c], [a2, b, c]); assert.equal(r.copies.length, 0, 'no copy when it is all in there');
   r = ntJoin([a], [{ ...a, tags: ['x'], updatedAt: 8 }], [a2]); assert.deepEqual([r.out[0].body, r.out[0].tags], ['one more', ['x']], 'a tag here and writing there');
   r = ntJoin([a, b], [{ ...a, updatedAt: 9 }, b], [b]); assert.equal(ids(r), 'b', 'only opened: stays deleted'); r = ntJoin([a, b], [a2, b], [b]); assert.equal(ids(r), 'a,b'); assert.deepEqual(r.back, ['a']);
   r = ntJoin(W, [a2, b, c], undefined); assert.equal(ids(r), 'a,b,c'); assert.equal(ids(ntJoin([a, b], [b], [a, b, c])), 'b,c'); }
+// formatting counts as writing, and every version of a note survives however many windows changed it
+{ const n = (id, html, at, x) => ({ id, title: id, body: html.replace(/<[^>]*>/g, ''), html, updatedAt: at, ...x }), P = x => '<p>' + x + '</p>', a = n('a', P('one'), 1), bold = P('<b>one</b>');
+  for (const [mine, there] of [[{ tags: ['t'] }, { html: bold }], [{ html: bold }, { tags: ['t'] }]]) { const o = ntJoin([a], [{ ...a, ...mine, updatedAt: 3 }], [{ ...a, ...there, updatedAt: 2 }]).out; assert.equal(o.length, 1); assert.equal(o[0].html, bold, 'bold stays'); assert.deepEqual(o[0].tags, ['t']); }
+  let r = ntJoin([a], [{ ...a, html: P('<span class="ref">one</span>'), tags: ['x'], updatedAt: 3 }], [{ ...a, html: bold, updatedAt: 2 }]); assert.equal(r.out[0].html, bold, 'a link made on opening is not a change'); assert.equal(r.copies.length, 0);
+  r = ntJoin([a], [n('a', P('one two'), 3)], [{ ...a, html: bold, updatedAt: 2 }]); assert.deepEqual(r.out.map(x => x.html).sort(), [bold, P('one two')].sort(), 'words here and bold there: both stay');
+  let seed = 7; const R = k => (seed = (seed * 48271) % 2147483647) % k;
+  for (let t = 0; t < 400; t++) { let disk = [n('a', P('start'), 1)]; const win = [0, 1, 2, 3].map(() => ({ was: disk, now: disk })), said = new Set(); let at = 2;
+    for (let s = 0; s < 14; s++) { const w = win[R(4)]; if (R(4) === 0) { w.was = w.now = disk; continue; } const txt = 'w' + t + 's' + s + '.'; said.add(txt); w.now = w.now.map(x => x.id === 'a' ? n('a', R(3) ? P(txt) : P('<b>' + txt + '</b>'), at++) : x); const before = disk.concat(w.was).map(x => x.html).join(), o = ntJoin(w.was, w.now, disk); assert.equal(new Set(o.out.map(x => x.id)).size, o.out.length, 'one name each');
+      // what was saved and unknown to this window, and what it wrote, are both there afterwards
+      disk.forEach(x => { if (!w.was.some(y => y.html === x.html)) assert.ok(o.out.some(y => y.html === x.html), 'lost ' + x.html); }); assert.ok(o.out.some(x => x.html.includes(txt))); disk = o.out; w.was = w.now = disk; } } }
 // margins: erased words stay erased, words come with writing that is new here
 { const mbJoin = new Function(cut('function mbJoin(', '\n// a joined passage') + '\nreturn mbJoin;')(), s = i => ({ i, t: 'pen' }), m = (ink, wd, at, gone) => ({ lines: [[{ k: 't' }]], bl: [0], ink: [ink], gone: gone || {}, at, ...(wd ? { wd } : {}) });
   assert.equal(mbJoin(m([], '', 9, { x: 1 }), m([s('x')], 'old', 5)).wd, undefined); assert.equal(mbJoin(m([s('x')], 'new', 9), m([s('x')], 'old', 5)).wd, 'new'); assert.equal(mbJoin(m([s('x')], '', 3), m([s('x')], 'said', 5)).wd, 'said'); assert.equal(mbJoin(m([s('x')], 'grace', 9), m([s('y')], 'peace', 5)).wd, 'grace peace'); }
