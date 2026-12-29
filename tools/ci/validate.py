@@ -111,4 +111,8 @@ for line in html[cut:].split('\n'):
 twice = {k: sorted(v) for k, v in setby.items() if len(v) > 1}
 assert not twice, f'Set by two methods, so one hides the other. Rename one: {twice}'
 subprocess.run(['node', str(ROOT / 'tools/ci/unit.mjs')], check=True)
+# style rules that make the browser style the whole page again each time something opens or closes (v348)
+css = re.sub(r'<script.*?</script>', '', (ROOT / 'index.html').read_text(encoding='utf8') if 'ROOT' in globals() else open('index.html', encoding='utf8').read(), flags=re.S)
+wide = [m.group().strip()[:120] for m in re.finditer(r'[^{};]*\{', css) if re.search(r'[+~]\s*\*', m.group()) and not re.match(r'\s*(\.pvw~\*|:is\(html\[data-ls\] \.ned-page)', m.group()) or re.search(r'(?:^|[\s>])(\w+)\s*\+\s*\1\s*[,{]', m.group()) and re.search(r'span\s*\+\s*span', m.group())]
+assert not wide, ('Use :not(:first-child) or a class, not "+ *", "~ *" or "span + span":', wide)
 print(f'PASS: {version}; {len(parser.scripts)} inline scripts, SW and support JS, version, manifest, cached shell files and core JSON')

@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-348-speed",
+  "date": "2026-12-29",
+  "title": "Verbo is faster",
+  "items": [
+   "Tapping a verse, opening and closing Study, and typing in Search answer much sooner, most of all on older phones",
+   "Search opens faster from the Bible",
+   "Verbo starts a little sooner and uses less memory"
+  ]
+ },
+ {
   "v": "v3-proto-347-journal",
   "date": "2026-12-29",
   "title": "A calmer Journal",
