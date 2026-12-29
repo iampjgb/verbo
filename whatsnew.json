@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-358-merge",
+  "date": "2026-12-29",
+  "title": "Safer notes and restores",
+  "items": [
+   "When a backup holds other writing for a note saved at the very same moment, both versions are kept",
+   "Moving bold or a highlight to the same word elsewhere in a note is no longer missed when two windows are open",
+   "A restore that is interrupted on a nearly full phone can always be put back, or Verbo tells you",
+   "Erase Verbo asks you to close other windows when it can't check for them",
+   "An older open page loads itself again when a new version is out"
+  ]
+ },
+ {
   "v": "v3-proto-357-credits",
   "date": "2026-12-29",
   "title": "Clearer credits",

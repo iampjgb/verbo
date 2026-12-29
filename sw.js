@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-357-credits';
+const VERSION = 'v3-proto-358-merge';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -72,4 +72,4 @@ self.addEventListener('fetch', e => {
   e.respondWith((own ? caches.open(SHELL).then(c => c.match(req, { ignoreSearch: true })) : caches.match(req)).then(hit => hit || fetch(req).then(r => { if (r.ok && own) { const cp = r.clone(); keep(e, plain(cp).then(x => put(my, SHELL, req, x))); } return r; })).catch(() => Response.error()));
 });
 
-self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'gone') { run++; warming = null; again = false; if (e.ports && e.ports[0]) e.ports[0].postMessage(1); } else if (e.data && e.data.type === 'who' && e.ports && e.ports[0]) e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => e.ports[0].postMessage(cs.filter(c => c.url.indexOf(self.registration.scope) === 0 && !/\/erase\.html(\?|#|$)/.test(c.url)).length)).catch(() => e.ports[0].postMessage(0))); else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'gone') { run++; warming = null; again = false; if (e.ports && e.ports[0]) e.ports[0].postMessage(1); } else if (e.data && e.data.type === 'who' && e.ports && e.ports[0]) e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => e.ports[0].postMessage(cs.filter(c => c.url.indexOf(self.registration.scope) === 0 && !/\/erase\.html(\?|#|$)/.test(c.url)).length)).catch(() => e.ports[0].postMessage(null))); else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });
