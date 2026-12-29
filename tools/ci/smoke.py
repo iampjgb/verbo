@@ -23,6 +23,7 @@ def init(b,theme='dark',width=390,fresh=False):
  c=b.new_context(viewport={'width':width,'height':844},timezone_id='Asia/Manila',reduced_motion='reduce',service_workers='block')
  p=c.new_page();p.set_default_timeout(12000)
  p.on('pageerror',lambda e:page_errors.append(str(e)))
+ p.on('response',lambda r:page_errors.append('missing '+r.url) if r.status==404 and re.search('/(icons|fonts)/',r.url) else None) # a picture or font under a name that isn't there
  p.clock.set_fixed_time(FIXED_DATE)
  p.add_init_script(f"localStorage.setItem('verbo-theme','{theme}');localStorage.setItem('verbo-welcomed','1');"+('' if fresh else "if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',JSON.stringify({book:'John',ch:3,v:1}));if(!localStorage.getItem('verbo-reading-plans'))localStorage.setItem('verbo-reading-plans',JSON.stringify([{id:'john21',start:'2026-12-19',read:{'John.1':'2026-12-19','John.2':'2026-12-20'},remind:{on:true,time:'07:00'}}]));"))
  # a restore first asks what to bring back; the tests say everything, unless they set __qaPick
@@ -874,6 +875,15 @@ with sync_playwright() as pw:
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');c.route('**/app.js?*',lambda r:r.fulfill(body=re.sub(r'const FB_FORM = [^\n]*','const FB_FORM = {form:""};',(ROOT/'app.js').read_text(encoding='utf-8')),content_type='text/javascript; charset=utf-8'));p=c.new_page();p.goto(URL);p.wait_for_function("window.__vbApp&&__vbApp.state.notesReady")
  for j in ("__vbApp.setState({overlay:'menu'})","__vbApp.setState({overlay:'settings'})","__vbApp.setState({overlay:null});__vbApp.push('about')","__vbApp.push('privacy')"): p.evaluate(j);p.wait_for_timeout(500);assert 'feedback' not in p.evaluate("document.body.innerText").lower().replace('light tap feedback',''),j
  c.close()
+ # About: every source shows, its licence can be read, and the notices that came with fonts and libraries open inside the app
+ c,p=init(b);p.evaluate("__vbApp.push('about')");p.locator('.abd').first.wait_for();n=p.evaluate("[document.querySelectorAll('.abfold .abd').length,[...document.querySelectorAll('.ablk a')].filter(a=>!/^https:\\/\\/(creativecommons|opendatacommons|www\\.apache)\\.org\\//.test(a.href)).length]");src=(ROOT/'app.js').read_text(encoding='utf-8');src=src[src.index('const SRCS = ['):src.index('// ---------- notes: quick verse notes')];assert n[0]>=len(re.findall(r"^  \['",src,re.M)) and n[1]==0,n
+ for who,word in (('Inter, Literata','EB Garamond'),('Emoji names','Mu-An Chiou'),('3D ark','three.js'),('SCOWL','Kevin Atkinson'),('bsb-align','Lars Gson')):
+  r=p.locator('.abd',has_text=who).first;r.locator('summary').click();r.get_by_role('button',name='Read the licence').click();d=p.locator('.sheet[role=dialog]:visible');d.get_by_text(word).first.wait_for();d.get_by_role('button',name='Close').click();d.wait_for(state='hidden')
+ print('About: licences open',flush=True);c.close()
+ # Letters typed while a redraw finishes are not lost: a redraw is played here by emptying the box between the browser's first notice and the app's
+ c,p=init(b);p.locator('.navb',has_text='Search').click();q=p.locator('input[aria-label="Search"]:visible').first;q.click();p.evaluate("addEventListener('input',e=>{if(window.__wipe){window.__wipe=0;e.target.value=''}},true)")
+ for i,x in enumerate('grace'): p.evaluate('window.__wipe=1');p.keyboard.type(x);p.wait_for_function("t=>__vbApp.state.query===t",arg='grace'[:i+1])
+ assert q.input_value()=='grace';print('Typing is never lost to a redraw',flush=True);c.close()
  # Send feedback: shown first, sent to the form, kept while offline, and no line between Journal entries
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');sent=[];c.route('https://docs.google.com/**',lambda r:(sent.append((r.request.url,r.request.post_data)),r.fulfill(status=200,body='ok'))[1])
  c.route('**/app.js?*',lambda r:r.fulfill(body=re.sub(r'const FB_FORM = [^\n]*','const FB_FORM = {form:"QA",kind:"1",msg:"2",info:"3"};',(ROOT/'app.js').read_text(encoding='utf-8')),content_type='text/javascript; charset=utf-8'))
