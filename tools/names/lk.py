@@ -1,7 +1,7 @@
 import json,re,collections,sys,os
 R='/home/claude/v3/data/'
 V=json.load(open(R+'vix.json'))['v']; FX={i:(n,a) for i,n,a in json.load(open('/tmp/fix/fxn.json'))}
-h=open('/home/claude/v3/index.html').read(); t=re.search(r"const BLN = \{\}; '([^']+)'",h).group(1)
+h=open('/home/claude/v3/app.js').read(); t=re.search(r"const BLN = \{\}; '([^']+)'",h).group(1)
 BLN={x.split(' ',1)[0]:x.split(' ',1)[1].split(',') for x in t.split(';')}
 cl=lambda n:re.sub(r'\s*\(.*\)\s*$','',n).strip()
 def names(tg):

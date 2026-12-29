@@ -2,7 +2,7 @@
 import json,re,os,sys
 from collections import Counter
 H=os.path.dirname(os.path.abspath(__file__)); R=os.environ.get('V3','/home/claude/v3')+'/'
-BK=re.findall(r'\["([^"]+)",\d+,"[on]t"\]',open(R+'index.html',encoding='utf8').read())[:66]; T={}
+BK=re.findall(r'\["([^"]+)",\d+,"[on]t"\]',open(R+'app.js',encoding='utf8').read())[:66]; T={}
 def tx(ref):
     b,c=ref.rsplit(' ',1); c,v=c.split(':'); a,*z=v.split('-'); k=BK.index(b); T.setdefault(k,json.load(open(R+f'data/bsb/{k}.json',encoding='utf8'))); L=T[k][c][int(a)-1:int(z[0]) if z else int(a)]; assert L,ref; return k,int(c),int(a),int(z[0]) if z else int(a),re.sub('<[^>]+>','',' '.join(L))
 out=[];bad=[];seen=Counter()

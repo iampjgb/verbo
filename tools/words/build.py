@@ -28,7 +28,7 @@ for b in range(66):
         for w in ws:
             for m in re.findall(r'[HG]\d+',str(w[3]))[:1]:
                 k=m[0]+str(int(m[1:])); cnt[k][b]+=1; one.setdefault(k,(b,ref))
-BK=re.findall(r'\["([^"]+)",\d+,"[on]t"\]',open(R+'index.html',encoding='utf8').read())[:66]
+BK=re.findall(r'\["([^"]+)",\d+,"[on]t"\]',open(R+'app.js',encoding='utf8').read())[:66]
 enc=lambda c:','.join(f'{b}.{c[b]}' for b in sorted(c))
 os.makedirs(R+'data/words',exist_ok=True)
 roots={'src':"Strong's dictionaries, 1890 and 1894 (public domain), Open Scriptures",'p':{k:(' '.join(v)) for k,v in par.items()},'n':{k:sum(c.values()) for k,c in cnt.items()},'o':{k:f'{BK[one[k][0]]} {one[k][1]}' for k,c in cnt.items() if sum(c.values())==1}}

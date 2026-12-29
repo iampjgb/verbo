@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-350-split",
+  "date": "2026-12-29",
+  "title": "A safer, lighter Verbo",
+  "items": [
+   "Nothing looks different: Verbo's code now sits in its own file, so your phone can prepare it while the page loads",
+   "Text can no longer be turned into running code inside Verbo, which closes a door for harmful files"
+  ]
+ },
+ {
   "v": "v3-proto-349-start",
   "date": "2026-12-29",
   "title": "Verbo opens faster",
