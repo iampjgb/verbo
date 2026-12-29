@@ -20,8 +20,8 @@
   const empty = d => new Promise((res, rej) => { const n = Array.from(d.objectStoreNames), t = d.transaction(n, 'readwrite'); n.forEach(x => t.objectStore(x).clear()); t.oncomplete = () => res(true); t.onerror = t.onabort = () => rej(t.error || new Error('not erased')); });
   const count = d => new Promise((res, rej) => { const n = Array.from(d.objectStoreNames), t = d.transaction(n); let c = 0; n.forEach(x => { const q = t.objectStore(x).count(); q.onsuccess = () => { c += q.result; }; }); t.oncomplete = () => res(c); t.onerror = t.onabort = () => rej(t.error); });
   async function once() {
-    // the worker first, or it goes on saving files
-    if (navigator.serviceWorker) { const here = new URL('./', location.href).href; for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === here) await r.unregister(); }
+    // the worker first, or it goes on saving files. It stays, because it keeps nothing of its own, and taking it away while another window is open left the next start without an offline copy
+    if (navigator.serviceWorker) { const here = new URL('./', location.href).href; for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === here) for (const w of [r.installing, r.waiting, r.active]) if (w) await Promise.race([wait(1500), new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = () => ok(); w.postMessage({ type: 'gone' }, [c.port2]); })]); }
     if (await dbThere()) await base(empty);
     keys(localStorage).forEach(k => { if (vbMineKey(k) && k !== GONE) localStorage.removeItem(k); });
     keys(sessionStorage).forEach(k => { if (vbMineKey(k) && k !== ASK) sessionStorage.removeItem(k); });
