@@ -2,8 +2,11 @@
 // Both files must come from the same version: index.html asks for app.js?v=<version number>.
 // APP_V is that number. When the page asked for another one, the page is an older copy: it is fetched and loaded again, twice at most.
 // If that doesn't help, Verbo doesn't start with two versions mixed: it says so and stops here, so nothing is read or written
-(function () { const APP_V = '360', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
-  const again = () => { const go = () => location.reload(); Promise.race([fetch(location.pathname, { cache: 'reload' }), new Promise(r => setTimeout(r, 6000))]).then(go, go); };
+(function () { const APP_V = '361', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
+  // the saved copy of the app is of no use when it is mixed: with internet (sw.js always comes from the network) it is thrown away, so the page and its code are fetched again. Notes and books are kept elsewhere
+  const mend = async () => { const r = await fetch('./sw.js', { cache: 'no-store' }); if (!r.ok) return; try { const w = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (w && w.waiting) w.waiting.postMessage('skipWaiting'); else if (w) w.update().catch(() => {}); } catch (x) {}
+    if (window.caches) for (const k of await caches.keys()) if (k.indexOf('verbo-v3-shell-') === 0) await caches.delete(k); await fetch(location.pathname, { cache: 'reload' }); };
+  const again = () => { const go = () => location.reload(); Promise.race([mend(), new Promise(r => setTimeout(r, 8000))]).then(go, go); };
   let n = 9; try { const m = JSON.parse(sessionStorage.getItem('vb-mix') || '{}') || {}; n = Date.now() - (+m.at || 0) < 60000 ? +m.n || 0 : 0; sessionStorage.setItem('vb-mix', JSON.stringify({ at: Date.now(), n: n + 1 })); } catch (x) { n = 9; }
   if (n < 2) again(); else {
     const d = document.createElement('div'), h = document.createElement('h1'), p = document.createElement('p'), b = document.createElement('button'), dark = document.documentElement.getAttribute('data-vbt') === 'dark';
@@ -2392,12 +2395,12 @@ function ntCopies(out, copies){
 }
 // notes from a backup: the newer version of a note is used. Writing that is only in the one on this device stays beside it as a copy, unless that one came from a backup and wasn't changed since (seen).
 // Two versions with the same time: neither is newer, so the one here stays and the other comes beside it, unless one holds all of the other
-// Tags of both are kept then. A title that differs is named (titles), because only one can stay
+// Tags of both are kept then, and the folder of the one that has a folder. A title that differs is named (titles), because only one can stay
 function bkJoinNotes(cur, inc, seen){
   const tOf = x => (x && (x.updatedAt || x.createdAt)) || 0, out = bkJoinMeta(cur, inc), copies = [], older = [], titles = []; if (!Array.isArray(cur) || !Array.isArray(inc)) return { out: out, copies: copies, older: older, titles: titles };
   const by = new Map(); cur.forEach(x => { if (x && x.id != null) by.set(x.id, x); });
   inc.forEach(x => { const c = x && by.get(x.id); if (!c) return; if (tOf(x) > tOf(c)) { if ((seen || {})[x.id] !== tOf(c) && !ntIn(c, x)) copies.push(c); } else if (tOf(x) < tOf(c)) { if (!ntIn(x, c)) older.push(x); } else { const i = out.indexOf(c), sub = ntIn(x, c); if (i < 0) return; if (!sub && !ntIn(c, x)) { copies.push(x); return; }
-      const top = sub ? c : x, low = sub ? x : c, T = Array.isArray(top.tags) ? top.tags : [], L = (Array.isArray(low.tags) ? low.tags : []).filter(t => T.indexOf(t) < 0), nm = q => q.autoTitle ? '' : String(q.title || '').trim(); out[i] = L.length ? Object.assign({}, top, { tags: T.concat(L) }) : top;
+      const top = sub ? c : x, low = sub ? x : c, T = Array.isArray(top.tags) ? top.tags : [], L = (Array.isArray(low.tags) ? low.tags : []).filter(t => T.indexOf(t) < 0), nm = q => q.autoTitle ? '' : String(q.title || '').trim(); out[i] = L.length || (!top.fold && low.fold) ? Object.assign({}, top, L.length ? { tags: T.concat(L) } : {}, !top.fold && low.fold ? { fold: low.fold } : {}) : top;
       if (nm(x) && nm(c) && nm(x) !== nm(c)) titles.push({ on: nm(top), off: nm(low) }); } });
   return { out: ntCopies(out, copies), copies: copies, older: older, titles: titles }; }
 // which notes on this device are now exactly what a backup held ({id: time}). A note that stayed as it was here is not one of them, or a later restore would replace it without a copy

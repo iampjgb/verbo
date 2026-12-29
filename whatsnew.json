@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-361-whole",
+  "date": "2026-12-30",
+  "title": "Safer updates",
+  "items": [
+   "An update is only kept when all of it has arrived, so Verbo always opens",
+   "Try again on the \"Verbo is being updated\" screen now fetches a fresh copy",
+   "When a backup has the same note in a folder and yours is in none, the folder is kept"
+  ]
+ },
+ {
   "v": "v3-proto-360-speed",
   "date": "2026-12-29",
   "title": "Faster",

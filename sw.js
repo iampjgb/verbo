@@ -1,6 +1,6 @@
 // Verbo v3 service worker. The app itself and its fonts are cached on install, so it opens with no internet.
 // After that it saves the core data, the Berean Standard Bible and the commentaries in the background (warm), and every other data file the first time it is opened.
-const VERSION = 'v3-proto-360-speed';
+const VERSION = 'v3-proto-361-whole';
 const SHELL = 'verbo-v3-shell-' + VERSION;
 const DATA_V = 5;
 // data files corrected in data versions 4 and 5: a saved copy is fetched again instead of carried over
@@ -18,12 +18,19 @@ const BOOKS = ['./data/embed.json', './data/fact.json', './data/who.json', './da
 const plain = r => r.redirected ? r.blob().then(b => new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers })) : Promise.resolve(r);
 // the page has just fetched its code under this version's own address (app.js?v=360), and that copy may be used again: the number belongs to one version only. app.js says its number, so a wrong copy is noticed and fetched anew
 const VN = (/-(\d+)-/.exec(VERSION) || [])[1];
-const again1 = u => fetch(new Request(u + '?v=' + VN)).then(async r => { if (!r.ok) throw new Error(u); if (/app\.js$/.test(u) && (await r.clone().text()).indexOf("APP_V = '" + VN + "'") < 0) throw new Error('other version'); return r; });
-const fresh = u => fetch(new Request(u, { cache:'reload' }));
+// the page, app.js and support.js must be of this version before they are kept, wherever they come from. While a new version is being published the server can still give an older file; two versions mixed don't start, and once kept they would stay (v359 and v360).
+// SUPPORT is the SHA-256 of support.js, which has no number inside (validate.py checks it)
+const SUPPORT = '80eab182abd70ef1bf3896b9d83a1c78bc7574c95807d657bdadb3f59395f3f8';
+const right = async (u, r) => { const n = (/(?:^|\/)(app\.js|support\.js|index\.html)(?:\?|$)/.exec(u) || [])[1] || (/\/$/.test(u) ? 'index.html' : ''); if (!n) return r; const c = r.clone();
+  const ok = n === 'support.js' ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', await c.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('') === SUPPORT : n === 'app.js' ? (await c.text()).indexOf("APP_V = '" + VN + "'") >= 0 : (t => t.indexOf('app.js?v=' + VN + '"') >= 0 && t.indexOf('support.js?v=' + VN + '"') >= 0)(await c.text());
+  if (!ok) throw new Error('other version: ' + u); return r; };
+const again1 = u => fetch(new Request(u + '?v=' + VN)).then(r => { if (!r.ok) throw new Error(u); return right(u, r); });
+const fresh = u => fetch(new Request(u, { cache:'reload' })).then(r => r.ok ? right(u, r) : r);
 // data files keep their name only while they stay the same, so what the page fetched a moment ago is used again. They wait behind what the person asks for
 const dataReq = u => new Request(u, /\/data\/|\.woff2$/.test(u) ? { priority: 'low' } : { cache:'reload', priority: 'low' });
 const save = (cache, u) => fetch(dataReq(u)).then(r => r.ok ? plain(r).then(x => cache.put(u, x)) : null);
-self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => Promise.all(FILES.filter(u => u !== './').map(u => (/^\.\/(app|support)\.js$/.test(u) ? again1(u).catch(() => fresh(u)) : fresh(u)).then(r => { if (!r.ok) throw new Error(u); return plain(r).then(x => u === './index.html' ? c.put('./', x.clone()).then(() => c.put(u, x)) : c.put(u, x)); }))).then(() => Promise.allSettled(FONTS.map(u => (/\.woff2$/.test(u) ? caches.match(u) : Promise.resolve(null)).then(h => h ? c.put(u, h) : save(c, u))))))); });
+self.addEventListener('install', e => { // everything is fetched and checked first, and kept only when all of it is right. If not, this worker isn't installed: the one that works stays, and the browser tries again later
+  e.waitUntil(caches.open(SHELL).then(c => Promise.all(FILES.filter(u => u !== './').map(u => (/^\.\/(app|support)\.js$/.test(u) ? again1(u).catch(() => fresh(u)) : fresh(u)).then(r => { if (!r.ok) throw new Error(u); return plain(r).then(x => [u, x]); }))).then(L => Promise.all(L.map(([u, x]) => u === './index.html' ? c.put('./', x.clone()).then(() => c.put(u, x)) : c.put(u, x)))).then(() => Promise.allSettled(FONTS.map(u => (/\.woff2$/.test(u) ? caches.match(u) : Promise.resolve(null)).then(h => h ? c.put(u, h) : save(c, u))))))); });
 // the data files: the ones already saved stay; the missing ones are fetched a few at a time
 let warming = null, again = false, run = 0; // run: goes up when Verbo was erased (erase.js), and the saving that was going on ends; what is asked for after that starts from nothing
 // tell open pages how much is saved, so they can show when the app is ready to use offline
@@ -31,7 +38,7 @@ const tell = m => self.clients.matchAll({ includeUncontrolled: true }).then(cs =
 // a file counts as saved only once it is really in the offline copy; a missing file (404), a failed download or a failed save is counted under its group, so the app can say what is missing
 // the app's own files and the fonts are checked too, in their own copy. A check asked for while one is running starts another when it ends, if files are still missing
 function warm(){ if (warming) { again = true; return warming; } again = false; let left = 0; const my = run, W = Promise.all([caches.open(DATA), caches.open(SHELL)]).then(async ([data, shell]) => { const own = new Set(FILES.concat(FONTS)), list = [...own].concat(BOOKS, WARM, PDFJS), n = list.length; let done = 0, last = 0; const fails = {}; const miss = u => { const m = /\/data\/(bsb|mh|scofield|xref)\//.exec(u); const g = m ? m[1] : FONTS.includes(u) ? 'fonts' : own.has(u) ? 'app' : 'core'; fails[g] = (fails[g] || 0) + 1; };
-  for (let i = 0; i < n; i += 6) { if (my !== run) return; const r = await Promise.allSettled(list.slice(i, i + 6).map(async u => { const c = own.has(u) ? shell : data; if (await c.match(u)) return true; try { const r = await fetch(dataReq(u)); if (r.ok) { await c.put(u, await plain(r)); if (await c.match(u)) return true; } } catch (err) {} miss(u); return false; })); done += r.filter(x => x.status === 'fulfilled' && x.value).length; if (Date.now() - last > 700) { last = Date.now(); tell({ type: 'warm', done: done, total: n }); } }
+  for (let i = 0; i < n; i += 6) { if (my !== run) return; const r = await Promise.allSettled(list.slice(i, i + 6).map(async u => { const c = own.has(u) ? shell : data; if (await c.match(u)) return true; try { const r = await fetch(dataReq(u)); if (r.ok) { if (own.has(u)) await right(u, r); await c.put(u, await plain(r)); if (await c.match(u)) return true; } } catch (err) {} miss(u); return false; })); done += r.filter(x => x.status === 'fulfilled' && x.value).length; if (Date.now() - last > 700) { last = Date.now(); tell({ type: 'warm', done: done, total: n }); } }
   if (my !== run) return; tell({ type: 'warm', done: done, total: n, end: true, miss: fails }); left = n - done; }).catch(() => {}).then(() => { if (my !== run) return; warming = null; if (again && left) return warm(); }); return warming = W; }
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(async keys => {
@@ -75,7 +82,7 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') { e.respondWith(caches.match('./index.html').then(hit => hit || fetch(req)).catch(() => caches.match('./'))); return; }
   // the app's own files, from this version's copy only. app.js?v=353 is never answered with the app.js of another version: two versions mixed would not start
   const want = url.searchParams.get('v'), mine = (/-(\d+)-/.exec(VERSION) || [])[1], own = !want || want === mine;
-  e.respondWith((own ? caches.open(SHELL).then(c => c.match(req, { ignoreSearch: true })) : caches.match(req)).then(hit => hit || fetch(req).then(r => { if (r.ok && own) { const cp = r.clone(); keep(e, plain(cp).then(x => put(my, SHELL, req, x))); } return r; })).catch(() => Response.error()));
+  e.respondWith((own ? caches.open(SHELL).then(c => c.match(req, { ignoreSearch: true })) : caches.match(req)).then(hit => hit || fetch(req).then(r => { if (r.ok && own) { const cp = r.clone(); keep(e, right(url.pathname, cp).then(plain).then(x => put(my, SHELL, req, x))); } return r; })).catch(() => Response.error()));
 });
 
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); else if (e.data && e.data.type === 'gone') { run++; warming = null; again = false; if (e.ports && e.ports[0]) e.ports[0].postMessage(1); } else if (e.data && e.data.type === 'who' && e.ports && e.ports[0]) e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => e.ports[0].postMessage(cs.filter(c => c.url.indexOf(self.registration.scope) === 0 && !/\/erase\.html(\?|#|$)/.test(c.url)).length)).catch(() => e.ports[0].postMessage(null))); else if (e.data && e.data.type === 'warm') e.waitUntil(warm()); else if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ version: VERSION }); });

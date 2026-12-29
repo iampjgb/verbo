@@ -1,5 +1,5 @@
 """How fast Verbo is, on a computer slowed down 4 times (about a cheap phone): python tools/perf/run.py [folder of the app] [rounds]
-Prints the middle and the 95th percentile of every action, so two versions can be compared on the same computer. Run them one after the other, never side by side.
+Prints the middle, and between brackets the 75th and 95th percentile, of every action; a try without an answer stops the test, and OUT=file.json keeps every single time, so two versions can be compared on the same computer. Run them one after the other, never side by side.
 paint = from the tap until the screen changed (what a person feels); show = until what was asked for is there; busy = the longest time the app didn't answer."""
 import json,os,statistics as st,sys,tempfile
 from functools import partial
@@ -46,6 +46,7 @@ def main():
   for _ in range(1200):
    if ev("localStorage.getItem('verbo-offready')==='1'&&!!navigator.serviceWorker.controller"): break
    p.wait_for_timeout(250)
+  else: raise SystemExit('FAILED: never ready offline')
   cd=c.new_cdp_session(p);cd.send('Emulation.setCPUThrottlingRate',{'rate':4})
   for i in range(N+1):
    ev("__vbApp.goTab('home')");p.wait_for_timeout(1500);p.goto(URL);ready();p.wait_for_timeout(200);h,k=ev("[__home,__clear]");p.wait_for_timeout(9000);L=ev("__L")
@@ -54,7 +55,7 @@ def main():
   for k,(pre,act,there) in ACT.items():
    for i in range(N+1):
     ev(pre+';0');p.wait_for_timeout(1300);r=ev("()=>{"+vis+"return __act(()=>{"+act+"},()=>"+there+")}")
-    if not r: print('no answer:',k);break
+    if not r: raise SystemExit(f'FAILED: no answer within 30 s: {k}')
     if i: [add(k,m,v) for m,v in r.items()]
   # typing in Search, letter by letter, as a person does
   for i in range(N+1):
@@ -62,10 +63,11 @@ def main():
    for ch in 'grace and': p.keyboard.press('Space' if ch==' ' else ch);p.wait_for_timeout(140)
    t=ev("()=>performance.now()");ev("()=>{"+vis+"return new Promise(r=>{const g=()=>V('.gsgh')||V('.gsug')?r():requestAnimationFrame(g);g()})}");p.keyboard.press('Enter')
    d=ev("()=>new Promise(r=>{const t=performance.now(),g=()=>[...document.querySelectorAll('.gsgh')].some(e=>e.offsetParent&&/Bible/.test(e.textContent))?r(performance.now()-t):performance.now()-t>60000?r(-1):requestAnimationFrame(g);g()})");p.wait_for_timeout(2500);e=ev("()=>[Math.max(0,...__e),Math.max(0,...__L.map(x=>x[1])),__L.reduce((a,x)=>a+x[1],0)]")
+   if d<0: raise SystemExit('FAILED: no Bible results within 60 s')
    if i: add('Typing in Search','slowest letter',e[0]);add('Typing in Search','busy',e[1]);add('Typing in Search','sum of tasks over 50 ms',e[2]);add('Typing in Search','results',d)
   cd.send('Emulation.setCPUThrottlingRate',{'rate':1});p.wait_for_timeout(500);ev("window.gc&&gc()");p.wait_for_timeout(300);add('Memory','MB after all this',ev("performance.memory.usedJSHeapSize/1048576"));add('Memory','elements on the page',ev("document.querySelectorAll('*').length"));c.close()
  print(f'{APP.name}: {N} rounds, {NOTES} notes, computer slowed down 4 times');out={}
  for k,m in R.items():
-  print(f'{k:22}',' | '.join(f'{a} {st.median(v):.0f} ({pc(v,.95):.0f})' for a,v in m.items()));out[k]={a:[round(st.median(v)),round(pc(v,.95))] for a,v in m.items()}
+  print(f'{k:22}',' | '.join(f'{a} {st.median(v):.0f} ({pc(v,.75):.0f}, {pc(v,.95):.0f})' for a,v in m.items()));out[k]={a:[round(x,1) for x in v] for a,v in m.items()}
  if os.environ.get('OUT'): Path(os.environ['OUT']).write_text(json.dumps(out))
 main();srv.shutdown();site.cleanup()
