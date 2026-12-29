@@ -880,6 +880,10 @@ with sync_playwright() as pw:
  for who,word in (('Inter, Literata','EB Garamond'),('Emoji names','Mu-An Chiou'),('3D ark','three.js'),('SCOWL','Kevin Atkinson'),('bsb-align','Lars Gson')):
   r=p.locator('.abd',has_text=who).first;r.locator('summary').click();r.get_by_role('button',name='Read the licence').click();d=p.locator('.sheet[role=dialog]:visible');d.get_by_text(word).first.wait_for();d.get_by_role('button',name='Close').click();d.wait_for(state='hidden')
  print('About: licences open',flush=True);c.close()
+ # Letters typed while a redraw finishes are not lost: a redraw is played here by emptying the box between the browser's first notice and the app's
+ c,p=init(b);p.locator('.navb',has_text='Search').click();q=p.locator('input[aria-label="Search"]:visible').first;q.click();p.evaluate("addEventListener('input',e=>{if(window.__wipe){window.__wipe=0;e.target.value=''}},true)")
+ for i,x in enumerate('grace'): p.evaluate('window.__wipe=1');p.keyboard.type(x);p.wait_for_function("t=>__vbApp.state.query===t",arg='grace'[:i+1])
+ assert q.input_value()=='grace';print('Typing is never lost to a redraw',flush=True);c.close()
  # Send feedback: shown first, sent to the form, kept while offline, and no line between Journal entries
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');sent=[];c.route('https://docs.google.com/**',lambda r:(sent.append((r.request.url,r.request.post_data)),r.fulfill(status=200,body='ok'))[1])
  c.route('**/app.js?*',lambda r:r.fulfill(body=re.sub(r'const FB_FORM = [^\n]*','const FB_FORM = {form:"QA",kind:"1",msg:"2",info:"3"};',(ROOT/'app.js').read_text(encoding='utf-8')),content_type='text/javascript; charset=utf-8'))
