@@ -413,7 +413,7 @@ with sync_playwright() as pw:
  stroke(0);stroke(0,220);stroke(2);assert inks()==[2,0,1,0],inks()
  p.get_by_role('button',name='Undo',exact=True).click();assert inks()==[2,0,0,0];p.get_by_role('button',name='Redo',exact=True).click();assert inks()==[2,0,1,0]
  p.get_by_role('button',name='Eraser').click();p.locator('.ned figure.nink').first.scroll_into_view_if_needed();r=p.locator('.ned figure.nink').first.bounding_box()
- def rubit(): p.mouse.move(r['x']+300,r['y']+1);p.mouse.down();p.mouse.move(r['x']+300,r['y']+60);p.mouse.up() # one quick move: the eraser takes what lies between
+ def rubit(): p.evaluate("document.querySelector('.ned-body').scrollTop=0");p.wait_for_timeout(250);q=p.locator('.ned figure.nink').first.bounding_box();assert p.evaluate("([x,y])=>!!document.elementFromPoint(x,y).closest('figure.nink')",[q['x']+300,q['y']+6]);p.mouse.move(q['x']+300,q['y']+6);p.mouse.down();p.mouse.move(q['x']+300,q['y']+60);p.mouse.up() # one quick move: the eraser takes what lies between. From the top of the page: scrolled a little, the first piece lies under the date row and the press lands there (v328, v348)
  cuts=lambda:p.evaluate("document.querySelector('.ned figure.nink svg>g:last-of-type').querySelectorAll('path').length");n0=cuts();rubit();assert inks()==[2,0,1,0] and cuts()==n0+1,(inks(),n0,cuts());p.get_by_role('button',name='Undo',exact=True).click();assert cuts()==n0
  p.get_by_role('button',name='Shapes').click();p.get_by_role('button',name='Circle').click();stroke(2,240);assert inks()==[2,0,2,0],inks()
  ink=p.evaluate("()=>[...document.querySelectorAll('.ned figure.nink svg>g:last-of-type')].map(g=>g.innerHTML.split(' class=\"nk-on\"').join('')).filter(Boolean)");p.get_by_role('button',name='Finish').click();p.locator('.ned').wait_for(state='detached');p.wait_for_timeout(500)
@@ -802,6 +802,16 @@ with sync_playwright() as pw:
  give(p,plain);p.get_by_text('This phone is out of space').wait_for(timeout=60000);assert p.evaluate(HAVE)==[0,None,False,0];p.get_by_role('button',name='Restore without them').click();restored(p);p.get_by_text(re.compile('Left out: 1 video and 1 book')).wait_for();assert p.evaluate(HAVE)==[0,None,False,1],p.evaluate(HAVE)
  p.get_by_role('button',name='Done',exact=True).click();p.goto(URL);p.locator('.hqc').wait_for();backups(p);give(p,plain);restored(p);assert p.evaluate(HAVE)==FULL;c.close()
  print('Big backups: zip, lock, damage, repacked, no room, and twice PASS',flush=True)
+ # Opening the verse menu must not make the browser style the whole page again: one careless rule in the style sheet did (v348). Counted in elements, so a slow machine changes nothing
+ c,p=init(b,'white',390);p.evaluate("__vbApp.goTab('read')");p.locator('.rinf [data-v="3"]').first.wait_for();p.wait_for_function("__vbApp._bl&&__vbApp._bl.length>20");p.wait_for_timeout(1200)
+ b.start_tracing(page=p,categories=['devtools.timeline']);p.locator('.rinf [data-v="3"]').first.click();p.locator('.vbar').wait_for();p.wait_for_timeout(500);ev=json.loads(b.stop_tracing())['traceEvents']
+ all_n=p.evaluate("document.querySelectorAll('.vb *').length");n=max([e['args'].get('elementCount') or 0 for e in ev if e['name']=='UpdateLayoutTree' and e.get('ph')=='X']);assert 0<n<all_n/3,('restyled',n,'of',all_n)
+ # and the marks on names, kept from one redraw to the next, are those a fresh start gives
+ same="()=>{const a=__vbApp,f=()=>['vb-ent','vb-entx'].map(k=>[...CSS.highlights.get(k)].map(r=>r.toString()+r.startOffset+r.startContainer.isConnected).sort().join('|')).join('#')+a._bl.map(x=>x.id+x.range.toString()).join('|');const x=f();a._blM=null;a.bibLinks();return x===f()}"
+ assert p.evaluate(same)
+ for bk,ch,ver in (('Matthew',1,'BSB'),('Genesis',12,'KJV')):
+  p.evaluate("([b,c,v])=>{__vbApp.setState({ver:v,sel:null});__vbApp.openPassage(b,c,3)}",[bk,ch,ver]);p.wait_for_timeout(1500);assert p.evaluate(same),bk
+ c.close();print('The verse menu restyles',n,'of',all_n,'elements; name marks match a fresh start',flush=True)
  # == part 2
  # Two windows of one person: neither undoes the other's highlights. A full phone says so and saves later.
  c,p=init(b);p2=c.new_page();p2.set_default_timeout(12000);p2.on('pageerror',lambda e:page_errors.append(str(e)))
