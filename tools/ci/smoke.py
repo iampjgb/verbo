@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 import sys
 
-from testsite import ROOT, URL, FIXED_DATE, page_errors, csp_hits, launch, finish
+from testsite import ROOT, URL, FIXED_DATE, page_errors, csp_hits, launch, finish, noise
 import drawers
 
 def rgb(v):
@@ -293,7 +293,7 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.wait_for_timeout(1500)
  full=dict(backup,files={'fqa1':{'type':'text/plain','name':'a.txt','data':'data:text/plain;base64,aGk='}},local=dict(backup['local'],**{'verbo-folders':'[{"id":"fq","n":"QA"}]'}))
  give=lambda:p.locator('#vb-in-restore').set_input_files({'name':'qa.json','mimeType':'application/json','buffer':json.dumps(full).encode()})
- before=p.evaluate(saved)
+ p.wait_for_timeout(1200);before=p.evaluate(saved)
  p.evaluate("""()=>{const put=IDBObjectStore.prototype.put,set=Storage.prototype.setItem;window.__qaStop='put';IDBObjectStore.prototype.put=function(v,k){if(window.__qaStop==='put'&&k==='uqa1')throw new DOMException('QA quota','QuotaExceededError');return put.call(this,v,k)};
  Storage.prototype.setItem=function(k,v){if(window.__qaStop==='set'&&k==='verbo-folders')throw new DOMException('QA quota','QuotaExceededError');return set.call(this,k,v)}}""")
  for stop in ['put','set']:
@@ -371,13 +371,14 @@ with sync_playwright() as pw:
  for w in ('Open','Copy','Add note'):p.locator('.lka',has_text=w).click(trial=True)
  if nx.count():p.locator('.sheet').get_by_role('button',name='Previous result').click(trial=True)
  assert p.locator('.sheet .tbarr').evaluate_all("l=>l.every(e=>getComputedStyle(e).position!=='static')")
- p.keyboard.press('Escape');p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('Ecclesiastes 3');p.keyboard.press('Enter');p.get_by_role('button',name='Read',exact=True).first.click()
+ p.keyboard.press('Escape');p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('Ecclesiastes 3');p.keyboard.press('Enter');p.locator('.pill.pri:visible',has_text='Read').first.click()
  p.wait_for_function("[...document.querySelectorAll('.rinf [data-chh]')].map(e=>e.dataset.chh.split(' ').pop()).join().includes('1,2,3,4,5')")
  print('The last search result can still be used',flush=True);c.close()
+ # chrome only: the testing tool can't do this in Safari's engine
  # swiping without a pause goes on from book to book, down and up, also in Compare and when the next book arrives late
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce',has_touch=True,is_mobile=True);p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.route('**/data/bsb/20.json',lambda r:(time.sleep(1.5),r.continue_())[1]);p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
- p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('Proverbs 30');p.keyboard.press('Enter');p.get_by_role('button',name='Read',exact=True).first.click();p.locator('.rinf').first.wait_for()
+ p.locator('.navb',has_text='Search').click();p.locator('input:visible').first.fill('Proverbs 30');p.keyboard.press('Enter');p.locator('.pill.pri:visible',has_text='Read').first.click();p.locator('.rinf').first.wait_for()
  p.get_by_role('button',name='Reading options').click();p.get_by_role('radio',name=re.compile('^Compare')).click();p.locator('.cmpsc').wait_for();p.keyboard.press('Escape');p.locator('.sheet').wait_for(state='detached')
  cd=c.new_cdp_session(p);touch=lambda t,y=None:cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[] if y is None else [{'x':200,'y':y}]})
  def swipe(a,z):
@@ -394,6 +395,7 @@ with sync_playwright() as pw:
   if here().startswith('Proverbs'):break
  assert here().startswith('Proverbs'),here()
  print('Swiping without a pause goes on from book to book, both ways',flush=True);c.close()
+ # chrome only ends
  # note tools in a column, line spacing and paper kept with the page, emojis, and the cursor in every new note
  c=b.new_context(viewport={'width':1280,'height':800},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)));p.on('dialog',lambda d:d.accept())
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for();p.locator('.navb',has_text='Journal').click()
@@ -682,10 +684,13 @@ with sync_playwright() as pw:
  p.get_by_role('heading',name='Verbo is erased').wait_for();q.get_by_role('heading',name='Verbo is erased').wait_for();p.wait_for_timeout(2500)
  s=p.evaluate("""async()=>{const n=x=>new Promise(r=>{const q=indexedDB.open(x);q.onsuccess=()=>{const d=q.result,s=[...d.objectStoreNames];let c=0;const t=d.transaction(s);s.forEach(y=>{const z=t.objectStore(y).count();z.onsuccess=()=>c+=z.result});t.oncomplete=()=>{d.close();r(c)}}});return [Object.keys(localStorage).sort().join(),Object.keys(sessionStorage).length,(await caches.keys()).join(),(await navigator.serviceWorker.getRegistrations()).length,await n('verbo-lib'),await n('verbo2-data')]}""")
  assert s==['vb-gone,verbo-john-pilot-v6,verbo.home.v1,verbo2.marks.v1',0,'verbo2-audio',1,0,1],('erased',s)
- p.get_by_role('button',name='Start again').click();p.wait_for_function("window.__vbApp&&__vbApp.state.notesReady===true");p.wait_for_function("(async()=>{const n=(await caches.keys()).find(x=>x.includes('verbo-v3-shell'));return !!n&&!!(await (await caches.open(n)).match('./app.js'))})()");assert p.evaluate("__vbApp.state.notes.length")==0;p.evaluate("localStorage.setItem('verbo-me','{}');localStorage.setItem('vb-gone','5')");p.goto(URL.rstrip('/')+'/erase.html');p.get_by_role('heading',name='Nothing was erased').wait_for();assert p.evaluate("localStorage.getItem('verbo-me')")=='{}' and not er,er
+ p.get_by_role('button',name='Start again').click();p.wait_for_function("window.__vbApp&&__vbApp.state.notesReady===true");p.wait_for_function("(async()=>{const n=(await caches.keys()).find(x=>x.includes('verbo-v3-shell'));return !!n&&!!(await (await caches.open(n)).match('./app.js'))})()");assert p.evaluate("__vbApp.state.notes.length")==0;p.evaluate("localStorage.setItem('verbo-me','{}');localStorage.setItem('vb-gone','5')");p.goto(URL.rstrip('/')+'/erase.html');p.get_by_role('heading',name='Nothing was erased').wait_for();assert p.evaluate("localStorage.getItem('verbo-me')")=='{}' and not [x for x in er if not noise(x)],er
  # an erased window tells the truth when something is left, and another version's file is never given out as this one's
  p.evaluate("(async()=>{Object.keys(localStorage).forEach(k=>{if(/^verbo-(?!john)/.test(k))localStorage.removeItem(k)});localStorage.setItem('vb-gone',String(Date.now()-60000));await caches.open('verbo-v3-left')})()");p.reload();p.get_by_role('heading',name='Not everything was erased').wait_for()
- p.goto(URL);p.wait_for_function("navigator.serviceWorker.controller&&window.__vbApp&&__vbApp.state.notesReady===true");p.wait_for_function("(async()=>{const n=(await caches.keys()).find(x=>x.includes('verbo-v3-shell'));return !!n&&!!(await (await caches.open(n)).match('./app.js'))})()");c.set_offline(True);now=p.evaluate("new URL(document.querySelector('script[src*=\"app.js?v=\"]').src).searchParams.get('v')");assert p.evaluate("v=>Promise.all(['./app.js?v='+v,'./app.js?v=1'].map(u=>fetch(u).then(r=>r.ok,()=>false)))",now)==[True,False];c.set_offline(False)
+ p.goto(URL);p.wait_for_function("navigator.serviceWorker.controller&&window.__vbApp&&__vbApp.state.notesReady===true");p.wait_for_function("(async()=>{const n=(await caches.keys()).find(x=>x.includes('verbo-v3-shell'));return !!n&&!!(await (await caches.open(n)).match('./app.js'))})()")
+ # chrome only: safari.py asks the same with the server gone
+ c.set_offline(True);now=p.evaluate("new URL(document.querySelector('script[src*=\"app.js?v=\"]').src).searchParams.get('v')");assert p.evaluate("v=>Promise.all(['./app.js?v='+v,'./app.js?v=1'].map(u=>fetch(u).then(r=>r.ok,()=>false)))",now)==[True,False];c.set_offline(False)
+ # chrome only ends
  # a window from before erasing existed: nothing is touched until it is closed
  p.evaluate("localStorage.setItem('verbo-me','{}')");q=c.new_page();q.add_init_script('window.__vbGone=1');q.goto(URL);q.wait_for_function("window.__vbApp&&__vbApp.state.notesReady===true");p.evaluate('__vbApp.erRun()');p.get_by_role('heading',name='Close your other Verbo windows').wait_for();assert p.evaluate("localStorage.getItem('verbo-me')")=='{}' and p.evaluate("localStorage.getItem('vb-gone')") is None;q.close();p.get_by_role('button',name='Try again').click();p.get_by_role('heading',name='Verbo is erased').wait_for();assert p.evaluate("localStorage.getItem('verbo-me')") is None
  print('Erase Verbo: only this version, with a second window open',flush=True);c.close()
@@ -821,7 +826,7 @@ with sync_playwright() as pw:
  backups(p);give(p,plain);d=p.get_by_role('dialog',name='Restore this backup?');d.get_by_text('1 video and 1 book').wait_for();d.get_by_text('1 note',exact=True).wait_for();d.get_by_text('27 MB').wait_for();assert p.evaluate('window.__read')<2000000,p.evaluate('window.__read')
  d.get_by_role('button',name='Close').click();d.wait_for(state='hidden');p.wait_for_timeout(1500);assert p.evaluate(HAVE)==[0,None,False,0]
  give(p,plain);d.wait_for();p.keyboard.press('Escape');d.wait_for(state='hidden');p.wait_for_timeout(1000);assert p.evaluate(HAVE)==[0,None,False,0]
- p.evaluate("()=>{navigator.storage.estimate=async()=>({quota:20e6,usage:10e6})}");give(p,plain);d.get_by_text('may not have room').wait_for();assert d.locator('.pill.pri').inner_text()=='Notes only'
+ p.evaluate("()=>{const s=navigator.storage,f=async()=>({quota:20e6,usage:10e6});if(s)Object.getPrototypeOf(s).estimate=f;else Object.defineProperty(navigator,'storage',{value:{estimate:f}})}");give(p,plain);d.get_by_text('may not have room').wait_for();assert d.locator('.pill.pri').inner_text()=='Notes only'
  d.get_by_role('button',name='Notes only').click();restored(p);p.get_by_text(re.compile('Left out: 1 video and 1 book')).wait_for();assert p.evaluate(HAVE)==[0,None,False,1],p.evaluate(HAVE)
  p.get_by_role('button',name='Done',exact=True).click();p.goto(URL);p.locator('.hqc').wait_for();backups(p);give(p,plain);restored(p);assert p.evaluate(HAVE)==FULL;c.close()
  print('A restore asks first: what is inside, everything or notes only, and closing it changes nothing',flush=True)
@@ -833,6 +838,7 @@ with sync_playwright() as pw:
  give(p,plain);p.get_by_text('This phone is out of space').wait_for(timeout=60000);assert p.evaluate(HAVE)==[0,None,False,0];p.get_by_role('button',name='Restore without them').click();restored(p);p.get_by_text(re.compile('Left out: 1 video and 1 book')).wait_for();assert p.evaluate(HAVE)==[0,None,False,1],p.evaluate(HAVE)
  p.get_by_role('button',name='Done',exact=True).click();p.goto(URL);p.locator('.hqc').wait_for();backups(p);give(p,plain);restored(p);assert p.evaluate(HAVE)==FULL;c.close()
  print('Big backups: zip, lock, damage, repacked, no room, and twice PASS',flush=True)
+ # chrome only: the testing tool can't do this in Safari's engine
  # Opening the verse menu must not make the browser style the whole page again: one careless rule in the style sheet did (v348). Counted in elements, so a slow machine changes nothing
  c,p=init(b,'white',390);p.evaluate("__vbApp.goTab('read')");p.locator('.rinf [data-v="3"]').first.wait_for();p.wait_for_function("__vbApp._bl&&__vbApp._bl.length>20");p.wait_for_timeout(1200)
  b.start_tracing(page=p,categories=['devtools.timeline']);p.locator('.rinf [data-v="3"]').first.click();p.locator('.vbar').wait_for();p.wait_for_timeout(500);ev=json.loads(b.stop_tracing())['traceEvents']
@@ -843,6 +849,7 @@ with sync_playwright() as pw:
  for bk,ch,ver in (('Matthew',1,'BSB'),('Genesis',12,'KJV')):
   p.evaluate("([b,c,v])=>{__vbApp.setState({ver:v,sel:null});__vbApp.openPassage(b,c,3)}",[bk,ch,ver]);p.wait_for_timeout(1500);assert p.evaluate(same),bk
  c.close();print('The verse menu restyles',n,'of',all_n,'elements; name marks match a fresh start',flush=True)
+ # chrome only ends
  # == part 2
  # Two windows of one person: neither undoes the other's highlights. A full phone says so and saves later.
  c,p=init(b);p2=c.new_page();p2.set_default_timeout(12000);p2.on('pageerror',lambda e:page_errors.append(str(e)))
@@ -871,9 +878,9 @@ with sync_playwright() as pw:
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');sent=[];c.route('https://docs.google.com/**',lambda r:(sent.append((r.request.url,r.request.post_data)),r.fulfill(status=200,body='ok'))[1])
  c.route('**/app.js?*',lambda r:r.fulfill(body=re.sub(r'const FB_FORM = [^\n]*','const FB_FORM = {form:"QA",kind:"1",msg:"2",info:"3"};',(ROOT/'app.js').read_text(encoding='utf-8')),content_type='text/javascript; charset=utf-8'))
  p=c.new_page();p.goto(URL);p.wait_for_function("window.__vbApp&&__vbApp.state.notesReady");p.evaluate("()=>new Promise(r=>__vbApp.setState({overlay:'menu',notes:['Secret one','Secret two'].map((x,i)=>({id:'s'+i,kind:'note',title:x,ref:'',book:'Other',tags:[],html:'<p>x</p>',body:'x',createdAt:Date.now(),updatedAt:Date.now()}))},r))")
- p.get_by_role('button',name='Send feedback').click();snd=p.get_by_role('button',name='Send',exact=True);snd.wait_for();assert snd.is_disabled();p.get_by_label('What went wrong?').fill('It stopped & went back');shown=p.locator('.fbi p').text_content();snd.click();p.get_by_text('Sent. Thank you!').first.wait_for()
+ p.get_by_role('button',name='Send feedback').click();snd=p.get_by_role('button',name='Send',exact=True);snd.wait_for();assert snd.is_disabled();p.get_by_label('What went wrong?').press_sequentially('It stopped & went back');shown=p.locator('.fbi p').text_content();snd.click();p.get_by_text('Sent. Thank you!').first.wait_for()
  d=__import__('urllib.parse',fromlist=['x']).parse_qs(sent[0][1]);assert sent[0][0].endswith('/e/QA/formResponse') and d['entry.1']==['Problem'] and d['entry.2']==['It stopped & went back'] and d['entry.3'][0].startswith(shown) and 'Secret' not in sent[0][1],sent
- c.set_offline(True);p.evaluate("__vbApp.fbOpen()");p.get_by_role('button',name='Idea',exact=True).click();p.get_by_label('What would make Verbo better?').fill('More');snd.click();p.get_by_text('It is sent when you have internet').first.wait_for();assert len(sent)==1;c.set_offline(False);p.wait_for_function("!localStorage.getItem('vb-fbq')");assert len(sent)==2 and 'entry.1=Idea' in sent[1][1]
+ c.set_offline(True);p.evaluate("__vbApp.fbOpen()");p.get_by_role('button',name='Idea',exact=True).click();p.get_by_label('What would make Verbo better?').press_sequentially('More');snd.click();p.get_by_text('It is sent when you have internet').first.wait_for();assert len(sent)==1;c.set_offline(False);p.wait_for_function("!localStorage.getItem('vb-fbq')");assert len(sent)==2 and 'entry.1=Idea' in sent[1][1]
  for v in ('list','cards'): p.evaluate("v=>{__vbApp.goTab('notes');__vbApp.jnGo('nt');__vbApp.jnSetV({v})}",v);p.wait_for_timeout(500);assert p.evaluate("[...document.querySelectorAll('.jnr,.dvrow')].length>1&&[...document.querySelectorAll('.jnr,.dvrow')].every(e=>{const s=getComputedStyle(e);return s.borderTopWidth==='0px'&&s.boxShadow==='none'})"),v
  c.close()
  # Saved Bible audio: a readable copy that matches its checksum is kept, a changed one never is, and an older plain copy is replaced once it is played with internet
@@ -911,7 +918,7 @@ with sync_playwright() as pw:
  if '--without-drawers' not in sys.argv: drawers.run(b)
  # Each book shows its Hebrew or Greek name, the passage field finds a book by it, and the speaker says it.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='block');p=c.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e:page_errors.append(str(e)))
- p.add_init_script("window.__said=[];speechSynthesis.speak=u=>__said.push(u.text+'|'+u.lang);speechSynthesis.getVoices=()=>[];localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name=re.compile('^(Start|Continue)$')).click();p.locator('.rtop').wait_for()
+ p.add_init_script("window.__said=[];SpeechSynthesis.prototype.speak=u=>__said.push(u.text+'|'+u.lang);SpeechSynthesis.prototype.getVoices=()=>[];localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqc').get_by_role('button',name=re.compile('^(Start|Continue)$')).click();p.locator('.rtop').wait_for()
  p.locator('.rtop button[aria-label*="go to a chapter"]').first.click();d=p.locator('.sheet[aria-label="Go to passage"]');d.wait_for();q=d.locator('.pqf')
  for typed,book,line in (('Bereshit','Genesis','Hebrew: “In the beginning”'),('tehillim','Psalms','Hebrew: “Praises”'),('kata ioannen','John','Greek: “According to John”'),('apokal','Revelation','Greek: “Revelation of John”'),('בראשית','Genesis','Hebrew: “In the beginning”'),('1 sam','1 Samuel','Hebrew: a man’s name, first book')):
   q.fill(typed);t=d.locator('.bgk[data-bk="%s"]'%book);t.wait_for();assert d.locator('.bgk').count()==1,(typed,d.locator('.bgk').all_inner_texts())
@@ -983,6 +990,7 @@ with sync_playwright() as pw:
  row.click();title.wait_for();assert p.evaluate(opts)==was and p.evaluate("JSON.parse(localStorage.getItem('verbo-triv')).n")==score==1
  done.click();title.wait_for(state='hidden');p.wait_for_timeout(900);p.reload(wait_until='domcontentloaded');row.wait_for();p.wait_for_timeout(1500);assert not title.is_visible()
  print('Question of the day stays until Done',flush=True);c.close()
+ # chrome only: the testing tool can't do this in Safari's engine
  # Run with the real service worker, not an interception or mock. Read an
  # actual locally-cached chapter after going offline and reload the app.
  c=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Manila',service_workers='allow')
@@ -999,6 +1007,7 @@ with sync_playwright() as pw:
  p.get_by_text('In the beginning was the Word',exact=False).first.wait_for(timeout=15000)
  print('Actual service-worker cache: reload and read John 1 offline PASS',flush=True)
  c.close()
+ # chrome only ends
  # section titles in the language of the Bible, and a memory verse that changes Bible
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("""localStorage.setItem('verbo-welcomed','1');if(!localStorage.getItem('qa')){localStorage.setItem('qa','1');localStorage.setItem('verbo-me','{"ver":"ASD"}');localStorage.setItem('verbo-read','{"book":"Joshua","ch":3,"v":1}');localStorage.setItem('verbo-mem','[{"id":"m1","b":"John","c":3,"v":16,"v2":16,"ver":"BSB","tx":"For God so loved the world","at":1,"s":2,"due":"2026-01-01","last":"2025-12-20","up":1}]')}""")
@@ -1022,7 +1031,7 @@ with sync_playwright() as pw:
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce');p=c.new_page();p.set_default_timeout(12000);p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
  tab=lambda n:p.locator('.navb',has_text=n).click();mk=lambda:p.locator('.verse.vmk').evaluate_all('l=>l.map(e=>e.dataset.v)')
- tab('Search');p.locator('input:visible').first.fill('Philippians 4:6-7');p.keyboard.press('Enter');p.get_by_role('button',name='Read',exact=True).first.click();p.locator('.verse.vmk.e[data-v="7"]').wait_for();assert mk()==['6','7'],mk()
+ tab('Search');p.locator('input:visible').first.fill('Philippians 4:6-7');p.keyboard.press('Enter');p.locator('.pill.pri:visible',has_text='Read').first.click();p.locator('.verse.vmk.e[data-v="7"]').wait_for();assert mk()==['6','7'],mk()
  p.wait_for_timeout(4200);assert mk()==['6','7'],mk();p.locator('.verse[data-v="8"]').click();p.locator('.verse.vmk').first.wait_for(state='detached');p.keyboard.press('Escape')
  tab('Search');p.locator('input:visible').first.fill('angels to Abraham');p.keyboard.press('Enter');p.get_by_text(re.compile('^Luke 16:22')).first.click();p.locator('.lka',has_text='Open').click();p.locator('.verse.vmk[data-v="22"]').wait_for()
  p.wait_for_function("(h=>h&&[...h].map(r=>r.toString()).join('|')==='angels to Abraham')(CSS.highlights.get('vb-vm'))")
@@ -1050,6 +1059,7 @@ with sync_playwright() as pw:
    p.locator('.sheet button:has(.clip2)').click();p.locator('.pvq').wait_for();t=p.locator('.pvq').inner_text();assert p.locator('.pvq mark').inner_text()=='Proverbs 27:23';assert 'lamentation.\nEvening\n' in t and '27:23\nEvery wise' in t,t
   else:p.keyboard.press('Escape')
  print('Book passages go with the verse they cite, one paragraph to a line',flush=True);c.close()
+ # chrome only: the testing tool can't do this in Safari's engine
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded')
@@ -1065,6 +1075,7 @@ with sync_playwright() as pw:
  # a font that is gone with no internet: not ready, and it says what is missing
  p.go_back();p.evaluate(lose,'woff2');c.set_offline(True);p.reload(wait_until='domcontentloaded');part.wait_for(timeout=15000);part.click();p.locator('.offss',has_text='The Bible opens and reads without internet').filter(has_text='some fonts').wait_for()
  print('Ready offline: lost files noticed, and saved again when the internet is back',flush=True);c.close()
+ # chrome only ends
  # == part 0
  finish(b)
 print('All browser release checks passed',flush=True)

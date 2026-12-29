@@ -2,9 +2,11 @@
 A line '# == part N' in smoke.py starts a stretch of tests that belongs to part N. Every test must sit under one of them, and starts with a page of its own.
 A helper written in another part (a function, a small book, a backup) is brought along by itself. With --check it only checks that every part is complete.
 smoke.py alone still runs everything."""
-import ast,builtins,re,sys
+import ast,builtins,os,re,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;SRC=(HERE/'smoke.py').read_text(encoding='utf-8')
+# In Safari's engine (VERBO_TEST_ENGINE=webkit) the few tests between '# chrome only' lines are left out; the lines stay empty, so line numbers keep fitting. safari.py tests being offline there
+if os.environ.get('VERBO_TEST_ENGINE')=='webkit': SRC=re.sub(r'(?ms)^ # chrome only: .*?^ # chrome only ends$',lambda m:'\n'*m[0].count('\n'),SRC)
 def loads(n):
  """names this statement needs, in the order it needs them; what a function needs counts as soon as it is written"""
  return [x.id for x in ast.walk(n) if isinstance(x,ast.Name) and isinstance(x.ctx,ast.Load)]

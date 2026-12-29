@@ -261,7 +261,7 @@ function dataGet(rel){ const h = shHub(); return SH_OWN.test(rel) ? dataNet(rel)
 // data/prof.json is changed once, when data/people2.json is added to it
 function dataFull(rel){ const h = shHub(); return h ? (SH_OWN.test(rel) ? dataNet(rel) : h.full(rel)) : rel === 'data/prof.json' ? shOnce('+' + rel, () => dataNet(rel).then(j => ppData().then(m => ppProf(j, m)).catch(() => j))) : dataGet(rel); }
 function dataNet(rel){
-  const u = new URL(rel, location.href).href, sw = navigator.serviceWorker, ctl = !!(sw && sw.controller), tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel];
+  const u = new URL(rel, location.href).href, sw = navigator.serviceWorker, ctl = !!(sw && sw.controller), tries = ['./' + rel];
   const hit = () => 'caches' in window ? caches.match(u).then(r => r || null).catch(() => null) : Promise.resolve(null);
   const go = (n, e0) => fetch(tries[n]).then(r => r.ok ? r : Promise.reject(r.status)).catch(e => { const f = e0 === undefined ? e : e0; return n + 1 < tries.length ? go(n + 1, f) : Promise.reject(f); });
   const net = () => go(0).then(r => { if (!ctl && sw && 'caches' in window && !r.redirected) { const cp = r.clone(); caches.keys().then(k => caches.open(k.filter(x => x.indexOf('verbo-v3-data-') === 0).sort().pop() || 'verbo-v3-data-v5')).then(c => c.put(u, cp)).catch(() => {}); } return r; });
@@ -2864,7 +2864,7 @@ function lexLoad(cb){
   if (LEX.done) { cb && cb(); return; } if (cb) LEX.cbs.push(cb);
   if (LEX.started) return; LEX.started = true;
   const h = shHub(); if (h) { h.lex().then(P => { ['G', 'H', 'GF', 'hx', 'hv', 'gx'].forEach(k => { LEX[k] = P[k]; }); const x = widx(), y = h.widx(); WELL.forEach(w => { if (!x.tr[w] && y.tr[w]) x.tr[w] = y.tr[w]; }); LEX.ready = P.ready; LEX.done = true; LEX.cbs.splice(0).forEach(f => { try { f(); } catch (e) {} }); }); return; }
-  const get = f => { const rel = 'data/lex/' + f + '.json', tries = ['./' + rel, './project/' + rel, '/appifact/project/' + rel]; const go = n => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => n + 1 < tries.length ? go(n + 1) : Promise.reject(e)); return go(0); };
+  const get = f => { const rel = 'data/lex/' + f + '.json', tries = ['./' + rel]; const go = n => fetch(tries[n]).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => n + 1 < tries.length ? go(n + 1) : Promise.reject(e)); return go(0); };
   Promise.all(['G', 'H', 'GF'].map(f => get(f).then(j => { LEX[f] = j; }).catch(() => {}))).then(() => {
     const SK = /^[GH]:(CONJ|PREP|ART|PRT|COND|ADV|INJ|PRON|SFX|DEM|REL|INT|PERS)/;
     // 14,000 words: in short steps, so that a tap at that moment does not wait for all of them
@@ -4617,7 +4617,7 @@ class Component extends DCLogic {
   // fetch one of the classics and put it in the library: added only after it is really saved
   async clsAdd(b){
     const rel = 'data/books/' + b.file; let buf = null;
-    for (const u of ['./' + rel, './project/' + rel, '/appifact/project/' + rel]) { try { const r = await fetch(u); if (r.ok) { buf = await r.arrayBuffer(); break; } } catch (e) {} }
+    for (const u of ['./' + rel]) { try { const r = await fetch(u); if (r.ok) { buf = await r.arrayBuffer(); break; } } catch (e) {} }
     if (!buf) return false;
     this.setState({ libImp: { title: b.title, done: 0, total: 0 } });
     const w = await convertEpub(buf, (d, t) => this.setState({ libImp: { title: b.title, done: d, total: t } })); delete w.flaw;
