@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-353-erase",
+  "date": "2026-12-29",
+  "title": "Start over when you want to",
+  "items": [
+   "Offline and backup has a new row at the bottom: Erase Verbo from this phone. It lists what will go, offers a backup first, and asks you to type a word before anything is erased",
+   "It erases only this Verbo. An older version in the same browser keeps its own notes"
+  ]
+ },
+ {
   "v": "v3-proto-352-shared",
   "date": "2026-12-29",
   "title": "Two pages use less memory",
