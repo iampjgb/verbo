@@ -1,1 +1,0 @@
-Preview update `36ab6d352d7101f2689ee9a4d9449a1859710ce5`: hide the Previous/Next footer and section counter for Ephesians only. Original navigation, contents and swipe remain; other imported EPUB readers retain their footer.

@@ -1,19 +1,13 @@
-# Publishes the root site and v3 releases. v2 and its preview (ephesians-pilot) were taken off the site on December 29, 2026;
-# the code is still on the branch v2, and the steps that built it are in this file before that date.
+# Publishes the site. The app (v3) is on this branch, main, and goes to /v3/. The first Verbo is on the branch old-app and goes to the
+# root: its index.html opens the app, and old.html is the old app itself. v2 is off the site since December 29, 2026 (branch v2).
 name: Publish site
 on:
-  push:
-    branches: [main]
-    # Research progress notes do not publish separately.
-    paths-ignore:
-      - 'docs/**'
   workflow_dispatch:
-  # This receiver stays on the default branch (main); only a successful
-  # validation of a v3 push may start automatic publication.
+  # A push to main is published only after its checks passed. After a change on old-app, start this by hand.
   workflow_run:
     workflows: ["Verbo v3 validation"]
     types: [completed]
-    branches: [v3]
+    branches: [main]
 permissions:
   contents: read
   pages: read
@@ -27,7 +21,7 @@ jobs:
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'v3' &&
+       github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -42,13 +36,13 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
         with:
-          ref: main
+          ref: old-app
           path: site
       - uses: actions/checkout@v4
         if: steps.get-main.outcome != 'success'
         timeout-minutes: 5
         with:
-          ref: main
+          ref: old-app
           path: site
       # The UI/UX audit (docs/review/uiux-audit) is for review only; keep it off the live site.
       - run: rm -rf site/docs/review/uiux-audit
@@ -58,7 +52,7 @@ jobs:
         continue-on-error: true
         with:
           # For workflow_run, pin exactly the validated commit.
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'v3' }}
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'main' }}
           path: site/v3
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -66,7 +60,7 @@ jobs:
         timeout-minutes: 5
         with:
           # For workflow_run, pin exactly the validated commit.
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'v3' }}
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'main' }}
           path: site/v3
           persist-credentials: false
       - name: Reject a stale v3 release before building
@@ -74,11 +68,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha="$(git -C site/v3 rev-parse HEAD)"
-          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/v3" --jq .object.sha)"
-          test "$sha" = "$latest" || { echo "::error::v3 has moved; let the newer commit validate and publish."; exit 1; }
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$sha" = "$latest" || { echo "::error::main has moved; let the newer commit be checked and published."; exit 1; }
       # A workflow_run publish starts only after these same checks passed on this exact commit
       # (see the job condition and the pinned ref above), so only other publishes run them here.
-      - name: Revalidate v3 release (manual and main-triggered publishes)
+      - name: Revalidate v3 release (publishes started by hand)
         if: github.event_name != 'workflow_run'
         working-directory: site/v3
         run: |
@@ -102,8 +96,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha="$(git -C site/v3 rev-parse HEAD)"
-          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/v3" --jq .object.sha)"
-          test "$sha" = "$latest" || { echo "::error::v3 moved during build; do not deploy the stale revision."; exit 1; }
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$sha" = "$latest" || { echo "::error::main moved during build; do not deploy the stale revision."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "index_hash=$(sha256sum site/v3/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "sw_hash=$(sha256sum site/v3/sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"

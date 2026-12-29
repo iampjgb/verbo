@@ -1,0 +1,128 @@
+# Headings of Wars of the Jews in sentence case (the source has them in capitals), with letters the scan lost put right.
+# "t" is the short title of the book for the contents list, written for Verbo.
+# book.chapter | heading. "b" is the book itself. "/" marks where the short title in the contents list ends (else it ends at the first ";" or full stop).
+1.t|Up to the death of Herod the Great
+1.b|The interval of one hundred and sixty-seven years, from the taking of Jerusalem by Antiochus Epiphanes to the death of Herod the Great
+1.0|Preface
+1.1|How the city Jerusalem was taken, and the temple pillaged [by Antiochus Epiphanes]. As also concerning the actions of the Maccabees, Matthias and Judas; and concerning the death of Judas.
+1.2|Concerning the successors of Judas, who were Jonathan and Simon, and John Hyrcanus.
+1.3|How Aristobulus was the first that put a diadem about his head; and after he had put his mother and brother to death, died himself, when he had reigned no more than a year.
+1.4|What actions were done by Alexander Janneus, who reigned twenty-seven years.
+1.5|Alexandra reigns nine years,/ during which time the Pharisees were the real rulers of the nation.
+1.6|When Hyrcanus, who was Alexander’s heir, receded from his claim to the crown,/ Aristobulus is made king; and afterward the same Hyrcanus, by the means of Antipater, is brought back by Aretas. At last Pompey is made the arbitrator of the dispute between the brothers.
+1.7|How Pompey had the city of Jerusalem delivered up to him, but took the temple by force. How he went into the Holy of Holies; as also what were his other exploits in Judea.
+1.8|Alexander, the son of Aristobulus, who ran away from Pompey, makes an expedition against Hyrcanus; but being overcome by Gabinius, he delivers up the fortresses to him. After this Aristobulus escapes from Rome and gathers an army together; but being beaten by the Romans, he is brought back to Rome; with other things relating to Gabinius, Crassus and Cassius.
+1.9|Aristobulus is taken off by Pompey’s friends, as is his son Alexander by Scipio. Antipater cultivates a friendship with Caesar, after Pompey’s death; he also performs great actions in that war, wherein he assisted Mithridates.
+1.10|Caesar makes Antipater procurator of Judea; as does Antipater appoint Phasaelus to be governor of Jerusalem, and Herod governor of Galilee; who, in some time, was called to answer for himself [before the Sanhedrim], where he is acquitted. Sextus Caesar is treacherously killed by Bassus, and is succeeded by Marcus.
+1.11|Herod is made procurator of all Syria; Malichus is afraid of him, and takes Antipater off by poison; whereupon the tribunes of the soldiers are prevailed with to kill him.
+1.12|Phasaelus is too hard for Felix; Herod also overcomes Antigonus in battle; and the Jews accuse both Herod and Phasaelus, but Antonius acquits them, and makes them tetrarchs.
+1.13|The Parthians bring Antigonus back into Judea, and cast Hyrcanus and Phasaelus into prison. The flight of Herod, and the taking of Jerusalem, and what Hyrcanus and Phasaelus suffered.
+1.14|When Herod is rejected in Arabia, he makes haste to Rome,/ where Antony and Caesar join their interest to make him king.
+1.15|Antigonus besieges those that were in Masada,/ whom Herod frees from confinement when he came back from Rome, and presently marches to Jerusalem, where he finds Silo corrupted by bribes.
+1.16|Herod takes Sepphoris, and subdues the robbers that were in the caves; he after that avenges himself upon Macheras, as upon an enemy of his, and goes to Antony as he was besieging Samosata.
+1.17|The death of Joseph [Herod’s brother], which had been signified to Herod in dreams. How Herod was preserved twice after a wonderful manner. He cuts off the head of Pappus, who was the murderer of his brother, and sends that head to [his other brother] Pheroras, and in no long time he besieges Jerusalem and marries Mariamne.
+1.18|How Herod and Sosius took Jerusalem by force; and what death Antigonus came to. Also concerning Cleopatra’s avaricious temper.
+1.19|How Antony, at the persuasion of Cleopatra, sent Herod to fight against the Arabians; and how, after several battles, he at length got the victory. As also concerning a great earthquake.
+1.20|Herod is confirmed in his kingdom by Caesar,/ and cultivates a friendship with the emperor by magnificent presents; while Caesar returns his kindness by bestowing on him that part of his kingdom which had been taken away from it by Cleopatra, with the addition of Zenodorus’s country also.
+1.21|Of the [temple and] cities that were built by Herod/ and erected from the very foundations; as also of those other edifices that were erected by him; and what magnificence he showed to foreigners; and how fortune was in all things favorable to him.
+1.22|The murder of Aristobulus and Hyrcanus, the high priests, as also of Mariamne the queen.
+1.23|Calumnies against the sons of Mariamne. Antipater is preferred before them. They are accused before Caesar, and Herod is reconciled to them.
+1.24|The malice of Antipater and Doris. Alexander is very uneasy on Glaphyra’s account. Herod pardons Pheroras, whom he suspected, and Salome, whom he knew to make mischief among them. Herod’s eunuchs are tortured, and Alexander is bound.
+1.25|Archelaus procures a reconciliation between Alexander, Pheroras, and Herod.
+1.26|How Eurycles{n} calumniated the sons of Mariamne; and how Euaratus of Cos’s apology for them had no effect.
+1.27|Herod, by Caesar’s direction, accuses his sons at Berytus. They are not produced before the courts, but yet are condemned; and in a little time they are sent to Sebaste, and strangled there.
+1.28|How Antipater is hated of all men; and how the king espouses the sons of those that had been slain to his kindred; but that Antipater made him change them for other women. Of Herod’s marriages, and children.
+1.29|Antipater becomes intolerable. He is sent to Rome, and carries Herod’s testament with him; Pheroras leaves his brother, that he may keep his wife. He dies at home.
+1.30|When Herod made inquiry about Pheroras’s death,/ a discovery was made that Antipater had prepared a poisonous draught for him. Herod casts Doris and her accomplices, as also Mariamne, out of the palace, and blots her son Herod out of his testament.
+1.31|Antipater is convicted by Bathyllus; but he still returns from Rome without knowing it. Herod brings him to his trial.
+1.32|Antipater is accused before Varus,/ and is convicted of laying a plot [against his father] by the strongest evidence. Herod puts off his punishment till he should be recovered, and in the mean time alters his testament.
+1.33|The golden eagle is cut to pieces. Herod’s barbarity when he was ready to die. He attempts to kill himself. He commands Antipater to be slain. He survives him five days, and then dies.
+2.t|Herod’s sons, Pilate, and the war begins
+2.b|The interval of sixty-nine years, from the death of Herod till Vespasian was sent to subdue the Jews by Nero
+2.1|Archelaus makes a funeral feast for the people,/ on the account of Herod. After which a great tumult is raised by the multitude, and he sends the soldiers out upon them, who destroy about three thousand of them.
+2.2|Archelaus goes to Rome with a great number of his kindred. He is there accused before Caesar by Antipater; but is superior to his accusers in judgment, by the means of that defense which Nicolaus made for him.
+2.3|The Jews fight a great battle with Sabinus’s soldiers, and a great destruction is made at Jerusalem.
+2.4|Herod’s veteran soldiers become tumultuous. The robberies of Judas. Simon and Athronoeus take the name of king upon them.
+2.5|Varus composes the tumults in Judea, and crucifies about two thousand of the seditious.
+2.6|The Jews greatly complain of Archelaus,/ and desire that they may be made subject to Roman governors. But when Caesar had heard what they had to say, he distributed Herod’s dominions among his sons, according to his own pleasure.
+2.7|The history of the spurious Alexander. Archelaus is banished, and Glaphyra dies, after what was to happen to both of them had been showed them in dreams.
+2.8|Archelaus’s ethnarchy is reduced into a [Roman] province. The sedition of Judas of Galilee. The three sects.
+2.9|The death of Salome. The cities which Herod and Philip built. Pilate occasions disturbances. Tiberius puts Agrippa into bonds, but Caius frees him from them, and makes him king. Herod Antipas is banished.
+2.10|Caius commands that his statue should be set up in the temple itself; and what Petronius did thereupon.
+2.11|Concerning the government of Claudius, and the reign of Agrippa. Concerning the deaths of Agrippa and of Herod, and what children they both left behind them.
+2.12|Many tumults under Cumanus, which were composed by Quadratus. Felix is procurator of Judea. Agrippa is advanced from Chalcis to a greater kingdom.
+2.13|Nero adds four cities to Agrippa’s kingdom; but the other parts of Judea were under Felix. The disturbances which were raised by the Sicarii, the magicians, and an Egyptian false prophet. The Jews and Syrians have a contest at Cesarea.
+2.14|Festus succeeds Felix, who is succeeded by Albinus, as he is by Florus; who by the barbarity of his government forces the Jews into the war.
+2.15|Concerning Bernice’s petition to Florus, to spare the Jews, but in vain; as also how, after the seditious flame was quenched, it was kindled again by Florus.
+2.16|Cestius sends Neopolitanus the tribune to see in what condition the affairs of the Jews were. Agrippa makes a speech to the people of the Jews, that he may divert them from their intentions of making war with the Romans.
+2.17|How the war of the Jews with the Romans began, and concerning Manahem.
+2.18|The calamities and slaughters that came upon the Jews.
+2.19|What Cestius did against the Jews; and how, upon his besieging Jerusalem, he retreated from the city without any just occasion in the world. As also what severe calamities he underwent from the Jews in his retreat.
+2.20|Cestius sends ambassadors to Nero. The people of Damascus slay those Jews that lived with them. The people of Jerusalem, after they had [left off] pursuing Cestius, return to the city and get things ready for its defense, and make a great many generals for their armies, and particularly Josephus, the writer of these books. Some account of his administration.
+2.21|Concerning John of Gischala. Josephus uses stratagems against the plots John laid against him, and recovers certain cities which had revolted from him.
+2.22|The Jews make all ready for the war; and Simon, the son of Gioras, falls to plundering.
+3.t|Vespasian takes Galilee
+3.b|The interval of about one year, from Vespasian’s coming to subdue the Jews to the taking of Gamala
+3.1|Vespasian is sent into Syria by Nero, in order to make war with the Jews.
+3.2|A great slaughter about Ascalon. Vespasian comes to Ptolemais.
+3.3|A description of Galilee, Samaria, and Judea.
+3.4|Josephus makes an attempt upon Sepphoris, but is repelled. Titus comes with a great army to Ptolemais.
+3.5|A description of the Roman armies and Roman camps,/ and of other particulars for which the Romans are commended.
+3.6|Placidus attempts to take Jotapata, and is beaten off. Vespasian marches into Galilee.
+3.7|Vespasian, when he had taken the city Gadara, marches to Jotapata. After a long siege the city is betrayed by a deserter, and taken by Vespasian.
+3.8|How Josephus was discovered by a woman,/ and was willing to deliver himself up to the Romans; and what discourse he had with his own men, when they endeavored to hinder him; and what he said to Vespasian, when he was brought to him; and after what manner Vespasian used him afterward.
+3.9|How Joppa was taken, and Tiberias delivered up.
+3.10|How Taricheae was taken. A description of the river Jordan, and of the country of Gennesareth.
+4.t|The Zealots, and Vespasian made emperor
+4.b|The interval of about one year, from the siege of Gamala to the coming of Titus to besiege Jerusalem
+4.1|The siege and taking of Gamala.
+4.2|The surrender of Gischala; while John flies away from it to Jerusalem.
+4.3|Concerning John of Gischala. Concerning the Zealots and the high priest Ananus; as also how the Jews raise seditions one against another [in Jerusalem].
+4.4|The Idumeans, being sent for by the Zealots, came immediately to Jerusalem; and when they were excluded out of the city, they lay all night there. Jesus, one of the high priests, makes a speech to them; and Simon the Idumean makes a reply to it.
+4.5|The cruelty of the Idumeans when they were gotten into the temple during the storm; and of the Zealots. Concerning the slaughter of Ananus, and Jesus, and Zacharias; and how the Idumeans retired home.
+4.6|How the Zealots, when they were freed from the Idumeans, slew a great many more of the citizens; and how Vespasian dissuaded the Romans, when they were very earnest to march against the Jews, from proceeding in the war at that time.
+4.7|How John tyrannized over the rest; and what mischiefs the Zealots did at Masada. How also Vespasian took Gadara; and what actions were performed by Placidus.
+4.8|How Vespasian, upon hearing of some commotions in Gaul, made haste to finish the Jewish war. A description of Jericho, and of the great plain; with an account besides of the lake Asphaltitis.
+4.9|That Vespasian, after he had taken Gadara, made preparation for the siege of Jerusalem; but that, upon his hearing of the death of Nero, he changed his intentions. As also concerning Simon of Geras.
+4.10|How the soldiers, both in Judea and Egypt, proclaimed Vespasian emperor; and how Vespasian released Josephus from his bonds.
+4.11|That upon the conquest and slaughter of Vitellius, Vespasian hastened his journey to Rome; but Titus his son returned to Jerusalem.
+5.t|The siege of Jerusalem
+5.b|The interval of near six months, from the coming of Titus to besiege Jerusalem to the great extremity to which the Jews were reduced
+5.1|Concerning the seditions at Jerusalem, and what terrible miseries afflicted the city by their means.
+5.2|How Titus marched to Jerusalem,/ and how he was in danger as he was taking a view of the city. Of the place also where he pitched his camp.
+5.3|How the sedition was again revived within Jerusalem,/ and yet the Jews contrived snares for the Romans. How Titus also threatened his soldiers for their ungovernable rashness.
+5.4|The description of Jerusalem.
+5.5|A description of the temple.
+5.6|Concerning the tyrants Simon and John. How also, as Titus was going round the wall of this city, Nicanor was wounded by a dart; which accident provoked Titus to press on the siege.
+5.7|How one of the towers erected by the Romans fell down of its own accord; and how the Romans, after great slaughter had been made, got possession of the first wall. How also Titus made his assaults upon the second wall; as also concerning Longinus the Roman, and Castor the Jew.
+5.8|How the Romans took the second wall twice, and got all ready for taking the third wall.
+5.9|Titus, when the Jews were not at all mollified by his leaving off the siege for a while, set himself again to prosecute the same; but soon sent Josephus to discourse with his own countrymen about peace.
+5.10|How a great many of the people earnestly endeavored to desert to the Romans; as also what intolerable things those that staid behind suffered by famine, and the sad consequences thereof.
+5.11|How the Jews were crucified before the walls of the city. Concerning Antiochus Epiphanes; and how the Jews overthrew the banks that had been raised by the Romans.
+5.12|Titus thought fit to encompass the city round with a wall; after which the famine consumed the people by whole houses and families together.
+5.13|The great slaughters and sacrilege that were in Jerusalem.
+6.t|The temple burns and Jerusalem falls
+6.b|The interval of about one month, from the great extremity to which the Jews were reduced to the taking of Jerusalem by Titus
+6.1|That the miseries still grew worse; and how the Romans made an assault upon the tower of Antonia.
+6.2|How Titus gave orders to demolish the tower of Antonia,/ and then persuaded Josephus to exhort the Jews again [to a surrender].
+6.3|Concerning a stratagem that was devised by the Jews,/ by which they burnt many of the Romans; with another description of the terrible famine that was in the city.
+6.4|When the banks were completed,/ and the battering rams brought, and could do nothing, Titus gave orders to set fire to the gates of the temple; in no long time after which the holy house itself was burnt down, even against his consent.
+6.5|The great distress the Jews were in upon the conflagration of the holy house. Concerning a false prophet, and the signs that preceded this destruction.
+6.6|How the Romans carried their ensigns to the temple, and made joyful acclamations to Titus. The speech that Titus made to the Jews when they made supplication for mercy. What reply they made thereto; and how that reply moved Titus’s indignation against them.
+6.7|What afterward befell the seditious,/ when they had done a great deal of mischief, and suffered many misfortunes; as also how Caesar became master of the upper city.
+6.8|How Caesar raised banks round about the upper city [Mount Zion]; and when they were completed, gave orders that the machines should be brought. He then possessed himself of the whole city.
+6.9|What injunctions Caesar gave when he was come within the city. The number of the captives, and of those that perished in the siege; as also concerning those that had escaped into the subterranean caverns, among whom were the tyrants Simon and John themselves.
+6.10|That whereas the city of Jerusalem had been five times taken formerly, this was the second time of its desolation. A brief account of its history.
+7.t|The triumph in Rome, and Masada
+7.b|The interval of about three years, from the taking of Jerusalem by Titus to the sedition at Cyrene
+7.1|How the entire city of Jerusalem was demolished,/ excepting three towers; and how Titus commended his soldiers, in a speech made to them, and distributed rewards to them, and then dismissed many of them.
+7.2|How Titus exhibited all sorts of shows at Cesarea Philippi. Concerning Simon the tyrant, how he was taken, and reserved for the triumph.
+7.3|How Titus, upon the celebration of his brother’s and father’s birthdays, had many of the Jews slain. Concerning the danger the Jews were in at Antioch, by means of the transgression and impiety of one Antiochus, a Jew.
+7.4|How Vespasian was received at Rome; as also how the Germans revolted from the Romans, but were subdued. That the Sarmatians overran Mysia, but were compelled to retire to their own country again.
+7.5|Concerning the Sabbatic river,/ which Titus saw as he was journeying through Syria; and how the people of Antioch came with a petition to Titus against the Jews, but were rejected by him; as also concerning Titus’s and Vespasian’s triumph.
+7.6|Concerning Macherus, and how Lucilius Bassus took that citadel, and other places.
+7.7|Concerning the calamity that befell Antiochus, king of Commagene. As also concerning the Alans, and what great mischiefs they did to the Medes and Armenians.
+7.8|Concerning Masada, and those Sicarii who kept it; and how Silva betook himself to form the siege of that citadel. Eleazar’s speeches to the besieged.
+7.9|How the people that were in the fortress were prevailed on by the words of Eleazar,/ two women and five children only excepted, and all submitted to be killed by one another.
+7.10|That many of the Sicarii fled to Alexandria also,/ and what dangers they were in there; on which account that temple, which had formerly been built by Onias the high priest, was destroyed.
+7.11|Concerning Jonathan, one of the Sicarii,/ that stirred up a sedition in Cyrene, and was a false accuser [of the innocent].

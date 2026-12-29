@@ -1,0 +1,63 @@
+// Small tests of the parts that keep data safe, taken straight from app.js. No browser and no network.
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const h = readFileSync(new URL('../../app.js', import.meta.url), 'utf8');
+const cut = (a, b) => { const i = h.indexOf(a), j = h.indexOf(b, i); assert.ok(i > 0 && j > i, 'not found: ' + a); return h.slice(i, j); };
+const { idJoin, ntJoin, rdJoin, wkPlain, xEsc } = new Function(cut('const jEq =', 'function libClean(') + cut('const WK_TAG =', 'function wkHtml(') + cut('function uEsc(', '\n') + '\n' + cut('function xEsc(', '\n') + '\nreturn { idJoin, ntJoin, rdJoin, wkPlain, xEsc };')();
+// two windows
+const was = { hl: { a: 1, b: 1 }, tagList: ['x'], fs: 18, book: 'John', ch: 3, v: 1 };
+assert.deepEqual(rdJoin(was, { ...was, ch: 4 }, { ...was, hl: { a: 1, b: 1, c: 2 }, fs: 20 }), { ...was, ch: 4, hl: { a: 1, b: 1, c: 2 }, fs: 20 }, 'a turned page keeps the other window\u2019s highlight');
+assert.deepEqual(rdJoin(was, { ...was, hl: { b: 1 } }, { ...was, hl: { a: 1, b: 1, c: 2 } }).hl, { b: 1, c: 2 }, 'a removed highlight stays removed');
+assert.deepEqual(rdJoin(was, { ...was, tagList: ['y'] }, { ...was, tagList: ['x', 'z'] }).tagList, ['z', 'y']);
+assert.deepEqual(rdJoin(null, was, null), was);
+const A = { id: 'A' }, B = { id: 'B' }, C = { id: 'C' };
+assert.deepEqual(idJoin([A], [A, B], [C, A]), [C, A, B]); assert.deepEqual(idJoin([A, B], [B], [A, B, C]), [C, B]); assert.deepEqual(idJoin([A, B], [A, B], [A]), [A]); assert.deepEqual(idJoin([A], [{ id: 'A', t: 1 }], [{ id: 'A', t: 0 }]), [{ id: 'A', t: 1 }]);
+// notes in two windows
+{ const n = (id, body, at, x) => ({ id, title: id, body, html: '<p>' + body + '</p>', updatedAt: at, ...x }), a = n('a', 'one', 1), b = n('b', 'two', 1), c = n('c', 'three', 1), a2 = n('a', 'one more', 5), b2 = n('b', 'two more', 6), W = [a, b, c], ids = r => r.out.map(x => x.id).sort().join();
+  let r = ntJoin(W, [a, b2, c], [a2, b]); assert.deepEqual(r.out.map(x => x.body).sort(), ['one more', 'two more'], 'an old list keeps the newer note and leaves the deleted one out');
+  r = ntJoin([a], [a, b], [a, c]); assert.equal(ids(r), 'a,b,c', 'two new notes at once');
+  r = ntJoin(W, [n('a', 'mine', 7), b, c], [a2, b, c]); assert.equal(r.out.find(x => x.id === 'a').body, 'mine'); assert.equal(r.out.find(x => /^a-c/.test(x.id)).body, 'one more'); assert.equal(r.copies.length, 1);
+  r = ntJoin(r.out, [n('a', 'mine 2', 9), ...r.out.slice(1)], r.out); assert.equal(r.copies.length, 0, 'no copy of our own writing');
+  r = ntJoin(W, [n('a', 'one more and more', 7), b, c], [a2, b, c]); assert.equal(r.copies.length, 0, 'no copy when it is all in there');
+  r = ntJoin([a], [{ ...a, tags: ['x'], updatedAt: 8 }], [a2]); assert.deepEqual([r.out[0].body, r.out[0].tags], ['one more', ['x']], 'a tag here and writing there');
+  r = ntJoin([a, b], [{ ...a, updatedAt: 9 }, b], [b]); assert.equal(ids(r), 'b', 'only opened: stays deleted'); r = ntJoin([a, b], [a2, b], [b]); assert.equal(ids(r), 'a,b'); assert.deepEqual(r.back, ['a']);
+  r = ntJoin(W, [a2, b, c], undefined); assert.equal(ids(r), 'a,b,c'); assert.equal(ids(ntJoin([a, b], [b], [a, b, c])), 'b,c'); }
+// formatting counts as writing, and every version of a note survives however many windows changed it
+{ const n = (id, html, at, x) => ({ id, title: id, body: html.replace(/<[^>]*>/g, ''), html, updatedAt: at, ...x }), P = x => '<p>' + x + '</p>', a = n('a', P('one'), 1), bold = P('<b>one</b>');
+  for (const [mine, there] of [[{ tags: ['t'] }, { html: bold }], [{ html: bold }, { tags: ['t'] }]]) { const o = ntJoin([a], [{ ...a, ...mine, updatedAt: 3 }], [{ ...a, ...there, updatedAt: 2 }]).out; assert.equal(o.length, 1); assert.equal(o[0].html, bold, 'bold stays'); assert.deepEqual(o[0].tags, ['t']); }
+  let r = ntJoin([a], [{ ...a, html: P('<span class="ref">one</span>'), tags: ['x'], updatedAt: 3 }], [{ ...a, html: bold, updatedAt: 2 }]); assert.equal(r.out[0].html, bold, 'a link made on opening is not a change'); assert.equal(r.copies.length, 0);
+  r = ntJoin([a], [n('a', P('one two'), 3)], [{ ...a, html: bold, updatedAt: 2 }]); assert.deepEqual(r.out.map(x => x.html).sort(), [bold, P('one two')].sort(), 'words here and bold there: both stay');
+  let seed = 7; const R = k => (seed = (seed * 48271) % 2147483647) % k;
+  for (let t = 0; t < 400; t++) { let disk = [n('a', P('start'), 1)]; const win = [0, 1, 2, 3].map(() => ({ was: disk, now: disk })), said = new Set(); let at = 2;
+    for (let s = 0; s < 14; s++) { const w = win[R(4)]; if (R(4) === 0) { w.was = w.now = disk; continue; } const txt = 'w' + t + 's' + s + '.'; said.add(txt); w.now = w.now.map(x => x.id === 'a' ? n('a', R(3) ? P(txt) : P('<b>' + txt + '</b>'), at++) : x); const before = disk.concat(w.was).map(x => x.html).join(), o = ntJoin(w.was, w.now, disk); assert.equal(new Set(o.out.map(x => x.id)).size, o.out.length, 'one name each');
+      // what was saved and unknown to this window, and what it wrote, are both there afterwards
+      disk.forEach(x => { if (!w.was.some(y => y.html === x.html)) assert.ok(o.out.some(y => y.html === x.html), 'lost ' + x.html); }); assert.ok(o.out.some(x => x.html.includes(txt))); disk = o.out; w.was = w.now = disk; } } }
+// margins: erased words stay erased, words come with writing that is new here
+{ const mbJoin = new Function(cut('function mbJoin(', '\n// a joined passage') + '\nreturn mbJoin;')(), s = i => ({ i, t: 'pen' }), m = (ink, wd, at, gone) => ({ lines: [[{ k: 't' }]], bl: [0], ink: [ink], gone: gone || {}, at, ...(wd ? { wd } : {}) });
+  assert.equal(mbJoin(m([], '', 9, { x: 1 }), m([s('x')], 'old', 5)).wd, undefined); assert.equal(mbJoin(m([s('x')], 'new', 9), m([s('x')], 'old', 5)).wd, 'new'); assert.equal(mbJoin(m([s('x')], '', 3), m([s('x')], 'said', 5)).wd, 'said'); assert.equal(mbJoin(m([s('x')], 'grace', 9), m([s('y')], 'peace', 5)).wd, 'grace peace'); }
+// a locked backup: a file is the same only when every byte is, however big it is
+{ const S = await new Function('const BK_BIT = 4096, bkRand = n => crypto.getRandomValues(new Uint8Array(n)); let _crcT = null;' + cut('const badFile =', '\n') + '\n' + cut('function crc32(', '\n') + '\n' + cut('const bkTie =', '\nasync function bkOpenBlob(') + '\nreturn { bkSealBlob, bkSameSealed };')(), key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const u = new Uint8Array(10000).map((_, i) => i * 7), v = u.slice(); v[9999] ^= 1; const x = await S.bkSealBlob(key, 'b', 'files/a', new Blob([u])), box = x instanceof Blob ? x : x.b || x.blob || x[0], same = (b, h) => S.bkSameSealed(key, 'b', 'files/a', b, new Blob([h]));
+  assert.equal(await same(box, u), true); assert.equal(await same(box, v), false, 'same size, one byte differs'); assert.equal(await same(box, u.slice(1)), false); assert.equal(await same(box.slice(0, 6000), u), null, 'can\u2019t be read'); }
+// zips: a name used twice, a part under another name, a locked part
+{ const Z = new Function('let _crcT = null; const BK_BIT = 4096, BIG_OUT = 1e6, BIG_TXT = 5e4;' + ['const badFile =', 'const tooBig', 'function crc32(', 'async function crcBlob('].map(k => k === 'const tooBig' ? 'const tooBig = () => new Error("big");' : cut(k, '\n')).join('\n') + '\n' + cut('function zipJoin(', '// EPUB and Word files').replace(/const BIG_TXT[^\n]*/, '') + cut('async function zipOpen(', 'function zipText(') + 'return { zipJoin, zipLazy, zipOpen, crcBlob };')();
+  const part = async (n, s) => { const b = new Blob([s]); return { n, b, crc: await Z.crcBlob(b) }; }, zip = async (...L) => Z.zipJoin(await Promise.all(L.map(x => part(...x)))), bad = f => assert.rejects(f, e => !!e.bad), edit = async (z, f) => { const u = new Uint8Array(await z.arrayBuffer()); f(u, new DataView(u.buffer)); return new Blob([u]); };
+  const ok = await zip(['backup.json', '{"a":1}'], ['files/x', 'hey']), o = await Z.zipLazy(ok); assert.equal(await (await o.get('backup.json')).text(), '{"a":1}'); assert.equal(o.has('constructor'), false);
+  const two = await zip(['backup.json', '1'], ['backup.json', '2']); await bad(() => Z.zipLazy(two)); const w = await Z.zipOpen(await two.arrayBuffer()); await bad(() => w.get('backup.json'));
+  assert.equal((await (await Z.zipOpen(await (await zip(['a', '1'], ['a', '1'])).arrayBuffer())).get('a')).length, 1, 'the same part twice is fine'); assert.equal(await (await Z.zipOpen(await ok.arrayBuffer())).get('toString'), null);
+  await bad(async () => (await Z.zipLazy(await edit(ok, u => { u[30] = 65; }))).get('backup.json')); await bad(async () => Z.zipLazy(await edit(ok, (u, d) => { const at = d.getUint32(u.length - 6, true); u[at + 8] |= 1; })));
+  await bad(async () => (await Z.zipLazy(await zip(['backup.json', 'x'.repeat(60000)]))).get('backup.json')); assert.throws(() => Z.zipJoin(Array.from({ length: 65001 }))); }
+// saved audio: the part a phone asks for, out of a copy that can be read
+{ const sw = readFileSync(new URL('../../sw.js', import.meta.url), 'utf8'), at = sw.indexOf('async function part('), part = new Function(sw.slice(at, sw.indexOf('\n}\n', at) + 2) + '\nreturn part;')(), hit = () => new Response(new Blob(['0123456789']), { headers: { 'content-type': 'audio/mpeg' } }), ask = async x => { const q = await part(hit(), x); return [q.status, q.headers.get('content-range'), await q.text()].join('|'); };
+  assert.equal(await ask('bytes=2-4'), '206|bytes 2-4/10|234'); assert.equal(await ask('bytes=0-1'), '206|bytes 0-1/10|01'); assert.equal(await ask('bytes=7-'), '206|bytes 7-9/10|789'); assert.equal(await ask('bytes=-3'), '206|bytes 7-9/10|789'); assert.equal(await ask('bytes=8-99'), '206|bytes 8-9/10|89'); assert.equal(await ask('bytes=10-'), '416|bytes */10|'); assert.equal(await ask(null), '200||0123456789'); const o = { type: 'opaque' }; assert.equal(await part(o, 'bytes=0-1'), o); }
+// books
+for (const s of ['<p id="x">a &lt; b</p>', '<a class="uext" href="https://a.test/" target="_blank" rel="noopener">x</a>', '<a data-sec="1" data-id="y">x</a>', '<img src="data:image/png;base64,AA" alt="">', '<math><mi>x</mi></math>', 'a<br>b<hr/>']) assert.ok(wkPlain(s), s);
+for (const s of ['<img src="x">', '<img src="https://a.test/a.png">', '<p onclick="x">', '<p style="x">', '<a href="' + 'java' + 'script:x">', '<a href=x>', '<script>', '<svg>', '<!--x-->', '<P>', 'a < b', '<p x', '<a href="https://a.test/']) assert.ok(!wkPlain(s), s);
+assert.equal(xEsc('"<&>'), '&quot;&lt;&amp;&gt;');
+// Erase Verbo: every name this version saves under goes, and nothing of the older versions at the same address
+{ const e = readFileSync(new URL('../../erase.js', import.meta.url), 'utf8'), fn = n => new Function(e.match(new RegExp('function ' + n + '\\(.*'))[0] + ' return ' + n)(), key = fn('vbMineKey'), cache = fn('vbMineCache'), page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const names = [...(h + page).matchAll(/(?:local|session)Storage\.setItem\('([^']+)'/g)].map(x => x[1]); assert.ok(names.length > 40); names.forEach(n => assert.ok(key(n), 'Erase Verbo would leave ' + n));
+  ['verbo2.marks.v1', 'verbo2.reader.position.v1', 'verbo.home.v1', 'verbo.tabs.v1', 'verbo-john-pilot-v6', 'verbo-1corinthians-pilot-v5', 'theo.bkpass', 'biblestudy.v1'].forEach(n => assert.ok(!key(n), 'Erase Verbo would take ' + n + ' of an older version'));
+  assert.ok(cache('verbo-v3-shell-x') && cache('verbo-v3-data-v5') && cache('verbo-audio-opq')); ['verbo2-data-v1', 'verbo2-audio', 'verbo-data-v1', 'verbo-meta', 'bs-files', 'verbo-shell-1'].forEach(n => assert.ok(!cache(n), n));
+  [...(h + readFileSync(new URL('../../sw.js', import.meta.url), 'utf8')).matchAll(/caches\.open\('([^']+)'\)/g)].forEach(x => assert.ok(cache(x[1]), x[1])); }
+console.log('PASS: joins and book check');
