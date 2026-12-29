@@ -44,4 +44,10 @@ assert.deepEqual(idJoin([A], [A, B], [C, A]), [C, A, B]); assert.deepEqual(idJoi
 for (const s of ['<p id="x">a &lt; b</p>', '<a class="uext" href="https://a.test/" target="_blank" rel="noopener">x</a>', '<a data-sec="1" data-id="y">x</a>', '<img src="data:image/png;base64,AA" alt="">', '<math><mi>x</mi></math>', 'a<br>b<hr/>']) assert.ok(wkPlain(s), s);
 for (const s of ['<img src="x">', '<img src="https://a.test/a.png">', '<p onclick="x">', '<p style="x">', '<a href="' + 'java' + 'script:x">', '<a href=x>', '<script>', '<svg>', '<!--x-->', '<P>', 'a < b', '<p x', '<a href="https://a.test/']) assert.ok(!wkPlain(s), s);
 assert.equal(xEsc('"<&>'), '&quot;&lt;&amp;&gt;');
+// Erase Verbo: every name this version saves under goes, and nothing of the older versions at the same address
+{ const e = readFileSync(new URL('../../erase.js', import.meta.url), 'utf8'), fn = n => new Function(e.match(new RegExp('function ' + n + '\\(.*'))[0] + ' return ' + n)(), key = fn('vbMineKey'), cache = fn('vbMineCache'), page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const names = [...(h + page).matchAll(/(?:local|session)Storage\.setItem\('([^']+)'/g)].map(x => x[1]); assert.ok(names.length > 40); names.forEach(n => assert.ok(key(n), 'Erase Verbo would leave ' + n));
+  ['verbo2.marks.v1', 'verbo2.reader.position.v1', 'verbo.home.v1', 'verbo.tabs.v1', 'verbo-john-pilot-v6', 'verbo-1corinthians-pilot-v5', 'theo.bkpass', 'biblestudy.v1'].forEach(n => assert.ok(!key(n), 'Erase Verbo would take ' + n + ' of an older version'));
+  assert.ok(cache('verbo-v3-shell-x') && cache('verbo-v3-data-v5') && cache('verbo-audio-opq')); ['verbo2-data-v1', 'verbo2-audio', 'verbo-data-v1', 'verbo-meta', 'bs-files', 'verbo-shell-1'].forEach(n => assert.ok(!cache(n), n));
+  [...(h + readFileSync(new URL('../../sw.js', import.meta.url), 'utf8')).matchAll(/caches\.open\('([^']+)'\)/g)].forEach(x => assert.ok(cache(x[1]), x[1])); }
 console.log('PASS: joins and book check');

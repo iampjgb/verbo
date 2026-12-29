@@ -5516,6 +5516,7 @@ class Component extends DCLogic {
     let lb = ''; try { lb = localStorage.getItem('verbo-lastbackup') || ''; } catch (e) {}
     let lp = ''; try { lp = localStorage.getItem('verbo-lastbackup-part') || ''; } catch (e) {} const lbd = lb ? new Date(lb) : null, lpd = lp ? new Date(lp) : null, fmtD = d => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     R.bkLast = (lbd && !isNaN(lbd) ? 'Last full backup: ' + fmtD(lbd) + '.' : 'No full backup yet. Save one now and then, so you can move them to a new phone.') + (lpd && !isNaN(lpd) && (!lbd || lpd > lbd) ? ' A partial backup was saved ' + fmtD(lpd) + '.' : '');
+    Object.assign(R, this.erVals(pl, nn, nh + nb, mvN, lbd && !isNaN(lbd) ? lbd : null, fmtD));
     // About and All updates
     const wnAll = Array.isArray(s.wn) ? s.wn : [], run = s.rv || BUILD, num = (/(\d+)/.exec(String(run).replace(/^v3/, '')) || [])[1] || '';
     const dt = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? ['January','February','March','April','May','June','July','August','September','October','November','December'][+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : ''; };
@@ -7216,7 +7217,18 @@ class Component extends DCLogic {
   depth(){ const s = this.state; return (s.tour ? s.tour : 0) + (s.tab !== 'home' || s.hmAll ? 1 : 0) + s.stack.length + (s.tpDr || s.tpCx ? 1 : 0) + (s.tab==='notes'&&s.dvHistory?1:0) + (s.tab==='notes'&&s.jnFold?1+(this.nfGet(s.nfAt)?this.nfLine(s.nfAt).length:0):0) + (s.calDay ? 1 : 0) + (s.encStep ? 1 : 0) + (s.overlay ? 1 : 0) + ((s.planDr || s.planRem) && !s.overlay && s.stack[s.stack.length-1] === 'plans' ? 1 : 0) + ((s.xBack && !s.overlay && !s.stack.length) ? 1 : 0) + (s.ovFrom && s.overlay ? 1 : 0) + (s.overlay === 'study' && this.stBkOk() ? 1 : 0) + ((s.overlay === 'stedit' || s.overlay === 'qnote' && s.qnRet) ? 1 : 0) + (s.tab === 'library' && s.libMarks && !s.xBack ? 1 : 0); }
   // the sheet or menu on top that has no place of its own in the state's overlay: what a tap beside it would press
   shTop(){ return this.state.overlay || this.state.nedRec ? null : Array.from(document.querySelectorAll('button.scrim,button.ned-mscr')).filter(e => e.offsetHeight && !e.closest('[inert],[aria-hidden="true"]')).pop() || null; }
+  // ---- Erase Verbo: the row at the bottom of Offline and backup, a list of what goes, then a word to type. erase.html does the work, with the app closed
+  erVals(pl, notes, marks, media, last, fmtD){ const s = this.state, on = s.overlay === 'erase', o = { ovErase: on, er1: on && !s.erLast, er2: on && !!s.erLast, erGo: () => this.setState({ overlay: 'erase', erLast: false, erT: '' }) }; if (!on) return o;
+    const mb = new Set(Object.keys(mbIdx()).map(k => { const x = k.split('/'); return x[1] + '/' + x[3] + '/' + x[4]; })).size, own = (s.libUser || []).filter(x => !PRELOAD.some(b => b.id === x.id)).length, vids = this.vdGet().length, mem = (this.mmGet ? this.mmGet() : []).length, late = last ? (s.notes || []).filter(n => (n.updatedAt || 0) > +last).length : 0;
+    o.erL = [['Notes and devotions', notes], ['Highlights and bookmarks', marks], ['Margin Bible chapters', mb], ['Photos, videos and voice notes', media + vids], ['Your own books', own], ['Memory verses', mem]].filter(x => x[1]).map(x => ({ n: x[0], c: String(x[1]) }));
+    o.erAny = o.erL.length > 0; o.erNone = !o.erAny; o.erBk = last ? 'Last full backup: ' + fmtD(last) + '.' + (late ? ' ' + pl(late, 'note') + ' changed since then.' : '') : 'You have no full backup yet.';
+    o.erBack = () => { this.setState({ overlay: null }); this.bkSave(); }; o.erNext = () => this.setState({ erLast: true, erT: '' }); o.erNo = () => this.setState({ overlay: null, erLast: false, erT: '' });
+    o.erT = s.erT || ''; o.erType = e => this.setState({ erT: e.target.value }); const ok = String(s.erT || '').trim().toLowerCase() === 'erase'; o.erOff = !ok; o.erWhat = (notes ? pl(notes, 'note') + ' and everything else in Verbo will be erased from this phone.' : 'Everything in Verbo will be erased from this phone.') + ' Backup files you saved elsewhere stay.' + (navigator.onLine === false ? ' You are offline: you can only start again when you have internet.' : '');
+    o.erDo = () => { if (ok) this.erRun(); }; o.erKey = e => { if (e.key === 'Enter') { e.preventDefault(); o.erDo(); } }; return o; }
+  erRun(){ const v = document.querySelector('.vb'), c = v && getComputedStyle(v), css = {}; if (c) ['--bg', '--surface', '--ink', '--muted', '--primary', '--on-primary', '--control', '--ts'].forEach(k => { const x = c.getPropertyValue(k).trim(); if (x) css[k] = x; });
+    try { sessionStorage.setItem('vb-erase', JSON.stringify({ at: Date.now(), css: css })); } catch (e) { this.toast('Verbo couldn\u2019t start erasing. Close it, open it and try again.'); return; } let w = window; try { if (SIDE === 2) w = window.top; } catch (e) {} w.location.replace(new URL('erase.html', location.href).href); }
   hardBack(){ const s = this.state;
+    if (s.overlay === 'erase' && s.erLast) { this.setState({ erLast: false, erT: '' }); return; }
     if (s.tour) { if (s.tour > 1) this.setState({ tour: s.tour - 1 }); else this.setState({ tour: null }); return; }
     if (this._ark && !s.overlay && this._ark.back()) return;
     if (s.tpDr || s.tpCx) { this.setState({ tpDr: null, tpCx: null }); return; }
@@ -8153,6 +8165,7 @@ class Component extends DCLogic {
     add('Calendar', 'Menu', 'days read streak', pg('calendar'));
     add('Offline and backup', 'Menu', 'download save restore export import storage', pg('offline'));
     add('Backup and restore', 'Menu \u203A Offline and backup', 'export import file', pg('offline'));
+    add('Erase Verbo from this phone', 'Menu \u203A Offline and backup', 'delete remove reset clear everything start over', pg('offline'));
     add('About and sources', 'Menu', 'licenses credits copyright public domain', pg('about'));
     add('Your details', 'Menu', 'name profile life verse greeting preferred bible', () => this.meOpen());
     add('Daily reminder', 'Menu', 'notification notifications alarm calendar remind reading devotion', () => this.rmOpen());
