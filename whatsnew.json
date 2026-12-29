@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-357-credits",
+  "date": "2026-12-29",
+  "title": "Clearer credits",
+  "items": [
+   "About and sources links to each licence, and names every font and book in Verbo",
+   "The notebook has newly drawn leather, linen and paper",
+   "No more lines between the sources"
+  ]
+ },
+ {
   "v": "v3-proto-356-safari",
   "date": "2026-12-29",
   "title": "Checked for iPhone and iPad",
