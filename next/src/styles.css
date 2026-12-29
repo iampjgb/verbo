@@ -1,0 +1,42 @@
+@import "tailwindcss";
+/* The colours are the live app's own (src/gen/app.json), set on <html> by main.tsx. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-ink: var(--ink); --color-ink2: var(--ink2); --color-muted: var(--muted);
+  --color-line: var(--line); --color-control: var(--control); --color-chip: var(--chip); --color-primary: var(--primary); --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent); --color-tint: var(--tint); --color-ok: var(--ok); --color-ok-tint: var(--ok-tint); --color-ref: var(--ref); --color-red: var(--red);
+  --color-bar: var(--bar); --color-on-bar: var(--on-bar); --color-white: #fff; --color-transparent: transparent; --color-current: currentColor;
+  --font-sans: Inter, system-ui, sans-serif; --font-serif: Literata, Georgia, serif;
+  --shadow-1: var(--sh1); --shadow-2: var(--sh2); --shadow-3: var(--sh3); --shadow-p: var(--shp);
+  --ease-out: cubic-bezier(.32, .72, 0, 1);
+}
+@layer base {
+  html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none }
+  html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
+  body { font-family: Inter, system-ui, sans-serif }
+  button { cursor: pointer; text-align: inherit }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+  html[data-theme=eink] body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: url(/grain.png) 0 0/180px; opacity: .6 }
+  html[data-theme=eink] .pic { filter: grayscale(1) contrast(.94) }
+}
+@utility card { background: var(--surface); border-radius: 16px; box-shadow: var(--sh1) }
+@utility btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: .9375rem }
+@utility icb { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: none }
+
+/* the Bible text */
+.verse { padding: 3px 6px; margin: 0 -6px; border-radius: 6px }
+.verse .t { cursor: pointer }
+.verse .n { font: 600 .6em Inter, sans-serif; color: var(--muted); margin-right: 4px; vertical-align: .45em; line-height: 1 }
+.verse .x { position: relative; font: 600 .68em Inter, sans-serif; line-height: 1; vertical-align: .45em; margin-left: 2px; color: var(--ref); text-decoration: underline dotted; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none }
+.verse .x::after { content: ''; position: absolute; width: 44px; height: 44px; left: 50%; top: 50%; transform: translate(-50%, -50%) }
+.verse.flash { animation: flash 2.2s ease-out }
+@keyframes flash { 0%, 55% { background-color: var(--flash) } }
+
+dialog.sheet { position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 540px; max-height: 88dvh; border: 0; padding: 0; background: var(--bg); color: var(--ink); border-radius: 22px 22px 0 0; box-shadow: var(--sh3); overflow: hidden; animation: up .32s cubic-bezier(.32, .72, 0, 1) }
+dialog.sheet[open] { display: flex; flex-direction: column }
+dialog.sheet::backdrop { background: rgba(0, 0, 0, .38); animation: fade .24s }
+dialog.sheet.out { transform: translateY(100%); transition: transform .24s cubic-bezier(.32, .72, 0, 1) }
+dialog.sheet.out::backdrop { opacity: 0; transition: opacity .24s }
+@keyframes up { from { transform: translateY(100%) } }
+@keyframes fade { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; transition-duration: .01ms !important } }

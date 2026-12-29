@@ -1,0 +1,56 @@
+import { useSyncExternalStore } from 'react'
+
+// The trial shares its web address with the live app, so nothing here may use a name of the live app
+// (verbo-, vb-, vb2-, vblock-). Every read and write goes through this file; tests/isolation.py watches the rest.
+const PRE = 'vnext-'
+
+export type Theme = 'eink' | 'paper' | 'white' | 'dark'
+export type Prefs = { theme: Theme; fs: number; font: string; nums: boolean; letters: boolean; red: boolean; ver: string; ts: number }
+export type Place = { b: number; c: number; v: number }
+export type Plan = { id: string; start: string; read: Record<string, string> } | null
+type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plan: Plan }
+
+const first: Shape = {
+  prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1 },
+  place: { b: 42, c: 1, v: 1 },
+  hl: {},
+  plan: null,
+}
+const cache: Partial<Shape> = {}
+const subs = new Set<() => void>()
+let failed = false
+
+function load<K extends keyof Shape>(k: K): Shape[K] {
+  if (!(k in cache)) {
+    let v: Shape[K] = first[k]
+    try {
+      const t = JSON.parse(localStorage.getItem(PRE + k) || 'null')
+      if (t && typeof t === 'object') v = { ...(first[k] as object), ...t } as Shape[K]
+    } catch { /* unreadable: start with the usual values, and leave what is saved until something new is saved */ }
+    cache[k] = v
+  }
+  return cache[k] as Shape[K]
+}
+export const get = load
+export function put<K extends keyof Shape>(k: K, v: Shape[K]) {
+  cache[k] = v
+  try { localStorage.setItem(PRE + k, JSON.stringify(v)); failed = false } catch { failed = true }
+  subs.forEach(f => f())
+}
+export const saveFailed = () => failed
+export function useStore<K extends keyof Shape>(k: K): Shape[K] {
+  return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, () => load(k))
+}
+// another window of the trial saved something
+addEventListener('storage', e => {
+  if (!e.key?.startsWith(PRE)) return
+  delete cache[e.key.slice(PRE.length) as keyof Shape]
+  subs.forEach(f => f())
+})
+
+export async function eraseTrial() {
+  for (const k of Object.keys(localStorage)) if (k.startsWith(PRE)) localStorage.removeItem(k)
+  if ('caches' in window) for (const k of await caches.keys()) if (k.startsWith(PRE)) await caches.delete(k)
+  const here = new URL('./', location.href).href
+  if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === here) await r.unregister()
+}
