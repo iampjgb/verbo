@@ -115,4 +115,5 @@ subprocess.run(['node', str(ROOT / 'tools/ci/unit.mjs')], check=True)
 css = re.sub(r'<script.*?</script>', '', (ROOT / 'index.html').read_text(encoding='utf8') if 'ROOT' in globals() else open('index.html', encoding='utf8').read(), flags=re.S)
 wide = [m.group().strip()[:120] for m in re.finditer(r'[^{};]*\{', css) if re.search(r'[+~]\s*\*', m.group()) and not re.match(r'\s*(\.pvw~\*|:is\(html\[data-ls\] \.ned-page)', m.group()) or re.search(r'(?:^|[\s>])(\w+)\s*\+\s*\1\s*[,{]', m.group()) and re.search(r'span\s*\+\s*span', m.group())]
 assert not wide, ('Use :not(:first-child) or a class, not "+ *", "~ *" or "span + span":', wide)
+assert html.count('<x-dc><script type="text/plain" data-dc-html>\n') == 1 and html.count('\n</script></x-dc>\n') == 1, 'The page template stays plain text (v349): as real elements the browser builds and styles it twice at the start'
 print(f'PASS: {version}; {len(parser.scripts)} inline scripts, SW and support JS, version, manifest, cached shell files and core JSON')
