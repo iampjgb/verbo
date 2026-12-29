@@ -22,3 +22,5 @@ def check(version):
     n = re.match(r'v3-proto-(\d+)-', version)[1]
     for f in ('support', 'app'):
         assert re.findall(rf'{f}\.js\?v=(\d+)', html) == [n], f'index.html must ask for {f}.js?v={n}'
+    code = (ROOT / 'app.js').read_text(encoding='utf-8')
+    assert re.findall(r"const APP_V = '(\d+)'", code) == [n], f"app.js must say APP_V = '{n}'"

@@ -69,4 +69,15 @@ console.log('PASS: joins and book check');
   assert.equal(T(J(n('from a backup', 5), n('reworded', 9), { a: 5 })), 'reworded', 'not changed here since the last restore');
   assert.equal(T(J(n('changed here', 6), n('reworded', 9), { a: 5 })), 'changed here|reworded', 'changed here since');
   r = J(n('newer', 9), n('older', 5)); assert.equal(T(r), 'newer'); assert.equal(r.older.length, 1); assert.equal(J(n('same', 5), n('same', 5)).older.length, 0);
+  // the same time on both: neither is newer, both stay, also after a second restore; one that holds all of the other is enough
+  r = J(n('mine', 5), n('there', 5)); assert.equal(T(r), 'mine|there'); assert.equal(r.out[0].body, 'mine'); assert.equal(T(bkJoinNotes(r.out, [n('there', 5)], { a: 5 })), 'mine|there', 'a second time adds nothing');
+  assert.equal(T(J(n('Grace', 5), n('Grace and peace', 5))), 'Grace and peace'); assert.equal(T(J(n('Grace and peace', 5), n('Grace', 5))), 'Grace and peace');
+  const g = id => ({ ...n('x', 5), html: '<p>x</p><figure data-file="' + id + '"></figure>' }); r = J(g('f'), g('f-b1')); assert.equal(r.out.length, 2, 'a photo that differs stays with a note of its own'); assert.equal(J(g('f'), g('f')).out.length, 1);
+  // the same word twice: bold on the second is not bold on the first
+  const h = (html, t, x) => ({ id: 'a', title: 'A', html, body: html.replace(/<[^>]*>/g, ''), createdAt: 1, updatedAt: t, ...x }), H = r => r.out.map(x => x.html).sort().join('|'), p0 = '<p>one one</p>', p1 = '<p><b>one</b> one</p>', p2 = '<p>one <b>one</b></p>';
+  assert.equal(H(ntJoin([h(p0, 1)], [h(p2, 3)], [h(p1, 2)])), [p1, p2].sort().join('|'), 'bold in two places: both stay');
+  r = ntJoin([h(p1, 1)], [h(p1, 3, { tags: ['x'] })], [h(p2, 2)]); assert.equal(H(r), p2, 'moved bold stays'); assert.deepEqual(r.out[0].tags, ['x']);
+  const l = i => '<ul>' + [0, 1].map(k => '<li' + (k === i ? ' data-done="1"' : '') + '>pray</li>').join('') + '</ul>'; assert.equal(ntJoin([h(l(9), 1)], [h(l(0), 3)], [h(l(1), 2)]).out.length, 2, 'ticks on two equal lines');
+  assert.equal(ntJoin([h(p0, 1)], [h('<p>So, one&nbsp;<b>one</b> more</p>', 3)], [h('<p>one <b>one</b></p>', 2)]).out.length, 2, 'the space differs in the text, so both stay');
+  assert.equal(ntJoin([h(p0, 1)], [h('<p>So, one <b>one</b> more</p>', 3)], [h(p2, 2)]).out.length, 1, 'all of it is in there, further on');
   console.log('PASS: notes from a backup'); }

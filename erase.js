@@ -23,7 +23,8 @@
   const askSw = (w, type, ms) => Promise.race([wait(ms).then(() => null), new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data); w.postMessage({ type: type }, [c.port2]); })]);
   const regs = async () => { if (!navigator.serviceWorker) return []; const here = new URL('./', location.href).href; return (await navigator.serviceWorker.getRegistrations()).filter(r => r.scope === here); };
   // windows of Verbo still open. This version leaves by itself; one from before v353 doesn't know about erasing and could save its notes back
-  async function others() { let n = 0; for (const r of await regs()) if (r.active) n = Math.max(n, +(await askSw(r.active, 'who', 1500)) || 0); return n; }
+  // null = no answer, so nobody knows. That is not the same as none
+  async function others() { let n = 0, no = false; for (const r of await regs()) if (r.active) { const a = await askSw(r.active, 'who', 2500); if (typeof a === 'number') n = Math.max(n, a); else no = true; } return n || (no ? null : 0); }
   async function once() {
     // the worker first, or it goes on saving files. It stays, because it keeps nothing of its own, and taking it away while another window is open left the next start without an offline copy
     for (const r of await regs()) for (const w of [r.installing, r.waiting, r.active]) if (w) await askSw(w, 'gone', 1500);
@@ -36,9 +37,9 @@
     let n = keys(localStorage).filter(k => vbMineKey(k) && k !== GONE).length; if (await dbThere()) n += await base(count);
     if (window.caches) n += (await caches.keys()).filter(vbMineCache).length; return n;
   }
-  const done = () => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const done = any => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     say('Verbo is erased', 'Your notes, books and settings are gone from ' + (ios ? 'this app' : 'this phone') + '. Backup files you saved elsewhere are still there.' + (ios ? ' If you also used Verbo in Safari, or added it to your Home Screen, erase it there too.' : ''),
-      'To remove Verbo itself, delete its icon from your Home Screen. To use it again, start again here. That needs internet.', 'Start again', open); $('t').focus(); };
+      (any === true ? 'If another Verbo window is still open, close it now. ' : '') + 'To remove Verbo itself, delete its icon from your Home Screen. To use it again, start again here. That needs internet.', 'Start again', open); $('t').focus(); };
   let tries = 0;
   async function run(any) {
     say('Erasing Verbo', 'Keep this page open for a moment.');
@@ -47,14 +48,14 @@
       // other windows of Verbo hear this, stop saving and leave
       localStorage.setItem(GONE, String(Date.now())); await wait(700);
       // nothing is touched while an older window is open. After a second try the person may go on: a window that hangs can't always be found
-      let n = any === true ? 0 : await others(); for (let i = 0; i < 6 && n; i++) { await wait(500); n = await others(); }
-      if (n) { localStorage.removeItem(GONE); tries++; const more = tries > 1; say('Close your other Verbo windows', 'An older Verbo window is still open. It could save your notes back after they are erased. Nothing was erased yet.', more ? 'If you can\u2019t find it, close your browser completely and open Verbo again. You can also erase anyway.' : 'Close every other tab or window with Verbo, then try again.', more ? 'Erase anyway' : 'Try again', () => run(more)); $('t').focus(); return; }
+      let n = any === true ? 0 : await others(); for (let i = 0; i < (n === null ? 1 : 6) && n !== 0; i++) { await wait(500); n = await others(); }
+      if (n !== 0) { localStorage.removeItem(GONE); tries++; const more = tries > 1; say('Close your other Verbo windows', (n === null ? 'Verbo couldn\u2019t check if another window is open. One that is open' : 'An older Verbo window is still open. It') + ' could save your notes back after they are erased. Nothing was erased yet.', more ? 'If you can\u2019t find it, close your browser completely and open Verbo again. You can also erase anyway.' : 'Close every other tab or window with Verbo, then try again.', more ? 'Erase anyway' : 'Try again', () => run(more)); $('t').focus(); return; }
       // a download that was on its way may still put a file down, so it looks again until nothing is there
       for (let i = 0; i < 5 && bad; i++) { await once(); await wait(i ? 900 : 500); bad = (await left()) > 0; }
       localStorage.setItem(GONE, String(Date.now()));
     } catch (e) { bad = true; }
     if (bad) { say('Not everything was erased', 'Something is still saved on this phone. Close other Verbo windows, then try again.', '', 'Try again', () => run(any)); $('t').focus(); return; }
-    try { sessionStorage.removeItem(ASK); } catch (e) {} done();
+    try { sessionStorage.removeItem(ASK); } catch (e) {} done(any);
   }
   // only when the person just asked for it in the app; opening this page by its address erases nothing
   if (ask && Math.abs(Date.now() - ask.at) < 300000) run();
