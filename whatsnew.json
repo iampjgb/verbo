@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-355-restore",
+  "date": "2026-12-29",
+  "title": "Safer backups between iPhone and iPad",
+  "items": [
+   "Photos, videos and files restored from a large backup now stay right on iPhone and iPad after Verbo is opened again",
+   "If a photo or video stopped opening after an earlier restore, restore the same backup again to bring it back",
+   "A note changed on both devices keeps both versions after a restore, side by side",
+   "After a restore, Verbo tells you when it kept your newer version of a note"
+  ]
+ },
+ {
   "v": "v3-proto-354-fixes",
   "date": "2026-12-29",
   "title": "Safer notes, restores and erasing",

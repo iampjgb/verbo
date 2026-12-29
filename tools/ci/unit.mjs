@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const h = readFileSync(new URL('../../app.js', import.meta.url), 'utf8');
 const cut = (a, b) => { const i = h.indexOf(a), j = h.indexOf(b, i); assert.ok(i > 0 && j > i, 'not found: ' + a); return h.slice(i, j); };
-const { idJoin, ntJoin, rdJoin, wkPlain, xEsc } = new Function(cut('const jEq =', 'function libClean(') + cut('const WK_TAG =', 'function wkHtml(') + cut('function uEsc(', '\n') + '\n' + cut('function xEsc(', '\n') + '\nreturn { idJoin, ntJoin, rdJoin, wkPlain, xEsc };')();
+const { bkJoinNotes, idJoin, ntJoin, rdJoin, wkPlain, xEsc } = new Function(cut('function bkJoinMeta(', 'const bkFull') + cut('const jEq =', 'function libClean(') + cut('const WK_TAG =', 'function wkHtml(') + cut('function uEsc(', '\n') + '\n' + cut('function xEsc(', '\n') + '\nreturn { bkJoinNotes, idJoin, ntJoin, rdJoin, wkPlain, xEsc };')();
 // two windows
 const was = { hl: { a: 1, b: 1 }, tagList: ['x'], fs: 18, book: 'John', ch: 3, v: 1 };
 assert.deepEqual(rdJoin(was, { ...was, ch: 4 }, { ...was, hl: { a: 1, b: 1, c: 2 }, fs: 20 }), { ...was, ch: 4, hl: { a: 1, b: 1, c: 2 }, fs: 20 }, 'a turned page keeps the other window\u2019s highlight');
@@ -61,3 +61,12 @@ assert.equal(xEsc('"<&>'), '&quot;&lt;&amp;&gt;');
   assert.ok(cache('verbo-v3-shell-x') && cache('verbo-v3-data-v5') && cache('verbo-audio-opq')); ['verbo2-data-v1', 'verbo2-audio', 'verbo-data-v1', 'verbo-meta', 'bs-files', 'verbo-shell-1'].forEach(n => assert.ok(!cache(n), n));
   [...(h + readFileSync(new URL('../../sw.js', import.meta.url), 'utf8')).matchAll(/caches\.open\('([^']+)'\)/g)].forEach(x => assert.ok(cache(x[1]), x[1])); }
 console.log('PASS: joins and book check');
+{ // notes from a backup: nothing written on either device is lost, and a note that only came from a backup is simply brought up to date
+  const n = (body, t) => ({ id: 'a', title: 'A', html: '<p>' + body + '</p>', body, createdAt: 1, updatedAt: t }), J = (c, i, s) => bkJoinNotes([c], [i], s), T = r => r.out.map(x => x.body).sort().join('|');
+  let r = J(n('mine', 5), n('there', 9)); assert.equal(T(r), 'mine|there'); assert.equal(r.out[0].body, 'there'); assert.equal(r.copies.length, 1);
+  assert.equal(T(bkJoinNotes(r.out, [n('there', 9)], {})), 'mine|there', 'a second time adds nothing');
+  assert.equal(T(J(n('Grace', 5), n('Grace and peace', 9))), 'Grace and peace', 'all of it is in the newer one');
+  assert.equal(T(J(n('from a backup', 5), n('reworded', 9), { a: 5 })), 'reworded', 'not changed here since the last restore');
+  assert.equal(T(J(n('changed here', 6), n('reworded', 9), { a: 5 })), 'changed here|reworded', 'changed here since');
+  r = J(n('newer', 9), n('older', 5)); assert.equal(T(r), 'newer'); assert.equal(r.older.length, 1); assert.equal(J(n('same', 5), n('same', 5)).older.length, 0);
+  console.log('PASS: notes from a backup'); }
