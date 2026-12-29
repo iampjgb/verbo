@@ -2,6 +2,18 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-359-bound",
+  "date": "2026-12-29",
+  "title": "Notes and restores, second round",
+  "items": [
+   "Fixed a rare freeze with a note that held only invisible characters",
+   "Restoring a second, newer backup keeps the version you wrote on this device",
+   "When a backup has the same note with other tags, the tags of both are kept, and a different title is shown to you",
+   "If a restore can't put your settings back, Verbo says so and does it the next time it opens",
+   "Verbo waits instead of opening with two versions mixed"
+  ]
+ },
+ {
   "v": "v3-proto-358-merge",
   "date": "2026-12-29",
   "title": "Safer notes and restores",

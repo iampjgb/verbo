@@ -1,6 +1,7 @@
 // Small tests of the parts that keep data safe, taken straight from app.js. No browser and no network.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 const h = readFileSync(new URL('../../app.js', import.meta.url), 'utf8');
 const cut = (a, b) => { const i = h.indexOf(a), j = h.indexOf(b, i); assert.ok(i > 0 && j > i, 'not found: ' + a); return h.slice(i, j); };
 const { bkJoinNotes, idJoin, ntJoin, rdJoin, wkPlain, xEsc } = new Function(cut('function bkJoinMeta(', 'const bkFull') + cut('const jEq =', 'function libClean(') + cut('const WK_TAG =', 'function wkHtml(') + cut('function uEsc(', '\n') + '\n' + cut('function xEsc(', '\n') + '\nreturn { bkJoinNotes, idJoin, ntJoin, rdJoin, wkPlain, xEsc };')();
@@ -81,3 +82,26 @@ console.log('PASS: joins and book check');
   assert.equal(ntJoin([h(p0, 1)], [h('<p>So, one&nbsp;<b>one</b> more</p>', 3)], [h('<p>one <b>one</b></p>', 2)]).out.length, 2, 'the space differs in the text, so both stay');
   assert.equal(ntJoin([h(p0, 1)], [h('<p>So, one <b>one</b> more</p>', 3)], [h(p2, 2)]).out.length, 1, 'all of it is in there, further on');
   console.log('PASS: notes from a backup'); }
+{ // comparing notes always ends, whatever is in them. It runs with a clock beside it, because a loop without an end would hang this test too (v358 had one)
+  const src = cut('function bkLocal(', 'const bkFull') + cut('const jEq =', 'const RD_MAPS'), ctx = vm.createContext({ assert, console, TextEncoder });
+  const run = (code, ms) => vm.runInContext('(() => {' + src + code + '})()', ctx, { timeout: ms || 20000 });
+  run(`const N = (html, body) => ({ id: 'a', title: 'A', html, body, createdAt: 1, updatedAt: 2 }), F = '<figure class="ndraw">x</figure>';
+    for (const e of ['&#160;', '&#xA0;', '&nbsp;', '\u200b', '\u2060', '\ufeff', '&#8203;', '&shy;', ' ', '', '<br>']) for (const w of ['<b>' + e + '</b>', '<ul><li data-done="1">' + e + '</li></ul>', '<h2><i>' + e + '</i></h2>']) {
+      assert.equal(ntFmt(N(w, '')).length, 0, 'nothing to see is no formatting: ' + escape(w)); assert.equal(ntIn(N(F + w, ''), N(F + '<p>x</p>', 'x')), true); assert.equal(ntIn(N('<p>x</p>', 'x'), N(w, '')), false); assert.equal(ntFmt(N('<b>one' + e.replace('<br>', '') + '</b>', 'one'))[0].replace(/ /g, ''), '0|<b>one</>'); }`);
+  run(`let sd = 7; const R = n => (sd = (sd * 48271) % 2147483647) % n, W = ['one', 'one', 'a', 'pray', '\u200b', '&nbsp;', '&#160;', '&#8203;', '&amp;', '', ' ', '\u05d0\u05b8', 'x&lt;y', '\ud83d\ude4f', '<', '&'], T = ['b', 'i', 'u', 'mark class="c1"', 'h2', 'blockquote', 'p', 'div', 'span', 'li', 'li data-done="1"', 'ul', 'section'];
+    const piece = d => { let o = ''; for (let i = R(5); i >= 0; i--) { const g = T[R(T.length)]; o += R(3) && d < 4 ? '<' + g + '>' + piece(d + 1) + (R(12) ? '</' + g.split(' ')[0] + '>' : '') : W[R(W.length)]; } return o; }, note = h => ({ id: 'a', title: 'A', html: h, body: h.replace(/<[^>]*>/g, ''), createdAt: 1, updatedAt: 2 });
+    let yes = 0; for (let k = 0; k < 20000; k++) { const a = note(piece(0)), b = note(piece(0)), c = note('<p>before </p>' + a.html + '<p> after</p>'); assert.ok(ntIn(a, a), a.html); if (/<\\/[a-z0-9]+>$/.test(a.html) && ntPos(note(a.html + '|')).f.length === ntPos(a).f.length && a.html.split('<').length % 2) { assert.ok(ntIn(a, c), a.html); yes++; } ntIn(a, b); ntIn(b, a); }
+    assert.ok(yes > 2000, 'enough of them say yes: ' + yes);`);
+  // long notes with the same line many times stay quick
+  run(`const N = h => ({ id: 'a', html: h, body: h.replace(/<[^>]*>/g, '') }), a = N('<p>aaaa</p>'.repeat(20000) + '<b>a</b>'), b = N('<p>aaaa</p>'.repeat(40000)), c = N('<ul><li>a</li></ul>'.repeat(4000)), d = N('<ul><li>a</li></ul>'.repeat(8000) + '<p>b</p>'); assert.equal(ntIn(a, b), false); assert.equal(ntIn(c, d), true); assert.equal(ntIn(c, N('<ul><li>a</li></ul>'.repeat(3999) + 'a')), false);`, 8000);
+  // restores one after another: the version written here is never replaced without a copy
+  run(`const n = (body, t, x) => ({ id: 'a', title: 'A', html: '<p>' + body + '</p>', body, createdAt: 1, updatedAt: t, ...x }), dev = () => { let notes, seen; return { set: v => { notes = [v]; }, put: (...inc) => { const r = bkJoinNotes(notes, inc, seen); seen = bkSeenJoin(seen, inc, r.out); notes = r.out; return r; }, all: () => notes.map(x => x.body).sort().join('|') }; };
+    let D = dev(); D.set(n('local', 2)); D.put(n('remote', 2)); assert.equal(D.all(), 'local|remote'); D.put(n('revised', 3)); assert.equal(D.all(), 'local|remote|revised', 'a newer backup after one with the same time'); D.put(n('revised', 3)); D.put(n('remote', 2)); assert.equal(D.all(), 'local|remote|revised', 'again adds nothing');
+    D = dev(); D.set(n('mine', 5)); D.put(n('old', 3)); D.put(n('new', 9)); assert.equal(D.all(), 'mine|new', 'an older backup first');
+    D = dev(); D.set(n('first', 2)); D.put(n('second', 4)); assert.equal(D.all(), 'first|second'); D.put(n('third', 6)); assert.equal(D.all(), 'first|third', 'what only came from a backup is brought up to date');
+    D = dev(); D.set(n('x', 2, { title: 'Mine', tags: ['l', 'b'] })); let r = D.put(n('x', 2, { title: 'Theirs', tags: ['b', 'r'] })); assert.deepEqual([r.out.length, r.out[0].title, r.out[0].tags.join()], [1, 'Mine', 'l,b,r']); assert.equal(r.titles[0].off, 'Theirs'); r = D.put(n('x', 2, { title: 'Mine', tags: ['b', 'r'] })); assert.deepEqual([r.out[0].tags.join(), r.titles.length], ['l,b,r', 0]);
+    r = D.put(n('x and y', 2, { title: 'Mine', tags: ['z'] })); assert.deepEqual([r.out[0].body, r.out[0].tags.join()], ['x and y', 'z,l,b,r']);`);
+  // settings put back: what can't be is named, and a second try helps when room comes free
+  run(`const room = (m, max) => ({ getItem: k => k in m ? m[k] : null, removeItem(k) { delete m[k]; }, setItem(k, v) { const o = { ...m, [k]: v }; if (Object.values(o).join('').length > max()) throw new Error('full'); m[k] = v; } }); let max = 99, m = { a: 'old!' }, L = bkLocal(room(m, () => max));
+    L.put('b', 'xxxx'); L.put('a', 'n'); max = 6; assert.equal(L.undo().length, 0); assert.deepEqual({ ...m }, { a: 'old!' }); max = 99; L.put('a', 'n'); max = 2; let q = L.undo(); assert.deepEqual(q.map(x => [...x]), [['a', 'old!', 'n']]); assert.equal(m.a, 'n'); max = 99; assert.equal(L.undo().length, 0); assert.equal(m.a, 'old!'); L.put('a', 'n'); m.a = 'changed since'; assert.equal(L.undo().length, 0); assert.equal(m.a, 'changed since');`);
+  console.log('PASS: odd notes, restores in a row, settings put back'); }
