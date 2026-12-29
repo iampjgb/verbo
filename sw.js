@@ -1,5 +1,5 @@
 /* Verbo service worker: the app opens offline, and Bible text you have read stays available. */
-const VERSION = "617bc5dc8a";
+const VERSION = "old20261229";
 const SHELL = "verbo-shell-" + VERSION;
 const DATA = "verbo-data-v1";      // Bible and library files: kept across app updates
 const FONTS = "verbo-fonts-v1";
@@ -7,6 +7,7 @@ const FONTS = "verbo-fonts-v1";
 const SHELL_FILES = [
   "./",
   "./index.html",
+  "./old.html", // the first Verbo itself; index.html only opens the new one
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -20,6 +21,7 @@ const CORE_DATA = ["bible/titles/ceb.json", "bible/titles/syr.json", "bible/titl
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
+    self.skipWaiting(); // the copy before this one knows only index.html, and would show it in place of old.html offline
     const shell = await caches.open(SHELL);
     await shell.addAll(SHELL_FILES);
     const data = await caches.open(DATA);
@@ -88,19 +90,21 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // the new Verbo at /v2/ has its own offline worker
-  if (url.pathname.includes("/v2/")) return;
+  // the new Verbo at /v3/ has its own offline worker
+  if (/\/v[23]\//.test(url.pathname)) return;
 
   // the page itself: newest when online, saved copy when offline
   if (req.mode === "navigate") {
+    const page = /\/old\.html$/.test(url.pathname) ? "./old.html" : /(\/|\/index\.html)$/.test(url.pathname) && !/\/widget\//.test(url.pathname) ? "./index.html" : null;
+    if (!page) return;
     e.respondWith((async () => {
       try {
         // always ask the server (a quick "has it changed?" check), so a new version shows on the next open
         const res = await fetch(req, { cache: "no-cache" });
-        const c = await caches.open(SHELL); c.put("./index.html", res.clone());
+        if (res.ok) { const c = await caches.open(SHELL); c.put(page, res.clone()); }
         return res;
       } catch (_) {
-        return (await caches.match("./index.html", { ignoreSearch: true })) || (await caches.match("./"));
+        return (await caches.match(page, { ignoreSearch: true })) || Response.error();
       }
     })());
     return;

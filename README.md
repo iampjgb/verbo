@@ -10,7 +10,8 @@ Open the site address on any device:
 Bible texts save to the device automatically. Extra study sets (Hebrew and Greek, commentaries, maps) can be saved in **Settings → Offline library**.
 
 ## What's here
-- `index.html`: the whole app
+- `index.html`: opens the new Verbo (`/v3/`, branch `v3`); people with notes in the old app get a choice first
+- `old.html`: the whole old app
 - `bible/`: Bible texts and study data
 - `manifest.webmanifest`, `sw.js`, `icons/`, `screens/`: what makes it installable and offline
 - `offline-packs.json`: the study sets offered for offline use
