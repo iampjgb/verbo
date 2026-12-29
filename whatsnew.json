@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-360-speed",
+  "date": "2026-12-29",
+  "title": "Faster",
+  "items": [
+   "The first visit downloads less, and shows Home before it saves the rest for offline",
+   "With thousands of notes, every page and Search answer much sooner"
+  ]
+ },
+ {
   "v": "v3-proto-359-bound",
   "date": "2026-12-29",
   "title": "Notes and restores, second round",

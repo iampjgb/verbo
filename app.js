@@ -2,7 +2,7 @@
 // Both files must come from the same version: index.html asks for app.js?v=<version number>.
 // APP_V is that number. When the page asked for another one, the page is an older copy: it is fetched and loaded again, twice at most.
 // If that doesn't help, Verbo doesn't start with two versions mixed: it says so and stops here, so nothing is read or written
-(function () { const APP_V = '359', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
+(function () { const APP_V = '360', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
   const again = () => { const go = () => location.reload(); Promise.race([fetch(location.pathname, { cache: 'reload' }), new Promise(r => setTimeout(r, 6000))]).then(go, go); };
   let n = 9; try { const m = JSON.parse(sessionStorage.getItem('vb-mix') || '{}') || {}; n = Date.now() - (+m.at || 0) < 60000 ? +m.n || 0 : 0; sessionStorage.setItem('vb-mix', JSON.stringify({ at: Date.now(), n: n + 1 })); } catch (x) { n = 9; }
   if (n < 2) again(); else {
@@ -1572,6 +1572,8 @@ const SRCS = [
 
 // ---------- notes: quick verse notes and devotions ----------
 // A devotion is a journal entry (Journal tab). A note on a verse or a book page is a reader note (Library, Your notes and marks).
+// the devotions among the notes, worked out once for each list of notes; don't change the list it gives
+const DEV_L = new WeakMap(), devsOf = L => { if (!L) return []; let d = DEV_L.get(L); if (!d) DEV_L.set(L, d = L.filter(isDevN)); return d; };
 function isDevN(n){ return !!n && (n.kind === 'dev' || (!n.kind && !n.work && !n.ref)); }
 function qnPlain(n){ const x = String((n && n.html) || ''); return !x || /^(<p>([^<]|<br>)*<\/p>)*$/.test(x); }
 // Bible audio: BSB recording (public domain), one MP3 per chapter on openbible.com; verse times in data/audio/{h|s|g}{book}.json, one set for each reader, measured from the recordings themselves (build/audio_align)
@@ -6445,7 +6447,7 @@ class Component extends DCLogic {
       qnTagBlur: e => this.qnTagAdd(e.target.value) });
     if (s.overlay === 'qnote') R.closeOverlay = () => this.qnClose(false);
     // Journal tab: devotions and notes in one list (s.jnTab all, dv, nt); s.dvHistory is its calendar
-    const dv = notes.filter(isDevN), V = votdAt(0), today = new Date(); today.setHours(0, 0, 0, 0);
+    const dv = devsOf(notes), V = votdAt(0), today = new Date(); today.setHours(0, 0, 0, 0);
     const when = x => { const t = x.date || x.createdAt || x.updatedAt; return t ? new Date(t) : null; };
     const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1); const todays = dv.filter(x => { const d = when(x); return d && d >= today && d < tomorrow; }); const tdv = todays.find(x=>!x.completedAt) || todays[0], vdv = todays.find(x => x.ref === V.ref && !x.completedAt) || todays.find(x => x.ref === V.ref); const history = !!s.dvHistory, jt = s.jnTab || 'all', jq = s.jnSOn ? String(s.jnQ || '').trim().toLowerCase() : '';
     const methods = []; dv.forEach(x => { const m = x.method || 'Blank'; if (methods.indexOf(m) < 0) methods.push(m); });
@@ -6482,7 +6484,7 @@ class Component extends DCLogic {
           dvEmptyTpl:!!q&&!choices.length,dvShowAllTpl:!q&&!s.dvTplAll&&all.length>choices.length+favs.length,dvAllTpl:()=>this.setState({dvTplAll:true}),dvAllLbl:'See all '+all.length+' templates'};
       })() });
     // Library: your notes and marks
-    const rn = notes.filter(x => !isDevN(x)).length, nh = Object.keys(s.hl || {}).length, nb = Object.keys(s.marks || {}).length;
+    const rn = notes.length - devsOf(notes).length, nh = Object.keys(s.hl || {}).length, nb = Object.keys(s.marks || {}).length;
     Object.assign(R, { isMarks: s.tab === 'library' && !!s.libMarks, isLibrary: s.tab === 'library' && !s.libMarks,
       openMarks: () => this.setState({ libMarks: true }), 
       marksSub: [rn + (rn === 1 ? ' note' : ' notes'), nh + (nh === 1 ? ' highlight' : ' highlights'), nb + (nb === 1 ? ' bookmark' : ' bookmarks')].join(' \u00B7 ') });
@@ -6612,8 +6614,9 @@ class Component extends DCLogic {
       votdPin: () => { if (has('votd')) { this.setState({ overlay: 'widgets' }); return; } this.wSave([{ id: 'votd', size: 'w' }].concat(this.state.wlist || [])); this.setState({ overlay: null }); this.toast('Added to Explore'); }
     });
     const pick = b => () => { try { localStorage.setItem('verbo-votdbg', b); } catch (e) {} this.setState({ votdBg: b }); };
-    R.vbgScenes = Object.keys(SH_SC).map(k => ({ name: SH_SC[k][0], url: this.shTile('s:' + k), on: bg === 's:' + k ? 'true' : 'false', cls: '', pick: pick('s:' + k) }));
-    R.vbgColors = Object.keys(SH_CO).map(k => ({ name: SH_CO[k][0], url: this.shTile('c:' + k), on: bg === 'c:' + k ? 'true' : 'false', cls: SH_CO[k][3] ? 'lt' : '', pick: pick('c:' + k) }));
+    const vbgOn = s.overlay === 'votdbg'; // these little pictures are painted when their drawer opens, not at the start
+    R.vbgScenes = !vbgOn ? [] : Object.keys(SH_SC).map(k => ({ name: SH_SC[k][0], url: this.shTile('s:' + k), on: bg === 's:' + k ? 'true' : 'false', cls: '', pick: pick('s:' + k) }));
+    R.vbgColors = !vbgOn ? [] : Object.keys(SH_CO).map(k => ({ name: SH_CO[k][0], url: this.shTile('c:' + k), on: bg === 'c:' + k ? 'true' : 'false', cls: SH_CO[k][3] ? 'lt' : '', pick: pick('c:' + k) }));
     // continue reading
     const cv = this._rdKey === s.book + s.ch ? (this._rdV || 1) : 1, cn = (chapOf(s.ver || 'BSB', s.book, s.ch) || []).length, cp = cn ? Math.max(2, Math.round(cv / cn * 100)) : 0;
     R.contSub2 = 'Verse ' + cv + ' \u00B7 ' + (s.ver === 'KJV' ? 'King James Version' : s.ver === 'WEB' ? 'World English Bible' : s.ver === 'ADB' ? 'Ang Dating Biblia' : s.ver === 'ASD' ? 'Ang Salita ng Diyos' : BKN[s.ver] ? VERS[s.ver].name : s.ver === 'BSB' || !s.ver ? 'Berean Standard Bible' : s.ver);
@@ -6689,7 +6692,7 @@ class Component extends DCLogic {
       if (R.hmNew && cn) R.hmContSub = R.hmContSub.replace(/^Verse \d+ of \d+/, cn + ' verses');
       R.hmPlanSub = pst ? pst.def.name + ' \u00B7 day ' + (pst.idx + 1) : ''; R.hmHasPlanSub = !!R.hmPlanSub;
       // Today row
-      const tdl = HM.today, dvl = (s.notes || []).filter(isDevN), t0 = new Date(); t0.setHours(0, 0, 0, 0); const t1 = new Date(t0); t1.setDate(t0.getDate() + 1);
+      const tdl = HM.today, dvl = devsOf(s.notes), t0 = new Date(); t0.setHours(0, 0, 0, 0); const t1 = new Date(t0); t1.setDate(t0.getDate() + 1);
       const tday = dvl.filter(x => { const d = x.createdAt || x.updatedAt ? new Date(x.createdAt || x.updatedAt) : null; return d && d >= t0 && d < t1; }), tdv = tday.find(x => !x.completedAt) || tday[0];
       R.hmTdVotd = tdl.indexOf('votd') >= 0;
       // Home quote text has a guaranteed contrast floor over any background pixel.
@@ -10998,25 +11001,6 @@ class Component extends DCLogic {
     const refV = ref ? (ref.v || 1) : 1;
     const SUP = '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079', sup = n => String(n).replace(/\d/g, d => SUP[+d]);
     const refCardText = (r, has) => { if (!r || !has || r.heb) return { text: '' }; const a = (src()[r.book] || {})[String(r.ch)] || []; const v1 = r.v || 1, v2 = r.v ? (r.ch2 ? a.length : (r.v2 || r.v)) : v1, end = Math.min(v2, v1 + 11, a.length), parts = []; for (let v = v1; v <= end; v++) { const x = verseText(r.book, r.ch, v); if (x) parts.push(end > v1 ? sup(v) + '\u2009' + x : x); } return { text: parts.join(' '), cut: v2 > end }; };
-    const wordHits = [];
-    if (ql.length >= 2 && !ref) {
-      const gl = {}; Object.keys(D.words).forEach(k => D.words[k].forEach(w => { gl[w[3]] = (w[5] || '').toLowerCase(); }));
-      const scored = [];
-      Object.keys(D.strongs).forEach(k => { const e = D.strongs[k]; const re = new RegExp('\\b' + ql.replace(/[^a-z0-9]/g,''));
-        let sc = -1;
-        if ((gl[k] || '').indexOf(ql) === 0) sc = 0; else if (re.test((gl[k] || ''))) sc = 1; else if (re.test(e.kjv.toLowerCase())) sc = 2; else if (re.test((e.def + ' ' + e.tr + ' ' + e.lemma).toLowerCase())) sc = 3;
-        if (sc >= 0) scored.push([sc, k]); });
-      scored.sort((a, b) => a[0] - b[0]).slice(0,4).forEach(p => { const k = p[1], e = D.strongs[k]; wordHits.push({ lemma:e.lemma, tr:e.tr, def:e.def, s:k, open: () => this.push('lexicon', {lexS:k}) }); });
-    }
-    const verseHits = [];
-    if (false) {
-      needAll(CUR); const T = src(); Object.keys(T).forEach(b => { const bi = bookInfo(b); if (s.sFilter !== 'all' && bi[2] !== s.sFilter) return;
-        Object.keys(T[b]).forEach(c => T[b][c].forEach((t, i) => { if (verseHits.length < 6 && t.toLowerCase().indexOf(ql) >= 0) verseHits.push({ ref: b + ' ' + c + ':' + (i+1), t:t, open: () => this.openPassage(b, parseInt(c,10), i+1) }); })); });
-    }
-    const peopleHits = (ql.length >= 2 && !ref) ? Object.keys(D.facts).filter(id => D.facts[id].name.toLowerCase().indexOf(ql) >= 0).slice(0,3).map(id => ({ name:D.facts[id].name, kind:D.facts[id].kind, open: () => this.push('profile', {profId:id}) })) : [];
-    const bookHits = []; if (ql.length >= 2 && !ref) { (s.libUser || []).forEach(it => { const w = WORKS[it.id]; if (!w) return; let k = 0; for (const i of w.order) { const t = w.secs[i].txt, tl = t.toLowerCase(); let p = tl.indexOf(ql), nn = 0; while (p >= 0 && k < 4 && bookHits.length < 20) { const pp = p, n1 = nn; bookHits.push({ title: w.title, sub: w.secs[i].title, pre: (pp > 40 ? '…' : '') + unJoin(t.slice(Math.max(0, pp - 40), pp)), hit: t.slice(pp, pp + ql.length), post: unJoin(t.slice(pp + ql.length, pp + ql.length + 60)) + '…', bg: it.cover ? "url('" + it.cover + "') center/cover" : genBg(it.title, it.type), open: () => this.openWork(it.id, i, null, t.slice(pp, pp + ql.length), n1) }); k++; nn++; p = tl.indexOf(ql, p + ql.length); } if (k >= 4) break; } }); }
-    const noteHits = (ql.length >= 2 && !ref) ? s.notes.filter(n => ((n.title || '') + ' ' + (n.body || '') + ' ' + (n.quote || '') + ' ' + hwSay(n)).toLowerCase().indexOf(ql) >= 0).slice(0, 6).map(n => ({ title: n.title, sub: n.ref || 'Note', open: () => this.push('note', { edit: Object.assign({}, n) }) })) : [];
-    const libHits = (ql.length >= 2 && !ref) ? LIB.filter(l => l.title.toLowerCase().indexOf(ql) >= 0).map(l => ({ title:l.title, sub:l.sub, open: () => this.setState({overlay:'libItem', libItem:l.id}) })) : [];
     const sChips = [['all','All'],['ot','Old Testament'],['nt','New Testament']].map(t => ({ name:t[1], cls: s.sFilter === t[0] ? 'chip on' : 'chip', pressed: s.sFilter === t[0] ? 'true':'false', pick: () => this.setState({sFilter:t[0]}) }));
     const recent = s.recent.map(r => ({ q:r, pick: () => this.setState({query:r}) }));
     const tries = [['jn 3:16', 'jn 3:16', 'Verse'], ['G26', 'G26', 'Strong\u2019s'], ['“my shepherd”', '"my shepherd"', 'Exact words']].map(r => ({ q:r[0], k:r[2], pick: () => this.setState({query:r[1], qSet:r[1]}) }));
@@ -11101,7 +11085,7 @@ class Component extends DCLogic {
     [['ltPeople', 'people and places persons profiles names'], ['ltEvents', 'events timeline history dates lives world civilizations'], ['ltAtlas', 'atlas maps and journeys routes places'], ['ltThings', 'things objects animals plants pictures'], ['ltGen', 'genealogy family tree lines ancestors tribes kings priests'], ['ltMedia', 'media pictures photos images audio sound video recordings'], ['ltConc', 'concordance every word most used words count statistics'], ['ltDict', 'dictionary greek and hebrew lexicon strongs words'], ['ltTop', 'topics nave\u2019s a\u2013z naves topical'], ['ltCh', 'study charts harmony money weights measures cubit ephah'], ['ltTv', 'bible trivia quiz questions facts game test did you know score'], ['ltFd', 'food in the bible meals recipes cooking eat bread stew lentils trivia did you know'], ['ltAl', 'hebrew and greek letters alphabet alef bet alpha beta numbers counting vowels'], ['ltHc', 'hebrew calendar jewish months feasts festivals passover pentecost tabernacles purim hanukkah']].forEach(t => { libTl[t[0]] = tlHit(t[1]); });
     // My study: everything the person makes or keeps
     {
-    const nAll = s.notes || [], nDv = nAll.filter(isDevN), nNt = nAll.length - nDv.length, dr = nDv.filter(n => !n.completedAt).length, fN = this.nfAll().length, msN = (n, a) => n ? n.toLocaleString('en-US') : a, plO = (s.rPlans || []).map(p => this.planState(p)).find(x => x && !x.finished), msHit = w => (s.libFilter === 'All' || s.libFilter === 'My study') && (!lbq || ('my study ' + w).indexOf(lbq) >= 0), mk = x => () => this.setState(Object.assign({ libMarks: true, ntTag: null, nfAt: null, nfSelOn: false }, x));
+    const nAll = s.notes || [], nDv = devsOf(nAll), nNt = nAll.length - nDv.length, dr = nDv.filter(n => !n.completedAt).length, fN = this.nfAll().length, msN = (n, a) => n ? n.toLocaleString('en-US') : a, plO = (s.rPlans || []).map(p => this.planState(p)).find(x => x && !x.finished), msHit = w => (s.libFilter === 'All' || s.libFilter === 'My study') && (!lbq || ('my study ' + w).indexOf(lbq) >= 0), mk = x => () => this.setState(Object.assign({ libMarks: true, ntTag: null, nfAt: null, nfSelOn: false }, x));
     Object.assign(libTl, { msDv: msHit('devotions devotion journal prayer'), msDvS: nDv.length ? nDv.length + (dr ? ' \u00B7 ' + dr + (dr === 1 ? ' draft' : ' drafts') : '') : 'None yet', msDvGo: () => this.jnGo('dv', { tab: 'notes', dvHistory: false, jnFold: false, jnSOn: false }),
       msNt: msHit('notes note folders folder'), msNtS: msN(nNt, 'None yet') + (fN ? ' \u00B7 ' + fN + (fN === 1 ? ' folder' : ' folders') : ''), msNtGo: () => this.jnGo('nt', { tab: 'notes', dvHistory: false, jnFold: false, jnSOn: false }), msHl: msHit('highlights highlight marks colors colours'), msHlS: msN(Object.keys(s.hl || {}).length, 'None yet'), msHlGo: mk({ ntKind: 'hl' }),
       msBm: msHit('bookmarks bookmark marks'), msBmS: msN(Object.keys(s.marks || {}).length, 'None yet'), msBmGo: mk({ ntKind: 'bm' }), msTg: msHit('tags tag'), msTgS: msN(tgAll.length, 'None yet'), msTgGo: mk({ ntKind: 'all', ntTag: tgAll.length ? tgAll[0].id : null }),
@@ -11122,6 +11106,8 @@ class Component extends DCLogic {
 
     // ---------- notes ----------
 
+    // the lists of Notes and marks. They are only worked out while that page is open: with thousands of notes they took most of the time of every redraw, on every page
+    const mkOn = s.tab === 'library' && !!s.libMarks;
     const ntVals = (() => { const o = {}; const vp = r => /^(.*\S)\s+(\d+):(\d+)$/.exec(r); const bIx = b => { const i = D.books.findIndex(x => x[0] === b); return i < 0 ? 99 : i; };
       const ord = r => { const m = vp(r || ''); return m ? bIx(m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 9e9; };
       const vtx = r => { const m = vp(r); if (!m) return ''; const a = chapOf(CUR, m[1], +m[2]); return a ? (a[+m[3] - 1] || '') : ''; };
@@ -11129,10 +11115,12 @@ class Component extends DCLogic {
       const tchips = r => tgOf(r).map(id => tgById[id]).filter(Boolean).map(t => ({ name: t.name, dot: tgDot(t) }));
       const vItem = r => { const m = vp(r), h = s.hl[r], bm = !!(s.marks || {})[r], t = vtx(r), ks = (h ? ['hl'] : []).concat(bm ? ['bm'] : []); return { kind: 'v', ks: ks.length ? ks : ['tv'], key: r, sort: ord(r), head: r + ' \u00B7 ' + (h && bm ? 'Highlight and bookmark' : h ? (hlNm[h] ? 'Highlight' : HL_NAMES[h] + ' highlight') : bm ? 'Bookmark' : 'Tagged verse'), text: t.length > 180 ? t.slice(0, 178).replace(/\s+\S*$/, '') + '\u2026' : t, title: '', tbg: h ? hlSet[h] : 'transparent', tags: tchips(r), open: () => { if (m) this.pgPeekR(r); } }; };
       const all = [], seen = {};
-      Object.keys(s.hl || {}).concat(Object.keys(s.marks || {})).forEach(r => { if (seen[r]) return; seen[r] = 1; all.push(vItem(r)); });
+      if (mkOn) { Object.keys(s.hl || {}).concat(Object.keys(s.marks || {})).forEach(r => { if (seen[r]) return; seen[r] = 1; all.push(vItem(r)); });
       Object.keys(s.vtags || {}).forEach(r => { if (!seen[r] && tgOf(r).length) { seen[r] = 1; all.push(vItem(r)); } });
-      (s.notes || []).forEach(n => all.push({ kind: 'nt', ks: [isDevN(n) ? 'dv' : 'nt'], key: 'n' + n.id, sort: ord(n.ref), head: (n.ref ? n.ref + ' \u00B7 ' : '') + (isDevN(n) ? 'Devotion' : 'Note'), ...(() => { const c = this.ntCard(n), r = n.ref && n.ref !== 'No passage' ? n.ref : ''; return { title: c.title === r ? '' : c.title, text: c.body.slice(0, 180) }; })(), tbg: 'transparent', tags: (n.tags || []).map(x => { const t = tgAll.find(y => y.name.toLowerCase() === String(x).trim().toLowerCase()); return { name: String(x), dot: tgDot(t) }; }), open: () => this.push('note', { edit: Object.assign({}, n) }) }));
-      const inTag = it => !T || (it.kind === 'nt' ? (s.notes || []).some(n => 'n' + n.id === it.key && tgNote(n, T)) : tgOf(it.key).indexOf(T.id) >= 0);
+      // a note is a light row here; full() makes the words and buttons, only for the rows that show
+      (s.notes || []).forEach(n => all.push({ kind: 'nt', ks: [isDevN(n) ? 'dv' : 'nt'], key: 'n' + n.id, sort: ord(n.ref), n: n })); }
+      const full = it => it.kind !== 'nt' ? it : (n => ({ kind: 'nt', ks: it.ks, key: it.key, sort: it.sort, head: (n.ref ? n.ref + ' \u00B7 ' : '') + (isDevN(n) ? 'Devotion' : 'Note'), ...(() => { const c = this.ntCard(n), r = n.ref && n.ref !== 'No passage' ? n.ref : ''; return { title: c.title === r ? '' : c.title, text: c.body.slice(0, 180) }; })(), tbg: 'transparent', tags: (n.tags || []).map(x => { const t = tgAll.find(y => y.name.toLowerCase() === String(x).trim().toLowerCase()); return { name: String(x), dot: tgDot(t) }; }), open: () => this.push('note', { edit: Object.assign({}, n) }) }))(it.n);
+      const inTag = it => !T || (it.kind === 'nt' ? tgNote(it.n, T) : tgOf(it.key).indexOf(T.id) >= 0);
       const pool = all.filter(inTag), cnt = k => k === 'all' ? pool.length : pool.filter(it => it.ks.indexOf(k) >= 0).length;
       o.ntHasTags = tgAll.length > 0;
       o.ntTagChips = [{ id: null, name: 'All', dot: '', hasDot: false }].concat(tgAll.map(t => ({ id: t.id, name: t.name, dot: tgDot(t), hasDot: true }))).map(t => ({ name: t.name, dot: t.dot, hasDot: t.hasDot, cls: (s.ntTag || null) === t.id ? 'chip on' : 'chip', pressed: (s.ntTag || null) === t.id ? 'true' : 'false', pick: () => this.setState({ ntTag: t.id, ntKind: t.id && (s.ntKind || 'notes') === 'notes' && !s.ntTag ? 'all' : (s.ntKind || 'notes') }) }));
@@ -11141,7 +11129,7 @@ class Component extends DCLogic {
       { const kk = K === 'notes' ? 'nt' : K, W = { all: ['item', 'items'], dv: ['devotion', 'devotions'], nt: ['note', 'notes'], hl: ['highlight', 'highlights'], bm: ['bookmark', 'bookmarks'] }[kk] || ['item', 'items'], n = cnt(kk), tot = kk === 'all' ? all.length : all.filter(it => it.ks.indexOf(kk) >= 0).length;
         o.ntCountL = T ? n + ' of ' + tot + ' ' + W[tot === 1 ? 0 : 1] : tot + ' ' + W[tot === 1 ? 0 : 1]; o.ntTagged = !!T; o.ntTagClear = () => this.setState({ ntTag: null }); o.ntTagPickOn = !T && tgAll.length > 0; o.ntClearL = 'Clear filter, show all ' + tot; const G = s.noteGroup === 'cal' ? s.nfWas || 'all' : s.noteGroup; o.ntSortV = G; o.ntSortL = { all: 'Newest', book: 'By book', fold: 'Folders', tags: 'Tags' }[G] || 'Newest'; }
       const kf = K === 'notes' ? 'nt' : K;
-      o.ntItems = o.ntPlain ? [] : pool.filter(it => kf === 'all' || it.ks.indexOf(kf) >= 0).sort((a, b) => a.sort - b.sort).slice(0, s.ntLim || 300).map(it => Object.assign({}, it, { sw: it.kind === 'nt' ? 'n:' + it.key.slice(1) : 'V:' + it.key, hasTitle: !!it.title, hasText: !!it.text, hasTags: it.tags.length > 0 }));
+      o.ntItems = o.ntPlain ? [] : pool.filter(it => kf === 'all' || it.ks.indexOf(kf) >= 0).sort((a, b) => a.sort - b.sort).slice(0, s.ntLim || 300).map(full).map(it => Object.assign({}, it, { sw: it.kind === 'nt' ? 'n:' + it.key.slice(1) : 'V:' + it.key, hasTitle: !!it.title, hasText: !!it.text, hasTags: it.tags.length > 0 }));
   { const total = o.ntPlain ? 0 : pool.filter(it => kf === 'all' || it.ks.indexOf(kf) >= 0).length, lim = s.ntLim || 300; o.ntMore = total > lim; o.ntMoreL = 'Show ' + (total - lim) + ' more'; }
   { const bk = it => { const m = /^(.*\S)\s+\d+(:\d+)?/.exec(it.kind === 'nt' ? it.head.split(' \u00B7 ')[0] : it.key); return m && D.books.some(x => x[0] === m[1]) ? m[1] : 'Other'; };
     const colOf = it => it.kind === 'v' && it.ks.indexOf('hl') >= 0 ? s.hl[it.key] : '';
@@ -11154,7 +11142,7 @@ class Component extends DCLogic {
       o.ntEmpty = !o.ntPlain && o.ntItems.length === 0;
       o.ntEmptyTxt = T ? 'Nothing here is tagged ' + T.name + ' yet.' : K === 'hl' ? 'No highlights yet. Tap a verse and pick a color.' : K === 'bm' ? 'No bookmarks yet. Tap a verse and tap the bookmark.' : 'Nothing saved yet.';
       return o; })();
-    const kDv = s.ntKind === 'dv', rnotes = (s.notes || []).filter(n => isDevN(n) === kDv).map((n, i) => [n, i]).sort((a, b) => ((b[0].date || b[0].createdAt || b[0].updatedAt || 0) && (a[0].date || a[0].createdAt || a[0].updatedAt || 0) ? (this.nedDay(b[0].date || b[0].createdAt || b[0].updatedAt) - this.nedDay(a[0].date || a[0].createdAt || a[0].updatedAt)) || ((b[0].updatedAt || 0) - (a[0].updatedAt || 0)) : a[1] - b[1])).map(p => p[0]);
+    const kDv = s.ntKind === 'dv', rnotes = (mkOn ? s.notes || [] : []).filter(n => isDevN(n) === kDv).map((n, i) => { const t = n.date || n.createdAt || n.updatedAt || 0; return [n, i, t ? this.nedDay(t) : 0]; }).sort((a, b) => (a[2] && b[2] ? (b[2] - a[2]) || ((b[0].updatedAt || 0) - (a[0].updatedAt || 0)) : a[1] - b[1])).map(p => p[0]);
     const groupsOf = () => {
       if (s.noteGroup === 'all') { const t0 = new Date(), d0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime(), G = [['Today', []], ['Yesterday', []], ['Last 7 days', []], ['Earlier', []]];
         rnotes.forEach(n => { const v = n.date || n.createdAt || n.updatedAt, x = v ? this.nedDay(v) : 0, a = x ? Math.round((this.nedDay(d0) - x) / (this.nedDay(d0) - this.nedDay(d0 - 864e5) || 1)) : 99; G[a <= 0 ? 0 : a === 1 ? 1 : a < 7 ? 2 : 3][1].push(n); });
@@ -11320,14 +11308,14 @@ class Component extends DCLogic {
       shSave: () => { if (this._shTooLong) { this.toast('Too long for one picture. Pick fewer verses.'); return; } this.shSaveImage(); },
       shShare: () => this.shShareOut(), shCopy: () => this.shCopyText(),
       shBgName: (s.shBg || 's:sea').charAt(0) === 'p' ? 'Your photo' : ((SH_SC[(s.shBg || 's:sea').slice(2)] || SH_CO[(s.shBg || 's:sea').slice(2)] || ['Sea'])[0] + ', from ' + ((s.shBg || 's:sea').charAt(0) === 'c' ? 'Colours' : 'Scenes')),
-      shBgThumb: (s.shBg || 's:sea').charAt(0) === 'p' ? (this._shThumb || '') : (this.shValid(s.shBg || 's:sea') ? this.shTile(s.shBg || 's:sea') : this.shTile('s:sea')),
+      shBgThumb: ov !== 'share' ? '' : (s.shBg || 's:sea').charAt(0) === 'p' ? (this._shThumb || '') : (this.shValid(s.shBg || 's:sea') ? this.shTile(s.shBg || 's:sea') : this.shTile('s:sea')),
       shShapeBtns: [['1:1', 'Square', '1:1'], ['4:5', 'Portrait', '4:5'], ['9:16', 'Story', '9:16']].map(m => { const on = (s.shShape || '1:1') === m[0]; return { name: m[1], sub: m[2], pressed: on ? 'true' : 'false', bg: on ? 'var(--surface)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--muted)', pick: () => this.shSet({ shShape: m[0] }) }; }),
       shTxtBtns: [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(m => { const on = (s.shTxt || 'auto') === m[0]; return { name: m[1], pressed: on ? 'true' : 'false', bg: on ? 'var(--surface)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--muted)', pick: () => this.shSet({ shTxt: m[0] }) }; }),
       shMarkOn: s.shMark !== false ? 'true' : 'false', shMarkBg: s.shMark !== false ? 'var(--primary)' : 'var(--chip)', shKnob: s.shMark !== false ? 'right:3px' : 'left:3px',
       shMarkToggle: () => this.shSet({ shMark: s.shMark === false }),
       shTabBtns: [['scenes', 'Scenes'], ['colours', 'Colors'], ['photo', 'Your photo']].map(m => { const on = (s.shTab || 'scenes') === m[0]; return { name: m[1], pressed: on ? 'true' : 'false', bg: on ? 'var(--surface)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--muted)', pick: () => this.setState({ shTab: m[0] }) }; }),
       shTabGrid: (s.shTab || 'scenes') !== 'photo', shTabPhoto: (s.shTab || 'scenes') === 'photo',
-      shTiles: ((s.shTab || 'scenes') === 'colours' ? Object.keys(SH_CO).map(k => ['c:' + k, SH_CO[k][0]]) : Object.keys(SH_SC).map(k => ['s:' + k, SH_SC[k][0]])).map(m => { const on = (s.shBg || 's:sea') === m[0]; return { name: m[1], src: this.shTile(m[0]), pressed: on ? 'true' : 'false', chk: on ? 'flex' : 'none', ring: on ? 'box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)' : 'border:1px solid var(--line)', lab: on ? 'font-weight:600' : 'color:var(--muted)', pick: () => { this.shSet({ shBg: m[0], shPage: 'main' }); } }; }),
+      shTiles: ov !== 'share' ? [] : ((s.shTab || 'scenes') === 'colours' ? Object.keys(SH_CO).map(k => ['c:' + k, SH_CO[k][0]]) : Object.keys(SH_SC).map(k => ['s:' + k, SH_SC[k][0]])).map(m => { const on = (s.shBg || 's:sea') === m[0]; return { name: m[1], src: this.shTile(m[0]), pressed: on ? 'true' : 'false', chk: on ? 'flex' : 'none', ring: on ? 'box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)' : 'border:1px solid var(--line)', lab: on ? 'font-weight:600' : 'color:var(--muted)', pick: () => { this.shSet({ shBg: m[0], shPage: 'main' }); } }; }),
       shChoose: () => { const f = document.getElementById('sh-file'); if (f) f.click(); },
       shHasPhoto: !!this._shPhoto, shThumb: this._shThumb || '', shUsePhoto: () => this.setState({ shBg: 'p', shPage: 'photo' }),
       shDim: s.shDim == null ? 42 : s.shDim, shDimPct: Math.round((s.shDim == null ? 42 : s.shDim) / 80 * 100),
@@ -11439,9 +11427,7 @@ class Component extends DCLogic {
       refStudy: () => { if (!ref) return; const go = () => this.setState({overlay:'study', studyScope:'verse', studyTab:'words', studyV: ref.v || 1}); this.openPassage(ref.book, ref.ch, ref.v, rfEnd(ref)); if (refHas) return go();
         // the chapter is still loading: Study opens as soon as it is here, unless the reader went on to something else
         const at = this._vmAt; let n = 0; const w = () => { const t = this.state; if (this._vmAt !== at || t.tab !== 'read' || t.overlay || t.book !== ref.book || t.ch !== ref.ch) return; if (hasText(ref.book, ref.ch)) return go(); if (n++ < 100) setTimeout(w, 150); }; w(); },
-      wordHits: wordHits, hasWordHits: wordHits.length > 0, verseHits: verseHits, hasVerseHits: verseHits.length > 0,
-      peopleHits: peopleHits, hasPeopleHits: peopleHits.length > 0, bookHits: bookHits, hasBookHits: bookHits.length > 0, noteHits: noteHits, hasNoteHits: noteHits.length > 0, libHits: libHits, hasLibHits: libHits.length > 0,
-      noHits: q.length > 0 && !ref && !wordHits.length && !verseHits.length && !peopleHits.length && !libHits.length && !bookHits.length && !noteHits.length, showFilters: q.length > 0 && !ref,
+      showFilters: q.length > 0 && !ref,
       // notes
       noteGroups: noteGroups, ...this.calVals(), ntPlainOff: !ntVals.ntPlain, noteMore: noteMore, noteMoreL: noteMoreL, noteMoreGo: noteMoreGo, ntFab: 76, ntMoreGo: () => this.setState({ ntLim: (s.ntLim || 300) + 300 }), hasNotes: s.notes.length > 0, noNotes: s.notes.length === 0 && s.noteGroup !== 'fold', noteSeg: noteSeg, ntSortPick: ev => { const k = ['fold', 'all', 'book', 'tags'].indexOf(ev.target.value); if (k >= 0) noteSeg[k].pick(); },
       newNote: this._newNote = () => { try { if (document.activeElement) document.activeElement.blur(); const t = document.createElement('input'); t.id = 'vb-kb'; t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1; t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0'; document.body.appendChild(t); t.focus(); setTimeout(() => { if (t.isConnected) t.remove(); }, 3000); } catch (e) {} this.push('note', {edit:{id:'n' + Date.now().toString(36), title:'', body:'', html:'', ref:'', book:'Other', kind:'note', method:'Blank', tags:[], when:'Just now', tplAuto: this.ntbPrefs().defBible, ...(this.nfHere() ? { fold: this.nfHere() } : {})}, nextId:s.nextId + 1, nedStatus:'', nedAa:false, nedPx:null, nedMenu:false}); },

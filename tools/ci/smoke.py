@@ -315,7 +315,7 @@ with sync_playwright() as pw:
  c.close()
  # no room in the settings for the safety copy: it goes into the database; with no room there either, nothing changes
  c,p=init(b,fresh=True);p.on('dialog',lambda d:d.accept());p.evaluate("""()=>{localStorage.setItem('verbo-folders',JSON.stringify([{id:'mine',n:'Mine'}]));const s=Storage.prototype.setItem,u=IDBObjectStore.prototype.put;Storage.prototype.setItem=function(k,v){if(k==='vb-rjp'&&v.length>60)throw new DOMException('full','QuotaExceededError');return s.call(this,k,v)};IDBObjectStore.prototype.put=function(v,k){if(k==='bkWas'){window.__sp=(window.__sp||0)+1;if(window.__no)throw new DOMException('full','QuotaExceededError')}return u.call(this,v,k)};window.__no=1}""")
- p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();before=p.evaluate(saved);give();d=p.get_by_role('dialog').filter(has_text='Backup not restored');d.get_by_text('Nothing was changed').wait_for();assert p.evaluate(saved)==before and p.evaluate('__sp')==1;d.get_by_role('button',name='Done').last.click();p.wait_for_timeout(500);p.evaluate("window.__no=0")
+ p.get_by_role('button',name='Open menu').last.click();p.get_by_role('button',name=re.compile('^Offline and backup')).last.click();p.wait_for_function('('+saved+")().then(x=>x.includes('libUser'))");before=p.evaluate(saved);give();d=p.get_by_role('dialog').filter(has_text='Backup not restored');d.get_by_text('Nothing was changed').wait_for();assert p.evaluate(saved)==before and p.evaluate('__sp')==1;d.get_by_role('button',name='Done').last.click();p.wait_for_timeout(500);p.evaluate("window.__no=0")
  with p.expect_event('domcontentloaded',timeout=30000): give()
  p.wait_for_timeout(1500);x=p.evaluate(saved);assert 'nqa1' in x and 'QA' in x and 'Mine' in p.evaluate("localStorage.getItem('verbo-folders')");WAS="(async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib');q.onsuccess=()=>r(q.result)});const v=await new Promise(r=>{const q=d.transaction('meta').objectStore('meta').getAllKeys();q.onsuccess=()=>r(q.result)});d.close();return v.includes('bkWas')})()";assert not p.evaluate(WAS)
  p.evaluate("""async()=>{const d=await new Promise(r=>{const q=indexedDB.open('verbo-lib');q.onsuccess=()=>r(q.result)});await new Promise(r=>{const t=d.transaction('meta','readwrite');t.objectStore('meta').put({'verbo-qa':'old'},'bkWas');t.oncomplete=r});d.close();localStorage.setItem('verbo-qa','new');localStorage.setItem('vb-rjp','{"id":"never","db":1}')}""");p.reload(wait_until='domcontentloaded');p.wait_for_function("!localStorage.getItem('vb-rjp')&&localStorage.getItem('verbo-qa')==='old'");p.wait_for_timeout(1500);assert not p.evaluate(WAS)
@@ -716,6 +716,14 @@ with sync_playwright() as pw:
  # a window from before erasing existed: nothing is touched until it is closed
  p.evaluate("localStorage.setItem('verbo-me','{}')");q=c.new_page();q.add_init_script('window.__vbGone=1');q.goto(URL);q.wait_for_function("window.__vbApp&&__vbApp.state.notesReady===true");p.evaluate('__vbApp.erRun()');p.get_by_role('heading',name='Close your other Verbo windows').wait_for();assert p.evaluate("localStorage.getItem('verbo-me')")=='{}' and p.evaluate("localStorage.getItem('vb-gone')") is None;q.close();p.get_by_role('button',name='Try again').click();p.get_by_role('heading',name='Verbo is erased').wait_for();assert p.evaluate("localStorage.getItem('verbo-me')") is None
  print('Erase Verbo: only this version, with a second window open',flush=True);c.close()
+ # Speed: the lists of Notes and marks are only worked out while that page is open, and are all there then; the saved copy of the app is whole and of this version
+ c,p=init(b);p.evaluate("""()=>{const t=Date.now();__vbApp.setState({stack:[],overlay:null,tab:'home',notes:Array.from({length:120},(_,i)=>({id:'sp'+i,kind:i%3?'note':'dev',title:'Speed '+i,body:'b',html:'<p>b</p>',tags:i%4?[]:['Hope'],createdAt:t-i*1e5,updatedAt:t-i*1e5,ref:'John 3:1',book:'John'})),tagList:['Hope']})}""");p.wait_for_timeout(500)
+ L="(()=>{const R=__vbApp.renderVals();return [R.noteGroups.length,R.ntItems.length,R.vbgScenes.length]})()";assert p.evaluate(L)==[0,0,0]
+ p.evaluate("__vbApp.setState({tab:'library',libMarks:true,ntKind:'all',noteGroup:'all'})");p.locator('.ntks').wait_for();p.locator('.ntcard',has_text='Speed 1').first.wait_for();assert p.evaluate("__vbApp.renderVals().ntItems.filter(x=>x.kind==='nt').length")==120
+ p.evaluate("__vbApp.setState({ntTag:'t:hope'})");p.wait_for_timeout(300);assert p.evaluate("__vbApp.renderVals().ntItems.length")==30;p.locator('.ntcard',has_text='Speed 4').first.click();p.locator('.ned-title').wait_for();assert p.locator('.ned-title').input_value().startswith('Speed ')
+ p.evaluate("__vbApp.setState({stack:[],tab:'home',libMarks:false,overlay:'votdbg'})");p.wait_for_timeout(400);assert p.evaluate("__vbApp.renderVals().vbgScenes.every(x=>/^data:image/.test(x.url))");c.close()
+ c=b.new_context();p=c.new_page();p.set_default_timeout(60000);p.goto(URL);p.wait_for_function("navigator.serviceWorker.controller")
+ assert p.evaluate("""async()=>{const k=(await caches.keys()).find(x=>x.includes('verbo-v3-shell')),s=await caches.open(k),t=async u=>{const r=await s.match(u);return r?await r.text():''},[a,b,j,q]=await Promise.all(['./','./index.html','./app.js','./support.js'].map(t)),v=/app\\.js\\?v=(\\d+)/.exec(b)[1];return a===b&&a.length>1e5&&j.includes("APP_V = '"+v+"'")&&q.length>1e5}""");c.close();print('Speed: lists only where they show, a whole saved copy',flush=True)
  # an older copy of the page that gets newer code is fetched and loaded again; when that doesn't help, nothing starts and Try again does the rest
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block');p=c.new_page();p.set_default_timeout(40000);n=[];bad=[1]
  def old(r):
@@ -1105,13 +1113,16 @@ with sync_playwright() as pw:
  lose="""async re=>{let n=0;for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys())if(new RegExp(re).test(r.url)){await c.delete(r);n++}}return n}"""
  have="""async re=>{let n=0;for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())if(new RegExp(re).test(r.url))n++;return n}"""
  part=p.locator('.okpill:visible',has_text='Partly offline')
- assert p.evaluate(lose,'/data/bsb/')==66;c.set_offline(True);p.reload(wait_until='domcontentloaded');part.wait_for(timeout=15000)
+ # else Verbo mends itself from the browser's own copy, also without internet (v360). A connection left open here keeps the worker offline later on
+ def forget(): q=c.new_cdp_session(p);q.send('Network.clearBrowserCache');q.detach()
+ assert p.evaluate(lose,'/data/bsb/')==66;forget();c.set_offline(True)
+ p.reload(wait_until='domcontentloaded');part.wait_for(timeout=15000)
  c.set_offline(False);p.wait_for_function(ready,timeout=30000);part.wait_for(state='hidden');assert p.evaluate(have,'/data/bsb/')==66
  fonts=p.evaluate(lose,'woff2');assert fonts>30,fonts;p.wait_for_timeout(3200)
  p.get_by_role('button',name='Open menu').first.click();p.get_by_role('button',name='Offline and backup').click();p.locator('.offst',has_text='Ready offline').wait_for()
  p.wait_for_timeout(4000);got=p.evaluate(have,'woff2');assert got==fonts,(got,fonts)
  # a font that is gone with no internet: not ready, and it says what is missing
- p.go_back();p.evaluate(lose,'woff2');c.set_offline(True);p.reload(wait_until='domcontentloaded');part.wait_for(timeout=15000);part.click();p.locator('.offss',has_text='The Bible opens and reads without internet').filter(has_text='some fonts').wait_for()
+ p.go_back();p.evaluate(lose,'woff2');forget();c.set_offline(True);p.reload(wait_until='domcontentloaded');part.wait_for(timeout=15000);part.click();p.locator('.offss',has_text='The Bible opens and reads without internet').filter(has_text='some fonts').wait_for()
  print('Ready offline: lost files noticed, and saved again when the internet is back',flush=True);c.close()
  # chrome only ends
  # == part 0
