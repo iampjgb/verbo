@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
+import json
 import os
 import time
 from playwright.sync_api import Error, Page, TimeoutError
@@ -37,7 +38,21 @@ def _wait_for_function(self,expression,*,arg=None,timeout=None,polling=None):
   if time.monotonic()>end:raise TimeoutError(f'Page.wait_for_function: Timeout exceeded: {expression[:200]}')
   self.wait_for_timeout(40)
 Page.wait_for_function=_wait_for_function
+# VERBO_TEST_ENGINE=webkit runs the same tests in Safari's engine. Each test gets a browser of its own with a real profile, because a private window there can't keep files
+WEBKIT=os.environ.get('VERBO_TEST_ENGINE')=='webkit'
+# what that engine reports when a page closes while something is still being read: it says nothing about the app
+def noise(e): return WEBKIT and any(k in str(e) for k in('due to access control checks','Context is stopped'))
+# the engine on Linux can't make touches; an iPhone can
+TOUCH="try{new Touch({identifier:1,target:document})}catch(e){window.Touch=function(o){Object.assign(this,o)};window.TouchEvent=function(t,o){const e=new Event(t,o);for(const k of['touches','targetTouches','changedTouches'])e[k]=(o&&o[k])||[];return e}}"
+class Safari:
+ def __init__(self,pw): self.pw=pw;self.dirs=[]
+ def new_context(self,**k):
+  k.pop('permissions',None);st=k.pop('storage_state',None);d=TemporaryDirectory(ignore_cleanup_errors=True);self.dirs.append(d);c=self.pw.webkit.launch_persistent_context(d.name,**k);c.add_init_script(TOUCH)
+  if st: c.add_init_script("if(!localStorage.length)for(const o of "+json.dumps(st['origins'])+")if(o.origin===location.origin)o.localStorage.forEach(x=>localStorage.setItem(x.name,x.value))")
+  c.on('console',lambda m:csp_hits.append(m.text[:300]) if 'Content Security Policy' in m.text else None);return c
+ def close(self): [d.cleanup() for d in self.dirs]
 def launch(pw):
+ if WEBKIT: return Safari(pw)
  b=pw.chromium.launch(executable_path=os.environ.get('VERBO_TEST_CHROMIUM') or None)
  # Every page in this run reports anything the content security policy stops: the app's own work must never be stopped.
  _ctx=b.new_context
@@ -46,6 +61,7 @@ def launch(pw):
  b.new_context=_new_context
  return b
 def finish(b):
- assert not page_errors, page_errors
+ left=[e for e in page_errors if not noise(e)]
+ assert not left, left
  assert not csp_hits, csp_hits[:5]
  b.close();server.shutdown();site.cleanup()

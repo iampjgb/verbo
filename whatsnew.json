@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-356-safari",
+  "date": "2026-12-29",
+  "title": "Checked for iPhone and iPad",
+  "items": [
+   "Every release is now also tested in the browser engine that iPhones and iPads use",
+   "Search answers sooner without internet when a Bible isn't saved on your phone",
+   "Restore results no longer have lines between the rows"
+  ]
+ },
+ {
   "v": "v3-proto-355-restore",
   "date": "2026-12-29",
   "title": "Safer backups between iPhone and iPad",
