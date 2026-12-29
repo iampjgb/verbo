@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-352-shared",
+  "date": "2026-12-29",
+  "title": "Two pages use less memory",
+  "items": [
+   "Two pages side by side now use the same Bibles and dictionaries instead of loading everything twice, so a tablet has more room to spare",
+   "The second page has its Bibles, names and word lists sooner"
+  ]
+ },
+ {
   "v": "v3-proto-351-tags",
   "date": "2026-12-29",
   "title": "Clearer tags",

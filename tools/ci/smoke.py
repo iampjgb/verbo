@@ -660,6 +660,13 @@ with sync_playwright() as pw:
  F.locator('.sh-title').first.click();p.locator('.sbs-r button',has_text='Read').click();p.wait_for_function("!"+P2+".stPage()");p.locator('.sbs-h1 .sbs-l').click();p.get_by_role('menuitem',name=re.compile('^Show Study')).click();F.locator('.sheet.stfp').wait_for();p.wait_for_timeout(1400)
  p.locator('.sbs-h1 .sbs-x').click();p.locator('.sbs').wait_for(state='detached');p.wait_for_function("!__vbApp.state.stPg&&__vbApp.state.overlay==='study'");p.keyboard.press('Escape');p.locator('.sheet[aria-label=Study]').wait_for(state='detached')
  print('Study as a page beside the Bible',flush=True);c.close()
+ # two pages side by side keep one copy of the data, and nothing changes that copy
+ c,p=init(b,'white',1180);p.evaluate("Promise.all([__vbApp.nedFact(),__vbApp.stVix(),__vbShare.lex()]).then(()=>1)");p.evaluate("()=>{window.__K=new Map();for(const n of['get','full']){const f=__vbShare[n];__vbShare[n]=r=>f(r).then(o=>{if(!__K.has(n+r))__K.set(n+r,[o,JSON.stringify(o)]);return o})}}")
+ got=[];p.on('request',lambda r:got.append(r.url) if r.frame!=p.main_frame else None);p.evaluate("window.__sb.open()");p.wait_for_function("(()=>{const w=document.querySelector('iframe[title=\"Right page\"]');return !!(w&&w.contentWindow.__vbApp)})()",timeout=30000)
+ f=[x for x in p.frames if 'side=2' in x.url][-1];p.wait_for_timeout(1500);f.evaluate("__vbApp.openPassage('Daniel',5)");f.locator('.rscroll [data-v="5"]').first.wait_for(state='attached',timeout=30000);f.evaluate("Promise.all([__vbApp.nedFact(),__vbApp.stVix()]).then(()=>1)")
+ for st in ("{studyV:2,studyScope:'verse',studyTab:'people',overlay:'study'}","{studyTab:'topics'}","{overlay:null,stack:['themes']}","{stack:['things']}","{stack:['people']}"): f.evaluate("__vbApp.setState("+st+")");p.wait_for_timeout(1200)
+ assert f.evaluate("__vbApp._fx===parent.__vbApp._fx&&__vbApp._vix===parent.__vbApp._vix&&__vbApp._fx.list.length>3000"),'the right page has its own names';dup=[u for u in got if re.search(r'data/(lex/|bsb/|fact|vix|who|prof|embed)',u)];assert not dup,('loaded twice',dup)
+ ch=p.evaluate("[...__K].filter(([k,v])=>JSON.stringify(v[0])!==v[1]).map(x=>x[0])");assert not ch,('shared data was changed',ch);assert p.evaluate("__K.size")>3;c.close()
  # == part 2
  # Counts are the real ones and a list that is cut short says so: a Greek or Hebrew number by book, its uses, People and Headings, a word's verses, David's verses; nothing is left over from the last word
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();q=p.locator('input:visible').first;taps=iter(range(1,60))
