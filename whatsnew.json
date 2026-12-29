@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-349-start",
+  "date": "2026-12-29",
+  "title": "Verbo opens faster",
+  "items": [
+   "Home shows sooner when you open Verbo, and taps right after that no longer wait",
+   "Study opens with its lists ready once you have been reading for a few seconds"
+  ]
+ },
+ {
   "v": "v3-proto-348-speed",
   "date": "2026-12-29",
   "title": "Verbo is faster",
