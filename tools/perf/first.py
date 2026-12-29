@@ -32,13 +32,16 @@ R={};add=lambda k,v:R.setdefault(k,[]).append(v)
 with sync_playwright() as pw:
  for i in range(N):
   log.clear();c=pw.chromium.launch_persistent_context(tempfile.mkdtemp(),executable_path=os.environ.get('VERBO_TEST_CHROMIUM') or None,viewport={'width':390,'height':844},is_mobile=True,has_touch=True);p=c.pages[0];p.set_default_timeout(120000);c.add_init_script(W);cd=c.new_cdp_session(p);cd.send('Emulation.setCPUThrottlingRate',{'rate':4});t0=time.time();p.goto(URL,wait_until='commit')
-  while not p.evaluate('window.__c||0'): p.wait_for_timeout(50)
+  while not p.evaluate('window.__c||0'):
+   if time.time()-t0>120: raise SystemExit('FAILED: Home not there within 2 minutes')
+   p.wait_for_timeout(50)
   h,k=p.evaluate('[__h,__c]');add('Home there',h);add('Home clear',k);add('KB until then',sum(x[3] for x in log if x[1]<t0+k/1000)/1024)
   for a,go,ok in [('Bible, right after','read',".rinf .verse[data-v='5']"),('Search, right after','search','.srtop input'),('Library, right after','library','.xtools')]:
    add(a,p.evaluate("([t,s])=>new Promise(r=>{const a=performance.now();__vbApp.goTab(t);const g=()=>[...document.querySelectorAll(s)].some(e=>e.offsetParent)?r(performance.now()-a):requestAnimationFrame(g);g()})",[go,ok]));p.wait_for_timeout(1200)
   if i==0: first=[(round((b-t0)*1000),u,n>>10) for a,b,u,n in sorted(log,key=lambda x:x[1])][:45]
   t=time.time()
   while time.time()-t<150 and not p.evaluate("localStorage.getItem('verbo-offready')==='1'"): p.wait_for_timeout(500)
+  if not p.evaluate("localStorage.getItem('verbo-offready')==='1'"): raise SystemExit('FAILED: not ready offline within 150 s')
   add('Ready offline, s',time.time()-t0);add('MB in all',sum(x[3] for x in log)/1048576);D={};[D.setdefault(x[2],[]).append(x[3]) for x in log];add('KB asked for twice',sum(sum(v[1:]) for v in D.values())/1024);tw=sorted(((sum(v[1:])>>10,k) for k,v in D.items() if len(v)>1),reverse=True)[:12];c.close()
 print(f'{APP.name}: first visit, {MBIT:g} Mbit, {LAG*1000:.0f} ms');[print(f'{k:24}{st.median(v):.0f}   ({min(v):.0f} to {max(v):.0f})') for k,v in R.items()]
 if os.environ.get('LIST'): print(first);print('twice',tw)

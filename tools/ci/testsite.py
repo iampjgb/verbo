@@ -13,7 +13,15 @@ from playwright.sync_api import Error, Page, TimeoutError
 # Serve the real application at its production subpath, with an ephemeral
 # loopback-only port; no external services or test user accounts.
 ROOT = Path(__file__).resolve().parents[2]
+SWAP = {}  # file name: how to change it before it is given out (a site that is only half updated)
 class QuietHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        n = self.path.split('?')[0].split('/')[-1] or 'index.html'
+        if n not in SWAP: return super().do_GET()
+        b = SWAP[n]((ROOT / n).read_text(encoding='utf-8')).encode()
+        self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8' if n.endswith('.html') else 'text/javascript; charset=utf-8')
+        self.send_header('Cache-Control', 'no-cache'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+
     def log_message(self, *_args):
         pass
 

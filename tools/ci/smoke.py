@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 import sys
 
-from testsite import ROOT, URL, FIXED_DATE, page_errors, csp_hits, launch, finish, noise
+from testsite import SWAP, ROOT, URL, FIXED_DATE, page_errors, csp_hits, launch, finish, noise
 import drawers
 
 def rgb(v):
@@ -716,6 +716,22 @@ with sync_playwright() as pw:
  # a window from before erasing existed: nothing is touched until it is closed
  p.evaluate("localStorage.setItem('verbo-me','{}')");q=c.new_page();q.add_init_script('window.__vbGone=1');q.goto(URL);q.wait_for_function("window.__vbApp&&__vbApp.state.notesReady===true");p.evaluate('__vbApp.erRun()');p.get_by_role('heading',name='Close your other Verbo windows').wait_for();assert p.evaluate("localStorage.getItem('verbo-me')")=='{}' and p.evaluate("localStorage.getItem('vb-gone')") is None;q.close();p.get_by_role('button',name='Try again').click();p.get_by_role('heading',name='Verbo is erased').wait_for();assert p.evaluate("localStorage.getItem('verbo-me')") is None
  print('Erase Verbo: only this version, with a second window open',flush=True);c.close()
+ # An update that comes while the site is only half updated is not kept: the version that works stays. A phone that holds a mixed copy mends itself
+ now=re.search(r"APP_V = '(\d+)'",(ROOT/'app.js').read_text(encoding='utf-8'))[1];nx=str(int(now)+1);page=lambda x:x.replace('js?v='+now,'js?v='+nx);work=lambda x:x.replace('v3-proto-'+now+'-','v3-proto-'+nx+'-');code=lambda x:x.replace("APP_V = '"+now+"'","APP_V = '"+nx+"'")
+ SH="caches.keys().then(k=>k.filter(x=>/shell/.test(x)).map(x=>x.replace(/.*proto-(\\d+).*/,'$1')).join())";UP="window.__vbApp&&__vbApp.state.notesReady===true&&navigator.serviceWorker.controller"
+ def visitor():
+  c=b.new_context(viewport={'width':390,'height':844});p=c.new_page();p.set_default_timeout(60000);p.goto(URL);p.wait_for_function(UP);p.wait_for_function("(async()=>{const k=(await caches.keys()).find(x=>/shell/.test(x)),s=k&&await caches.open(k);return !!(s&&await s.match('./app.js'))})()");return c,p
+ look="navigator.serviceWorker.getRegistration().then(r=>r.update().then(()=>1,()=>0)).then(async()=>{let r;for(let i=0;i<150;i++){await new Promise(q=>setTimeout(q,200));r=await navigator.serviceWorker.getRegistration();if(i>3&&!r.installing)break}return [!!r.active,!!r.waiting,!!r.installing]})"
+ try:
+  for half in ({'sw.js':work},{'sw.js':work,'index.html':page},{'sw.js':work,'app.js':code},{'sw.js':work,'index.html':page,'app.js':code,'support.js':lambda x:x+'\n// other'}):
+   # each in a browser of its own: the app looks for updates by itself too, and files of two half updates can make a whole one
+   c,p=visitor();SWAP.update(half);assert p.evaluate(look)==[True,False,False],('kept a half update',list(half));p.reload();p.wait_for_function(UP);assert p.evaluate("document.querySelector('script[src*=\"app.js?v=\"]').src.split('=').pop()")==now;c.close();SWAP.clear()
+  # whole again: the update comes, and opens
+  c,p=visitor();SWAP.update({'sw.js':work,'index.html':page,'app.js':code});p.evaluate(look);p.wait_for_function("navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)");p.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.waiting.postMessage('skipWaiting'))");p.wait_for_function(SH+".then(x=>x==='"+nx+"')");p.goto(URL);p.wait_for_function(UP+"&&/="+nx+"$/.test(document.querySelector('script[src*=\"app.js?v=\"]').src)")
+  # a phone that already keeps a mixed copy: it throws it away by itself and opens, and what is written stays
+  p.evaluate("""async old=>{localStorage.setItem('verbo-qa','keep');const k=(await caches.keys()).find(x=>/shell/.test(x)),s=await caches.open(k),t=await (await s.match('./app.js')).text();await s.put('./app.js',new Response(t.replace(/APP_V = '\\d+'/,"APP_V = '"+old+"'"),{headers:{'Content-Type':'text/javascript'}}))}""",now);p.goto(URL,wait_until='domcontentloaded');p.wait_for_function(UP,timeout=60000);assert p.locator('#vb-mixed').count()==0 and p.evaluate("localStorage.getItem('verbo-qa')")=='keep'
+ finally: SWAP.clear()
+ c.close();print('A half update is never kept; a mixed copy mends itself',flush=True)
  # Speed: the lists of Notes and marks are only worked out while that page is open, and are all there then; the saved copy of the app is whole and of this version
  c,p=init(b);p.evaluate("""()=>{const t=Date.now();__vbApp.setState({stack:[],overlay:null,tab:'home',notes:Array.from({length:120},(_,i)=>({id:'sp'+i,kind:i%3?'note':'dev',title:'Speed '+i,body:'b',html:'<p>b</p>',tags:i%4?[]:['Hope'],createdAt:t-i*1e5,updatedAt:t-i*1e5,ref:'John 3:1',book:'John'})),tagList:['Hope']})}""");p.wait_for_timeout(500)
  L="(()=>{const R=__vbApp.renderVals();return [R.noteGroups.length,R.ntItems.length,R.vbgScenes.length]})()";assert p.evaluate(L)==[0,0,0]
