@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-354-fixes",
+  "date": "2026-12-29",
+  "title": "Safer notes, restores and erasing",
+  "items": [
+   "The same note changed in two or more Verbo windows keeps every version, and bold, lists and ticks are no longer lost",
+   "Erase Verbo asks you to close older Verbo windows first, and says Verbo is erased only after checking everything itself",
+   "A restore stops before changing anything when your phone has no room for a safety copy",
+   "Offline and backup shows that it is checking, instead of looking as if nothing is saved"
+  ]
+ },
+ {
   "v": "v3-proto-353-erase",
   "date": "2026-12-29",
   "title": "Start over when you want to",
