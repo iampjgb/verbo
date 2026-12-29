@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; J = lambda p: json.loads((ROOT / p).read_text(encoding='utf-8'))
 
 def run():
-    html = (ROOT / 'index.html').read_text(encoding='utf-8'); M = J(re.search(r"dataGet\('(data/people\d+\.json)'\)", html)[1]); P = J('data/prof.json')['p']; own = J('data/fact.json')['p']; K = J('tools/people_keys.json'); BK = J('tools/books.json')
+    html = (ROOT / 'app.js').read_text(encoding='utf-8'); M = J(re.search(r"dataGet\('(data/people\d+\.json)'\)", html)[1]); P = J('data/prof.json')['p']; own = J('data/fact.json')['p']; K = J('tools/people_keys.json'); BK = J('tools/books.json')
     assert M['k'] == K['fix'], 'tools/people_keys.json and the k part of the people data differ'
     at = [(b, c + 1, v + 1) for b, cs in enumerate(J('data/conc/vmap.json')) for c, n in enumerate(cs) for v in range(n)]; real = set(at); bad = []; n = 0
     for i, q in enumerate(P):

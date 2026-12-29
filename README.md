@@ -5,7 +5,7 @@ Clickable prototype of the Verbo UX overhaul (issue #44). It is a design prototy
 Open `index.html` from any static host. Run it locally with `python3 -m http.server` in this folder.
 
 ## What is here
-- `index.html`: the prototype page (from the shared design canvas, `Prototype.dc.html`), plus PWA tags.
+- `index.html`: the page (template and styles), plus PWA tags. `app.js`: the code. `support.js`: the runtime that draws the page.
 - `support.js`: the design canvas runtime that the page needs.
 - `data/bsb`, `data/kjv`: full Bible text, one file per book (66 each). The page loads a book the first time you open it.
 - `manifest.webmanifest`, `sw.js`, `icons/`: install and offline shell.

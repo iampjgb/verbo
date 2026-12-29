@@ -2,7 +2,7 @@
 r role, t tribe, kv key verses, k corrected key verses (tools/people_keys.json, read by hand; they win over Easton's in data/prof.json), f/m parents, w one-line answers, ev corrected events, n people the lists do not have (tools/people_new.py).
 python3 tools/people_build.py <ACAI folder>   (from the repository root). A role or tribe is kept only when Verbo's own text about the person
 (summary, one-line answer or Easton) says it too; key verses only when they name the person or are already listed for them.
-The data cache is cache-first: after a change, write a NEW file name (people3.json) and change it in index.html and sw.js."""
+The data cache is cache-first: after a change, write a NEW file name (people3.json) and change it in app.js and sw.js."""
 import collections, glob, json, re, sys
 sys.path.insert(0, 'tools')
 from things_versif import eng

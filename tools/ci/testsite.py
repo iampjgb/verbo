@@ -6,6 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 import os
+import time
+from playwright.sync_api import Error, Page, TimeoutError
 
 # Serve the real application at its production subpath, with an ephemeral
 # loopback-only port; no external services or test user accounts.
@@ -22,6 +24,19 @@ URL = f'http://127.0.0.1:{server.server_port}/v3/'
 FIXED_DATE = datetime(2026, 12, 21, 8, tzinfo=timezone.utc)
 page_errors=[]
 csp_hits=[]
+# Playwright's own wait_for_function runs its text through eval inside the page, which the app's content security policy
+# stops (v350). This one asks again from outside, in the same way as evaluate, until the answer is yes.
+def _wait_for_function(self,expression,*,arg=None,timeout=None,polling=None):
+ end=time.monotonic()+(12000 if timeout is None else timeout)/1000
+ while True:
+  try:
+   h=self.evaluate_handle(expression,arg);ok=h.evaluate('x=>!!x');h.dispose() # yes or no as JavaScript sees it: an empty list counts as yes
+   if ok:return
+  except Error as e:
+   if not any(k in str(e) for k in('Execution context was destroyed','Cannot find context','navigation')):raise
+  if time.monotonic()>end:raise TimeoutError(f'Page.wait_for_function: Timeout exceeded: {expression[:200]}')
+  self.wait_for_timeout(40)
+Page.wait_for_function=_wait_for_function
 def launch(pw):
  b=pw.chromium.launch(executable_path=os.environ.get('VERBO_TEST_CHROMIUM') or None)
  # Every page in this run reports anything the content security policy stops: the app's own work must never be stopped.

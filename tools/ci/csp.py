@@ -1,12 +1,13 @@
 """Content security policy of the app page: which code may run, and where the page may load from or send to.
 It is switched on by a small script right after the app's template and before the app starts (support.js boots on
 DOMContentLoaded). A plain <meta> in the head would come before the template, and the browser would then report every
-onClick="{{ … }}" placeholder in it as blocked code. 'unsafe-eval' stays: support.js compiles the app's own code."""
+onClick="{{ … }}" placeholder in it as blocked code. 'wasm-unsafe-eval' only lets the PDF reader and the 3D
+viewer start their own WebAssembly parts; text can't be turned into code (since v350 the app's code is a file, app.js)."""
 import re
 
 RULES = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-eval'",
+    "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://i.ytimg.com",
     "font-src 'self' data:",

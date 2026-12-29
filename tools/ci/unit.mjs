@@ -1,7 +1,7 @@
-// Small tests of the parts that keep data safe, taken straight from index.html. No browser and no network.
+// Small tests of the parts that keep data safe, taken straight from app.js. No browser and no network.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-const h = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const h = readFileSync(new URL('../../app.js', import.meta.url), 'utf8');
 const cut = (a, b) => { const i = h.indexOf(a), j = h.indexOf(b, i); assert.ok(i > 0 && j > i, 'not found: ' + a); return h.slice(i, j); };
 const { idJoin, ntJoin, rdJoin, wkPlain, xEsc } = new Function(cut('const jEq =', 'function libClean(') + cut('const WK_TAG =', 'function wkHtml(') + cut('function uEsc(', '\n') + '\n' + cut('function xEsc(', '\n') + '\nreturn { idJoin, ntJoin, rdJoin, wkPlain, xEsc };')();
 // two windows

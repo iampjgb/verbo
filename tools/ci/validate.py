@@ -40,7 +40,8 @@ def checked_asset(path):
         assert asset.is_file() and asset.stat().st_size > 0, f'Missing or empty: {path}'
 
 
-html = (ROOT / 'index.html').read_text(encoding='utf-8')
+import source
+html = source.page()
 sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
 version_match = re.search(r"const VERSION\s*=\s*['\"]([^'\"]+)['\"]", sw)
 assert version_match, 'No service-worker version'
@@ -74,14 +75,15 @@ import datalock
 datalock.run()
 import keys
 keys.run()
-for path in ('sw.js', 'support.js'):
+source.check(version)
+for path in ('sw.js', 'support.js', 'app.js'):
     subprocess.run(['node', '--check', str(ROOT / path)], check=True)
 import csp
 csp.check(html)
 # two functions with one name: the later one silently replaces the other, and whatever used the first one breaks
 names = re.findall(r'^(?:async )?function (\w+)\(', html, re.M)
 twice = sorted({n for n in names if names.count(n) > 1})
-assert not twice, f'Functions defined twice in index.html: {twice}'
+assert not twice, f'Functions defined twice in app.js: {twice}'
 # the same inside a class (get and set of one name are a pair, not a clash)
 for m in re.finditer(r'^class (\w+)[^\n]*\{\s*$', html, re.M):
     body = html[m.end():html.index('\n}', m.end())]
@@ -112,8 +114,8 @@ twice = {k: sorted(v) for k, v in setby.items() if len(v) > 1}
 assert not twice, f'Set by two methods, so one hides the other. Rename one: {twice}'
 subprocess.run(['node', str(ROOT / 'tools/ci/unit.mjs')], check=True)
 # style rules that make the browser style the whole page again each time something opens or closes (v348)
-css = re.sub(r'<script.*?</script>', '', (ROOT / 'index.html').read_text(encoding='utf8') if 'ROOT' in globals() else open('index.html', encoding='utf8').read(), flags=re.S)
+css = re.sub(r'<script.*?</script>', '', html, flags=re.S)
 wide = [m.group().strip()[:120] for m in re.finditer(r'[^{};]*\{', css) if re.search(r'[+~]\s*\*', m.group()) and not re.match(r'\s*(\.pvw~\*|:is\(html\[data-ls\] \.ned-page)', m.group()) or re.search(r'(?:^|[\s>])(\w+)\s*\+\s*\1\s*[,{]', m.group()) and re.search(r'span\s*\+\s*span', m.group())]
 assert not wide, ('Use :not(:first-child) or a class, not "+ *", "~ *" or "span + span":', wide)
 assert html.count('<x-dc><script type="text/plain" data-dc-html>\n') == 1 and html.count('\n</script></x-dc>\n') == 1, 'The page template stays plain text (v349): as real elements the browser builds and styles it twice at the start'
-print(f'PASS: {version}; {len(parser.scripts)} inline scripts, SW and support JS, version, manifest, cached shell files and core JSON')
+print(f'PASS: {version}; {len(parser.scripts)} inline scripts, app, SW and support JS, version, manifest, cached shell files and core JSON')

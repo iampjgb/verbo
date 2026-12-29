@@ -1,7 +1,7 @@
 # Builds data/gen/lines1.json for Library > Genealogy: family lines as lists of people, each checked against the verse it cites
 # (the name must stand in that verse of the BSB, and the person record must list that verse). Run from the v3 folder.
 import json,re,sys,os
-D=json.loads(re.search(r'const D = \{"books":(\[\[.*?\]\])',open('index.html').read()).group(1)); BK=[b[0] for b in D]
+D=json.loads(re.search(r'const D = \{"books":(\[\[.*?\]\])',open('app.js').read()).group(1)); BK=[b[0] for b in D]
 T={}; IX={}; n=0
 for i,b in enumerate(BK):
     k=json.load(open(f'data/kjv/{i}.json')); T[b]=json.load(open(f'data/bsb/{i}.json'))

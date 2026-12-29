@@ -1,7 +1,7 @@
 from al import *
 import glob
-AU=re.search(r"const AU_CODE = (\[.*?\]);",open(os.environ.get('VERBO','.')+'/index.html',encoding='utf8').read()).group(1);AU=json.loads(AU.replace("'",'"'))
-BK=[x[0] for x in json.loads(re.search(r'const D = (\{.*?"books":\[.*?\]\])',open(os.environ.get('VERBO','.')+'/index.html',encoding='utf8').read()).group(1)[len('{"books":'):])]
+AU=re.search(r"const AU_CODE = (\[.*?\]);",open(os.environ.get('VERBO','.')+'/app.js',encoding='utf8').read()).group(1);AU=json.loads(AU.replace("'",'"'))
+BK=[x[0] for x in json.loads(re.search(r'const D = (\{.*?"books":\[.*?\]\])',open(os.environ.get('VERBO','.')+'/app.js',encoding='utf8').read()).group(1)[len('{"books":'):])]
 DIR={'H':'hays','S':'souer','G':'gilbert'}
 def url(i,ch,n): return f"https://openbible.com/audio/{DIR[n]}/BSB_{i+1:02d}_{AU[i]}_{int(ch):03d}{'' if n=='S' else '_'+n}.mp3"
 def get(i,ch,n):
