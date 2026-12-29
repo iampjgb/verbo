@@ -54,4 +54,3 @@
     for (let i = 0; i < 40 && some() && Date.now() - gone() < 20000; i++) { if (!i) say('Erasing Verbo', 'Keep this page open for a moment.'); await wait(500); }
     if (gone() && !some()) done(); else say('Nothing was erased', 'To erase Verbo, open it and go to Offline and backup.', '', 'Open Verbo', open); })();
 })();
-})();

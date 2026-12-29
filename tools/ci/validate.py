@@ -76,7 +76,7 @@ datalock.run()
 import keys
 keys.run()
 source.check(version)
-for path in ('sw.js', 'support.js', 'app.js'):
+for path in ('sw.js', 'support.js', 'app.js', 'erase.js'):
     subprocess.run(['node', '--check', str(ROOT / path)], check=True)
 import csp
 csp.check(html)
