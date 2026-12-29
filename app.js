@@ -786,6 +786,11 @@ function badText(L){ const one = L.length === 1, why = x => { const b = x.bad, w
 let _crcT = null;
 function crc32(u8, was){ if (!_crcT) { _crcT = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; _crcT[i] = c >>> 0; } } const T = _crcT; let c = was === undefined ? 0xFFFFFFFF : (was ^ 0xFFFFFFFF); for (let i = 0; i < u8.length; i++) c = T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 // ---- big backups: a plain zip (nothing squeezed) of backup.json, files/ and books/. The browser joins the pieces, so no file is ever held whole in memory ----
+// Safari's fault (measured in WebKit 26.6): a piece of a picked file (slice) kept in the database can come back as the whole file once the app is reopened. The bytes themselves are kept right, so there a piece is copied first
+const SLICE_BAD = /Apple/.test(navigator.vendor || '');
+async function blobOwn(b){ const out = []; for (let p = 0; p < b.size; p += BK_BIT) out.push(new Blob([await b.slice(p, p + BK_BIT).arrayBuffer()])); return new Blob(out, { type: b.type }); }
+// a photo or video that holds a whole Verbo backup: what that fault left behind before v355. The next restore puts the right file in its place
+async function bkWhole(b){ if (!(b instanceof Blob) || /zip/.test(b.type) || /\.zip$/i.test(b.name || '')) return false; try { const a = new Uint8Array(await b.slice(0, 41).arrayBuffer()); return a[0] === 80 && a[1] === 75 && a[2] === 3 && a[3] === 4 && new TextDecoder().decode(a.subarray(30)) === 'backup.json'; } catch (e) { return false; } }
 async function crcBlob(b){ let c; for (let p = 0; p < b.size; p += BK_BIT) c = crc32(new Uint8Array(await b.slice(p, p + BK_BIT).arrayBuffer()), c); return c === undefined ? 0 : c; }
 function zipJoin(L){ const enc = new TextEncoder(), out = [], end = []; let at = 0, cs = 0; if (L.length > 65000) throw tooBig(); const d = new Date(), tm = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, dt = Math.max(0, d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate();
   for (const x of L) { const n = enc.encode(x.n), sz = x.b.size, h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
@@ -2346,11 +2351,20 @@ function ntJoin(was, now, cur){
     const fx = x => !jEq(ntFmt(x), ntFmt(w)), mt = ntTxt(n) !== ntTxt(w), ct = ntTxt(c) !== ntTxt(w), mC = mt || fx(n), cC = ct || fx(c), m = mapJoin(w, n, c), top = mt || (!ct && (mC || !cC)) ? n : c, low = top === n ? c : n; m.html = top.html; m.body = top.body; fix.set(k, m);
     if (mC && cC && !ntIn(low, top)) copies.push(low); return n; });
   let out = idJoin(was, mine, cur).map(n => (n && n.id != null && fix.get(String(n.id))) || n);
+  return { out: ntCopies(out, copies), copies: copies, back: back };
+}
+function ntCopies(out, copies){
   // every version gets a name of its own. An older copy nobody touched only gives way when all of it is in the new one or in the note itself
   copies.forEach(c => { const old = out.filter(x => x && x.cpAt != null && String(x.id).indexOf(c.id + '-c') === 0); if (old.some(x => ntIn(c, x) && ntIn(x, c))) return; const main = out.find(x => x && x.id === c.id), gone = old.filter(x => x.cpAt === x.updatedAt && (ntIn(x, c) || (main && ntIn(x, main)))); out = out.filter(x => gone.indexOf(x) < 0);
     const at = c.updatedAt || 0; let id = c.id + '-c' + at.toString(36); while (out.some(x => x && x.id === id) || gone.some(x => x.id === id)) id += 'x'; out = out.concat(Object.assign({}, c, { id: id, title: (c.title || 'Untitled note') + ' (other copy)', autoTitle: false, updatedAt: at, cpAt: at })); });
-  return { out: out, copies: copies, back: back };
+  return out;
 }
+// notes from a backup: the newer version of a note is used. Writing that is only in the one on this device stays beside it as a copy, unless that one came from a backup and wasn't changed since (seen)
+function bkJoinNotes(cur, inc, seen){
+  const tOf = x => (x && (x.updatedAt || x.createdAt)) || 0, out = bkJoinMeta(cur, inc), copies = [], older = []; if (!Array.isArray(cur) || !Array.isArray(inc)) return { out: out, copies: copies, older: older };
+  const by = new Map(); cur.forEach(x => { if (x && x.id != null) by.set(x.id, x); });
+  inc.forEach(x => { const c = x && by.get(x.id); if (!c) return; if (tOf(x) > tOf(c)) { if ((seen || {})[x.id] !== tOf(c) && !ntIn(c, x)) copies.push(c); } else if (tOf(x) < tOf(c) && !ntIn(x, c)) older.push(x); });
+  return { out: ntCopies(out, copies), copies: copies, older: older }; }
 const RD_MAPS = ['hl', 'marks', 'vtags', 'hlNames'], RD_AT = ['book', 'ch', 'v'];
 function rdJoin(was, now, cur){
   if (!cur || typeof cur !== 'object' || Array.isArray(cur)) return now; const w = was || {}, o = Object.assign({}, cur), L = a => Array.isArray(a) ? a : [];
@@ -3160,12 +3174,13 @@ class Component extends DCLogic {
       const same = async (have, fx) => { if (!(have instanceof Blob) || (fx.size != null && fx.size !== have.size)) return false; if (!Z.has('lock.json')) return await crcBlob(have) === Z.sum(fx.path); try { return await sealed(fx.path, have) !== false; } catch (e) { return true; } };
       for (const id of Object.keys(j.files || {})) { const fx = j.files[id]; if (!fx || !(take ? typeof fx.path === 'string' && /^[\w-]{1,80}$/.test(id) : /^data:/.test(fx.data || ''))) continue; const nm = fx.name || 'a file';
         // without photos and books, a big backup is not read further than its list
-        if (take && light) { let q = null; try { q = await VDB.get('files', id); } catch (e) {} let to = id;
+        if (take && light) { let q = null; try { q = await VDB.get('files', id); } catch (e) {} let to = id; if (q && await bkWhole(q) && !await same(q, fx)) q = null;
           if (q && await same(q, fx)) { vOk[id] = 1; continue; } if (q) { let tw = null; for (const k of await bkTwins(id)) { try { if (await same(await VDB.get('files', k), fx)) { tw = k; break; } } catch (e) {} } if (tw) { idMap[id] = tw; vOk[id] = 1; continue; } to = idMap[id] = await newId(id); }
           inF[to] = { bl: { type: fx.type || '' }, nm: nm, fx: fx }; continue; }
         let bl = null; try { bl = take ? await take(fx.path, fx.type) : await (await fetch(fx.data)).blob(); } catch (e) {} if (!bl) { res.bad.push({ n: nm, why: 'damaged' }); continue; }
         const sh = !take && fx.sha ? await bkSha(bl) : null; if (fx.sha && sh && fx.sha !== sh) { res.bad.push({ n: nm, why: 'damaged' }); continue; }
         let have = null; try { have = await VDB.get('files', id); } catch (e) {}
+        if (have && take && !await bkSame(have, bl) && await bkWhole(have)) have = null;
         if (have) { if (await bkSame(have, bl)) { vOk[id] = 1; continue; } let tw = null; for (const k of await bkTwins(id)) { try { if (await bkSame(await VDB.get('files', k), bl)) { tw = k; break; } } catch (e) {} } if (tw) { idMap[id] = tw; vOk[id] = 1; continue; } idMap[id] = await newId(id); const li = (j.meta.libUser || []).find(x => x && x.id === id); res.kept.push({ n: nm, t: li ? (li.title || nm) : '' }); }
         inF[idMap[id] || id] = { bl: bl, nm: nm, fx: fx }; }
       const inW = {};
@@ -3194,12 +3209,13 @@ class Component extends DCLogic {
       else if (!asked && !window.confirm(ask)) { inp.value = ''; return; }
       // get every write ready, then do them as one step (VDB.all): if one can't be saved, or Verbo closes partway, the phone keeps what it had
       const W = [];
-      for (const id of Object.keys(inF)) { const x = inF[id]; W.push({ st: 'files', k: id, v: x.fx.name ? new File([x.bl], x.fx.name, { type: x.fx.type || x.bl.type }) : x.bl }); }
+      for (const id of Object.keys(inF)) { const x = inF[id]; if (SLICE_BAD && take && !sealed) x.bl = await blobOwn(x.bl); W.push({ st: 'files', k: id, v: x.fx.name ? new File([x.bl], x.fx.name, { type: x.fx.type || x.bl.type }) : x.bl }); }
       for (const id of Object.keys(inD)) W.push({ st: 'files', k: id, v: { strokes: inD[id] } });
       for (const id of Object.keys(inW)) { const w = inW[id]; w.secs = bkSecs(w.secs); if (w.cover && !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+$/.test(w.cover)) w.cover = null; W.push({ st: 'works', k: id, v: w }); }
       let mbN = {}; for (const k of Object.keys(j.mb && typeof j.mb === 'object' ? j.mb : {})) { if (!MB_KR.test(k)) continue; let inc = null; try { inc = mbCheck(j.mb[k]); } catch (e) {} if (!inc) { res.bad.push({ n: 'a Margin Bible page', why: 'damaged' }); continue; }
         inc.ink.forEach(P => P.forEach(s => { if (s.t === 'md' && idMap[s.f]) s.f = idMap[s.f]; })); W.push({ st: 'meta', k: k, fn: cur => { try { const a = cur ? mbCheck(cur) : null, m = mbJoin(a, inc), n = mbMarks(m), same = !!a && n === mbMarks(a) && (m.wd || '') === (a.wd || ''); mbN[k] = { n: n, same: same }; return same ? undefined : m; } catch (e) { mbN[k] = { bad: 1 }; return undefined; } } }); }
-      for (const k of Object.keys(j.meta)) W.push({ st: 'meta', k: k, fn: cur => bkJoinMeta(cur, j.meta[k]) });
+      let seen = {}, nj = { copies: [], older: [] }; if (Array.isArray(j.meta.notes)) W.push({ st: 'meta', k: 'bkSeen', fn: cur => { seen = cur && typeof cur === 'object' ? cur : {}; const o = Object.assign({}, seen); j.meta.notes.forEach(x => { if (x && x.id != null) o[x.id] = tOf(x); }); return o; } });
+      for (const k of Object.keys(j.meta)) W.push({ st: 'meta', k: k, fn: cur => k === 'notes' ? (nj = bkJoinNotes(cur, j.meta[k], seen)).out : bkJoinMeta(cur, j.meta[k]) });
       const wasLS = () => { const w = {}; Object.keys(j.local || {}).forEach(k => { if (k.indexOf('verbo-') === 0) w[k] = localStorage.getItem(k); }); return w; }; let spare = false;
       let noSet = false; const LS = bkLocal(localStorage), local = t => { noSet = false; const rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); /* what was here before, written first: if Verbo is closed before the notes are kept, bkMend puts it back. When there is no room for it here, it went into the database (spare). Without either, the restore stops before anything changes */ if (spare) localStorage.setItem('vb-rjp', JSON.stringify({ id: rid, db: 1 })); else localStorage.setItem('vb-rjp', JSON.stringify({ id: rid, was: wasLS() })); const own = ['verbo-read', 'verbo-folders', 'verbo-mem', 'verbo-votdpics', 'verbo-videos'], ks = Object.keys(j.local || {}); own.filter(k => ks.indexOf(k) >= 0).concat(ks.filter(k => own.indexOf(k) < 0)).forEach(k => { if (k.indexOf('verbo-') !== 0 || typeof j.local[k] !== 'string' || k === MB_X) return; let have = null; try { have = localStorage.getItem(k); } catch (e) {}
         if (k === 'verbo-read' && have) { try { const a = JSON.parse(have) || {}, b = JSON.parse(j.local[k]) || {}, DEF = { fs: 18, font: 'Literata', spacing: 'comfortable', vnums: true, red: true, xrMarks: true, pics: true, mbPen: true, nmLk: true, parLk: true };
@@ -3228,6 +3244,8 @@ class Component extends DCLogic {
       // the result is shown after the reload, so the app starts from what is really saved
       const rows = [], bad = res.bad, nf = bad.length;
       rows.push({ k: 'ok', t: parts.length ? 'Added ' + parts.join(' and ') : 'Added what this phone didn\u2019t have', s: 'Nothing on this phone was removed.' });
+      { const c = nj.copies.length, q = nj.older.length, t = c && (nj.copies[0].title || 'Untitled note'); if (c) rows.push({ k: 'keep', t: 'Kept both versions of ' + (c === 1 ? '\u201C' + t + '\u201D' : c + ' notes'), s: (c === 1 ? 'It was' : 'They were') + ' changed on both devices. The newer version is in the note, and the one that was here is beside it, marked \u201C(other copy)\u201D.' });
+        if (q) rows.push({ k: 'keep', t: 'Kept your newer version of ' + (q === 1 ? '\u201C' + (nj.older[0].title || 'Untitled note') + '\u201D' : q + ' notes'), s: 'The backup has ' + (q === 1 ? 'an older one, so it wasn' : 'older ones, so they weren') + '\u2019t added.' }); }
       if (nMb) rows.push({ k: 'ok', t: 'Added marks to ' + nMb + (nMb === 1 ? ' chapter' : ' chapters') + ' in your Margin Bible', s: 'Marks already here were kept.' });
       if (light && left) rows.push({ k: 'keep', t: 'Left out: ' + left, s: 'Keep this backup file. When your phone has space, restore it again to add ' + (/^1 [a-z ]+$/.test(left) ? 'it.' : 'them.') });
       res.kept.forEach(x => rows.push({ k: 'keep', t: 'Kept your copy of \u201C' + x.n + '\u201D', s: 'The backup has a different file with the same name. ' + (x.t ? 'It was added to your library as \u201C' + x.t + ' (from backup)\u201D' : 'The backup\u2019s copy was kept separately') + ', so you have both.' }));
