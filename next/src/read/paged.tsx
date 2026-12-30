@@ -74,6 +74,8 @@ function start(sec: Element, y: number): number {
   go(sec); return Math.max(y, Math.min(top, y + 80))
 }
 
+const room = (sc: HTMLElement) => sc.closest('[data-split]')?.parentElement ?? sc.parentElement // the box that the menu of a picked verse lies in
+
 export function usePaged({ E, inset, still }: {
   E: E
   inset: number // how much of the top is under a bar, the same as top of useEndless
@@ -129,6 +131,12 @@ export function usePaged({ E, inset, still }: {
     if (Math.abs(to_ - y) > 1) to(to_); else { held.current = mark(); clip() }
   }, [T, aiming, body, clip, hold, mark, sc, secAt, to])
 
+  // the page that begins with this verse; with verse 1, the first page of the chapter
+  const show = useCallback((i: number, v: number) => {
+    const e = document.getElementById(`v${i}-${v}`), sec = e?.closest('[data-ch]'); if (!e || !sec) return
+    const y = v === 1 ? head(sec) : e.getBoundingClientRect().top; if (Math.abs(y - T()) > 1) { to(y); settle() }
+  }, [T, settle, to])
+
   const beside = useCallback((dir: Dir): number | null => {
     const y = T(), sec = secAt(y); if (!sec) return null
     if (dir > 0) { const n = page(sec, y).next; if (n !== null) return n; const x = sec.nextElementSibling; return x?.querySelector('h2') ? head(x) : null }
@@ -136,7 +144,7 @@ export function usePaged({ E, inset, still }: {
     const x = sec.previousElementSibling; return x?.querySelector('h2') ? head(x) + grid(x).at(-1)! : null
   }, [T, grid, page, secAt])
   const step = (dir: Dir) => { const y = beside(dir); if (y === null) return null; const d = y - T(); return { go: () => to(T() + d), undo: () => to(T() - d) } }
-  const ready = useCallback(() => over.current() && !sc.current?.closest('[inert]') && !document.querySelector('dialog[open]') && !sc.current?.parentElement?.querySelector(':scope > [role="toolbar"]'), [sc])
+  const ready = useCallback(() => over.current() && !sc.current?.closest('[inert]') && !document.querySelector('dialog[open]') && !(sc.current && room(sc.current))?.querySelector(':scope > [role="toolbar"]'), [sc])
   const turn = useTurn({
     sc, updown: true, step, still: ready,
     copy: s => copy(s, body.current!, T(), end.current, shape.current),
@@ -187,21 +195,23 @@ export function usePaged({ E, inset, still }: {
     const was = heard.current; heard.current = { id: said, picked }; if (!said) return
     const on = (id: string) => { const r = document.getElementById(id)?.getBoundingClientRect(); return !!r && r.top < end.current - 2 && r.bottom > T() + 2 }
     if (was.id && was.picked === picked && was.id !== said && !on(was.id)) return
+    const where = () => held.current && held.current.id + Math.round(held.current.y), at0 = where()
     const follow = () => {
+      if (where() !== at0) return // the page was turned meanwhile
       const r = document.getElementById(said)?.getBoundingClientRect(), sec = document.getElementById(said)?.closest('[data-ch]'); if (!r || !sec || on(said) || heard.current.id !== said) return
       const y0 = head(sec), y = y0 + grid(sec).filter(g => y0 + g <= r.top + 2).pop()!, n = beside(1)
       if (n !== null && r.top >= n - 2 && r.top < n + foot() - T() - 20 && ready()) go.current(1); else to(y)
     }
     follow(); const t = [900, 2000].map(n => setTimeout(follow, n)); return () => t.forEach(clearTimeout) // the chapter may still be on its way, or a page was just turning
   }, [said, picked, T, beside, foot, grid, ready, to])
-  return { turn, settle }
+  return { turn, settle, show }
 }
 
 // A picked verse near the bottom would sit behind its own menu: the page moves up just enough, and back down after
 export function useLift(E: E, inset: number, sel: number[] | null) {
   useLayoutEffect(() => {
     const s = E.sc.current; if (!s) return
-    const bar = sel ? s.parentElement?.querySelector<HTMLElement>(':scope > [role="toolbar"]') : null; let up = 0
+    const bar = sel ? room(s)?.querySelector<HTMLElement>(':scope > [role="toolbar"]') : null; let up = 0
     if (sel && bar) {
       const now = s.getBoundingClientRect().top - s.parentElement!.getBoundingClientRect().top - s.offsetTop, box = s.parentElement!.getBoundingClientRect(), T = box.top + s.offsetTop + inset
       const r = sel.slice(1).flatMap(v => { const e = document.getElementById(`v${sel[0]}-${v}`); return e ? [e.getBoundingClientRect()] : [] }).filter(q => q.bottom - now > T && q.top - now < box.bottom)

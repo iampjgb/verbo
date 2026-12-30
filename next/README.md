@@ -16,7 +16,7 @@ A test of a rebuilt Verbo with React components and Tailwind. It has Home, the B
 - **Bible audio** (`src/audio/`): `start.ts` is in the start and makes the sound begin inside the tap; `engine.ts` comes after it. Saved chapters are in the cache `vnext-audio`, which `sw.js` plays. Memorize plays Hays through `src/mem/recording.ts`.
 - **Your own books** (`src/books/`) have a database of their own, `vnext-books`. Everything in them goes through the allow list in `safe.ts` on its way to the page: a converter that writes a new tag or attribute must add it there.
 - `src/gen/` is made from `app.js` by `tools/extract.py`.
-- **Reader:** chapters below may be added at any time; chapters above only while the page is still, and only with their text. The words being read stay in place after every redraw (`hold`).
+- **Reader:** the owner decided on December 30, 2026 that the Bible doesn't scroll: pages turn, in every layout. This goes above "identical to v3". One pane and two columns are set in CSS columns, one chapter at a time (`read/pager.tsx`). Compare and the upper pane of Split use `read/paged.tsx` on top of the endless scroller (`endless.ts`), which nobody but that file moves. The lower pane of Split scrolls. A part that comes later goes inside `<Safe>`, or a missing file empties the whole screen.
 
 ```
 npm ci && npm run build

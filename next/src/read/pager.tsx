@@ -18,7 +18,6 @@ export type Shown = { from: number; to: number; page: number; pages: number } //
 export type Pages = {
   p: PaneProps
   gap: number | ((body: HTMLElement) => number) // between two pages
-  slack: number // how far something may stick out of the last page without making a page of its own
   high: (room: number) => number // the height of a page, from the height of the pane
   look: string // changes with whatever moves the words: size, font, spacing
   art: boolean // pictures beside the headings
@@ -26,7 +25,7 @@ export type Pages = {
 }
 
 export function usePager(how: Pages) {
-  const { p, slack } = how, { jump, sel, setSel, setBars, cur, top } = p, { ver } = useStore('prefs'), H = useRef(how); H.current = how
+  const { p } = how, { jump, sel, setSel, setBars, cur, top } = p, { ver } = useStore('prefs'), H = useRef(how); H.current = how
   const [at, setAt] = useState(() => { const q = get('place'); return chapterAt(q.b, q.c) }), [mark, setMark] = useState<{ i: number; v: number; lit: boolean } | null>(null), [lift, setLift] = useState(0)
   const { b, c } = CHAPTERS[at], A = useData<Text>(textFile(ver, b))?.[c]
   const heads = useHeads(at, ver), extras = useExtras(at, ver, heads.at, how.art), look = [how.look, Object.keys(heads.at).length, Object.values(extras.v).map(x => (x.par ? 1 : 0) + (x.pic ? 2 : 0)).join(''), !!extras.line].join() // what arrives late moves the words too
@@ -37,13 +36,15 @@ export function usePager(how: Pages) {
   // pages are measured, never counted: the browser decides where a page ends
   const measure = useCallback(() => {
     const B = body.current!, r = B.getBoundingClientRect(), g = H.current.gap, gap = typeof g === 'number' ? g : g(B), w = r.width + gap
-    return { w, n: Math.max(1, Math.ceil((B.scrollWidth + gap - slack) / w)), of: (q: DOMRect) => Math.max(0, Math.floor((q.left - r.left + 10) / w)) } // 10: the colour behind a verse begins a little before the words
-  }, [slack])
+    const of = (q: DOMRect) => Math.max(0, Math.floor((q.left - r.left + 10) / w)) // 10: the colour behind a verse begins a little before the words
+    // the last page is the one where the last verse ends. The width can't tell: the touch area of a letter in the last line may reach into a column of its own
+    const end = [...B.querySelectorAll('[data-v]')].pop()?.getClientRects(); return { w, n: end?.length ? of(end[end.length - 1]) + 1 : 1, of }
+  }, [])
   const verses = () => [...body.current!.querySelectorAll<HTMLElement>('[data-v]')]
   const pageOf = useCallback((v: number) => { const r = body.current!.querySelector(`[data-v="${v}"]`)?.getClientRects()[0]; return r ? measure().of(r) : -1 }, [measure])
 
-  // shows a page at once, says which verses are on it and saves the place: the first verse that begins on it
-  const show = useCallback((to: number, sig?: string) => {
+  // shows a page at once, says which verses are on it and saves the place: the verse that was opened, while its page shows, or else the first verse that begins on it
+  const show = useCallback((to: number, sig?: string, own = 0) => {
     const B = body.current!, m = measure(), q = page.current = Math.max(0, Math.min(m.n - 1, to)); let a = 0, z = 0, first = 0
     for (const e of verses()) {
       const r = e.getClientRects(); if (!r.length) continue
@@ -54,7 +55,7 @@ export function usePager(how: Pages) {
     }
     B.style.transform = q ? `translateX(${-q * m.w}px)` : ''
     H.current.shown({ from: a, to: z, page: q + 1, pages: m.n })
-    const v = first || a || 1; held.current = { i: at, v, p: q, sig: sig ?? held.current?.sig ?? '' }; put('place', { ...CHAPTERS[at], v })
+    const v = own || first || a || 1; held.current = { i: at, v, p: q, sig: sig ?? held.current?.sig ?? '' }; put('place', { ...CHAPTERS[at], v })
   }, [at, measure])
 
   // after every redraw: the height of a page, and the page that holds the place
@@ -62,11 +63,11 @@ export function usePager(how: Pages) {
     const s = sc.current, B = body.current
     if (!s?.clientWidth || !B) return
     const high = H.current.high(s.clientHeight); B.style.height = high + 'px'
-    if (!A) { B.style.transform = ''; page.current = 0; H.current.shown(null); held.current = null; return }
+    if (!A) { B.style.transform = ''; page.current = 0; H.current.shown(null); if (held.current) held.current.sig = ''; return } // another Bible on its way: the verse is found again in it
     const sig = [at, ver, high, B.clientWidth, B.scrollWidth, look].join(), was = held.current?.i === at ? held.current : null, to = aim.current?.i === at ? aim.current.v : 0
     if (to) aim.current = null // an aim at another chapter waits until that one is drawn
     const v = to || (was ? was.sig !== sig ? was.v : 0 : 1)
-    if (v) { const q = v === 'end' ? 1e6 : v === 1 ? 0 : pageOf(v); show(q < 0 ? 0 : q, sig); if (v !== 'end' && q >= 0) held.current!.v = v } // verse 1 opens the chapter at its title
+    if (v) { const q = v === 'end' ? 1e6 : v === 1 ? 0 : pageOf(v); show(q < 0 ? 0 : q, sig, v !== 'end' && q >= 0 ? v : 0) } // verse 1 opens the chapter at its title
     const f = drawn.current; drawn.current = null; if (f) requestAnimationFrame(f)
   }, [A, at, ver, look, pageOf, show])
 
@@ -102,6 +103,8 @@ export function usePager(how: Pages) {
   useEffect(() => { top.current = () => held.current ? { id: `v${held.current.i}-${held.current.v}`, y: 0 } : null; return () => { top.current = null } }, [top])
 
   const open = useCallback((i: number, v: Aim['v']) => { aim.current = { i, v }; put('place', { ...CHAPTERS[i], v: 1 }); setAt(i); setSel(null) }, [setSel])
+  // nothing turns while a verse is picked, or while a drawer or the menu lies over the reader
+  const free = () => !sel && !sc.current?.closest('[inert]') && !document.querySelector('dialog[open]')
   const turn = useTurn({
     sc, updown: true,
     copy: s => s.cloneNode(true) as HTMLElement,
@@ -110,15 +113,15 @@ export function usePager(how: Pages) {
       const i = at + dir; if (!CHAPTERS[i]) return false
       drawn.current = ready; flushSync(() => open(i, dir < 0 ? 'end' : 1)); return true
     },
-    still: () => !sel && !document.querySelector('dialog[open]'),
+    still: () => free(),
   })
-  const go = useRef<(d: Dir) => void>(turn); go.current = d => { if (!sel && !document.querySelector('dialog[open]')) turn(d) }
+  const go = useRef<(d: Dir) => void>(turn); go.current = d => { if (free()) turn(d) }
 
   // the keys and the wheel
   useEffect(() => {
     const s = sc.current!, key = (e: KeyboardEvent) => {
       const on = e.target as HTMLElement
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || sel || on.closest?.('input,textarea,select,[contenteditable="true"],dialog')) return
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || sel || s.closest('[inert]') || on.closest?.('input,textarea,select,[contenteditable="true"],dialog')) return
       const d = e.key === ' ' ? (on.closest?.('button,a,[role="button"]') ? 0 : e.shiftKey ? -1 : 1) : ({ ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 } as Record<string, Dir>)[e.key]
       if (d) { e.preventDefault(); go.current(d) }
     }

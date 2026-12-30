@@ -2,6 +2,19 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-8-pages",
+   "date": "2026-12-31",
+   "title": "Read by turning pages",
+   "items": [
+    "The Bible no longer scrolls up and down: swipe to turn the page, with whole lines on every page and the page number below",
+    "Compare two Bibles, or read Greek and Hebrew word by word",
+    "Split shows a commentary, your notes, another Bible or the same story elsewhere under the text",
+    "Two columns, like a printed Bible",
+    "Tap the name of a person or place in the text, or see the same story in another Gospel",
+    "Pictures beside the titles"
+   ]
+  },
+  {
    "v": "trial-7-offline",
    "date": "2026-12-30",
    "title": "The offline copy finishes",

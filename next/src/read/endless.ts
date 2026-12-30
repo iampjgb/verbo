@@ -27,12 +27,12 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
   const mark = useCallback((): Anchor => {
     const s = sc.current, b = body.current
     if (!s || !b) return null
-    const top = s.getBoundingClientRect().top + top0.current
+    const top = s.getBoundingClientRect().top + top0.current, edge = top + (how.current.paged ? 12 : 0) // on a page the last pixels of the verse before may stand above the first line
     for (const ch of b.children) {
-      if (ch.getBoundingClientRect().bottom <= top) continue
+      if (ch.getBoundingClientRect().bottom <= edge) continue
       const L = ch.querySelectorAll<HTMLElement>('[data-at]'); let lo = 0, hi = L.length - 1
-      while (lo < hi) { const m = (lo + hi) >> 1; if (L[m].getBoundingClientRect().bottom > top) hi = m; else lo = m + 1 }
-      const r = L[lo]?.getBoundingClientRect(); if (r && r.bottom > top) return { id: L[lo].id, y: r.top - top } // else only the space under a chapter is left: the next one is at the top
+      while (lo < hi) { const m = (lo + hi) >> 1; if (L[m].getBoundingClientRect().bottom > edge) hi = m; else lo = m + 1 }
+      const r = L[lo]?.getBoundingClientRect(); if (r && r.bottom > edge) return { id: L[lo].id, y: r.top - top } // else only the space under a chapter is left: the next one is at the top
     }
     return null
   }, [])
