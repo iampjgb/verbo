@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { BOOKS, headFile, type Heads } from '../lib/bible'
 import { useData } from '../lib/data'
-import { menu, menuBack, peek, useMenu } from '../lib/nav'
+import { menu, menuBack, peek } from '../lib/nav'
 import { useStore, type Plan } from '../lib/store'
 import { iso, type Ch } from '../lib/today'
 import { toast } from '../ui/toast'
