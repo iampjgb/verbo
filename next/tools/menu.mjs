@@ -29,9 +29,9 @@ for (const k of PAGES) { const t = part(k), own = new Set([...t.matchAll(/ as="(
 // ---------- 2. the code
 // Methods the host has its own of. Nothing of these is taken over
 const OURS = new Set(('setState,push,back,goTab,openPassage,lkOpen,lkBack,extraDev,extraPt,extraAu,extraHome,dvVals,fabOpen,saveWhere,restoreWhere,storeState,storeKeepTap,rdHold,c2Set,qnClose,sbSend,sbTitle,sbWatch,erRun,stPage,hardBack,openWork,'
-  + 'stIn,whereSave,loadLib,jnOff,urProg,fbVals,fbOpen,fbFlush,homeRead,clsGet,dvFinish,ntSoon,ptOpen,noteOpenBook,pgOpen,isOn,offCut,offOld,greekSay,mapTerrain,navRestore,nedSave,rcWatch,stripSet,chipWire,swDo,jnGo').split(','))
+  + 'stIn,whereSave,loadLib,jnOff,urProg,fbVals,fbOpen,fbFlush,homeRead,clsGet,dvFinish,ntSoon,ptOpen,noteOpenBook,pgOpen,isOn,offCut,offOld,greekSay,mapTerrain,navRestore,nedSave,rcWatch,stripSet,swDo,jnGo').split(','))
 // Names at the top of the live app's code the host gives: its data, its database, its windows
-const OURS_TOP = new Set('VDB,SB,WD,SIDE,D,LEX,ILX,XD,xdGet,xdFail,need,needFirst,needAll,ilxNeed,lexLoad,WORKS,shHub,MarginBible,verseText,chapOf,VERS,dataGet,dataFull,dlScan,DL,CUR,LIB,SHJ,SHW,BUILD,mbKeys,mbCount,keepStorage,quo,parseRef,SRCS_'.split(','))
+const OURS_TOP = new Set('VDB,SB,WD,SIDE,D,LEX,ILX,XD,xdGet,xdFail,need,needFirst,needAll,ilxNeed,lexLoad,WORKS,shHub,MarginBible,verseText,chapOf,VERS,dataGet,dataFull,dlScan,DL,CUR,SHJ,SHW,BUILD,mbKeys,mbCount,bkKeys,bkTwins,keepStorage,quo,parseRef,SRCS_'.split(','))
 // Values of the page the host fills in itself
 const HOST = new Set(['ptAria', 'tbTap', 'tbDown', 'tbUp', 'tbCtx', 'ptN', 'goBack', 'fbOn', 'ovSay', 'sayT', 'sayL', 'sbCan', 'sbOpen'])
 // Whole functions that fill values: called one after the other
@@ -83,6 +83,9 @@ for (const p of R.properties) {
 const UR = ['urProgName', 'urProgOpen', 'urProgOpenA', 'urProgMenu', 'hapSw', 'jnSw', 'jnSwGo', 'flipHap', 'hapNote', 'urProgBtns']
 walk(method.get('urVals').n.value.body, n => { if (n.type === 'Property' && UR.includes(n.key.name) && need.has(n.key.name) && !got.has(n.key.name)) { got.add(n.key.name); vals.push(src(n)); take(n.value, 'vals') } })
 for (const k of [...FILL, ...ROOTS]) if (method.has(k) && !OURS.has(k)) { wantM.add(k); todo.push([method.get(k).n, '.' + k]) }
+for (const k of ['PLANS_START', 'xdRetry_'].filter(k => top.has(k))) { wantT.add(k); todo.push([top.get(k).n, k]) }
+// the check of the passphrase the app lock asks for
+const CHECK = body.find(n => n.type === 'ExpressionStatement' && src(n).startsWith('window.vbLockCheck')); todo.push([CHECK, 'vbLockCheck'])
 while (todo.length) take(...todo.pop())
 
 const lost = [...need].filter(k => !got.has(k) && !FILL.concat('erVals').some(f => new RegExp('(?:\\bR\\.|\\bo\\.|[{,]\\s*)' + k + '\\b').test(method.get(f).t + method.get('plVals').t)))
@@ -138,14 +141,14 @@ const meths = [...wantM].map(k => [k, method.get(k)]).sort((a, b) => a[1].n.star
 const done = new Set(), loc = [...wantL].map(k => locals.get(k)).sort((a, b) => a.d.start - b.d.start).filter(x => !done.has(x.d) && done.add(x.d)).map(x => `    ${x.kind} ${src(x.d)};`)
 const free = [...OURS_TOP].filter(k => k !== 'SRCS_')
 const used = new Set(); for (const k of wantT) names(top.get(k).n, used); for (const k of wantM) names(method.get(k).n, used); for (const k of wantL) names(locals.get(k).d, used); used.add('BASE')
-const env = [...free.filter(k => used.has(k)), 'BASE', 'localStorage', 'sessionStorage', 'document', 'window', 'caches', 'location']
-out('code.js', HEAD + `// Main: the host's own class. The names after it come from the host too: the trial's storage, database and page, never the live app's\nexport function make(Main, { ${env.join(', ')} }) {\n${tops.join('\n')}\nclass Live extends Main {\n${meths.join('\n')}\n  vals() {\n${loc.join('\n')}\n    const R = {\n${vals.map(x => '      ' + x).join(',\n')}\n    };\n    this.hostVals(R, top); ${FILL.map(k => `this.${k}(R);`).join(' ')} this.hostAfter(R, top);\n    return R;\n  }\n}\nreturn Live }\n`)
+const env = [...free.filter(k => used.has(k)), 'BASE', 'localStorage', 'sessionStorage', 'document', 'window', 'caches', 'fetch']
+out('code.js', HEAD + `// Main: the host's own class. The names after it come from the host too: the trial's storage, database and page, never the live app's\nexport function make(Main, { ${env.join(', ')} }) {\n${tops.join('\n')}\n${src(CHECK)}\nclass Live extends Main {\n${meths.join('\n')}\n  vals() {\n${loc.join('\n')}\n    const R = {\n${vals.map(x => '      ' + x).join(',\n')}\n    };\n    this.hostVals(R, top); ${FILL.map(k => `this.${k}(R);`).join(' ')} this.hostAfter(R, top);\n    return R;\n  }\n}\nreturn { Live, FONTS, THEMES, start: PLANS_START } }\n`)
 
 // ---------- 5. the styles: every rule of the live app that can match something of these pages. html and body become the two boxes the host puts around them
 const all = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
 const words = new Set((page + '\n' + tops.join('\n') + '\n' + meths.join('\n') + '\n' + vals.join('\n')).match(/[\w-]+/g))
 for (const k of ['data-vbt', 'data-wd', 'data-ls', 'data-ts', 'data-upd', 'data-scrim', 'data-swo', 'data-swa', 'data-swl', 'sc-interp', 'vb', 'eink', 'paper', 'white', 'dark', 'xl', 'l', 'm', 's', 'tbrow', 'tabsq', 'ib', 'hqhd']) words.add(k)
-const NO = /\.(verse|rnav|npill|mb|ned-page|ccpage|rscroll|rinf|srtop|nbk|atl|vbar|stfp|jnm)(?![\w-])|#vb-boot|x-dc|::view-transition/
+const NO = /\.(verse|rnav|npill|mb|ned-page|ccpage|rscroll|rinf|srtop|nbk|atl|vbar|stfp|jnm)(?![\w-])|#vb-boot|x-dc|body:after|::view-transition/
 const fits = sel => {
   if (NO.test(sel)) return false
   const t = sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '').replace(/"[^"]*"|'[^']*'/g, m => m.slice(1, -1).replace(/[^\w-]+/g, '-'))
@@ -171,11 +174,14 @@ function rules(t) {
 }
 sheet = rules(all)
 const anim = new Set(sheet.concat(tops.join(), meths.join(), page).match(/[\w-]+/g))
-out('styles.css', '/* ' + HEAD.slice(3).trim() + ' */\n' + sheet + [...frames].filter(([k]) => anim.has(k)).map(x => x[1]).join('\n') + '\n')
+// as text, one rule to a line, so nothing on the way to the page changes it
+out('styles.js', HEAD + 'export default [\n' + (sheet + [...frames].filter(([k]) => anim.has(k)).map(x => x[1]).join('\n')).split('\n').filter(Boolean).map(x => JSON.stringify(x)).join(',\n') + '].join("\\n")\n')
 if (say) console.log('rem in the styles:', (sheet.match(/[\d.]+rem\b/g) || []).length)
 
 // ---------- 6. what the live app saves by itself for reading without internet
 { const c = {}, w = read('sw.js'); runInNewContext(w.slice(0, w.indexOf('// a copy that went through')) + '\nout = { list: [].concat(BOOKS, WARM, PDFJS), fonts: FONTS }', Object.assign(c, { self: {}, caches: {} })); out('warm.json', JSON.stringify(c.out)) }
+// ---------- 7. the app lock (Settings of the phone's face or finger), and the box that hides what is typed
+{ const l = /<script>\s*(\/\/ ---- app lock[\s\S]*?)<\/script>/.exec(html)[1]; out('lock.js', HEAD + 'export function lock({ window, localStorage }) {\n' + l.trim() + '\n}\n') }
 if (lost.length) console.log('values no one gives yet:', lost.join(' '))
 if (say) {
   const size = [...wantM].map(k => [method.get(k).t.length, k]).sort((a, b) => b[0] - a[0]), ts = [...wantT].map(k => [src(top.get(k).n).length, k]).sort((a, b) => b[0] - a[0])

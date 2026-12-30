@@ -1,22 +1,22 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { Go } from '../App'
 import { BOOKS, bookName, headFile, quote, textFile, verName, type Heads, type Text } from '../lib/bible'
 import { V3, useData } from '../lib/data'
 import { put, useStore } from '../lib/store'
-import { PLANS, dateLine, greeting, iso, personOfDay, planKey, planToday, verseOfDay, wordOfDay } from '../lib/today'
+import { dateLine, greeting, iso, personOfDay, planKey, planNow, verseOfDay, wordOfDay } from '../lib/today'
+import { MenuButton, openPage } from '../menu/open'
 import { Icon, type IconName } from '../ui/Icon'
-import { Sheet } from '../ui/Sheet'
 import { peek, push } from '../lib/nav'
 import { dueToday, minutes, name, useVerses } from '../mem/core'
-import { copy, share, toast } from '../ui/toast'
+import { copy, share } from '../ui/toast'
 
 export function Home({ go, read, write, about }: { go: Go; read: () => void; write: () => void; about: () => void }) {
   return (
     <div className="absolute inset-0 overflow-y-auto">
-      <div className="mx-auto flex max-w-135 flex-col gap-4 px-5 pt-[calc(8px+env(safe-area-inset-top))] pb-6 lg:max-w-260">
-        <header className="flex items-start justify-between gap-3">
-          <div><p className="text-[.875rem] font-medium text-muted">{dateLine()}</p><h1 className="font-serif text-[1.625rem] leading-tight font-semibold">{greeting()}</h1></div>
-          <button type="button" onClick={about} className="mt-1 min-h-11 rounded-full px-1"><span className="rounded-full border border-control px-3 py-1.5 text-[.8125rem] font-semibold">Trial</span></button>
+      <div className="mx-auto flex max-w-135 flex-col gap-4 px-5 pt-[calc(6px+env(safe-area-inset-top))] pb-6 lg:max-w-260">
+        <header>
+          <div className="-mx-2.5 flex items-center justify-between"><MenuButton /><p className="text-[.8125rem] font-medium text-muted">{dateLine()}</p><button type="button" onClick={about} className="min-h-11 rounded-full px-1"><span className="rounded-full border border-control px-3 py-1.5 text-[.8125rem] font-semibold">Trial</span></button></div>
+          <h1 className="mt-1 font-serif text-[1.625rem] leading-tight font-semibold">{greeting()}</h1>
         </header>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
           <div className="flex flex-col gap-4"><Continue read={read} go={go} /><Today go={go} write={write} /></div>
@@ -28,7 +28,7 @@ export function Home({ go, read, write, about }: { go: Go; read: () => void; wri
 }
 
 function Continue({ read, go }: { read: () => void; go: Go }) {
-  const { b, c, v } = useStore('place'), { ver } = useStore('prefs'), plan = useStore('plan'), P = planToday(plan)
+  const { b, c, v } = useStore('place'), { ver } = useStore('prefs'), { list } = useStore('plans'), P = planNow(list), plan = P?.plan
   const n = useData<Text>(textFile(ver, b))?.[c]?.length ?? 0, H = useData<Heads>(headFile(ver) ?? 'heads.json')
   const head = useMemo(() => H?.[BOOKS[b][0]]?.[c]?.filter(h => !h[2] && h[0] <= v).pop()?.[1], [H, b, c, v])
   const inPlan = !!P?.today.some(([x, y]) => x === b && y === c), done = !!plan?.read[planKey(b, c)]
@@ -42,7 +42,7 @@ function Continue({ read, go }: { read: () => void; go: Go }) {
       <div role="progressbar" aria-label="How far you are in the chapter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 mb-2.5 h-1.5 overflow-hidden rounded-full bg-chip"><i className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div>
       <div className="flex gap-2.5">
         <button type="button" className="btn flex-1 bg-primary text-on-primary shadow-p" onClick={read}>{v > 1 ? 'Continue' : 'Start reading'}</button>
-        {inPlan && plan && <button type="button" aria-pressed={done} className="btn flex-1 border border-line bg-surface" onClick={() => { const r = { ...plan.read }; if (done) delete r[planKey(b, c)]; else r[planKey(b, c)] = iso(); put('plan', { ...plan, read: r }) }}><Icon n="check" size={18} w={2} />{done ? 'Read' : 'Mark read'}</button>}
+        {inPlan && plan && <button type="button" aria-pressed={done} className="btn flex-1 border border-line bg-surface" onClick={() => { const r = { ...plan.read }; if (done) delete r[planKey(b, c)]; else r[planKey(b, c)] = iso(); put('plans', { list: list.map(p => p === plan ? { ...p, read: r } : p) }) }}><Icon n="check" size={18} w={2} />{done ? 'Read' : 'Mark read'}</button>}
       </div>
       {P && !inPlan && !P.done && <button type="button" className="mt-3 flex min-h-11 items-center gap-2 rounded-[14px] bg-chip px-3 text-[.875rem] font-semibold" onClick={() => go({ b: P.today[0][0], c: P.today[0][1], v: 1 })}><span className="flex-1">Today’s plan: {P.today.map(([x, y]) => `${bookName(x, ver)} ${y}`).join(', ')}</span><Icon n="next" size={18} /></button>}
     </section>
@@ -50,7 +50,7 @@ function Continue({ read, go }: { read: () => void; go: Go }) {
 }
 
 function Today({ go, write }: { go: Go; write: () => void }) {
-  const V = verseOfDay(), t = useData<Text>(textFile('BSB', V.b))?.[V.c]?.[V.v - 1], plan = useStore('plan'), P = planToday(plan), [pick, setPick] = useState(false)
+  const V = verseOfDay(), t = useData<Text>(textFile('BSB', V.b))?.[V.c]?.[V.v - 1], P = planNow(useStore('plans').list)
   const full = t ? `${quote(t)}\n${V.ref} (BSB)` : ''
   return (
     <section className="flex flex-col gap-2">
@@ -64,9 +64,8 @@ function Today({ go, write }: { go: Go; write: () => void }) {
       <div className="card flex flex-col py-1.5">
         <Row icon="devotion" title={`Devotion · ${V.ref}`} text="Write about today’s verse" onClick={write} />
         <Memorize />
-        <Row icon="plan" title={P ? P.def.name : 'Reading plan'} text={P ? `${Object.keys(plan!.read).length} of ${P.def.days.flat().length} chapters read` : 'Choose a plan'} onClick={() => setPick(true)} />
+        <Row icon="plan" title={P ? P.def.name : 'Reading plan'} text={P ? `${P.had} of ${P.def.days.flat().length} chapters read` : 'Choose a plan'} onClick={() => openPage('plans')} />
       </div>
-      {pick && <Plans onClose={() => setPick(false)} />}
     </section>
   )
 }
@@ -83,20 +82,6 @@ function Row({ icon, title, text, onClick }: { icon: IconName; title: string; te
       <span className="min-w-0 flex-1"><span className="block text-[.9375rem] leading-snug font-semibold">{title}</span><span className="block text-[.8125rem] text-muted">{text}</span></span>
       <Icon n="next" size={18} w={2} />
     </button>
-  )
-}
-
-function Plans({ onClose }: { onClose: () => void }) {
-  const plan = useStore('plan')
-  return (
-    <Sheet title="Reading plan" onClose={onClose}>
-      <div className="flex flex-col gap-3">
-        {PLANS.map(p => { const on = plan?.id === p.id; return (
-          <div key={p.id} className="card flex items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-semibold">{p.name}</p><p className="text-[.875rem] text-muted">{p.about}</p></div>
-            <button type="button" className={`btn ${on ? 'border border-control bg-surface' : 'bg-primary text-on-primary'}`} onClick={() => { put('plan', on ? null : { id: p.id, start: iso(), read: {} }); toast(on ? 'Plan stopped' : `${p.name} started`) }}>{on ? 'Stop' : 'Start'}</button></div>) })}
-        {plan && <p className="text-[.8125rem] text-muted">Stopping a plan, or starting another, clears the chapters you marked as read.</p>}
-      </div>
-    </Sheet>
   )
 }
 

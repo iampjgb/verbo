@@ -1,6 +1,6 @@
 // Made by next/tools/menu.mjs from the live app. Do not change this file: change the live app, then run the tool again.
 // Main: the host's own class. The names after it come from the host too: the trial's storage, database and page, never the live app's
-export function make(Main, { VDB, WD, D, xdGet, xdFail, need, verseText, VERS, DL, CUR, LIB, BUILD, mbKeys, mbCount, keepStorage, quo, parseRef, BASE, localStorage, sessionStorage, document, window, caches, location }) {
+export function make(Main, { VDB, WD, D, xdGet, xdFail, need, verseText, VERS, DL, CUR, BUILD, mbKeys, mbCount, bkKeys, bkTwins, keepStorage, quo, parseRef, BASE, localStorage, sessionStorage, document, window, caches, fetch }) {
 const L = { kjv: {}, web: {}, asd: {}, adb: {}, mh: {}, heads: {}, eph: { status: '', ov: {}, n: [] }, deut: { status: '', ov: {}, n: [] } };
 const HD_OWN = { ASD: 'asd', ADB: 'asd', CEB: 'ceb', HIL: 'hil' };
 function hdFile(ver){ return HD_OWN[ver] ? 'data/heads-' + HD_OWN[ver] + '.json' : 'data/heads.json'; }
@@ -33,6 +33,35 @@ const THEMES = {
   dark: Object.assign({redhl:'#FFB0BE',uhl:'#6E5D2E',flash:'rgba(255,255,255,.14)',link:'#8DB7F5',ref:'#8DB7F5',ent:'#6FCBB5',word:'#D6B8FF',danger:'#FF8A80',bg:'#121212',surface:'#1E1E1E',ink:'#F2F2F2',ink2:'#DADADA',muted:'#B0B0B0',line:'#3A3A3A',control:'#767676','danger-tint':'#342120','on-danger':'#121212',chip:'#262626',primary:'#FF7A90','on-primary':'#121212',accent:'#FF7A90',tint:'#3A1D24',ok:'#7DD3A0','ok-tint':'#15291D',red:'#FF7A90',bar:'#2C2C2C','on-bar':'#F2F2F2',sea:'#16232E',land:'#26231F',paper:'#1A1A1A',warn:'#F5A35C',hero:'#4A1F2B','on-hero':'#F2F2F2','hero-btn':'#FF7A90','hero-btn-ink':'#121212',raised:'#3A3A3A'}, SH_D)
 };
 const FONTS = {Literata:'Literata,Georgia,serif', Lora:'Lora,Georgia,serif', 'Source Serif':"'Source Serif 4',Georgia,serif", Garamond:"'EB Garamond',Georgia,serif", Merriweather:'Merriweather,Georgia,serif', Gentium:"'Gentium Book Plus',Georgia,serif", Atkinson:"'Atkinson Hyperlegible',Inter,sans-serif", Dyslexic:"OpenDyslexic,'Atkinson Hyperlegible',sans-serif", Classic:"'STIX Two Text','Times New Roman',serif", Narrow:"'Verbo Narrow',Georgia,serif"};
+const LIB = [
+  {id:'bsb',init:'BSB',title:'Berean Standard Bible',type:'Bibles',sub:'Bible · English',desc:'The main reading text in Verbo. Free to use and fully offline.'},
+  {id:'kjv',init:'KJV',title:'King James Version',type:'Bibles',sub:'Bible · English',desc:'A classic English translation. Open it to read the same chapter in the King James wording.'},
+  {id:'web',init:'WEB',title:'World English Bible',type:'Bibles',sub:'Bible \u00B7 modern English',desc:'A modern English Bible that anyone may copy and share. In the Old Testament it uses God\u2019s name, Yahweh, where other Bibles say \u201Cthe LORD\u201D.',kw:'yahweh'},
+  {id:'adb',init:'ADB',title:'Ang Dating Biblia',type:'Bibles',sub:'Bible \u00B7 Tagalog',desc:'The classic Tagalog Bible of 1905.',kw:'tagalog filipino'},
+  {id:'asd',init:'ASD',title:'Ang Salita ng Diyos',type:'Bibles',sub:'Bible \u00B7 Tagalog',desc:'A Bible in today\u2019s Tagalog, from Biblica.',kw:'tagalog filipino'},
+  {id:'ceb',init:'CEB',title:'Ang Pulong sa Dios',type:'Bibles',sub:'Bible \u00B7 Cebuano',desc:'A Bible in today\u2019s Cebuano (Bisaya), from Biblica.',kw:'cebuano bisaya binisaya visayan'},
+  {id:'ilo',init:'ILO',title:'Ti Biblia',type:'Bibles',sub:'Bible \u00B7 Ilocano',desc:'An Ilocano Bible that stays close to the wording of the original. From Door43 World Missions Community.',kw:'ilocano ilokano iluko'},
+  {id:'hil',init:'HIL',title:'Ang Pulong sang Dios',type:'Bibles',sub:'Bible \u00B7 Hiligaynon',desc:'A Bible in today\u2019s Hiligaynon (Ilonggo), from Biblica.',kw:'hiligaynon ilonggo visayan'},
+  {id:'eph',init:'Eph',title:'Ephesians exegesis',type:'Research',sub:'Research edition',desc:'Verse-by-verse research notes on Ephesians.'},
+  {id:'deut',init:'Dt',title:'Deuteronomy research draft',type:'Research',sub:'Research edition',desc:'A draft research edition on Deuteronomy.'},
+  {id:'otn',init:'PN',title:'Plain notes',type:'Commentaries',sub:'Commentary \u00B7 36 books',desc:'What each phrase means, in simple modern English, with the customs behind it. Adapted from the Open Translator\u2019s Notes by SIL International (2024), CC BY-SA 4.0. Most of the New Testament and ten Old Testament books.',kw:'sil translator plain simple phrase meaning'},
+  {id:'mhc',init:'MH',title:'Matthew Henry’s Complete Commentary',cv:'Matthew Henry Complete',type:'Commentaries',sub:'Commentary · whole Bible',desc:'The full six volumes: devotional, warm and practical, on every chapter.'},
+  {id:'mh',init:'MH',title:'Matthew Henry’s Concise Commentary',cv:'Matthew Henry Concise',type:'Commentaries',sub:'Commentary · whole Bible',desc:'The short version, on every chapter.'},
+  {id:'jfb',init:'JFB',title:'Jamieson, Fausset and Brown',type:'Commentaries',sub:'Commentary · whole Bible',desc:'Commentary Critical and Explanatory on the Whole Bible (1871). Brief notes, verse by verse.'},
+  {id:'cla',init:'AC',cv:'Adam Clarke',title:'Adam Clarke’s Commentary',type:'Commentaries',sub:'Commentary · whole Bible',desc:'Notes by the Methodist scholar Adam Clarke, with much on words, customs and history.'},
+  {id:'cal',init:'JC',title:'Calvin’s Commentaries',type:'Commentaries',sub:'Commentary · 48 books',desc:'John Calvin on 48 books of the Bible, with his Latin text in tables and the editors’ footnotes.'},
+  {id:'kd',init:'KD',title:'Keil and Delitzsch',type:'Commentaries',sub:'Commentary · Old Testament',desc:'Biblical Commentary on the Old Testament. Scholarly, close to the Hebrew.',kw:'delitzsch hebrew'},
+  {id:'bar',init:'AB',title:'Barnes’ Notes',type:'Commentaries',sub:'Commentary · New Testament',desc:'Albert Barnes on every verse of the New Testament. Clear and practical.'},
+  {id:'cat',init:'CA',title:'Catena Aurea',type:'Commentaries',sub:'Church fathers · Gospels',desc:'The Golden Chain: Augustine, Chrysostom, Bede and other church fathers on the four Gospels, gathered by Thomas Aquinas.',kw:'church fathers augustine chrysostom aquinas'},
+  {id:'sco',init:'Sc',title:'Scofield Reference Notes',type:'Commentaries',sub:'Notes · 1917 edition',desc:'Short notes on key verses and words, book by book.'},
+  {id:'tdv',init:'TD',title:'Spurgeon’s Treasury of David',type:'Commentaries',sub:'Commentary · Psalms',desc:'Spurgeon on every psalm, with notes from many older writers.'},
+  {id:'strongs',init:'Gk',title:'Strong’s Greek and Hebrew Dictionary',type:'Dictionaries',sub:'Dictionary · Greek and Hebrew',desc:'Every Greek and Hebrew word: its meaning, where it comes from, how the KJV translates it and every use.',kw:'dictionary lexicon strongs strong’s greek hebrew aramaic words meanings'},
+  {id:'easton',init:'E',title:'Easton’s Bible Dictionary',type:'Dictionaries',sub:'Dictionary · Bible words',desc:'People, places and events of the Bible, A to Z, from Easton’s Bible Dictionary (1897), with tappable verses.',kw:'dictionary lexicon easton eastons bible words people places events'},
+  {id:'tynd',init:'T',title:'Tyndale Open Bible Dictionary',type:'Dictionaries',sub:'Dictionary \u00B7 6,000 articles',desc:'A modern Bible dictionary with 6,000 articles on people, places, books and words, by Tyndale House Publishers (2023). It opens first in the Bible dictionary and on people and places.',kw:'tyndale modern dictionary bible words'},
+  {id:'isbe',init:'I',title:'International Standard Bible Encyclopedia',type:'Dictionaries',sub:'In depth \u00B7 9,300 articles',desc:'A large encyclopedia from 1915, edited by James Orr. Its long articles, by many authors, go deep on places, history, customs and teaching. Save it, and it opens as \u201CIn depth\u201D beside the other dictionaries. It is over 100 years old, so its dates and archaeology are often out of date.',kw:'isbe orr encyclopedia in depth'},
+  {id:'smith',init:'S',title:'Smith\u2019s Bible Dictionary',type:'Dictionaries',sub:'Dictionary \u00B7 Bible words',desc:'More than 4,600 articles on people, places and life in Bible times, by William Smith (1884). Many are longer than Easton\u2019s. It\u2019s an older work, so some of its views are dated.',kw:'william encyclopedia'},
+  {id:'dbt',init:'BT',title:'Dictionary of Bible Themes',type:'Dictionaries',sub:'Dictionary \u00B7 Topics',desc:'What the Bible says on each topic, from God and Jesus to daily life and the last things, with the verses for each part. Edited by Martin H. Manser.',kw:'manser topics themes topical subjects'},
+];
 function bkSecs(a, by){ return a.map(x => { const sc = Object.assign({}, x); if (Array.isArray(sc.parts)) sc.parts = sc.parts.map(p => typeof p === 'string' ? (by || wkHtml)(p) : ''); if (typeof sc.title !== 'string') sc.title = ''; if (typeof sc.txt !== 'string') sc.txt = ''; return sc; }); }
 function bkForms(a){ return [JSON.stringify(a), JSON.stringify(bkSecs(a)), JSON.stringify(bkSecs(a, nedClean))]; }
 const BIG_BK = 536870000;
@@ -124,8 +153,6 @@ function missList(m){ const a = Object.keys(m || {}).filter(k => +m[k] > 0).map(
 const cap1 = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 async function bkSha(b){ try { if (!(crypto && crypto.subtle)) return null; const h = await crypto.subtle.digest('SHA-256', await b.arrayBuffer()); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return null; } }
 async function bkSame(a, b){ if (!a || !b || a.size !== b.size) return false; try { for (let p = 0; p < a.size; p += BK_BIT) { const [x, y] = await Promise.all([a, b].map(q => q.slice(p, p + BK_BIT).arrayBuffer().then(z => new Uint8Array(z)))); if (x.length !== y.length) return false; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false; } return true; } catch (e) { return false; } }
-async function bkKeys(st){ const d = await VDB.open(); return new Promise((res, rej) => { const q = d.transaction(st).objectStore(st).getAllKeys(); q.onsuccess = () => res(new Set(q.result.map(String))); q.onerror = () => rej(q.error); }); }
-async function bkTwins(id){ try { const d = await VDB.open(); return await new Promise((res, rej) => { const q = d.transaction('files').objectStore('files').getAllKeys(IDBKeyRange.bound(id + '-b', id + '-b\uffff')); q.onsuccess = () => res(q.result.map(String)); q.onerror = () => rej(q.error); }); } catch (e) { return []; } }
 function bkLocal(store){ const was = []; return {
   put(k, v){ const old = store.getItem(k); store.setItem(k, v); was.push([k, old, String(v)]); },
   kept(){ return was.map(x => [x[0], x[2]]); },
@@ -334,6 +361,10 @@ function planDefs(){
   return _planDefs;
 }
 const PLAN_STORE = 'verbo-reading-plans';
+function planSavedValid(a){ return Array.isArray(a) && a.every(p => p && (!p.own || (typeof p.own.n === 'string' && Array.isArray(p.own.days) && p.own.days.length && p.own.days.every(d => Array.isArray(d) && d.length && d.every(q => D.books[q[0]] && q[1] >= 1 && q[1] <= D.books[q[0]][1])))) && typeof p.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.start) && p.read && typeof p.read === 'object' && !Array.isArray(p.read)); }
+function PLANS_START(){ let rPlans = [], rPlanStoreError = false;
+  try { const raw = localStorage.getItem(PLAN_STORE); if (raw !== null) { const saved = JSON.parse(raw); if (planSavedValid(saved)) rPlans=saved; else rPlanStoreError=true; } } catch(e) { rPlanStoreError=true; }
+  return {rPlans, rPlanStoreError, planId:null, planN:14, remindSeen:null, planDr:null, planDrN:6, planRem:null, pdRem:{on:true, time:'07:00'}}; }
 const PL_PACE = { john21:'One chapter a day', gos30:'Matthew to John · about 3 chapters a day', pp31:'5 psalms and 1 chapter of Proverbs a day', rom16:'One chapter a day', nt90:'About 3 chapters a day', year:'Genesis to Revelation · 3 to 4 chapters a day' };
 const PL_FACT = { john21:['1','chapter a day'], gos30:['3','chapters a day'], pp31:['6','chapters a day'], rom16:['1','chapter a day'], nt90:['3','chapters a day'], year:['3–4','chapters a day'] };
 const PL_LEAD = { john21:'One chapter a day through the Gospel of John.', gos30:'Matthew, Mark, Luke and John, about 3 chapters a day.', pp31:'About 5 psalms and one chapter of Proverbs a day.', rom16:'One chapter a day through Paul’s letter to the church in Rome.', nt90:'The whole New Testament, about 3 chapters a day.', year:'The whole Bible, Genesis to Revelation, 3 to 4 chapters a day.' };
@@ -349,6 +380,8 @@ function plVerses(b, c){ const vm = xdGet('data/conc/vmap.json'), bi = D.books.f
 function plHeadSub(list){ return list.length === 1 ? plHead(list[0][0], list[0][1]) : list.length + ' chapters'; }
 function plSub(list){ if (list.length === 1) { const [b, c] = list[0], h = plHead(b, c), n = plVerses(b, c); return [h, n ? n + ' verses' : ''].filter(Boolean).join(' · '); } return list.length + ' chapters'; }
 function plTime12(t){ const [h, m] = (t || '07:00').split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2,'0') + (h < 12 ? ' AM' : ' PM'); }
+window.vbLockCheck = async secret => { const l = await VDB.get('meta', 'bkLock'); if (!l) throw new Error('missing');
+  for (const [w, v] of [[l.pass, bkPhrase(secret)], [l.rec, bkRecNorm(secret)]]) { try { await bkUnwrap(v, w); return true; } catch (e) {} } return false; };
 class Live extends Main {
   offWire(){ let was = false; try { was = localStorage.getItem('verbo-offready') === '1'; } catch (e) {} if (was) this.setState({ offReady: true });
     if (!('serviceWorker' in navigator)) return; navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'warm' || !d.total) return; if (d.end && this.state.offHave) this.offScan();
@@ -683,6 +716,8 @@ class Live extends Main {
   dsTick(){ const d = this.dsGet(), nt = this.dsNightNow(), want = nt ? d.night : d.day; if (d.auto && THEMES[want] && this.state.theme !== want) { try { localStorage.setItem('verbo-theme', want); } catch (e) {} this.setState({ theme: want }); }
     const b = d.b / 100 * (d.dim && this.dsClock() ? .8 : 1), o = Math.min(.7, 1 - b); let e = document.getElementById('vb-dim'); if (!e && o > .001) { e = document.createElement('div'); e.id = 'vb-dim'; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); } if (e) e.style.opacity = String(o); o_: { const v = o > .001 ? o : 0; if (this._dmO === v) break o_; this._dmO = v; this.stripSet(); } }
   mvCalm(){ return this._noMv || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  chipSee(list, soft){ const q = Array.from(list.querySelectorAll('button')).find(b => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'); if (!q || list.scrollWidth <= list.clientWidth + 2) return; const l = list.getBoundingClientRect(), b = q.getBoundingClientRect(), z = l.width / list.offsetWidth || 1, x = Math.max(0, Math.min(list.scrollWidth - list.clientWidth, list.scrollLeft + (b.left - l.left) / z - (list.clientWidth - q.offsetWidth) / 2)); if (Math.abs(x - list.scrollLeft) < 3) return; if (soft) list.scrollTo({ left: x, behavior: 'smooth' }); else { list.style.scrollBehavior = 'auto'; list.scrollLeft = x; list.style.scrollBehavior = ''; } }
+  chipWire(){ const seen = new WeakMap(), look = () => document.querySelectorAll('.vb .chips').forEach(l => { if (l.closest('.srgh,.navcopy') || !l.offsetWidth) return; const q = l.querySelector('[aria-pressed="true"],[aria-selected="true"]'), k = q ? q.textContent : ''; if (seen.get(l) === k) return; seen.set(l, k); if (Date.now() - (l._tap || 0) > 500) this.chipSee(l); }); let t = 0; new MutationObserver(L => { if (!t && L.some(m => m.addedNodes.length)) t = requestAnimationFrame(() => { t = 0; look(); }); }).observe(document.querySelector('.vb') || document.body, { childList: true, subtree: true }); look(); document.addEventListener('click', e => { const l = e.target.closest && e.target.closest('.chips'); if (l) l._tap = Date.now(); if (l) setTimeout(() => { if (l.isConnected) this.chipSee(l, !this.mvCalm()); }, 40); }); }
   licOpen(t, f){ const q = String(f).split('#'); fetch('./' + q[0]).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(x => { if (q[1]) x = (x.split(/^=== /m).find(p => p.indexOf(q[1] + '\n') === 0) || '').slice(q[1].length); this.sayBox(q[1] || t, x.split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean)); }).catch(() => this.toast('Couldn\u2019t open the licence. Try again with internet.')); }
   sayBox(t, l){ this.setState({ overlay: 'say', say: { t: t, l: l } }); }
   cpThin(e, c){ const A = e.querySelectorAll('.rinf .verse'), Q = c.querySelectorAll('.verse'); if (!A.length || A.length !== Q.length) return; const lim = innerHeight + 60; Array.from(A).map(x => x.getBoundingClientRect()).forEach((r, i) => { if (r.bottom > -60 && r.top < lim || !r.height || getComputedStyle(A[i]).display !== 'block') return; const q = Q[i]; q.replaceChildren(); q.style.boxSizing = 'border-box'; q.style.height = r.height + 'px'; }); }
@@ -1225,4 +1260,4 @@ class Live extends Main {
     return R;
   }
 }
-return Live }
+return { Live, FONTS, THEMES, start: PLANS_START } }

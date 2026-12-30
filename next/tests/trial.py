@@ -16,9 +16,10 @@ QuietHandler.do_GET = _slow # text that arrives late
 # --- what can be read from the files
 mine = re.search(r"function vbMineKey\(k\) \{ return (/.*?/)\.test", (R / 'erase.js').read_text()).group(1)
 assert mine == '/^(verbo-|vb-|vb2-|vblock-)/', 'the live app has a new kind of name: check that the trial still stays clear of it'
-src = '\n'.join(p.read_text() for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js'))
-assert [p.name for p in (R / 'next/src').rglob('*.ts*') if re.search('indexedDB|sessionStorage', p.read_text())] == ['db.ts'] * 2 and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases'
-assert [p.name for p in (R / 'next/src').rglob('*.ts*') if 'localStorage' in p.read_text()] in (['store.ts', 'db.ts'], ['db.ts', 'store.ts']), 'only these two may save'
+# src/menu runs the live app's own code, which asks for the live app's names; src/menu/db.ts answers them from the trial's storage. menu.py watches every name that is really used
+menu = R / 'next/src/menu'; own = [p for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js') and menu not in p.parents]; src = '\n'.join(p.read_text() for p in own)
+assert sorted(p.name for p in own if re.search('indexedDB|sessionStorage', p.read_text())) == ['db.ts'] * 2 and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases'
+assert sorted(p.name for p in own if 'localStorage' in p.read_text() and not p.name.endswith('.js')) == ['db.ts', 'store.ts'], 'only these two may save'
 assert set(re.findall(r"'(vnext-[a-z]*)", src)) and "'verbo-" not in src and "'vb-" not in src
 assert not (DIST / 'index.html').exists(), 'an index.html here would be saved by the first Verbo\'s offline worker as its own page'
 print('ok names')

@@ -2,7 +2,9 @@ import { useSyncExternalStore } from 'react'
 
 // Pages are addresses after the #, so the phone's own Back works: library/cm/mhc/42/3/16
 const subs = new Set<() => void>(), tell = () => subs.forEach(f => f()), sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
-addEventListener('popstate', () => { peeks = []; tell() })
+let took = false // whether the last Back closed a drawer
+addEventListener('popstate', () => { took = peeks.length > 0; peeks = []; tell() })
+export const popped = () => took
 export const usePath = () => useSyncExternalStore(sub, () => decodeURIComponent(location.hash.slice(1)))
 export function push(path: string, quiet = false) { history.pushState({ in: 1 }, '', path ? '#' + path : location.pathname); if (quiet) tell(); else dispatchEvent(new PopStateEvent('popstate')) }
 export function back(to: string) { if (history.state?.in) history.back(); else { history.replaceState(null, '', to ? '#' + to : location.pathname); dispatchEvent(new PopStateEvent('popstate')) } }

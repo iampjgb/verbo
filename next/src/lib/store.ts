@@ -8,22 +8,26 @@ import type { Verse as MemVerse, Opts as MemOpts } from '../mem/core'
 const PRE = 'vnext-'
 
 export type Theme = 'eink' | 'paper' | 'white' | 'dark'
-export type Prefs = { theme: Theme; fs: number; font: string; nums: boolean; letters: boolean; red: boolean; ver: string; ts: number }
+// sp: line spacing. pics, pen, names, par, orig: choices of the live app's Settings that are kept with the rest
+export type Prefs = { theme: Theme; fs: number; font: string; nums: boolean; letters: boolean; red: boolean; ver: string; ts: number; sp: 'compact' | 'comfortable' | 'airy'; pics: boolean; pen: boolean; names: boolean; par: boolean; orig: 'original' | 'translit' | 'both' }
 export type Place = { b: number; c: number; v: number }
-export type Plan = { id: string; start: string; read: Record<string, string> } | null
+// reading plans, in the same shape as the live app's own list. own: a plan the person made. Days are [book, chapter][]
+export type Plan = { id: string; start: string; read: Record<string, string>; remind?: { on: boolean; time: string }; own?: { n: string; off: number[]; days: [number, number][][]; [k: string]: unknown } }
 // a search that was sent or that opened something: t and o are what it opened
 export type Recent = { q: string; pin?: true; t?: string; o?: Open }
-type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plan: Plan; search: { list: Recent[] } } & LibraryShape & MemShape
+type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape
 
 const first: Shape = {
-  prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1 },
+  prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1, sp: 'comfortable', pics: true, pen: true, names: true, par: true, orig: 'both' },
   place: { b: 42, c: 1, v: 1 },
   hl: {},
-  plan: null,
+  plans: { list: [] },
   shelf: { places: {}, list: false, title: false }, // the Library: see LibraryShape
   search: { list: [] },
   mem: { list: [] }, memset: { au: { n: 1, r: 1 }, lr: { q: 1, n: 1, r: 1 }, vo: {} }, // Memorize: see src/mem/core.ts
 }
+// until December 30 there was one plan at a time, under a name of its own
+try { const was = localStorage.getItem(PRE + 'plan'); if (was) { const p = JSON.parse(was); if (p?.id && !localStorage.getItem(PRE + 'plans')) localStorage.setItem(PRE + 'plans', JSON.stringify({ list: [{ ...p, remind: { on: false, time: '07:00' } }] })); localStorage.removeItem(PRE + 'plan') } } catch { /* it stays where it is */ }
 const cache: Partial<Shape> = {}
 const subs = new Set<() => void>()
 let failed = false
@@ -45,6 +49,7 @@ export function put<K extends keyof Shape>(k: K, v: Shape[K]) {
   try { localStorage.setItem(PRE + k, JSON.stringify(v)); failed = false } catch { failed = true }
   subs.forEach(f => f())
 }
+export const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const saveFailed = () => failed
 export function useStore<K extends keyof Shape>(k: K): Shape[K] {
   return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, () => load(k))

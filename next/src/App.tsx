@@ -4,6 +4,7 @@ import { Home } from './home/Home'
 import { back, push, usePath, usePeek, wish } from './lib/nav'
 import { put, useStore, type Place } from './lib/store'
 import { Journal } from './notes/Journal'
+import { leave, setGo, useShown } from './menu/open'
 import { fresh, type Note } from './notes/db'
 import { Reader } from './read/Reader'
 import { TrialSheet } from './ui/TrialSheet'
@@ -11,7 +12,7 @@ import { Icon, type IconName } from './ui/Icon'
 import { Toast } from './ui/toast'
 
 // Each area loads when it's first opened, so the start stays fast
-const Search = lazy(() => import('./search/Search')), Library = lazy(() => import('./library/Library')), Peek = lazy(() => import('./study/Peek')), Maps = lazy(() => import('./maps/Maps')), Own = lazy(() => import('./books/Own')), Player = lazy(() => import('./audio/Player')), Memorize = lazy(() => import('./mem/Memorize'))
+const Search = lazy(() => import('./search/Search')), Library = lazy(() => import('./library/Library')), Peek = lazy(() => import('./study/Peek')), Maps = lazy(() => import('./maps/Maps')), Own = lazy(() => import('./books/Own')), Player = lazy(() => import('./audio/Player')), Memorize = lazy(() => import('./mem/Memorize')), Menu = lazy(() => import('./menu/Host'))
 export type Go = (p: Place, flash?: boolean) => void
 const TABS: [string, IconName][] = [['Home', 'home'], ['Read', 'read'], ['Library', 'library'], ['Search', 'search'], ['Journal', 'journal']]
 const page = () => /^#(read$|player)/.test(location.hash) ? 1 : /^#library/.test(location.hash) ? 2 : /^#search/.test(location.hash) ? 3 : /^#(journal|note-)/.test(location.hash) ? 4 : 0
@@ -26,13 +27,17 @@ export function App({ dress }: { dress: () => void }) {
     const k = ['', 'read', 'library', 'search', 'journal'][i]; if (location.hash.slice(1) !== k) push(k, true) // also from a page inside the same tab
     setTab(i); setId(null)
   }, [])
-  const go: Go = useCallback((p, flash = false) => { put('place', p); setJump(j => ({ p, flash, n: (j?.n ?? 0) + 1 })); open(1) }, [open])
+  const go: Go = useCallback((p, flash = false) => leave(() => { put('place', p); setJump(j => ({ p, flash, n: (j?.n ?? 0) + 1 })); open(1) }), [open])
+  useEffect(() => setGo(go), [go])
+  // the menu, its pages and the update notice load once the first page is up
+  const [menu, setMenu] = useState(false), shown = useShown(); useEffect(() => { const t = setTimeout(() => setMenu(true), 300); return () => clearTimeout(t) }, [])
   const openNote = useCallback((k: string, n?: Note) => { setMade(n ?? null); if (noteId()) history.replaceState(history.state, '', '#note-' + k); else history.pushState({ in: 1 }, '', '#note-' + k); setTab(4); setId(k) }, [])
   const closeNote = useCallback(() => { if (history.state?.in) history.back(); else { history.replaceState(null, '', '#journal'); setId(null) } }, [])
   const path = usePath(), peek = usePeek()
   const noteOn = useCallback((x: Partial<Note>) => { const n = fresh(x); openNote(n.id, n) }, [openNote])
   return (
-    <div className="relative flex h-full flex-col lg:flex-row-reverse">
+    <>
+    <div className="relative flex h-full flex-col lg:flex-row-reverse" inert={shown}>
       <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}>{/^memorize/.test(path) ? <Memorize path={path.slice(9)} go={go} back={() => back('')} /> : path === 'player' ? <Player go={go} back={() => back('read')} /> : tab === 3 ? <Search go={go} /> : /^library\/maps?(\/|$)/.test(path) ? <Maps path={path} go={go} back={back} /> : /^library\/own(\/|$)/.test(path) ? <Own path={path} go={go} back={back} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => open(1)} write={() => { wish.devotion = true; open(4) }} about={() => setAbout(true)} />}</Suspense></main>
       <Mini />
       <nav aria-label="Main" className={`relative z-30 flex-none ${(id && tab === 4) || (tab === 2 && path.startsWith('library/')) || /^memorize/.test(path) ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
@@ -43,9 +48,12 @@ export function App({ dress }: { dress: () => void }) {
           </button>
         ))}
       </nav>
+    </div>
+    {/* outside the part that rests while the menu is open: its pages can open these too */}
       {peek && <Suspense><Peek key={peek.n} at={peek.at} go={go} note={noteOn} /></Suspense>}
       {about && <TrialSheet onClose={() => setAbout(false)} />}
       <Toast />
-    </div>
+    {menu && <Suspense><Menu /></Suspense>}
+    </>
   )
 }
