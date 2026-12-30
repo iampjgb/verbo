@@ -135,7 +135,7 @@ export function to(v: number) {
   if (a.readyState >= 1) jump(v); else { a.muted = true; void chapter() } // still loading: it jumps when it's in
 }
 export const step = (d: 1 | -1) => { const v = beside(d); if (v !== S.v) to(v) }
-export function seek(x: number) { if (!rec()) return to(x); clearInterval(hop); aim++; const a = el(); a.muted = false; loop = 0; a.currentTime = x; set({ pos: x, v: at(x) }); place() }
+export function seek(x: number) { if (!rec()) return to(x); clearInterval(hop); aim++; const a = el(); a.muted = false; loop = 0; a.currentTime = x; set({ pos: x, v: at(x) }); follow(); place() }
 export function skip(sec: number) { const a = el(); if (rec() && isFinite(a.duration)) { seek(Math.min(Math.max(0, a.currentTime + sec), Math.max(0, a.duration - .25))); meta() } else step(sec < 0 ? -1 : 1) }
 const RATES = [.75, 1, 1.25, 1.5, 2]
 export function speed() { const rate = RATES[(RATES.indexOf(S.rate) + 1) % RATES.length]; set({ rate }); const a = el(); a.defaultPlaybackRate = a.playbackRate = rate; if (!rec() && S.playing) speak(); place() }

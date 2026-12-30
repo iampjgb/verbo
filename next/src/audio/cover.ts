@@ -2,7 +2,7 @@
 export async function cover(vs: string[], v: number, dark: boolean, fs: number): Promise<{ src: string; n: number } | null> {
   if (!vs.length) return null
   try { await Promise.all([document.fonts.load(`400 ${fs}px Literata`), document.fonts.load('700 12px Inter')]) } catch { /* drawn with the phone's own letters */ }
-  const st = getComputedStyle(document.documentElement), col = (k: string) => st.getPropertyValue(k).trim(), bg = dark ? '#121212' : col('--bg'), soft = dark ? 'rgba(242,242,242,.38)' : col('--muted'), ink = dark ? '#F5F5F5' : col('--ink'), pri = col('--primary')
+  const st = getComputedStyle(document.documentElement), col = (k: string) => st.getPropertyValue(k).trim(), bg = dark ? '#121212' : col('--bg'), soft = dark ? 'rgba(242,242,242,.5)' : col('--muted'), ink = dark ? '#F5F5F5' : col('--ink'), pri = col('--primary')
   const W = 390, k = Math.max(2, Math.min(3, Math.round(devicePixelRatio || 2))), n = W * k, c = document.createElement('canvas'); c.width = c.height = n
   const g = c.getContext('2d'); if (!g) return null
   g.scale(k, k); g.textBaseline = 'middle'

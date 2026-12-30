@@ -4,7 +4,7 @@
 .auv sup { font: 700 max(11px, .75rem) Inter, system-ui, sans-serif; margin-right: 6px; vertical-align: super }
 .auv.on { color: var(--ink); transform: scale(1.02) } .auv.on sup { color: var(--primary) }
 .auv:focus-visible { border-radius: 10px }
-.aup.dim .auv:not(.on) { color: rgba(242, 242, 242, .38) }
+.aup.dim .auv:not(.on) { color: rgba(242, 242, 242, .5) }
 .auc { --fac: color-mix(in srgb, var(--primary) 78%, #000); padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 22%, var(--bar)) 0%, var(--bar) 55%); color: #fff; border-radius: 28px 28px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .12) }
 .auc :focus-visible { outline: 2px solid #fff; outline-offset: 2px }
 .auc input { position: relative; display: block; width: 100%; height: 24px; margin: 0; accent-color: var(--primary) }

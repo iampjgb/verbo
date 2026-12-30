@@ -43,8 +43,8 @@ def visit(b, place=(42, 3, 16), vox=(), init='', sw='block', w=390, h=844, **pre
     g.add_init_script(f"window.__vox = {json.dumps([dict(name=n, lang=l, localService=True) for n, l in vox])};" + INIT + ";" + init + ";if (location.protocol !== 'about:' && !localStorage['vnext-place']) { localStorage['vnext-place'] = " + json.dumps(json.dumps(dict(zip('bcv', place)))) + "; localStorage['vnext-prefs'] = " + json.dumps(json.dumps(prefs)) + " }")
     asked.clear(); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(1200); return c, g
 B = lambda g, n: g.get_by_role('button', name=n, exact=isinstance(n, str))
-title = lambda g: g.locator('[role=group][aria-label="Read aloud"] button').first.inner_text().split('\n')[0]
-def says(g, t, ms=9000): g.wait_for_function("t => { const e = document.querySelector('[role=group][aria-label=\"Read aloud\"] button span'); return e && e.innerText === t }", arg=t, timeout=ms)
+title = lambda g: g.locator('section[aria-label="Read aloud"] button').first.inner_text().split('\n')[0]
+def says(g, t, ms=9000): g.wait_for_function("t => { const e = document.querySelector('section[aria-label=\"Read aloud\"] button span'); return e && e.innerText === t }", arg=t, timeout=ms)
 def loud(g): g.wait_for_function("window.__a && !__a.muted && !__a.paused && __a.readyState > 1")
 at = lambda g, t: g.evaluate('t => { __a.currentTime = t }', t)
 now = lambda g: g.evaluate('__a.currentTime')
@@ -73,7 +73,7 @@ with sync_playwright() as pw:
             g.evaluate('__ms.pause()'); assert g.evaluate('__a.paused'); g.evaluate('__ms.play()'); loud(g); print('ok lock screen')
         # --- the next chapter at the end, also into the next book, and the end of the Bible
         at(g, 419.7); says(g, 'John 4:1'); g.wait_for_function("__a.src.includes('Jhn_004_H')"); assert not g.evaluate('__a.muted'); g.wait_for_timeout(1200); y = g.evaluate("document.getElementById('v1000-1').getBoundingClientRect().top"); assert 50 < y < 700, y
-        B(g, 'Stop listening').click(); g.wait_for_selector('[role=group][aria-label="Read aloud"]', state='detached'); assert g.evaluate('__a.paused') and B(g, 'Read aloud').count(); print('ok next chapter'); c.close()
+        B(g, 'Stop listening').click(); g.wait_for_selector('section[aria-label="Read aloud"]', state='detached'); assert g.evaluate('__a.paused') and B(g, 'Read aloud').count(); print('ok next chapter'); c.close()
 
         c, g = visit(b, (39, 17, 1)); B(g, 'Read aloud').click(); loud(g); assert g.evaluate('__plays[0]') and now(g) < 3
         # the BSB has no Matthew 17:21: going back from 22 lands on 20, and repeating 21 repeats a verse that is there (the live app gets stuck in both)
@@ -93,7 +93,7 @@ with sync_playwright() as pw:
         SLOW = """;(() => { const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime'); let n = 0; Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', { configurable: true, get() { return d.get.call(this) }, set(v) { if (++n > window.__deaf) d.set.call(this, v) } });
           window.__heard = []; setInterval(() => { const a = window.__a; if (a && !a.muted && !a.paused) __heard.push(d.get.call(a)) }, 20) })();"""
         c, g = visit(b, init='window.__deaf = 4;' + SLOW); B(g, 'Read aloud').click(); loud(g); g.wait_for_timeout(500); assert min(g.evaluate('__heard')) >= h[15] / 10 - .3, min(g.evaluate('__heard')); c.close()
-        c, g = visit(b, init='window.__deaf = 1e9;' + SLOW); B(g, 'Read aloud').click(); g.get_by_text('Your phone didn’t jump to that verse').wait_for(timeout=20000); loud(g); g.wait_for_function("document.querySelector('[role=group][aria-label=\"Read aloud\"] button span').innerText === 'John 3:1'"); print('ok jumps'); c.close()
+        c, g = visit(b, init='window.__deaf = 1e9;' + SLOW); B(g, 'Read aloud').click(); g.get_by_text('Your phone didn’t jump to that verse').wait_for(timeout=20000); loud(g); g.wait_for_function("document.querySelector('section[aria-label=\"Read aloud\"] button span').innerText === 'John 3:1'"); print('ok jumps'); c.close()
 
     if PART in ('', '2'):
         # --- the player: verses, readers, Focus, the bar of the time; and it opens by its address
@@ -151,6 +151,7 @@ with sync_playwright() as pw:
         B(g, 'Read aloud').click(); loud(g); h = T('h', 42, 3); assert abs(now(g) - h[15] / 10) < 3 and g.evaluate('__a.src') == 'https://openbible.com' + HU and not asked, asked
         B(g, 'Next verse').click(); says(g, 'John 3:17'); print('ok offline'); before = len(page_errors); c.close(); del page_errors[before:]
 
+    if PART in ('', '4'):
         # --- accessibility, at large letters too, and the wide screen
         AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
         for th, w, hh, big in (('eink', 390, 844, 1), ('dark', 390, 844, 1.4), ('paper', 1366, 1024, 1)):
