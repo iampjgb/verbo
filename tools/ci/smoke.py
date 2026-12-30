@@ -405,9 +405,9 @@ with sync_playwright() as pw:
   touch('touchEnd');p.wait_for_timeout(70)
  here=lambda:p.evaluate("()=>{const e=document.querySelector('.cmpsc'),t=e.getBoundingClientRect().top;let k='';e.querySelectorAll('[data-chh]').forEach(h=>{if(!k||h.getBoundingClientRect().top<t+160)k=h.dataset.chh});return k}")
  for _ in range(90):
-  swipe(740,120)
-  if here().startswith('Song'):break
- assert here().startswith('Song'),here()
+  swipe(740,120) # also from the empty rest of a chapter's last page
+  if here()=='Ecclesiastes 2':break
+ assert here()=='Ecclesiastes 2',here()
  for _ in range(90):
   swipe(200,800)
   if here().startswith('Proverbs'):break
@@ -823,15 +823,15 @@ with sync_playwright() as pw:
  [r.continue_() for r in held];p.locator('.rscroll .verse[data-v="35"]').first.wait_for();p.wait_for_timeout(1200);z=p.evaluate("()=>[...document.querySelectorAll('.rscroll .verse[data-v=\"35\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))[0]");assert held and 50<z<770,z;c.close()
  print('An opened verse stays put while slow chapters arrive',flush=True)
  # The Bible turns pages and doesn't scroll (v366): every line of a chapter is whole on one of its pages, the same pages come going back, a swipe up or sideways turns one, and a turned phone or a new text size keeps the verse.
- SEE="""()=>{const sc=document.querySelector('.rscroll,.cmpsc,.sptop'),a=__vbApp,x=a.pgBox(sc),r=sc.getBoundingClientRect(),m=/inset\\(([\\d.]+)px 0px ([\\d.]+)px/.exec(sc.style.clipPath),T=r.top+ +m[1],B=r.bottom- +m[2],k=a.state.book+' '+a.state.ch,O=a.pgOf(sc,x.T+6),h0=O.Hs[O.i].getBoundingClientRect().top,nx=O.Hs[O.i+1],h1=nx?nx.getBoundingClientRect().top:1e9,L=a.pgLines(sc,h0-1,h1-1).filter(q=>q.t>=h0-2&&q.t<h1-1).sort((p,q)=>p.t-q.t);
+ SEE="""()=>{const sc=document.querySelector('.rscroll,.cmpsc,.sptop'),a=__vbApp,x=a.pgBox(sc),r=sc.getBoundingClientRect(),m=/inset\\(([\\d.]+)px 0px ([\\d.]+)px/.exec(sc._cp),T=r.top+ +m[1],B=r.bottom- +m[2],k=a.state.book+' '+a.state.ch,O=a.pgOf(sc,x.T+6),h0=O.Hs[O.i].getBoundingClientRect().top,nx=O.Hs[O.i+1],h1=nx?nx.getBoundingClientRect().top:1e9,L=a.pgLines(sc,h0-1,h1-1).filter(q=>q.t>=h0-2&&q.t<h1-1).sort((p,q)=>p.t-q.t);
   return {k:O.Hs[O.i].dataset.chh,n:O.n,of:O.M.at.length,all:L.length,see:L.map((q,j)=>[j,q]).filter(([j,q])=>q.t>=T-2&&q.b<=B+2).map(([j])=>j),v:[...sc.querySelectorAll('[data-v]:not([data-i])')].filter(e=>{const q=e.getBoundingClientRect();return q.height&&q.top>=T-2&&q.bottom<=B+2}).map(e=>+e.dataset.v)}}"""
  for st,bk in (({'layout':'single'},('John',3)),({'layout':'compare','ver2':'KJV'},('Esther',8)),({'layout':'split'},('Jude',1))):
-  c,p=init(b);p.evaluate("s=>{__vbApp.setState(s);__vbApp.goTab('read')}",st);p.wait_for_timeout(500);p.evaluate("a=>__vbApp.openPassage(...a)",list(bk));p.wait_for_function("k=>__vbApp.state.book+' '+__vbApp.state.ch===k&&document.querySelector('.rinf').style.clipPath",arg=bk[0]+' '+str(bk[1]));p.wait_for_timeout(2500);fw=[];got=set();q=p.evaluate(SEE);k0=q['k']
+  c,p=init(b);p.evaluate("s=>{__vbApp.setState(s);__vbApp.goTab('read')}",st);p.wait_for_timeout(500);p.evaluate("a=>__vbApp.openPassage(...a)",list(bk));p.wait_for_function("k=>__vbApp.state.book+' '+__vbApp.state.ch===k&&document.querySelector('.rinf')._cp",arg=bk[0]+' '+str(bk[1]));p.wait_for_timeout(2500);fw=[];got=set();q=p.evaluate(SEE);k0=q['k']
   while q['k']==k0 and len(fw)<30: fw.append(q['n']);got|=set(q['see']);al=q['all'];p.keyboard.press('ArrowRight');p.wait_for_timeout(700);q=p.evaluate(SEE)
   assert got==set(range(al)) and fw==list(range(len(fw))) and len(fw)>1,(st,bk,'lines never whole on a page',sorted(set(range(al))-got)[:5],fw);bw=[]
   for _ in fw: p.keyboard.press('ArrowLeft');p.wait_for_timeout(700);q=p.evaluate(SEE);bw.append((q['k'],q['n']))
   assert bw==[(k0,n) for n in fw[::-1]],(st,'other pages going back',fw,bw);c.close()
- c,p=init(b);p.evaluate("__vbApp.openPassage('John',3)");p.wait_for_function("document.querySelector('.rscroll')&&document.querySelector('.rscroll').style.clipPath");p.wait_for_timeout(2500);pn=lambda:p.evaluate(SEE)['n'];assert pn()==0 and re.match('1 of [0-9]+$',p.locator('.pgn').inner_text())
+ c,p=init(b);p.evaluate("__vbApp.openPassage('John',3)");p.wait_for_function("document.querySelector('.rscroll')&&document.querySelector('.rscroll')._cp");p.wait_for_timeout(2500);pn=lambda:p.evaluate(SEE)['n'];assert pn()==0 and re.match('1 of [0-9]+$',p.locator('.pgn').inner_text())
  p.mouse.move(195,400);p.mouse.wheel(0,120);p.wait_for_timeout(1200);assert pn()==1,('one turn of the wheel is one page',pn());p.keyboard.press('ArrowRight');p.wait_for_timeout(900);q=p.evaluate(SEE);v=q['v'][1]
  p.set_viewport_size({'width':700,'height':600});p.wait_for_timeout(1300);assert v in p.evaluate(SEE)['v'],(v,p.evaluate(SEE));p.set_viewport_size({'width':390,'height':844});p.wait_for_timeout(1300);assert p.evaluate(SEE)['v']==q['v'],(q,p.evaluate(SEE))
  for _ in range(12): p.keyboard.press('Tab')
