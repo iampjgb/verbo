@@ -1,6 +1,6 @@
 import { sort, type Opened } from './backup'
 import { settle, type Settled } from './carry'
-import { bring, snap, unsnap, type Brought } from './db'
+import { adopt, bring, snap, unsnap, type Brought } from './db'
 
 // Moving a person's things from the live app, on the same web address, into the trial. The live app's database (verbo-lib) and settings
 // (verbo-) are only ever read here: nothing of the live app is written, moved or deleted, so it keeps working as it did and a second carry finds it all again.
@@ -97,6 +97,7 @@ export type Carried = { brought: Brought; settled: Settled; audio: number; lost:
 export async function carry(): Promise<Carried | null> {
   const x = await read(); if (!x) return null
   const kept = await keep(x) // when this fails, nothing has changed yet
+  for (const [id, b] of x.files) if (b instanceof Blob) await adopt(id, b) // files first, one at a time: bring() then finds them here
   const brought = await bring(x), settled = settle(x, { place: true })
   let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
   return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }

@@ -80,8 +80,8 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
 
   // what the trial has no place for yet: it stays in the live app, as it is
   const M = x.meta, n = (v: unknown) => Array.isArray(v) ? v.length : obj(v) ? Object.keys(v).length : 0
-  const bms = n(M.bms), wn = n(M.wnotes), lh = n(M.hls), own = Array.isArray(M.libUser) ? M.libUser.filter(u => obj(u) && u.user).length : 0, mb = Object.keys(M).filter(k => k.startsWith('mb/')).length
-  const tags = n(R.vtags), marks = n(R.marks), vids = n(parse(L['verbo-videos'])), pics = n(parse(L['verbo-votdpics'])), others = Array.isArray(pls) ? pls.length - (out.plan ? 1 : 0) : 0
+  const bms = n(M.bms), wn = n(M.wnotes), lh = n(M.hls), own = Array.isArray(M.libUser) ? M.libUser.filter(u => obj(u) && u.user && !String(u.id).startsWith('pre-')).length : 0, mb = Object.keys(M).filter(k => k.startsWith('mb/')).length
+  const tags = n(R.vtags), marks = n(R.marks), vids = n(parse(L['verbo-videos'])), pics = n(parse(L['verbo-votdpics'])), here = get('plan')?.id, others = Array.isArray(pls) ? pls.filter(q => !(obj(q) && q.id === here)).length : 0
   if (bms) out.left.push(some(bms, 'bookmark'))
   if (wn) out.left.push(some(wn, 'note in a library book', 'notes in library books'))
   if (lh) out.left.push(some(lh, 'highlight in a library book', 'highlights in library books'))
