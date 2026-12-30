@@ -30,8 +30,8 @@ export const menuShut = (then?: () => void) => menuBack(steps() || +isMenu(), th
 export function push(path: string, quiet = false) { history.pushState({ in: 1 }, '', path ? '#' + path : location.pathname); if (quiet) tell(); else dispatchEvent(new PopStateEvent('popstate')) }
 export function back(to: string) { if (history.state?.in) history.back(); else { history.replaceState(null, '', to ? '#' + to : location.pathname); dispatchEvent(new PopStateEvent('popstate')) } }
 
-// Home's Devotion row asks the Journal to go straight to today's devotion
-export const wish = { devotion: false }
+// Home's Devotion row asks the Journal to go straight to today's devotion; the New button to begin a new one, or to choose its template first
+export const wish: { devotion: boolean | 'new' | 'pick' } = { devotion: false }
 
 // The one small drawer of the app. Lists open it first, never a page. What it shows can open another one on top; back() of the drawer returns
 export type At =

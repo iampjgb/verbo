@@ -5,7 +5,7 @@ import { back, menu as openMenu, menuShut, push, under, useMenu, usePath, usePee
 import { put, useStore, type Place } from './lib/store'
 import { Journal } from './notes/Journal'
 import { startDays, useDot } from './menu/Button'
-import { setGo } from './menu/go'
+import { setGo, setNew } from './menu/go'
 import { startUpdates } from './updates'
 import { UpdateBar } from './updates/Bar'
 import { fresh, type Note } from './notes/db'
@@ -39,7 +39,7 @@ export function App({ dress }: { dress: () => void }) {
   const openNote = useCallback((k: string, n?: Note) => { setMade(n ?? null); if (noteId()) history.replaceState(history.state, '', '#note-' + k); else history.pushState({ in: 1 }, '', '#note-' + k); setTab(4); setId(k) }, [])
   const closeNote = useCallback(() => { if (history.state?.in) history.back(); else { history.replaceState(null, '', '#journal'); setId(null) } }, [])
   const path = usePath(), peek = usePeek()
-  const noteOn = useCallback((x: Partial<Note>) => { const n = fresh(x); openNote(n.id, n) }, [openNote])
+  const noteOn = useCallback((x: Partial<Note>) => { const n = fresh(x); openNote(n.id, n) }, [openNote]); useEffect(() => setNew(noteOn), [noteOn])
   const bare = !!(id && tab === 4) || (tab === 2 && path.startsWith('library/')) || /^memorize/.test(path) // pages without the row of tabs
   return (
     <>
