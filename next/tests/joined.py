@@ -35,5 +35,9 @@ with sync_playwright() as pw:
         t = dr().locator('h2').inner_text(); dr().locator('button', has_text='Open chapter').click(); g.locator(D).first.wait_for(state='detached'); g.wait_for_timeout(1500); assert t.split(':')[0] in g.locator('[data-bars] button').first.get_attribute('aria-label'), t
         # a note with a typed reference
         g.locator('nav button', has_text='Journal').click(); pic('journal'); c.close(); print('ok', th)
+    # links corrected by data/cm/fix1.json: the right verse, or plain words
+    c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: errs.append(str(e)))
+    g.goto(NEXT + '#library/cm/bar/41/15/25'); g.locator('section a', has_text='Jud 11:34').first.click(); g.locator(D + ' h2', has_text='Judges 11:34').wait_for()
+    g.goto(NEXT + '#library/cm/mhc/44/12/1'); g.reload(); g.locator('.nolk', has_text='xiv. 34').first.wait_for(state='attached'); assert not g.locator('.nolk a').count(); c.close(); print('ok corrected links')
     b.close(); assert not errs, errs
 print('ALL OK'); sys.stdout.flush(); os._exit(0)

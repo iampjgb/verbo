@@ -42,7 +42,7 @@ export function dress(root: HTMLElement, w: Where, pre = ''): HTMLElement {
   root.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => { if (/^https?:/i.test(a.getAttribute('href')!)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'uext' } else a.removeAttribute('href') })
   root.querySelectorAll<HTMLElement>('.utw').forEach(t => { t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Table') })
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes: Text[] = []
-  for (let n; (n = walk.nextNode());) if (n.nodeValue!.length > 3 && !n.parentElement?.closest('a,button,sup')) nodes.push(n as Text)
+  for (let n; (n = walk.nextNode());) if (n.nodeValue!.length > 3 && !n.parentElement?.closest('a,button,sup,.nolk')) nodes.push(n as Text)
   let pos = 0
   for (const n of nodes) {
     const txt = n.nodeValue!, hits: Hit[] = /\d/.test(txt) ? scan(txt) : []

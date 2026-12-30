@@ -134,7 +134,7 @@ export function Html({ html, E }: { html: string; E: Ents | null }) {
     const d = doc(html), at = new Map<string, At>(); let n = 0
     const tap = (a: Element, to: At, k: string) => { const id = String(n++); at.set(id, to); a.setAttribute('data-at', id); a.setAttribute('role', 'button'); a.setAttribute('tabindex', '0'); a.className = 'lk ' + k }
     d.querySelectorAll('a').forEach(a => { const r = a.getAttribute('data-ref'), h = a.getAttribute('data-h'), to = r ? parse(r) : null; a.removeAttribute('href'); if (to) tap(a, to, 'lr'); else if (h) { a.setAttribute('role', 'button'); a.setAttribute('tabindex', '0'); a.setAttribute('aria-label', `Note ${a.textContent}`); a.className = 'lk' } })
-    const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), T: globalThis.Text[] = []; while (w.nextNode()) { const x = w.currentNode as globalThis.Text; if (!x.parentElement?.closest('a,h4')) T.push(x) }
+    const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), T: globalThis.Text[] = []; while (w.nextNode()) { const x = w.currentNode as globalThis.Text; if (!x.parentElement?.closest('a,h4,.nolk')) T.push(x) }
     link(E, T.map(x => x.data), { here }, false).forEach((l, i) => { if (!l.some(s => s.to)) return; T[i].replaceWith(...l.map(s => { if (!s.to) return document.createTextNode(s.t); const a = document.createElement('a'); a.textContent = s.t; tap(a, s.to, s.k === 'ref' ? 'lr' : ''); return a })) })
     return { html: d.innerHTML, at }
   }, [html, E, here])

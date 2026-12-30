@@ -1,43 +1,15 @@
 import { useSyncExternalStore } from 'react'
 import { BOOKS, bookName } from '../lib/bible'
-import { V3, isBad, peek as had, retry as again, useData, want } from '../lib/data'
+import { V3 } from '../lib/data'
 import { addPeople, fixFamilies, type Extra, type Prof } from './family'
 import G from './gen.json'
 
-// ---------- files. JSON goes through lib/data; the compressed ones (.gz) are unpacked here
-const got = new Map<string, unknown>(), busy = new Map<string, Promise<void>>(), bad = new Set<string>(), subs = new Set<() => void>()
+// ---------- files: one reader for the whole trial (lib/files)
+export { useFile, retry, want as need, held as file } from '../lib/files'
+import { useFile, held as file, isBad as badFile } from '../lib/files'
 let tick = 0
-const tell = () => { tick++; subs.forEach(f => f()) }
-export async function gz<T>(r: Response): Promise<T> {
-  const b = new Uint8Array(await r.arrayBuffer())
-  if (b[0] !== 31 || b[1] !== 139) return JSON.parse(new TextDecoder().decode(b)) as T // some servers unpack it themselves
-  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json() as Promise<T>
-}
-const isGz = (p: string) => p.endsWith('.gz')
-const cm: string[] = [] // a commentary on a long book is large: only the last four stay unpacked
-export function need(path: string): Promise<void> {
-  if (!isGz(path)) return want(path)
-  if (path.startsWith('cm/')) { const i = cm.indexOf(path); if (i >= 0) cm.splice(i, 1); cm.unshift(path); while (cm.length > 4) got.delete(cm.pop()!) }
-  if (got.has(path)) return Promise.resolve()
-  let p = busy.get(path)
-  if (!p) {
-    p = fetch(V3 + 'data/' + path).then(r => r.ok ? gz(r) : Promise.reject(new Error(String(r.status))))
-      .then(j => { got.set(path, j); bad.delete(path) }, () => { bad.add(path) }).finally(() => { busy.delete(path); tell() })
-    busy.set(path, p)
-  }
-  return p
-}
-export const file = <T,>(path: string) => (isGz(path) ? got.get(path) : had(path)) as T | undefined
-export const failed = (path: string | null) => !!path && (isGz(path) ? bad.has(path) : isBad(path))
-export function retry(path: string) { if (isGz(path)) { bad.delete(path); void need(path); tell() } else again(path) }
-// a file of either kind, or undefined while it loads or when there is none
-export function useFile<T>(path: string | null): T | undefined {
-  const z = !!path && isGz(path), j = useData<T>(z ? null : path)
-  useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, () => tick)
-  if (!z) return j
-  if (!got.has(path) && !busy.has(path) && !bad.has(path)) queueMicrotask(() => void need(path))
-  return got.get(path) as T | undefined
-}
+const subs = new Set<() => void>(), tell = () => { tick++; subs.forEach(f => f()) }
+export const failed = (path: string | null) => !!path && badFile(path)
 
 // ---------- people, places and events: fp12, fl40, fe7
 type FactRow = [string, string, number, string[], string?, string?, string?]
