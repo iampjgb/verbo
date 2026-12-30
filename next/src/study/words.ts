@@ -98,7 +98,12 @@ export function meaning(e: Lex[string], L: 'G' | 'H'): Meaning {
     out.notes = refs(nt.filter(Boolean).join(' '))
     return out
   }
-  const s = body.replace(/^[:\s]+/, ''); if (s && s.toLowerCase() !== gl.toLowerCase()) out.paras = split(cap(s)).map(refs) // a short entry without an outline
+  // a short entry without an outline: the first sense on top, the rest as a list (lexAdopt)
+  let b = clean(String(e[4] || '').replace(/\[[^\]]*\]/g, '')).replace(/\s*\u00A7\s*$/, '').replace(/\s\u00A7\s/g, ' · ').replace(/^[:\s]+/, '').replace(/\s(\d+(?:[a-z]\d*)*[a-z]?)\)\s/g, ' · ').replace(/^1\)\s*/, '').replace(/^\s*·\s*/, '').trim()
+  if (gl && b.toLowerCase().startsWith(gl.toLowerCase())) b = b.slice(gl.length).replace(/^[\s:.,;·]+/, '')
+  b = b.split(' · ').map(x => x.trim()).filter((x, i, a) => x && x.toLowerCase() !== gl.toLowerCase() && a.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).join(' · ')
+  const S = (gl ? gl[0].toUpperCase() + gl.slice(1) + (b ? '. ' + b : '') : b).split(' · ').map(x => x.trim()).filter(Boolean)
+  out.head = S[0] ?? ''; out.senses = S.slice(1).map((x, i) => ({ n: String(i + 1), title: refs(cap(x)), subs: [] }))
   return out
 }
 // uses where the dictionary's own number differs from the app's text (LEX_N)

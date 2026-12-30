@@ -83,7 +83,7 @@ with sync_playwright() as pw:
                 for x, y in zip(l['p'], m['p']):
                     assert [s[0] for s in x[2]] == [s[0] for s in y[2]], (id, k, x[1][:200], x[2], y[2])
                     for (t, lab), (_, to) in zip(x[2], y[2]):
-                        nl += 1; a = lab.split('. ')[0]
+                        nl += 1; a = lab.split('. Show the')[0]
                         if to == 'article': assert 'Open the article' in lab, (id, lab)
                         elif 'Show the verse' in lab:
                             r = re.match(r'(.+?) (\d+)(?::(\d+))?', to), re.search(r'(\d+)(?::(\d+))?', re.sub(r'^[1-3]\s?', '', re.sub(r'\s*[-–—].*', '', a))); assert r[1] and (r[1][2] or '') in (r[0][3], '') and (r[1][1] == r[0][2] or r[0][2] == '1'), (id, lab, to)
