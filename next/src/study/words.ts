@@ -27,7 +27,7 @@ export const statFile = (id: string) => { const p = parts(id); return p ? `conc/
 // "Greek noun, feminine" from a grammar code like G:N-F (dcPos)
 const POS: Record<string, string> = { INTJ: 'interjection', PART: 'particle', NEG: 'particle', INTG: 'question word', DEMP: 'pronoun', RELP: 'pronoun', PERP: 'pronoun', V: 'verb', N: 'noun', A: 'adjective', ADV: 'adverb', PREP: 'preposition', CONJ: 'conjunction', COND: 'conjunction', PRT: 'particle', INJ: 'interjection', T: 'article', P: 'pronoun', R: 'pronoun', C: 'pronoun', D: 'pronoun', I: 'pronoun', K: 'pronoun', Q: 'pronoun', S: 'pronoun', X: 'pronoun', F: 'pronoun' }
 export function kind(code: string, L: string): string {
-  const lang = /^A:/.test(code) ? 'Aramaic' : L === 'H' ? 'Hebrew' : 'Greek', t = (code.split(':')[1] ?? '').split(/[-\s/]/)[0].toUpperCase(), g = /^[GHA]:N-([MFNC])/.exec(code)
+  const lang = /^A:/.test(code) ? 'Aramaic' : /^H:/.test(code) || (L === 'H' && !/^G:/.test(code)) ? 'Hebrew' : 'Greek', t = (code.split(':')[1] ?? '').split(/[-\s/]/)[0].toUpperCase(), g = /^[GHA]:N-([MFNC])/.exec(code)
   return `${lang}${POS[t] ? ' ' + POS[t] : ''}${g ? `, ${{ M: 'masculine', F: 'feminine', N: 'neuter', C: 'masculine or feminine' }[g[1]]}` : ''}`
 }
 

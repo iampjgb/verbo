@@ -6,7 +6,7 @@ R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
 from testsite import *
 from playwright.sync_api import sync_playwright
 (Path(site.name) / 'next').symlink_to(R / 'next/dist', target_is_directory=True)
-NEXT = URL.replace('/v3/', '/next/trial.html'); ONLY = sys.argv[1] if len(sys.argv) > 1 else ''
+NEXT = URL.replace('/v3/', '/next/trial.html'); NW = int(os.environ.get('WORDS', 60)); ONLY = sys.argv[1] if len(sys.argv) > 1 else ''
 seed = int(os.environ.get('SEED') or random.randrange(10 ** 6)); rnd = random.Random(seed); print('seed', seed)
 
 # the parts of Study that work out the lists, on their own, so hundreds of answers can be compared
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
 
     if part('words'): # --- a Greek or Hebrew word: meaning, uses, King James words and its verses by book
         L.evaluate("__vbApp.xWordOpen('G26')"); L.wait_for_function("__vbApp.state.lk && __vbApp.state.lk.stack[0].k === 'word'"); L.wait_for_timeout(2500)
-        lex = {k: json.loads((R / f'data/lex/{k}.json').read_text()) for k in 'GH'}; keys = [k for k in ('G0026', 'G3056', 'G2316', 'H7225', 'H8085G', 'H2617A', 'H0430G', 'G1161') if k in lex[k[0]]] + rnd.sample([k for k in lex['G'] if int(k[1:5]) < 5624], 60) + rnd.sample([k for k in lex['H'] if int(k[1:5]) < 8674], 60); n = 0
+        lex = {k: json.loads((R / f'data/lex/{k}.json').read_text()) for k in 'GH'}; keys = [k for k in ('G0026', 'G3056', 'G2316', 'H7225', 'H8085G', 'H2617A', 'H0430G', 'G1161') if k in lex[k[0]]] + rnd.sample([k for k in lex['G'] if int(k[1:5]) < 5624], NW) + rnd.sample([k for k in lex['H'] if int(k[1:5]) < 8674], NW); n = 0
         for k in keys:
             q = "k => { const a = __vbApp; a.xWordOpen(k); const t = a.state.lk.stack[a.state.lk.stack.length - 1], v = a.lkView(), S = l => l.map(s => s.t + (s.post || '')).join(''), N = l => l.filter(s => s.isLink).map(s => s.t); return { sub: v.lkSub, lem: v.lkTitle, tr: v.lkTrl, credit: v.lkCredit, wait: !v.wsHasC && !!v.wsWait, big: (v.wsMBig || []).map(x => x.n + ' ' + x.l), head: v.wsHead, sen: v.wsSen.map(x => [x.n, S(x.title), x.subs.map(u => [u.tag, S(u.segs), N(u.segs)])]), par: v.wsParas.map(x => S(x.segs)), notes: S(v.wsNotes) } }"
             l = L.evaluate(q, k); f = f"conc/s/{k[0]}{int(k[1:5]) // 500}.json"
@@ -118,8 +118,9 @@ with sync_playwright() as pw:
             m = M.evaluate("""async ([k, f]) => { const p = S.words.parts(k), X = 'lex/' + p.L + '.json'; await T.need(X); await S.data.need(f); const h = S.words.entryOf(S.data.file(X), k), m = S.words.meaning(h.e, p.L), t = l => l.map(s => s.t).join(''), N = l => l.filter(s => s.to).map(s => s.t), F = S.data.file(f), c = F && F[p.n], n = x => x.toLocaleString('en-US'), kj = c && c[1].find(x => x[0] !== 'o');
               return { sub: [h.e[3].split(':')[0].trim(), h.e[3].trim(), S.words.kind(h.e[2], p.L) + ' · Strong’s ' + S.words.num(k)], lem: h.e[0], tr: S.words.letters(h.e[1]), big: c ? [n(c[2]) + (c[2] === 1 ? ' use' : ' uses'), n(c[0].length) + (c[0].length === 1 ? ' verse' : ' verses')].concat(kj ? [kj[0] + ' KJV, most often'] : []) : [], head: m.head, sen: m.senses.map(x => [x.n, t(x.title), x.subs.map(u => [u.tag || '', t(u.segs), N(u.segs)])]), par: m.paras.map(t), notes: t(m.notes) } }""", [k, f])
             if 'STEP' not in l['credit']: continue # the live app shows Strong's own entry for the 165 words of John 3
-            assert l['sub'].endswith(m['sub'][2]) or 'masculine' in m['sub'][2] or 'feminine' in m['sub'][2] or 'neuter' in m['sub'][2], (k, l['sub'], m['sub']); n += 1
-            assert l['lem'] == m['lem'] and l['tr'] == m['tr'] and l['big'] == m['big'], (k, l, m)
+            base = lex[k[0]].get(k[:5]); own = len(k) > 5 and base and base[2] != lex[k[0]][k][2] # the live app names the part of speech of the number's first sense, the trial that of the sense itself
+            assert own or l['sub'].endswith(m['sub'][2]) or 'masculine' in m['sub'][2] or 'feminine' in m['sub'][2] or 'neuter' in m['sub'][2], (k, l['sub'], m['sub']); n += 1
+            assert (l['lem'], l['tr']) == ((m['lem'], m['tr']) if m['lem'] else (m['tr'], '')) and l['big'] == m['big'], (k, l, m)
             if l['sen'] or l['par']: assert (l['head'], l['sen'], l['par'], l['notes']) == (m['head'], m['sen'], m['par'], m['notes']), (k, l, m)
         print('ok', n, 'words')
     if part('comm'): # --- the commentary on a verse: the same entries for every commentary that covers it
