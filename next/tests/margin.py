@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     g.get_by_role('button', name='Marked', exact=True).click(); assert g.locator('section[data-page] svg path').count() == 3
     # the live app takes the record as it is
     lc, lg, _ = live_page(b, {'side': 'right', 'set': 1}, 'John', 4)
-    ok = lg.evaluate("r => { const c = mbCheck(r); return !!c && JSON.stringify(c.ink) === JSON.stringify(r.ink) && JSON.stringify(c.lines) === JSON.stringify(r.lines) && mbMarks(c) === 3 }", r); assert ok, 'the live app reads the record differently'
+    ok = lg.evaluate("r => { const c = __vbApp._mb.fns().check(r); return !!c && JSON.stringify(c.ink) === JSON.stringify(r.ink) && JSON.stringify(c.lines) === JSON.stringify(r.lines) && c.ink.flat().length === 3 }", r); assert ok, 'the live app reads the record differently'
     lc.close()
     # the next chapter, then back: the marks are where they were. A reload keeps them
     g.get_by_role('button', name='Next: John 4').click(); g.wait_for_function("() => /John 4/.test(document.querySelector('section[data-page]')?.getAttribute('aria-label') || '')")
