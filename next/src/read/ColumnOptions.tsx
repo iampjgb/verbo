@@ -9,7 +9,11 @@ export const COLUMN_FONTS: Record<string, string> = {
   Gentium: "'Gentium Book Plus',Georgia,serif", Atkinson: "'Atkinson Hyperlegible',Inter,sans-serif", Dyslexic: "OpenDyslexic,'Atkinson Hyperlegible',sans-serif", Classic: "'STIX Two Text','Times New Roman',serif", Narrow: "'Verbo Narrow',Georgia,serif",
 }
 const MIN = 11, MAX = 24, USUAL = 15
-export const columnText = (v: View) => ({ fs: v.c2fs && v.c2fs >= MIN && v.c2fs <= MAX ? Math.round(v.c2fs) : USUAL, font: v.c2font && COLUMN_FONTS[v.c2font] ? v.c2font : 'Narrow' })
+const LINE: Record<string, number> = { compact: 1.36, comfortable: 1.48, airy: 1.64 } // by the line spacing of the reader (sp in view.ts); without it, comfortable
+export function columnText(v: View & { sp?: string }) { // L: the height of a line in whole px, so that a page can hold a whole number of them
+  const fs = v.c2fs && v.c2fs >= MIN && v.c2fs <= MAX ? Math.round(v.c2fs) : USUAL
+  return { fs, font: v.c2font && COLUMN_FONTS[v.c2font] ? v.c2font : 'Narrow', L: Math.round(fs * (LINE[v.sp ?? ''] ?? LINE.comfortable)) }
+}
 
 // On or off. Two columns belongs to the single layout
 export function ColumnSwitch() {

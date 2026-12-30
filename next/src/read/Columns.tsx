@@ -20,9 +20,9 @@ type Aim = { i: number; v: number | 'end' } // where a chapter opens
 type Held = { i: number; v: number; p: number; sig: string } // the place being read: it survives another size, font, width or Bible
 
 export default function Columns(p: PaneProps) {
-  const { ver } = useStore('prefs'), { fs, font } = columnText(useView()), { jump, sel, setSel, setBars, cur, top } = p
+  const { ver } = useStore('prefs'), { fs, font, L } = columnText(useView()), { jump, sel, setSel, setBars, cur, top } = p
   const [at, setAt] = useState(() => { const q = get('place'); return chapterAt(q.b, q.c) }), [flash, setFlash] = useState(0), [lift, setLift] = useState(0)
-  const { b, c } = CHAPTERS[at], file = textFile(ver, b), A = useData<Text>(file)?.[c], L = Math.round(fs * 1.48), name = `${bookName(b, ver)} ${c}`
+  const { b, c } = CHAPTERS[at], file = textFile(ver, b), A = useData<Text>(file)?.[c], name = `${bookName(b, ver)} ${c}`
   const said = useAudio(s => s.playing && s.b === b && s.c === c ? s.v : 0), voice = useAudio(s => s.playing ? chapterAt(s.b, s.c) : -1)
   const sc = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), range = useRef<HTMLSpanElement>(null)
   const page = useRef(0), aim = useRef<Aim | null>({ i: at, v: get('place').v }), held = useRef<Held | null>(null), drawn = useRef<(() => void) | null>(null), heard = useRef({ i: -1, v: 0 })
@@ -57,7 +57,7 @@ export default function Columns(p: PaneProps) {
     const H = Math.max(2, Math.floor((s.clientHeight - HEAD) / L)) * L; B.style.height = H + 'px'
     if (!A) { B.style.transform = ''; page.current = 0; range.current!.textContent = ''; held.current = null; return }
     const sig = [at, ver, H, B.clientWidth, B.scrollWidth, fs, font].join(), was = held.current?.i === at ? held.current : null, to = aim.current?.i === at ? aim.current.v : 0
-    aim.current = null
+    if (to) aim.current = null // an aim at another chapter waits until that one is drawn
     if (to || !was) { const v = to || 1, q = v === 'end' ? 1e6 : pageOf(v); show(q < 0 ? 0 : q, sig); if (v !== 'end' && q >= 0) held.current!.v = v }
     else if (was.sig !== sig) { const { v } = was, q = pageOf(v); show(q < 0 ? 0 : q, sig); if (q >= 0) held.current!.v = v }
     const f = drawn.current; drawn.current = null; if (f) requestAnimationFrame(f)
@@ -85,8 +85,9 @@ export default function Columns(p: PaneProps) {
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(0), 3200); return () => clearTimeout(t) }, [flash, at])
   useEffect(() => {
     let t = 0; const later = () => { clearTimeout(t); t = window.setTimeout(() => { sync(); raise() }, 60) }, o = new ResizeObserver(later)
-    o.observe(sc.current!); document.fonts?.addEventListener('loadingdone', later)
-    return () => { clearTimeout(t); o.disconnect(); document.fonts?.removeEventListener('loadingdone', later) }
+    const font = () => { if (held.current) held.current.sig = ''; later() } // the letters are others now, though the page may be as wide as before
+    o.observe(sc.current!); document.fonts?.addEventListener('loadingdone', font)
+    return () => { clearTimeout(t); o.disconnect(); document.fonts?.removeEventListener('loadingdone', font) }
   }, [sync, raise])
   useEffect(() => { for (const i of [at - 1, at + 1]) if (CHAPTERS[i]) void want(textFile(ver, CHAPTERS[i].b)) }, [at, ver])
   useEffect(() => { top.current = () => held.current ? { id: `v${held.current.i}-${held.current.v}`, y: 0 } : null; return () => { top.current = null } }, [top])
@@ -136,7 +137,7 @@ export default function Columns(p: PaneProps) {
   const focus = (e: React.FocusEvent) => { const v = (e.target as HTMLElement).closest<HTMLElement>('[data-v]')?.dataset.v; if (sc.current) sc.current.scrollLeft = sc.current.scrollTop = 0; if (v && e.target.matches(':focus-visible')) { const q = pageOf(+v), r = body.current!.querySelector(`[data-v="${v}"]`)!.getClientRects(); if (q >= 0 && measure().of(r[r.length - 1]) !== page.current && q !== page.current) show(q) } }
   return (
     <div ref={sc} data-reader tabIndex={-1} onClick={e => { setFlash(0); act(e) }} onKeyDown={keys(act)} onFocus={focus} onScroll={e => { e.currentTarget.scrollLeft = e.currentTarget.scrollTop = 0 }}
-      className={`absolute inset-x-0 top-[env(safe-area-inset-top)] bottom-0 touch-pinch-zoom overflow-hidden outline-none before:absolute before:bottom-[14px] before:left-1/2 before:w-px before:bg-[color-mix(in_srgb,var(--ink)_18%,transparent)] ${lift ? 'before:top-0' : 'before:top-[92px]'}`}>
+      className={`absolute inset-x-0 top-[env(safe-area-inset-top)] bottom-0 lg:bottom-[64px] touch-pinch-zoom overflow-hidden outline-none before:absolute before:bottom-[14px] before:left-1/2 before:w-px before:bg-[color-mix(in_srgb,var(--ink)_18%,transparent)] ${lift ? 'before:top-0' : 'before:top-[92px]'}`}>
       <h2 className="sr-only">{name}</h2>
       <div aria-hidden="true" className={`absolute inset-x-[16px] top-[66px] flex justify-between gap-[12px] text-[max(11px,.75rem)] leading-[16px] font-semibold text-muted ${lift ? 'invisible' : ''}`}><span>{name}</span><span ref={range} data-range /></div>
       <div ref={body} lang={LANG[ver] ?? 'en'} data-columns style={{ fontFamily: COLUMN_FONTS[font], fontSize: fs, lineHeight: `${L}px`, translate: lift ? `0px ${-lift}px` : undefined }}
@@ -159,6 +160,7 @@ const Page = memo(function Page({ i, A, L, sel, flash, said }: { i: number; A: s
   const reds = red ? RED[`${BOOKS[b][0]} ${c}`] ?? [] : [], pal = app.hl[theme === 'dark' ? 'dark' : 'light'] as Record<string, string>
   return A.map((t, k) => {
     const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], { t: title, s: under } = heads[n] ?? {}
+    // the text has a <span> of its own: without it Chrome counts the space after a verse into the width of a full line, and breaks one word sooner than v3
     return [
       title && <h3 key={`h${n}`} className="break-inside-avoid break-after-avoid font-sans text-[.84em] font-bold hyphens-manual" style={{ marginTop: n > 1 ? L : 0 }}>{title}</h3>,
       under && <p key={`s${n}`} className="break-after-avoid text-[.92em] text-muted italic">{under}</p>,
@@ -166,7 +168,7 @@ const Page = memo(function Page({ i, A, L, sel, flash, said }: { i: number; A: s
       <div key={n} id={`v${i}-${n}`} data-v={n} data-go={`${i}-${n}`} className={`rounded-[4px] box-decoration-clone ${po ? `block ${n > 1 ? 'pl-[.9em] -indent-[.9em]' : ''}` : "inline after:content-['_']"} ${flash === n && !on ? 'tc-flash' : ''}`}
         style={{ background: h ? pal[h] : said === n ? 'var(--tint)' : on ? 'color-mix(in srgb,var(--primary) 16%,transparent)' : undefined, color: reds.includes(n) ? h ? 'var(--redhl)' : 'var(--red)' : undefined }}>
         <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t cursor-pointer focus-visible:rounded-[3px] focus-visible:outline-2 focus-visible:outline-ref">
-          {nums && n > 1 && <span className="mr-[.18em] align-[.45em] font-sans text-[.6em] leading-[0] font-semibold text-muted">{label(ver, A, k)}</span>}{t || <span className="font-sans text-[.8em] text-muted">{gap(ver, A, k)}</span>}
+          {nums && n > 1 && <span className="mr-[.18em] align-[.45em] font-sans text-[.6em] leading-[0] font-semibold text-muted">{label(ver, A, k)}</span>}<span className={t ? '' : 'font-sans text-[.8em] text-muted'}>{t || gap(ver, A, k)}</span>
         </span>
       </div>,
     ]
