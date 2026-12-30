@@ -29,14 +29,22 @@ function through(e: Element, y: number, tight: Tight): number {
   }
   go(e); return up
 }
-// the lowest place at or above y that goes through nothing, but not above least: null when there is none
-function free(sec: Element, y: number, least: number, how: Tight[] = [0, 1]): number | null {
-  for (const tight of how) {
+// the bottom of the line that y goes through, or 0
+function crossing(e: Element, y: number): number {
+  let low = 0; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange()
+  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top + r.height * .18 < y - 1 && r.bottom - r.height * .18 > y + 1) low = Math.max(low, r.bottom) }
+  return low
+}
+// where a column begins on a page that starts at y: a line that y goes through was whole on the page before
+const below = (k: Element[], y: number) => { let v = y; for (let n = 0; n < 4; n++) { const hit = Math.max(...k.map(e => crossing(e, v))); if (!hit) break; v = hit } return v - 1 }
+// the lowest place at or above y that goes through nothing, but not above least: null when there is none. join: a heading goes with the words under it
+function free(of: Element[], y: number, least: number, join = true): number | null {
+  for (const tight of [0, 1] as const) {
     let at = y
     for (let n = 0; n < 60 && at > least; n++) {
-      let up = through(sec, at, tight)
-      if (up > at - .5) { // a heading goes with the words under it
-        for (const h of sec.querySelectorAll(JOIN)) { const r = h.getBoundingClientRect(); if (r.height && r.bottom <= at + 1 && r.bottom > at - 26 && !h.closest('[data-alone]')) up = Math.min(up, r.top) }
+      let up = Math.min(...of.map(e => through(e, at, tight)))
+      if (up > at - .5) {
+        if (join) for (const e of of) for (const h of e.querySelectorAll(JOIN)) { const r = h.getBoundingClientRect(); if (r.height && r.bottom <= at + 1 && r.bottom > at - 26) up = Math.min(up, r.top) }
         if (up > at - .5) return at
       }
       at = up
@@ -44,6 +52,19 @@ function free(sec: Element, y: number, least: number, how: Tight[] = [0, 1]): nu
   }
   return null
 }
+// a row of columns ([data-cols]) that y goes through. The lines of two columns can stand at different heights, so each column ends, and begins on the next page, at a line of its own
+type Cols = { x: number; cols: Element[][] }
+function colsAt(sec: Element, y: number): Cols | null {
+  for (const e of sec.querySelectorAll('[data-cols]')) {
+    const r = e.getBoundingClientRect(); if (r.top >= y - 1) return null; if (r.bottom <= y + 1) continue
+    const cols: Element[][] = []; let x = 0, was = -Infinity
+    for (const k of [...e.children].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)) { const q = k.getBoundingClientRect(); if (!q.width) continue; if (q.left > was + 20) { cols.push([k]); x = q.left } else cols.at(-1)!.push(k); was = q.left }
+    return cols.length === 2 ? { x: x - 5, cols } : null
+  }
+  return null
+}
+type Shape = { x: number; top: number[]; end: number[] } // left and right of x
+const draw = ({ x, top: [a, b], end: [c, d] }: Shape, dx: number, dy: number, w: number) => `polygon(${[[-20, a], [x - dx, a], [x - dx, b], [w + 20, b], [w + 20, d], [x - dx, d], [x - dx, c], [-20, c]].map(([x, y]) => `${x.toFixed(2)}px ${(y - dy).toFixed(2)}px`).join(',')})`
 const last = (sec: Element): number => { for (let e = sec.lastElementChild; e; e = e.previousElementSibling) { const r = e.getBoundingClientRect(), b = r.height ? r.bottom : e.lastElementChild ? last(e) : 0; if (b) return b } return sec.getBoundingClientRect().bottom }
 const head = (sec: Element) => sec.querySelector('h2')!.getBoundingClientRect().top - TITLE + GAP
 // the first place under y where something stands, so that a page doesn't begin with an empty strip
@@ -58,7 +79,7 @@ export function usePaged({ E, inset, still }: {
   inset: number // how much of the top is under a bar, the same as top of useEndless
   still: () => boolean // false while something is open over the page. A picked verse and an open drawer are known here
 }) {
-  const { sc, body, mark, aiming, list } = E, top = useRef(inset), quiet = useRef(false), held = useRef<ReturnType<typeof mark>>(null), end = useRef(0), over = useRef(still), at = useRef(list)
+  const { sc, body, mark, aiming, hold, list } = E, top = useRef(inset), quiet = useRef(false), held = useRef<ReturnType<typeof mark>>(null), shape = useRef<Shape>({ x: 0, top: [0, 0], end: [0, 0] }), end = useRef(0), over = useRef(still), at = useRef(list)
   top.current = inset; over.current = still; at.current = list
   const grids = useRef(new WeakMap<Element, { sig: string; y: number[] }>())
 
@@ -69,10 +90,14 @@ export function usePaged({ E, inset, still }: {
   // the chapter whose page this is: the last one that begins at y or above
   const secAt = useCallback((y: number) => { const l = secs(); return l.filter(e => head(e) <= y + NEAR).pop() ?? l[0] }, [secs])
   // a page that begins at y: where it ends, and where the next one of this chapter begins (null after the last)
-  const page = useCallback((sec: Element, y: number): { end: number; next: number | null } => {
+  const page = useCallback((sec: Element, y: number): { end: number; next: number | null; cut?: { x: number; end: number[] } } => {
     const H = foot() - T(), z = last(sec); if (z <= y + H + 1) return { end: z + 1, next: null }
-    // two columns whose lines stand at different heights may have no such place for a while: then a shorter page, and at last a cut
-    const e = free(sec, y + H, y + H * .4) ?? free(sec, y + H, y + 24, [1]) ?? y + H; return { end: e, next: start(sec, e) }
+    const e = free([sec], y + H, y + H * .4)
+    if (e === null || e < y + H * .75) {
+      const c = colsAt(sec, y + H), l = c?.cols.map(k => free(k, y + H, y + 24)) // each column to its own line; the next page begins at the higher of the two
+      if (c && l?.every(v => v !== null)) { const end = l as number[]; return { end: Math.max(...end), next: Math.min(...end), cut: { x: c.x, end } } }
+    }
+    const z2 = e ?? free([sec], y + H, y + 24) ?? y + H; return { end: z2, next: start(sec, z2) }
   }, [T, foot])
   // all pages of a chapter from its first one, as distances from its beginning
   const grid = useCallback((sec: Element) => {
@@ -84,8 +109,9 @@ export function usePaged({ E, inset, still }: {
   // shows only this page
   const clip = useCallback(() => {
     const b = body.current!, r = b.getBoundingClientRect(), y = T(), sec = secAt(y); if (!sec?.querySelector('h2')) return
-    end.current = page(sec, y).end
-    b.style.clipPath = `inset(${(y - r.top - 1).toFixed(2)}px -20px ${(r.bottom - end.current).toFixed(2)}px -20px)`
+    const p = page(sec, y), c = colsAt(sec, y), t = c ? c.cols.map(k => below(k, y)) : null
+    end.current = p.end; shape.current = { x: p.cut?.x ?? c?.x ?? r.left + r.width / 2, top: t ?? [y - 1, y - 1], end: p.cut?.end ?? [p.end, p.end] }
+    b.style.clipPath = draw(shape.current, r.left, r.top, r.width)
   }, [T, body, page, secAt])
   const to = useCallback((y: number) => { // the page moves so that y stands at its top; useEndless hears of it at once
     const s = sc.current!, d = y - T(); quiet.current = true
@@ -95,12 +121,13 @@ export function usePaged({ E, inset, still }: {
   // after every redraw, new size, new font, and when anything else moved the page: back to its place, at a whole line
   const settle = useCallback(() => {
     const s = sc.current; if (!s?.clientHeight || !body.current?.firstElementChild || quiet.current) return
+    if (aiming()) hold() // the verse that was opened comes first: text, words or a font may have moved it since
     const a = held.current, e = a && document.getElementById(a.id), y = T(); let to_ = y
     if (!aiming() && a && e) { const d = e.getBoundingClientRect().top - (s.getBoundingClientRect().top + top.current) - a.y; if (Math.abs(d) > 1) to_ = y + d }
     const sec = secAt(to_); if (!sec?.querySelector('h2')) return
-    if (to_ > head(sec) + NEAR) { const f = free(sec, to_, to_ - s.clientHeight / 2); if (f !== null && f < to_ - 1.5) to_ = f }
+    if (to_ > head(sec) + NEAR) { const c = colsAt(sec, to_), f = c && c.cols.some(k => Math.min(...k.map(e => through(e, to_, 0))) > to_ - 1.5) ? null : free([sec], to_, to_ - s.clientHeight / 2, false); if (f !== null && f < to_ - 1.5) to_ = f }
     if (Math.abs(to_ - y) > 1) to(to_); else { held.current = mark(); clip() }
-  }, [T, aiming, body, clip, mark, sc, secAt, to])
+  }, [T, aiming, body, clip, hold, mark, sc, secAt, to])
 
   const beside = useCallback((dir: Dir): number | null => {
     const y = T(), sec = secAt(y); if (!sec) return null
@@ -109,10 +136,10 @@ export function usePaged({ E, inset, still }: {
     const x = sec.previousElementSibling; return x?.querySelector('h2') ? head(x) + grid(x).at(-1)! : null
   }, [T, grid, page, secAt])
   const step = (dir: Dir) => { const y = beside(dir); if (y === null) return null; const d = y - T(); return { go: () => to(T() + d), undo: () => to(T() - d) } }
-  const ready = useCallback(() => over.current() && !document.querySelector('dialog[open]') && !sc.current?.parentElement?.querySelector(':scope > [role="toolbar"]'), [sc])
+  const ready = useCallback(() => over.current() && !sc.current?.closest('[inert]') && !document.querySelector('dialog[open]') && !sc.current?.parentElement?.querySelector(':scope > [role="toolbar"]'), [sc])
   const turn = useTurn({
     sc, updown: true, step, still: ready,
-    copy: s => copy(s, body.current!, T(), end.current),
+    copy: s => copy(s, body.current!, T(), end.current, shape.current),
     // the chapter before or after isn't on the page yet: it comes in a moment
     beyond: (dir, show) => {
       const i = dir > 0 ? at.current.at(-1)! + 1 : at.current[0] - 1; if (!CHAPTERS[i]) return false
@@ -185,9 +212,9 @@ export function useLift(E: E, inset: number, sel: number[] | null) {
 }
 
 // a picture of the page for the paper that curls: only what is on it
-function copy(sc: HTMLElement, body: HTMLElement, top: number, end: number): HTMLElement {
+function copy(sc: HTMLElement, body: HTMLElement, top: number, end: number, shape: Shape): HTMLElement {
   const box = sc.getBoundingClientRect(), out = sc.cloneNode(false) as HTMLElement, all = body.cloneNode(false) as HTMLElement
-  Object.assign(all.style, { position: 'absolute', inset: '0', margin: '0', padding: '0', maxWidth: 'none', clipPath: `inset(${top - box.top - 1}px 0 ${box.bottom - end}px 0)` }); out.style.translate = ''; out.append(all)
+  Object.assign(all.style, { position: 'absolute', inset: '0', margin: '0', padding: '0', maxWidth: 'none', clipPath: draw(shape, box.left, box.top, box.width) }); out.style.translate = ''; out.append(all)
   const add = (e: Element, r: DOMRect) => {
     let one = e.cloneNode(true) as HTMLElement; Object.assign(one.style, { margin: '0', width: '100%', boxSizing: 'border-box' })
     for (let p = e.parentElement!; p !== body; p = p.parentElement!) { const q = p.cloneNode(false) as HTMLElement; Object.assign(q.style, { margin: '0', padding: '0' }); q.append(one); one = q } // the boxes around it give it its letters

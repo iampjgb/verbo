@@ -1,5 +1,5 @@
 """Compare and word by word (src/read/Compare.tsx) beside v3: the same picture, dot by dot, and what every button does.
-  python3 next/tests/reader_compare.py            ONLY=pictures|grammar|pages|functions   LOOK=dark   CASE=grk   OUT=/tmp/pictures   VERBO_TEST_ENGINE=webkit
+  python3 next/tests/reader_compare.py            ONLY=pictures|grammar|opening|pages|functions   LOOK=dark   CASE=grk   OUT=/tmp/pictures   VERBO_TEST_ENGINE=webkit
 Only the part between the top bar and the bottom menu is compared: those two belong to the reader and the app."""
 import os, re
 os.environ.setdefault('OUT', '/tmp/reader-compare')
@@ -90,13 +90,32 @@ def grammar(b):
     c.close(); assert r['codes'] > 1000 and r['verses'] > 30000 and not r['n'], r; print('ok grammar', r['codes'], 'codes,', r['verses'], 'verses')
 
 # what is on the page now: every line of text of chapter i, by its place in the text, that shows whole (seen) or is cut by an edge of the page, and what of other chapters shows
-PAGE = """i => { const s = document.querySelector('[data-reader]'), b = s.firstElementChild, m = /inset\\(([-\\d.]+)px [-\\d.]+px ([-\\d.]+)px/.exec(b.style.clipPath) || /inset\\(([-\\d.]+)px [-\\d.]+px ([-\\d.]+)px/.exec(b.style.clipPath + ' '), r = b.getBoundingClientRect();
- const bar = Math.max(...[...s.parentElement.children].filter(e => e !== s && getComputedStyle(e).position === 'absolute' && e.getBoundingClientRect().top < 200 && !e.matches('[role=toolbar]')).map(e => e.getBoundingClientRect().bottom)), top = Math.max(bar, r.top + +m[1]), end = Math.min(r.bottom - +m[2], s.getBoundingClientRect().bottom);
+PAGE = """i => { const s = document.querySelector('[data-reader]'), b = s.firstElementChild, P = b.style.clipPath.match(/-?[\\d.]+px/g).map(parseFloat), r = b.getBoundingClientRect();
+ const bar = Math.max(...[...s.parentElement.children].filter(e => e !== s && getComputedStyle(e).position === 'absolute' && e.getBoundingClientRect().top < 200 && !e.matches('[role=toolbar]')).map(e => e.getBoundingClientRect().bottom)), edge = q => q.left < r.left + P[2] ? [Math.max(bar, r.top + P[1]), r.top + P[15]] : [Math.max(bar, r.top + P[7]), r.top + P[9]], top = Math.min(r.top + P[1], r.top + P[7]), end = Math.max(r.top + P[15], r.top + P[9]); // each column has its own edges
  const seen = [], all = [], cut = []; let other = 0, n = 0;
  for (const c of b.children) { const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), g = document.createRange(), mine = +c.dataset.ch === i; if (!mine) { const q = c.getBoundingClientRect(); if (q.bottom < top - 200 || q.top > end + 200) continue; }
-  while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; g.selectNodeContents(w.currentNode); if (mine) n++; let k = 0; for (const q of g.getClientRects()) { if (!q.width || !q.height) continue; k++; const ink = q.height * .18, id = n + '.' + k; if (mine) all.push(id);
+  while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; g.selectNodeContents(w.currentNode); if (mine) n++; let k = 0; for (const q of g.getClientRects()) { if (!q.width || !q.height) continue; k++; const [top, end] = edge(q), ink = q.height * .18, id = n + '.' + k; if (mine) all.push(id);
     if (q.bottom - ink <= top || q.top + ink >= end) continue; if (q.top + ink >= top - 1 && q.bottom - ink <= end + 1) { if (mine) seen.push(id); else other++; } else cut.push(w.currentNode.nodeValue.slice(0, 40) + ' ' + [q.top, q.bottom, top, end].map(Math.round)); } } }
  const h = document.getElementById('c' + i).getBoundingClientRect(); return { seen, all, cut, other, y: s.scrollTop, title: h.top >= top && h.bottom <= end, room: end - top }; }"""
+def opening(b):
+    """a chapter or a verse opens where it should, however late its text, its words, what stands above it and the letters come"""
+    AT = "id => { const e = document.getElementById(id), b = [...document.querySelectorAll('[data-cmpver],[role=group][aria-label^=Lines]')].pop(); return e && b && +(e.getBoundingClientRect().top - b.getBoundingClientRect().bottom).toFixed(1); }"
+    for at in (('John', 3, 1), ('John', 3, 16), ('Romans', 8, 1), ('Acts', 7, 30), ('Genesis', 1, 1), ('Ezra', 4, 1), ('Psalms', 119, 90), ('Daniel', 2, 25), ('Revelation', 22, 1)):
+        if CASE and at[0] not in CASE: continue
+        for b2, slow in (('GRK', 0), ('GRK', 1), ('KJV', 1)):
+            c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600])); wait = []
+            g.add_init_script(GUARD); g.goto(NEXT); g.evaluate("([p, v]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); localStorage.setItem('vnext-view', JSON.stringify(v)); }", [{'b': BK.index(at[0]), 'c': at[1], 'v': at[2]}, {'layout': 'compare', 'ver2': b2, 'il': IL}])
+            if slow: g.route(re.compile(r'/data/|/fonts/|\.woff2'), lambda r: wait.append(r))
+            g.goto(NEXT + '?cold#read', wait_until='commit'); v, ch = ids(at); el, want = (ch, 14) if at[2] == 1 else (v, 2); got = []
+            for k in range(40 if slow else 24): # one file every 200 ms, the last ones asked for first
+                if wait: wait.pop(k * 7 % len(wait)).continue_()
+                g.wait_for_timeout(200)
+            while wait: wait.pop().continue_(); g.wait_for_timeout(50)
+            for _ in range(5): got.append(g.evaluate(AT, el)); g.wait_for_timeout(300)
+            assert all(x is not None and abs(x - want) <= 1.5 for x in got), (at, b2, 'slow' if slow else 'cold', got)
+            c.close()
+        print('ok opening', *at)
+
 def pages(b):
     """nothing scrolls: pages turn, whole, and every line of a chapter is on one of them"""
     sizes = ((390, 844), (320, 640), (1280, 800)); more = {'il': {'gr': True}}
@@ -129,7 +148,9 @@ def pages(b):
         drag(330, 500, 40, 480); y.append(Y()); assert y[1] > y[0] + 200, y; drag(60, 500, 350, 480); y.append(Y()); drag(200, 650, 205, 300); y.append(Y()); assert y[3] > y[2] + 200, y
         drag(200, 300, 205, 650); y.append(Y()); g.mouse.move(200, 500); g.mouse.wheel(0, 30); g.wait_for_timeout(400); assert Y() == y[-1], 'a small wheel step moves nothing'; g.mouse.wheel(0, 300); g.wait_for_timeout(80); rest(); assert Y() > y[-1] + 200; assert g.locator('[data-bars=on]').count()
         y = Y(); g.evaluate("() => { document.querySelector('[data-reader]').scrollTop += 77; }"); g.wait_for_timeout(300); assert Y() == y, 'whatever moves it, the page goes back to its place'
-        g.keyboard.press('ArrowRight'); g.wait_for_timeout(80); rest(); n = g.evaluate("() => [...document.querySelectorAll('[data-reader] [data-at]')].filter(e => e.getBoundingClientRect().top > 170 && e.getBoundingClientRect().bottom < 760).map(e => e.id).pop()")
+        for _ in range(6): # to a page with a verse that begins low on it
+            g.keyboard.press('ArrowRight'); g.wait_for_timeout(80); rest(); n = g.evaluate("() => { const s = document.querySelector('[data-reader]').firstElementChild, z = s.getBoundingClientRect().top + parseFloat(s.style.clipPath.match(/-?[\\d.]+px/g)[15]); return [...s.querySelectorAll('[data-at]')].filter(e => e.getBoundingClientRect().top > 400 && e.getBoundingClientRect().bottom <= z + 1).map(e => e.id).pop(); }")
+            if n: break
         g.locator('#' + n + ' [role=button]').first.click(); g.get_by_role('toolbar').wait_for(); g.wait_for_timeout(500); u = g.evaluate("n => [document.getElementById(n).getBoundingClientRect().bottom, document.querySelector('[role=toolbar]').getBoundingClientRect().top]", n); assert u[0] <= u[1], ('the menu covers the verse', u)
         g.keyboard.press('ArrowRight'); y = Y(); g.wait_for_timeout(300); assert Y() == y; g.get_by_role('toolbar').get_by_role('button', name='Close').click(); g.wait_for_timeout(400); assert g.evaluate("document.querySelector('[data-reader]').getBoundingClientRect().top") == 0; c.close(); print('ok turning', b2)
 
@@ -192,7 +213,7 @@ def functions(b):
     print('ok place kept')
 
     # --- the introduction and the chapters that tell the same
-    c, g = start(('Luke', 1, 1)); btn(g, re.compile('^Parallels: Matthew 1')).click(); g.locator('dialog').wait_for(); g.keyboard.press('Escape'); g.wait_for_timeout(500); btn(g, re.compile('^About Luke')).click(); g.wait_for_timeout(700); assert g.evaluate('location.hash') == '#library/intro/41'; g.go_back(); g.wait_for_selector('[data-cmpver]'); c.close(); print('ok ways out')
+    c, g = start(('Luke', 1, 1)); btn(g, re.compile('^Parallels: Matthew 1')).click(); g.wait_for_function("() => { const v = JSON.parse(localStorage.getItem('vnext-view')); return v.layout === 'split' && v.res.startsWith('par:'); }"); c.close(); c, g = start(('Luke', 1, 1)); btn(g, re.compile('^About Luke')).click(); g.wait_for_timeout(700); assert g.evaluate('location.hash') == '#library/intro/41'; g.go_back(); g.wait_for_selector('[data-cmpver]'); c.close(); print('ok ways out')
 
     # --- files that can't be loaded
     c, g = start(('John', 3, 16)); g.route('**/data/ilx/*', lambda r: r.abort()); g.route('**/data/web/*', lambda r: r.abort())
@@ -215,6 +236,7 @@ if __name__ == '__main__':
         b = launch(pw); bad = []
         if ONLY in ('', 'pictures'): bad = pictures(b)
         if ONLY in ('', 'grammar'): grammar(b)
+        if ONLY in ('', 'opening'): opening(b)
         if ONLY in ('', 'pages'): pages(b)
         if ONLY in ('', 'functions'): functions(b)
         b.close()

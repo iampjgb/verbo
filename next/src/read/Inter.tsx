@@ -41,7 +41,7 @@ const Verses = memo(function Verses({ i, ver, W, X, il, look, tapped, par }: { i
         return (
           <div key={n} className="contents">
             {T.h[n] && <h3 className="mt-[16px] mb-[2px] font-sans text-[14px] font-bold text-muted">{T.h[n]}</h3>}
-            <div className={cx('pt-[10px] pb-[12px]', side ? cx('grid items-start', det ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-[12px]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[14px]') : '[@container(min-width:620px)]:grid [@container(min-width:620px)]:grid-cols-[1fr_1.25fr] [@container(min-width:620px)]:items-start [@container(min-width:620px)]:gap-[24px]')}>
+            <div data-cols className={cx('pt-[10px] pb-[12px]', side ? cx('grid items-start', det ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-[12px]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[14px]') : '[@container(min-width:620px)]:grid [@container(min-width:620px)]:grid-cols-[1fr_1.25fr] [@container(min-width:620px)]:items-start [@container(min-width:620px)]:gap-[24px]')}>
               <div id={`v${i}-${n}`} data-at data-go={`${i}-${n}`} lang={LANG[ver]} className={cx('-mx-[4px] box-content w-full rounded-[6px] px-[4px] py-[2px]', side ? cx('text-[.84em] leading-normal', tag && 'row-span-2') : 'mb-[8px] leading-[1.55] [@container(min-width:620px)]:mb-0')} style={{ background: m.bg, color: m.color }}>
                 <Verse i={i} n={n} on={m.on} num={p.nums ? n : undefined} letter={t ? let_[n] : undefined} quiet={m.quiet} name={name}>{t}</Verse>
               </div>
