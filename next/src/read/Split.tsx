@@ -64,6 +64,9 @@ export default function Split(p: PaneProps) {
     pane.scrollTop = Math.max(0, pane.scrollTop + within(pane, best) - 8); put.current.set(pane, pane.scrollTop)
   }, [show, up])
   const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = verseAt(a, marksAbove(a, live.current.at)) ?? 1; bring(z, v); setV(v) }, [bring, setV, up])
+  // other text below, or another size, moves the text there by itself: that isn't the person, so it turns no page above, and the text goes back to the verse
+  const shape = useRef(''), soon = useRef(0), later = useCallback(() => { fresh.current = true; clearTimeout(soon.current); soon.current = window.setTimeout(() => { fresh.current = false; const z = bot.current; if (z) shape.current = `${z.clientWidth} ${z.scrollHeight}`; together() }, 80) }, [together])
+  useEffect(() => { const z = bot.current; if (!z) return; const o = new ResizeObserver(later); o.observe(z); return () => { o.disconnect(); clearTimeout(soon.current) } }, [later])
   const jump = useCallback((v: number) => {
     if (view().res.startsWith('par:')) return // a parallel account belongs to another chapter
     if (up.current) bring(up.current, v)
@@ -73,7 +76,11 @@ export default function Split(p: PaneProps) {
   useEffect(() => {
     const a = up.current, z = bot.current; if (!a || !z) return
     const scrolled = (from: HTMLElement, to: HTMLElement) => () => {
-      if (from === z && fresh.current) return
+      if (from === z) {
+        const now = `${z.clientWidth} ${z.scrollHeight}`, was = shape.current; shape.current = now
+        if (was && was !== now) later() // its text was laid out again and moved by itself
+        if (fresh.current) return
+      }
       if (lock.current?.el === from && performance.now() - lock.current.t < 250) return
       const own = put.current.get(from); if (own !== undefined && Math.abs(own - from.scrollTop) < 1) return
       put.current.delete(from)
@@ -91,7 +98,7 @@ export default function Split(p: PaneProps) {
     }, g = scrolled(z, a)
     a.addEventListener('scroll', f, { passive: true }); z.addEventListener('scroll', g, { passive: true })
     return () => { clearInterval(wait); a.removeEventListener('scroll', f); z.removeEventListener('scroll', g) }
-  }, [bring, setV, up])
+  }, [bring, later, setV, up])
 
   // ---------- the chapter below changes once the page above is still
   const cur = useRef(E.cur), rest = useRef(() => {})
@@ -107,8 +114,7 @@ export default function Split(p: PaneProps) {
   useEffect(() => { rest.current() }, [E.cur])
   useLayoutEffect(() => { setV(null) }, [res, setV])
   const ready = x.blocks.length > 0
-  // other text below, or another height, moves the text there by itself: that isn't the person, so it turns no page above
-  useLayoutEffect(() => { fresh.current = true; const t = setTimeout(() => { fresh.current = false; together() }, 80); return () => clearTimeout(t) }, [at, res, ready, h, w, tuck, link, wide, together])
+  useLayoutEffect(later, [at, res, ready, h, w, tuck, link, wide, later])
   useEffect(() => { if (par && bot.current) bot.current.scrollTop = 0 }, [res, par])
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(''), 2200); return () => clearTimeout(t) }, [flash])
 
