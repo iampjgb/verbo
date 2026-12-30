@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon'
 import { toast } from '../ui/toast'
 import { Chapter, FONTS } from './Chapter'
 import { useEndless } from './endless'
+import { useLift, usePaged } from './paged'
 import { keys, tap, type PaneProps } from './pane'
 import { useBelow } from './split-content'
 import { BelowSheet } from './split-sheet'
@@ -13,7 +14,8 @@ import { Blocks } from './split-text'
 import { setView, useView, view } from './view'
 
 // The Bible above, and a commentary, the sections, notes, another Bible or a parallel account below. On wide screens the two stand side by side.
-// Linked, each pane brings the other one to the same verse (paneScrolled, spResync and spBarMount in app.js).
+// Above, pages turn and nothing scrolls; below, the text scrolls as always. Linked, a turned page brings the text below to its first verse, and scrolling below
+// turns to the page that begins with that verse (paneScrolled, spResync and spBarMount in app.js).
 const STEPS = [1 / 3, 1 / 2, 2 / 3], WIDE = matchMedia('(min-width: 1000px) and (min-height: 560px)')
 const useWide = () => useSyncExternalStore(f => { WIDE.addEventListener('change', f); return () => WIDE.removeEventListener('change', f) }, () => WIDE.matches)
 const flexOf = (h: number, tuck: boolean) => tuck ? '1 1 auto' : `0 0 ${Math.round((1 - h) * 1000) / 10}%`
@@ -34,51 +36,62 @@ function marksAbove(pane: HTMLElement, at: number): [Element, number][] {
 }
 const marksBelow = (pane: HTMLElement) => [...pane.querySelectorAll<HTMLElement>('[data-v]')].map((e): [Element, number] => [e, +e.dataset.v!])
 
+const none = () => {}, SCROLLS = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/
+
 export default function Split(p: PaneProps) {
   const { ver, fs, font } = useStore('prefs'), { res, h, w, link, tuck: away } = useView(), wide = useWide(), tuck = away && !wide, { sel, setSel, setBars, top } = p
-  const E = useEndless({ jump: p.jump, files: b => [textFile(ver, b)], top: 0, bars: useCallback(() => {}, []), opened: useCallback(() => { setSel(null); setBars(true) }, [setSel, setBars]), cur: p.cur }), act = tap(p)
+  const E = useEndless({ jump: p.jump, files: b => [textFile(ver, b)], top: 0, gap: 2, paged: true, bars: none, opened: useCallback(() => { setSel(null); setBars(true) }, [setSel, setBars]), cur: p.cur }), act = tap(p)
+  const { show } = usePaged({ E, inset: 0, still: () => !sel && !drag.current?.on }); useLift(E, 0, sel)
   useEffect(() => { top.current = E.mark; return () => { top.current = null } }, [E.mark, top])
   useEffect(() => { if (away && wide) setView({ tuck: false }) }, [away, wide])
 
+  const drag = useRef<{ y: number; on: boolean; all: number; from: number; f: number; was: boolean } | null>(null), dragged = useRef(0) // the bar
   const bot = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), up = E.sc
-  const [at, setAt] = useState(E.cur), [v, setV] = useState<number | null>(null), [flash, setFlash] = useState(''), [sheet, setSheet] = useState(false)
+  const [at, setAt] = useState(E.cur), [v, setV_] = useState<number | null>(null), said = useRef(v), setV = useCallback((v: number | null) => { said.current = v; setV_(v) }, []), [flash, setFlash] = useState(''), [sheet, setSheet] = useState(false)
   const { b, c } = CHAPTERS[at], x = useBelow(res, b, c, ver), par = res.startsWith('par:'), on = link && !par
 
   // ---------- the two panes on the same verse
   // A pane that was brought along says it scrolled. That is known by the place it was put at, not only by the clock as in the live app: on a slow phone the word comes
   // late, and a short commentary, which can't come as far as the verse, then pulled the Bible back to its own last verse
-  const lock = useRef<{ el: Element; t: number } | null>(null), put = useRef(new WeakMap<Element, number>()), live = useRef({ at, on })
+  const lock = useRef<{ el: Element; t: number } | null>(null), put = useRef(new WeakMap<Element, number>()), fresh = useRef(false), live = useRef({ at, on })
   live.current = { at, on }
   const bring = useCallback((pane: HTMLElement, v: number) => { // the last mark that isn't after the verse
-    const upper = pane === up.current, marks = upper ? marksAbove(pane, live.current.at) : marksBelow(pane); let best: Element | null = null
+    if (pane === up.current) { lock.current = { el: pane, t: performance.now() }; show(live.current.at, v); put.current.set(pane, pane.scrollTop); return }
+    const marks = marksBelow(pane); let best: Element | null = null
     for (const [e, n] of marks) { if (n <= v) best = e; else { best ??= e; break } }
     if (!best) return
-    if (upper) pane.dispatchEvent(new Event('wheel')) // to useEndless this is a person who scrolls: it no longer aims at the verse it opened
     lock.current = { el: pane, t: performance.now() }
     pane.scrollTop = Math.max(0, pane.scrollTop + within(pane, best) - 8); put.current.set(pane, pane.scrollTop)
-    if (upper) pane.dispatchEvent(new Event('scroll')) // and it notes the new place at once: the next redraw would go back to the old one
-  }, [up])
-  const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = verseAt(a, marksAbove(a, live.current.at)) ?? 1; bring(z, v); setV(v) }, [bring, up])
+  }, [show, up])
+  const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = verseAt(a, marksAbove(a, live.current.at)) ?? 1; bring(z, v); setV(v) }, [bring, setV, up])
   const jump = useCallback((v: number) => {
     if (view().res.startsWith('par:')) return // a parallel account belongs to another chapter
     if (up.current) bring(up.current, v)
     if (bot.current && live.current.on) bring(bot.current, v)
     setV(v); setFlash(`${live.current.at}-${v}`)
-  }, [bring, up])
+  }, [bring, setV, up])
   useEffect(() => {
     const a = up.current, z = bot.current; if (!a || !z) return
     const scrolled = (from: HTMLElement, to: HTMLElement) => () => {
+      if (from === z && fresh.current) return
       if (lock.current?.el === from && performance.now() - lock.current.t < 250) return
       const own = put.current.get(from); if (own !== undefined && Math.abs(own - from.scrollTop) < 1) return
       put.current.delete(from)
       const v = verseAt(from, from === a ? marksAbove(from, live.current.at) : marksBelow(from)); if (v == null) return
+      if (from === a && v === said.current) return // still the same verse: the text below stays where the person left it
       if (live.current.on) bring(to, v)
       if (from === a || !view().res.startsWith('par:')) setV(v)
     }
-    const f = scrolled(a, z), g = scrolled(z, a)
+    // while the paper curls, the text below waits: the page may fall back
+    const link = scrolled(a, z); let wait = 0, from = 0
+    const f = () => {
+      if (!a.parentElement!.querySelector(':scope > [data-leaf]')) { if (!wait) link(); return }
+      if (wait) return
+      from = said.current ?? 0; wait = window.setInterval(() => { if (a.parentElement?.querySelector(':scope > [data-leaf]')) return; clearInterval(wait); wait = 0; if (verseAt(a, marksAbove(a, live.current.at)) !== from) link() }, 40)
+    }, g = scrolled(z, a)
     a.addEventListener('scroll', f, { passive: true }); z.addEventListener('scroll', g, { passive: true })
-    return () => { a.removeEventListener('scroll', f); z.removeEventListener('scroll', g) }
-  }, [bring, up])
+    return () => { clearInterval(wait); a.removeEventListener('scroll', f); z.removeEventListener('scroll', g) }
+  }, [bring, setV, up])
 
   // ---------- the chapter below changes once the page above is still
   const cur = useRef(E.cur), rest = useRef(() => {})
@@ -92,14 +105,14 @@ export default function Split(p: PaneProps) {
     return () => { clearTimeout(t); s.removeEventListener('scroll', still); s.removeEventListener('touchstart', down); s.removeEventListener('touchend', end); s.removeEventListener('touchcancel', end) }
   }, [up])
   useEffect(() => { rest.current() }, [E.cur])
-  useLayoutEffect(() => { setV(null) }, [res])
+  useLayoutEffect(() => { setV(null) }, [res, setV])
   const ready = x.blocks.length > 0
-  useEffect(() => { const t = setTimeout(together, 80); return () => clearTimeout(t) }, [at, res, ready, h, w, tuck, link, wide, together])
+  // other text below, or another height, moves the text there by itself: that isn't the person, so it turns no page above
+  useLayoutEffect(() => { fresh.current = true; const t = setTimeout(() => { fresh.current = false; together() }, 80); return () => clearTimeout(t) }, [at, res, ready, h, w, tuck, link, wide, together])
   useEffect(() => { if (par && bot.current) bot.current.scrollTop = 0 }, [res, par])
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(''), 2200); return () => clearTimeout(t) }, [flash])
 
   // ---------- the bar is dragged: it snaps to a third, a half or two thirds, goes away below that, and closes when it is dragged down once more
-  const drag = useRef<{ y: number; on: boolean; all: number; from: number; f: number; was: boolean } | null>(null), dragged = useRef(0)
   const close = () => setView({ layout: 'single', tuck: false })
   const step = () => { if (tuck) return setView({ tuck: false, h: STEPS[0] }); setView({ h: STEPS[(STEPS.findIndex(x => Math.abs(x - h) < .04) + 1) % 3] }) }
   const down = (e: React.PointerEvent) => { if (e.button > 0 || wide) return; const f = tuck ? 0 : h; drag.current = { y: e.clientY, on: false, all: bar.current!.parentElement!.clientHeight, from: f, f, was: tuck } }
@@ -124,14 +137,14 @@ export default function Split(p: PaneProps) {
   const shut = <button type="button" className="icb" aria-label="Close split view" onClick={close}><Icon n="close" /></button>
   return (
     <div data-split={wide ? 'side' : tuck ? 'tucked' : 'open'} className={`absolute inset-x-0 top-[calc(57px+env(safe-area-inset-top))] bottom-0 leading-[normal] ${wide ? 'grid grid-rows-[auto_minmax(0,1fr)]' : 'flex flex-col'}`} style={wide ? { gridTemplateColumns: `${w * 100}% minmax(0,1fr)` } : undefined}>
-      <div ref={up} data-reader tabIndex={-1} onClick={act} onKeyDown={keys(act)} style={wide ? undefined : { flex: flexOf(h, tuck) }}
-        className={`relative min-w-0 ${wide ? '' : 'box-content'} touch-pan-y overflow-x-hidden overflow-y-auto pb-[14px] transition-[flex-basis] duration-240 ease-out [overflow-anchor:none] has-[+[data-drag]]:transition-none ${wide ? 'col-start-1 row-span-2 row-start-1' : ''}`}>
-        <div ref={E.body} className="px-[22px] pt-[14px] pb-[60px] [&>section]:pb-[60px] split-up">
+      <div ref={up} data-reader data-paged tabIndex={-1} onClick={act} onKeyDown={keys(act)} style={wide ? undefined : { flex: flexOf(h, tuck) }}
+        className={`relative min-w-0 touch-pinch-zoom overflow-hidden outline-none transition-[flex-basis] duration-240 ease-out [overflow-anchor:none] has-[+[data-drag]]:transition-none ${wide ? 'col-start-1 row-span-2 row-start-1' : ''}`}>
+        <div ref={E.body} className="px-[22px] pt-[14px] pb-[100vh] [&>section]:pb-[60px] split-up">
           {E.list.map(i => <Chapter key={i} i={i} sel={sel && sel[0] === i ? sel : null} flash={flash.startsWith(i + '-') ? +flash.split('-')[1] : E.flash(i)} names={false} />)}
         </div>
       </div>
       <div ref={bar} onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClickCapture={e => { if (performance.now() - dragged.current < 350) { e.stopPropagation(); e.preventDefault() } }}
-        className={`group relative z-2 flex-none bg-surface select-none ${wide ? 'col-start-2 row-start-1 min-w-0 pt-[4px] shadow-[-1px_0_0_var(--line)]' : 'mt-[-14px] touch-none rounded-t-[22px] shadow-[0_-6px_24px_rgba(0,0,0,.12)] data-drag:shadow-[0_-10px_34px_rgba(0,0,0,.2)]'}`}>
+        className={`group relative z-2 flex-none bg-surface select-none ${wide ? 'col-start-2 row-start-1 min-w-0 pt-[4px] shadow-[-1px_0_0_var(--line)]' : 'touch-none rounded-t-[22px] shadow-[0_-6px_24px_rgba(0,0,0,.12)] data-drag:shadow-[0_-10px_34px_rgba(0,0,0,.2)]'}`}>
         {!wide && <button type="button" aria-label={`Resize the lower pane, now ${size}`} onClick={step} className="flex h-[20px] w-full cursor-grab items-center justify-center"><span aria-hidden="true" className="h-[5px] w-[40px] rounded-[3px] bg-line group-data-drag:w-[48px] group-data-drag:bg-ink2" /></button>}
         {tuck && <div className="flex items-center gap-[6px] pr-[4px] pb-[6px] pl-[14px]">
           <button type="button" aria-label={`Open ${x.title}`} onClick={() => setView({ tuck: false })} className="flex min-h-[48px] min-w-0 flex-1 px-[6px] py-px flex-col items-start justify-center"><span className="text-[1rem] font-bold">{x.title}</span><span className="text-[max(11px,.78125rem)] text-muted">{say}Tap or drag up to open</span></button>
@@ -148,7 +161,7 @@ export default function Split(p: PaneProps) {
           </button>{shut}
         </div>
       </div>
-      <div ref={bot} role="region" aria-label={x.title} tabIndex={0} className={`relative min-h-0 touch-pan-y overflow-x-hidden overflow-y-auto bg-surface outline-offset-[-3px] ${wide ? 'col-start-2 row-start-2 min-w-0 shadow-[-1px_0_0_var(--line)]' : 'flex-[1_1_auto]'} ${tuck ? 'hidden' : ''}`}>
+      <div ref={bot} role="region" aria-label={x.title} tabIndex={0} onKeyDown={e => { if (SCROLLS.test(e.key)) e.stopPropagation() }} className={`relative min-h-0 touch-pan-y overflow-x-hidden overflow-y-auto bg-surface outline-offset-[-3px] ${wide ? 'col-start-2 row-start-2 min-w-0 shadow-[-1px_0_0_var(--line)]' : 'flex-[1_1_auto]'} ${tuck ? 'hidden' : ''}`}>
         <div lang={x.lang ?? (res.startsWith('ver:') ? LANG[res.slice(4)] : undefined)} className="px-[18px] pt-[12px] pb-[80px] leading-[1.6]" style={{ fontFamily: FONTS[font] ?? FONTS.Literata, fontSize: Math.max(14, fs - 2) }}>
           <p className="mb-[8px] font-sans text-[max(11px,.75rem)] text-muted">{x.sub}</p>
           {x.empty && <p role="status" className="font-sans text-[.875rem] text-muted">{x.empty}</p>}
