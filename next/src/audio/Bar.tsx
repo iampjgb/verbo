@@ -43,7 +43,7 @@ function useKeepInView(id: string, playing: boolean, turn: number) {
   useEffect(() => {
     const s = document.querySelector<HTMLElement>('[data-reader]'), before = was.current; was.current = id
     if (at.current !== turn) { at.current = turn; left.current = false }
-    if (!playing || !s) return
+    if (!playing || !s || s.closest('[data-paged]')) return // pages turn by themselves (read/paged.tsx)
     const box = s.getBoundingClientRect(), seen = (i: string) => { const r = document.getElementById(i)?.getBoundingClientRect(); return !!r && r.bottom > box.top + 57 && r.top < box.bottom - 20 }
     if (left.current) { if (Date.now() - own.current < 4000 || !(seen(before) || seen(id))) return; left.current = false }
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
