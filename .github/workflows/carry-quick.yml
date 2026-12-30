@@ -10,7 +10,7 @@ jobs:
   many:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { include: [{ engine: chromium, mb: 27 }, { engine: chromium, mb: 120 }, { engine: webkit, mb: 27 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ engine: chromium, mb: 27, how: private }, { engine: chromium, mb: 27, how: private read, READ: 1 }, { engine: chromium, mb: 27, how: real, REAL: 1 }, { engine: chromium, mb: 120, how: real, REAL: 1 }, { engine: webkit, mb: 120, how: real }] } }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -19,4 +19,4 @@ jobs:
       - run: npm ci && npx tsc --noEmit && npx vite build --minify false
         working-directory: next
       - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
-      - run: SOFT=1 N=12 MB=${{ matrix.mb }} VERBO_TEST_ENGINE=${{ matrix.engine }} python3 -u next/tests/carrybig.py
+      - run: SOFT=1 REAL=${{ matrix.REAL }} READ=${{ matrix.READ }} N=12 MB=${{ matrix.mb }} VERBO_TEST_ENGINE=${{ matrix.engine }} python3 -u next/tests/carrybig.py

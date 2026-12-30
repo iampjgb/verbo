@@ -61,7 +61,9 @@ def seed(c, big=False):
     g.add_init_script("if (!localStorage.getItem('verbo-welcomed')) localStorage.setItem('verbo-welcomed', '1')")
     g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.wait_for_timeout(800)
     g.goto('about:blank') # the live app is closed before its data is set, so it can't write over it
-    g.goto(URL.replace('/v3/', '/next/trial.html') + '?seed'); g.evaluate(SEED, [PNG, big and int(os.environ.get('MB', 27))]); g.close()
+    g.goto(URL.replace('/v3/', '/next/trial.html') + '?seed'); g.evaluate(SEED, [PNG, big and int(os.environ.get('MB', 27))])
+    if os.environ.get('READ'): print('read back', g.evaluate("async () => { const d = await new Promise(r => { const q = indexedDB.open('verbo-lib'); q.onsuccess = () => r(q.result); }), f = await new Promise(r => { const q = d.transaction('files').objectStore('files').get('nfbig001'); q.onsuccess = () => r(q.result); }); try { return (await f.arrayBuffer()).byteLength; } catch (e) { return String(e); } finally { d.close(); } }"))
+    g.close()
 def trial(c, hash='#journal'):
     g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e))); g.goto(NEXT + hash)
     if hash == '#journal': g.get_by_role('heading', name='Journal').wait_for()
@@ -88,6 +90,10 @@ def restore(g, path): # the live app's own restore, with everything in it
 N = int(os.environ.get('N', 10)); good = 0
 with sync_playwright() as pw:
     b = launch(pw)
+    if os.environ.get('REAL') and not WEBKIT: # a profile on the disk, as on a phone; a private window keeps its files in memory
+        class Real:
+            def new_context(self, **k): return pw.chromium.launch_persistent_context(tempfile.mkdtemp(), **k)
+        b = Real()
     for i in range(N):
         c = b.new_context(**OPT); c.on('console', lambda m: print('  ', m.text[:300]) if 'CARRY' in m.text else None); seed(c, big=True); g = trial(c); sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(); t0 = time.monotonic()
         g.wait_for_function("!/Working/.test(document.querySelector('dialog').innerText) && document.querySelector('dialog [role=status]').innerText", timeout=120000); s = status(g); ok = '5 notes added' in s; good += ok
