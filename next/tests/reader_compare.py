@@ -1,5 +1,5 @@
 """Compare and word by word (src/read/Compare.tsx) beside v3: the same picture, dot by dot, and what every button does.
-  python3 next/tests/reader_compare.py            ONLY=pictures|grammar|opening|pages|functions   LOOK=dark   CASE=grk   OUT=/tmp/pictures   VERBO_TEST_ENGINE=webkit
+  python3 next/tests/reader_compare.py            ONLY=pictures|grammar|opening|pages|functions|everyone   LOOK=dark   CASE=grk   OUT=/tmp/pictures   VERBO_TEST_ENGINE=webkit
 Only the part between the top bar and the bottom menu is compared: those two belong to the reader and the app."""
 import os, re
 os.environ.setdefault('OUT', '/tmp/reader-compare')
@@ -149,11 +149,12 @@ def pages(b):
         g.locator('#' + n + ' [role=button]').first.click(); g.get_by_role('toolbar').wait_for(); g.wait_for_timeout(500); u = g.evaluate("n => [document.getElementById(n).getBoundingClientRect().bottom, document.querySelector('[role=toolbar]').getBoundingClientRect().top]", n); assert u[0] <= u[1], ('the menu covers the verse', u)
         g.keyboard.press('ArrowRight'); y = Y(); g.wait_for_timeout(300); assert Y() == y; g.get_by_role('toolbar').get_by_role('button', name='Close').click(); g.wait_for_timeout(400); assert g.evaluate("document.querySelector('[data-reader]').getBoundingClientRect().top") == 0; c.close(); print('ok turning', b2)
 
-def functions(b):
-    AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text(); X = {}
-    def start(at, a='BSB', b2='KJV', x=X, theme='eink', size=(390, 844), **k):
-        c = b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', **k); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600]))
-        g.add_init_script(GUARD); g.goto(NEXT); go_trial(g, at, a, b2, x, theme); g.wait_for_timeout(1200); return c, g
+def start(b, at, a='BSB', b2='KJV', x={}, theme='eink', size=(390, 844), **k):
+    c = b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', **k); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600]))
+    g.add_init_script(GUARD); g.goto(NEXT); go_trial(g, at, a, b2, x, theme); g.wait_for_timeout(1200); return c, g
+def functions(b0):
+    start = lambda *a, **k: globals()['start'](b0, *a, **k)
+    X = {}
     btn = lambda g, n: g.get_by_role('button', name=n)
     saved = lambda g, k: g.evaluate("k => JSON.parse(localStorage.getItem('vnext-' + k) || 'null')", k)
     TOP = "() => { const s = document.querySelector('[data-reader]'), t = document.querySelector('[role=group][aria-label^=Lines]') ? 157 : 101; for (const e of s.querySelectorAll('[data-at]')) { const r = e.getBoundingClientRect(); if (r.bottom > t + 24) return [e.id, Math.round(r.top - t)]; } }"
@@ -231,13 +232,16 @@ def functions(b):
     btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^Orig')).click(); g.get_by_text('The Greek words for John aren’t on this phone yet.').first.wait_for(); g.unroute('**/data/ilx/*'); g.locator('section[data-ch="999"]').get_by_role('button', name='Try again').click(); g.wait_for_selector('[data-w]')
     btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^WEB')).click(); g.get_by_text(re.compile('World English Bible for John .* isn’t on this phone yet')).first.wait_for(); assert g.locator('#v999-1').inner_text().count('Pharisees'); g.unroute('**/data/web/*'); g.locator('section[data-ch="999"]').get_by_role('button', name='Try again').click(); g.wait_for_function("() => document.getElementById('v999-1').innerText.split('Nicodemus').length === 3"); c.close(); print('ok failed files')
 
+
+def everyone(b):
+    AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
     # --- everyone: axe, on a phone and wide
     for th in ('eink', 'dark'):
         for size in ((390, 844), (1280, 800)):
             for at, b2, x in ((('John', 3, 16), 'KJV', {'hl': HL}), (('Daniel', 2, 4), 'GRK', {'il': {'gr': True}}), (('Daniel', 2, 4), 'GRK', {'il': {'gr': True, 'side': True}})):
-                c, g = start(at, 'BSB', b2, x, th, size, bypass_csp=True, reduced_motion='reduce'); g.evaluate(AX)
+                c, g = start(b, at, 'BSB', b2, x, th, size, bypass_csp=True, reduced_motion='reduce'); g.evaluate(AX)
                 def ax(w): r = g.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200))]))"); assert not r, (th, size, b2, w, r)
-                ax('open'); btn(g, re.compile('^Right version')).click(); g.wait_for_timeout(300); ax('versions'); g.keyboard.press('Escape'); g.wait_for_timeout(300)
+                ax('open'); g.get_by_role('button', name=re.compile('^Right version')).click(); g.wait_for_timeout(300); ax('versions'); g.keyboard.press('Escape'); g.wait_for_timeout(300)
                 c.close()
     print('ok axe')
 
@@ -249,6 +253,7 @@ if __name__ == '__main__':
         if ONLY in ('', 'opening'): opening(b)
         if ONLY in ('', 'pages'): pages(b)
         if ONLY in ('', 'functions'): functions(b)
+        if ONLY in ('', 'functions', 'everyone'): everyone(b)
         b.close()
     assert not page_errors, page_errors[:3]
     assert not bad, bad

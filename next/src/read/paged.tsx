@@ -30,9 +30,10 @@ function through(e: Element, y: number, tight: Tight): number {
   go(e); return up
 }
 // the bottom of the line that y goes through, or 0
+// (1: a page moves by whole dots, so it can stand up to half a dot off)
 function crossing(e: Element, y: number): number {
   let low = 0; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange()
-  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top + r.height * .18 < y - .1 && r.bottom - r.height * .18 > y + .1) low = Math.max(low, r.bottom) }
+  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top + r.height * .18 < y - 1 && r.bottom - r.height * .18 > y + 1) low = Math.max(low, r.bottom) }
   return low
 }
 // where a column begins on a page that starts at y: a line that y goes through was whole on the page before
@@ -125,10 +126,10 @@ export function usePaged({ E, inset, still }: {
     const s = sc.current; if (!s?.clientHeight || !body.current?.firstElementChild || quiet.current) return
     if (aiming()) hold() // the verse that was opened comes first: text, words or a font may have moved it since
     const a = held.current, e = a && document.getElementById(a.id), y = T(); let to_ = y
-    if (!aiming() && a && e) { const d = e.getBoundingClientRect().top - (s.getBoundingClientRect().top + top.current) - a.y; if (Math.abs(d) > 1) to_ = y + d }
+    if (!aiming() && a && e) { const d = e.getBoundingClientRect().top - (s.getBoundingClientRect().top + top.current) - a.y; if (Math.abs(d) > .75) to_ = y + d }
     const sec = secAt(to_); if (!sec?.querySelector('h2')) return
     if (to_ > head(sec) + NEAR) { const c = colsAt(sec, to_), f = c && c.cols.some(k => Math.min(...k.map(e => through(e, to_, 0))) > to_ - 1.5) ? null : free([sec], to_, to_ - s.clientHeight / 2, false); if (f !== null && f < to_ - 1.5) to_ = f }
-    if (Math.abs(to_ - y) > 1) to(to_); else { held.current = mark(); clip() }
+    if (Math.abs(to_ - y) > .75) to(to_); else { held.current = mark(); clip() }
   }, [T, aiming, body, clip, hold, mark, sc, secAt, to])
 
   // the page that begins with this verse; with verse 1, the first page of the chapter
