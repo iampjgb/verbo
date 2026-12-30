@@ -8,6 +8,11 @@ from playwright.sync_api import sync_playwright
 NEXT = URL.replace('/v3/', '/next/trial.html')
 # the live app hands out a few of its own functions, so its answers can be compared
 SWAP['app.js'] = lambda t: t.replace('const RED = {', "setTimeout(() => { window.__lib = { scanRefs, convertEpub, dataGet, LIB, PRELOAD, books: D.books }; }, 0);\nconst RED = {", 1)
+def same(a, z):  # what differs; where the live app's link leads nowhere ('?'), any answer here is fine
+    import difflib; o = []
+    for op, i, j, k, l in difflib.SequenceMatcher(None, [tuple(x) for x in a], [tuple(x) for x in z], autojunk=False).get_opcodes():
+        if op != 'equal' and not (all(x[1] == '?' for x in a[i:j]) and l - k <= j - i): o.append((a[i:j], z[k:l]))
+    return o
 flat = lambda s: re.sub(r'\s+', '', s or '')
 # commentary, book, chapter: every set, long and short, the first and last chapters, books with one chapter
 CM = [('otn', 42, 3), ('otn', 7, 1), ('otn', 64, 1), ('mhc', 0, 1), ('mhc', 18, 23), ('mhc', 42, 3), ('mhc', 44, 8), ('mh', 42, 3), ('mh', 65, 22), ('mh', 30, 1), ('jfb', 1, 20), ('jfb', 65, 1), ('cla', 26, 9), ('cla', 39, 5), ('cal', 18, 51), ('cal', 44, 9), ('kd', 22, 53), ('kd', 38, 4), ('tdv', 18, 1), ('tdv', 18, 119), ('tdv', 18, 150), ('bar', 43, 2), ('bar', 65, 20), ('cat', 39, 1), ('cat', 41, 15), ('sco', 0, 1), ('sco', 44, 3)]
@@ -42,12 +47,12 @@ with sync_playwright() as pw:
     f.fill('josephus'); h.wait_for_function("() => document.querySelectorAll('main li').length === 2"); f.fill('concordance'); h.get_by_text('Not in this trial yet').wait_for(); f.fill('zzz'); h.get_by_text('Nothing here matches').wait_for(); f.fill('')
     h.get_by_role('button', name='List view').click(); h.get_by_role('button', name=re.compile('^Calvin')).first.click(); h.locator('dialog').get_by_text('John Calvin on 48 books').wait_for(); h.locator('dialog').get_by_text('Christian Classics Ethereal Library').wait_for(); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached'); h.get_by_role('button', name='Cover view').click(); print('ok the shelf', len(L))
 
-    # --- commentaries: the same words, and the same links to the same verses. '?' is a link of the live app to a verse that doesn't exist (its data says John 2:42 for the words "ch. ii. 24"); here the words win
+    # --- commentaries: the same words, and the same links to the same verses. The data has a few links to verses that don't exist (John 2:42 for the words "ch. ii. 24", Jude 4:4 for Jud 4:4, which is Judges)
     links = 0
     for i, (k, bk, ch) in enumerate(CM):
         a = g.evaluate("async ([k, b, c]) => { const w = await __vbApp.cmWork(`cm-${k}-${b}`), s = w.secs[c - 1]; return { ...window.__lib.page(s.parts.join(''), s.bc), h: w.title, n: w.toc.length }; }", [k, bk, ch])
         at(h, f'library/cm/{k}/{bk}/{ch}'); h.wait_for_selector(f'section[data-sec="{ch - 1}"]'); z = h.evaluate(READ, ch - 1)
-        assert flat(a['t']) == flat(z['t']) and len(a['t']) > 200, (k, bk, ch, a['t'][:200], z['t'][:200]); d = [(x, y) for x, y in zip(a['l'], z['l']) if x != y and x[1] != '?']; assert not d and len(a['l']) == len(z['l']), (k, bk, ch, len(a['l']), len(z['l']), d[:6]); links += len(z['l'])
+        assert flat(a['t']) == flat(z['t']) and len(a['t']) > 200, (k, bk, ch, a['t'][:200], z['t'][:200]); d = same(a['l'], z['l']); assert not d, (k, bk, ch, d[:6]); links += len(z['l'])
         assert h.get_by_role('heading', level=1).inner_text() == a['h'], a['h']
     print('ok', len(CM), 'chapters of commentary,', links, 'links the same')
     # --- articles and introductions
@@ -72,7 +77,7 @@ with sync_playwright() as pw:
         for s in (secs if secs is not None else a['order'])[:8]:
             if s not in a['order']: continue
             x = g.evaluate("([s, id]) => { const w = window.__lib.w.secs[s], e = window.__lib.page(w.parts.join(''), null, id); return { ...e, n: w.title }; }", [s, bk])
-            at(h, f'library/bk/{bk}/{s}'); h.wait_for_selector(f'section[data-sec="{s}"]', timeout=60000); z = h.evaluate(READ, s); assert flat(x['t']) == flat(z['t']), (bk, s, x['t'][:300], z['t'][:300]); d = [(p, q) for p, q in zip(x['l'], z['l']) if p != q]; assert not d and len(x['l']) == len(z['l']), (bk, s, len(x['l']), len(z['l']), d[:5]); assert h.locator(f'section[data-sec="{s}"]').get_attribute('aria-label') == x['n']; n += 1
+            at(h, f'library/bk/{bk}/{s}'); h.wait_for_selector(f'section[data-sec="{s}"]', timeout=60000); z = h.evaluate(READ, s); assert flat(x['t']) == flat(z['t']), (bk, s, x['t'][:300], z['t'][:300]); d = same(x['l'], z['l']); assert not d, (bk, s, d[:5]); assert h.locator(f'section[data-sec="{s}"]').get_attribute('data-n') == x['n']; n += 1
         h.get_by_role('button', name='Contents').click(); got = h.locator('dialog li').count(); assert got >= len([y for y in a['toc'] if y[3] == 0]), (bk, got); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached')
     print('ok', n, 'sections of classics the same')
     # --- words and topics: the same rows in the same order

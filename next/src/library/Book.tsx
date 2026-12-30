@@ -20,7 +20,7 @@ const Part = memo(function Part({ work, i }: { work: Work; i: number }) {
   const ref = useRef<HTMLDivElement>(null)
   // filled before the first paint, so its real height is known when it's added
   useLayoutEffect(() => { const s = work.secs[i], b = dress(safe(s.html!()), { b: s.b ?? -1, c: s.c ?? 0, at: -1e9, sure: s.b !== undefined }, `s${i}-`); ref.current!.replaceChildren(...b.childNodes) }, [work, i])
-  return <section data-sec={i} aria-label={work.secs[i].t} className="pb-10"><div ref={ref} className="book" /></section>
+  return <section data-sec={i} data-n={work.secs[i].t} className="pb-10"><div ref={ref} className="book" /></section>
 })
 
 export function Book({ work, aim, exact, back, foot, pick }: { work: Work; aim: Aim; exact: Spot | null; back: () => void; foot?: (sec: number) => ReactNode; pick?: () => void }) {

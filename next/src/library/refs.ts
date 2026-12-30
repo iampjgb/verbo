@@ -98,6 +98,7 @@ export function scanWords(text: string, hits: Hit[], w: Where, pos: number) {
 // A link in the data that holds only numbers ("Ro 1:23, 24") goes on from the link before it. Where its address says something else, the words win.
 export type Prev = { b: number; c: number; v?: number } | null
 export function carry(p: Prev, sep: string, t: string, q: string): { r: Ref | null; p: Prev } {
+  const j = /^Jude (\d+):(\d+)/.exec(q); if (j && (+j[1] > 1 || +j[2] > 25)) q = 'Judges' + q.slice(4) // "Jud 4:4" was read as Jude when the data was made
   const m = /^(\d{1,3})(?::(\d{1,3}))?(?:[\u2010-\u2015-](\d{1,3}))?(?=[,;\s]|$)/.exec(t), h = scan(q)[0]
   if (!h) return { r: null, p: null }
   if (p && m && /^[,;]\s?$/.test(sep) && (m[2] || (p.v && sep[0] === ','))) {

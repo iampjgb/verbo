@@ -23,7 +23,7 @@ export const Source = ({ id }: { id: string }) => { const s = SRC[id]; return s 
 function build(C: Comm, b: number, M: Record<string, unknown>): Work {
   const name = BOOKS[b][0], secs: Work['secs'] = [], toc: Work['toc'] = []
   for (let c = 1; c <= BOOKS[b][1]; c++) {
-    const e = M[c], raw: Raw[] = C.dir ? (e as Raw[]) ?? [] : ((e as { s?: [number, number, string[]][] })?.s ?? []).map(x => [x[0], x[1], x[2].map(t => `<p>${esc(t)}</p>`).join('')])
+    const e = M[c], raw: Raw[] = C.dir ? (e as Raw[]) ?? [] : ((e as { s?: [number, number, string[], string?][] })?.s ?? []).map(x => [x[0], x[1], x[2].map(t => `<p>${esc(t)}</p>`).join(''), x[3]])
     const t = `${name} ${c}`, i = c - 1
     if (!raw.length) { secs.push({ t, html: null }); continue }
     const had = new Set<number>()
