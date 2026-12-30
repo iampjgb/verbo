@@ -111,3 +111,5 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell }: { jump
   const list = Array.from({ length: win[1] - win[0] + 1 }, (_, k) => win[0] + k)
   return { sc, body, list, cur, mark, hold, flash: (i: number) => flash.startsWith(i + '-') ? +flash.split('-')[1] : 0 }
 }
+// for a layout that doesn't scroll (Columns): true once for each new jump, in whatever layout it was made
+export const newJump = (n: number) => n !== done && !!(done = n)
