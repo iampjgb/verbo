@@ -23,7 +23,7 @@ const media = (q: string) => {
   const on = (f: () => void) => { m?.addEventListener('change', f); return () => m?.removeEventListener('change', f) }
   return () => useSyncExternalStore(on, () => !!m?.matches)
 }
-const useWide = media('(min-width: 1000px) and (min-height: 560px), (min-width: 640px) and (min-height: 760px)')
+export const useWide = media('(min-width: 1000px) and (min-height: 560px), (min-width: 640px) and (min-height: 760px)')
 const useSide = media('(min-width: 560px) and (max-height: 559.98px)')
 // a color chosen from all of them takes the place of one of the six, never Ink, going back from the last (the live app's P.sx; not kept)
 let sx = -1

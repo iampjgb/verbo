@@ -69,7 +69,7 @@ function drafts(): { n: Note }[] { const o: { n: Note }[] = []; for (const k of 
 const put = (r: Row) => { rows = [r, ...(rows ?? []).filter(x => x.id !== r.id)]; tell() }
 // Files a person just added wait here until the note that shows them is saved: both go in one step, so there is never one without the other
 const held = new Map<string, Stored | Raw>()
-export const hold = (id: string, b: File) => { held.set(id, b) }
+export const hold = (id: string, b: Stored) => { held.set(id, b) }
 const whole = (b: Stored | Raw | undefined): Stored | undefined => b && 'buf' in b ? new File([b.buf], b.name, { type: b.type }) : b
 // was: the time of the version this one was made from. When another window saved a different one meanwhile, that one stays and this becomes a copy
 export async function save(n: Note, was?: number): Promise<string> {
