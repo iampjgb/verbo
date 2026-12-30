@@ -4,6 +4,8 @@ Branch `side-menu`, made from `next` at e0c6f5f4. The owner asked on December 30
 
 **Changed at 8:56 PM (the owner, after the comment on pull request 430): write the menu and its pages as React components with Tailwind.** The copied version (`tools/menu.mjs`, `src/menu/live/`, `src/menu/Host.tsx`, `src/menu/db.ts`) was finished and worked at commit f6c9b26. It is only something to compare with, and goes away part by part as each page is rebuilt.
 
+Read `next/CLAUDE.md` first: the guide for the whole rebuild.
+
 ## How the rebuilt one works
 - `src/menu/frame.tsx`: a page (`Page`), a low drawer (`Low`), rows, switches, the custom list for choices, the sliding rows. Sizes in px, letters in rem (the app's text size is the size of `<html>`), as in the live app.
 - Every page and drawer of the menu is an address: `#menu`, `#menu/settings`, `#menu/plans/...`. `lib/nav.ts` keeps the page under it, so the phone's Back takes one step at a time.
@@ -16,4 +18,6 @@ Branch `side-menu`, made from `next` at e0c6f5f4. The owner asked on December 30
 This branch: the side menu and all its pages, Home, Journal, `App.tsx`, `sw.js`, the update notice, `lib/store.ts`, `lib/nav.ts`. The other session, on `study-pages`: people and places, events, things, genealogy, media, concordance, most used words, study charts, letters, Hebrew calendar, food and trivia. Bring in the newest `next` before adding to it.
 
 ## Rebuilt so far
-Nothing yet. First: the frame, the menu, Settings, Edit Study, Your details, Daily reminder, Quick tour, Calendar, Share Verbo. Then Reading plans. Then Offline and backup (with the lock, restore, erase), About, All updates, Privacy, the update notice.
+Written, not built or compared yet (next step: push, read the build in `menu-quick.yml`, fix, compare): `menu/frame.tsx`, `Menu.tsx`, `Drawer.tsx`, `Settings.tsx` (with Edit Study), `Small.tsx` (Your details, Daily reminder, Quick tour), `Calendar.tsx`, `Share.tsx`, `lib/display.ts`, `lib/stx.ts`, `ui/hap.ts`. Still to connect: `App.tsx`, `menu/open.tsx` (now `menu()` in `lib/nav.ts`), the test paths in `menu.py`.
+
+Still to write: `Plans.tsx` (with own plans), `Offline.tsx` (saving, backup, lock, restore, erase), `About.tsx` (About, All updates, Privacy), the update notice, the backup in the live app's shape.
