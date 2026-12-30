@@ -120,3 +120,8 @@ dialog.sheet.out::backdrop { opacity: 0; transition: opacity .24s }
 /* Brightness (Settings): the layer that darkens the page lies under the browser's own drawers, so these darken themselves */
 html[data-dim] dialog { filter: brightness(var(--vdim, 1)) }
 .secret-type { -webkit-text-security: disc }
+
+/* Margin Bible: the named ink and highlighter colors, as the live app shows them in each look */
+:root { --mb-pen-ink: #1f1f22; --mb-pen-blue: #2358a8; --mb-pen-red: #c22e4c; --mb-pen-green: #2e7d4f; --mb-pen-purple: #7443a8; --mb-pen-orange: #b8590b; --mb-hl-yellow: #ffe58a; --mb-hl-green: #bfe8c8; --mb-hl-blue: #c5dcfa; --mb-hl-pink: #fbc9d6; --mb-hl-orange: #ffd3a8 }
+html[data-theme=dark] { --mb-pen-ink: #f1f1f3; --mb-pen-blue: #8ab4f8; --mb-pen-red: #ff8fa3; --mb-pen-green: #7ed3a0; --mb-pen-purple: #c9a2f2; --mb-pen-orange: #f5a55e; --mb-hl-yellow: #6b5a12; --mb-hl-green: #1f5a35; --mb-hl-blue: #254a78; --mb-hl-pink: #702a42; --mb-hl-orange: #70441a }
+html[data-theme=eink] { --mb-pen-ink: #202021; --mb-pen-blue: #4a6081; --mb-pen-red: #874f5b; --mb-pen-green: #456653; --mb-pen-purple: #6b587e; --mb-pen-orange: #865e3d; --mb-hl-yellow: #bfb8a3; --mb-hl-green: #b5c8b9; --mb-hl-blue: #bac3cf; --mb-hl-pink: #cfbabf; --mb-hl-orange: #cabeb3 }
