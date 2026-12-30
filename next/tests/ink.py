@@ -83,13 +83,15 @@ with sync_playwright() as pw:
     h.locator('[aria-label="Color and thickness"] button').nth(2).click(); assert h.locator('g.nk-on path').first.get_attribute('class') != None
     pens = bar.locator('button[aria-label^="Pen,"]'); pens.first.click()
     stroke(h, P, [(.1, .6), (.4, .7)], i=h.locator(P).count() - 1) # the empty piece at the end gets writing too
+    bar.locator('button[aria-label^="Pen,"]').nth(1).click(); assert json.loads(h.evaluate("localStorage.getItem('vnext-dpens')") or '{}').get('i') == 1, 'the pen in use is kept, under the trial\'s own name'
+    assert h.evaluate("Object.keys(localStorage).filter(k => /^(verbo|vb)-/.test(k)).length") == 0
+    bar.locator('button[aria-label^="Pen,"]').first.click()
     said(h); bar.get_by_role('button', name='Back to typing').click(); h.wait_for_selector('.ned.inking', state='detached'); said(h)
     html = rows(h)['ink1']['n']['html']
     assert 'nink-t' not in html and 'nk-on' not in html, 'empty pieces and the chosen mark are never saved'
     assert all(d in html for d in made['d']), ('the live app\'s writing stays as it was', html[:600])
     assert html.count('<g><path') + html.count('<g class=') > 3, ('new writing is kept', html[:600])
     assert re.search(r'data-n="\d+"', html) and 'viewBox="0 0 400 ' in html
-    assert json.loads(h.evaluate("localStorage.getItem('vnext-dpens')"))['l'][0]['k'] == 'pen' and h.evaluate("Object.keys(localStorage).filter(k => /^(verbo|vb)-/.test(k)).length") == 0
     print('writes by hand', flush=True)
 
     # --- Drawing: the live app's drawing opens with its strokes, a stroke is added, and a new drawing is made
