@@ -8,6 +8,7 @@ import { Icon } from '../ui/Icon'
 import type { Anchor, Jump } from './endless'
 import type { PaneProps, Sel } from './pane'
 import { DisplaySheet, LayoutSheet, LinksSheet, PassageSheet, VersionSheet, VerseBar } from './sheets'
+import { PinHost } from '../margin/Pin'
 import { Safe } from './safe'
 import Single from './Single'
 import { useView } from './view'
@@ -38,6 +39,7 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
       {sheet === 'version' && <VersionSheet onClose={() => setSheet(null)} />}
       {sheet === 'options' && <LayoutSheet display={() => setSheet('display')} onClose={() => setSheet(null)} />}
       {sheet === 'display' && <DisplaySheet onClose={() => setSheet(null)} />}
+      <PinHost />
       {sheet && typeof sheet === 'object' && <LinksSheet at={sheet.at} v={sheet.v} go={go} onClose={() => setSheet(null)} />}
     </div>
   )
