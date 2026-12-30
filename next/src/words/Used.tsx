@@ -41,6 +41,8 @@ function List({ back }: { back: () => void }) {
   const dq = useDeferredValue(q), { L, A, files } = useCounts(l), all = useMemo(() => A ? ranked(A, L, s, b, small) : NONE, [A, L, s, b, small]), rows = useMemo(() => arranged(all, L, dq, o), [all, L, dq, o])
   const few = !full && rows.length > 10, top = all[0]?.n ?? 1, rw = `${.5 + .55 * String((few ? rows.slice(0, 10) : rows).reduce((a, y) => Math.max(a, y.r), 1)).length}rem`, id = `tw:${l}:${s}:${s === 'book' ? b : ''}:${o}:${small}:${dq.trim()}`
   const row = useCallback((y: Ranked) => { const w = L && word(L, y.x.w); return <li key={y.x.w}><Line r={y.r} rw={rw} t={w ? w.lem : y.x.w} s={w ? `${w.tr}, ${w.gl}` : undefined} lang={w ? y.x.w[0] === 'H' ? 'he' : 'el' : undefined} n={y.n} part={y.n / top} go={() => setOpen(y.x.w)} /></li> }, [L, top, rw])
+  // under the first ten, as in the live app; above the full list, whose end is 14,000 rows away
+  const sw = <button type="button" role="switch" aria-checked={small} onClick={() => setSmall(!small)} className="mt-2 flex min-h-13 w-full items-center justify-between gap-3 text-[.9375rem] font-medium"><span>Show small words like {l === 'or' ? '“to” and “in”' : '“the” and “and”'}</span><span aria-hidden="true" className={`flex h-7 w-12 flex-none items-center rounded-full border p-0.5 ${small ? 'justify-end border-primary bg-primary' : 'border-control bg-surface'}`}><i className={`h-5.5 w-5.5 rounded-full ${small ? 'bg-on-primary' : 'bg-control'}`} /></span></button>
   return (
     <Page id={id} title="Most used words" back={back}>
       <div className="flex flex-col gap-2.5">
@@ -49,9 +51,10 @@ function List({ back }: { back: () => void }) {
         <div role="group" aria-label="Language" className="flex flex-wrap gap-2">{([['en', 'English'], ['or', 'Hebrew, Greek']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={l === k} onClick={() => { setL(k); setQ(''); setFull(false) }} className={pill(l === k)}>{t}</button>)}</div>
         <div className="flex flex-wrap gap-2"><div className="min-w-[8.5rem] flex-1"><Find q={q} set={setQ} hint="Find a word" /></div><Pick name="Order" now={o} list={[['most', 'Most first'], ['least', 'Least first'], ['az', 'A to Z']]} on={setO} /></div>
       </div>
+      {rows.length > 10 && full && sw}
       <div className="mt-2">{!A ? <Wait files={files} what="The word counts" /> : rows.length ? <><p role="status" className="sr-only">{dq.trim() ? count(rows.length, 'word') : ''}</p>{few ? <ul>{rows.slice(0, 10).map(row)}</ul> : <Rows key={id} id={id} list={rows} row={row} />}</> : <p role="status" className="py-4 text-[.9375rem] text-muted">No word starts like that here.</p>}</div>
       {few && <button type="button" className="btn mt-2 w-full border border-control bg-surface" onClick={() => setFull(true)}>Show the full list, {N(rows.length)} words</button>}
-      <button type="button" role="switch" aria-checked={small} onClick={() => setSmall(!small)} className="mt-3 flex min-h-13 w-full items-center justify-between gap-3 text-[.9375rem] font-medium"><span>Show small words like {l === 'or' ? '“to” and “in”' : '“the” and “and”'}</span><span aria-hidden="true" className={`flex h-7 w-12 flex-none items-center rounded-full border p-0.5 ${small ? 'justify-end border-primary bg-primary' : 'border-control bg-surface'}`}><i className={`h-5.5 w-5.5 rounded-full ${small ? 'bg-on-primary' : 'bg-control'}`} /></span></button>
+      {(few || rows.length <= 10) && sw}
       <Credit>{l === 'or' ? 'Counted in the Hebrew and Greek text, every form of a word together. Word data from STEPBible.org (CC BY 4.0).' : 'Counted in the Berean Standard Bible. Each spelling is its own word, so “son” and “sons” are apart.'}</Credit>
       {open && <WordSheet l={l} w={open} onClose={() => setOpen(null)} />}
     </Page>
