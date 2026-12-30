@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { BOOKS, bookName, LANG } from '../lib/bible'
 import { back, peek, push } from '../lib/nav'
 import type { PageProps } from '../library/more'
-import { Credit, Lab, Page, Seg, Wait, useKept } from '../library/parts'
+import { Credit, Lab, Page, Said, Seg, Tile, Wait, useKept } from '../library/parts'
 import { useVerse } from '../study/parts'
 import { parse } from '../study/text'
 import { finish, fresh, save } from '../notes/db'
@@ -26,9 +26,9 @@ function List({ up }: { up: () => void }) {
   return (
     <Page id={`food:${v}`} title="Food in the Bible" back={up} gap="gap-[16px]">
       <Seg plain name="View" list={[['m', 'Meals'], ['f', 'Foods'], ['k', 'Did you know?']]} now={v} on={setV} />
-      {v === 'm' && <ul className="flex flex-col gap-[16px]">{MEALS.map(m => <li key={m.id}><button type="button" onClick={() => push(`library/food/${m.id}`)} className="flex min-h-[62px] w-full items-center gap-[12px] rounded-[16px] border border-line bg-surface px-[14px] py-[10px] active:opacity-70"><span className="min-w-0 flex-1"><b className="block text-[1rem] leading-[1.3] font-semibold">{m.t}</b><small className="mt-[2px] block text-[.8125rem] leading-[1.35] text-muted">{dash(m.r)}</small></span>{m.c && <span className="flex-none rounded-full bg-chip px-[10px] py-[5px] text-[max(11px,.78125rem)] font-semibold text-ink2">Recipe</span>}</button></li>)}</ul>}
+      {v === 'm' && MEALS.map(m => <Tile key={m.id} t={m.t} s={dash(m.r)} tag={m.c ? 'Recipe' : undefined} go={() => push(`library/food/${m.id}`)} />)}
       {v === 'f' && (T ? list.groups.map(g => <section key={g[0] as string} aria-label={g[0] as string}><Lab className="mt-[8px] pb-[9px]">{g[0]}</Lab><Foods T={T} l={g[1] as string[]} /></section>) : <Wait files={[FILE]} what="The foods" />)}
-      {v === 'k' && <ul>{list.facts.map(([t, r]) => <li key={r}><button type="button" onClick={() => read(r)} className="flex w-full flex-col gap-[2px] px-[4px] pt-[11px] pb-[10px] text-[.9375rem] leading-[1.6] line-t active:opacity-70"><span>{t}</span><span>{r}</span></button></li>)}</ul>}
+      {v === 'k' && <ul>{list.facts.map(([t, r]) => <Said key={r} t={t} r={r} go={() => read(r)} />)}</ul>}
       <Credit>{say}</Credit>
     </Page>
   )

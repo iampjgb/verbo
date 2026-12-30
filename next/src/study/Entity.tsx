@@ -112,7 +112,7 @@ export function Article({ E, f, page }: { E: Ents; f: Ent; page?: Figs }) {
       {src.length > 1 ? <div className="mb-2"><Seg2 name="Dictionary" list={src.map(x => [x, NAME[x][0]])} now={k} on={x => { setWant(x); setOn(false) }} /></div> : <p className="mb-1.5 text-[.8125rem] text-muted">{NAME[k].join(', ')}</p>}
       {!A ? <Wait f={ff} what="This part of the dictionary" /> : <>
         {A.mean && <p className="mb-2 text-[.9375rem]"><span className="text-muted">Meaning of the name: </span>{A.mean}</p>}
-        <Paras l={on || !more ? A.l : A.l.slice(0, A.l[0].k === 'h' ? 2 : 1)} clamp={!on && more} figs={on || !more ? page?.figs : undefined} />{!on && more && page?.figs[0]}
+        <Paras l={on || !more ? A.l : A.l.slice(0, A.l[0].k === 'h' ? 2 : 1)} clamp={!on && more} />
         {more && <button type="button" className="btn mt-1 bg-chip" aria-expanded={on} onClick={() => setOn(!on)}>{on ? 'Show less' : 'Read more'}</button>}
         {whole && (on || !more) && <button type="button" className="btn mt-1 bg-chip" onClick={() => push(`library/dict/${k === 't' ? 'ty' : 'sm'}/${tie![0]}`)}>Everyone and everything by this name</button>}
         <Credit>{k === 't' ? 'Adapted from Tyndale Open Bible Dictionary, 2023. CC BY-SA 4.0.' : `${NAME[k][0]} Bible Dictionary, ${NAME[k][1]}, public domain. An older work, so some of its views are dated.`}</Credit>
