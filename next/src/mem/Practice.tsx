@@ -54,7 +54,7 @@ export function Practice({ go, back }: { go: Go; back: () => void }) {
         <button type="button" className={tag} aria-label={`Speed ${P.r}×, change`} onClick={() => setPlay({ r: P.r === 1 ? .8 : P.r === .8 ? .6 : 1 })}>{P.r}×</button>
       </div>
       <p lang={tl} className="mx-0.5 mt-6 mb-3.5 font-serif text-[1.5rem] leading-[1.8] wrap-anywhere">{W.map((w, i) => w.hidden
-        ? <span key={i}>{w.a}<button type="button" onClick={() => set({ shown: new Set([...s.shown, i]) })} aria-label={st === 2 ? `Word starting with ${w.k[0]}, show it` : 'Hidden word, show it'} style={st === 2 ? undefined : { width: `${Math.max(1.4, w.k.length * .5).toFixed(2)}em` }} className={st === 2 ? 'inline-block min-w-[1em] border-b-2 border-muted px-[.12em] text-center leading-[1.15]' : 'inline-block h-[1.28em] max-w-full rounded-[7px] bg-chip align-[-.22em]'}>{st === 2 ? w.k[0] : null}</button>{w.z} </span>
+        ? <span key={i}>{w.a}<button type="button" onClick={() => set({ shown: new Set([...s.shown, i]) })} aria-label={st === 2 ? `Word starting with ${w.k[0]}, show it` : 'Hidden word, show it'} style={st === 2 ? undefined : { width: `${Math.max(1.4, w.k.length * .5).toFixed(2)}em` }} className={st === 2 ? 'inline-block min-w-[1em] rounded-[7px] bg-chip px-[.12em] text-center leading-[1.15]' : 'inline-block h-[1.28em] max-w-full rounded-[7px] bg-chip align-[-.22em]'}>{st === 2 ? w.k[0] : null}</button>{w.z} </span>
         : <span key={i} className={w.shown ? 'rounded-md bg-tint' : undefined}>{w.t} </span>)}</p>
       {!ck ? <>
         <p className="mb-4 px-1 text-center text-[.90625rem] text-muted">{HINT[st]}</p>
