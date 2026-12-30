@@ -16,7 +16,7 @@ export type At =
   | { kind: 'verse'; b: number; c: number; v: number; z?: number } // a verse with the ones around it
   | { kind: 'person' | 'place' | 'event'; id: string }            // fp12, fl40, fe7 as in the live app
   | { kind: 'word'; id: string }                                  // a Strong's number: G0026, H7225
-  | { kind: 'topic'; id: string }                                 // the number of a Nave's topic
+  | { kind: 'topic' | 'thing'; id: string }                                 // the number of a Nave's topic, or the key of a thing
   | { kind: 'map'; id: string }                                   // a map or journey of the Atlas
 let peeks: At[] = [], n = 0, cur: { at: At; n: number; deep: boolean } | null = null
 const set = () => { cur = peeks.length ? { at: peeks[peeks.length - 1], n: ++n, deep: peeks.length > 1 } : null; tell() }
