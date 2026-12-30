@@ -90,5 +90,5 @@ function Verses({ l, w, b }: { l: Lang; w: string; b: number }) {
   if (!V) return bad.length ? <Wait files={bad} what="The verses" /> : <Note>Loading…</Note>
   return <>
     <ul>{V.slice(0, n).map(v => <li key={`${v.c}:${v.v}`}><button type="button" onClick={() => peek({ kind: 'verse', b, c: v.c, v: v.v })} className="block w-full pt-[8px] pr-[4px] pb-[8px] pl-[32px] font-serif text-[.96875rem] leading-[1.5] active:opacity-70"><b className="block text-[.8125rem] leading-[normal] font-semibold text-ref font-sans">{BOOKS[b][0]} {v.c}:{v.v}</b>{v.p.map((p, i) => p.m ? <mark key={i} className="rounded-[4px] bg-chip px-[2px] font-semibold text-current">{p.t}</mark> : <span key={i}>{p.t}</span>)}</button></li>)}</ul>
-    {V.length > n && <button type="button" className="min-h-[36px] pt-[8px] pl-[32px] text-[.84375rem] font-semibold active:opacity-70" onClick={() => setN(n + 40)}>Show more verses<span className="sr-only"> ({V.length - n} left)</span></button>}</>
+    {V.length > n && <button type="button" className="relative min-h-[36px] pt-[8px] pl-[32px] after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-[''] text-[.84375rem] font-semibold active:opacity-70" onClick={() => setN(n + 40)}>Show more verses<span className="sr-only"> ({V.length - n} left)</span></button>}</>
 }

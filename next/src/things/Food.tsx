@@ -26,7 +26,7 @@ function List({ up }: { up: () => void }) {
   return (
     <Page id={`food:${v}`} title="Food in the Bible" back={up} gap="gap-[16px]">
       <Seg plain name="View" list={[['m', 'Meals'], ['f', 'Foods'], ['k', 'Did you know?']]} now={v} on={setV} />
-      {v === 'm' && MEALS.map(m => <Tile key={m.id} t={m.t} s={dash(m.r)} tag={m.c ? 'Recipe' : undefined} go={() => push(`library/food/${m.id}`)} />)}
+      {v === 'm' && <ul className="flex flex-col gap-[16px]">{MEALS.map(m => <li key={m.id}><Tile t={m.t} s={dash(m.r)} tag={m.c ? 'Recipe' : undefined} go={() => push(`library/food/${m.id}`)} /></li>)}</ul>}
       {v === 'f' && (T ? list.groups.map(g => <section key={g[0] as string} aria-label={g[0] as string}><Lab className="mt-[8px] pb-[9px]">{g[0]}</Lab><Foods T={T} l={g[1] as string[]} /></section>) : <Wait files={[FILE]} what="The foods" />)}
       {v === 'k' && <ul>{list.facts.map(([t, r]) => <Said key={r} t={t} r={r} go={() => read(r)} />)}</ul>}
       <Credit>{say}</Credit>
