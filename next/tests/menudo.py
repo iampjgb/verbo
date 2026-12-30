@@ -42,7 +42,7 @@ def basic(b):
     c, g = trial(b); row(g, 'Settings'); tap(g, '^Basic or Pro'); tap(g, '^Basic'); assert ls(g, 'vnext-stx')['t'] == 'basic', ls(g, 'vnext-stx')
     tap(g, '^Done'); g.go_back(); settle(g); g.go_back(); settle(g)
     g.evaluate("localStorage.setItem('vnext-place', JSON.stringify({ b: 42, c: 3, v: 16 }))"); g.goto('about:blank'); g.wait_for_timeout(200); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(800)
-    g.locator('[data-go$="-16"].t').first.click(); g.wait_for_timeout(300); g.get_by_role('button', name=re.compile('^Study')).first.click(); g.wait_for_selector('dialog [role=tab], dialog [aria-label="Study sections"] button'); g.wait_for_timeout(1500)
+    g.locator('[data-go$="-16"].t').first.click(); g.wait_for_timeout(300); g.locator('dialog').get_by_role('button', name=re.compile('^Study')).first.click(); g.wait_for_selector('dialog [role=tab], dialog [aria-label="Study sections"] button'); g.wait_for_timeout(1500)
     t = g.locator('dialog [aria-label="Study sections"] button').all_inner_texts(); assert t[0].startswith('Commentary') and not any(x.startswith(('People', 'Topics')) for x in t), t; c.close()
 @step
 def plan(b):
@@ -60,7 +60,7 @@ def details(b):
     assert 'RRULE:FREQ=DAILY' in Path(d.value.path()).read_text(); settle(g); g.keyboard.press('Escape'); settle(g); assert ls(g, 'vnext-remind')['time'] == '06:00'; g.get_by_text(re.compile('reminder at 6:00 AM')).first.wait_for(); c.close()
 @step
 def back(b):
-    c, g = trial(b); quiet(g); g.wait_for_timeout(500); was = g.screenshot(animations='disabled'); row(g, 'Reading plans'); g.go_back(); settle(g); assert g.locator('[data-drawer]').locator('visible=true').count(), 'Back from a page shows the menu it came from'; g.go_back(); settle(g); assert not g.locator('[data-drawer]').locator('visible=true').count(); now = g.screenshot(animations='disabled'); (OUT / 'do-home.png').write_bytes(now); assert ImageChops.difference(*[Image.open(io.BytesIO(x)).convert('RGB') for x in (was, now)]).getbbox() is None, 'Home looks as before'
+    c, g = trial(b); g.wait_for_function("localStorage.getItem('vnext-offready') === '1'"); g.clock.run_for(9000); g.wait_for_timeout(500); was = g.screenshot(animations='disabled'); row(g, 'Reading plans'); g.go_back(); settle(g); assert g.locator('[data-drawer]').locator('visible=true').count(), 'Back from a page shows the menu it came from'; g.go_back(); settle(g); assert not g.locator('[data-drawer]').locator('visible=true').count(); now = g.screenshot(animations='disabled'); (OUT / 'do-home.png').write_bytes(now); assert ImageChops.difference(*[Image.open(io.BytesIO(x)).convert('RGB') for x in (was, now)]).getbbox() is None, 'Home looks as before'
     row(g, 'Quick tour'); g.go_back(); settle(g); assert not g.get_by_role('dialog').locator('visible=true').count(), 'Back ends the tour'
     g.get_by_role('button', name='Library', exact=True).click(); row(g, 'About and sources'); tap(g, '^All updates'); assert g.get_by_text('This copy').count(); g.go_back(); settle(g); g.go_back(); settle(g); g.go_back(); settle(g); assert g.evaluate('location.hash') == '#library' and not g.locator('[data-drawer], [data-page]').locator('visible=true').count(); g.go_back(); g.wait_for_timeout(300); assert g.evaluate('location.hash') == ''; c.close()
 @step

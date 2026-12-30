@@ -21,7 +21,7 @@ const message = (e: unknown) => (e as Error)?.message || 'This is not a Verbo ba
 // ---------- what goes on between the page and its drawers
 type Result = { title: string; rows: RowT[]; pri?: string; sec: string; onPri?: () => void; onSec?: () => void }
 let result: Result | null = null, found: { f: File; l: string } | null = null, fresh: { rec: string; seal: Seal } | null = null, wait: ((a: '' | 'all' | 'light') => void) | null = null
-const showResult = (r: Result) => { result = r; if (location.hash === '#menu/offline/result') { menu.swap('offline/result'); dispatchEvent(new Event('vb-result')) } else if (location.hash.startsWith('#menu/offline/')) menu.swap('offline/result'); else menu('offline/result') }
+const showResult = (r: Result) => { result = r; if (location.hash === '#menu/offline/result') { menu.swap('offline/result'); dispatchEvent(new Event('vnext-result')) } else if (location.hash.startsWith('#menu/offline/')) menu.swap('offline/result'); else menu('offline/result') }
 const closed = () => { const f = wait; wait = null; f?.('') }
 
 let busy = false
@@ -36,7 +36,7 @@ export async function saveBackup() {
     const last = () => { const d = day(small('lastbackup')); return d ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '' }, one = x.miss.length === 1, items = many(x.miss.length, 'item'), { list } = await import('../offline')
     const why = () => { const l = last(), names = list([...new Set(x.miss)]), end = l ? `Your last full backup is still from ${l}.` : 'You don’t have a full backup yet.'; return x.note ? `${names} ${one ? 'isn’t' : 'aren’t'} on this phone, so ${one ? 'it isn’t' : 'they aren’t'} in this backup. Open the note to remove ${one ? 'it' : 'them'} or add ${one ? 'it' : 'them'} again.${l ? ` ${end}` : ''}` : `${names} ${one ? 'isn’t' : 'aren’t'} in this backup. ${end}` }
     const done = (shared: boolean) => {
-      record(x); dispatchEvent(new Event('vb-backup'))
+      record(x); dispatchEvent(new Event('vnext-backup'))
       if (!x.miss.length) return shared ? showResult({ title: 'Backup sent', rows: [{ k: 'ok', t: 'Saved or shared', s: 'Check that it is where you chose, for example in Files.' }], pri: 'Done', sec: 'Save another copy', onSec: () => void send() }) : toast(`Saved ${x.file.name} (${x.what})`)
       showResult({ title: `Backup is missing ${items}`, rows: [{ k: 'ok', t: `${shared ? 'Sent' : 'Saved'}: ${x.what}`, s: `${shared ? '' : 'In '}${x.file.name}.` }, { k: 'bad', t: `Couldn’t read ${items}`, s: why() }], pri: x.note ? 'Open note' : 'Try again', onPri: () => { if (x.note) location.hash = `#note-${x.note}`; else setTimeout(() => void saveBackup(), 50) }, sec: 'Keep as partial' })
     }
@@ -71,7 +71,7 @@ const Wait = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" s
 const CARD = 'rounded-[16px] bg-surface shadow-1', ACT = 'relative min-h-[44px] pl-[6px] text-[.875rem] font-semibold text-primary after:absolute after:-inset-x-[5px] after:-inset-y-[2px] after:content-[""] active:opacity-70', NAME = 'text-[.9375rem] font-semibold', SUB = 'mt-[2px] text-[.8125rem] leading-[1.4]'
 type RowX = { id: string; name: string; tick?: boolean; wait?: boolean; sub?: string; warn?: boolean; pct?: number; size?: string; rm?: () => void; save?: () => void; again?: boolean; swipe?: () => void }
 const Line = ({ r, first }: { r: RowX; first: boolean }) => {
-  const line = <div className={`flex items-center gap-[10px] bg-surface px-[14px] py-[2px] before:h-[46px] before:-mr-[10px] before:content-[''] txl:flex-wrap ${first ? '' : 'border-t border-line'}`}>{r.wait ? <Wait /> : r.tick ? <Tick /> : <Down />}<div className="min-w-0 flex-1 txl:flex-[1_1_75%]"><p className={NAME}>{r.name}</p>{r.sub && <p className={`${SUB} ${r.warn ? 'text-warn' : 'text-muted'}`}>{r.sub}</p>}{r.pct !== undefined && <span className="mt-[6px] block h-[4px] overflow-hidden rounded-[2px] bg-chip"><i className="block h-[4px] bg-primary" style={{ width: `${r.pct}%` }} /></span>}</div><span className="flex-none text-[.8125rem] text-muted txl:mr-auto txl:ml-[34px]">{r.size}</span>{r.rm && <button type="button" aria-label={`Remove ${r.name} from this phone`} onClick={r.rm} className={ACT}>Remove</button>}{r.save && <button type="button" aria-label={`Save ${r.name}`} onClick={r.save} className={ACT}>{r.again ? 'Try again' : 'Save'}</button>}</div>
+  const line = <div className={`flex items-center gap-[10px] bg-surface px-[14px] py-[2px] before:h-[46px] before:-mr-[10px] before:content-[''] txl:flex-wrap ${first ? '' : 'border-t border-line'}`}>{r.wait ? <Wait /> : r.tick ? <Tick /> : <Down />}<div className="min-w-0 flex-1 txl:flex-[1_1_75%]"><p className="text-[.9375rem] leading-[1.3] font-medium">{r.name}</p>{r.sub && <p className={`${SUB} ${r.warn ? 'text-warn' : 'text-muted'}`}>{r.sub}</p>}{r.pct !== undefined && <span className="mt-[6px] block h-[4px] overflow-hidden rounded-[2px] bg-chip"><i className="block h-[4px] bg-primary" style={{ width: `${r.pct}%` }} /></span>}</div><span className="flex-none text-[.8125rem] text-muted txl:mr-auto txl:ml-[34px]">{r.size}</span>{r.rm && <button type="button" aria-label={`Remove ${r.name} from this phone`} onClick={r.rm} className={ACT}>Remove</button>}{r.save && <button type="button" aria-label={`Save ${r.name}`} onClick={r.save} className={ACT}>{r.again ? 'Try again' : 'Save'}</button>}</div>
   return r.swipe ? <Swipe name="Remove" go={r.swipe} flat>{line}</Swipe> : line
 }
 
@@ -79,7 +79,7 @@ export default function Offline() {
   const s = useOffline(), [mg, setMg] = useState(false), { rows: nr } = useNotes(), hl = useStore('hl'), [seal, setSeal] = useState<boolean | null>(null), [al, setAl] = useState({ can: false, on: lock.isOn() }), [, again] = useState(0), inp = useRef<HTMLInputElement>(null), [how, setHow] = useState(false)
   useEffect(() => {
     check(3000); void scan(); void askKeep(false); const see = () => { void readSeal().then(l => setSeal(!!l), () => setSeal(false)); again(n => n + 1) }, on = () => { see(); setAl({ can: true, on: lock.isOn() }) }; see(); void lock.can().then(can => setAl({ can: can || lock.isOn(), on: lock.isOn() }))
-    addEventListener('vb-backup', on); return () => removeEventListener('vb-backup', on)
+    addEventListener('vnext-backup', on); return () => removeEventListener('vnext-backup', on)
   }, [])
   useEffect(() => { const t = sessionStorage.getItem('vnext-bkres'); if (!t) return; sessionStorage.removeItem('vnext-bkres'); try { const r = JSON.parse(t) as { title: string; rows: RowT[] }; const w = setTimeout(() => showResult({ ...r, sec: 'Done' }), 700); return () => clearTimeout(w) } catch { /* unreadable */ } }, [])
   const chk = !s.have, G = s.get, pct = G ? G.total ? Math.round(G.done / G.total * 100) : 0 : 0, part = !s.ready && s.stuck && total(s.miss) > 0, mn = total(s.miss)
@@ -141,7 +141,7 @@ function LockSet({ close }: { close: () => void }) {
     if (work) return; const x = phrase(a.current!.value), y = phrase(b.current!.value); if (x.length < 12) return setErr('Use at least 12 characters. Three or four words work well.'); if (x !== y) return setErr('The two passphrases don’t match.'); if (!window.crypto?.subtle) return setErr('This browser can’t lock files.')
     setWork(true); setErr(''); try { const rec = newRecovery(); fresh = { rec, seal: await makeSeal(x, rec) }; menu.swap('offline/key') } catch { setWork(false); setErr('Couldn’t set up the lock. Try again.') }
   }
-  const off = async () => { if (!confirm(`Stop locking new backups? Files you already saved stay locked.${lock.isOn() ? ' This also turns off the app lock.' : ''}`)) return; try { await keepSeal(null); small('locked', '') } catch { return setErr('Couldn’t turn it off. Try again.') } lock.turnOff(); dispatchEvent(new Event('vb-backup')); close(); toast('New backups won’t be locked') }
+  const off = async () => { if (!confirm(`Stop locking new backups? Files you already saved stay locked.${lock.isOn() ? ' This also turns off the app lock.' : ''}`)) return; try { await keepSeal(null); small('locked', '') } catch { return setErr('Couldn’t turn it off. Try again.') } lock.turnOff(); dispatchEvent(new Event('vnext-backup')); close(); toast('New backups won’t be locked') }
   return <Low name="Protect your backups" close={close} body={BODY} max><Head>New backup files will be locked. Use three or four words you can remember, at least 12 characters.</Head>
     <label className="contents"><Lbl>Passphrase</Lbl><input ref={a} id="lock1" {...typed} className={IN} /></label><label className="contents"><Lbl>Type it again</Lbl><input ref={b} id="lock2" {...typed} className={IN} /></label>
     <Tickbox on={v => { for (const e of [a, b]) lock.mask(e.current!, v) }}>Hide what I type</Tickbox><p className="mb-[12px] text-[.8125rem] text-muted">Verbo cannot reset this for you.</p>
@@ -150,7 +150,7 @@ function LockSet({ close }: { close: () => void }) {
 function LockKey({ close }: { close: () => void }) {
   const [ok, setOk] = useState(false), [err, setErr] = useState(''), k = useRef(fresh); const shut = () => { fresh = null; close() }; useEffect(() => { if (!k.current) menuBack() }, []); if (!k.current) return null
   const { rec, seal } = k.current
-  const finish = async () => { if (!ok) return; try { await keepSeal(seal); await sealText((await readSeal())!, 'check'); small('locked', '1') } catch { await keepSeal(null).catch(() => {}); small('locked', ''); return setErr('This phone couldn’t keep the lock. Backups are not locked.') } dispatchEvent(new Event('vb-backup')); shut(); toast('Backups are now locked') }
+  const finish = async () => { if (!ok) return; try { await keepSeal(seal); await sealText((await readSeal())!, 'check'); small('locked', '1') } catch { await keepSeal(null).catch(() => {}); small('locked', ''); return setErr('This phone couldn’t keep the lock. Backups are not locked.') } dispatchEvent(new Event('vnext-backup')); shut(); toast('Backups are now locked') }
   return <Low name="Save your recovery key" close={shut} body={BODY} max><Head>It opens your backups if you forget the passphrase. Keep it somewhere other than this phone. It is shown only once.</Head>
     <div className="rounded-[14px] bg-tint p-[18px] text-center font-[ui-monospace,monospace] text-[1.0625rem] leading-[1.7] font-semibold tracking-[1px] select-text">{rec}</div><button type="button" onClick={() => navigator.clipboard.writeText(rec).then(() => toast('Recovery key copied'), () => toast('Could not copy'))} className={TEXTBTN}>Copy key</button>
     <Tickbox on={setOk}>I have saved this key</Tickbox><Pill pri go={() => void finish()} className="min-h-[48px]! w-full" aria-disabled={!ok}>Turn on protection</Pill><Err t={err} /></Low>
@@ -162,7 +162,7 @@ function Open({ close }: { close: () => void }) {
     <Pill pri go={() => void go()} className="min-h-[48px]! w-full">{work ? 'Opening…' : 'Open backup'}</Pill><button type="button" onClick={() => { inp.current!.value = ''; setErr(''); setRec(!rec) }} className={TEXTBTN}>{rec ? 'Use passphrase instead' : 'Use recovery key instead'}</button><Err t={err} /></Low>
 }
 function Done({ close }: { close: () => void }) {
-  const [r, setR] = useState(result); useEffect(() => { const f = () => setR(result); addEventListener('vb-result', f); if (!result) menuBack(); return () => { removeEventListener('vb-result', f); closed() } }, []); if (!r) return null
+  const [r, setR] = useState(result); useEffect(() => { const f = () => setR(result); addEventListener('vnext-result', f); if (!result) menuBack(); return () => { removeEventListener('vnext-result', f); closed() } }, []); if (!r) return null
   const tap = (f?: () => void) => { const share = r.pri === 'Save or share' && f === r.onPri || r.sec === 'Save another copy' && f === r.onSec; if (share) return f?.(); close(); if (f) f() }
   const ic = { ok: ['✓', 'bg-ok-tint text-ok'], in: ['+', 'bg-chip text-link'], keep: ['⇄', 'bg-chip text-link'], bad: ['!', 'bg-chip text-warn'] } as const
   return <Low name={r.title} close={close} body={BODY}>{r.rows.map((x, i) => <div key={i} className="flex gap-[12px] py-[12px]"><span aria-hidden="true" className={`flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[15px] text-[.9375rem] font-bold ${ic[x.k][1]}`}>{ic[x.k][0]}</span><div className="min-w-0 flex-1"><p className="text-[.96875rem] font-semibold">{x.t}</p><p className="mt-[2px] text-[.875rem] leading-[1.45] text-muted">{x.s}</p></div></div>)}

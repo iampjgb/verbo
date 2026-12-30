@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { menuBack, menuShut, steps, useMenu } from '../lib/nav'
 import { Calendar } from './Calendar'
 import { Drawer } from './Drawer'
@@ -36,6 +36,10 @@ export default function Menu() {
     setViews([...(old ? [old] : []), ...(next ? [next] : [])]); move.current = { dir, old: old?.id, next: next?.id }
   }, [path]) // eslint-disable-line react-hooks/exhaustive-deps
   // a new page comes in from the right over the old one, which goes a little to the left; Back is the same the other way round. The page of the trial under it moves too
+  useEffect(() => { // Escape goes one step back, unless a drawer of the trial or a list lies on top
+    const f = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (e.key !== 'Escape' || e.defaultPrevented || !steps() || document.querySelector('dialog[open]') || (t.matches('input,textarea') && !t.closest('[data-low]'))) return; e.preventDefault(); menuBack() }
+    addEventListener('keydown', f); return () => removeEventListener('keydown', f)
+  }, [])
   const move = useRef<{ dir: number; old?: number; next?: number } | null>(null)
   useLayoutEffect(() => {
     const v = views[views.length - 1], top = v && v.page ? tops.get(steps() + v.page) : 0, m = move.current

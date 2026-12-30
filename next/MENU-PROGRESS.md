@@ -2,7 +2,7 @@
 
 Branch `side-menu`, made from `next` at e0c6f5f4. The owner asked on December 30, 2026: build the left side menu and the update notice into the trial, 100% identical to the live app in look, feel and function. **Nothing goes to `next` or the live trial without the owner's yes; pictures first.** Commit after every working step.
 
-**Changed at 8:56 PM (the owner, after the comment on pull request 430): write the menu and its pages as React components with Tailwind.** The copied version (`tools/menu.mjs`, `src/menu/live/`, `src/menu/Host.tsx`, `src/menu/db.ts`) was finished and worked at commit f6c9b26. It is only something to compare with, and goes away part by part as each page is rebuilt.
+**Changed at 8:56 PM (the owner, after the comment on pull request 430): write the menu and its pages as React components with Tailwind.** The copied version worked at commit f6c9b26; its code lies in `tools/reference/` only to look things up, and goes away before the branch is joined.
 
 Read `next/CLAUDE.md` first: the guide for the whole rebuild.
 
@@ -17,7 +17,12 @@ Read `next/CLAUDE.md` first: the guide for the whole rebuild.
 ## Who does what (comment on pull request 430)
 This branch: the side menu and all its pages, Home, Journal, `App.tsx`, `sw.js`, the update notice, `lib/store.ts`, `lib/nav.ts`. The other session, on `study-pages`: people and places, events, things, genealogy, media, concordance, most used words, study charts, letters, Hebrew calendar, food and trivia. Bring in the newest `next` before adding to it.
 
-## Rebuilt so far
-Written, not built or compared yet (next step: push, read the build in `menu-quick.yml`, fix, compare): `menu/frame.tsx`, `Menu.tsx`, `Drawer.tsx`, `Settings.tsx` (with Edit Study), `Small.tsx` (Your details, Daily reminder, Quick tour), `Calendar.tsx`, `Share.tsx`, `lib/display.ts`, `lib/stx.ts`, `ui/hap.ts`. Still to connect: `App.tsx`, `menu/open.tsx` (now `menu()` in `lib/nav.ts`), the test paths in `menu.py`.
+## Rebuilt so far (9:50 PM)
+Everything is written in React and Tailwind and builds: `menu/` (frame, Menu, Drawer, Settings with Edit Study, Small, Calendar, Share, Plans with `plan.ts`, Offline, About), `offline/` (what is saved, saving and removing), `backup/` (whole backups in the live app's shape, the lock), `lock/` (app lock), `updates/` (the notice).
 
-Still to write: `Plans.tsx` (with own plans), `Offline.tsx` (saving, backup, lock, restore, erase), `About.tsx` (About, All updates, Privacy), the update notice, the backup in the live app's shape.
+Same as the live app to the last pixel (Paper, Dark, wide Cream): the menu, Settings, Edit Study, Reading plans and all its drawers, the plan maker, Calendar, Your details, Daily reminder, Quick tour, Share. Offline and About: last small differences.
+
+What works, checked by `menudo.py`: a plan, details, a backup from the live app into the trial and back, locked backups both ways, erasing. Still to do: `settings`, `basic`, `back`, `update` steps green; Safari's engine; other sizes; pictures for the owner; then ask before joining `next`.
+
+## Before joining
+Take out `tools/reference/`, `tools/menu.mjs` and `.github/workflows/menu-quick.yml`; add `menu` and `menudo` to the parts in `trial.yml`; merge the newest `next`.
