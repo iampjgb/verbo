@@ -277,7 +277,7 @@ async function go(a: Ask) {
   const A: Answer = {
     n: a.n, q: a.q, ql, exact, fixed, total, plus: groups.some(g => g.plus), vBy, sv, books: [...by].sort((x, y) => x[0] - y[0]), shown: list.length, range, verses, phrase: a.sort !== 'order' && !fixed && terms.length > 1 && list[0]?.[0] >= 100,
     vNote: orig || vBy[a.ver] || sv === a.ver || !vBy[sv] ? '' : LANG[sv] && !LANG[a.ver] ? `${{ tl: 'Tagalog', ceb: 'Cebuano', ilo: 'Ilocano', hil: 'Hiligaynon' }[LANG[sv]]} words, found in ${verName(sv).replace(/\s*\(\d+\)$/, '')}. The BSB wording is under each verse.` : `No results in ${a.ver}. ${num(vBy[sv])} in ${verName(sv).replace(/\s*\(\d+\)$/, '')}.`,
-    bridge: br, orig, groups, best: null, aka: null, sug: [], miss: [], load, bibleLoad: !short && W.have < W.of && !W.bad, pct: Math.floor(W.have / W.of * 100), off,
+    bridge: br, orig, terms, walk: orig ? [] : list.slice(0, 200).map(h => [h[1], h[2], h[3]]), groups, best: null, aka: null, sug: [], miss: [], load, bibleLoad: !short && W.have < W.of && !W.bad, pct: Math.floor(W.have / W.of * 100), off,
     names: l.length > 3 ? 'Some parts of Search' : l.map((x, i) => i ? x.replace(/^The /, 'the ') : x).join(', ').replace(/, ([^,]*)$/, ' and $1'),
   }
   if (!ref && !exact && ql.length >= 2 && !R.year) {

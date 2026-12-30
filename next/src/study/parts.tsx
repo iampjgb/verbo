@@ -47,13 +47,19 @@ export function Drawer({ at, name, children }: { at: At; name: string; children:
   )
 }
 const Shut = createContext(() => {})
-export function Head({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
-  const deep = usePeek()?.deep, close = useContext(Shut)
+// what each open drawer is called: the way back to it says so
+const called = new WeakMap<At, string>()
+// name: what the way back to this drawer says; way: a way back inside this drawer; big: the title as it is drawn, when it is more than words
+export function Head({ title, sub, big, name, way, children }: { title: ReactNode; sub?: ReactNode; big?: ReactNode; name?: string; way?: { l: string; go: () => void }; children?: ReactNode }) {
+  const p = usePeek(), at = useContext(Here), close = useContext(Shut), u = p?.under, to = way?.l ?? (!u ? '' : u.kind === 'study' ? 'Study' : called.get(u) || 'Back')
+  called.set(at, name ?? (typeof title === 'string' ? title : ''))
   return (
-    <header className={`flex flex-none items-start pt-2 pr-2 ${deep ? 'pl-1.5' : 'pl-5'}`}>
-      {deep && <button type="button" className="icb" aria-label="Back" onClick={peekBack}><Icon n="back" /></button>}
-      <div className="min-w-0 flex-1 pt-2 pb-2"><h2 className="font-serif text-[1.25rem] leading-snug font-semibold [overflow-wrap:anywhere]">{title}</h2>{sub && <p className="mt-0.5 text-[.875rem] text-muted">{sub}</p>}</div>
-      {children}<button type="button" className="icb" aria-label="Close" onClick={close}><Icon n="close" /></button>
+    <header className="flex-none pt-[4px] select-none">
+      {(way || p?.deep) && <button type="button" className="relative mb-[-4px] ml-[8px] flex min-h-[36px] max-w-[calc(100%-16px)] items-center gap-[2px] px-[12px] text-[.875rem] font-semibold text-link after:absolute after:inset-x-0 after:-top-[4px] after:-bottom-[4px] after:content-['']" aria-label={`Back to ${to}`} onClick={way?.go ?? peekBack}><Icon n="back" size={20} w={2} /><span className="truncate">{to}</span></button>}
+      <div className="flex min-h-[48px] items-center pr-[8px] pl-[20px]">
+        <div className="min-w-0 flex-1 py-[2px]"><h2 className={big ? 'flex flex-wrap items-baseline gap-x-[12px]' : 'font-serif text-[1.25rem] leading-snug font-semibold [overflow-wrap:anywhere]'}>{big ?? title}</h2>{sub && <p className="mt-[1px] text-[.84375rem] text-muted">{sub}</p>}</div>
+        {children}<button type="button" className="icb" aria-label="Close" onClick={close}><Icon n="close" /></button>
+      </div>
     </header>
   )
 }
@@ -152,11 +158,11 @@ export function useVerse(b: number, c: number, v: number, z = v): { t: string | 
   const n = Math.min(z, v + 2)
   return { t: A.slice(v - 1, n).filter(Boolean).join(' ') + (z > n ? ' …' : '') || gap(ver, A, v - 1), ver }
 }
-export function VerseLine({ r, note, dim }: { r: number[]; note?: string; dim?: boolean }) { // [book, chapter, verse] and, for a range, the last verse, or its chapter and verse
+export function VerseLine({ r, note, dim, go }: { r: number[]; note?: string; dim?: boolean; go?: () => void }) { // [book, chapter, verse] and, for a range, the last verse, or its chapter and verse
   const [b, c, v] = r, cross = r.length > 4 && r[3] !== c, z = r.length > 4 ? cross ? v + 2 : r[4] : r[3] && r[3] > v ? r[3] : v, { t, ver } = useVerse(b, c, v, z)
   const ref = `${bookName(b, ver)} ${c}${v ? `:${v}` : ''}${cross ? `–${r[3]}:${r[4]}` : z > v ? `–${z}` : ''}`
   return (
-    <button type="button" onClick={() => peek(v ? { kind: 'verse', b, c, v, ...(z > v ? { z } : {}) } : { kind: 'study', b, c })} className="-mx-2 block w-[calc(100%+16px)] rounded-2xl px-2 py-2.5">
+    <button type="button" onClick={go ?? (() => peek(v ? { kind: 'verse', b, c, v, ...(z > v ? { z } : {}) } : { kind: 'study', b, c }))} className="-mx-2 block w-[calc(100%+16px)] rounded-2xl px-2 py-2.5">
       <span className="flex items-center justify-between text-[.875rem] font-semibold text-ref"><span>{ref}{note && <span className="font-normal text-muted"> · {note}</span>}</span><span className="text-muted"><Icon n="next" size={18} /></span></span>
       <span lang={LANG[ver] ?? 'en'} className={`mt-0.5 font-serif text-[1rem] leading-[1.55] ${dim ? 'text-ink2' : ''} line-clamp-3`}>{t ?? 'Loading…'}</span>
     </button>

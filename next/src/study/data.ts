@@ -137,6 +137,11 @@ export function eventArt(n: number): { big: Art; face: string } | null {
 }
 // the small picture beside the title of a section, when there is one
 export function sectionPic(b: number, c: number, v: number): string { const s = file<Scenes>('scene/scenes5.json')?.v[BOOKS[b][0]]?.[c]?.[0]?.[v]; return s ? `${D}scene/t/${s}.webp` : '' }
+// the picture of a verse, large, with its maker (scVerse)
+export function versePic(b: number, c: number, v: number): Art | null {
+  const J = file<Scenes>('scene/scenes5.json'), l = (J?.v[BOOKS[b][0]]?.[c]?.[1] ?? []) as [number, number, string][], s = l.find(x => v >= x[0] && v <= x[1])?.[2]
+  return s && J!.s[s] ? pack(J!.s[s], `scene/${s}.webp`) : null
+}
 export function placeArt(n: number): { big: Art; face: string } | null {
   const J = file<{ p: Record<string, [string, number?]>; i: Record<string, Pic> }>('place/pics1.json'), q = J?.p[n], x = q && J!.i[q[0]]
   return x ? { big: { src: `${D}place/${q[0]}.webp`, by: `${x[5]}${q[1] ? ', a likely site' : ''} · Photo: ${x[0]}`, lic: x[1], page: x[2], ai: false, note: 'resized', y: 50, wide: true, alt: String(x[5]) }, face: `${D}place/t/${q[0]}.webp` } : null

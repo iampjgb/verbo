@@ -57,7 +57,8 @@ export default function Search({ go }: { go: Go }) {
   const reset = () => { setScope('all'); setRange('all'); setSort('best'); setSv(null); setSug(false); setMenu(null) }
   const search = useCallback((t: string) => { mem.top = 0; setQ(t); setScope('all'); setRange('all'); setSv(null); setSug(false) }, [])
   const open: OpenIt = useCallback((o, tag) => {
-    hist.keep(mem.q, tag, o); setSug(false); box.current?.blur()
+    hist.keep(mem.q, tag, o.at?.kind === 'verse' && o.at.walk ? { at: { ...o.at, walk: undefined } } : o); // the list itself is not kept
+    setSug(false); box.current?.blur()
     if (o.at) peek(o.at); else if (o.go) go(o.go, true); else if (o.note) push('note-' + o.note)
   }, [go])
   const to = useCallback((k: Scope) => { mem.top = 0; setScope(k); setSug(false); if (page.current) page.current.scrollTop = 0 }, [])
@@ -190,9 +191,9 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
 })
 
 function Bible({ A, n, all, max, more, sort, open, search, menu }: { A: Answer; n: string; all: boolean; max: number; more?: () => void; sort: string; open: OpenIt; search: (t: string) => void; menu: (m: Menu) => void }) {
-  const l = all ? A.verses.slice(0, max) : A.verses, nm = rangeName(A.range, A.sv)
-  const rows = l.map(v => (
-    <button key={`${v.b}.${v.c}.${v.v}`} type="button" onClick={() => open({ at: { kind: 'verse', b: v.b, c: v.c, v: v.v } }, v.ref.replace(/ · .*/, ''))} className="flex w-full flex-col gap-0.5 py-2.5">
+  const l = all ? A.verses.slice(0, max) : A.verses, nm = rangeName(A.range, A.sv), walk = A.walk.map(([b, c, v]) => ({ b, c, v })) // the arrows of the drawer go through the results
+  const rows = l.map((v, i) => (
+    <button key={`${v.b}.${v.c}.${v.v}`} type="button" onClick={() => open({ at: { kind: 'verse', b: v.b, c: v.c, v: v.v, ...(walk[i] ? { walk: { l: walk, i, kind: 'result', n: A.shown, ver: A.sv, terms: A.terms, whole: !!A.fixed } } : {}) } }, v.ref.replace(/ · .*/, ''))} className="flex w-full flex-col gap-0.5 py-2.5">
       <span className="text-[.84375rem] font-semibold text-ref">{v.ref}</span><span className="font-serif text-[.9375rem] leading-normal"><Marked seg={v.seg} /></span>
       {v.en && <span className="mt-1.5 rounded-[10px] bg-chip px-3 py-2 font-serif text-[.9375rem] leading-[1.45] text-ink2"><b className="block font-sans text-[max(11px,.71875rem)] font-bold">{v.enRef}</b><span className="line-clamp-2">{v.en}</span></span>}
     </button>
