@@ -20,7 +20,7 @@ const STEPS = [1 / 3, 1 / 2, 2 / 3], WIDE = matchMedia('(min-width: 1000px) and 
 const useWide = () => useSyncExternalStore(f => { WIDE.addEventListener('change', f); return () => WIDE.removeEventListener('change', f) }, () => WIDE.matches)
 const flexOf = (h: number, tuck: boolean) => tuck ? '1 1 auto' : `0 0 ${Math.round((1 - h) * 1000) / 10}%`
 const within = (pane: HTMLElement, e: Element) => e.getBoundingClientRect().top - pane.getBoundingClientRect().top
-// the verse at the top of a pane; a heading counts as the verse after it
+// the verse at the top of the text below; above, a heading counts as the verse after it
 function verseAt(pane: HTMLElement, marks: [Element, number][]): number | null {
   let v: number | null = null
   for (const [e, n] of marks) { if (within(pane, e) <= 12) v = n; else { v ??= n; break } }
@@ -33,6 +33,10 @@ function marksAbove(pane: HTMLElement, at: number): [Element, number][] {
     if (m) { for (const h of heads.splice(0)) out.push([h, +m[1]]); out.push([e, +m[1]]) } else if (e.tagName === 'H3') heads.push(e)
   }
   return out
+}
+// the first verse of the page above: what has less than a line left at the top was on the page before
+function pageVerse(pane: HTMLElement, at: number): number | null {
+  const top = pane.getBoundingClientRect().top, L = marksAbove(pane, at); return (L.find(([e]) => e.getBoundingClientRect().bottom > top + 12) ?? L.at(-1))?.[1] ?? null
 }
 const marksBelow = (pane: HTMLElement) => [...pane.querySelectorAll<HTMLElement>('[data-v]')].map((e): [Element, number] => [e, +e.dataset.v!])
 
@@ -63,7 +67,7 @@ export default function Split(p: PaneProps) {
     lock.current = { el: pane, t: performance.now() }
     pane.scrollTop = Math.max(0, pane.scrollTop + within(pane, best) - 8); put.current.set(pane, pane.scrollTop)
   }, [show, up])
-  const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = verseAt(a, marksAbove(a, live.current.at)) ?? 1; bring(z, v); setV(v) }, [bring, setV, up])
+  const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = pageVerse(a, live.current.at) ?? 1; bring(z, v); setV(v) }, [bring, setV, up])
   // other text below, or another size, moves the text there by itself: that isn't the person, so it turns no page above, and the text goes back to the verse
   const shape = useRef(''), soon = useRef(0), later = useCallback(() => { fresh.current = true; clearTimeout(soon.current); soon.current = window.setTimeout(() => { fresh.current = false; const z = bot.current; if (z) shape.current = `${z.clientWidth} ${z.scrollHeight}`; together() }, 80) }, [together])
   useEffect(() => { const z = bot.current; if (!z) return; const o = new ResizeObserver(later); o.observe(z); return () => { o.disconnect(); clearTimeout(soon.current) } }, [later])
@@ -84,7 +88,7 @@ export default function Split(p: PaneProps) {
       if (lock.current?.el === from && performance.now() - lock.current.t < 250) return
       const own = put.current.get(from); if (own !== undefined && Math.abs(own - from.scrollTop) < 1) return
       put.current.delete(from)
-      const v = verseAt(from, from === a ? marksAbove(from, live.current.at) : marksBelow(from)); if (v == null) return
+      const v = from === a ? pageVerse(a, live.current.at) : verseAt(from, marksBelow(from)); if (v == null) return
       if (from === a && v === said.current) return // still the same verse: the text below stays where the person left it
       if (live.current.on) bring(to, v)
       if (from === a || !view().res.startsWith('par:')) setV(v)
@@ -94,7 +98,7 @@ export default function Split(p: PaneProps) {
     const f = () => {
       if (!a.parentElement!.querySelector(':scope > [data-leaf]')) { if (!wait) link(); return }
       if (wait) return
-      from = said.current ?? 0; wait = window.setInterval(() => { if (a.parentElement?.querySelector(':scope > [data-leaf]')) return; clearInterval(wait); wait = 0; if (verseAt(a, marksAbove(a, live.current.at)) !== from) link() }, 40)
+      from = said.current ?? 0; wait = window.setInterval(() => { if (a.parentElement?.querySelector(':scope > [data-leaf]')) return; clearInterval(wait); wait = 0; if (pageVerse(a, live.current.at) !== from) link() }, 40)
     }, g = scrolled(z, a)
     a.addEventListener('scroll', f, { passive: true }); z.addEventListener('scroll', g, { passive: true })
     return () => { clearInterval(wait); a.removeEventListener('scroll', f); z.removeEventListener('scroll', g) }
