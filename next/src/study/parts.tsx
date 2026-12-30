@@ -61,7 +61,9 @@ export function Head({ title, sub, children }: { title: ReactNode; sub?: ReactNo
 export function Body({ children, k = '' }: { children: ReactNode; k?: string }) {
   const ref = useRef<HTMLDivElement>(null), at = useContext(Here)
   useLayoutEffect(() => {
-    const e = ref.current!, key = 'top' + k; e.scrollTop = (kept.get(at)?.[key] as number) ?? 0
+    const e = ref.current!, key = 'top' + k, d = e.closest('dialog')!
+    if (!d.open) d.showModal() // a closed drawer can't be scrolled, and this runs before the drawer's own effect
+    e.scrollTop = (kept.get(at)?.[key] as number) ?? 0
     const on = () => { kept.set(at, { ...kept.get(at), [key]: e.scrollTop }) }
     e.addEventListener('scroll', on, { passive: true }); return () => e.removeEventListener('scroll', on)
   }, [at, k])

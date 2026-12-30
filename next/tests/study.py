@@ -31,7 +31,7 @@ def part(k): return not ONLY or ONLY == k
 
 with sync_playwright() as pw:
     b = launch(pw); BK = json.loads((R / 'next/src/gen/app.json').read_text())['books']; NB = {x[0]: i for i, x in enumerate(BK)}
-    if any(part(k) for k in ('lists', 'family', 'dict', 'topics', 'words')): c, L = live(b); c2, M = lib(b); M.evaluate("b => { window.BK = b.map(x => x[0]) }", BK)
+    if any(part(k) for k in ('lists', 'family', 'dict', 'topics', 'words', 'comm')): c, L = live(b); c2, M = lib(b); M.evaluate("b => { window.BK = b.map(x => x[0]) }", BK)
 
     if part('lists'): # --- words, cross-references, people, places, events, sections and commentary of verses and chapters
         for bk, ch, v in VERSES:
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
         print('ok dictionary articles of', len(ids), 'people and places,', nl, 'links')
 
     if part('topics'): # --- a topic: Nave's words made plain, in the same way
-        L.evaluate("__vbApp.xTopicWho"); I = json.loads((R / 'data/topics/index.json').read_text()); n = 0
+        I = json.loads((R / 'data/topics/index.json').read_text()); n = 0
         L.wait_for_function("__vbApp.tpNK() && (__vbApp.navLab('x', 0), true)"); L.wait_for_timeout(1500)
         for i in [0, 7, 4584, 3933] + rnd.sample(range(len(I)), 90):
             l, m = L.evaluate("async i => { const a = __vbApp, I = await (await fetch('data/topics/index.json')).json(), c = I[i][0][0].toUpperCase(), F = await (await fetch('data/topics/' + (/[A-Z]/.test(c) ? c : '0') + '.json')).json(); return [a.tpKind(i), (F[i] || []).filter(x => !x[2]).map(x => a.navShort(a.navLab(x[0], i)))] }", i), M.evaluate("async i => { await T.need('topics/index.json', 'topics/name.json'); const I = S.data.file('topics/index.json'), f = S.topics.topicFile(I, i); await T.need(f); return [S.topics.kindOf(E, I, i), (S.data.file(f)[i] || []).filter(x => !x[2]).map(x => S.topics.short(S.topics.label(E, I, S.data.file('topics/name.json'), x[0], i)))] }", i)
@@ -122,7 +122,63 @@ with sync_playwright() as pw:
             assert l['lem'] == m['lem'] and l['tr'] == m['tr'] and l['big'] == m['big'], (k, l, m)
             if l['sen'] or l['par']: assert (l['head'], l['sen'], l['par'], l['notes']) == (m['head'], m['sen'], m['par'], m['notes']), (k, l, m)
         print('ok', n, 'words')
+    if part('comm'): # --- the commentary on a verse: the same entries for every commentary that covers it
+        n = 0
+        for bk, ch, v in [('Genesis', 14, 14), ('Psalms', 23, 1), ('Isaiah', 9, 6), ('Matthew', 1, 16), ('John', 4, 7), ('Romans', 16, 3), ('Jude', 1, 3)]:
+            for C in M.evaluate("([b, c]) => S.data.commsFor(b, c).map(x => x.id)", [NB[bk], ch]):
+                L.evaluate("([b, c, v, id]) => __vbApp.setState({ tab: 'read', stack: [], book: b, ch: c, v, overlay: 'study', studyScope: 'verse', studyTab: 'comm', studyV: v, cmSel: id })", [bk, ch, v, C]); L.wait_for_function("() => { const r = __vbApp.renderVals(); return r.cmOpenL && !r.cmMsg.startsWith('Getting') }")
+                l = L.evaluate("() => { const r = __vbApp.renderVals(); return [r.scomm.map(x => [x.by, x.work]), r.pnL.length ? r.pnL.map(x => x.t).sort() : []] }")
+                m = M.evaluate(r"""async ([b, c, v, id]) => { const f = S.data.commFile(id, b); await T.need(f); const l = S.data.onVerse(id, S.data.entries(id, S.data.file(f), c), v), txt = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim() }; return id === 'otn' ? [[], l.filter(x => !x.part).flatMap(x => x.html.split(/(?=<h4>)/)).map(h => txt((/^<h4>(.*?)<\/h4>/.exec(h) || ['', ''])[1])).sort()] : [l.map(x => [BK[b] + ' ' + c + ':' + x.a + (x.z > x.a ? '–' + x.z : ''), x.part]), []] }""", [NB[bk], ch, v, C]); assert l == m, (bk, ch, v, C, l, m); n += 1
+        print('ok', n, 'commentaries on a verse')
+    if any(part(k) for k in ('lists', 'family', 'dict', 'topics', 'words', 'comm')): c.close(); c2.close()
+
+    # --- the drawers themselves
+    D = 'dialog.sheet'
+    def btn(g, n): return g.locator(D).get_by_role('button', name=n, exact=isinstance(n, str))
+    def tab(g, t): btn(g, re.compile('^' + t)).and_(g.locator('[role=group] > button')).first.click(); g.wait_for_timeout(150)
+    def study(g, i='13', v=14): g.wait_for_selector('.verse'); g.locator(f'[data-go="{i}-{v}"].t').evaluate('e => e.click()'); g.get_by_role('button', name='Study', exact=True).click(); g.locator(D).wait_for()
+    def title(g, t): g.locator(D + ' h2', has_text=t).wait_for()
     if part('ui'):
-        exec((Path(__file__).parent / 'study_ui.py').read_text()) if (Path(__file__).parent / 'study_ui.py').exists() else None
+        c, g = trial(b, '#read'); study(g); title(g, 'Genesis 14:14'); btn(g, re.compile('and he heard')).wait_for(); assert g.locator('[aria-label="Study sections"] button').all_text_contents()[:3] == ['Words', 'Cross-refs', 'Commentary']
+        btn(g, 'Next verse').click(); title(g, 'Genesis 14:15'); btn(g, 'Previous verse').click(); title(g, 'Genesis 14:14')
+        tab(g, 'Cross-refs'); btn(g, re.compile('^Judges 18:29')).first.wait_for(); B = g.get_by_role('group', name='Details'); B.evaluate('e => { e.scrollTop = 300 }'); g.wait_for_timeout(200); y = B.evaluate('e => e.scrollTop'); r = btn(g, re.compile('^Genesis 17:27')).first; r.click(); title(g, 'Genesis 17:27')
+        assert g.locator(D + ' [data-on]').count() == 1 and g.locator(D + ' p:has(> b)').count() >= 3; btn(g, 'Next verse').click(); title(g, 'Genesis 18:1'); btn(g, 'Previous verse').click(); title(g, 'Genesis 17:27')
+        btn(g, 'KJV, King James Version').click(); g.locator(D + ' [data-on]', has_text='all the men of his house').wait_for(); btn(g, 'Back').click(); title(g, 'Genesis 14:14'); assert g.locator('[aria-label="Study sections"] [aria-pressed=true]').inner_text() == 'Cross-refs' and abs(B.evaluate('e => e.scrollTop') - y) < 3, 'Back keeps the tab and the place'
+        g.keyboard.press('Escape'); g.locator(D).wait_for(state='detached'); print('ok Study, a linked verse and Back')
+        study(g); btn(g, 'Whole chapter').click(); title(g, re.compile('^Genesis 14$')); btn(g, re.compile('The War of the Kings')).wait_for(); tab(g, 'People 14'); btn(g, re.compile('^Abraham')).click(); title(g, 'Abraham'); tab(g, 'Family'); btn(g, re.compile('^Terah')).click(); title(g, 'Terah'); btn(g, 'Back').click(); title(g, 'Abraham'); assert g.locator('[aria-label="Sections"] [aria-pressed=true]').inner_text().startswith('Family')
+        tab(g, 'About'); btn(g, 'Read more').click(); btn(g, 'Show less').wait_for(); btn(g, 'Easton’s').click(); g.locator(D, has_text='1897').wait_for(); btn(g, 'Back').click(); tab(g, 'Places'); btn(g, re.compile('^Damascus')).click(); title(g, 'Damascus'); g.locator(D + ' a[href*="google.com/maps"]').wait_for(); btn(g, 'Back').click()
+        btn(g, 'This verse').click(); tab(g, 'Words'); btn(g, re.compile('and he heard')).click(); g.locator(D + ' h2', has_text='shama').wait_for(); tab(g, 'Verses'); btn(g, re.compile('^Jeremiah 168$')).click(); btn(g, re.compile('^Jeremiah 1:15|^Jeremiah 2:4')).first.wait_for(); btn(g, 'Back').click()
+        tab(g, 'Topics'); btn(g, re.compile('^Abraham')).first.click(); g.locator(D, has_text='The entries on Genesis 14:14 come first.').wait_for(); assert 'Defeats Chedorlaomer' in g.locator(D + ' h3').first.inner_text(); btn(g, 'Back').click()
+        tab(g, 'Commentary'); btn(g, 'MH Concise').click(); g.locator(D + ' article', has_text='Genesis 14:13–16').wait_for(); g.locator(D + ' .cm a', has_text='Lot').first.click(); title(g, 'Lot'); btn(g, 'Back').click(); assert g.locator(D + ' article').count() == 1; print('ok person, place, word, topic, commentary')
+        tab(g, 'Notes'); btn(g, re.compile('New note on Genesis 14:14')).click(); g.locator('.ProseMirror').wait_for(); g.locator('.ProseMirror').click(); g.keyboard.type('Trained men'); g.wait_for_timeout(1500); g.go_back(); g.wait_for_timeout(700); assert not g.locator(D).count()
+        g.get_by_role('button', name='Read', exact=True).click(); study(g); g.locator('[aria-label="Study sections"] button', has_text='Notes 1').click(); btn(g, re.compile('^Trained men')).click(); g.locator('.ProseMirror', has_text='Trained men').wait_for(); assert not g.locator(D).count(); print('ok notes'); g.go_back(); g.wait_for_timeout(500)
+        g.get_by_role('button', name='Read', exact=True).click(); study(g); btn(g, 'Whole chapter').click(); btn(g, re.compile('Melchizedek Blesses')).click(); g.locator(D).wait_for(state='detached'); g.wait_for_timeout(1200); assert g.locator('.verse.flash').get_attribute('id') == 'v13-17'
+        study(g); tab(g, 'Cross-refs'); btn(g, re.compile('^Judges 18:29')).first.click(); title(g, 'Judges 18:29'); btn(g, 'Open chapter').click(); g.locator(D).wait_for(state='detached'); g.wait_for_timeout(1500); assert 'Judges 18' in g.locator('[data-bars] button').first.get_attribute('aria-label'); c.close(); print('ok going to the Bible')
+
+        # a Bible in another language keeps its own names, and shows the English under the verse
+        c, g = trial(b, '#read', {'ver': 'ASD'}); study(g); tab(g, 'Cross-refs'); btn(g, re.compile('^Mga Hukom 18:29')).first.click(); g.locator(D, has_text='BSB · Judges 18:29').wait_for(); c.close()
+        # a file that can't be had says so, and Try again works
+        for pat, t in (('**/data/xref/0.json', 'Cross-refs'), ('**/data/fact.json', 'People'), ('**/data/ilx/0.json', 'Words'), ('**/data/cm/*/0.gz', 'Commentary')):
+            c, g = trial(b, '#read'); g.route(pat, lambda r: r.abort()); study(g); tab(g, t)
+            if t == 'Commentary': btn(g, 'JFB').click()
+            btn(g, 'Try again').first.wait_for(); assert g.locator(D + ' .cm').count() == 0; g.unroute(pat); btn(g, 'Try again').first.click(); btn(g, 'Try again').first.wait_for(state='detached'); g.locator({'Cross-refs': D + ' button:has-text("Judges 18:29")', 'People': D + ' button:has-text("Son of Terah")', 'Words': D + ' button:has-text("and he heard")', 'Commentary': D + ' article'}[t]).first.wait_for(); c.close()
+        print('ok other languages, Try again')
+
+    if part('axe'): # --- accessibility and room: every kind of drawer, light and dark, a small phone with large letters, a tablet
+        AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
+        for th, w, h, ts in (('eink', 390, 844, 1), ('dark', 390, 844, 1), ('paper', 320, 640, 1.4), ('white', 1366, 1024, 1)):
+            c, g = trial(b, '#read', {'theme': th, 'ts': ts}, viewport={'width': w, 'height': h}, reduced_motion='reduce'); study(g); g.evaluate(AX)
+            def ax(n):
+                g.wait_for_timeout(500); r = g.evaluate("axe.run('dialog', { resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200))]))"); assert not r, (th, n, r)
+                o = g.evaluate("[...document.querySelectorAll('dialog, dialog [aria-label=Details]')].map(e => e.scrollWidth - e.clientWidth)"); assert max(o) <= 1, (th, n, o)
+                s = g.evaluate("[...document.querySelectorAll('dialog button, dialog a[role=button], dialog a[href]')].filter(e => e.offsetHeight && !e.classList.contains('lk') && !e.closest('figcaption') && e.offsetHeight < 32).map(e => e.outerHTML.slice(0, 120))"); assert not s, (th, n, s)
+            btn(g, re.compile('and he heard')).wait_for(); ax('words')
+            for t in ('Cross-refs', 'Commentary', 'Notes', 'People', 'Places', 'Topics'): tab(g, t); g.wait_for_timeout(500); ax(t)
+            btn(g, re.compile('^Abraham')).first.click(); title(g, 'Abraham'); g.wait_for_timeout(500); ax('topic'); btn(g, re.compile('^Abraham')).first.click(); btn(g, 'Read more').click(); ax('person')
+            for t in ('Family', 'Life', 'Verses'): tab(g, t); ax('person ' + t)
+            tab(g, 'Life'); btn(g, re.compile('^Abraham enters Canaan')).click(); title(g, 'Abraham enters Canaan'); ax('event'); btn(g, 'Back').click(); tab(g, 'Verses'); btn(g, re.compile('^Genesis 11:26')).click(); title(g, 'Genesis 11:26'); ax('verse')
+            for _ in range(3): btn(g, 'Back').click(); g.wait_for_timeout(200)
+            tab(g, 'Words'); btn(g, re.compile('and he heard')).click(); btn(g, re.compile('^Verses')).wait_for(); g.wait_for_timeout(500); ax('word'); tab(g, 'Verses'); ax('word verses'); btn(g, 'Back').click(); tab(g, 'Places'); btn(g, re.compile('^Dan')).first.click(); title(g, 'Dan'); g.wait_for_timeout(500); ax('place'); btn(g, 'Back').click(); btn(g, 'Whole chapter').click(); tab(g, 'Outline'); ax('outline'); c.close()
+        print('ok accessibility, room')
     left = [e for e in page_errors if not noise(e)]; assert not left, left[:3]; assert not csp_hits, csp_hits[:4]
 print('ALL OK', flush=True); os._exit(0)
