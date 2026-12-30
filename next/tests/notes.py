@@ -45,7 +45,7 @@ def give(h, name):
 def at(h, k): h.evaluate("k => { location.hash = '#note-' + k; dispatchEvent(new PopStateEvent('popstate')); }", k); h.wait_for_selector('.ned')
 def leave(h): h.get_by_role('button', name='Back to Journal').click(); h.wait_for_selector('.ned', state='detached')
 def sheet(h, name): h.locator('dialog').get_by_role('button', name=name).first.click()
-def said(h): h.get_by_text('Saved', exact=True).wait_for(); h.wait_for_timeout(300)
+def said(h): h.wait_for_timeout(650); h.get_by_text('Saved', exact=True).wait_for(); h.wait_for_timeout(100)
 def chosen(h, button, path):
     h.get_by_role('button', name='Add a photo or file').click()
     with h.expect_file_chooser() as f: sheet(h, button)
@@ -183,7 +183,7 @@ def three(b):
     B('Finish').click(); h.wait_for_selector('.ned', state='detached'); d = rows(h)[d['id']]['n']; assert d['completedAt'] and not B('Continue').count(); B('Devotions').click(); B('New devotion').click(); h.wait_for_selector('.ned'); B('Finish').click(); h.get_by_text(re.compile('Saved as a draft')).wait_for(); print('ok devotions')
     # back in the live app, opened there and still the same
     out = give(h, 'back3.json'); N = {k: r['n'] for k, r in rows(h).items()}; restore(g, out); A = {m['id']: m for m in g.evaluate('__vbApp.state.notes')}; assert set(N) <= set(A)
-    for k, n in N.items(): assert tidy(A[k]['html']) == tidy(n['html']) and A[k]['method'] == n['method'] and A[k].get('completedAt') == n.get('completedAt'), k
+    for k, n in N.items(): assert tidy(A[k]['html']) == tidy(n['html']) and A[k].get('method') == n.get('method') and A[k].get('completedAt') == n.get('completedAt'), k
     g.evaluate("k => { const a = __vbApp; a.push('note', { edit: Object.assign({}, a.state.notes.find(n => n.id === k)), nedStatus: '', nedAa: false, nedMenu: false }); }", 'tp'); g.wait_for_selector('.ned section.ntpl'); g.wait_for_timeout(1200); assert g.locator('.ned span.ref', has_text='Rom 5:8').count() == 1; c.close()
     # --- accessibility of the new pages and drawers, and the wide screen
     AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
