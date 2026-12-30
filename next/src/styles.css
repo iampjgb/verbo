@@ -98,4 +98,4 @@ dialog.sheet.out::backdrop { opacity: 0; transition: opacity .24s }
 
 /* Brightness (Settings): the layer that darkens the page lies under the browser's own drawers, so these darken themselves */
 html[data-dim] dialog { filter: brightness(var(--vdim, 1)) }
-.vb-secret { -webkit-text-security: disc }
+.secret-type { -webkit-text-security: disc }

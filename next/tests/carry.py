@@ -1,6 +1,6 @@
 """Bringing a person's things over from the live app on the same device, and the full backup both ways.  VERBO_TEST_ENGINE=webkit for Safari's engine.
 The live app's own data is written here only to set up the test, before the trial opens; after that it must stay exactly as it was."""
-import hashlib, json, os, re, sys, tempfile
+import hashlib, json, os, re, sys, tempfile, time
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
 from testsite import *
@@ -68,7 +68,10 @@ def sheet(g): g.get_by_role('button', name='Bring in or save notes').click()
 def shut(g): g.get_by_role('button', name='Close', exact=True).last.click(); g.wait_for_selector('dialog', state='detached')
 def status(g): return g.locator('dialog [role=status]').inner_text()
 def carry(g):
-    sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(); g.get_by_text('The real Verbo is just as it was.').wait_for(timeout=90000); s = status(g); shut(g); return s
+    sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(); t0 = time.monotonic()
+    try: g.get_by_text('The real Verbo is just as it was.').wait_for(timeout=90000)
+    except Exception: print('STOPPED', status(g), '|', g.locator('dialog button').all_inner_texts(), page_errors[-3:], g.evaluate('navigator.storage.estimate().then(e => [e.usage, e.quota])'), flush=True); raise
+    print(f'{time.monotonic() - t0:.1f} s'); s = status(g); shut(g); return s
 def rows(g): a, lib = g.evaluate(ROWS); return {r['id']: r for r in a}, lib
 def restore(g, path): # the live app's own restore, with everything in it
     g.evaluate("() => { document.getElementById('qa')?.remove(); const i = document.createElement('input'); i.type = 'file'; i.id = 'qa'; i.onchange = e => void __vbApp.bkRestore(e); document.documentElement.append(i); window.confirm = () => true; window.__old = 1; }")
