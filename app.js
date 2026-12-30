@@ -2,7 +2,7 @@
 // Both files must come from the same version: index.html asks for app.js?v=<version number>.
 // APP_V is that number. When the page asked for another one, the page is an older copy: it is fetched and loaded again, twice at most.
 // If that doesn't help, Verbo doesn't start with two versions mixed: it says so and stops here, so nothing is read or written
-(function () { const APP_V = '362', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
+(function () { const APP_V = '363', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
   // the saved copy of the app is of no use when it is mixed: with internet (sw.js always comes from the network) it is thrown away, so the page and its code are fetched again. Notes and books are kept elsewhere
   const mend = async () => { const r = await fetch('./sw.js', { cache: 'no-store' }); if (!r.ok) return; try { const w = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (w && w.waiting) w.waiting.postMessage('skipWaiting'); else if (w) w.update().catch(() => {}); } catch (x) {}
     if (window.caches) for (const k of await caches.keys()) if (k.indexOf('verbo-v3-shell-') === 0) await caches.delete(k); await fetch(location.pathname, { cache: 'reload' }); };
@@ -281,7 +281,10 @@ function dataNet(rel){
   const hit = () => 'caches' in window ? caches.match(u).then(r => r || null).catch(() => null) : Promise.resolve(null);
   const go = (n, e0) => fetch(tries[n]).then(r => r.ok ? r : Promise.reject(r.status)).catch(e => { const f = e0 === undefined ? e : e0; return n + 1 < tries.length ? go(n + 1, f) : Promise.reject(f); });
   const net = () => go(0).then(r => { if (!ctl && sw && 'caches' in window && !r.redirected) { const cp = r.clone(); caches.keys().then(k => caches.open(k.filter(x => x.indexOf('verbo-v3-data-') === 0).sort().pop() || 'verbo-v3-data-v5')).then(c => c.put(u, cp)).catch(() => {}); } return r; });
-  return (ctl ? net().catch(e => hit().then(r => r || Promise.reject(e))) : hit().then(r => r || net())).then(r => /\.gz$/.test(rel) ? gzJson(r) : r.json()); }
+  return (ctl ? net().catch(e => hit().then(r => r || Promise.reject(e))) : hit().then(r => r || net())).then(r => /\.gz$/.test(rel) ? gzJson(r) : r.json()).then(j => CM_BAD.test(rel) ? dataGet('data/cm/fix1.json').then(F => cmFix(rel, j, F), () => j) : j); }
+// links in the commentaries that went to a verse that doesn't exist (tools/comm/fixlinks.py): the right verse, or plain words where the book itself has a slip
+const CM_BAD = /^data\/cm\/(mhc2|cal2|bar|cat)\/\d+\.gz$/;
+function cmFix(rel, j, F){ const l = F && F[rel.slice(8, -3)]; (l || []).forEach(x => { const a = '<a class="uref" data-ref="' + x[1] + '">' + x[2] + '</a>', b = x[3] ? '<a class="uref" data-ref="' + x[3] + '">' + x[2] + '</a>' : '<span class="nolk">' + x[2] + '</span>'; (j[x[0]] || []).forEach(e => { if (e[2].indexOf(a) >= 0) e[2] = e[2].split(a).join(b); }); }); return j; }
 // data/cm is kept compressed on the site and on the phone, and unpacked when it is read
 async function gzJson(r){ const b = new Uint8Array(await r.arrayBuffer()); if (b[0] !== 31 || b[1] !== 139) return JSON.parse(new TextDecoder().decode(b)); if (typeof DecompressionStream === 'undefined') throw new Error('old browser'); return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); }
 const SVERS = ['BSB', 'KJV', 'WEB', 'ADB', 'ASD', 'CEB', 'ILO', 'HIL'];
@@ -2637,7 +2640,8 @@ function readRefs0(q){
 const BOOK_SHORT = {Genesis:'Gen',Exodus:'Exod',Leviticus:'Lev',Numbers:'Num',Deuteronomy:'Deut',Joshua:'Josh',Judges:'Judg','1 Samuel':'1 Sam','2 Samuel':'2 Sam','1 Kings':'1 Kgs','2 Kings':'2 Kgs','1 Chronicles':'1 Chr','2 Chronicles':'2 Chr',Nehemiah:'Neh',Esther:'Esth',Proverbs:'Prov',Ecclesiastes:'Eccl','Song of Songs':'Song','Song of Solomon':'Song',Isaiah:'Isa',Jeremiah:'Jer',Lamentations:'Lam',Ezekiel:'Ezek',Daniel:'Dan',Obadiah:'Obad',Habakkuk:'Hab',Zephaniah:'Zeph',Zechariah:'Zech',Malachi:'Mal',Matthew:'Matt',Romans:'Rom','1 Corinthians':'1 Cor','2 Corinthians':'2 Cor',Galatians:'Gal',Ephesians:'Eph',Philippians:'Phil',Colossians:'Col','1 Thessalonians':'1 Thess','2 Thessalonians':'2 Thess','1 Timothy':'1 Tim','2 Timothy':'2 Tim',Philemon:'Phlm',Hebrews:'Heb','1 Peter':'1 Pet','2 Peter':'2 Pet',Revelation:'Rev'};
 function bookShort(b){ return String(b).length > 8 ? (BOOK_SHORT[b] || b) : b; }
 // Bibles that Search reads: the Ang Salita ng Diyos joins them only while it is the reading version, so nobody else has to download it
-const sBibles = v => ['BSB', 'KJV', 'ADB'].concat(v === 'ASD' || v === 'WEB' || BKN[v] ? [v] : []);
+// (or the Ang Dating Biblia, whose readers look for the same Tagalog words)
+const sBibles = v => ['BSB', 'KJV', 'ADB'].concat(v === 'ADB' ? ['ASD'] : v === 'ASD' || v === 'WEB' || BKN[v] ? [v] : []);
 // an empty verse: the ASD joins some verses into the one before; the other Bibles leave the verse out
 // true when verse i + 1 stands inside a passage that this Bible translates as one piece. The words are at the first verse of it
 function vJoin(ver, A, i){ return i > 0 && i < A.length && !A[i] && (ver === 'ASD' || ver === 'CEB' || ver === 'HIL' || (ver === 'ILO' && A.length === 81)); }
@@ -4902,7 +4906,7 @@ class Component extends DCLogic {
     const cx = bc ? { b: D.books[bc[0]][0], c: bc[1], at: 0, sure: true, bare: !!bc[2] } : { b: '', c: 0, at: -1e9 }; let pos = 0; el.dataset.nm = this.bkNames() ? '1' : '';
     { let pa = null, p = null; el.querySelectorAll('a.uref[data-ref]').forEach(a => { const s = a.previousSibling, r = carryRef(s && s.nodeType === 3 && pa && s.previousSibling === pa ? p : null, s ? s.nodeValue || '' : '', a.textContent, a.dataset.ref); if (r.q !== a.dataset.ref) { a.dataset.ref = r.q; if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', r.q + '. Open details'); } pa = a; p = r.p; }); }
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
-    while ((n = w.nextNode())) { if (n.nodeValue.length > 3 && !(n.parentNode.closest && n.parentNode.closest('a,button,sup,script,style,math'))) nodes.push(n); }
+    while ((n = w.nextNode())) { if (n.nodeValue.length > 3 && !(n.parentNode.closest && n.parentNode.closest('a,button,sup,script,style,math,.nolk'))) nodes.push(n); }
     // po: in Josephus most Simons, Johns and Josephs are not the ones in the Bible, so only places are links there
     const po = !bc && !!(PRELOAD.find(b => b.id === (this.state.ur || {}).id) || {}).po;
     nodes.forEach(n => {
@@ -5041,7 +5045,7 @@ class Component extends DCLogic {
       o.lkWTabs = tabs.map(t => ({ label: t[1], cls: t[0] === tab ? 'wst on' : 'wst', pressed: t[0] === tab ? 'true' : 'false', pick: () => setTop({ tab: t[0] }) }));
       ['verse', 'meaning', 'stats', 'uses', 'related'].forEach(k => { o['wsT_' + k] = tab === k; });
       // header: one line under the word, no repeats below
-      const lk0 = LEX[L] ? xLexKey(sid) : null, pc = lk0 ? String(LEX[L][lk0][2] || '') : '', ps = this.dcPos(pc), gm = /^[GHA]:N-([MFNC])/.exec(pc), kind = [ps.lang || langW, ps.pos].filter(Boolean).join(' ') + (gm ? ', ' + { M: 'masculine', F: 'feminine', N: 'neuter', C: 'masculine or feminine' }[gm[1]] : '');
+      const lk0 = LEX[L] ? (e.k && LEX[L][e.k] ? e.k : xLexKey(sid)) : null, pc = lk0 ? String(LEX[L][lk0][2] || '') : '', ps = this.dcPos(pc), gm = /^[GHA]:N-([MFNC])/.exec(pc), kind = [ps.lang || langW, ps.pos].filter(Boolean).join(' ') + (gm ? ', ' + { M: 'masculine', F: 'feminine', N: 'neuter', C: 'masculine or feminine' }[gm[1]] : '');
       Object.assign(o, { lkCanSay: !!e.lemma && 'speechSynthesis' in window, lkSay: () => this.alSay1(e.lemma, L === 'H'), lkIsWord: true, lkNotWord: false, lkTrl: e.lemma ? e.tr || '' : '', lkHasTrl: !!(e.lemma && e.tr), lkAria: (e.tr || e.lemma || sid) + ', word study', lkTitle: e.lemma || e.tr || sid, lkTitleCls: e.lemma ? 'lkword' : '', hasLkSub: true, lkSub: [e.gl || (lk0 ? String(LEX[L][lk0][3] || '').split(':')[0].trim() : ''), kind, 'Strong\u2019s ' + sid].filter(Boolean).join(' \u00B7 ') });
       // this verse
       const rows = cx ? wsRows(cx.code, !!cx.ot) : [];
@@ -8695,8 +8699,8 @@ class Component extends DCLogic {
           R.ow.push({ a: fk, b: wsNum(x[0]), c: (e ? xTr(e[1]) + ' \u00B7 ' + e[3] + ' \u00B7 ' : '') + (gs.length === 1 ? refs : refs + ' \u00B7 this form'), n: gs.length, open: () => { this.xHistAdd(q); this.xSearchDone(); if (gs.length === 1) { const r = cvRef(gs[0]); this.openPassage(D.books[r[0]][0], r[1], r[2]); } else this.xWordOpen(k || x[0]); } }); }); }); } }
       // Bible
       let VH = null; if (qq.length >= 3) { const terms = exact ? [qq] : qq.split(/\s+/).filter(Boolean), rxs = terms.map(t => new RegExp((exact ? '' : '\\b') + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (whole || (!exact && t.length <= 3) ? '(?![a-z\u00C0-\u024F])' : ''), 'i'));
-        { const vr = s.ver || CUR, sb = sBibles(s.ver), v1 = sb.indexOf(vr) >= 0 ? vr : 'BSB'; needFirst(v1, sb.filter(v => v !== v1)); }
-        SVERS.forEach(vk => { const T = VERS[vk].t; R.vByV[vk] = 0; D.books.forEach((bk, bi) => { const b = bk[0]; if (!T[b]) return; if (s.sFilter !== 'all' && bk[2] !== s.sFilter) return;
+        const sb = sBibles(s.ver); { const vr = s.ver || CUR, v1 = sb.indexOf(vr) >= 0 ? vr : 'BSB'; needFirst(v1, sb.filter(v => v !== v1)); }
+        SVERS.forEach(vk => { const T = VERS[vk].t; if (sb.indexOf(vk) < 0 && !D.books.every(x => T[x[0]])) return; /* a Bible of which only a few books were read would give a wrong count */ R.vByV[vk] = 0; D.books.forEach((bk, bi) => { const b = bk[0]; if (!T[b]) return; if (s.sFilter !== 'all' && bk[2] !== s.sFilter) return;
           Object.keys(T[b]).forEach(c => T[b][c].forEach((t, i) => { if (t && rxs.every(rx => rx.test(t))) { R.vByV[vk]++; R.vTotal++; const tl = t.toLowerCase(); let sc = (terms.length > 1 && tl.indexOf(qq) >= 0) ? 100 : 0; if (terms.length > 1 && !sc && new RegExp(terms.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\W+(?:\\w+\\W+){0,2}'), 'i').test(t)) sc += 50; terms.forEach(w => { if (new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t)) sc += 10; }); (VH = VH || []).push([sc, VH.length, b, c, i, t, bi, vk]); } })); }); });
         R.vh = VH || []; R.vTerms = terms; R.vWhole = whole; }
       // a Greek or Hebrew word also lists the verses that use it

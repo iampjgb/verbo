@@ -1128,6 +1128,14 @@ with sync_playwright() as pw:
    p.locator('.sheet button:has(.clip2)').click();p.locator('.pvq').wait_for();t=p.locator('.pvq').inner_text();assert p.locator('.pvq mark').inner_text()=='Proverbs 27:23';assert 'lamentation.\nEvening\n' in t and '27:23\nEvery wise' in t,t
   else:p.keyboard.press('Escape')
  print('Book passages go with the verse they cite, one paragraph to a line',flush=True);c.close()
+ # Links in the commentaries (v363): a verse that doesn't exist is put right, or left as plain words. Tagalog search reads all of both Bibles. A sense of a word has its own part of speech.
+ c,p=init(b);p.evaluate("__vbApp.openComm('bar','Luke',15,25)");w=p.locator('#ur-scroll a.uref',has_text='Jud 11:34').first;w.wait_for(timeout=60000);assert w.get_attribute('data-ref')=='Judges 11:34',w.get_attribute('data-ref')
+ p.evaluate("__vbApp.openComm('mhc','Romans',12,1)");w=p.locator('#ur-scroll .nolk',has_text='xiv. 34').first;w.wait_for(state='attached',timeout=60000);assert not w.locator('a').count() and not p.locator('#ur-scroll a[data-ref="John 14:34"]').count();c.close()
+ c,p=init(b);p.evaluate("()=>{const a=__vbApp;a.setState({ver:'ADB',tab:'search',stack:[],overlay:null})}");p.locator('input:visible').first.fill('pastol');p.keyboard.press('Enter');p.locator('.gsctl button',has_text='ASD').filter(has_text='75').first.wait_for(timeout=90000)
+ p.evaluate("__vbApp.xWordOpen('H0310A')");p.wait_for_function("__vbApp.state.lk&&/Strong/.test(__vbApp.lkView().lkSub||'')",timeout=60000)
+ for k,z in (('H0310B','Hebrew adverb'),('H3227B','Hebrew noun'),('G3131','Hebrew noun'),('G0026','Greek noun')):
+  t=p.evaluate("k=>{__vbApp.xWordOpen(k);return __vbApp.lkView().lkSub}",k);assert z in t,(k,t)
+ print('Commentary links, Tagalog search and parts of speech',flush=True);c.close()
  # chrome only: the testing tool can't do this in Safari's engine
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
