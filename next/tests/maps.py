@@ -115,7 +115,7 @@ with sync_playwright() as pw:
                 for h, w in (('#library/maps', 'ul button'), ('#library/maps/exodus', M), ('#library/maps/paul1/3', M), (f'#library/map/fl{JER}', M)):
                     c, g = trial(b, h, prefs=dict(theme=th), viewport=dict(width=vp[0], height=vp[1])); g.locator(w).first.wait_for(); g.wait_for_timeout(400); g.evaluate(AXE); v = g.evaluate(K); assert not v, (th, vp, h, v); assert g.evaluate("document.documentElement.scrollWidth <= innerWidth"); c.close()
         for h in ('#library/maps/paul1', f'#library/map/fl{JER}'): # the largest text
-            c, g = trial(b, h, prefs=dict(ts=2)); g.locator(M).wait_for(); assert g.evaluate("[...document.querySelectorAll('.mp-sheet button')].every(b => b.scrollWidth <= b.clientWidth + 1 || getComputedStyle(b).whiteSpace !== 'nowrap')"); c.close()
+            c, g = trial(b, h, prefs=dict(ts=2)); g.locator(M).wait_for(); assert g.evaluate("(() => { const r = [...document.querySelectorAll('[data-over] button')].map(e => e.getBoundingClientRect()); return !r.some((a, i) => r.some((b, k) => k > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)) })()"), 'the buttons on the map cover each other'; assert g.evaluate("[...document.querySelectorAll('.mp-sheet button')].every(b => b.scrollWidth <= b.clientWidth + 1 || getComputedStyle(b).whiteSpace !== 'nowrap')"); c.close()
         c, g = trial(b, '#library/maps', prefs=dict(theme='dark')); btn(g, re.compile('^For Exodus 14')).click(); g.locator(D + ' svg').last.wait_for(); g.wait_for_timeout(600); g.evaluate(AXE); v = g.evaluate(K); assert not v, v; c.close(); print('ok axe')
     b.close()
 assert not page_errors, page_errors[:3]; print('ok')

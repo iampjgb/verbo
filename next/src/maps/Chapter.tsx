@@ -17,7 +17,7 @@ export default function ChapterMap({ b, c, v, ids, E }: { b: number; c: number; 
   return (
     <section aria-label="Map" className="pt-1 pb-3">
       <Small h={H} now={now} name={`Map of ${pl.slice(0, 6).map(f => f.name).join(', ')}`} op={w => ({ ...look(w), era, keep: pl.map(f => f.n), at: whole ? m : null, areas: [], max: 14, scale: false, block: [[w - 140, H - 54, 140, 54], [0, H - 54, 112, 54]] })}>
-        <button type="button" onClick={() => { if (whole) openAtlas(m.jid ?? m.id); else { const q = look(350); openMap(pl.length === 1 ? pl[0].n : null, { ...q, span: Math.max(.35, q.span * 3) }, era, now) } }} className="absolute bottom-2.5 left-2.5 z-2 min-h-11 rounded-full bg-surface px-3.5 text-[.84375rem] font-semibold shadow-1">Full map</button>
+        <button type="button" onClick={() => { if (whole) openAtlas(m.jid ?? m.id); else { const q = look(350); openMap(pl.length === 1 ? pl[0].n : null, { ...q, span: Math.max(.35, q.span * 3) }, era, now) } }} className="absolute bottom-2.5 left-2.5 z-2 min-h-[44px] rounded-full bg-surface px-[14px] text-[min(.84375rem,16px)] font-semibold shadow-1">Full map</button>
         <ThenNow now={now} on={setNow} className="right-2.5 bottom-2.5" />
       </Small>
       {m && <Card id={m.jid ?? m.id} t={v && nums.length ? `${nums.length === 1 ? `Stop ${nums[0]}` : `Stops ${nums.slice(0, -1).join(', ')} and ${nums.at(-1)}`} of ${m.t.replace(/^The /, 'the ')}` : m.t} s={['In Maps and journeys', m.r, m.nonum ? '' : m.steps ? steps(m.steps.length) : `${m.stops.length} stops`].filter(Boolean).join(' · ')} />}
