@@ -38,7 +38,7 @@ export function Layer({ children }: { children: ReactNode }) {
 
 // ---------- a drawer from the bottom. A pull on its top edge makes it taller, lower, or closes it
 type Pull = { el: HTMLElement; h0: number; base: number; y0: number; x0: number; dy: number; ly: number; t: number; v: number; on: boolean; max: number; min: number }
-export function Low({ name, title, sub, back, children, close, tall, head, foot, max, body = 'pb-[24px]' }: { name: string; title?: ReactNode; sub?: boolean; back?: () => void; children: ReactNode; close: () => void; tall?: boolean; head?: ReactNode; foot?: ReactNode; max?: boolean; body?: string }) {
+export function Low({ name, title, sub, back, children, close, tall, head, foot, max, low, body = 'pb-[24px]' }: { name: string; title?: ReactNode; sub?: boolean; back?: () => void; children: ReactNode; close: () => void; tall?: boolean; head?: ReactNode; foot?: ReactNode; max?: boolean; low?: boolean; body?: string }) {
   const ref = useRef<HTMLDivElement>(null), d = useRef<Pull | null>(null), base = useRef(0), shut = useRef(close); shut.current = close
   useEffect(() => { const e = document.activeElement as HTMLElement | null; ref.current?.focus({ preventScroll: true }); return () => { if (e?.isConnected) e.focus({ preventScroll: true }) } }, [])
   useEffect(() => {
@@ -65,7 +65,7 @@ export function Low({ name, title, sub, back, children, close, tall, head, foot,
     d.current = { el, h0, base: base.current, y0: e.clientY, x0: e.clientX, dy: 0, ly: e.clientY, t: e.timeStamp, v: 0, on: false, max: P * .96, min: Math.min(base.current, P * .5) }
   }
   return (
-    <div ref={ref} role="dialog" aria-modal="true" aria-label={name} tabIndex={-1} data-low onPointerDown={down} className={`pointer-events-auto absolute inset-x-0 bottom-0 z-60 mx-auto flex ${max ? 'max-h-[92%]' : 'max-h-[88%]'} flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 outline-none animate-[up_.32s_cubic-bezier(.32,.72,0,1)] wm:max-w-[640px] wl:max-w-[640px] ls:max-h-[calc(100dvh-12px)] ls:max-w-[600px] ${tall ? 'h-[88%]' : ''}`}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label={name} tabIndex={-1} data-low onPointerDown={down} className={`pointer-events-auto absolute inset-x-0 bottom-0 z-60 mx-auto flex ${max ? 'max-h-[92%]' : low ? 'max-h-[80%]' : 'max-h-[88%]'} flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 outline-none animate-[up_.32s_cubic-bezier(.32,.72,0,1)] wm:max-w-[640px] wl:max-w-[640px] ls:max-h-[calc(100dvh-12px)] ls:max-w-[600px] ${tall ? 'h-[88%]' : ''}`}>
       <div className="mx-auto mt-[9px] mb-[2px] h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40" />
       {sub && <button type="button" aria-label="Back to the menu" onClick={() => menuBack(steps() - 1)} className="mt-[2px] mb-[-6px] ml-[8px] flex min-h-[36px] flex-none touch-none items-center gap-[2px] self-stretch px-[12px] text-[.875rem] font-semibold text-link active:opacity-70"><Ic n="back" size={20} w={2} /><span>Menu</span></button>}
       {head ?? <div className="flex min-h-[48px] touch-none items-center pr-[8px] pl-[20px] select-none tl:flex-none tl:py-[6px] txl:flex-none txl:py-[6px]">{back && <button type="button" aria-label="Back to the plan" onClick={back} className={IB}><Ic n="back" /></button>}<h2 className="min-w-0 flex-1 font-serif text-[calc(20px*min(var(--ts),1.45))] font-semibold">{title ?? name}</h2><button type="button" aria-label="Close" onClick={close} className={IB}><Ic n="close" /></button></div>}

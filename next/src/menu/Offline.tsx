@@ -14,7 +14,7 @@ import { Ic, Lbl, Low, Page, Pill, Swipe } from './frame'
 import type { On } from './Menu'
 
 const many = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`, mb = (n: number) => n >= 10 ? `${Math.round(n)} MB` : `${Math.round(n * 10) / 10} MB`
-const day = (t: string | null) => { const d = new Date(t || NaN); return isNaN(+d) ? null : d }, long = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+const day = (t: string | null) => { const d = new Date(t || NaN); return isNaN(+d) ? null : d }, long = (d: Date) => `${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} at ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), tab = ios && (navigator as { standalone?: boolean }).standalone !== true && !matchMedia('(display-mode: standalone)').matches
 const message = (e: unknown) => (e as Error)?.message || 'This is not a Verbo backup file'
 

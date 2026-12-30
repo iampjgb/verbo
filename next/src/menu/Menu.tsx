@@ -8,10 +8,10 @@ import { Share } from './Share'
 import { Details, Remind, Tour } from './Small'
 
 // The side menu, its pages and its drawers. An address is a page, then what lies on it: plans, settings, offline/erase, study/cm
-const Plans = lazy(() => import('./Plans')), PlanLow = lazy(() => import('./Plans').then(m => ({ default: m.PlanLow }))), Offline = lazy(() => import('./Offline')), OfflineLow = lazy(() => import('./Offline').then(m => ({ default: m.OfflineLow }))), About = lazy(() => import('./About')), Updates = lazy(() => import('./About').then(m => ({ default: m.Updates }))), Privacy = lazy(() => import('./About').then(m => ({ default: m.Privacy })))
+const Plans = lazy(() => import('./Plans')), PlanLow = lazy(() => import('./Plans').then(m => ({ default: m.PlanLow }))), Offline = lazy(() => import('./Offline')), OfflineLow = lazy(() => import('./Offline').then(m => ({ default: m.OfflineLow }))), About = lazy(() => import('./About')), AboutLow = lazy(() => import('./About').then(m => ({ default: m.AboutLow }))), Updates = lazy(() => import('./About').then(m => ({ default: m.Updates }))), Privacy = lazy(() => import('./About').then(m => ({ default: m.Privacy })))
 export type On = { rest: string[]; close: () => void; sub: boolean }
 const PAGES: Record<string, ComponentType> = { plans: Plans, calendar: Calendar, offline: Offline, about: About, updates: Updates, privacy: Privacy, share: Share }
-const LOWS: Record<string, ComponentType<On>> = { menu: Drawer, settings: Settings, study: StudyEdit, details: Details, remind: Remind, tour: Tour, plans: PlanLow, offline: OfflineLow }
+const LOWS: Record<string, ComponentType<On>> = { menu: Drawer, settings: Settings, study: StudyEdit, details: Details, remind: Remind, tour: Tour, plans: PlanLow, offline: OfflineLow, about: AboutLow }
 type View = { id: number; page: string; low: string; rest: string[]; sub: boolean }
 const read = (path: string): Omit<View, 'id'> => {
   if (!path) return { page: '', low: '', rest: [], sub: false }

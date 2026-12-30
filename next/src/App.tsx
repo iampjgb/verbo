@@ -1,11 +1,13 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Mini } from './audio/Mini'
 import { Home } from './home/Home'
-import { back, menuShut, push, under, useMenu, usePath, usePeek, wish } from './lib/nav'
+import { back, menu as openMenu, menuShut, push, under, useMenu, usePath, usePeek, wish } from './lib/nav'
 import { put, useStore, type Place } from './lib/store'
 import { Journal } from './notes/Journal'
 import { startDays, useDot } from './menu/Button'
 import { setGo } from './menu/go'
+import { startUpdates } from './updates'
+import { UpdateBar } from './updates/Bar'
 import { fresh, type Note } from './notes/db'
 import { Reader } from './read/Reader'
 import { TrialSheet } from './ui/TrialSheet'
@@ -33,7 +35,7 @@ export function App({ dress }: { dress: () => void }) {
   const go: Go = useCallback((p, flash = false) => menuShut(() => { put('place', p); setJump(j => ({ p, flash, n: (j?.n ?? 0) + 1 })); open(1) }), [open])
   useEffect(() => setGo(go), [go])
   // the menu, its pages and the update notice load once the first page is up
-  const [menu, setMenu] = useState(false), shown = useMenu() !== '', dot = useDot(tab === 4); useEffect(() => { startDays(); const t = setTimeout(() => setMenu(true), 300); return () => clearTimeout(t) }, [])
+  const [menu, setMenu] = useState(false), shown = useMenu() !== '', dot = useDot(tab === 4); useEffect(() => { startDays(); startUpdates(() => openMenu('about')); const t = setTimeout(() => setMenu(true), 300); return () => clearTimeout(t) }, [])
   const openNote = useCallback((k: string, n?: Note) => { setMade(n ?? null); if (noteId()) history.replaceState(history.state, '', '#note-' + k); else history.pushState({ in: 1 }, '', '#note-' + k); setTab(4); setId(k) }, [])
   const closeNote = useCallback(() => { if (history.state?.in) history.back(); else { history.replaceState(null, '', '#journal'); setId(null) } }, [])
   const path = usePath(), peek = usePeek()
@@ -55,6 +57,7 @@ export function App({ dress }: { dress: () => void }) {
     {/* outside the part that rests while the menu is open: its pages can open these too */}
       {peek && <Suspense><Peek key={peek.n} at={peek.at} go={go} note={noteOn} /></Suspense>}
       {about && <TrialSheet onClose={() => setAbout(false)} />}
+      <UpdateBar covered={shown} />
       <Toast />
     {(menu || shown) && <Guard><Suspense><Menu /></Suspense></Guard>}
     </>
