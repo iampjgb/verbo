@@ -99,7 +99,7 @@ export type Carried = { brought: Brought; settled: Settled; audio: number; lost:
 export async function carry(): Promise<Carried | null> {
   return read(async (x, again) => {
     const kept = await keep(x) // when this fails, nothing has changed yet
-    for (const [id, b] of x.files) if (b instanceof Blob) { const c = await adopt(id, () => again(id)); if (c) x.files.set(id, c) } // files first, one at a time, as fresh bytes: bring() then works with the copy here
+    for (const [id, b] of [...x.files]) if (b instanceof Blob) { const c = await adopt(id, () => again(id)); if (c) x.files.set(id, c); else { x.files.delete(id); x.lost++ } } // files first, one at a time, as fresh bytes: bring() then works with the copy here
     const brought = await bring(x), settled = settle(x, { place: true })
     let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
     return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }

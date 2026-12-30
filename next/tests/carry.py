@@ -43,6 +43,7 @@ SEED = """async ([png, big]) => {
     f.put(new File([bin], 'sun.png', { type: 'image/png' }), 'nfphoto1'); f.put({ strokes: [{ t: 'pen', c: 'p0', w: 2, p: [[1, 1], [9, 9]] }] }, 'nfdraw01');
     if (big) { const b = new Uint8Array(27 * 1048576); for (let i = 0; i < b.length; i += 4) b[i] = (i >> 9) & 255; f.put(new File([b], 'talk.mp4', { type: 'video/mp4' }), 'nfbig001'); }
     t.oncomplete = r; });
+  if (big) { const f = await new Promise(r => { const q = d.transaction('files').objectStore('files').get('nfbig001'); q.onsuccess = () => r(q.result); }); if ((await f.arrayBuffer()).byteLength !== 27 * 1048576) throw new Error('the big file was not saved'); } // read back, so it is all written before the page closes
   d.close();
   const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   S('verbo-folders', [{ id: 'fa', n: 'Church', p: null, cv: 'g' }, { id: 'fb', n: 'Sermons', p: 'fa' }]);

@@ -201,7 +201,7 @@ export async function adopt(id: string, get: () => Promise<Blob | null>): Promis
     let x: File | null = null
     for (let i = 0; !x; i++) {
       const b = await get(); if (!b) return undefined
-      try { x = new File([await b.arrayBuffer()], (b as File).name || 'file', { type: b.type }) } catch (e) { if (i >= 2 || (e as Error)?.name !== 'NotReadableError') throw e; await new Promise(r => setTimeout(r, 400 * (i + 1))) }
+      try { x = new File([await b.arrayBuffer()], (b as File).name || 'file', { type: b.type }) } catch (e) { if ((e as Error)?.name !== 'NotReadableError') throw e; if (i >= 2) return undefined; await new Promise(r => setTimeout(r, 400 * (i + 1))) } // still unreadable: left where it is, and said
     }
     const f = x
     await step<void>('readwrite', t => { const s = t.objectStore('files'), q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(f, id) } })
