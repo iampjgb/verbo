@@ -9,6 +9,7 @@ ONLY = os.environ.get('ONLY', ''); LOOK = os.environ.get('LOOK', ''); J3 = 999 #
 NOTE = {'id': 'splitnote', 'title': 'Loved', 'body': 'He gave his Son.', 'html': '<p>He gave his Son.</p>', 'ref': 'John 3:16', 'book': 'John', 'kind': 'verse', 'method': 'Verse note', 'tags': [], 'createdAt': 1, 'updatedAt': 5}
 COMMS = ['comm:otn', 'comm:mhc', 'comm', 'comm:jfb', 'comm:cla', 'comm:cal', 'comm:kd', 'comm:tdv', 'comm:bar', 'comm:cat', 'comm:sco']
 RES = COMMS + ['guide', 'notes', 'ver:KJV', 'ver:ASD', 'ver:GRK', 'par:Mark|1|4|1|8']
+BLANK = URL + 'licences.txt' # leaves the app, so that what is saved is read again; about:blank has no saved data at all, and the app's scripts trip over that
 PANE = '[data-split] [role=region]'
 # the live app says things at the bottom by itself (saved for offline use, a hint about Journal): the trial has no such words, so they are hidden
 QUIET = "() => { const s = document.createElement('style'); s.textContent = '.vb>[role=status], .vb>[style*=\"140px\"] { visibility: hidden !important }'; document.head.append(s); }"
@@ -22,7 +23,7 @@ FIRST = "() => { const p = document.querySelector('[data-paged]'), t = p.getBoun
 def same_part(A, B):
     """v3 is brought to the page that the trial shows, and what stands above and below that page is hidden there: the trial shows whole lines only, v3 cuts them"""
     A.evaluate("() => { const e = __vbApp._top.firstElementChild; e.style.clipPath = ''; e.style.marginTop = ''; }")
-    q = B.evaluate("() => { const p = document.querySelector('[data-paged]'), b = p.firstElementChild, t = p.getBoundingClientRect().top, m = /inset\\(([-\\d.]+)px [-\\d.]+px ([-\\d.]+)px/.exec(b.style.clipPath), r = b.getBoundingClientRect(), e = document.getElementById('v999-16').getBoundingClientRect().top - t; return [e, r.top + +m[1] - t, r.bottom - m[2] - t]; }"); assert 0 <= q[0] <= 3, q
+    q = B.evaluate("() => { const p = document.querySelector('[data-paged]'), b = p.firstElementChild, t = p.getBoundingClientRect().top, m = [...b.style.clipPath.matchAll(/px ([-\\d.]+)px/g)].map(x => +x[1]), r = b.getBoundingClientRect(), e = document.getElementById('v999-16').getBoundingClientRect().top - t; return [e, r.top + Math.min(...m) - t, r.top + Math.max(...m) - t]; }"); assert 0 <= q[0] <= 3, q
     A.evaluate("([y]) => { const p = __vbApp._top, e = p.querySelector('.verse[data-v=\"16\"]'), at = () => e.getBoundingClientRect().top - p.getBoundingClientRect().top; p.scrollTop += at() - y; p.firstElementChild.style.marginTop = (y - at()) + 'px'; }", q); settle(A, 2)
     A.evaluate("([y, a, z]) => { const p = __vbApp._top, b = p.firstElementChild, t = p.getBoundingClientRect().top, e = p.querySelector('.verse[data-v=\"16\"]'); b.style.marginTop = (parseFloat(b.style.marginTop) + y - (e.getBoundingClientRect().top - t)) + 'px'; const r = b.getBoundingClientRect(); b.style.clipPath = `inset(${a - (r.top - t)}px -20px ${r.bottom - t - z}px -20px)`; __vbApp.spResync(); }", q); settle(A); settle(B)
 def choose(A, B, r):
@@ -142,7 +143,7 @@ with sync_playwright() as pw:
         c1, A, c2, B = split(b, 'ver:KJV', reduced_motion='reduce')
         for k in range(4): # the same verse above gives the same place below, in both apps
             v = B.evaluate(FIRST)[0]; v = int(v.split('-')[1]) if '-' in v else 1
-            A.evaluate("v => { const p = __vbApp._top, e = p.querySelector(`.verse[data-v=\"${v}\"]`); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - 8; }", v); settle(A, 2); assert f'Both at verse {v}' in label(B) and A.evaluate('__vbApp.state.spAt') == v, (v, label(B)); assert abs(A.evaluate('__vbApp._bot.scrollTop') - B.locator(PANE).evaluate('e => e.scrollTop')) < 3
+            A.evaluate("v => { const p = __vbApp._top, e = p.querySelector(`.verse[data-v=\"${v}\"]`); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - 8; }", v); settle(A, 2); A.evaluate('__vbApp.spResync()'); settle(A); assert f'Both at verse {v}' in label(B) and A.evaluate('__vbApp.state.spAt') == v, (v, label(B), A.evaluate('__vbApp.state.spAt')); assert abs(A.evaluate('__vbApp._bot.scrollTop') - B.locator(PANE).evaluate('e => e.scrollTop')) < 3
             B.keyboard.press('ArrowRight' if k < 2 else 'ArrowLeft'); settle(B, 2)
         B.locator(PANE).evaluate("e => { e.scrollTop = 0; }"); settle(B, 2); assert 'Both at verse 1' in label(B) and B.evaluate(FIRST)[0] == 'c999'
         B.locator(PANE + ' [data-v="9"] button').click(); settle(B, 1); assert B.locator('#v999-9.flash').count() == 1 and 'Both at verse 9' in label(B), label(B)
@@ -173,7 +174,7 @@ with sync_playwright() as pw:
         roll(1, 2 if at(0).startswith('c') else 3); num = lambda i: int(i.split('-')[1]) if '-' in i else 0; k = at(0); k = at(0) if '-' in k else (roll(1, 1), at(0))[1]; layout('single'); assert not B.locator('[data-split]').count(); on = shown_on(B, k); assert on, ('on the page of the single reader', k); one = B.evaluate("() => { const p = JSON.parse(localStorage.getItem('vnext-place')); return [p.b, p.c, p.v]; }"); layout('split'); two = at(0); assert num(two) in (one[2], 0 if one[2] == 1 else -1) and two[1:].split('-')[0] == k[1:].split('-')[0] and one[2] <= num(k), (k, one, two); print('ok place', k, one, two)
 
         # --- a link in a commentary opens the small drawer; a note opens in the Journal; the way out
-        B.evaluate("() => { localStorage.setItem('vnext-place', '{\"b\":42,\"c\":3,\"v\":16}'); }"); B.goto('about:blank'); B.goto(NEXT + '#read'); B.wait_for_selector('[data-split]'); settle(B, 2); choose(A, B, 'comm:jfb')
+        B.evaluate("() => { localStorage.setItem('vnext-place', '{\"b\":42,\"c\":3,\"v\":16}'); }"); B.goto(BLANK); B.goto(NEXT + '#read'); B.wait_for_selector('[data-split]'); settle(B, 2); choose(A, B, 'comm:jfb')
         B.locator(PANE + ' a.uref').first.click(); B.locator('dialog').wait_for(); settle(B, 1); B.keyboard.press('Escape'); settle(B, 2); B.locator(PANE + ' a.uent').first.click(); B.locator('dialog').wait_for(); settle(B, 1); B.keyboard.press('Escape'); settle(B, 2)
         choose(A, B, 'notes'); B.locator(PANE).get_by_text('Loved').click(); B.wait_for_selector('.ned'); B.go_back(); B.wait_for_selector('[data-split]'); settle(B, 2); B.get_by_role('button', name='Close split view').click(); settle(B, 2); assert not B.locator('[data-split]').count()
         close(c1, c2); print('ok links, note, close')
@@ -203,7 +204,7 @@ with sync_playwright() as pw:
                 B.keyboard.press('ArrowRight'); settle(B, 1)
             B.locator('[data-paged] section[data-ch="942"] button').nth(on).click(); par_is('Also in'); k = B.evaluate(FIRST); out(); assert not B.locator('[data-split]').count() and view(B)['layout'] == 'single'; assert shown_on(B, k[0]), ('the place', k)
         # from one pane
-        B.evaluate("() => { localStorage.setItem('vnext-place', '{\"b\":39,\"c\":14,\"v\":1}'); }"); B.goto('about:blank'); B.goto(NEXT + '#read'); B.wait_for_selector('.verse'); settle(B, 3); B.locator('section[data-ch="942"]').get_by_role('button', name=re.compile('^Parallels:')).click(); par_is('Parallels'); close_it(); assert not B.locator('[data-split]').count(); close(c1, c2); print('ok Parallels and Also in')
+        B.evaluate("() => { localStorage.setItem('vnext-place', '{\"b\":39,\"c\":14,\"v\":1}'); }"); B.goto(BLANK); B.goto(NEXT + '#read'); B.wait_for_selector('.verse'); settle(B, 3); B.locator('section[data-ch="942"]').get_by_role('button', name=re.compile('^Parallels:')).click(); par_is('Parallels'); close_it(); assert not B.locator('[data-split]').count(); close(c1, c2); print('ok Parallels and Also in')
 
         # --- side by side: the line between is dragged as in the live app, moved with the keys, and saved
         c1, A, c2, B = split(b, size=(1280, 800), reduced_motion='reduce'); W = lambda: (A.evaluate("document.querySelector('.sptop').offsetWidth"), B.evaluate("document.querySelector('[data-reader]').offsetWidth")); D = '[role=separator]'
@@ -220,7 +221,7 @@ with sync_playwright() as pw:
         for th in ('eink', 'dark'):
             for size in ((390, 844), (1280, 800)):
                 c = b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', reduced_motion='reduce'); g = c.new_page(); g.set_default_timeout(15000); g.add_init_script("([t]) => 0"); g.goto(NEXT)
-                def show(res, **x): g.evaluate("([t, v]) => { localStorage.setItem('vnext-prefs', JSON.stringify({ theme: t })); localStorage.setItem('vnext-place', '{\"b\":42,\"c\":3,\"v\":16}'); localStorage.setItem('vnext-view', JSON.stringify(v)); }", [th, {'layout': 'split', 'res': res, **x}]); g.goto('about:blank'); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(1500); g.evaluate(AX)
+                def show(res, **x): g.evaluate("([t, v]) => { localStorage.setItem('vnext-prefs', JSON.stringify({ theme: t })); localStorage.setItem('vnext-place', '{\"b\":42,\"c\":3,\"v\":16}'); localStorage.setItem('vnext-view', JSON.stringify(v)); }", [th, {'layout': 'split', 'res': res, **x}]); g.goto(BLANK); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(1500); g.evaluate(AX)
                 def ax(w): r = g.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200))]))"); assert not r, (th, size, w, r)
                 for r in ('comm', 'comm:otn', 'comm:jfb', 'guide', 'notes', 'ver:ASD', 'par:Mark|1|4|1|8'): show(r); ax(r)
                 show('comm', tuck=True); ax('tucked'); show('comm'); g.get_by_role('button', name=re.compile('^Choose what shows below')).click(); g.wait_for_timeout(400); ax('sheet'); c.close()
