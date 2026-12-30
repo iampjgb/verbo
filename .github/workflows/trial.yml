@@ -13,9 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: pictures light, engine: chromium, run: LOOK=eink PRINT=1 python3 -u next/tests/study_shots.py out }
-          - { part: pictures dark, engine: chromium, run: LOOK=dark PRINT=1 python3 -u next/tests/study_shots.py out }
-          - { part: again, engine: webkit, run: python3 -u next/tests/words.py again }
+          - { part: carry 1, engine: chromium, run: python3 -u next/tests/carry_try.py }
+          - { part: carry 2, engine: chromium, run: python3 -u next/tests/carry_try.py }
     steps:
       - uses: actions/checkout@v4
         with:
