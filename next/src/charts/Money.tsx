@@ -14,7 +14,7 @@ const pill = 'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full b
 function useFigures(ms: boolean) {
   const f = ms ? 'measure.json' : 'money.json', D = useData<Money & Measure>(f), own = useSaved<Own>('money'), im = useSaved<string>('units') === 'im', [open, setOpen] = useState(false)
   const M = D as Money | undefined, c = M && !ms ? currency(M, own) : null
-  const unit = ms ? <button type="button" className={pill} aria-label={`Units: ${im ? 'US' : 'Metric'}, change`} onClick={() => save('units', im ? 'm' : 'im')}>{im ? 'US' : 'Metric'}<Swap /></button> : c && <button type="button" className={pill} aria-label={`Currency: ${c.n}, change`} onClick={() => setOpen(true)}>{c.k}<Down /></button>
+  const unit = ms ? <button type="button" className={pill} aria-label={`Units: ${im ? 'US' : 'Metric'}, change`} onClick={() => save('units', im ? 'm' : 'im')}>{im ? 'US' : 'Metric'}<Swap /></button> : c && <button type="button" className={pill} aria-label={`${c.k}. Currency: ${c.n}, change`} onClick={() => setOpen(true)}>{c.k}<Down /></button>
   return { f, D, own, im, unit, sheet: open && M && !ms ? <Currency M={M} own={own} onClose={() => setOpen(false)} /> : null }
 }
 // library/charts/money
@@ -68,7 +68,7 @@ export function TermPage({ id, back }: { id: string; back: () => void }) {
 }
 function Found({ v }: { v: Term['verses'][number] }) {
   const [all, setAll] = useState(false), f = textFile('BSB', v.b), A = useData<Text>(f)?.[v.c], X = seeAlso(useData<Record<string, number[][]>>(xrefFile(v.b)), `${v.c}:${v.v}`)
-  const chip = 'flex min-h-11 items-center', in_ = 'flex min-h-8 items-center rounded-full bg-chip px-3 text-[.8125rem] font-semibold text-ref'
+  const chip = 'flex min-h-11 min-w-11 items-center justify-center', in_ = 'flex min-h-8 min-w-11 items-center justify-center rounded-full bg-chip px-3 text-[.8125rem] font-semibold text-ref'
   return (
     <li className="px-4 py-2.5">
       <button type="button" className="min-h-11 text-[.90625rem] font-semibold text-ref" onClick={() => see(v)}>{v.ref}</button>
