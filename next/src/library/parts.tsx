@@ -92,3 +92,5 @@ export function Wait({ files, what }: { files: string[]; what: string }) {
     : <p role="status" className="py-6 text-muted">Loading…</p>
 }
 export const Credit = ({ children }: { children: ReactNode }) => <p className="mt-6 text-[.78rem] leading-relaxed text-muted">{children}</p>
+// signs of the study pages
+Object.assign(G, { who: 'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM2 20c.8-3.700 3.400-5.500 7-5.500s6.200 1.800 7 5.500M16 4.300a4 4 0 0 1 0 7.400M18.500 15c2 .8 3.200 2.500 3.500 5', when: 'M4 12h16M7 12V8M12 12v5M17 12V8M7 5h.01M12 20h.01M17 5h.01', tree: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4' })

@@ -5,9 +5,9 @@ import type { Go } from '../App'
 export type PageProps = { path: string; go: Go; back: () => void }
 type Page = { t: string; s: string; icon: string; kw: string; page: ComponentType<PageProps> }
 export const MORE: Record<string, Page> = {
-  people: { t: 'People and places', s: 'Every person, place and thing named', icon: 'tag', kw: '', page: lazy(() => import('../who/People')) },
-  events: { t: 'Events', s: 'From creation to the early church', icon: 'tag', kw: '', page: lazy(() => import('../who/Events')) },
-  gen: { t: 'Genealogy', s: 'The line to Jesus, as a tree', icon: 'tag', kw: '', page: lazy(() => import('../who/Genealogy')) },
+  people: { t: 'People and places', s: 'Who and where, A to Z', icon: 'who', kw: 'names men women kings prophets cities towns profile', page: lazy(() => import('../who/People')) },
+  events: { t: 'Events', s: 'In time order, and a timeline of lives', icon: 'when', kw: 'timeline dates years history lives chronology world', page: lazy(() => import('../who/Events')) },
+  gen: { t: 'Genealogy', s: 'The line to Jesus, as a tree', icon: 'tree', kw: 'family tree lines ancestors of jesus twelve tribes kings priests generations', page: lazy(() => import('../who/Genealogy')) },
   things: { t: 'Things', s: 'Animals, plants and objects', icon: 'tag', kw: '', page: lazy(() => import('../things/Things')) },
   food: { t: 'Food in the Bible', s: 'What they ate', icon: 'tag', kw: '', page: lazy(() => import('../things/Food')) },
   media: { t: 'Media', s: 'Pictures, maps and films', icon: 'tag', kw: '', page: lazy(() => import('../things/Media')) },

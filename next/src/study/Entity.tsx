@@ -1,5 +1,5 @@
-import { lazy, Suspense, useMemo } from 'react'
-import { peek } from '../lib/nav'
+import { lazy, Suspense, useMemo, type ReactNode } from 'react'
+import { peek, peekClose, push } from '../lib/nav'
 import { Icon } from '../ui/Icon'
 import { bare, counter, refOf, retryEnts, span, undelta, useEnts, useFile, year, type Ent, type Ents } from './data'
 import { NAME, article, fileOf, keyVerses, nearOf, sources, type Src, type Tie } from './dict'
@@ -48,10 +48,11 @@ function Page({ E, f }: { E: Ents; f: Ent }) {
         {now === 'places' && <EntList E={E} l={places.map(i => 'fl' + i)} />}
         {now === 'verses' && <VerseList l={all} />}
       </Body>
+      <div className="flex-none px-5 pt-2 pb-[calc(12px+env(safe-area-inset-bottom))]"><button type="button" className="btn w-full bg-primary text-on-primary" onClick={() => { peekClose(); push(`library/people/${f.id}`) }}>Open profile</button></div>
     </>
   )
 }
-function EntList({ E, l }: { E: Ents; l: string[] }) { const [n, setN] = useKept('en', 40); return <>{l.slice(0, n).map(id => { const f = E.get(id); return f && <EntLine key={id} f={f} /> })}{l.length > n && <More n={`Show all ${l.length}`} go={() => setN(9999)} />}</> }
+export function EntList({ E, l }: { E: Ents; l: string[] }) { const [n, setN] = useKept('en', 40); return <>{l.slice(0, n).map(id => { const f = E.get(id); return f && <EntLine key={id} f={f} /> })}{l.length > n && <More n={`Show all ${l.length}`} go={() => setN(9999)} />}</> }
 function EventList({ E, ids }: { E: Ents; ids: number[] }) {
   const [n, setN] = useKept('ev', 40)
   return <>{ids.slice(0, n).map(e => { const f = E.get('fe' + e), p = E.prof.ev[e]; return f && <Line key={e} t={f.name} s={[p?.y != null ? `about ${year(p.y)}` : '', p?.pl?.length ? E.get('fl' + p.pl[0])?.name : '', f.verses[0] ? refOf(f.verses[0]).t : ''].filter(Boolean).join(' · ')} pic={eventPic(E, e, f.name)} icon={<Clock />} go={() => peek({ kind: 'event', id: f.id })} /> })}{ids.length > n && <More n={`Show all ${ids.length}`} go={() => setN(9999)} />}</>
@@ -79,13 +80,15 @@ function Facts({ E, f }: { E: Ents; f: Ent }) {
 }
 
 // ---------- the dictionaries: Tyndale first, then Easton's and Smith's; a summary only when none has an entry
-export function Article({ E, f }: { E: Ents; f: Ent }) {
+// page: on a full profile, with its story pictures between the paragraphs and a way to the whole article
+export function Article({ E, f, page }: { E: Ents; f: Ent; page?: { figs: ReactNode[] } }) {
   const TM = useFile<Tie>('tyn/map1.json'), SM = useFile<Tie>('smith-map1.json'), src = sources(f, TM, SM), [want, setWant] = useKept<Src | ''>('dic', ''), k = want && src.includes(want) ? want : src[0]
   const ff = k && (k !== 't' || TM) ? fileOf(k, f) : null, F = useFile<unknown>(ff), [on, setOn] = useKept('dicOn', false), near = useMemo(() => nearOf(E, f), [E, f])
   const A = useMemo(() => { const a = k ? article(k, f, F) : null; return a && { l: paras(E, a.ps, near), mean: a.mean } }, [k, f, F, E, near])
   const stub = src.length === 1 && k === 'e' && (/^\W*See /.test(f.desc) || f.desc.length <= 24)
   if (!TM) return <Wait f="tyn/map1.json" what="The dictionary" />
   if (!k || stub) return <><Summary E={E} f={f} near={near} />{k && <p className="mb-2 text-[.9375rem] leading-[1.6]"><Segs l={paras(E, [f.desc], near)[0].segs} /></p>}</>
+  const tie = (k === 't' ? TM : k === 's' ? SM : undefined)?.[f.id], whole = page && F && tie ? (F as [string, string[]][])[k === 't' ? tie[0] % 150 : tie[0]]?.[1].length > tie[2] - tie[1] : false
   const more = !!A && (A.l.length > 1 || (A.l[0]?.segs.reduce((n, x) => n + x.t.length, 0) ?? 0) > 260)
   return (
     <section aria-label="Dictionary">
@@ -93,14 +96,15 @@ export function Article({ E, f }: { E: Ents; f: Ent }) {
       {src.length > 1 ? <div className="mb-2"><Seg2 name="Dictionary" list={src.map(x => [x, NAME[x][0]])} now={k} on={x => { setWant(x); setOn(false) }} /></div> : <p className="mb-1.5 text-[.8125rem] text-muted">{NAME[k].join(', ')}</p>}
       {!A ? <Wait f={ff} what="This part of the dictionary" /> : <>
         {A.mean && <p className="mb-2 text-[.9375rem]"><span className="text-muted">Meaning of the name: </span>{A.mean}</p>}
-        <Paras l={on || !more ? A.l : A.l.slice(0, A.l[0].k === 'h' ? 2 : 1)} clamp={!on && more} />
+        <Paras l={on || !more ? A.l : A.l.slice(0, A.l[0].k === 'h' ? 2 : 1)} clamp={!on && more} figs={on || !more ? page?.figs : undefined} />{!on && more && page?.figs[0]}
         {more && <button type="button" className="btn mt-1 bg-chip" aria-expanded={on} onClick={() => setOn(!on)}>{on ? 'Show less' : 'Read more'}</button>}
+        {whole && (on || !more) && <button type="button" className="btn mt-1 bg-chip" onClick={() => push(`library/dict/${k === 't' ? 'ty' : 'sm'}/${tie![0]}`)}>Everyone and everything by this name</button>}
         <Credit>{k === 't' ? 'Adapted from Tyndale Open Bible Dictionary, 2023. CC BY-SA 4.0.' : `${NAME[k][0]} Bible Dictionary, ${NAME[k][1]}, public domain. An older work, so some of its views are dated.`}</Credit>
       </>}
     </section>
   )
 }
-function Summary({ E, f, near }: { E: Ents; f: Ent; near: Near }) {
+export function Summary({ E, f, near }: { E: Ents; f: Ent; near: Near }) {
   const L = f.name.toLowerCase().replace(/[^a-z]/g, '')[0] || 'x', own = E.sum[f.id], S = useFile<Record<string, [string, string[]]>>(`sum/${L}.json`), x = S?.[f.id] ?? own
   if (!x) return null
   const s: string[] = []; let c = ''; for (const t of x[0].match(/[^.!?]+(?:[.!?]+["”’)]*|$)\s*/g) ?? []) { c += t; if (c.length >= 180) { s.push(c.trim()); c = '' } } if (c.trim()) s.push(c.trim())
