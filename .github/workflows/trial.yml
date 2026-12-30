@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, menu]
+        part: [reader, notes, notes files, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, menu, reader single, reader compare, reader split, reader columns]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
@@ -31,6 +31,15 @@ jobs:
           - { part: memorize, run: python3 -u next/tests/mem.py }
           - { part: books, run: python3 -u next/tests/books.py }
           - { part: menu, run: python3 -u next/tests/menudo.py }
+          - { part: reader single, run: ONLY=functions python3 -u next/tests/reader_single.py }
+          - { part: reader compare, run: ONLY=functions python3 -u next/tests/reader_compare.py }
+          - { part: reader split, run: ONLY=functions python3 -u next/tests/reader_split.py }
+          - { part: reader columns, run: ONLY=functions python3 -u next/tests/reader_columns.py }
+          # the reader beside the live app, picture against picture
+          - { part: reader same single, engine: chromium, run: ONLY=pictures,sheets python3 -u next/tests/reader_single.py }
+          - { part: reader same compare, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_compare.py }
+          - { part: reader same split, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_split.py }
+          - { part: reader same columns, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_columns.py }
           # the menu and its pages beside the live app, picture against picture
           - { part: menu same paper, engine: chromium, run: 'LOOK=eink python3 -u next/tests/menu.py' }
           - { part: menu same dark, engine: chromium, run: 'LOOK=dark python3 -u next/tests/menu.py' }
@@ -54,7 +63,7 @@ jobs:
         working-directory: next
       - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, and menu.py compares pictures
-      - if: matrix.part == 'books' || startsWith(matrix.part, 'menu')
+      - if: matrix.part == 'books' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader')
         run: python3 -m pip install pillow reportlab python-docx
       - run: ${{ matrix.run }}
         env:
