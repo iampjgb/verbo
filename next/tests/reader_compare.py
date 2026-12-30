@@ -35,6 +35,8 @@ def go_trial(g, at, a, b2, x, theme, **more):
 # the text above has parts of a dot in its height, and v3 keeps other chapters above than the trial: both verses are put on the same part of a dot
 FRAC = """([id, y]) => { const s = document.querySelector('.cmpsc') || document.querySelector('[data-reader]'), e = document.getElementById(id) || s.querySelector(id); if (!e) return null;
  const t = () => e.getBoundingClientRect().top; if (y == null) return t(); const f = s.firstElementChild; f.style.paddingTop = parseFloat(getComputedStyle(f).paddingTop) + ((y - t()) % 1 + 1) % 1 + 'px'; const d = Math.round(t() - y); s.scrollTop += d; return [t(), d]; }"""
+# where the page of the trial ends: the higher of its two columns
+END = "() => { const b = document.querySelector('[data-reader]').firstElementChild, P = b.style.clipPath.match(/-?[\\d.]+px/g).map(parseFloat); return b.getBoundingClientRect().top + Math.min(P[9], P[15]) - 1; }"
 def place(g): return g.evaluate("""() => { const s = document.querySelector('[data-reader]'); return s.scrollTop; }""")
 def ids(at): i = sum(x[1] for x in json.loads((R / 'next/src/gen/app.json').read_text())['books'][:BK.index(at[0])]) + at[1] - 1; return f'v{i}-{at[2]}', f'c{i}'
 
@@ -52,24 +54,14 @@ def pictures(b):
             A.evaluate('__vbApp.barsOn()'); settle(A)
             v, ch = ids(at); sel = f'[data-chh="{at[0]} {at[1]}"]' if at[2] == 1 else f'[data-v="{at[2]}"]:not([data-i])'
             y = A.evaluate(FRAC, [sel, None]); y2, off = B.evaluate(FRAC, [ch if at[2] == 1 else v, y]); settle(A); settle(B)
-            wide = size[0] > 999; clip = (92 if wide else 0, 57, size[0] - (92 if wide else 0), size[1] - 57 - (0 if wide else 72))
+            wide = size[0] > 999; end = int(B.evaluate(END)); clip = (92 if wide else 0, 57, size[0] - (92 if wide else 0), min(end, size[1] - (0 if wide else 72)) - 57) # the trial's page ends at a whole line, v3 scrolls on (the owner's decision of December 30)
             part = compare(f'{n}-{theme}-{size[0]}', A, B, clip)
             if part > LIMIT or abs(off) > 1: bad.append((n, theme, size[0], round(part, 5), off))
-            if n in ('kjv', 'grk'): # a verse is picked; then the bars have slid away (never on a wide screen)
+            if n in ('kjv', 'grk'): # a verse is picked
                 for g in (A, B): g.locator('[data-reader] [aria-pressed]' if g is B else '.cmpsc [aria-pressed]').filter(has_text='For God so loved the world').first.click()
                 for g in (A, B): settle(g, 2)
-                part = compare(f'{n}-picked-{theme}-{size[0]}', A, B, (clip[0], 57, clip[2] - (440 if wide else 0), min(380, clip[3] - 240))) if not wide else 0 # v3 opens Study beside the text there
+                part = compare(f'{n}-picked-{theme}-{size[0]}', A, B, (clip[0], 57, clip[2] - (440 if wide else 0), min(380, clip[3] - 240, end - 57))) if not wide else 0 # v3 opens Study beside the text there
                 if part > LIMIT: bad.append((n, 'picked', theme, size[0], round(part, 5)))
-                if wide: continue
-                A.evaluate("__vbApp.setState({ overlay: null, sel: null, selR: null })"); B.get_by_role('toolbar').get_by_role('button', name='Close').click()
-                for g in (A, B): settle(g, 2)
-                for _ in range(4):
-                    for g in (A, B): g.evaluate("() => { document.activeElement.blur(); const s = document.querySelector('.cmpsc') || document.querySelector('[data-reader]'); s.dispatchEvent(new WheelEvent('wheel', { bubbles: true })); s.scrollTop += 30; }"); g.clock.run_for(200); g.wait_for_timeout(60)
-                for g in (A, B): settle(g, 2)
-                # both were scrolled by hand: a line may stand one dot higher in one of them
-                sel = '[data-v="17"]:not([data-i])'; y = A.evaluate(FRAC, [sel, None]); B.evaluate(FRAC, [v.replace('-16', '-17'), y]); settle(A); settle(B)
-                part = compare(f'{n}-slim-{theme}-{size[0]}', A, B, (0, 0, size[0], size[1] - 72))
-                if part > .006: bad.append((n, 'slim', theme, size[0], round(part, 5)))
         c1.close(); c2.close()
     print('pictures that differ:', bad or 'none'); return bad
 
@@ -162,7 +154,6 @@ def functions(b):
     saved = lambda g, k: g.evaluate("k => JSON.parse(localStorage.getItem('vnext-' + k) || 'null')", k)
     TOP = "() => { const s = document.querySelector('[data-reader]'), t = document.querySelector('[role=group][aria-label^=Lines]') ? 157 : 101; for (const e of s.querySelectorAll('[data-at]')) { const r = e.getBoundingClientRect(); if (r.bottom > t + 24) return [e.id, Math.round(r.top - t)]; } }"
     CHS = "() => [...document.querySelectorAll('section[data-ch]')].map(e => +e.dataset.ch)"
-    roll = lambda g, d: g.evaluate("d => { const s = document.querySelector('[data-reader]'); s.dispatchEvent(new WheelEvent('wheel')); s.scrollTop += d; }", d)
     near = lambda x, v, d=1: abs(int(x[0].split('-')[1]) - v) <= d
 
     # --- the second Bible, changing places, and choosing at the left what stands at the right
@@ -193,15 +184,32 @@ def functions(b):
     # --- joined verses are one row, and a mark on a verse without words of its own shows on its passage
     c, g = start(('Numbers', 11, 8), 'ASD', 'CEB', {'hl': {'Numbers 11:9': 'green'}}); assert g.evaluate("getComputedStyle(document.getElementById('v127-8')).backgroundColor") == 'rgb(217, 240, 220)' and re.match('8–9', g.locator('#v127-8').inner_text()); c.close(); print('ok joined')
 
-    # --- on and on in both directions; the bars slide away without moving the words, and come back
-    for b2, at in (('KJV', ('John', 20, 1)), ('GRK', ('Malachi', 4, 1))):
-        c, g = start(at, 'BSB', b2); seen = set()
-        for d in (1200, -1200):
-            for k in range(70 if b2 == 'GRK' else 45): roll(g, d * (1 if d > 0 else 1.3)); g.wait_for_timeout(60 if d > 0 else 240); L = g.evaluate(CHS); assert L == list(range(L[0], L[-1] + 1)) and len(L) <= 40, L; seen.update(L)
-        assert max(seen) - min(seen) >= (4 if b2 == 'GRK' else 8), seen; g.wait_for_timeout(1500); assert len(g.evaluate(CHS)) <= 14, g.evaluate(CHS); t0 = g.evaluate(TOP); g.wait_for_timeout(900); t1 = g.evaluate(TOP); assert t0[0] == t1[0] and abs(t0[1] - t1[1]) <= 1, (t0, t1)
-        for _ in range(4): roll(g, 40); g.wait_for_timeout(120)
-        g.wait_for_timeout(500); bar = g.locator('[data-cmpver]'); assert bar.bounding_box()['y'] == 0 and bar.bounding_box()['height'] == 36, bar.bounding_box(); t0 = g.evaluate(TOP); btn(g, re.compile('Show the reading tools')).click(); g.wait_for_timeout(600); t1 = g.evaluate(TOP)
-        assert bar.bounding_box()['y'] == 57 and t0 == t1, (t0, t1); c.close(); print('ok endless and bars', b2, min(seen), max(seen))
+    # --- on and on in both directions, across chapters and books; the bars stay, and the place is saved
+    for b2, at, to in (('KJV', ('John', 20, 1), 24), ('GRK', ('Malachi', 4, 1), 34)):
+        c, g = start(at, 'BSB', b2, reduced_motion='reduce'); seen = set(); first = int(ids(at)[1][1:])
+        for d, n in (('ArrowRight', to), ('ArrowLeft', to + 12)):
+            for k in range(n): g.keyboard.press(d); g.wait_for_timeout(110); L = g.evaluate(CHS); assert L == list(range(L[0], L[-1] + 1)) and len(L) <= 14, L; k % 3 or g.wait_for_timeout(250); q = saved(g, 'place'); seen.add((q['b'], q['c'])) # the place is saved once the page rests
+        assert len({q[0] for q in seen}) == 2 and len(seen) >= 3, seen; g.wait_for_timeout(1200); t0 = g.evaluate(TOP); g.wait_for_timeout(900); assert t0 == g.evaluate(TOP); assert g.locator('[data-bars=on]').count() and g.locator('[data-cmpver]').bounding_box()['y'] == 57
+        pl = saved(g, 'place'); assert g.evaluate("([b, c]) => document.querySelector('[data-bars] button').getAttribute('aria-label').includes(' ' + c + ',')", [pl['b'], pl['c']]); g.reload(); g.wait_for_selector('[data-reader] section [data-go]'); g.wait_for_timeout(1500); assert saved(g, 'place') == pl, (pl, saved(g, 'place')); c.close(); print('ok on and on', b2, len(seen), 'chapters')
+
+    # --- the focus may land on a verse of another page: that page is shown. While a drawer or the menu is open, nothing turns
+    c, g = start(('John', 3, 1), reduced_motion='reduce'); Y = lambda: g.evaluate("document.querySelector('[data-reader]').scrollTop"); y = Y(); g.locator('#v999-1 [role=button]').first.focus(); shown = lambda: g.evaluate("() => { const r = document.activeElement.getClientRects()[0]; return r.top >= 101 && r.bottom < 772; }")
+    for _ in range(24): g.keyboard.press('Tab'); g.wait_for_timeout(120); assert shown(), g.evaluate("document.activeElement.outerHTML.slice(0, 200)")
+    assert Y() > y; y = Y(); g.evaluate('document.activeElement.blur()'); btn(g, re.compile('^Right version')).click(); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() == y; g.keyboard.press('Escape'); g.wait_for_timeout(500)
+    g.evaluate("document.querySelector('[data-reader]').parentElement.inert = true"); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() == y; g.evaluate("document.querySelector('[data-reader]').parentElement.inert = false"); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() > y; c.close(); print('ok focus and drawers')
+
+    # --- listening: the page turns when the voice comes to a verse that isn't on it, and stays where the person turned to
+    VOICE = '''window.__said = []; let cur = null; const P = SpeechSynthesis.prototype; window.SpeechSynthesisUtterance = function (t) { this.text = t }; P.getVoices = () => [{ name: 'Sam', lang: 'en-US', localService: true, default: true, voiceURI: 'Sam' }]; P.speak = u => { cur = u; __said.push(u.text); setTimeout(() => cur === u && u.onstart && u.onstart({}), 5) }; P.cancel = () => { cur = null };
+      Object.defineProperty(P, 'speaking', { configurable: true, get: () => !!cur }); Object.defineProperty(P, 'pending', { configurable: true, get: () => false }); window.__end = () => { const u = cur; cur = null; u && u.onend && u.onend({}) };'''
+    for b2 in ('BSB', 'GRK'):
+        c, g = start(('John', 3, 1), 'KJV', b2); g.add_init_script(VOICE); g.reload(); g.wait_for_selector('[data-reader] section [data-go]'); g.wait_for_timeout(1500); btn(g, re.compile('^Read aloud')).first.click(); now = lambda: int(re.search(r'3:(\d+)', btn(g, re.compile('^Open player')).get_attribute('aria-label'))[1]); btn(g, re.compile('^Open player')).wait_for(); g.wait_for_timeout(1500); ys = set()
+        for k in range(14):
+            n = now(); r = g.evaluate("n => { const e = document.getElementById('v999-' + n).getBoundingClientRect(), b = document.querySelector('[data-reader]').firstElementChild, P = b.style.clipPath.match(/-?[\\d.]+px/g).map(parseFloat), y = b.getBoundingClientRect().top; return [e.top, e.bottom, y + P[1], y + P[15], document.querySelector('section[aria-label=\"Read aloud\"]').getBoundingClientRect().top]; }", n); assert r[0] < r[3] - 2 and r[1] > r[2] + 2 and r[3] <= r[4] + 1, (b2, n, r); ys.add(g.evaluate("document.querySelector('[data-reader]').scrollTop")); g.evaluate('__end()'); g.wait_for_timeout(1100)
+        assert now() >= 14 and len(ys) >= 3, (now(), ys); [(g.keyboard.press('ArrowLeft'), g.wait_for_timeout(700)) for _ in range(2)]; y = g.evaluate("document.querySelector('[data-reader]').scrollTop"); g.evaluate('__end()'); g.wait_for_timeout(2600); assert g.evaluate("document.querySelector('[data-reader]').scrollTop") == y, 'the person turned back: the voice goes on alone'; c.close()
+    print('ok listening')
+
+    # --- a verse that was opened is marked until the next tap, as in v3
+    c, g = start(('John', 3, 1)); btn(g, re.compile('go to a chapter')).click(); g.locator('dialog input').fill('Matthew 17:21'); g.keyboard.press('Enter'); g.wait_for_timeout(1500); box = lambda: g.evaluate("getComputedStyle(document.getElementById('v945-21')).boxShadow"); assert '1.5px inset' in box(), box(); g.locator('#v945-22 [role=button]').first.click(); g.wait_for_timeout(300); assert '1.5px inset' not in box(); c.close(); print('ok opened verse')
 
     # --- the place is kept when the layout changes and changes back
     for b2 in ('KJV', 'GRK'):
@@ -215,9 +223,9 @@ def functions(b):
     c, g = start(('Luke', 1, 1)); btn(g, re.compile('^Parallels: Matthew 1')).click(); g.wait_for_function("() => { const v = JSON.parse(localStorage.getItem('vnext-view')); return v.layout === 'split' && v.res.startsWith('par:'); }"); c.close(); c, g = start(('Luke', 1, 1)); btn(g, re.compile('^About Luke')).click(); g.wait_for_timeout(700); assert g.evaluate('location.hash') == '#library/intro/41'; g.go_back(); g.wait_for_selector('[data-cmpver]'); c.close(); print('ok ways out')
 
     # --- files that can't be loaded
-    c, g = start(('John', 3, 16)); g.route('**/data/ilx/*', lambda r: r.abort()); g.route('**/data/web/*', lambda r: r.abort())
-    btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^Orig')).click(); g.get_by_text('The Greek words for John aren’t on this phone yet.').first.wait_for(); g.unroute('**/data/ilx/*'); btn(g, 'Try again').first.click(); g.wait_for_selector('[data-w]')
-    btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^WEB')).click(); g.get_by_text(re.compile('World English Bible for John .* isn’t on this phone yet')).first.wait_for(); assert g.locator('#v999-16').inner_text().count('God'); g.unroute('**/data/web/*'); btn(g, 'Try again').first.click(); g.locator('#v999-16', has_text='one and only').locator('span').first.wait_for(); c.close(); print('ok failed files')
+    c, g = start(('John', 3, 1)); g.route('**/data/ilx/*', lambda r: r.abort()); g.route('**/data/web/*', lambda r: r.abort())
+    btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^Orig')).click(); g.get_by_text('The Greek words for John aren’t on this phone yet.').first.wait_for(); g.unroute('**/data/ilx/*'); g.locator('section[data-ch="999"]').get_by_role('button', name='Try again').click(); g.wait_for_selector('[data-w]')
+    btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^WEB')).click(); g.get_by_text(re.compile('World English Bible for John .* isn’t on this phone yet')).first.wait_for(); assert g.locator('#v999-1').inner_text().count('Pharisees'); g.unroute('**/data/web/*'); g.locator('section[data-ch="999"]').get_by_role('button', name='Try again').click(); g.wait_for_function("() => document.getElementById('v999-1').innerText.split('Nicodemus').length === 3"); c.close(); print('ok failed files')
 
     # --- everyone: axe, on a phone and wide
     for th in ('eink', 'dark'):
@@ -226,7 +234,6 @@ def functions(b):
                 c, g = start(at, 'BSB', b2, x, th, size, bypass_csp=True, reduced_motion='reduce'); g.evaluate(AX)
                 def ax(w): r = g.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200))]))"); assert not r, (th, size, b2, w, r)
                 ax('open'); btn(g, re.compile('^Right version')).click(); g.wait_for_timeout(300); ax('versions'); g.keyboard.press('Escape'); g.wait_for_timeout(300)
-                if size[0] < 999: [(roll(g, 40), g.wait_for_timeout(120)) for _ in range(4)]; g.wait_for_timeout(400); assert g.locator('[data-bars=off]').count(); ax('bars away')
                 c.close()
     print('ok axe')
 

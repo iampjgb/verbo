@@ -195,7 +195,9 @@ export function usePaged({ E, inset, still }: {
     const was = heard.current; heard.current = { id: said, picked }; if (!said) return
     const on = (id: string) => { const r = document.getElementById(id)?.getBoundingClientRect(); return !!r && r.top < end.current - 2 && r.bottom > T() + 2 }
     if (was.id && was.picked === picked && was.id !== said && !on(was.id)) return
+    const where = () => held.current && held.current.id + Math.round(held.current.y), at0 = where()
     const follow = () => {
+      if (where() !== at0) return // the page was turned meanwhile
       const r = document.getElementById(said)?.getBoundingClientRect(), sec = document.getElementById(said)?.closest('[data-ch]'); if (!r || !sec || on(said) || heard.current.id !== said) return
       const y0 = head(sec), y = y0 + grid(sec).filter(g => y0 + g <= r.top + 2).pop()!, n = beside(1)
       if (n !== null && r.top >= n - 2 && r.top < n + foot() - T() - 20 && ready()) go.current(1); else to(y)
