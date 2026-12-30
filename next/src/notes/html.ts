@@ -12,7 +12,7 @@ const flag = (tag: string) => ({ attrs: { t: { default: tag } }, excludes: '', t
 
 export const schema = new Schema({
   nodes: {
-    doc: { content: 'block+' },
+    doc: { content: 'block+', attrs: { m: { default: null } } }, // m: the name of the template that was chosen, so Undo takes it back too
     para: { group: 'block', content: 'inline*', attrs: { t: { default: 'p' }, ...a0 }, toDOM: n => [n.attrs.t, attrs(n), 0] },
     head: { group: 'block', content: 'inline*', defining: true, attrs: { l: { default: 2 }, ...a0 }, toDOM: n => ['h' + n.attrs.l, attrs(n), 0] },
     // words that stand directly in a list item or a quote, with no paragraph around them

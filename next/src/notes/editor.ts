@@ -2,13 +2,15 @@ import { baseKeymap, chainCommands, setBlockType, splitBlockAs, toggleMark } fro
 import { history, redo, undo, undoDepth, redoDepth } from 'prosemirror-history'
 import { InputRule, inputRules } from 'prosemirror-inputrules'
 import { keymap } from 'prosemirror-keymap'
-import { Fragment, Slice, type Node as PM } from 'prosemirror-model'
+import { DOMSerializer, Fragment, Slice, type Node as PM } from 'prosemirror-model'
 import { EditorState, Selection, TextSelection, type Command, type Transaction } from 'prosemirror-state'
-import { canSplit, findWrapping } from 'prosemirror-transform'
+import { canSplit, findWrapping, insertPoint } from 'prosemirror-transform'
 import { EditorView, type NodeView } from 'prosemirror-view'
 import { file } from './db'
 import { read, schema, write } from './html'
+import { link, links, LINK } from './links'
 import { clean, doc } from './plain'
+import { dateChip } from './tpl'
 
 const N = schema.nodes, M = schema.marks
 export type ListKind = 'ul' | 'ol' | 'chk'
@@ -98,48 +100,100 @@ export function now(s: EditorState): Now {
   return r
 }
 
-// A locked part: shown as it is, with its photo or recording from this device
+// Photos and files: the live app's own markup (nedFigure), so it can be read and changed there
+const KIND: Record<string, string> = { img: 'photo', vid: 'video', aud: 'voice note' }
+export const sizeOf = (n: number) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'
+export function figure(id: string, name: string, size: number, type: string): string {
+  const k = /^image\//.test(type) ? 'img' : /^video\//.test(type) ? 'vid' : /^audio\//.test(type) ? 'aud' : 'file', f = document.createElement('figure'), t = document.createElement('i'); t.textContent = name || 'File'
+  for (const [a, v] of [['class', 'natt'], ['contenteditable', 'false'], ['data-kind', k], ['data-file', id], ['data-name', name], ['data-size', String(size)], ['data-type', type]]) f.setAttribute(a, v)
+  f.innerHTML = (k === 'img' ? '<img alt="Photo">' : k === 'vid' ? '<video controls playsinline preload="metadata"></video>' : k === 'aud' ? '<audio controls preload="metadata"></audio>' : `<div class="natt-file" data-act="fopen" role="button" tabindex="0"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-n-file"/></svg><span>${t.innerHTML}<small>${sizeOf(size)} · tap to open</small></span></div>`) + `<button type="button" class="natt-x" data-act="fdel" aria-label="Remove this ${KIND[k] ?? 'file'}">×</button>`
+  return f.outerHTML
+}
+export const insertFigure = (h: string): Command => (s, go) => { // under the line with the cursor, or in its place when that line is empty
+  const { $from } = s.selection; let d = $from.depth; while (d > 0 && $from.node(d - 1).type !== N.doc && $from.node(d - 1).type !== N.sect) d--
+  if (!go) return true
+  const f = N.raw.create({ h }), tr = s.tr
+  if (!d) { const at = insertPoint(tr.doc, s.selection.to, N.raw) ?? tr.doc.content.size; tr.insert(at, [f, N.para.create()]); go(tr.setSelection(Selection.near(tr.doc.resolve(at + 2))).scrollIntoView()); return true }
+  const b = $from.node(d), up = $from.node(d - 1), nx = up.maybeChild($from.index(d - 1) + 1), empty = b.type === N.para && b.attrs.t === 'p' && !b.content.size, a = empty ? $from.before(d) : $from.after(d), P = nx?.type === N.para && nx.attrs.t === 'p'
+  tr.replaceWith(a, $from.after(d), P ? [f] : [f, N.para.create()]); go(tr.setSelection(TextSelection.create(tr.doc, a + 2)).scrollIntoView()); return true
+}
+
+// A locked part: shown as it is, with its photo or recording from this device. A photo, file or drawing can be taken out
+type Act = { gone: (what: string, back: () => void) => void; tap: (e: HTMLElement) => void }
 class Raw implements NodeView {
-  dom: HTMLElement; urls: string[] = []
-  constructor(n: PM, tag: string) {
+  dom: HTMLElement; urls: string[] = []; done = false
+  constructor(n: PM, tag: string, view: EditorView, at: () => number | undefined, on: Act) {
     this.dom = document.createElement(tag); this.dom.className = tag === 'div' ? 'raw' : 'chip'; this.dom.contentEditable = 'false'; this.dom.innerHTML = clean(n.attrs.h)
     this.dom.querySelectorAll('button').forEach(b => b.remove())
     this.dom.querySelectorAll<HTMLElement>('figure.natt[data-file]').forEach(f => void this.fill(f))
+    const f = this.dom.firstElementChild
+    if (tag !== 'div' || this.dom.childElementCount !== 1 || !f?.matches('figure.natt,figure.ndraw')) return
+    const what = f.classList.contains('nink') ? 'handwriting' : f.classList.contains('ndraw') ? 'drawing' : KIND[(f as HTMLElement).dataset.kind ?? ''] ?? 'file', b = document.createElement('button')
+    b.type = 'button'; b.className = 'fdel'; b.textContent = '×'; b.setAttribute('aria-label', `Remove this ${what}`); f.append(b)
+    b.onclick = () => {
+      const p = at(); if (p === undefined) return
+      view.dispatch(view.state.tr.delete(p, p + n.nodeSize)); const now = view.state.doc
+      if (!now.childCount || !now.content.size) view.dispatch(view.state.tr.insert(0, N.para.create()))
+      on.gone(what[0].toUpperCase() + what.slice(1) + ' removed', () => { // straight away: a real Undo. After more writing: back near its place
+        if (view.isDestroyed) return; if (view.state.doc.eq(now)) { undo(view.state, view.dispatch); return }
+        const q = insertPoint(view.state.doc, Math.min(p, view.state.doc.content.size), N.raw) ?? view.state.doc.content.size; view.dispatch(view.state.tr.insert(q, n))
+      })
+    }
+    const o = f.querySelector<HTMLElement>('.natt-file') ?? (f.matches('.ndraw') ? f as HTMLElement : null)
+    if (o) { o.onclick = e => { if (!(e.target as Element).closest('.fdel')) on.tap(o) }; o.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); on.tap(o) } } }
   }
   async fill(f: HTMLElement) {
-    const b = await file(f.dataset.file!).catch(() => undefined), m = f.querySelector<HTMLImageElement | HTMLMediaElement>('img,video,audio')
+    const b = await file(f.dataset.file!).catch(() => undefined), m = f.querySelector<HTMLImageElement | HTMLMediaElement>('img,video,audio'); if (this.done) return
+    f.querySelector('.natt-file svg')?.replaceChildren(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'path'))); f.querySelector('.natt-file svg')?.setAttribute('viewBox', '0 0 24 24'); f.querySelector('.natt-file path')?.setAttribute('d', 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6')
     if (!(b instanceof Blob)) { const p = document.createElement('p'); p.className = 'miss'; p.textContent = 'This file isn’t on this device.'; m?.remove(); f.append(p); return }
     if (m) { const u = URL.createObjectURL(b); this.urls.push(u); m.src = u; if (m instanceof HTMLImageElement) m.alt ||= 'Photo in this note'; else m.controls = true }
   }
-  stopEvent(e: Event) { return !!(e.target as Element).closest?.('audio,video') }
+  stopEvent(e: Event) { return !!(e.target as Element).closest?.('audio,video,button,.natt-file') }
   ignoreMutation() { return true }
-  destroy() { this.urls.forEach(u => URL.revokeObjectURL(u)) }
+  destroy() { this.done = true; this.urls.forEach(u => URL.revokeObjectURL(u)) }
 }
+// What was cut or copied in a note goes back in whole: photos, links and hints would get lost on the way through the clipboard. The number tells that it's still the same
+let copied: Slice | null = null, stamp = '', whole = false
+const out = DOMSerializer.fromSchema(schema)
+const clip = { serializeFragment: (f: Fragment, o?: object) => { const d = out.serializeFragment(f, o) as DocumentFragment; if (d.firstChild?.nodeType === 1) (d.firstChild as Element).setAttribute('data-vn', stamp); return d } } as unknown as DOMSerializer
 
-export function start(host: HTMLElement, html: string, label: string, on: { change: () => void; state: (n: Now) => void; tap: (e: HTMLElement) => void }) {
+export function start(host: HTMLElement, from: string, label: string, on: Act & { change: () => void; state: (n: Now, m: string | null) => void }) {
   const flip = (v: EditorView, li: Element) => { const p = v.posAtDOM(li, 0), $p = v.state.doc.resolve(p); for (let d = $p.depth; d > 0; d--) if ($p.node(d).type === N.item) { const n = $p.node(d); v.dispatch(v.state.tr.setNodeMarkup($p.before(d), null, { a: { ...n.attrs.a, 'data-done': n.attrs.a['data-done'] === '1' ? '0' : '1' } })); return } }
   const tick: Command = (s, go) => { const { $from } = s.selection; for (let d = $from.depth; d > 1; d--) if ($from.node(d).type === N.item && kindOf($from.node(d - 1)) === 'chk') { const n = $from.node(d); go?.(s.tr.setNodeMarkup($from.before(d), null, { a: { ...n.attrs.a, 'data-done': n.attrs.a['data-done'] === '1' ? '0' : '1' } })); return true } return false }
   const starts = (rx: RegExp, c: Command) => new InputRule(rx, (s, _m, a, b) => { let out: Transaction | null = null; const cut = s.tr.delete(a, b), t = s.apply(cut); c(t, x => { x.steps.forEach(z => cut.step(z)); out = cut.setSelection(Selection.near(cut.doc.resolve(x.selection.from))) }); return out })
   const plain = (s: EditorState) => s.selection.$from.parent.type === N.para
-  const view = new EditorView(host, {
-    state: EditorState.create({ doc: read(html), plugins: [
-      history(),
+  let view: EditorView | null = null as EditorView | null
+  const v = view = new EditorView(host, {
+    state: EditorState.create({ doc: read(from), plugins: [
+      history(), links(() => view?.composing ?? false),
       inputRules({ rules: [starts(/^[-*] $/, (s, g) => plain(s) && list('ul')(s, g)), starts(/^1[.)] $/, (s, g) => plain(s) && list('ol')(s, g)), starts(/^\[ ?\] $/, (s, g) => plain(s) && list('chk')(s, g))] }),
       keymap({ 'Mod-z': undo, 'Shift-Mod-z': redo, 'Mod-y': redo, 'Mod-b': mark('b'), 'Mod-i': mark('i'), 'Mod-u': mark('u'), 'Mod-Enter': tick, 'Shift-Enter': soft, Enter: chainCommands(enter, splitPlain), Backspace: back }),
       keymap(baseKeymap),
     ] }),
     attributes: { class: 'ned', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, autocapitalize: 'sentences' },
-    nodeViews: { raw: n => new Raw(n, 'div'), chip: n => new Raw(n, 'span') },
+    nodeViews: { raw: (n, v, at) => new Raw(n, 'div', v, at, on), chip: (n, v, at) => new Raw(n, 'span', v, at, on) },
+    transformCopied: s => { stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); return copied = s }, 
+clipboardSerializer: clip,
+    handlePaste: v => { const mine = whole && copied; whole = false; if (!mine) return false; v.dispatch(v.state.tr.replaceSelection(mine).scrollIntoView().setMeta('paste', true).setMeta(LINK, 'made')); return true },
     handleDOMEvents: {
       mousedown: (v, e) => { const li = (e.target as Element).closest?.('ul.chk > li'); if (li && e.clientX - li.getBoundingClientRect().left < 32) { e.preventDefault(); flip(v, li); return true } return false },
+      blur: v => { flush(v) },
     },
-    handleClick: (_v, _p, e) => { const t = (e.target as Element).closest?.<HTMLElement>('span.ref,span.ent,span.word,span.topic,span.blink'); if (t) { on.tap(t); return true } return false },
+    handleClick: (_v, _p, e) => { const t = (e.target as Element).closest?.<HTMLElement>('span.ref,span.ent,span.amb,span.word,span.topic,span.blink,span.ndt'); if (t) { on.tap(t); return true } return false },
     // pasted text keeps its words, lists and simple formatting, and nothing of the page it came from
-    transformPastedHTML: h => { const b = doc(clean(h)); b.querySelectorAll('svg,img,figure,video,audio,table').forEach(x => x.replaceWith(...x.tagName === 'TABLE' ? [x.textContent ?? ''] : [])); b.querySelectorAll('*').forEach(x => { for (const a of [...x.attributes]) if (!/^data-pm/.test(a.name)) x.removeAttribute(a.name) }); return b.innerHTML },
+    transformPastedHTML: h => { whole = !!stamp && h.includes(`data-vn="${stamp}"`); const b = doc(clean(h)); b.querySelectorAll('svg,img,figure,video,audio,table').forEach(x => x.replaceWith(...x.tagName === 'TABLE' ? [x.textContent ?? ''] : [])); b.querySelectorAll('*').forEach(x => { for (const a of [...x.attributes]) if (!/^data-pm/.test(a.name)) x.removeAttribute(a.name) }); b.querySelectorAll('span,font').forEach(x => { if (!x.attributes.length) x.replaceWith(...x.childNodes) }); return b.innerHTML },
     clipboardParser: { parseSlice: (d: Node) => Slice.maxOpen(read((d as HTMLElement).innerHTML ?? '').content) } as never,
-    dispatchTransaction(tr) { view.updateState(view.state.apply(tr)); on.state(now(view.state)); if (tr.docChanged) on.change() },
+    dispatchTransaction(tr) { v.updateState(v.state.apply(tr)); on.state(now(v.state), v.state.doc.attrs.m); if (tr.docChanged) on.change() },
   })
-  on.state(now(view.state)); (view.dom as HTMLElement & { pm?: EditorView }).pm = view // for the tests
-  return { view, html: () => { const h = write(view.state.doc); return h === '<p><br></p>' ? '' : h }, run: (c: Command) => { c(view.state, view.dispatch, view); view.focus() }, undo, redo, end: () => view.destroy() }
+  // a reference at the very end, with nothing typed after it
+  const flush = (v: EditorView) => { const t = link(v.state, true); if (t) v.dispatch(t.setMeta('addToHistory', false)) }
+  on.state(now(v.state), null); (v.dom as HTMLElement & { pm?: EditorView }).pm = v // for the tests
+  const html = () => { const h = write(v.state.doc); return h === '<p><br></p>' ? '' : h }
+  return { view: v, html, run: (c: Command) => { c(v.state, v.dispatch, v); v.focus() }, undo, redo, end: () => v.destroy(), flush: () => flush(v),
+    // other contents, such as another template, as one step that Undo takes back. m: the name of the template
+    put(h: string, m: string) { const d = read(h), tr = v.state.tr.replaceWith(0, v.state.doc.content.size, d.content).setDocAttribute('m', m); v.dispatch(tr.setSelection(Selection.atStart(tr.doc)).setMeta(LINK, 'off')) },
+    // the date that stands in the note
+    dates(x: number) { const tr = v.state.tr, h = dateChip(x); v.state.doc.descendants((n, p) => { if (n.type === N.chip && /^<span[^>]*\bndt\b/.test(n.attrs.h) && doc(n.attrs.h).textContent !== doc(h).textContent) tr.setNodeMarkup(p, null, { h: n.attrs.h.replace(/>[^<]*<\/span>$/, h.slice(h.indexOf('>'))) }, n.marks) }); if (tr.docChanged) v.dispatch(tr) },
+  }
 }
 const splitPlain: Command = (s, go, v) => { const p = s.selection.$from.parent; return p.type === N.para && Object.keys(p.attrs.a).length ? splitBlockAs(() => ({ type: N.para, attrs: { t: 'p', a: {} } }))(s, go, v) : baseKeymap.Enter(s, go, v) }

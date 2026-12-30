@@ -1,0 +1,10 @@
+.ned .raw figure { position: relative }
+.ned .raw .fdel { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; font-size: 1.375rem; line-height: 1; color: var(--ink); background: color-mix(in srgb, var(--surface) 82%, transparent) }
+.ned .raw figure[data-kind=aud] { padding: 8px 52px 8px 12px }
+.ned .raw .natt-file { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 52px 8px 14px; font-size: .9375rem; cursor: pointer; overflow-wrap: anywhere }
+.ned .raw .natt-file small { display: block; color: var(--muted); font-size: .8125rem }
+.ned .raw figure .natt-file svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+.ned .raw .ndraw-empty { min-height: 120px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .9375rem }
+.ned .raw .miss { padding-right: 52px }
+.ned span.amb { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer } .ned .ndt { cursor: pointer }
+.tplv { min-height: 0; pointer-events: none }
