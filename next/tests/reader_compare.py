@@ -7,11 +7,12 @@ from pair import *
 ONLY, LOOK, CASE = (os.environ.get(k, '') for k in ('ONLY', 'LOOK', 'CASE'))
 BK = [x[0] for x in json.loads((R / 'next/src/gen/app.json').read_text())['books']]
 IL = {'tr': True, 'me': True, 'gr': False, 'side': False}
-HL = {'John 3:16': 'gold', 'John 3:18': 'blue', 'Matthew 17:20': 'green', 'Matthew 17:21': 'pink'}
+HL = {'John 3:16': 'gold', 'John 3:18': 'blue', 'Matthew 17:20': 'green', 'Matthew 17:21': 'pink', 'Numbers 1:8': 'green', 'Numbers 11:9': 'gold'}
 # name: (book, chapter, verse), left, right, what else
 CASES = {
     'kjv': (('John', 3, 16), 'BSB', 'KJV', {}), 'red-hl': (('John', 3, 14), 'BSB', 'WEB', {'hl': HL}),
-    'heads': (('Genesis', 1, 24), 'BSB', 'ASD', {}), 'joined': (('Genesis', 5, 1), 'ASD', 'CEB', {}), 'joined-b': (('Genesis', 10, 1), 'BSB', 'HIL', {}),
+    'heads': (('Genesis', 1, 24), 'BSB', 'ASD', {}), 'joined': (('Genesis', 5, 21), 'ASD', 'CEB', {}), 'joined-left': (('Numbers', 1, 5), 'HIL', 'BSB', {'hl': HL}), 'joined-both': (('Numbers', 11, 7), 'ASD', 'CEB', {'hl': HL}), 'joined-heads': (('Numbers', 7, 11), 'BSB', 'HIL', {}),
+   
     'psalm': (('Psalms', 51, 1), 'ASD', 'KJV', {}), 'ilo': (('1 Chronicles', 6, 76), 'ILO', 'BSB', {}), 'gap': (('Matthew', 17, 19), 'BSB', 'KJV', {'hl': HL}),
     'about': (('Luke', 1, 1), 'BSB', 'KJV', {}), 'small': (('John', 3, 16), 'BSB', 'KJV', {'fs': 14}), 'big': (('John', 3, 16), 'BSB', 'KJV', {'fs': 26}),
     'grk': (('John', 3, 16), 'BSB', 'GRK', {}), 'grk-plain': (('John', 3, 16), 'BSB', 'GRK', {'il': {'tr': False, 'me': False}}), 'grk-all': (('John', 3, 16), 'KJV', 'GRK', {'il': {'gr': True}, 'hl': HL}),
@@ -20,7 +21,7 @@ CASES = {
     'aram': (('Daniel', 2, 4), 'BSB', 'GRK', {}), 'aram-side': (('Daniel', 2, 4), 'BSB', 'GRK', {'il': {'side': True}}), 'aram-side-all': (('Daniel', 2, 4), 'BSB', 'GRK', {'il': {'side': True, 'gr': True}}), 'aram-side-plain': (('Daniel', 2, 4), 'BSB', 'GRK', {'il': {'side': True, 'tr': False, 'me': False}}),
     'aram-only': (('Daniel', 3, 1), 'BSB', 'GRK', {}),
 }
-WIDE = ['kjv', 'heads', 'joined', 'about', 'grk', 'grk-side', 'grk-side-all', 'heb', 'heb-all', 'aram', 'aram-side', 'aram-side-all', 'aram-side-plain']
+WIDE = ['kjv', 'heads', 'joined', 'joined-both', 'about', 'grk', 'grk-side', 'grk-side-all', 'heb', 'heb-all', 'aram', 'aram-side', 'aram-side-all', 'aram-side-plain']
 TURN = []
 LIMIT = .0005 # the edge of a letter here and there
 
@@ -54,6 +55,20 @@ def pictures(b):
             wide = size[0] > 999; clip = (92 if wide else 0, 57, size[0] - (92 if wide else 0), size[1] - 57 - (0 if wide else 72))
             part = compare(f'{n}-{theme}-{size[0]}', A, B, clip)
             if part > LIMIT or abs(off) > 1: bad.append((n, theme, size[0], round(part, 5), off))
+            if n in ('kjv', 'grk'): # a verse is picked; then the bars have slid away (never on a wide screen)
+                for g in (A, B): g.locator('[data-reader] [aria-pressed]' if g is B else '.cmpsc [aria-pressed]').filter(has_text='For God so loved the world').first.click()
+                for g in (A, B): settle(g, 2)
+                part = compare(f'{n}-picked-{theme}-{size[0]}', A, B, (clip[0], 57, clip[2] - (440 if wide else 0), min(380, clip[3] - 160))) if not wide else 0 # v3 opens Study beside the text there
+                if part > LIMIT: bad.append((n, 'picked', theme, size[0], round(part, 5)))
+                if wide: continue
+                A.evaluate("__vbApp.setState({ overlay: null, sel: null, selR: null })"); B.get_by_role('toolbar').get_by_role('button', name='Close').click()
+                for g in (A, B): settle(g, 2)
+                for _ in range(4):
+                    for g in (A, B): g.evaluate("() => { document.activeElement.blur(); const s = document.querySelector('.cmpsc') || document.querySelector('[data-reader]'); s.dispatchEvent(new WheelEvent('wheel', { bubbles: true })); s.scrollTop += 30; }"); g.clock.run_for(200); g.wait_for_timeout(60)
+                for g in (A, B): settle(g, 2)
+                sel = '[data-v="17"]:not([data-i])'; y = A.evaluate(FRAC, [sel, None]); B.evaluate(FRAC, [v.replace('-16', '-17'), y]); settle(A); settle(B)
+                part = compare(f'{n}-slim-{theme}-{size[0]}', A, B, (0, 0, size[0], size[1] - 72))
+                if part > LIMIT: bad.append((n, 'slim', theme, size[0], round(part, 5)))
         c1.close(); c2.close()
     print('pictures that differ:', bad or 'none'); return bad
 
@@ -111,7 +126,7 @@ def functions(b):
     g.locator('#v999-16 [data-x]').click(); g.get_by_role('heading', name=re.compile('^Cross-references')).wait_for(); g.locator('dialog .card').first.click(); g.wait_for_timeout(1500); assert not g.evaluate(TOP)[0].startswith('v999') and g.locator('[data-cmpver]').count(); c.close(); print('ok verses')
 
     # --- joined verses are one row, and a mark on a verse without words of its own shows on its passage
-    c, g = start(('Genesis', 5, 1), 'ASD', 'CEB', {'hl': {'Genesis 5:2': 'green'}}); assert g.evaluate("getComputedStyle(document.getElementById('v4-1')).backgroundColor") == 'rgb(217, 240, 220)', bg; assert re.match('1–2', g.locator('#v4-1').inner_text()); c.close(); print('ok joined')
+    c, g = start(('Numbers', 11, 8), 'ASD', 'CEB', {'hl': {'Numbers 11:9': 'green'}}); assert g.evaluate("getComputedStyle(document.getElementById('v127-8')).backgroundColor") == 'rgb(217, 240, 220)' and re.match('8–9', g.locator('#v127-8').inner_text()); c.close(); print('ok joined')
 
     # --- on and on in both directions; the bars slide away without moving the words, and come back
     for b2, at in (('KJV', ('John', 20, 1)), ('GRK', ('Malachi', 4, 1))):
