@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     for k in ('Bibles', 'Commentaries', 'Dictionaries', 'Classics'):
         h.get_by_role('button', name=k, exact=True).click(); h.wait_for_timeout(150); got = h.evaluate("() => [...document.querySelectorAll('main li button')].map(b => b.querySelector('span:not(.cov):not(.cov *)').textContent)"); assert sorted(got) == sorted(x[1] for x in L if x[2] == k and x[0] not in out), (k, got)
     h.get_by_role('button', name='All', exact=True).click(); f = h.get_by_label('Search your library')
-    f.fill('josephus'); h.wait_for_function("() => document.querySelectorAll('main li').length === 2"); f.fill('concordance'); h.get_by_text('Not in this trial yet').wait_for(); f.fill('zzz'); h.get_by_text('Nothing here matches').wait_for(); f.fill('')
+    f.fill('josephus'); h.wait_for_function("() => document.querySelectorAll('main li').length === 2"); f.fill('encyclopedia'); h.get_by_text('Not in this trial yet').wait_for(); f.fill('zzz'); h.get_by_text('Nothing here matches').wait_for(); f.fill('')
     h.get_by_role('button', name='List view').click(); h.get_by_role('button', name=re.compile('^Calvin')).first.click(); h.locator('dialog').get_by_text('John Calvin on 48 books').wait_for(); h.locator('dialog').get_by_text('Christian Classics Ethereal Library').wait_for(); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached'); h.get_by_role('button', name='Cover view').click(); print('ok the shelf', len(L))
 
     # --- commentaries: the same words, and the same links to the same verses. The data has a few links to verses that don't exist (John 2:42 for the words "ch. ii. 24", Jude 4:4 for Jud 4:4, which is Judges)

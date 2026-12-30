@@ -2,7 +2,7 @@
 name: Verbo trial
 on:
   push:
-    branches: [next]
+    branches: [next, study-pages]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, carry over, stripes, library, search, search same, study, maps, audio, memorize, books]
+        part: [reader, notes, notes files, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, people, things, words, charts]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
@@ -30,6 +30,10 @@ jobs:
           - { part: audio, run: python3 -u next/tests/audio.py }
           - { part: memorize, run: python3 -u next/tests/mem.py }
           - { part: books, run: python3 -u next/tests/books.py }
+          - { part: people, run: python3 -u next/tests/who.py }
+          - { part: things, run: python3 -u next/tests/things.py }
+          - { part: words, run: python3 -u next/tests/words.py }
+          - { part: charts, run: python3 -u next/tests/charts.py }
     steps:
       - uses: actions/checkout@v4
         with:

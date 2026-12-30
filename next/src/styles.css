@@ -70,3 +70,6 @@ dialog.sheet.out::backdrop { opacity: 0; transition: opacity .24s }
 @keyframes up { from { transform: translateY(100%) } }
 @keyframes fade { from { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; transition: none !important } }
+
+/* the magnifier in every search box, in a grey that can be seen in every theme */
+input[type='search'] { padding-left: 42px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858580' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 14px center; background-size: 19px; }
