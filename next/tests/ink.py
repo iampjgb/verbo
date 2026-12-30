@@ -104,6 +104,7 @@ with sync_playwright() as pw:
     ids = re.findall(r'class="ndraw" contenteditable="false" data-file="(nf[a-z0-9]+)"', rows(h)['ink1']['n']['html']); assert len(ids) == 2, ids
     new = [x for x in ids if x != 'nfdraw77'][0]; assert h.evaluate(FILE, new)['strokes'], 'a new drawing is kept in the note'
     print('draws', flush=True)
+    h.get_by_role('button', name='Back to Journal').click(); h.wait_for_selector('.ned', state='detached'); h.get_by_role('heading', name='Journal').wait_for()
     out = give(h, 'trial.json'); t.close()
 
     # --- back in the live app: every stroke and the drawings are there
