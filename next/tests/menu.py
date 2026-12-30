@@ -22,15 +22,19 @@ def pair(b, theme='eink', size=(390, 844), **k):
             g.add_init_script("if (!localStorage.getItem('verbo-read')) { const S = (k, v) => localStorage.setItem(k, typeof v == 'string' ? v : JSON.stringify(v)); S('verbo-eink', '1'); S('verbo-welcomed', '1'); S('verbo-me', { skip: 1 }); S('verbo-swtip', 1); S('verbo-theme', '%s'); S('verbo-read', { book: 'John', ch: 3, v: 16, hl: { 'John 3:16': 'gold' } }); }" % theme)
             g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady')
         else:
-            g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', { theme: '%s' }); S('vnext-place', { b: 42, c: 3, v: 16 }); S('vnext-hl', { 'John 3:16': 'gold' }); S('vnext-live.verbo-swtip', 1); }" % theme)
+            g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', { theme: '%s' }); S('vnext-place', { b: 42, c: 3, v: 16 }); S('vnext-hl', { 'John 3:16': 'gold' }); }" % theme)
             g.goto(NEXT)
-            try: g.wait_for_selector('#menu .vhtml', state='attached', timeout=6000)
-            except Exception: print('NOT UP', g.evaluate("document.body.innerHTML.slice(0, 300) + ' | ' + (document.querySelector('#menu')?.shadowRoot?.innerHTML || '').replace(/<style>[^]*?<.style>/, '').slice(0, 900)")); [print('ERROR', e) for e in page_errors]; [print('CSP', e) for e in csp_hits]; raise
+            g._trial = True
+            try: g.wait_for_selector('button[aria-label="Open menu"]', timeout=9000)
+            except Exception: print('NOT UP', g.evaluate("document.body.innerHTML.slice(0, 900)")); [print('ERROR', e) for e in page_errors]; [print('CSP', e) for e in csp_hits]; raise
         g.wait_for_timeout(1200); out.append((c, g))
     return out
-def row(g, name): g.get_by_role('button', name='Open menu').first.click(); g.wait_for_selector('.drawer'); settle(g); g.locator('.drawer .mi, .drawer button').filter(has_text=re.compile('^\\s*' + name)).first.click(); settle(g)
+# the live app's classes, and what marks the same part in the trial
+SAME = {'.drawer': '[data-drawer]', '.sheet': '[data-low]', '.page': '[data-page]', '.sbody': '[data-body]', '.pbody': '[data-body]', '.rpl-row': '[data-page] button[data-plan]', '.rpl-top': '[data-open-plan]', '.plb input': '[data-low] input[type=text]', '.plb button.plo': '[data-add]', '.abv, .offss, .abnm, .wn-d': '[data-own]'}
+def S(g, sel): return SAME.get(sel, sel) if getattr(g, '_trial', 0) else sel
+def row(g, name): g.get_by_role('button', name='Open menu').first.click(); g.wait_for_selector(S(g, '.drawer')); settle(g); g.locator(S(g, '.drawer') + ' button').filter(has_text=re.compile('^\\s*' + name)).first.click(); settle(g)
 def settle(g): g.clock.run_for(900); g.wait_for_timeout(500)
-def shot(g, sel): return Image.open(io.BytesIO((g.locator(sel).last if sel else g).screenshot(animations='disabled'))).convert('RGB')
+def shot(g, sel): return Image.open(io.BytesIO((g.locator(S(g, sel)).last if sel else g).screenshot(animations='disabled'))).convert('RGB')
 def compare(name, A, B, sel, most=.0):
     a, b_ = shot(A, sel), shot(B, sel); w, h = max(a.width, b_.width), max(a.height, b_.height); n = Image.new('RGB', (w * 2 + 10, h), 'red'); n.paste(a, (0, 0)); n.paste(b_, (w + 10, 0)); n.save(OUT / (name + '.png'))
     if a.size != b_.size: print('DIFF', name, 'size', a.size, b_.size); return 1.
@@ -39,28 +43,28 @@ def compare(name, A, B, sel, most=.0):
     d = ImageChops.difference(a, b_).convert('L').point(lambda v: 255 if v > 24 else 0); part = sum(1 for v in d.getdata() if v) / (w * h); box = d.getbbox(); print('same' if part <= most else 'DIFF', name, f'{part:.5f}', box or ''); return part
 
 # What is right to differ: the version, what the last version brought, and how much this phone has saved
-def norm(g): g.locator('.abv, .offss, .abnm, .wn-d').evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })")
+def norm(g): g.locator(S(g, '.abv, .offss, .abnm, .wn-d')).evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })")
 def quiet(g): # the first word about offline use comes and goes
     for i in range(12):
         if i > 3 and not g.locator('[role=status]').filter(has_text='offline.').locator('visible=true').count(): break
         g.clock.run_for(1500); g.wait_for_timeout(120)
 def tap(g, name, n=-1, exact=False):
-    l = g.locator('.drawer, .sheet, .page, .updbar, [role=dialog]').locator('visible=true').get_by_role('button', name=name if exact else re.compile(name), exact=exact).locator('visible=true'); l.nth(n if n >= 0 else l.count() - 1).click(); settle(g)
-def end(g, sel='.sbody'): g.locator(sel).last.evaluate('e => { e.scrollTop = 1e6; }'); settle(g)
-def up(g, sel, y): g.locator(sel).last.evaluate('(e, y) => { e.scrollTop = y; }', y); settle(g)
+    l = g.locator(', '.join(S(g, x) for x in ('.drawer', '.sheet', '.page', '.updbar', '[role=dialog]'))).locator('visible=true').get_by_role('button', name=name if exact else re.compile(name), exact=exact).locator('visible=true'); l.nth(n if n >= 0 else l.count() - 1).click(); settle(g)
+def end(g, sel='.sbody'): g.locator(S(g, sel)).last.evaluate('e => { e.scrollTop = 1e6; }'); settle(g)
+def up(g, sel, y): g.locator(S(g, sel)).last.evaluate('(e, y) => { e.scrollTop = y; }', y); settle(g)
 
 PAGES = [ # name, how to get there from Home, what is looked at
     ('menu', None, '.drawer'), ('settings', 'Settings', '.sheet'), ('plans', 'Reading plans', '.page'), ('calendar', 'Calendar', '.page'), ('offline', 'Offline and backup', '.page'), ('about', 'About and sources', '.page'), ('details', 'Your details', '.sheet'), ('reminder', 'Daily reminder', '.sheet'), ('share', 'Share Verbo', '.page'), ('tour', 'Quick tour', '[role=dialog]'),
 ]
 # Longer ways through the pages: from the menu's row, then (what is done, the picture's name, what is looked at)
 WAYS = {
-    'settings': ('Settings', [(lambda g: g.locator('.sheet [role=switch]').first.click(), 'auto', '.sheet'), (lambda g: g.locator('.sheet [role=switch]').first.click(), None, None), (lambda g: up(g, '.sbody', 420), 'middle', '.sheet'), (lambda g: end(g), 'end', '.sheet'),
+    'settings': ('Settings', [(lambda g: g.locator(S(g, '.sheet') + ' [role=switch]').first.click(), 'auto', '.sheet'), (lambda g: g.locator(S(g, '.sheet') + ' [role=switch]').first.click(), None, None), (lambda g: up(g, '.sbody', 420), 'middle', '.sheet'), (lambda g: end(g), 'end', '.sheet'),
         (lambda g: (up(g, '.sbody', 0), tap(g, '^Basic or Pro')), 'study', '.sheet'), (lambda g: tap(g, '^Basic'), 'basic', '.sheet'), (lambda g: tap(g, '^Whole chapter'), 'chapter', '.sheet'), (lambda g: end(g), 'studyend', '.sheet'), (lambda g: (up(g, '.sbody', 0), tap(g, '^This verse'), tap(g, 'Choose commentaries')), 'comms', '.sheet')]),
-    'plans': ('Reading plans', [(lambda g: g.locator('.page .rpl-row').nth(1).click(), 'ready', '[role=dialog]'), (lambda g: tap(g, '^Start today'), 'started', '.page'), (lambda g: tap(g, 'Mark read'), 'read', '.page'), (lambda g: g.go_back(), None, None), (lambda g: tap(g, 'Change$'), 'remind', '[role=dialog]'), (lambda g: g.go_back(), None, None),
-        (lambda g: g.locator('.rpl-top').first.click(), 'open', '[role=dialog]'), (lambda g: tap(g, 'Show all'), 'all', '[role=dialog]'), (lambda g: g.locator('[role=dialog]').last.get_by_role('button', name=re.compile('Edit or delete')).first.click(), 'edit', '[role=dialog]')]),
-    'own': ('Reading plans', [(lambda g: tap(g, 'Make your own'), 'form', '.sheet'), (lambda g: (g.locator('.plb input').first.fill('Morning psalms'), settle(g)), None, None), (lambda g: g.locator('.plb button.plo').first.click(), 'books', '.sheet')]),
+    'plans': ('Reading plans', [(lambda g: g.locator(S(g, '.rpl-row')).nth(0 if getattr(g, '_trial', 0) else 1).click(), 'ready', '[role=dialog]'), (lambda g: tap(g, '^Start today'), 'started', '.page'), (lambda g: tap(g, 'Mark read'), 'read', '.page'), (lambda g: g.go_back(), None, None), (lambda g: tap(g, 'Change$'), 'remind', '[role=dialog]'), (lambda g: g.go_back(), None, None),
+        (lambda g: g.locator(S(g, '.rpl-top')).first.click(), 'open', '[role=dialog]'), (lambda g: tap(g, 'Show all'), 'all', '[role=dialog]'), (lambda g: g.locator('[role=dialog]').last.get_by_role('button', name=re.compile('Edit or delete')).first.click(), 'edit', '[role=dialog]')]),
+    'own': ('Reading plans', [(lambda g: tap(g, 'Make your own'), 'form', '.sheet'), (lambda g: (g.locator(S(g, '.plb input')).first.fill('Morning psalms'), settle(g)), None, None), (lambda g: g.locator(S(g, '.plb button.plo')).first.click(), 'books', '.sheet')]),
     'calendar': ('Calendar', [(lambda g: tap(g, 'Month before'), 'november', '.page')]),
-    'offline': ('Offline and backup', [(lambda g: end(g, '.pbody'), 'end', '.page'), (lambda g: tap(g, 'Erase Verbo'), 'erase', '.sheet'), (lambda g: tap(g, 'without a new backup|Go on'), 'erase2', '.sheet'), (lambda g: tap(g, 'Cancel', exact=True), None, None), (lambda g: g.locator('.pbody').get_by_text(re.compile('passphrase|Protect your backups|Lock', re.I)).first.click(), 'lock', '.sheet')]),
+    'offline': ('Offline and backup', [(lambda g: end(g, '.pbody'), 'end', '.page'), (lambda g: tap(g, 'Erase Verbo'), 'erase', '.sheet'), (lambda g: tap(g, 'without a new backup|Go on'), 'erase2', '.sheet'), (lambda g: tap(g, 'Cancel', exact=True), None, None), (lambda g: g.locator(S(g, '.pbody')).get_by_text(re.compile('passphrase|Protect your backups|Lock', re.I)).first.click(), 'lock', '.sheet')]),
     'about': ('About and sources', [(lambda g: end(g, '.pbody'), 'end', '.page'), (lambda g: (up(g, '.pbody', 0), tap(g, '^Privacy')), 'privacy', '.page'), (lambda g: end(g, '.pbody'), 'privacyend', '.page')]),
     'tour': ('Quick tour', [(lambda g: tap(g, '^Next'), 'two', '[role=dialog]'), (lambda g: tap(g, '^Next'), 'three', '[role=dialog]')]),
     'share': ('Share Verbo', [(lambda g: end(g, '.pbody'), 'end', '.page')]),

@@ -5,7 +5,7 @@ import { Themes } from './Settings'
 
 export function Drawer({ close }: On) {
   return (
-    <nav aria-label="Menu" className="pointer-events-auto absolute inset-y-0 left-0 z-60 flex w-[300px] animate-[left_.32s_cubic-bezier(.32,.72,0,1)] flex-col rounded-r-[24px] bg-surface shadow-2 tl:w-[min(350px,92%)] txl:w-[min(350px,92%)]">
+    <nav aria-label="Menu" data-drawer className="pointer-events-auto absolute inset-y-0 left-0 z-60 flex w-[300px] animate-[left_.32s_cubic-bezier(.32,.72,0,1)] flex-col rounded-r-[24px] bg-surface shadow-2 tl:w-[min(350px,92%)] txl:w-[min(350px,92%)]">
       <div className="flex items-center gap-[12px] pt-[18px] pr-[12px] pb-[14px] pl-[20px]">
         <span className="flex h-[40px] w-[40px] items-center justify-center rounded-[10px] bg-primary font-serif text-[calc(22px*var(--tb))] font-semibold text-on-primary">V</span>
         <span className="flex-1"><span className="block font-serif text-[1.25rem] font-semibold">Verbo</span><span className="text-[.8125rem] text-muted">Works offline</span></span>
