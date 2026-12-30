@@ -24,8 +24,8 @@ def live_page(b, mb, book, ch): # the live app's own Margin Bible: its record fo
 
 def trial(b, place, mb=None, theme='eink'):
     c = b.new_context(**OPT); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
-    g.goto(NEXT); g.evaluate("([p, mb, th]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); const q = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...q, theme: th, ver: 'BSB' })); if (mb) localStorage.setItem('vnext-mb', JSON.stringify(mb)); }", [place, mb, theme])
-    g.goto(NEXT + '#margin'); g.reload() # loaded again, straight on the Margin Bible: the trial reads its settings when it starts, and the reader would move the place as it scrolls
+    g.goto(URL + 'licences.txt'); g.evaluate("([p, mb, th]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); const q = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...q, theme: th, ver: 'BSB' })); if (mb) localStorage.setItem('vnext-mb', JSON.stringify(mb)); }", [place, mb, theme])
+    g.goto(NEXT + '#margin') # straight on the Margin Bible, with its settings set before the trial starts: the reader would move the place as it scrolls
     g.get_by_role('dialog', name='Margin Bible').wait_for(); g.locator('section[data-page]').first.wait_for()
     return c, g
 
