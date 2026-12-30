@@ -13,7 +13,7 @@ export function verseOfDay() {
   return { b: BOOKS.findIndex(x => x[0] === n), c, v, ref: `${n} ${c}:${v}` }
 }
 export const wordOfDay = () => { const [id, say, means, word, text] = pick(today.wotd as string[][], dayNo()); return { id, say, means, word, text, lang: id[0] === 'H' ? 'Hebrew' : 'Greek' } }
-export const personOfDay = () => { const [name, count, who, face] = pick(today.people as [string, number, string, string][], dayNo() * 37); return { name, count, who, face } }
+export const personOfDay = () => { const [name, count, who, face, id] = pick(today.people as [string, number, string, string, string][], dayNo() * 37); return { name, count, who, face, id } }
 
 export const greeting = (h = new Date().getHours()) => h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 export const dateLine = (t = new Date()) => `${t.toLocaleDateString('en-US', { weekday: 'long' })}, ${t.getDate()} ${t.toLocaleDateString('en-US', { month: 'long' })}`

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     g.evaluate('__vbApp.stLoad()')
     g.wait_for_function("__vbApp._fx && (__vbApp.hmPerson(), __vbApp._hmPpl && __vbApp._hmPpl.length > 5)", timeout=60000)
     g.wait_for_timeout(4000)
-    L = g.evaluate("""() => { const l = window.__lists, ppl = __vbApp._hmPpl.map(f => { let w = ''; try { w = f.who || ''; } catch (e) {} const n = +String(f.id).replace(/\\D/g, ''); return [f.name.replace(/\\s*\\(.*\\)\\s*$/, ''), f.count, w, l.face(n) || '']; });
+    L = g.evaluate("""() => { const l = window.__lists, ppl = __vbApp._hmPpl.map(f => { let w = ''; try { w = f.who || ''; } catch (e) {} const n = +String(f.id).replace(/\\D/g, ''); return [f.name.replace(/\\s*\\(.*\\)\\s*$/, ''), f.count, w, l.face(n) || '', String(f.id)]; });
       return { app: { books: l.books, themes: l.themes, red: l.red, hl: l.hl, dots: l.dots, tl: l.tl, bkn: l.bkn, abbr: l.abbr }, today: { votd: l.votd, wotd: l.wotd, people: ppl } }; }""")
     for k, v in L.items():
         (out / f'{k}.json').write_text(json.dumps(v, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')

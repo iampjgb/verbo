@@ -110,7 +110,7 @@ function Commentary({ b, c, v, E }: { b: number; c: number; v: number; E: Ents |
     {!R ? <Wait f={f} what={C.name} /> : !L.length ? <Msg>{C.name} has no note on this verse.</Msg>
       : C.id === 'otn' ? <Plain l={L} E={E} b={b} c={c} />
         : L.map((x, i) => <Entry key={`${C.id}${c}:${v}${i}`} x={x} head={`${BOOKS[b][0]} ${c}:${x.a}${x.z > x.a ? `–${x.z}` : ''}`} E={E} rich={C.id !== 'mh' && C.id !== 'sco'} />)}
-    <button type="button" className="btn mt-1 w-full border border-control bg-surface" onClick={() => push(`library/book/cm-${C.id}-${b}/${c}`)}>Open {C.name}</button>
+    <button type="button" className="btn mt-1 w-full border border-control bg-surface" onClick={() => push(`library/cm/${C.id}/${b}/${c}${v ? '/' + v : ''}`)}>Open {C.name}</button>
     <Credit>{C.full}, by {C.by}.{C.id === 'otn' ? ' Adapted, CC BY-SA 4.0.' : ' Public domain.'}</Credit>
   </>
 }

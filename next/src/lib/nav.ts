@@ -1,11 +1,14 @@
 import { useSyncExternalStore } from 'react'
 
-// Pages are addresses after the #, so the phone's own Back works: library/book/cm-mhc-42/3
+// Pages are addresses after the #, so the phone's own Back works: library/cm/mhc/42/3/16
 const subs = new Set<() => void>(), tell = () => subs.forEach(f => f()), sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 addEventListener('popstate', () => { peeks = []; tell() })
 export const usePath = () => useSyncExternalStore(sub, () => decodeURIComponent(location.hash.slice(1)))
 export function push(path: string, quiet = false) { history.pushState({ in: 1 }, '', path ? '#' + path : location.pathname); if (quiet) tell(); else dispatchEvent(new PopStateEvent('popstate')) }
 export function back(to: string) { if (history.state?.in) history.back(); else { history.replaceState(null, '', to ? '#' + to : location.pathname); dispatchEvent(new PopStateEvent('popstate')) } }
+
+// Home's Devotion row asks the Journal to go straight to today's devotion
+export const wish = { devotion: false }
 
 // The one small drawer of the app. Lists open it first, never a page. What it shows can open another one on top; back() of the drawer returns
 export type At =

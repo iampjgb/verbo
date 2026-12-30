@@ -2,7 +2,7 @@ import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState 
 import type { Go } from '../App'
 import { BOOKS, bookName, quote, textFile, verses, type Text } from '../lib/bible'
 import { useData, want } from '../lib/data'
-import { back, push, usePath } from '../lib/nav'
+import { back, push, usePath, wish } from '../lib/nav'
 import { get, put, saveFailed, useStore } from '../lib/store'
 import { verseOfDay } from '../lib/today'
 import { Icon } from '../ui/Icon'
@@ -35,6 +35,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
     await want(textFile(ver, V.b)); const n = fresh({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'dev', ref: V.ref, book: BOOKS[V.b][0], quote: verses(ver, V.b, V.c)?.[V.v - 1] ?? '', method: tp.name, createdAt: Date.now(), ...here })
     n.html = M.withTpl('', tp, n, tpls).html; setPick(false); open(n.id, n)
   }
+  useEffect(() => { if (rows && wish.devotion) { wish.devotion = false; if (now) open(now.id); else void devotion() } }, [rows])
   return (
     <div className="absolute inset-0 lg:flex">
       <div className={`absolute inset-0 overflow-y-auto lg:relative lg:inset-auto lg:block lg:w-105 lg:flex-none ${id ? 'hidden' : ''}`} key={at}>

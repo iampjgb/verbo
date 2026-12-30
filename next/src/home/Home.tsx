@@ -6,9 +6,10 @@ import { put, useStore } from '../lib/store'
 import { PLANS, dateLine, greeting, iso, personOfDay, planKey, planToday, verseOfDay, wordOfDay } from '../lib/today'
 import { Icon, type IconName } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
+import { peek } from '../lib/nav'
 import { copy, share, soon, toast } from '../ui/toast'
 
-export function Home({ go, read, about }: { go: Go; read: () => void; about: () => void }) {
+export function Home({ go, read, write, about }: { go: Go; read: () => void; write: () => void; about: () => void }) {
   return (
     <div className="absolute inset-0 overflow-y-auto">
       <div className="mx-auto flex max-w-135 flex-col gap-4 px-5 pt-[calc(8px+env(safe-area-inset-top))] pb-6 lg:max-w-260">
@@ -17,7 +18,7 @@ export function Home({ go, read, about }: { go: Go; read: () => void; about: () 
           <button type="button" onClick={about} className="mt-1 min-h-11 rounded-full px-1"><span className="rounded-full border border-control px-3 py-1.5 text-[.8125rem] font-semibold">Trial</span></button>
         </header>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-          <div className="flex flex-col gap-4"><Continue read={read} go={go} /><Today go={go} /></div>
+          <div className="flex flex-col gap-4"><Continue read={read} go={go} /><Today go={go} write={write} /></div>
           <Explore />
         </div>
       </div>
@@ -47,7 +48,7 @@ function Continue({ read, go }: { read: () => void; go: Go }) {
   )
 }
 
-function Today({ go }: { go: Go }) {
+function Today({ go, write }: { go: Go; write: () => void }) {
   const V = verseOfDay(), t = useData<Text>(textFile('BSB', V.b))?.[V.c]?.[V.v - 1], plan = useStore('plan'), P = planToday(plan), [pick, setPick] = useState(false)
   const full = t ? `${quote(t)}\n${V.ref} (BSB)` : ''
   return (
@@ -60,7 +61,7 @@ function Today({ go }: { go: Go }) {
         <div className="flex min-h-11 items-center justify-between text-[.875rem] font-semibold"><span>{V.ref}</span><span className="flex"><button type="button" className="icb" aria-label="Copy the verse" disabled={!t} onClick={() => copy(full)}><Icon n="copy" size={20} /></button><button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => share(full)}><Icon n="share" size={20} /></button></span></div>
       </div>
       <div className="card flex flex-col py-1.5">
-        <Row icon="devotion" title={`Devotion · ${V.ref}`} text="Not in this trial yet" onClick={() => soon('Devotion')} />
+        <Row icon="devotion" title={`Devotion · ${V.ref}`} text="Write about today’s verse" onClick={write} />
         <Row icon="bulb" title="Memorize" text="Not in this trial yet" onClick={() => soon('Memorize')} />
         <Row icon="plan" title={P ? P.def.name : 'Reading plan'} text={P ? `${Object.keys(plan!.read).length} of ${P.def.days.flat().length} chapters read` : 'Choose a plan'} onClick={() => setPick(true)} />
       </div>
@@ -99,9 +100,9 @@ function Explore() {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="font-serif text-[1.1875rem] font-semibold">Explore</h2>
-      <Feature kind="Person of the day" title={p.name} text={p.who} foot={`${p.count} verses`} onClick={() => soon('The person page')} sky="linear-gradient(160deg,#4f7fae,#b9d0dd)" hills={['#6f9677', '#33573f']}
+      <Feature kind="Person of the day" title={p.name} text={p.who} foot={`${p.count} verses`} onClick={() => peek({ kind: 'person', id: p.id })} sky="linear-gradient(160deg,#4f7fae,#b9d0dd)" hills={['#6f9677', '#33573f']}
         mark={p.face ? <img src={V3 + p.face} alt="" className="h-19 w-19 rounded-full object-cover shadow-[0_0_0_3px_var(--surface)]" /> : <b className="flex h-19 w-19 items-center justify-center rounded-full bg-surface font-serif text-[1.75rem]">{p.name[0]}</b>} />
-      <Feature kind="Word of the day" title={`${w.say} · ${w.means}`} text={w.text} foot={w.lang} onClick={() => soon('Word study')} sky="linear-gradient(160deg,#6d4f8f,#e3c9d6)" hills={['#a9788f', '#5d3550']}
+      <Feature kind="Word of the day" title={`${w.say} · ${w.means}`} text={w.text} foot={w.lang} onClick={() => peek({ kind: 'word', id: w.id })} sky="linear-gradient(160deg,#6d4f8f,#e3c9d6)" hills={['#a9788f', '#5d3550']}
         mark={<b lang={w.lang === 'Hebrew' ? 'he' : 'el'} className="flex h-14.5 min-w-14.5 items-center justify-center rounded-full bg-[#fffdf8] px-1.5 font-serif text-[1.0625rem] text-[#2b2a33] shadow-2">{w.word}</b>} />
     </section>
   )

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { Home } from './home/Home'
-import { back, push, usePath, usePeek } from './lib/nav'
+import { back, push, usePath, usePeek, wish } from './lib/nav'
 import { put, useStore, type Place } from './lib/store'
 import { Journal } from './notes/Journal'
 import { fresh, type Note } from './notes/db'
@@ -32,7 +32,7 @@ export function App({ dress }: { dress: () => void }) {
   const noteOn = useCallback((x: Partial<Note>) => { const n = fresh(x); openNote(n.id, n) }, [openNote])
   return (
     <div className="relative flex h-full flex-col lg:flex-row-reverse">
-      <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}>{tab === 3 ? <Search go={go} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => open(1)} about={() => setAbout(true)} />}</Suspense></main>
+      <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}>{tab === 3 ? <Search go={go} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => open(1)} write={() => { wish.devotion = true; open(4) }} about={() => setAbout(true)} />}</Suspense></main>
       <nav aria-label="Main" className={`relative z-30 flex-none ${(id && tab === 4) || (tab === 2 && path.startsWith('library/')) ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
         {TABS.map(([t, ic], i) => (
           <button key={t} type="button" aria-label={t} aria-current={i === tab ? 'page' : undefined} onClick={() => open(i)}

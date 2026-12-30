@@ -1,3 +1,4 @@
+import { peek as openPeek } from '../lib/nav'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { CHAPTERS, bookName, chapterAt, textFile } from '../lib/bible'
@@ -126,6 +127,7 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
       <div data-bars={bars ? 'on' : 'off'} className={`absolute inset-x-0 top-0 z-6 flex items-center gap-1 bg-bg px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5 transition-transform duration-240 ease-out ${bars ? '' : '-translate-y-full'}`}>
         <button type="button" aria-label={`${bookName(b, prefs.ver)} ${c}, go to a chapter`} onClick={() => setSheet('passage')} className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-chip px-3 font-serif text-[1rem] lg:mx-auto lg:max-w-140 font-semibold"><span className="truncate">{bookName(b, prefs.ver)}</span>{' '}<span>{c}</span></button>
         <button type="button" aria-label={`${prefs.ver}, change Bible version`} onClick={() => setSheet('version')} className="mx-0.5 h-11 flex-none rounded-full border border-line bg-surface px-3 text-[.8125rem] font-bold">{prefs.ver}</button>
+        <button type="button" className="icb" aria-label="Study this chapter" onClick={() => openPeek({ kind: 'study', b, c })}><Icon n="study" /></button>
         <button type="button" className="icb" aria-label="Reading options" onClick={() => setSheet('options')}><Icon n="options" /></button>
       </div>
       <div ref={sc} className="absolute inset-0 touch-pan-y overflow-x-hidden overflow-y-auto [overflow-anchor:none]" data-reader tabIndex={-1} onClick={act} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).dataset.go) { e.preventDefault(); act(e) } }}>
