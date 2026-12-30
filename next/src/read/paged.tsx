@@ -32,7 +32,7 @@ function through(e: Element, y: number, tight: Tight): number {
 // the bottom of the line that y goes through, or 0
 function crossing(e: Element, y: number): number {
   let low = 0; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange()
-  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top < y - 1.5 && r.bottom > y + 1.5) low = Math.max(low, r.bottom) }
+  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top + r.height * .18 < y - 1 && r.bottom - r.height * .18 > y + 1) low = Math.max(low, r.bottom) }
   return low
 }
 // where a column begins on a page that starts at y: a line that y goes through was whole on the page before
@@ -79,7 +79,7 @@ export function usePaged({ E, inset, still }: {
   inset: number // how much of the top is under a bar, the same as top of useEndless
   still: () => boolean // false while something is open over the page. A picked verse and an open drawer are known here
 }) {
-  const { sc, body, mark, aiming, list } = E, top = useRef(inset), quiet = useRef(false), held = useRef<ReturnType<typeof mark>>(null), shape = useRef<Shape>({ x: 0, top: [0, 0], end: [0, 0] }), end = useRef(0), over = useRef(still), at = useRef(list)
+  const { sc, body, mark, aiming, hold, list } = E, top = useRef(inset), quiet = useRef(false), held = useRef<ReturnType<typeof mark>>(null), shape = useRef<Shape>({ x: 0, top: [0, 0], end: [0, 0] }), end = useRef(0), over = useRef(still), at = useRef(list)
   top.current = inset; over.current = still; at.current = list
   const grids = useRef(new WeakMap<Element, { sig: string; y: number[] }>())
 
@@ -121,12 +121,13 @@ export function usePaged({ E, inset, still }: {
   // after every redraw, new size, new font, and when anything else moved the page: back to its place, at a whole line
   const settle = useCallback(() => {
     const s = sc.current; if (!s?.clientHeight || !body.current?.firstElementChild || quiet.current) return
+    if (aiming()) hold() // the verse that was opened comes first: text, words or a font may have moved it since
     const a = held.current, e = a && document.getElementById(a.id), y = T(); let to_ = y
     if (!aiming() && a && e) { const d = e.getBoundingClientRect().top - (s.getBoundingClientRect().top + top.current) - a.y; if (Math.abs(d) > 1) to_ = y + d }
     const sec = secAt(to_); if (!sec?.querySelector('h2')) return
     if (to_ > head(sec) + NEAR) { const c = colsAt(sec, to_), f = c && c.cols.some(k => Math.min(...k.map(e => through(e, to_, 0))) > to_ - 1.5) ? null : free([sec], to_, to_ - s.clientHeight / 2, false); if (f !== null && f < to_ - 1.5) to_ = f }
     if (Math.abs(to_ - y) > 1) to(to_); else { held.current = mark(); clip() }
-  }, [T, aiming, body, clip, mark, sc, secAt, to])
+  }, [T, aiming, body, clip, hold, mark, sc, secAt, to])
 
   const beside = useCallback((dir: Dir): number | null => {
     const y = T(), sec = secAt(y); if (!sec) return null

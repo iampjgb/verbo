@@ -1,5 +1,5 @@
 """Compare and word by word (src/read/Compare.tsx) beside v3: the same picture, dot by dot, and what every button does.
-  python3 next/tests/reader_compare.py            ONLY=pictures|grammar|pages|functions   LOOK=dark   CASE=grk   OUT=/tmp/pictures   VERBO_TEST_ENGINE=webkit
+  python3 next/tests/reader_compare.py            ONLY=pictures|grammar|opening|pages|functions   LOOK=dark   CASE=grk   OUT=/tmp/pictures   VERBO_TEST_ENGINE=webkit
 Only the part between the top bar and the bottom menu is compared: those two belong to the reader and the app."""
 import os, re
 os.environ.setdefault('OUT', '/tmp/reader-compare')
@@ -97,6 +97,25 @@ PAGE = """i => { const s = document.querySelector('[data-reader]'), b = s.firstE
   while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; g.selectNodeContents(w.currentNode); if (mine) n++; let k = 0; for (const q of g.getClientRects()) { if (!q.width || !q.height) continue; k++; const [top, end] = edge(q), ink = q.height * .18, id = n + '.' + k; if (mine) all.push(id);
     if (q.bottom - ink <= top || q.top + ink >= end) continue; if (q.top + ink >= top - 1 && q.bottom - ink <= end + 1) { if (mine) seen.push(id); else other++; } else cut.push(w.currentNode.nodeValue.slice(0, 40) + ' ' + [q.top, q.bottom, top, end].map(Math.round)); } } }
  const h = document.getElementById('c' + i).getBoundingClientRect(); return { seen, all, cut, other, y: s.scrollTop, title: h.top >= top && h.bottom <= end, room: end - top }; }"""
+def opening(b):
+    """a chapter or a verse opens where it should, however late its text, its words, what stands above it and the letters come"""
+    AT = "id => { const e = document.getElementById(id), b = [...document.querySelectorAll('[data-cmpver],[role=group][aria-label^=Lines]')].pop(); return e && b && +(e.getBoundingClientRect().top - b.getBoundingClientRect().bottom).toFixed(1); }"
+    for at in (('John', 3, 1), ('John', 3, 16), ('Romans', 8, 1), ('Acts', 7, 30), ('Genesis', 1, 1), ('Ezra', 4, 1), ('Psalms', 119, 90), ('Daniel', 2, 25), ('Revelation', 22, 1)):
+        if CASE and at[0] not in CASE: continue
+        for b2, slow in (('GRK', 0), ('GRK', 1), ('KJV', 1)):
+            c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600])); wait = []
+            g.add_init_script(GUARD); g.goto(NEXT); g.evaluate("([p, v]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); localStorage.setItem('vnext-view', JSON.stringify(v)); }", [{'b': BK.index(at[0]), 'c': at[1], 'v': at[2]}, {'layout': 'compare', 'ver2': b2, 'il': IL}])
+            if slow: g.route(re.compile(r'/data/|/fonts/|\.woff2'), lambda r: wait.append(r))
+            g.goto(NEXT + '?cold#read', wait_until='commit'); v, ch = ids(at); el, want = (ch, 14) if at[2] == 1 else (v, 2); got = []
+            for k in range(40 if slow else 24): # one file every 200 ms, the last ones asked for first
+                if wait: wait.pop(k * 7 % len(wait)).continue_()
+                g.wait_for_timeout(200)
+            while wait: wait.pop().continue_(); g.wait_for_timeout(50)
+            for _ in range(5): got.append(g.evaluate(AT, el)); g.wait_for_timeout(300)
+            assert all(x is not None and abs(x - want) <= 1.5 for x in got), (at, b2, 'slow' if slow else 'cold', got)
+            c.close()
+        print('ok opening', *at)
+
 def pages(b):
     """nothing scrolls: pages turn, whole, and every line of a chapter is on one of them"""
     sizes = ((390, 844), (320, 640), (1280, 800)); more = {'il': {'gr': True}}
@@ -217,6 +236,7 @@ if __name__ == '__main__':
         b = launch(pw); bad = []
         if ONLY in ('', 'pictures'): bad = pictures(b)
         if ONLY in ('', 'grammar'): grammar(b)
+        if ONLY in ('', 'opening'): opening(b)
         if ONLY in ('', 'pages'): pages(b)
         if ONLY in ('', 'functions'): functions(b)
         b.close()
