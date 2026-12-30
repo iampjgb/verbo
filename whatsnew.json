@@ -2,6 +2,14 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-364-tagalog",
+  "date": "2026-12-30",
+  "title": "Cleaner Ang Salita ng Diyos",
+  "items": [
+   "27 verses in John and Matthew 5 no longer carry a list of other passages or a stray space"
+  ]
+ },
+ {
   "v": "v3-proto-363-links",
   "date": "2026-12-30",
   "title": "Better links and Tagalog search",
