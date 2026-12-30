@@ -2,7 +2,7 @@
 name: Verbo trial
 on:
   push:
-    branches: [next, side-menu]
+    branches: [next]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
           - { part: study, run: python3 -u next/tests/study.py }
           - { part: maps, run: python3 -u next/tests/maps.py }
           - { part: audio, run: python3 -u next/tests/audio.py }
-          - { part: memorize, run: SEED=238754 python3 -u next/tests/mem.py }
+          - { part: memorize, run: python3 -u next/tests/mem.py }
           - { part: books, run: python3 -u next/tests/books.py }
           - { part: menu, run: python3 -u next/tests/menudo.py }
           # the menu and its pages beside the live app, picture against picture
