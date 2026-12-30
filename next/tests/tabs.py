@@ -50,7 +50,7 @@ with sync_playwright() as pw:
         last = g.evaluate("""() => { const q = [...document.querySelectorAll('[data-tabsq]')].filter(e => e.offsetParent).pop(), r = q.getBoundingClientRect();
           return [...q.parentElement.children].every(e => e === q || !e.offsetParent || e.getBoundingClientRect().right <= r.left + 1) }""")
         assert last, ('not last', h)
-    g.goto(NEXT + '#menu/settings'); g.get_by_role('region', name='Settings').wait_for(); assert g.get_by_role('region', name='Settings').locator('[data-tabsq]').count() == 1
+    g.goto(NEXT + '#menu/share'); g.get_by_role('region', name='Share Verbo').wait_for(); assert g.get_by_role('region', name='Share Verbo').locator('[data-tabsq]').count() == 1
     g.goto(NEXT); g.wait_for_selector('[data-tabsq]'); print('ok square on every page')
 
     # --- the switcher: words, one card, Done and Escape
