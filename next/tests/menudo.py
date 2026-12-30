@@ -55,7 +55,7 @@ def back(b):
 @step
 def update(b):
     PLACE[0] = None; c, g = trial(b, clock=False); g.wait_for_function("navigator.serviceWorker.controller"); g.wait_for_timeout(1500)
-    row2(g, 'About and sources'); g.get_by_text(re.compile('Version 6')).first.wait_for(); g.get_by_role('button', name='Check for updates').click(); g.get_by_text('You are up to date').wait_for()
+    row2(g, 'About and sources'); g.get_by_text('Version ' + json.loads((R / 'next/public/whatsnew.json').read_text())['versions'][0]['v'].split('-')[1]).first.wait_for(); g.get_by_role('button', name='Check for updates').click(); g.get_by_text('You are up to date').wait_for()
     PLACE[0] = 'trial-99-test'; g.wait_for_timeout(300); g.get_by_role('button', name='Check for updates').click(); g.get_by_text('A new version is ready.').first.wait_for()
     g.locator('[data-page]').get_by_role('button', name='Back').click(); g.wait_for_timeout(600); g.keyboard.press('Escape'); g.wait_for_timeout(600); bar = g.locator('[data-update]'); bar.wait_for(); assert 'A test version' in bar.inner_text(), bar.inner_text(); g.screenshot(path=str(OUT / 'do-notice.png'))
     bar.get_by_role('button', name='Later').click(); g.wait_for_timeout(300); assert not g.locator('[data-update]').count(); row2(g, 'About and sources')
