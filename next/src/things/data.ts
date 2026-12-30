@@ -13,6 +13,8 @@ export type Thing = {
 }
 export const FILE = 'things.json'
 type Raw = { l: Thing[] }
+// the handbooks write "Psalm 92:12"; Verbo says Psalms in every reference
+export const plain = (t: string) => t.replace(/\bPsalm(?= \d)/g, 'Psalms')
 export const useThings = () => useFile<Raw>(FILE)?.l
 export const D = V3 + 'data/'
 export const picture = (p: Pic) => `${D}things/${p[0]}.webp`

@@ -53,9 +53,9 @@ with sync_playwright() as pw:
           return { t: o.thT, lead: o.thLead, keys: o.thKeys.map(k => k.ref), pics: o.thPic1.concat(o.thPic2).map(p => [p.src, p.alt, p.cap]), secs: all.thSecs.map(s => [s.h, segs(s.ps), s.ps.map(p => p.segs.filter(x => x.isLink).map(x => x.t))]), short: o.thSecs.map(s => [s.ps.length, s.more]), src: o.thSrc, verses: v.thVs.map(r => [r.bk, r.ref]), words: w.thWs.map(x => [x.l, x.dir, x.tr, x.sub, x.can]), tabs: o.thTabs.map(t => [t.label, t.n.trim()]) } }"""
         n2 = 0; PG = {}
         for x in RAW:
-            l = L.evaluate(one, x['key']); z = M.evaluate("""key => { const x = T.find(t => t.key === key), G = S.things; return { lead: x.l, all: G.refsOf(x), src: G.credit(x), segs: ['d', 'u', 'm', 's'].filter(k => x[k]).map(k => x[k].map(t => S.words.refs(t).map(s => [s.t, !!s.to]))), pics: x.p.map(G.picture) } }""", x['key']); nm = lambda r: f'{BOOKS[r[0]]} {r[1]}:{r[2]}'
+            l = L.evaluate(one, x['key']); z = M.evaluate("""key => { const x = T.find(t => t.key === key), G = S.things; return { lead: x.l, all: G.refsOf(x), src: G.credit(x), segs: ['d', 'u', 'm', 's'].filter(k => x[k]).map(k => x[k].map(t => S.words.refs(S.things.plain(t)).map(s => [s.t, !!s.to]))), pics: x.p.map(G.picture) } }""", x['key']); nm = lambda r: f'{BOOKS[r[0]]} {r[1]}:{r[2]}'
             eq(l['lead'], z['lead'], x['t']); eq([v[1] for v in l['verses']], [nm(r) for r in z['all']], x['t']); eq([v[0] for v in l['verses'] if v[0]], [BOOKS[r[0]] for i, r in enumerate(z['all']) if not i or z['all'][i - 1][0] != r[0]], x['t']); eq(l['src'], z['src'], x['t'])
-            eq([s[1] for s in l['secs']], [[''.join(p[0] for p in ps) for ps in s] for s in z['segs']], x['t']); eq([s[2] for s in l['secs']], [[[p[0] for p in ps if p[1]] for ps in s] for s in z['segs']], ('links', x['t'])); n2 += 1; PG[x['key']] = l
+            PS = lambda o: json.loads(re.sub(r'\bPsalm(?= \d)', 'Psalms', json.dumps(o))); eq(PS([s[1] for s in l['secs']]), [[''.join(p[0] for p in ps) for ps in s] for s in z['segs']], x['t']); eq(PS([s[2] for s in l['secs']]), [[[p[0] for p in ps if p[1]] for ps in s] for s in z['segs']], ('links', x['t'])); n2 += 1; PG[x['key']] = l
         # --- the things of a verse and of a chapter
         CH = [(0, 6, 14), (1, 25, 31), (39, 6, 28), (42, 21, 9), (7, 2, 14), (65, 21, 0)] + [(b0, rnd.randint(1, 5), 0) for b0 in rnd.sample([0, 1, 2, 3, 4, 8, 9, 10, 11, 18, 22, 23, 25, 39, 40, 41, 43], 9)]
         for bk, ch, v in CH: eq(L.evaluate("([b, c, v]) => { const a = __vbApp; Object.assign(a.state, { book: b, ch: c, studyV: v, studyScope: v ? 'verse' : 'chapter' }); return a.thHere() }", [BOOKS[bk], ch, v]), M.evaluate("([b, c, v]) => S.things.thingsHere(T, b, c, v).map(([x, n]) => [T.indexOf(x), n])", [bk, ch, v]), ('here', bk, ch, v))
@@ -99,12 +99,12 @@ with sync_playwright() as pw:
         g.locator('main ul button').first.click(); g.locator(D).get_by_text(re.compile('Strong’s')).first.wait_for(); shut(g); g.go_back(); h1(g, 'Things'); assert g.get_by_role('searchbox').input_value() == 'fish'
         # the pages of things chosen at random say what the data says; a long part opens
         for x in rnd.sample(RAW, 8) + [next(x for x in RAW if x['t'] == 'Bath'), next(x for x in RAW if x['t'] == 'Ark, ship')]:
-            g.goto(NEXT + '#library/things/' + x['key']); g.reload(); h1(g, x['t']); t = g.locator('main').inner_text(); assert x['l'] in t and ('Easton’s' in t) == ('e' in x), x['t']; assert '3D' not in t
+            g.goto(NEXT + '#library/things/' + x['key']); g.reload(); h1(g, x['t']); t = g.locator('main').inner_text(); assert x['l'] in t and ('Easton’s' in t) == ('e' in x), x['t']; assert '3D' not in t and not re.search(r'Psalm \d', t)
             for r in x['q']: p = [int(y) for y in r.split('.')]; assert f'{BOOKS[p[0]]} {p[1]}:{p[2]}' in t, (x['t'], r)
             for m in g.get_by_role('button', name=re.compile('^Read more')).all()[::-1]: m.click()
             t = re.sub(r'\s', '', g.locator('main').inner_text())
             for k in 'dums':
-                for y in x.get(k, []): assert re.sub(r'\s', '', y)[:60] in t or re.search(r'\d:\d', y[:80]), (x['t'], k, y[:80])
+                for y in x.get(k, []): assert re.sub(r'\s', '', re.sub(r'\bPsalm(?= \d)', 'Psalms', y))[:60] in t or re.search(r'\d:\d', y[:80]), (x['t'], k, y[:80])
         g.goto(NEXT + '#library/things/nothing'); g.reload(); g.get_by_text('Verbo has no page for this.').wait_for(); btn(g, 'Back').click(); g.wait_for_function("!location.hash.includes('nothing')"); c.close()
         c, g = ctx(b); g.route('**/data/things.json', lambda r: r.abort()); g.goto(NEXT + '#library/things'); g.get_by_text('Things couldn’t be loaded').wait_for(); g.unroute('**/data/things.json'); btn(g, 'Try again').click(); g.get_by_text(f'{len(RAW)} things').wait_for(); c.close(); print('ok the pages of Things')
 
@@ -156,10 +156,13 @@ with sync_playwright() as pw:
         Pg = [('#library/things', 'main ul button'), ('#library/things/o11.6.2.4', 'figure img, h2'), ('#library/things/' + next(x['key'] for x in RAW if x['t'] == 'Acacia'), 'figure img'), ('#library/media', 'main ul img'), ('#library/media/0', '.touch-pan-y img'), ('#library/food', 'main ul button'), ('#library/food/stew', 'main ul button')]
         for th in ('eink', 'dark'):
             for vp in ((390, 844), (1366, 1024)):
-                c, g = trial(b, '', prefs=dict(theme=th), viewport=dict(width=vp[0], height=vp[1])); g.evaluate(AXE)
+                c, g = trial(b, '', prefs=dict(theme=th), viewport=dict(width=vp[0], height=vp[1])); g.locator('nav button').first.wait_for(); g.evaluate(AXE)
                 def ok(w): g.wait_for_timeout(350); v = g.evaluate(K); assert not v, (th, vp, w, v); assert g.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('main .overflow-y-auto')].every(e => e.scrollWidth <= e.clientWidth)"), (w, 'too wide'); s = g.evaluate(SMALL); assert not s, (w, 'small', s)
                 for h, w in Pg:
-                    g.evaluate("h => { history.pushState({ in: 1 }, '', h); dispatchEvent(new PopStateEvent('popstate')) }", h); g.locator(w).first.wait_for(); ok(h)
+                    g.evaluate("h => { history.pushState({ in: 1 }, '', h); dispatchEvent(new PopStateEvent('popstate')) }", h)
+                    try: g.locator(w).first.wait_for()
+                    except TimeoutError: raise AssertionError((th, vp, h, 'nothing to see', g.locator('main').inner_text()[:300]))
+                    ok(h)
                     if h.endswith('acacia') or 'o11' in h: [(btn(g, re.compile(t)).click(), ok(h + t)) for t in ('^Verses', '^Words')]
                     if h == '#library/things': g.locator(w).first.click(); btn(g, 'Open full page', D).wait_for(); g.wait_for_timeout(350); ok('the drawer'); shut(g)
                     if h == '#library/food': [(btn(g, t).click(), ok(t)) for t in ('Foods', 'Did you know?')]
