@@ -97,7 +97,9 @@ export function usePager(how: Pages) {
     let t = 0; const later = () => { clearTimeout(t); t = window.setTimeout(() => { sync(); raise() }, 60) }, o = new ResizeObserver(later)
     const font = () => { if (held.current) held.current.sig = ''; later() } // the letters are others now, though the page may be as wide as before
     o.observe(sc.current!); document.fonts?.addEventListener('loadingdone', font)
-    return () => { clearTimeout(t); o.disconnect(); document.fonts?.removeEventListener('loadingdone', font) }
+    // Safari can break the lines again a moment later without saying so: twice we look whether the numbers still fit the page. The verse stays the same
+    const again = [300, 1200].map(n => setTimeout(font, n))
+    return () => { again.forEach(clearTimeout); clearTimeout(t); o.disconnect(); document.fonts?.removeEventListener('loadingdone', font) }
   }, [sync, raise])
   useEffect(() => { for (const i of [at - 1, at + 1]) if (CHAPTERS[i]) void want(textFile(ver, CHAPTERS[i].b)) }, [at, ver])
   useEffect(() => { top.current = () => held.current ? { id: `v${held.current.i}-${held.current.v}`, y: 0 } : null; return () => { top.current = null } }, [top])

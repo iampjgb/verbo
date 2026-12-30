@@ -1,7 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
 import { bookName } from '../lib/bible'
 import { retry, useData } from '../lib/data'
-import { About, textIsIn, useLate } from './extras'
+import { About, Parallels, textIsIn, useLate } from './extras'
 
 // The parts Compare and word by word share. Text and titles in the reader keep their size when the app's own text grows, so sizes here are in px
 export const Num = ({ n }: { n: string | number }) => <span className="mr-[4px] align-[.45em] font-sans text-[.6em] font-semibold text-muted">{n}</span>
@@ -23,6 +23,6 @@ export function Head({ i, b, c, ver, par }: { i: number; b: number; c: number; v
   return <>
     <h2 id={`c${i}`} data-at className="mb-[6px] font-serif text-[26px] leading-[1.2] font-semibold">{name} {c}</h2>
     {c === 1 && <About b={b} />}
-    {line && <button type="button" onClick={() => void import('./below').then(m => m.openBelow(line.res))} className="relative mb-[10px] flex min-h-[36px] w-fit items-center rounded-full bg-chip px-[12px] py-[6px] text-left font-sans text-[13px] leading-[1.3] font-semibold text-ref after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-[''] active:opacity-70">{line.text}</button>}
+    {line && <Parallels x={line} />}
   </>
 }

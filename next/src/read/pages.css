@@ -1,5 +1,5 @@
 /* One pane in pages: where a page may end */
-[data-pages] > section { padding-top: 12px }
+[data-pages] > section { padding-top: 6px } /* the title stands where v3 puts it when a chapter is opened */
 [data-pages] :is(h2, h3, section > p) { break-after: avoid; break-inside: avoid }
 [data-pages] :is(button, .pic, .card) { break-inside: avoid }
 [data-pages] > section > button { break-after: avoid }

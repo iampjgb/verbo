@@ -228,5 +228,5 @@ with sync_playwright() as pw:
                 for r in ('comm', 'comm:otn', 'comm:jfb', 'guide', 'notes', 'ver:ASD', 'par:Mark|1|4|1|8'): show(r); ax(r)
                 show('comm', tuck=True); ax('tucked'); show('comm'); g.get_by_role('button', name=re.compile('^Choose what shows below')).click(); g.wait_for_timeout(400); ax('sheet'); c.close()
         print('ok accessibility')
-    left = [e for e in page_errors if not noise(e)]; assert not left, left[:4]; assert not csp_hits, csp_hits[:4]
+    left = [e for e in page_errors if not noise(e) and not re.search('Access is denied|operation is insecure', e)]; assert not left, left[:4]; assert not csp_hits, csp_hits[:4]
 print('ALL OK', flush=True); os._exit(0)

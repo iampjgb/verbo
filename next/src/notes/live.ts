@@ -1,6 +1,6 @@
 import { sort, type Opened } from './backup'
 import { settle, type Settled } from './carry'
-import { adopt, bring, snap, unsnap, type Brought } from './db'
+import { adopt, bring, snap, unsnap, type Brought, type Stored } from './db'
 
 // Moving a person's things from the live app, on the same web address, into the trial. The live app's database (verbo-lib) and settings
 // (verbo-) are only ever read here: nothing of the live app is written, moved or deleted, so it keeps working as it did and a second carry finds it all again.
@@ -32,21 +32,23 @@ export async function look(): Promise<Found | null> {
   catch { return null } finally { d?.close() }
 }
 
-export async function read(): Promise<Opened | null> {
-  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? sort({}, L, async () => null) : null }
+// use: what is done with the live app's things. Its database stays open until that is over: Chrome can lose the files of a database that was closed
+export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Blob | null>) => Promise<T>): Promise<T | null> {
+  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? use(await sort({}, L, async () => null), async () => null) : null }
   try {
     const keys = (await ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys())).map(String), meta: Record<string, unknown> = {}
     for (const k of WANT) if (keys.includes(k)) { try { meta[k] = await ask<unknown>(d, 'meta', o => o.get(k)) } catch { /* a damaged record: left out, and said */ } }
     for (const k of keys) if (k.startsWith('mb/')) meta[k] = 1 // only counted: the Margin Bible isn't in the trial yet
     const has = d.objectStoreNames.contains('files')
-    return await sort(meta, liveLocal(), async id => {
+    const one = async (id: string): Promise<Stored | null> => {
       if (!has) return null
       const b = await ask<unknown>(d, 'files', o => o.get(id))
       if (b instanceof Blob) return b instanceof File ? b : new File([b], 'file', { type: b.type })
       if (b && typeof b === 'object' && Array.isArray((b as { strokes?: unknown }).strokes)) return { strokes: (b as { strokes: unknown[] }).strokes }
       if (b && typeof b === 'object' && (b as Raw).buf instanceof ArrayBuffer) { const x = b as Raw; return new File([x.buf], x.name || 'file', { type: x.type || '' }) }
       return null
-    })
+    }
+    return await use(await sort(meta, liveLocal(), one), async id => { const b = await one(id); return b instanceof Blob ? b : null })
   } finally { d.close() }
 }
 
@@ -93,24 +95,13 @@ async function audio(): Promise<number> {
   return n
 }
 
-// null: the file itself can't be read, tried twice. Any other trouble, such as a full device, stops the carry as before
-async function readable<T>(f: () => Promise<T>): Promise<T | null> {
-  for (let i = 0; i < 2; i++) try { return await f() } catch (e) { if (!/^(NotReadableError|NotFoundError)$/.test((e as Error)?.name ?? '')) throw e; if (!i) await new Promise(r => setTimeout(r, 300)) }
-  return null
-}
-
 export type Carried = { brought: Brought; settled: Settled; audio: number; lost: number; damaged: number; kept: number }
 export async function carry(): Promise<Carried | null> {
-  const x = await read(); if (!x) return null
-  const kept = await keep(x) // when this fails, nothing has changed yet
-  // files first, one at a time: bring() then finds them here. A file that can't be read (a damaged one, or a private window of Chrome) is left out and
-  // counted, and the notes still come over: its note keeps its place for it, and a later carry brings it when it can be read again
-  for (const [id, b] of [...x.files]) if (b instanceof Blob) {
-    const now = await readable(() => adopt(id, b))
-    if (now === null) x.lost++
-    if (now !== false || await readable(() => b.arrayBuffer()) === null) x.files.delete(id) // stored now, or not to be read: nothing left to compare
-  }
-  const brought = await bring(x), settled = settle(x, { place: true })
-  let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
-  return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }
+  return read(async (x, again) => {
+    const kept = await keep(x) // when this fails, nothing has changed yet
+    for (const [id, b] of [...x.files]) if (b instanceof Blob) { const c = await adopt(id, () => again(id)); if (c) x.files.set(id, c); else { x.files.delete(id); x.lost++ } } // files first, one at a time, as fresh bytes: bring() then works with the copy here
+    const brought = await bring(x), settled = settle(x, { place: true })
+    let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
+    return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }
+  })
 }

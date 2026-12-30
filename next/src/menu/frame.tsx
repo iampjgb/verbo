@@ -75,7 +75,7 @@ export function Low({ name, title, sub, back, children, close, tall, head, foot,
 }
 export const IB = 'inline-flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[22px] active:opacity-70'
 // the darker page behind a drawer; a tap on it closes the drawer
-export const Scrim = ({ close, name = 'Close' }: { close: () => void; name?: string }) => <button type="button" aria-label={name} tabIndex={-1} onClick={close} className="pointer-events-auto absolute inset-0 z-55 h-full w-full animate-[fade_.24s_ease-out] bg-[rgba(0,0,0,.42)] ls:fixed" />
+export const Scrim = ({ close, name = 'Close' }: { close: () => void; name?: string }) => <button type="button" aria-label={name} tabIndex={-1} onClick={close} className="pointer-events-auto absolute inset-0 z-55 h-full w-full animate-[fade_.24s_ease-out] bg-black/42 ls:fixed" />
 
 // ---------- a page: its name, Back, and the square of the tabs as the last thing
 export function Page({ title, children, more, loose }: { title: string; children: ReactNode; more?: ReactNode; loose?: boolean }) {
@@ -120,7 +120,7 @@ export function Swipe({ name, go, children, flat }: { name: string; go: () => vo
     onPointerUp={() => { const m = g.current; g.current = null; if (!m?.on) return; ate.current = Date.now(); if (m.far) act(); else if (m.v > W * .5) { open.current = true; setSoft(true); setX(W) } else shut() }}
     onPointerCancel={() => { if (g.current?.on) shut(); g.current = null }}
     onClickCapture={e => { if (Date.now() - ate.current < 380) { ate.current = 0; e.preventDefault(); e.stopPropagation(); return } if (!open.current) return; e.preventDefault(); e.stopPropagation(); if (e.clientX >= ref.current!.getBoundingClientRect().right - W) act(); else shut() }}>
-    {x > 0 && <div aria-hidden="true" className={`absolute inset-y-0 right-0 flex items-center gap-[6px] overflow-hidden pl-[16px] text-[.875rem] font-semibold whitespace-nowrap text-white ${far ? 'bg-[#8C1D18]' : 'bg-[#B3261E]'}`} style={{ width: Math.max(x, 0) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="flex-none"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg>{name}</div>}
+    {x > 0 && <div aria-hidden="true" className={`absolute inset-y-0 right-0 flex items-center gap-[6px] overflow-hidden pl-[16px] text-[.875rem] font-semibold whitespace-nowrap text-white ${far ? 'bg-swipe-red-far' : 'bg-swipe-red'}`} style={{ width: Math.max(x, 0) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="flex-none"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg>{name}</div>}
     <div style={{ transform: x ? `translateX(${-x}px)` : undefined }} className={soft ? 'transition-transform duration-240 ease-out' : ''} onTransitionEnd={() => setSoft(false)}>{children}</div>
   </div>
 }

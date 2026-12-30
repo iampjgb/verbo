@@ -19,7 +19,7 @@ type Tight = 0 | 1 // 1: only the ink of a letter counts, not the room above and
 // the top of the highest thing that y goes through, or y itself
 function through(e: Element, y: number, tight: Tight): number {
   let up = y
-  const look = (r: DOMRect, text: boolean) => { const a = text && tight ? r.height * .18 : 0; if (r.width && r.height && r.top + a < y - 1 && r.bottom - a > y + 1) up = Math.min(up, r.top + a) }
+  const look = (r: DOMRect, text: boolean) => { const a = text && tight ? r.height * .18 : 0; if (r.width && r.height && r.top + a < y - (a ? .1 : 1) && r.bottom - a > y + (a ? .1 : 1)) up = Math.min(up, r.top + a) }
   const go = (e: Element) => {
     if (e.matches(WHOLE)) { for (const r of e.getClientRects()) look(r, false); return }
     for (const n of e.childNodes) {
@@ -32,7 +32,7 @@ function through(e: Element, y: number, tight: Tight): number {
 // the bottom of the line that y goes through, or 0
 function crossing(e: Element, y: number): number {
   let low = 0; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange()
-  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top + r.height * .18 < y - 1 && r.bottom - r.height * .18 > y + 1) low = Math.max(low, r.bottom) }
+  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top + r.height * .18 < y - .1 && r.bottom - r.height * .18 > y + .1) low = Math.max(low, r.bottom) }
   return low
 }
 // where a column begins on a page that starts at y: a line that y goes through was whole on the page before
@@ -195,7 +195,9 @@ export function usePaged({ E, inset, still }: {
     const was = heard.current; heard.current = { id: said, picked }; if (!said) return
     const on = (id: string) => { const r = document.getElementById(id)?.getBoundingClientRect(); return !!r && r.top < end.current - 2 && r.bottom > T() + 2 }
     if (was.id && was.picked === picked && was.id !== said && !on(was.id)) return
+    const where = () => held.current && held.current.id + Math.round(held.current.y), at0 = where()
     const follow = () => {
+      if (where() !== at0) return // the page was turned meanwhile
       const r = document.getElementById(said)?.getBoundingClientRect(), sec = document.getElementById(said)?.closest('[data-ch]'); if (!r || !sec || on(said) || heard.current.id !== said) return
       const y0 = head(sec), y = y0 + grid(sec).filter(g => y0 + g <= r.top + 2).pop()!, n = beside(1)
       if (n !== null && r.top >= n - 2 && r.top < n + foot() - T() - 20 && ready()) go.current(1); else to(y)
