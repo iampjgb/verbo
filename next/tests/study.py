@@ -159,7 +159,7 @@ with sync_playwright() as pw:
         c, g = trial(b, '#read', {'ver': 'ASD'}); study(g); tab(g, 'Cross-refs'); btn(g, re.compile('^Mga Hukom 18:29')).first.click(); g.locator(D, has_text='BSB · Judges 18:29').wait_for(); c.close()
         # a file that can't be had says so, and Try again works
         for pat, t in (('**/data/xref/0.json', 'Cross-refs'), ('**/data/fact.json', 'People'), ('**/data/ilx/0.json', 'Words'), ('**/data/cm/*/0.gz', 'Commentary')):
-            c, g = trial(b, '#read'); g.route(pat, lambda r: r.abort()); study(g); tab(g, t)
+            c, g = trial(b, '#read'); g.route(pat, lambda r: r.abort()); g.reload(); study(g); tab(g, t)
             if t == 'Commentary': btn(g, 'JFB').click()
             btn(g, 'Try again').first.wait_for(); assert g.locator(D + ' .cm').count() == 0; g.unroute(pat); btn(g, 'Try again').first.click(); btn(g, 'Try again').first.wait_for(state='detached'); g.locator({'Cross-refs': D + ' button:has-text("Judges 18:29")', 'People': D + ' button:has-text("Son of Terah")', 'Words': D + ' button:has-text("and he heard")', 'Commentary': D + ' article'}[t]).first.wait_for(); c.close()
         print('ok other languages, Try again')
