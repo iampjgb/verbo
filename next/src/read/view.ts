@@ -9,6 +9,7 @@ export type View = {
   il: { tr: boolean; me: boolean; gr: boolean; side: boolean } // word by word: transliteration, meaning, grammar, side by side
   res: string; h: number; w: number // Split: what is below, its part of the height, and of the width on wide screens
   names: boolean; pics: boolean; par: boolean // name links, pictures beside headings, parallel passages
+  sp?: 'compact' | 'comfortable' | 'airy' // line spacing; without it, comfortable
 }
 const first: View = { layout: 'single', col2: false, ver2: 'KJV', il: { tr: true, me: true, gr: false, side: false }, res: 'comm', h: .5, w: .5, names: true, pics: true, par: true }
 let now: View | null = null
@@ -20,3 +21,4 @@ export function view(): View {
 export function setView(x: Partial<View>) { now = { ...view(), ...x }; small('view', JSON.stringify(now)); subs.forEach(f => f()) }
 export const useView = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, view)
 addEventListener('storage', e => { if (e.key === 'vnext-view') { now = null; subs.forEach(f => f()) } })
+export const SPACE = { compact: 1.55, comfortable: 1.75, airy: 1.95 }

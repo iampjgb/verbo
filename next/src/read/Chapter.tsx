@@ -1,35 +1,52 @@
-import { Fragment, memo, useMemo } from 'react'
+import { Fragment, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import app from '../gen/app.json'
-import { BOOKS, CHAPTERS, LANG, RED, bookName, gap, headFile, label, letters, refKey, textFile, xrefFile, type Heads, type Text, type Xref } from '../lib/bible'
+import { useAudio } from '../audio/start'
+import { BOOKS, CHAPTERS, LANG, RED, bookName, gap, label, letters, refKey, textFile, xrefFile, type Text, type Xref } from '../lib/bible'
 import { isBad, retry, useData } from '../lib/data'
 import { useStore } from '../lib/store'
+import { About, Also, Names, Parallels, Pic, Picture, textIsIn, useExtras, useHeads, type Extra } from './extras'
+import { SPACE, useView } from './view'
 
-export const FONTS: Record<string, string> = { Literata: 'Literata,Georgia,serif', Lora: 'Lora,Georgia,serif', Merriweather: 'Merriweather,Georgia,serif', Atkinson: "'Atkinson Hyperlegible',Inter,sans-serif", Inter: 'Inter,sans-serif' }
+// the live app's fonts, under its names
+export const FONTS: Record<string, string> = { Literata: 'Literata,Georgia,serif', Lora: 'Lora,Georgia,serif', 'Source Serif': "'Source Serif 4',Georgia,serif", Garamond: "'EB Garamond',Georgia,serif", Merriweather: 'Merriweather,Georgia,serif', Gentium: "'Gentium Book Plus',Georgia,serif", Atkinson: "'Atkinson Hyperlegible',Inter,sans-serif", Dyslexic: "OpenDyslexic,'Atkinson Hyperlegible',sans-serif", Classic: "'STIX Two Text','Times New Roman',serif", Narrow: "'Verbo Narrow',Georgia,serif" }
 
-export const Chapter = memo(function Chapter({ i, sel, flash }: { i: number; sel: number[] | null; flash: number }) {
-  const { b, c } = CHAPTERS[i], p = useStore('prefs'), hl = useStore('hl'), file = textFile(p.ver, b), hf = headFile(p.ver)
-  const A = useData<Text>(file)?.[c], H = useData<Heads>(hf), X = useData<Xref>(p.letters ? xrefFile(b) : null)
-  const heads = useMemo(() => { const m: Record<number, [string, boolean][]> = {}; for (const h of (hf && H?.[BOOKS[b][0]]?.[c]) || []) (m[h[0]] ??= []).push([h[1], !!h[2]]); return m }, [H, hf, b, c])
+// One chapter of the single reader. flash: a verse that was opened, marked until the next tap. glow: the verse where reading goes on. open: the chapter being read.
+// The sizes are in px: the Bible text has a size of its own and doesn't follow the size of the app's text
+export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = false }: { i: number; sel: number[] | null; flash: number; glow?: number; open?: boolean }) {
+  const { b, c } = CHAPTERS[i], p = useStore('prefs'), hl = useStore('hl'), look = useView(), file = textFile(p.ver, b), box = useRef<HTMLElement>(null), [pic, setPic] = useState<Extra['pic'] | null>(null)
+  const A = useData<Text>(file)?.[c], X = useData<Xref>(p.letters ? xrefFile(b) : null), H = useHeads(i, p.ver), E = useExtras(i, p.ver, H.at)
+  const says = useAudio(s => s.on && s.playing && s.b === b && s.c === c ? s.v : 0)
   const let_ = useMemo(() => letters(X, c, A?.length ?? 0), [X, A, c]), red = p.red ? RED[`${BOOKS[b][0]} ${c}`] ?? [] : []
   const pal = app.hl[p.theme === 'dark' ? 'dark' : 'light'] as Record<string, string>
+  useEffect(() => { if (A) textIsIn() }, [A])
+  let calm = '' // which verses have a colour of their own: their letters and names take it over
+  const rows = A?.map((t, k) => {
+    const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], num = label(p.ver, A, k), isRed = red.includes(n), mark = flash === n && !on
+    const back = h ? pal[h] : says === n ? 'var(--tint)' : on ? 'color-mix(in srgb,var(--primary) 16%,transparent)' : undefined, quiet = !!back || isRed, x = E.v[n], hd = H.at[n]
+    if (quiet) calm += n + ' '
+    return (
+      <Fragment key={n}>
+        {x?.pic && <Pic x={x.pic} small={!x.pic.wide} open={setPic} />}
+        {hd?.h && <h3 className={`mt-[18px] mb-[6px] font-sans text-[15px] font-bold ${x?.pic && !x.pic.wide ? 'pt-[13px] pb-[9px]' : ''}`}>{hd.h}{H.tag && <span className="ml-[8px] rounded-[6px] bg-chip px-[6px] py-[3px] align-[2px] text-[11px] leading-none font-semibold text-muted">{H.tag}</span>}</h3>}
+        {hd?.s && <p className="mt-[4px] mb-[8px] text-muted italic">{hd.s}</p>}
+        {x?.par && <Also x={x.par} />}
+        <div id={`v${i}-${n}`} data-at data-v={n} data-quiet={quiet ? '' : undefined} className={`verse ${mark ? h ? 'flash own' : 'flash' : glow === n && !on ? 'glow' : ''}`} style={{ background: back, color: isRed ? h ? 'var(--redhl)' : 'var(--red)' : undefined }}>
+          <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t">{p.nums && <span className="n">{num}</span>}{t || <span className="font-sans text-[.8em] text-muted">{gap(p.ver, A, k)}</span>}</span>
+          {t && let_[n] && <span role="button" tabIndex={0} data-go={`${i}-${n}`} data-x="1" aria-label={`${let_[n]}, cross-references for ${bookName(b, p.ver)} ${c}:${n}`} className="x" style={quiet ? { color: 'inherit' } : undefined}><span aria-hidden="true">{'\u2060'}{let_[n]}</span></span>}
+        </div>
+      </Fragment>
+    )
+  })
   return (
-    <section data-ch={i} lang={LANG[p.ver] ?? 'en'} className="pb-14" style={{ fontFamily: FONTS[p.font] ?? FONTS.Literata, fontSize: p.fs, lineHeight: 1.75 }}>
-      <h2 id={`c${i}`} data-at className="mb-1.5 font-serif text-[1.875rem] leading-tight font-semibold">{bookName(b, p.ver)} {c}</h2>
-      {!A && (isBad(file)
+    <section ref={box} data-ch={i} lang={LANG[p.ver] ?? 'en'} className="pb-[60px] last:pb-0" style={{ fontFamily: FONTS[p.font] ?? FONTS.Literata, fontSize: p.fs, lineHeight: SPACE[look.sp ?? 'comfortable'] ?? 1.75 }}>
+      <h2 id={`c${i}`} data-at className="mb-[6px] font-serif text-[30px] leading-[1.2] font-semibold">{bookName(b, p.ver)} {c}</h2>
+      {c === 1 && <About b={b} />}
+      {E.line && <Parallels x={E.line} />}
+      {rows ?? (isBad(file)
         ? <div className="card my-6 p-4 font-sans text-[.9375rem]"><p>This chapter couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => retry(file)}>Try again</button></div>
         : <p role="status" className="min-h-[70vh] pt-4 font-sans text-[.9375rem] text-muted">Loading…</p>)}
-      {A?.map((t, k) => {
-        const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], num = label(p.ver, A, k)
-        return (
-          <Fragment key={n}>
-            {heads[n]?.map(([w, small], j) => small ? <p key={j} className="mt-3 text-[.9em] text-muted italic">{w}</p> : <h3 key={j} className="mt-4.5 mb-1.5 font-sans text-[.9375rem] leading-[1.75] font-bold">{w}</h3>)}
-            <div id={`v${i}-${n}`} data-at className={`verse ${flash === n ? 'flash' : ''}`} style={{ background: h ? pal[h] : on ? 'var(--tint)' : undefined, color: red.includes(n) ? h ? 'var(--redhl)' : 'var(--red)' : undefined, boxShadow: on ? 'inset 0 0 0 2px var(--control)' : undefined }}>
-              <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t">{p.nums && <span className="n">{num}</span>}{t || <span className="text-[.85em] text-muted italic">{gap(p.ver, A, k)}</span>}</span>
-              {let_[n] && <span role="button" tabIndex={0} data-go={`${i}-${n}`} data-x="1" aria-label={`${let_[n]}, cross-references for ${bookName(b, p.ver)} ${c}:${n}`} className="x" style={red.includes(n) ? { color: 'inherit' } : undefined}><span aria-hidden="true">{'\u2060'}{let_[n]}</span></span>}
-            </div>
-          </Fragment>
-        )
-      })}
+      {A && look.names && <Suspense><Names box={box} i={i} ver={p.ver} all={open} sig={`${A.length} ${p.nums} ${calm}`} /></Suspense>}
+      {pic && <Suspense><Picture id={pic.id} name={pic.name} about={pic.ref} onClose={() => setPic(null)} /></Suspense>}
     </section>
   )
 })
