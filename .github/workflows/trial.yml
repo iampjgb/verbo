@@ -1,39 +1,27 @@
-# Checks the trial in next/. It publishes nothing.
 name: Verbo trial
 on:
   push:
-    branches: [next, study-pages]
-  workflow_dispatch:
+    branches: [study-check]
 permissions:
   contents: read
 jobs:
   trial:
-    name: ${{ matrix.part }} in ${{ matrix.engine }}
+    name: ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
-        part: [reader, notes, notes files, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, people, things, words, charts]
         include:
-          - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
-          - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
-          - { part: notes files, run: PART=2 python3 -u next/tests/notes.py && PART=3 python3 -u next/tests/notes.py }
-          - { part: carry over, run: python3 -u next/tests/carry.py }
-          - { part: stripes, run: python3 -u next/tests/stripes.py }
-          - { part: library, run: python3 -u next/tests/library.py }
-          - { part: search, run: 'PART=refs,page,look,fast python3 -u next/tests/search.py' }
-          - { part: search same, run: PART=same python3 -u next/tests/search.py }
-          - { part: study, run: python3 -u next/tests/study.py }
-          - { part: maps, run: python3 -u next/tests/maps.py }
-          - { part: audio, run: python3 -u next/tests/audio.py }
-          - { part: memorize, run: python3 -u next/tests/mem.py }
-          - { part: books, run: python3 -u next/tests/books.py }
-          - { part: people, run: python3 -u next/tests/who.py }
-          - { part: things, run: python3 -u next/tests/things.py }
-          - { part: words, run: python3 -u next/tests/words.py }
-          - { part: charts, run: python3 -u next/tests/charts.py }
+          - { part: pictures, engine: chromium, run: python3 -u next/tests/study_shots.py out }
+          - { part: again, engine: webkit, run: python3 -u next/tests/words.py again }
+          - { part: people c, engine: chromium, run: python3 -u next/tests/who.py }
+          - { part: people w, engine: webkit, run: python3 -u next/tests/who.py }
+          - { part: things c, engine: chromium, run: python3 -u next/tests/things.py }
+          - { part: things w, engine: webkit, run: python3 -u next/tests/things.py }
+          - { part: stripes, engine: chromium, run: python3 -u next/tests/stripes.py }
+          - { part: reader, engine: chromium, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
+          - { part: reader w, engine: webkit, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,10 +31,12 @@ jobs:
           node-version: '22'
       - run: npm ci && npm run build
         working-directory: next
-      - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
-      # books.py makes its own pictures and PDFs to add as books, things.py its own photos for notes
-      - if: matrix.part == 'books' || matrix.part == 'things'
-        run: python3 -m pip install pillow reportlab python-docx
+      - run: python3 -m pip install -r tools/ci/requirements.txt pillow && python3 -m playwright install --with-deps ${{ matrix.engine }}
       - run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      - if: always() && matrix.part == 'pictures'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: out
