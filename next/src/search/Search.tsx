@@ -1,10 +1,11 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { Go } from '../App'
 import { BOOKS, VERSIONS, bookName, joined, textFile, type Text } from '../lib/bible'
 import { useData } from '../lib/data'
 import { peek, push } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { isDev, load as readNotes, useNotes } from '../notes/db'
+import { Safe } from '../read/safe'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { copy } from '../ui/toast'
@@ -16,6 +17,7 @@ import { hebBook, readRefs, refLabel, type Ref } from './refs'
 import { num, yearOf } from './text'
 import type { Answer, Open, Scope, Sug } from './types'
 
+const BestMore = lazy(() => import('./BestMore'))
 type OpenIt = (o: Open, tag: string) => void
 type Menu = 'ver' | 'range' | 'sort' | null
 const TRY = [['jn 3:16', 'jn 3:16', 'Verse'], ['G26', 'G26', 'Strong’s'], ['“my shepherd”', '"my shepherd"', 'Exact words']]
@@ -148,7 +150,7 @@ const OpenRow = ({ children, go }: { children: ReactNode; go: () => void }) => <
 const TAG: Record<string, string> = { p: 'Person', l: 'Place', m: 'Map', e: 'Event', t: 'Topic', w: 'Word', h: '', n: 'Note', dv: 'Devotion' }
 
 const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open, to, search, menu }: { A: Answer; scope: Scope; done: boolean; slow: boolean; sort: string; isRef: boolean; open: OpenIt; to: (k: Scope) => void; search: (t: string) => void; menu: (m: Menu) => void }) {
-  const q = A.q.trim(), all = scope === 'all', B = A.best, seen = A.groups.filter(g => g.n && (all || g.k === scope)), first = B?.kind === 'ent' && /^fp/.test(B.id), offBible = A.off && A.pct < 100
+  const q = A.q.trim(), all = scope === 'all', B = A.best, seen = A.groups.filter(g => g.n && (all || g.k === scope)), first = A.begins || (B?.kind === 'ent' && /^fp/.test(B.id)), offBible = A.off && A.pct < 100
   const list = first ? [...seen.filter(g => g.k === 'people'), ...seen.filter(g => g.k !== 'people')] : seen, here = scope === 'all' ? A.total : A.groups.find(g => g.k === scope)?.n ?? 0, bad = !!A.names || offBible
   if (isRef) return null
   return <>
@@ -157,7 +159,8 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
       <p className="text-[.875rem] font-semibold text-primary">Best match</p>
       <div className="flex items-center gap-3"><Dot k={B.ic} big /><div className="min-w-0"><p className="font-serif text-[1.5rem] leading-tight font-semibold">{B.name}</p><p className="mt-0.5 text-[.875rem] text-muted">{B.sub}</p></div></div>
       <div className="grid grid-cols-2 gap-2">{B.facts.map(([l, v]) => <div key={l} className="flex flex-col gap-0.5 rounded-xl bg-chip px-3 py-2"><small className="text-[.8125rem] text-ink2">{l}</small><span className="text-[.9375rem] font-semibold">{v}</span></div>)}</div>
-      <button type="button" className="btn bg-primary text-on-primary shadow-p" onClick={() => open(B, B.kind === 'word' ? 'Word' : TAG[B.ic])}>{B.kind === 'word' ? 'Open word study' : 'Open profile'}</button>
+      <div className="flex flex-wrap gap-2"><button type="button" className="btn flex-auto bg-primary text-on-primary shadow-p" onClick={() => open(B, B.kind === 'word' ? 'Word' : TAG[B.ic])}>{B.kind === 'word' ? 'Open word study' : 'Open profile'}</button>
+        <Safe quiet><Suspense><BestMore key={B.id} B={B} cls="btn flex-auto border border-line bg-surface" open={o => open(o, B.kind === 'word' ? 'Word' : TAG[B.ic])} done={() => hist.keep(q, TAG[B.ic], { at: B.at })} /></Suspense></Safe></div>
     </section>}
     {A.aka && <section aria-label={`Did you mean ${A.aka.to}`} className="card mx-4 flex flex-col gap-2.5 p-4">
       <p className="text-[.875rem] font-semibold text-primary">Did you mean {A.aka.to}?</p><p className="text-[.9375rem] leading-normal text-ink2">{A.aka.text}</p>
