@@ -14,15 +14,16 @@ GUARD = """(() => { const bad = n => { throw new Error('a name of the live app: 
  for (const k of ['setItem', 'removeItem']) { const f = Storage.prototype[k]; Storage.prototype[k] = function (n, ...a) { if (!mine(n)) bad(n); return f.call(this, n, ...a); }; }
  for (const k of ['open', 'deleteDatabase']) { const f = IDBFactory.prototype[k]; IDBFactory.prototype[k] = function (n, ...a) { if (!mine(n)) bad(n); return f.call(this, n, ...a); }; }
  if (window.CacheStorage) for (const k of ['open', 'delete']) { const f = CacheStorage.prototype[k]; CacheStorage.prototype[k] = function (n, ...a) { if (!mine(n)) bad(n); return f.call(this, n, ...a); }; } })();"""
-def pair(b, theme='eink', size=(390, 844), **k):
+def pair(b, theme='eink', size=(390, 844), ts=1, **k):
+    theme = {'tablet': 'paper', 'side': 'eink', 'large': 'white', 'largest': 'dark'}.get(theme, theme)
     out = []
     for live in (True, False):
         c = b.new_context(viewport={'width': size[0], 'height': size[1]}, **k); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e, w='live' if live else 'trial': page_errors.append(w + ': ' + str(e) + ' ' + str(e.stack)[:900])); g.clock.install(time=NOW)
         if live:
-            g.add_init_script("if (!localStorage.getItem('verbo-read')) { const S = (k, v) => localStorage.setItem(k, typeof v == 'string' ? v : JSON.stringify(v)); S('verbo-eink', '1'); S('verbo-welcomed', '1'); S('verbo-me', { skip: 1 }); S('verbo-swtip', 1); S('verbo-theme', '%s'); S('verbo-read', { book: 'John', ch: 3, v: 16, hl: { 'John 3:16': 'gold' } }); }" % theme)
+            g.add_init_script("if (!localStorage.getItem('verbo-read')) { const S = (k, v) => localStorage.setItem(k, typeof v == 'string' ? v : JSON.stringify(v)); S('verbo-eink', '1'); S('verbo-welcomed', '1'); S('verbo-me', { skip: 1 }); S('verbo-swtip', 1); S('verbo-theme', '%s'); S('verbo-disp', { ts: TS }); S('verbo-read', { book: 'John', ch: 3, v: 16, hl: { 'John 3:16': 'gold' } }); }".replace('TS', str(ts)) % theme)
             g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady')
         else:
-            g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', { theme: '%s' }); S('vnext-place', { b: 42, c: 3, v: 16 }); S('vnext-hl', { 'John 3:16': 'gold' }); }" % theme)
+            g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', { theme: '%s', ts: TS }); S('vnext-place', { b: 42, c: 3, v: 16 }); S('vnext-hl', { 'John 3:16': 'gold' }); }".replace('TS', str(ts)) % theme)
             g.goto(NEXT)
             g._trial = True
             try: g.wait_for_selector('button[aria-label="Open menu"]', timeout=9000)
@@ -74,7 +75,7 @@ WAYS = {
 }
 OK = {'reminder-dark': .001} # on a computer the clock in the time box is black on black in the live app; phones have none
 if __name__ == '__main__':
-    look = os.environ.get('LOOK', ''); looks = {'eink': (390, 844), 'dark': (390, 844), 'paper': (1280, 800)}; worst = {}
+    look = os.environ.get('LOOK', ''); looks = {'eink': (390, 844, 1), 'dark': (390, 844, 1), 'paper': (1280, 800, 1), 'white': (375, 667, 1), 'tablet': (820, 1180, 1), 'side': (844, 390, 1), 'large': (390, 844, 1.3), 'largest': (390, 844, 1.75)}; worst = {}
     with sync_playwright() as pw:
         b = launch(pw)
         def fail(k, e, A, B):
@@ -83,11 +84,12 @@ if __name__ == '__main__':
                 try: g.screenshot(path=str(OUT / f'{k}-{n}-fail.png'))
                 except Exception: pass
         if look in looks or not look:
-            for theme, size in looks.items():
+            for theme, (w_, h_, ts) in looks.items():
+                size = (w_, h_)
                 if look and theme != look: continue
                 for name, to, sel in PAGES:
                     if ONLY and name not in ONLY: continue
-                    k0 = f'{name}-{theme}'; (c1, A), (c2, B) = pair(b, theme, size); k = f'{name}-{theme}-{size[0]}'
+                    k0 = f'{name}-{theme}'; (c1, A), (c2, B) = pair(b, theme, size, ts); k = f'{name}-{theme}-{size[0]}'
                     try:
                         for g in (A, B): quiet(g); same_saved(g); row(g, to) if to else (g.get_by_role('button', name='Open menu').first.click(), settle(g)); quiet(g); norm(g)
                         worst[k] = compare(k, A, B, sel, OK.get(k0, 0))
