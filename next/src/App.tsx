@@ -15,12 +15,12 @@ import { Icon, type IconName } from './ui/Icon'
 import { Toast } from './ui/toast'
 
 // Each area loads when it's first opened, so the start stays fast
-const Search = lazy(() => import('./search/Search')), Library = lazy(() => import('./library/Library')), Peek = lazy(() => import('./study/Peek')), Maps = lazy(() => import('./maps/Maps')), Own = lazy(() => import('./books/Own')), Player = lazy(() => import('./audio/Player')), Memorize = lazy(() => import('./mem/Memorize')), Menu = lazy(() => import('./menu/Menu'))
+const Search = lazy(() => import('./search/Search')), Library = lazy(() => import('./library/Library')), Peek = lazy(() => import('./study/Peek')), Maps = lazy(() => import('./maps/Maps')), Own = lazy(() => import('./books/Own')), Player = lazy(() => import('./audio/Player')), Margin = lazy(() => import('./margin/Margin')), Memorize = lazy(() => import('./mem/Memorize')), Menu = lazy(() => import('./menu/Menu'))
 // a fault in the menu must never take the reader and the notes down with it
 class Guard extends Component<{ children: ReactNode }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true } } render() { return this.state.bad ? null : this.props.children } }
 export type Go = (p: Place, flash?: boolean) => void
 const TABS: [string, IconName][] = [['Home', 'home'], ['Read', 'read'], ['Library', 'library'], ['Search', 'search'], ['Journal', 'journal']]
-const page = (h = under()) => /^#(read$|player)/.test(h) ? 1 : /^#library/.test(h) ? 2 : /^#search/.test(h) ? 3 : /^#(journal|note-)/.test(h) ? 4 : 0
+const page = (h = under()) => /^#(read$|player|margin$)/.test(h) ? 1 : /^#library/.test(h) ? 2 : /^#search/.test(h) ? 3 : /^#(journal|note-)/.test(h) ? 4 : 0
 const noteId = () => /^#note-([\w-]+)$/.exec(under())?.[1] ?? null
 
 export function App({ dress }: { dress: () => void }) {
@@ -40,11 +40,11 @@ export function App({ dress }: { dress: () => void }) {
   const closeNote = useCallback(() => { if (history.state?.in) history.back(); else { history.replaceState(null, '', '#journal'); setId(null) } }, [])
   const path = usePath(), peek = usePeek()
   const noteOn = useCallback((x: Partial<Note>) => { const n = fresh(x); openNote(n.id, n) }, [openNote])
-  const bare = !!(id && tab === 4) || (tab === 2 && path.startsWith('library/')) || /^memorize/.test(path) // pages without the row of tabs
+  const bare = !!(id && tab === 4) || (tab === 2 && path.startsWith('library/')) || /^memorize/.test(path) || path === 'margin' // pages without the row of tabs
   return (
     <>
     <div className="relative flex h-full flex-col lg:flex-row-reverse" inert={shown} data-under>
-      <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}>{/^memorize/.test(path) ? <Memorize path={path.slice(9)} go={go} back={() => back('')} /> : path === 'player' ? <Player go={go} back={() => back('read')} /> : tab === 3 ? <Search go={go} /> : /^library\/maps?(\/|$)/.test(path) ? <Maps path={path} go={go} back={back} /> : /^library\/own(\/|$)/.test(path) ? <Own path={path} go={go} back={back} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => open(1)} write={() => { wish.devotion = true; open(4) }} about={() => setAbout(true)} />}</Suspense></main>
+      <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}>{/^memorize/.test(path) ? <Memorize path={path.slice(9)} go={go} back={() => back('')} /> : path === 'player' ? <Player go={go} back={() => back('read')} /> : path === 'margin' ? <Margin back={() => back('read')} /> : tab === 3 ? <Search go={go} /> : /^library\/maps?(\/|$)/.test(path) ? <Maps path={path} go={go} back={back} /> : /^library\/own(\/|$)/.test(path) ? <Own path={path} go={go} back={back} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => open(1)} write={() => { wish.devotion = true; open(4) }} about={() => setAbout(true)} />}</Suspense></main>
       <Mini />
       <nav aria-label="Main" className={`relative z-30 flex-none ${bare ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
         {TABS.map(([t, ic], i) => (

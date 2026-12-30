@@ -93,10 +93,10 @@ const Way = ({ icon, name, note, go }: { icon: ReactNode; name: string; note: st
     <span className="flex flex-1 flex-col"><span className="text-[.9375rem] font-semibold">{name}</span><span className="text-[max(11px,.78125rem)] text-muted">{note}</span></span>
   </button>
 )
-const noMargins = () => soon('Margin Bible') // its page and its pencils are not in the trial yet
+const noMargins = () => soon('Margin pencils') // the pencils that show where you wrote are not in the trial yet; the page is
 export function LayoutSheet({ display, onClose }: { display: () => void; onClose: () => void }) {
   const { layout, col2, ver2 } = useView(), { ver } = useStore('prefs')
-  const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return noMargins(); const other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; setView({ layout: k, ver2: other }); if (k === 'compare') toast(`Comparing ${ver} with ${other}`) }
+  const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return push('margin'); const other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; setView({ layout: k, ver2: other }); if (k === 'compare') toast(`Comparing ${ver} with ${other}`) }
   return (
     <Low name="Reading options" onClose={onClose}>
       <div className="px-[20px] pt-[4px] pb-[6px]"><Themes /></div>
