@@ -168,5 +168,5 @@ with sync_playwright() as pw:
     V = g.evaluate(LS, 'vnext-votd'); assert len(V['pics']) == 1 and V['bg'] == 'p:' + pid and g.evaluate(FILE, pid) > 0, V
     c.close(); print('ok from a backup')
 
-    left = [e for e in page_errors if not noise(e)]; assert not left, left
+    left = [e for e in page_errors if not noise(e) and not re.search('Access is denied|operation is insecure', e)]; assert not left, left # about:blank can't read storage (as in carry.py)
 print('ok widgets')
