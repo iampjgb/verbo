@@ -10,12 +10,13 @@ HIDE = '.tabsq, .vb > div[role=status] { display: none !important }'
 DROP = """() => { const E = document.querySelector('.sheet .sbody'); E.querySelectorAll('.dsbr').forEach(e => { const s = e.closest('.dsec'); (s && s.querySelector('.dsth') ? e : s || e).remove(); }); E.querySelectorAll('.dsrow').forEach(e => e.remove());
  for (const r of E.querySelectorAll('.row')) if (/^(Light tap feedback|Dot on Journal|Two pages side by side)/.test(r.textContent.trim())) { r.style.display = 'none'; if (/^Light/.test(r.textContent.trim()) && r.nextElementSibling?.tagName === 'P') r.nextElementSibling.style.display = 'none'; } for (const s of E.querySelectorAll('section')) if (/^Greek in word study/.test(s.textContent.trim())) s.style.display = 'none'; }"""
 def calm(A, B):
-    A.add_style_tag(content=HIDE); A.evaluate("() => __vbApp.setState({ toast: null })")
+    A.add_style_tag(content=HIDE); A.evaluate("() => __vbApp.setState({ toast: null })"); B.add_style_tag(content='[role=status] { visibility: hidden !important }') # the trial's own message about the offline copy, at its own moment
 def at(A, B, name, ch, v, text):
     """opened by typing, in the trial; the same door of v3"""
     A.evaluate("([b, c, v]) => __vbApp.openPassage(b, c, v || undefined)", [name, ch, v if ':' in text else 0])
     B.locator('[data-bars] button').first.click(); B.get_by_label('Book, chapter or verse').fill(text); B.keyboard.press('Enter'); B.wait_for_selector('dialog', state='detached')
     for g in (A, B): settle(g, 4)
+    A.evaluate("() => document.body.removeAttribute('data-bars-off')"); settle(A) # v3's bar slides away on a phone when it moves to the place; here it always stays (the owner's decision)
     B.evaluate('() => document.activeElement.blur()') # the ring around the button that opened the drawer: v3's passage was opened without the keyboard
     A.evaluate("() => __vbApp.setState({ toast: null })"); settle(A)
 def bible(A, ver):
