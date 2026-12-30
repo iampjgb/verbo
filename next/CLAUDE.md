@@ -109,7 +109,8 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 | Maps, journeys, the Atlas | works |
 | Bible audio and Memorize | works; not heard on a real iPhone |
 | Your own books | works |
-| Tabs, Margin Bible, bookmarks and tags, Noah's ark in 3D, harmony, money and measures | missing |
+| Margin Bible | works for writing (`src/margin/`, `tests/margin.py`, `tests/margin_same.mjs`): pen, highlighter, underline, eraser, undo, Clean, margins left, right, both and center, paper, three sizes; the live app's records, so pages match it line for line and come over with the carry and backups. Shapes, emoji, typed notes, pictures, voice notes, files, lasso, blank pages, other fonts, the wide-screen pen bar, highlights that snap to words, zoom, the margin pencils in Read, the Journal's Margins tab and finding margin words in Search are missing; marks of those kinds made in the live app are shown |
+| Tabs, bookmarks and tags, Noah's ark in 3D, harmony, money and measures | missing |
 | Side menu, Settings, plans, calendar, offline and backup, about, updates | works, the same as v3 dot by dot (`tests/menu.py`) |
 | People, places, events, things, genealogy, media, concordance, charts, letters, Hebrew calendar, food, trivia | being built on `study-pages` |
 
