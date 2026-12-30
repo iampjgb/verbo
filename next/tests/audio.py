@@ -22,17 +22,31 @@ a, z = run(js), run(strip); assert len(a) == 1189 and a == z, next(x for x in zi
 asked, bad = [], set()
 def sound(r):
     u = r.request.url; asked.append(u)
-    if any(x in u for x in bad): return r.fulfill(status=404, body='')
+    if any(x in u for x in bad): return r.abort() if WEBKIT else r.fulfill(status=404, body='')
     m = re.match(r'bytes=(\d+)-(\d*)', r.request.headers.get('range') or ''); h = {'content-type': 'audio/wav', 'accept-ranges': 'bytes'}
     if not m: return r.fulfill(status=200, headers=h, body=W)
     a = int(m[1]); z = int(m[2]) if m[2] else len(W) - 1; r.fulfill(status=206, headers={**h, 'content-range': f'bytes {a}-{z}/{len(W)}'}, body=W[a:z + 1])
 arch = {'ok': True}
 def archive(r): asked.append(r.request.url); r.fulfill(status=200, headers={'access-control-allow-origin': '*'}, body=W if arch['ok'] else b'something else')
-INIT = """(() => { if (location.protocol === 'about:') return;
+# This computer's build of Safari's engine may have no sound decoders. Then a stand-in for the <audio> element with the same events takes its place, and the run says so
+FAKE = """(() => { if (location.protocol === 'about:') return; if (new Audio().canPlayType('audio/wav')) return; window.__fake = 1;
+ class F extends EventTarget { constructor() { super(); Object.assign(this, { paused: true, ended: false, muted: false, seeking: false, readyState: 0, duration: NaN, error: null, defaultPlaybackRate: 1, preload: '', _s: null, _p: 0, _t: 0, _r: 1, _k: 0 }); setInterval(() => this.go(), 200) }
+  say(e) { this.dispatchEvent(new Event(e)) } run() { return !this.paused && this.readyState > 2 }
+  get currentTime() { return Math.min(this.duration || 0, this._p + (this.run() ? (performance.now() - this._t) / 1000 * this._r : 0)) }
+  set currentTime(v) { this._p = Math.max(0, v); this._t = performance.now(); this.ended = false; this.seeking = true; setTimeout(() => { this.seeking = false; this._t = performance.now(); this.say('seeked'); this.say('timeupdate') }, 30) }
+  get playbackRate() { return this._r } set playbackRate(r) { this._p = this.currentTime; this._t = performance.now(); this._r = r }
+  getAttribute(k) { return k === 'src' ? this._s : null } removeAttribute() { this._s = null; this.load() } get src() { return this._s ? new URL(this._s, location.href).href : '' } set src(u) { this._s = u; this.load() }
+  load() { const k = ++this._k; Object.assign(this, { readyState: 0, duration: NaN, error: null, ended: false, _p: 0, _r: this.defaultPlaybackRate, paused: true }); if (!this._s) return;
+   fetch(this._s, { mode: 'no-cors' }).then(() => { if (k !== this._k) return; this.duration = 420; this.readyState = 4; this._t = performance.now(); this.say('loadedmetadata'); if (!this.paused) this.say('playing') }, () => { if (k !== this._k) return; this.error = { code: 4 }; this.say('error') }) }
+  play() { const was = this.paused; if (this.ended) this._p = 0; this.ended = false; if (was) this._t = performance.now(); this.paused = false; if (was) { this.say('play'); if (this.readyState > 2) this.say('playing') } return Promise.resolve() }
+  pause() { if (this.paused) return; this._p = this.currentTime; this.paused = true; setTimeout(() => this.say('pause'), 0) }
+  go() { if (!this.run()) return; if (this.currentTime >= this.duration) { this._p = this.duration; this.ended = true; this.paused = true; this.say('timeupdate'); this.say('pause'); this.say('ended') } else this.say('timeupdate') } }
+ window.Audio = F; window.__M = F.prototype })();"""
+INIT = FAKE + """(() => { if (location.protocol === 'about:') return;
  const K = Audio; window.Audio = function (...a) { return window.__a = new K(...a) }; window.__plays = [];
  let tap = false; addEventListener('click', () => { tap = true; Promise.resolve().then(() => setTimeout(() => { tap = false }, 0)) }, true);
- const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { __plays.push(tap); return play.call(this) };
- window.__ms = {}; if ('mediaSession' in navigator) { const s = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession); navigator.mediaSession.setActionHandler = (k, f) => { __ms[k] = f; s(k, f) } }
+ window.__M = window.__M || HTMLMediaElement.prototype; const play = __M.play; __M.play = function () { __plays.push(tap); return play.call(this) };
+ window.__ms = {}; if ('mediaSession' in navigator) { const s = MediaSession.prototype.setActionHandler; MediaSession.prototype.setActionHandler = function (k, f) { __ms[k] = f; s.call(this, k, f) } }
  // the phone's voice: says nothing, ends when the test wants
  window.__vox = window.__vox || []; window.__said = []; const P = SpeechSynthesis.prototype; let cur = null;
  window.SpeechSynthesisUtterance = function (t) { this.text = t }; P.getVoices = () => __vox; P.speak = u => { cur = u; __said.push([u.text, u.lang, u.rate, u.voice ? u.voice.name : '', tap]); setTimeout(() => cur === u && u.onstart && u.onstart({}), 5) }; P.cancel = () => { cur = null };
@@ -55,13 +69,14 @@ with sync_playwright() as pw:
     if PART in ('', '1'):
         # --- nothing is asked for before the tap; the sound begins inside it, silent until the verse is reached
         c, g = visit(b); assert not asked and not g.evaluate('!!window.__a'), asked
+        if g.evaluate('!!window.__fake'): print('no sound decoders here: a stand-in plays the part of the audio element')
         g.evaluate("() => { const n = document.querySelector('[aria-label=\"Read aloud\"]'); n.addEventListener('click', () => 0); }"); B(g, 'Read aloud').click()
         assert g.evaluate('__plays[0]') is True, 'play() inside the tap'; loud(g); h = T('h', 42, 3)
         assert asked[0] == 'https://openbible.com/audio/hays/BSB_43_Jhn_003_H.mp3?n=1', asked[:2]; assert h[15] / 10 - .5 < now(g) < h[15] / 10 + 3, now(g); says(g, 'John 3:16'); assert bgc(g, 'v999-16') != bgc(g, 'v999-17'); print('ok starts at the verse at the top')
 
         # --- the verse goes along with the sound, and stays on the screen; somebody who scrolls away is left alone
         for v in rnd.sample(range(18, 37), 3): at(g, h[v - 1] / 10 + .1); says(g, f'John 3:{v}'); assert bgc(g, f'v999-{v}') != bgc(g, f'v999-{v - 1}')
-        g.wait_for_timeout(900); y = g.evaluate("i => { const r = document.getElementById(i).getBoundingClientRect(); return [r.top, r.bottom] }", f'v999-{v}'); assert 50 < y[0] and y[1] < 700, y
+        g.wait_for_timeout(2200); y = g.evaluate("i => { const r = document.getElementById(i).getBoundingClientRect(); return [r.top, r.bottom] }", f'v999-{v}'); assert 50 < y[0] and y[1] < 700, y
         g.mouse.move(200, 400); g.mouse.wheel(0, -2500); g.wait_for_timeout(500); s0 = g.evaluate("document.querySelector('[data-reader]').scrollTop"); at(g, h[34] / 10 + .1 if v != 35 else h[33] / 10 + .1); g.wait_for_timeout(1500); s1 = g.evaluate("document.querySelector('[data-reader]').scrollTop"); top = g.evaluate("document.querySelector('[data-reader]').scrollHeight"); assert abs(s1 - s0) < 2000, (s0, s1); print('ok follows')
 
         # --- verse by verse, pause, and the buttons of the lock screen
@@ -72,7 +87,7 @@ with sync_playwright() as pw:
             assert g.evaluate("__ms.previoustrack === null && __ms.nexttrack === null"); t = now(g); g.evaluate('__ms.seekforward({})'); assert 9 < now(g) - t < 12; g.evaluate('__ms.seekbackward({ seekOffset: 5 })'); assert 3 < now(g) - t < 8
             g.evaluate('__ms.pause()'); assert g.evaluate('__a.paused'); g.evaluate('__ms.play()'); loud(g); print('ok lock screen')
         # --- the next chapter at the end, also into the next book, and the end of the Bible
-        at(g, 419.7); says(g, 'John 4:1'); g.wait_for_function("__a.src.includes('Jhn_004_H')"); assert not g.evaluate('__a.muted'); g.wait_for_timeout(1200); y = g.evaluate("document.getElementById('v1000-1').getBoundingClientRect().top"); assert 50 < y < 700, y
+        at(g, 419.7); says(g, 'John 4:1'); g.wait_for_function("__a.src.includes('Jhn_004_H')"); assert not g.evaluate('__a.muted'); g.wait_for_timeout(2200); y = g.evaluate("document.getElementById('v1000-1').getBoundingClientRect().top"); assert 50 < y < 700, y
         B(g, 'Stop listening').click(); g.wait_for_selector('section[aria-label="Read aloud"]', state='detached'); assert g.evaluate('__a.paused') and B(g, 'Read aloud').count(); print('ok next chapter'); c.close()
 
         c, g = visit(b, (39, 17, 1)); B(g, 'Read aloud').click(); loud(g); assert g.evaluate('__plays[0]') and now(g) < 3
@@ -90,9 +105,11 @@ with sync_playwright() as pw:
         B(g, 'Sleep timer: stops at the end of the chapter').wait_for(); at(g, 419.7); g.wait_for_function('__a.paused'); g.wait_for_timeout(500); assert 'Mat_018' in g.evaluate('__a.src'); B(g, 'Play').click(); loud(g); assert now(g) < 5; print('ok speed and sleep'); c.close()
 
         # --- a phone that ignores the first jumps, as iPhones do: no sound until the verse is really reached; and one that never jumps says so
-        SLOW = """;(() => { const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime'); let n = 0; Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', { configurable: true, get() { return d.get.call(this) }, set(v) { if (++n > window.__deaf) d.set.call(this, v) } });
+        SLOW = """;(() => { const d = Object.getOwnPropertyDescriptor(__M, 'currentTime'); let n = 0; Object.defineProperty(__M, 'currentTime', { configurable: true, get() { return d.get.call(this) }, set(v) { if (++n > window.__deaf) d.set.call(this, v) } });
           window.__heard = []; setInterval(() => { const a = window.__a; if (a && !a.muted && !a.paused) __heard.push(d.get.call(a)) }, 20) })();"""
         c, g = visit(b, init='window.__deaf = 4;' + SLOW); B(g, 'Read aloud').click(); loud(g); g.wait_for_timeout(500); assert min(g.evaluate('__heard')) >= h[15] / 10 - .3, min(g.evaluate('__heard')); c.close()
+        if not WEBKIT: # and one that pauses when the sound is turned on
+            c, g = visit(b); B(g, 'Read aloud').click(); g.evaluate("__a.addEventListener('volumechange', () => { if (!__a.muted && !window.__once) { __once = 1; setTimeout(() => __a.pause(), 100) } })"); g.wait_for_function('window.__once'); g.wait_for_timeout(900); assert not g.evaluate('__a.paused'); says(g, 'John 3:16'); c.close()
         c, g = visit(b, init='window.__deaf = 1e9;' + SLOW); B(g, 'Read aloud').click(); g.get_by_text('Your phone didn’t jump to that verse').wait_for(timeout=20000); loud(g); g.wait_for_function("document.querySelector('section[aria-label=\"Read aloud\"] button span').innerText === 'John 3:1'"); print('ok jumps'); c.close()
 
     if PART in ('', '2'):
@@ -147,7 +164,7 @@ with sync_playwright() as pw:
         part = lambda r: g.evaluate("async r => { const q = await fetch('https://openbible.com/audio/hays/BSB_01_Gen_001_H.mp3', r ? { headers: { Range: r } } : {}); return [q.status, q.headers.get('content-range'), [...new Uint8Array(await q.arrayBuffer())]] }", r)
         assert part('bytes=10-19') == [206, 'bytes 10-19/200', list(W8[10:20])] and part('bytes=190-') == [206, 'bytes 190-199/200', list(W8[190:])] and part('bytes=-5')[2] == list(W8[195:]) and part('bytes=500-')[0] == 416 and part(None)[0] == 200
         g.evaluate("async ([u, n]) => { const w = new Uint8Array(n); w.fill(128); const h = Uint8Array.from(atob(%r), c => c.charCodeAt(0)); w.set(h); await (await caches.open('vnext-audio')).put(new URL('./~audio' + u, location.href).href, new Response(w, { headers: { 'Content-Type': 'audio/wav' } })) }" % __import__('base64').b64encode(W[:44]).decode(), [HU, len(W)])
-        g.evaluate("Promise.all(['h42', 'h0'].map(x => fetch('../v3/data/audio/' + x + '.json')))"); g.wait_for_timeout(500); c.set_offline(True); g.evaluate("Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })"); asked.clear()
+        g.evaluate("Promise.all(['h42', 'h0'].map(x => fetch('../v3/data/audio/' + x + '.json')))"); g.wait_for_timeout(500); WEBKIT or c.set_offline(True); g.evaluate("Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })"); asked.clear() # the testing tool can't take Safari's engine offline: there the page only believes it, and nothing may be asked for
         B(g, 'Read aloud').click(); loud(g); h = T('h', 42, 3); assert abs(now(g) - h[15] / 10) < 3 and g.evaluate('__a.src') == 'https://openbible.com' + HU and not asked, asked
         B(g, 'Next verse').click(); says(g, 'John 3:17'); print('ok offline'); before = len(page_errors); c.close(); del page_errors[before:]
 

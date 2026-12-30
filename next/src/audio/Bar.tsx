@@ -46,9 +46,13 @@ function useKeepInView(id: string, playing: boolean, turn: number) {
     if (!playing || !s) return
     const box = s.getBoundingClientRect(), seen = (i: string) => { const r = document.getElementById(i)?.getBoundingClientRect(); return !!r && r.bottom > box.top + 57 && r.top < box.bottom - 20 }
     if (left.current) { if (Date.now() - own.current < 4000 || !(seen(before) || seen(id))) return; left.current = false }
-    const e = document.getElementById(id); if (!e) return
-    const r = e.getBoundingClientRect(); if (r.top >= box.top + 66 && r.bottom <= box.top + box.height * .72) return
-    s.dispatchEvent(new WheelEvent('wheel')) // the place the reader was opened at is let go
-    s.scrollBy({ top: r.top - box.top - box.height * .28, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const go = () => {
+      const r = document.getElementById(id)?.getBoundingClientRect(), y = s.getBoundingClientRect(); if (!r || left.current || (r.top >= y.top + 66 && r.bottom <= y.top + y.height * .72)) return
+      s.dispatchEvent(new WheelEvent('wheel')) // the place the reader was opened at is let go
+      s.scrollTo({ top: s.scrollTop + r.top - y.top - y.height * .28, behavior: calm ? 'auto' : 'smooth' })
+    }
+    go(); const t = [900, 2000].map(n => setTimeout(go, n)) // a chapter that is added meanwhile can stop the page on its way
+    return () => t.forEach(clearTimeout)
   }, [id, playing, turn])
 }

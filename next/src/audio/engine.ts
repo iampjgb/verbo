@@ -33,26 +33,27 @@ function beside(d: 1 | -1) {
 }
 
 let run = 0, hop = 0, aim = 0, loop = 0, told = '', blob = '', wired = false, stopAt = 0, timer = 0, posAt = 0
+let from = 0, back = 0, up = 0 // where the verse that was jumped to starts, until the sound is past it; and how often the phone fell back before it; up: when the sound was turned on
 const same = () => { const k = run; return () => k === run }
 
 // iPhones ignore a jump made too early, or play on from the old place. The sound stays off until the place has truly moved on inside the verse
 function jump(v: number, wary = false) {
-  const a = el(), mine = ++aim, live = same(); clearInterval(hop); loop = 0; set({ v }); meta()
+  const a = el(), mine = ++aim, live = same(); clearInterval(hop); loop = from = 0; set({ v }); meta()
   const st = start(v), pre = wary ? 1.2 : st > .2 ? .2 : 0, to = end(v)
   if (!st) { a.muted = false; try { a.currentTime = 0 } catch { /* not loaded yet: it starts there anyway */ } if (S.playing && a.paused) void go(); return }
-  let tried = 0, from = -1, stuck = 0, last = Date.now()
-  const move = () => { tried = Date.now(); from = -1; a.muted = true; try { a.currentTime = Math.max(0, st - pre) } catch { /* tried again below */ } if (a.paused) void go() }
-  const done = () => { clearInterval(hop); aim++; a.muted = false; if (a.paused && S.playing) void go(); set({ load: false }) }
+  from = st; let tried = 0, was = -1, stuck = 0, last = Date.now()
+  const move = () => { tried = Date.now(); was = -1; a.muted = true; try { a.currentTime = Math.max(0, st - pre) } catch { /* tried again below */ } if (a.paused) void go() }
+  const done = () => { clearInterval(hop); aim++; a.muted = false; up = Date.now(); if (a.paused && S.playing) void go(); set({ load: false }) }
   move()
   hop = window.setInterval(() => {
     if (mine !== aim || !live() || !S.playing || !rec()) return clearInterval(hop)
     const t = a.currentTime, w = Date.now() - tried, d = Date.now() - last; last = Date.now()
     if (!a.seeking && t >= st - pre - .15 && t < to) {
-      if (from < 0 || t < from) from = t; else if (t - from > .1 && w > 120 && (!wary || t >= st - .1)) return done()
+      if (was < 0 || t < was) was = t; else if (t - was > .1 && w > 120 && (!wary || t >= st - .1)) return done()
       if (w < 4000) return
-    } else from = -1
+    } else was = -1
     if (!a.seeking && a.readyState >= 3) stuck += d // waiting for the internet doesn't count
-    if (stuck > 7000) { done(); void lost(v, st); return }
+    if (stuck > 7000) { from = 0; done(); void lost(v, st); return }
     if (w > (a.seeking ? 8000 : 500) && a.readyState >= 1) move()
   }, 50)
 }
@@ -67,7 +68,7 @@ async function lost(v: number, t: number) {
 
 // after the sound began: everything that belongs to this chapter
 async function chapter() {
-  run++; loop = 0; clearInterval(hop); aim++; const live = same(), { b, c, ver } = S, tf = textFile(ver, b)
+  run++; loop = from = back = 0; clearInterval(hop); aim++; const live = same(), { b, c, ver } = S, tf = textFile(ver, b)
   set({ novoice: false })
   void look()
   if (rec()) {
@@ -98,7 +99,7 @@ function anew() {
 }
 let loaded = false // what is chosen isn't loaded yet, so Play loads it
 
-const again = (t: number) => { el().currentTime = t; void go() }
+const again = (t: number) => { from = 0; el().currentTime = t; void go() }
 function ended() {
   if (sleepNow(true)) return
   if (S.rep === 'verse') return rec() ? again(start(loop || S.v)) : speak()
@@ -116,7 +117,9 @@ function tick() {
   if (Math.abs(t - S.pos) >= .5) set({ pos: t })
   if (a.muted) return // on its way to a verse
   if (S.rep === 'verse') { loop ||= S.v; if (t >= end(loop) - .15) { a.currentTime = start(loop); return } }
-  const v = at(t); if (v !== S.v) { set({ v }); follow(); meta() } else if (Date.now() - posAt > 5000) place()
+  if (from && t < from - 1) { if (back++ < 2) return jump(S.v, true); from = 0 }
+  if (t >= from) from = 0
+  const v = from ? S.v : at(t); if (v !== S.v) { set({ v }); follow(); meta() } else if (Date.now() - posAt > 5000) place()
 }
 
 // what buttons do
@@ -128,14 +131,14 @@ export function toggle() {
   meta()
 }
 export function to(v: number) {
-  const was = S.playing; loop = 0; set({ v, playing: true, turn: S.turn + 1 }); follow()
+  const was = S.playing; loop = back = 0; set({ v, playing: true, turn: S.turn + 1 }); follow()
   if (!loaded) { set({ playing: false }); return toggle() }
   if (!rec()) { speak(); return meta() }
   const a = el(); if (!was) void go()
   if (a.readyState >= 1) jump(v); else { a.muted = true; void chapter() } // still loading: it jumps when it's in
 }
 export const step = (d: 1 | -1) => { const v = beside(d); if (v !== S.v) to(v) }
-export function seek(x: number) { if (!rec()) return to(x); clearInterval(hop); aim++; const a = el(); a.muted = false; loop = 0; a.currentTime = x; set({ pos: x, v: at(x) }); follow(); place() }
+export function seek(x: number) { if (!rec()) return to(x); clearInterval(hop); aim++; const a = el(); a.muted = false; loop = from = 0; a.currentTime = x; set({ pos: x, v: at(x) }); follow(); place() }
 export function skip(sec: number) { const a = el(); if (rec() && isFinite(a.duration)) { seek(Math.min(Math.max(0, a.currentTime + sec), Math.max(0, a.duration - .25))); meta() } else step(sec < 0 ? -1 : 1) }
 const RATES = [.75, 1, 1.25, 1.5, 2]
 export function speed() { const rate = RATES[(RATES.indexOf(S.rate) + 1) % RATES.length]; set({ rate }); const a = el(); a.defaultPlaybackRate = a.playbackRate = rate; if (!rec() && S.playing) speak(); place() }
@@ -210,7 +213,8 @@ export function take() {
     a.addEventListener('loadedmetadata', () => { set({ dur: a.duration || 0 }); place() })
     a.addEventListener('playing', () => { if (!a.muted) set({ load: false }); meta() })
     a.addEventListener('waiting', () => { if (S.playing) set({ load: true }) })
-    a.addEventListener('pause', () => { if (rec() && S.playing && a.paused && !a.ended && a.readyState >= 1) { set({ playing: false, load: false }); meta() } }) // a call, or earphones pulled out
+    a.addEventListener('pause', () => { if (rec() && S.playing && a.paused && !a.ended && a.readyState >= 1) { if (Date.now() - up < 1500) { up = 0; void go(); return } // iPhones can pause when the sound is turned on
+      set({ playing: false, load: false }); meta() } }) // a call, or earphones pulled out
     a.addEventListener('play', () => { if (rec() && S.on && !S.playing) { set({ playing: true }); meta() } })
     a.addEventListener('ended', ended); a.addEventListener('error', failed)
     try { speechSynthesis.addEventListener('voiceschanged', () => { if (S.on && !rec()) missing(); set({ n: S.n + 1 }) }) } catch { /* no voices here */ }
