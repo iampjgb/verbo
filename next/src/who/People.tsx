@@ -16,6 +16,7 @@ const Face = ({ f, big }: { f: Ent; big?: boolean }) => { const a = f.kind === '
 const open = (f: Ent) => peek({ kind: f.kind, id: f.id })
 
 function List({ back }: { back: () => void }) {
+  useArt()
   const { E, bad } = useEnts(), [k, setK] = useKept<Kind>('ppl:k', 'person'), [q, setQ] = useKept('ppl:q', ''), dq = useDeferredValue(q).trim().toLowerCase(), [L, setL] = useKept('ppl:l', 'a')
   const all = E ? named(E, k) : [], have = useMemo(() => [...new Set(all.map(f => f.name[0].toLowerCase()))].sort(), [all]), rows = useMemo(() => dq ? find(all, dq) : all.filter(f => f.name[0].toLowerCase() === L), [all, dq, L])
   const jump = (l: string) => setL(have.find(x => x >= l) ?? have[have.length - 1] ?? l), nx = have[have.indexOf(L) + 1], id = `ppl:${k}:${dq || L}`
@@ -25,7 +26,6 @@ function List({ back }: { back: () => void }) {
       {!E ? bad ? <Fail what="People and places" go={retryEnts} /> : <Msg>Loading…</Msg> : <>
         {!dq && k === 'person' && <Known E={E} />}
         <h2 className="py-1 text-[.875rem] font-semibold text-muted" role={dq ? 'status' : undefined}>{!dq ? L.toUpperCase() : rows.length ? `${rows.length.toLocaleString('en-US')} ${k === 'place' ? rows.length === 1 ? 'place' : 'places' : rows.length === 1 ? 'person' : 'people'}` : `${k === 'place' ? 'No place matches' : 'No person matches'} “${q.trim()}”.`}</h2>
-        <Faces />
         <Steps key={id} id={id} list={rows} row={f => <li key={f.id}><Row lead={<Face f={f} />} t={title(f)} s={<span className="line-clamp-2">{f.who || verses(f.count)}</span>} onClick={() => open(f)} /></li>} />
         {!dq && nx && <button type="button" className="btn mt-4 w-full border border-control bg-surface" onClick={() => setL(nx)}>Next: {nx.toUpperCase()}</button>}
       </>}
@@ -33,8 +33,7 @@ function List({ back }: { back: () => void }) {
     </Page>
   )
 }
-const Faces = () => { useArt(); return null } // asks for the lists of pictures
 function Known({ E }: { E: Ents }) {
-  useArt(); const l = known(E); if (!l.length) return null
+  const l = known(E); if (!l.length) return null
   return <><h2 className="pb-2 text-[.9375rem] font-semibold">Well known</h2><div className="row0 -ml-5 flex gap-3.5 overflow-x-auto overflow-y-hidden pt-0.5 pb-3 pl-5">{l.map(f => <button key={f.id} type="button" onClick={() => open(f)} className="flex w-17 flex-none flex-col items-center gap-1.5 text-center text-[.78rem] font-medium"><Face f={f} big />{f.name.replace(/\s*\(.*$/, '').replace('Jesus Christ', 'Jesus').replace('Simon Peter', 'Peter')}</button>)}</div></>
 }

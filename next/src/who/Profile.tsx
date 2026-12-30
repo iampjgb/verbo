@@ -19,6 +19,7 @@ import { ADAM, DAVID, lineOf, spotOf, type Line } from './line'
 import { allOf, factsOf, keysOf, peopleOf, placesOf, refText, type Fact } from './lists'
 import { meanOf, useNames } from './names'
 import { line, seeName, topicOf, topicsFor, type Row, type See, type Topics } from './nave'
+import '../study/study.css'
 import { oldArt, storiesOf, type Story } from './pictures'
 import { Card, CountSheet, LINES, useLines } from './parts'
 
@@ -92,7 +93,7 @@ function About({ E, f, all }: { E: Ents; f: Ent; all: number[][] }) {
   const figs = f.kind === 'person' ? storiesOf(f.n).slice(1).map(s => <Fig key={s.ref} s={s} />) : []
   return <>
     {w?.at && <Suspense fallback={<div className="mb-3 h-60" />}><PlaceMap f={w} k={f.kind} y={ev ? ev.y : pr ? pr.b ?? pr.d : null} /></Suspense>}
-    {f.kind === 'place' && f.at && <Near n={f.n} />}
+    {f.kind === 'place' && f.at && <><Today f={f} /><Near n={f.n} /></>}
     {art && <figure className="mt-4"><Img src={art.src} alt={art.alt ?? f.name} className="h-52 w-full rounded-2xl bg-chip object-cover" /><figcaption className="mt-2 text-[.75rem] leading-relaxed text-muted">{art.by} · <Lic a={art} /> · {art.note}</figcaption></figure>}
     <div className="card mt-4 px-4 pt-3 pb-4 empty:hidden">{f.kind === 'event' ? <Summary E={E} f={f} near={near} /> : <Article E={E} f={f} page={{ figs }} />}</div>
     {keys.length > 0 && <Box><H>Key verses</H><div className="flex flex-wrap gap-2">{keys.map(r => <Chip key={r} go={() => openRef(r)}>{r}</Chip>)}</div></Box>}
@@ -100,6 +101,10 @@ function About({ E, f, all }: { E: Ents; f: Ent; all: number[][] }) {
   </>
 }
 const Fig = ({ s }: { s: Story }) => <button type="button" className="mt-1 mb-3 block w-full" onClick={() => openRef(s.ref)}><Img src={s.art.src} alt="" className="aspect-2/1 w-full rounded-xl bg-chip object-cover" style={{ objectPosition: `center ${s.art.y ?? 50}%` }} /><span className="mt-1 block text-[.75rem] leading-relaxed text-muted">{s.t} · {s.ref} · {s.art.ai ? 'Open Bible Images, made with AI' : s.art.by}</span></button>
+function Today({ f }: { f: Ent }) { // what stands there now
+  const t = useFile<{ m: Record<string, [string, string?]> }>('map/now.json')?.m[f.n]
+  return t ? <p className="mt-1 px-1 text-[.90625rem]"><b className="font-semibold">{t[0]}{t[1] ? `, near ${t[1]}` : ''}</b> <span className="text-muted">today{f.near && ', possible location'}</span></p> : null
+}
 function Near({ n }: { n: number }) {
   const { R } = useMap(), l = R ? nearTo(R.P, n, 4) : []; if (!l.length) return null
   return <div role="group" aria-label="Places near it" className="row0 -mx-5 mt-3 flex gap-1.5 overflow-x-auto overflow-y-hidden px-5 pb-1">{l.map(x => <button key={x.f.id} type="button" onClick={() => openEnt(x.f.id)} className="min-h-11 flex-none rounded-full border border-line bg-surface px-3.5 text-[.875rem] font-medium">{bare(x.f.name)} <span className="ml-1 text-[.8125rem] font-normal text-muted">{units(x.km)}</span></button>)}</div>
@@ -167,7 +172,7 @@ function Lone({ all, l }: { all: number[][]; l: NonNullable<Topics['lone']> }) {
 type Pick = { t: string; full: string; refs: number[][] }
 function ByTopic({ E, f, I, N, T }: { E: Ents; f: Ent; I: Index; N?: TopicNames; T: Topics }) {
   const [open, setOpen] = useState<Record<string, boolean>>({}), [more, setMore] = useState<Record<string, boolean>>({}), [pick, setPick] = useState<Pick | null>(null), [allO, setAllO] = useState(false), flip = (k: string, was: boolean) => setOpen({ ...open, [k]: !was })
-  const rows = (l: Row[]) => l.map((r, i) => <TopicRow key={i} r={r} go={setPick} />), sees = (l: See[], k: string) => l.map(s => <SeeBox key={s.id + s.name} s={s} on={!!open[k + s.id]} flip={() => flip(k + s.id, !!open[k + s.id])} E={E} I={I} N={N} go={setPick} />)
+  const rows = (l: Row[]) => l.map((r, i) => <TopicRow key={i} r={r} go={setPick} />), sees = (l: See[], k: string) => l.length > 0 && <div className="mb-3"><div className="flex flex-wrap items-center gap-2">{l.map(s => { const on = !!open[k + s.id], nm = seeName(s); return s.id < 0 ? <span key={s.name} className="px-1 text-[.875rem] text-muted">See {nm}</span> : <button key={s.name} type="button" aria-expanded={on} onClick={() => flip(k + s.id, on)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-control bg-surface px-4 text-[.875rem] font-semibold">See {nm}<span className={on ? '-rotate-90' : 'rotate-90'}><Icon n="next" size={16} /></span></button> })}</div>{l.filter(s => s.id >= 0 && open[k + s.id]).map(s => <SeeBox key={s.name} s={s} E={E} I={I} N={N} go={setPick} />)}</div>
   return <>
     {T.note && <p className="mb-2 px-1 text-[.875rem] text-muted">{T.note}</p>}
     {T.groups.map((g, gi) => <div key={gi}>
@@ -186,13 +191,9 @@ function TopicRow({ r, go }: { r: Row; go: (p: Pick) => void }) {
   return <button type="button" aria-haspopup="dialog" onClick={() => go(r)} className="flex min-h-13 w-full items-center gap-3 py-2"><span className="min-w-0 flex-1"><b className="block text-[.96875rem] leading-snug font-medium">{r.t}</b><span className="mt-0.5 block text-[.84375rem] text-muted"><span className="font-medium text-ref">{refText(r.refs[0])}</span>{r.refs.length > 1 && ` + ${r.refs.length - 1} more`}</span></span><span className="text-muted"><Icon n="next" size={16} /></span></button>
 }
 // "See X": the first entries of that topic, and the topic itself
-function SeeBox({ s, on, flip, E, I, N, go }: { s: See; on: boolean; flip: () => void; E: Ents; I: Index; N?: TopicNames; go: (p: Pick) => void }) {
-  const p = on && s.id >= 0 ? topicFile(I, s.id) : null, F = useFile<Record<string, Sub[]>>(p), nm = seeName(s)
-  if (s.id < 0) return <p className="px-1 py-2 text-[.875rem] text-muted">See {nm}</p>
-  return <section className="mb-3">
-    <button type="button" aria-expanded={on} onClick={flip} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-control bg-surface px-4 text-[.875rem] font-semibold">See {nm}<span className={on ? '-rotate-90' : 'rotate-90'}><Icon n="next" size={16} /></span></button>
-    {on && <div className="card mt-2 px-4 py-1.5">{F ? (F[s.id] ?? []).filter(x => x[1].length).slice(0, 8).map((x, i) => <TopicRow key={i} r={line(E, I, N, x, s.id)} go={go} />) : <Wait f={p} what="This topic" />}<button type="button" className="min-h-11 text-[.875rem] font-semibold text-primary" onClick={() => peek({ kind: 'topic', id: String(s.id) })}>Open {nm} in Topics</button></div>}
-  </section>
+function SeeBox({ s, E, I, N, go }: { s: See; E: Ents; I: Index; N?: TopicNames; go: (p: Pick) => void }) {
+  const p = topicFile(I, s.id), F = useFile<Record<string, Sub[]>>(p)
+  return <div className="card mt-2 px-4 py-1.5">{F ? (F[s.id] ?? []).filter(x => x[1].length).slice(0, 8).map((x, i) => <TopicRow key={i} r={line(E, I, N, x, s.id)} go={go} />) : <Wait f={p} what="This topic" />}<button type="button" className="min-h-11 text-[.875rem] font-semibold text-primary" onClick={() => peek({ kind: 'topic', id: String(s.id) })}>Open {seeName(s)} in Topics</button></div>
 }
 // the verses of one entry
 function Refs({ p, close }: { p: Pick; close: () => void }) {
