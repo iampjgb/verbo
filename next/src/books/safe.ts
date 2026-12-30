@@ -8,6 +8,8 @@ const AT = /^(?:id|class|lang|dir|title|alt|width|height|start|value|reversed|ty
 const CLASS = /^(?:uctr|urgt|usc|udraw|uico|utbl|utw|utb|ufn|upg|gone)$/
 const ok = (n: string, v: string) => AT.test(n) && (n !== 'href' || /^https?:\/\//i.test(v)) && (n !== 'type' || /^(?:button|[1aAiI])$/.test(v)) && (n !== 'class' || CLASS.test(v)) && (!/^data-(?:sec|pic)$/.test(n) || /^\d{1,6}$/.test(v))
 const DROP = 'script,style,iframe,object,embed,link,meta,base,form,input,textarea,select,option,frame,frameset,noscript,noembed,noframes,template,title,xmp,plaintext,listing,audio,video,source,track,canvas,svg,annotation,annotation-xml,mglyph,malignmark'
+// a style sheet can't tell type="i" from type="I", so the kind of numbering is set on the list itself
+const NUMS: Record<string, string> = { 1: 'decimal', a: 'lower-alpha', A: 'upper-alpha', i: 'lower-roman', I: 'upper-roman' }
 const HTML = 'http://www.w3.org/1999/xhtml', MML = 'http://www.w3.org/1998/Math/MathML'
 
 export function cleaner(pics: (string | undefined)[]) {
@@ -19,6 +21,7 @@ export function cleaner(pics: (string | undefined)[]) {
       if (!m && x.namespaceURI !== HTML) return x.remove()
       if (!(m ? MATH : TAG).test(x.localName)) return x.replaceWith(...x.childNodes)
       for (const a of [...x.attributes]) if (!(m ? MAT.test(a.name) : ok(a.name, a.value))) x.removeAttribute(a.name)
+      if (x.localName === 'ol') { const n = NUMS[x.getAttribute('type') ?? '']; if (n) (x as HTMLElement).style.listStyleType = n }
       if (x.localName === 'img') { const u = pics[+(x.getAttribute('data-pic') ?? -1)]; if (u) (x as HTMLImageElement).src = u; else x.remove() }
     })
     return b
