@@ -4,7 +4,9 @@ import type { PageProps } from '../library/more'
 import { Credit, Find, Letters, Page, Row, Steps, useKept } from '../library/parts'
 import { personArt, retryEnts, useEnts, type Ent, type Ents } from '../study/data'
 import { Fail, Img, Msg, useArt } from '../study/parts'
-import { find, known, named, title, verses, type Kind } from './lists'
+import { quote, textFile, type Text } from '../lib/bible'
+import { useData } from '../lib/data'
+import { find, known, named, title, verses, who, type Kind } from './lists'
 
 const Profile = lazy(() => import('./Profile'))
 // People and places: library/people, and the full page of a person, place or event: library/people/fp57[/tab]
@@ -15,6 +17,11 @@ export default function People({ path, back }: PageProps) {
 const Face = ({ f, big }: { f: Ent; big?: boolean }) => { const a = f.kind === 'person' ? personArt(f.n)?.face : ''; return <span aria-hidden="true" className={`flex flex-none items-center justify-center overflow-hidden rounded-full bg-tint font-semibold text-primary ${big ? 'h-16 w-16 text-[1.25rem]' : 'h-11 w-11 text-[1rem]'}`}>{a ? <Img src={a} alt="" className="h-full w-full object-cover object-[center_15%]" /> : f.name[0].toUpperCase()}</span> }
 const open = (f: Ent) => peek({ kind: f.kind, id: f.id })
 
+// nothing is known beyond the verse: the verse itself
+function First({ f }: { f: Ent }) {
+  const [b, c, v] = (f.verses[0] ?? '').split('.').map(Number), t = useData<Text>(v ? textFile('BSB', b) : null)?.[c]?.[v - 1]
+  return <>{t ? quote(t.length > 110 ? t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : t) : verses(f.count)}</>
+}
 function List({ back }: { back: () => void }) {
   useArt()
   const { E, bad } = useEnts(), [k, setK] = useKept<Kind>('ppl:k', 'person'), [q, setQ] = useKept('ppl:q', ''), dq = useDeferredValue(q).trim().toLowerCase(), [L, setL] = useKept('ppl:l', 'a')
@@ -26,7 +33,7 @@ function List({ back }: { back: () => void }) {
       {!E ? bad ? <Fail what="People and places" go={retryEnts} /> : <Msg>Loading…</Msg> : <>
         {!dq && k === 'person' && <Known E={E} />}
         <h2 className="py-1 text-[.875rem] font-semibold text-muted" role={dq ? 'status' : undefined}>{!dq ? L.toUpperCase() : rows.length ? `${rows.length.toLocaleString('en-US')} ${k === 'place' ? rows.length === 1 ? 'place' : 'places' : rows.length === 1 ? 'person' : 'people'}` : `${k === 'place' ? 'No place matches' : 'No person matches'} “${q.trim()}”.`}</h2>
-        <Steps key={id} id={id} list={rows} row={f => <li key={f.id}><Row lead={<Face f={f} />} t={title(f)} s={<span className="line-clamp-2">{f.who || verses(f.count)}</span>} onClick={() => open(f)} /></li>} />
+        <Steps key={id} id={id} list={rows} row={f => <li key={f.id}><Row lead={<Face f={f} />} t={title(f)} s={<span className="line-clamp-2">{who(f) || <First f={f} />}</span>} onClick={() => open(f)} /></li>} />
         {!dq && nx && <button type="button" className="btn mt-4 w-full border border-control bg-surface" onClick={() => setL(nx)}>Next: {nx.toUpperCase()}</button>}
       </>}
       <Credit>From Theographic Bible Metadata, UBS dictionaries and ACAI (all CC BY-SA 4.0). Pictures: Jim Padgett / Sweet Publishing, CC BY-SA 3.0, artists on Wikimedia Commons, and Open Bible Images, each credited on the person’s page. They are cropped here.</Credit>

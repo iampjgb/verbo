@@ -19,6 +19,12 @@ export function find(l: Ent[], q: string): Ent[] {
   return l.map((f): [number, Ent] => [hit(f), f]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || b[1].count - a[1].count).map(x => x[1])
 }
 export const title = (f: Ent) => f.name + (f.alt && f.alt !== f.name ? ` (${f.alt})` : '')
+// who or what this is, in one line: the start of its article when there is no line of its own (whoOf)
+export function who(f: Ent): string {
+  if (f.who) return f.who
+  const c = f.desc.replace(/\s*\([^)]*\)?/g, '').replace(/\s+/g, ' ').trim().split(/(?<=[.;])\s/)[0] ?? '', d = c.length > 90 ? c.slice(0, 88).replace(/\s+\S*$/, '') + '…' : c
+  return /[a-z]{4}/.test(d.replace(/^(?:\d )?[A-Z][a-z]+\.? ?/, '')) ? d : ''
+}
 export const verses = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'verse' : 'verses'}`
 export const known = (E: Ents) => [1576, 671, 1924, 57, 2304, 2435, 1661, 0, 2453, 2745, 1623, 2094, 2274].flatMap(n => { const f = E.get('fp' + n); return f && personArt(n) ? [f] : [] })
 
