@@ -13,14 +13,14 @@ let done = 0
 // The page puts sc on what scrolls and body on the box whose children are the chapters (data-ch={i}). Headings have the id c{i}, verses v{i}-{verse}, both with data-at.
 // files: what a chapter of this book needs before it has its real height. top: how much of the top is under a bar. bars: the person scrolls up (true) or down
 // land: how far down the page an opened verse lands, as a part of its height (.25 in the single reader). Without it the verse lands at the top, gap under the bar
-// keep: how many chapters stay on the page
-export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0, gap = 14, keep = KEEP }: { jump: Jump; files: (b: number) => string[]; top: number; bars: (on: boolean) => void; opened: () => void; cur?: (i: number) => void; land?: number; gap?: number; keep?: number }) {
+// keep: how many chapters stay on the page. paged: pages are turned (paged.tsx), and a chapter begins at the top of one
+export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0, gap = 14, keep = KEEP, paged = false }: { jump: Jump; files: (b: number) => string[]; top: number; bars: (on: boolean) => void; opened: () => void; cur?: (i: number) => void; land?: number; gap?: number; keep?: number; paged?: boolean }) {
   const [at0] = useState(() => { const p = jump && jump.n !== done ? jump.p : get('place'); return chapterAt(p.b, p.c) })
   const [win, setWin] = useState<[number, number]>([at0, Math.min(at0 + 1, CHAPTERS.length - 1)]), [cur, setCur] = useState(at0), [flash, setFlash] = useState(''), [glow, setGlow] = useState('')
   const sc = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), anchor = useRef<Anchor>(null), aim = useRef<string | null>(null)
   const touch = useRef(false), last = useRef(0), idle = useRef(0), sync = useRef(0), aimed = useRef(0), deep = useRef(false), since = useRef(0), mine = useRef(-1)
-  const top0 = useRef(top), need = useRef(files), said = useRef({ bars, opened }), low = useRef(land), how = useRef({ gap, keep }), key = files(CHAPTERS[win[0]].b).join() + files(CHAPTERS[win[1]].b).join()
-  top0.current = top; need.current = files; said.current = { bars, opened }; low.current = land; how.current = { gap, keep }
+  const top0 = useRef(top), need = useRef(files), said = useRef({ bars, opened }), low = useRef(land), how = useRef({ gap, keep, paged }), key = files(CHAPTERS[win[0]].b).join() + files(CHAPTERS[win[1]].b).join()
+  top0.current = top; need.current = files; said.current = { bars, opened }; low.current = land; how.current = { gap, keep, paged }
   useLayoutEffect(() => { tell?.(cur) }, [cur, tell])
 
   // the heading or verse at the top of the page, and how far from the top it is
@@ -55,7 +55,7 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
   const where = useCallback(() => {
     const s = sc.current, b = body.current
     if (!s || !b) return
-    const r = s.getBoundingClientRect(), line = r.top + top0.current + Math.min(r.height * .25, 160); let k = -1
+    const r = s.getBoundingClientRect(), line = r.top + top0.current + (how.current.paged ? 20 : Math.min(r.height * .25, 160)); let k = -1
     for (const ch of b.children) if (k < 0 || ch.getBoundingClientRect().top <= line) k = +(ch as HTMLElement).dataset.ch!
     if (k >= 0) setCur(k)
     return k
@@ -118,10 +118,11 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
     sync.current = window.setTimeout(rest, 400)
     return () => { clearTimeout(sync.current); clearTimeout(idle.current); cancelAnimationFrame(raf); s.removeEventListener('scroll', on); s.removeEventListener('wheel', free); s.removeEventListener('pointerdown', free); s.removeEventListener('keydown', free); s.removeEventListener('focusin', free); s.removeEventListener('click', unmark, true); clearTimeout(aimed.current); s.removeEventListener('touchstart', down); s.removeEventListener('touchend', up); s.removeEventListener('touchcancel', up) }
   }, [fill, mark, hold, where])
+  const aiming = useCallback(() => !!aim.current, []) // the page still goes to the verse that was opened
   const list = Array.from({ length: win[1] - win[0] + 1 }, (_, k) => win[0] + k)
   const of = (k: string, i: number) => k.startsWith(i + '-') ? +k.split('-')[1] : 0
   // flash: the verse that was opened, marked until the next tap. glow: the verse where reading goes on, lit for a moment
-  return { sc, body, list, cur, mark, hold, flash: (i: number) => of(flash, i), glow: (i: number) => of(glow, i) }
+  return { sc, body, list, cur, mark, hold, aiming, flash: (i: number) => of(flash, i), glow: (i: number) => of(glow, i) }
 }
 // for a layout that doesn't scroll (Columns): true once for each new jump, in whatever layout it was made
 export const newJump = (n: number) => n !== done && !!(done = n)
