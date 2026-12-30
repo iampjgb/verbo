@@ -37,6 +37,7 @@ export function Practice({ go, back }: { go: Go; back: () => void }) {
   }
   const { st, lv, ck } = s, V = my?.id === x.id ? my : null, P = opts().au, on = A?.id === x.id ? A : null, tl = LANG[x.ver] ?? 'en', step = (a: number, b = 1) => set({ st: a, lv: b, shown: NONE })
   const W = hide(x.tx, ck ? 0 : st, lv, ck ? NONE : s.shown), due = dueToday(l).length, known = l.filter(y => y.s >= 6 && y.due > iso()).length, early = x.due > iso()
+  const doing = !on ? '' : on.load ? 'Loading…' : P.n === 1 ? 'Playing' : P.n ? `Time ${on.n} of ${P.n}` : 'Repeating'
   const rec = () => { set({ ck: false, st: st || 3, shown: NONE }); void record(x.id, () => { if (session.get()?.ids[session.get()!.i] === x.id) set({ ck: true }) }) }
   const rate = (k: Mark) => { quiet(); const q = k ? s.ids : [...s.ids, x.id], L = list().map(y => y.id === x.id ? rated(y, k) : y); if (save(L)) set({ ids: q, i: s.i + 1, ...fresh(L.find(y => y.id === q[s.i + 1])) }) }
   return (
@@ -48,7 +49,7 @@ export function Practice({ go, back }: { go: Go; back: () => void }) {
       {V && !V.on && <div className="card mt-3 flex flex-none flex-wrap items-center gap-2.5 px-2.5 py-2"><Round n={V.play ? 'stop' : 'play'} label={V.play ? 'Stop your recording' : 'Play your recording'} on={listen} /><span className="min-w-0 flex-1"><b className="block text-[.9375rem] font-semibold">Your voice</b><span className="text-[.8125rem] text-muted">{clock(V.s)}</span></span><button type="button" className={tag} onClick={rec}>Record again</button></div>}
       <div className="card mt-3 flex flex-none flex-wrap items-center gap-2 px-2.5 py-2">
         <Round n={on ? 'stop' : 'play'} label={on ? 'Stop' : `Listen to ${name(x)}`} on={() => { if (held()) return; if (V?.play) listen(); play(x) }} />
-        <button type="button" className="flex min-h-11 min-w-0 flex-1 basis-28 items-center gap-1.5" onClick={() => { if (!held()) { stop(); setSheet('voice') } }}><span className="min-w-0"><b className="block text-[.9375rem] font-semibold">Listen</b><span role="status" className="block truncate text-[.8125rem] text-muted">{on ? on.load ? 'Loading…' : P.n === 1 ? 'Playing' : P.n ? `Time ${on.n} of ${P.n}` : 'Repeating' : voiceLabel(x.ver)}</span></span><span className="text-muted"><Glyph n="down" size={16} w={2.2} /><span className="sr-only">Change voice</span></span></button>
+        <button type="button" className="flex min-h-11 min-w-0 flex-1 basis-28 items-center gap-1.5" onClick={() => { if (!held()) { stop(); setSheet('voice') } }}><span className="min-w-0"><b className="block text-[.9375rem] font-semibold">Listen</b><span className="block truncate text-[.8125rem] text-muted">{doing || voiceLabel(x.ver)}</span></span><span className="text-muted"><Glyph n="down" size={16} w={2.2} /><span className="sr-only">Change voice</span></span></button><span role="status" className="sr-only">{doing}</span>
         <button type="button" className={tag} aria-label={`Play ${P.n === 1 ? 'once' : P.n ? '3 times' : 'on repeat'}, change`} onClick={() => setPlay({ n: P.n === 1 ? 3 : P.n ? 0 : 1 })}>{P.n === 1 ? 'Once' : P.n ? '3 times' : 'Repeat'}</button>
         <button type="button" className={tag} aria-label={`Speed ${P.r}×, change`} onClick={() => setPlay({ r: P.r === 1 ? .8 : P.r === .8 ? .6 : 1 })}>{P.r}×</button>
       </div>
