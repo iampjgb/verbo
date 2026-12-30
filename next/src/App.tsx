@@ -9,6 +9,7 @@ import { setGo } from './menu/go'
 import { startUpdates } from './updates'
 import { UpdateBar } from './updates/Bar'
 import { fresh, type Note } from './notes/db'
+import { adopt } from './read/marks'
 import { Reader } from './read/Reader'
 import { TrialSheet } from './ui/TrialSheet'
 import { Icon, type IconName } from './ui/Icon'
@@ -35,7 +36,7 @@ export function App({ dress }: { dress: () => void }) {
   const go: Go = useCallback((p, flash = false) => menuShut(() => { put('place', p); setJump(j => ({ p, flash, n: (j?.n ?? 0) + 1 })); open(1) }), [open])
   useEffect(() => setGo(go), [go])
   // the menu, its pages and the update notice load once the first page is up
-  const [menu, setMenu] = useState(false), shown = useMenu() !== '', dot = useDot(tab === 4); useEffect(() => { startDays(); startUpdates(() => openMenu('about')); const t = setTimeout(() => setMenu(true), 300); return () => clearTimeout(t) }, [])
+  const [menu, setMenu] = useState(false), shown = useMenu() !== '', dot = useDot(tab === 4); useEffect(() => { startDays(); startUpdates(() => openMenu('about')); const t = setTimeout(() => { setMenu(true); void adopt() }, 300); return () => clearTimeout(t) }, [])
   const openNote = useCallback((k: string, n?: Note) => { setMade(n ?? null); if (noteId()) history.replaceState(history.state, '', '#note-' + k); else history.pushState({ in: 1 }, '', '#note-' + k); setTab(4); setId(k) }, [])
   const closeNote = useCallback(() => { if (history.state?.in) history.back(); else { history.replaceState(null, '', '#journal'); setId(null) } }, [])
   const path = usePath(), peek = usePeek()

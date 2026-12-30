@@ -7,7 +7,7 @@ import { add, find, remove, useVerses } from '../mem/core'
 import type { Note } from '../notes/db'
 import { hap } from '../ui/hap'
 import { copy, toast } from '../ui/toast'
-import { adopt, called, dots, favs, paint, setHl, setMarks } from './marks'
+import { called, dots, favs, paint, setHl, setMarks } from './marks'
 import type { Sel } from './pane'
 import { Safe } from './safe'
 import { setView, view } from './view'
@@ -38,7 +38,6 @@ export function VerseBar({ sel, setSel, note, covered }: { sel: number[]; setSel
   const refs = sel.slice(1).map(n => `${key}:${n}`), ref = `${key}:${v}${end > v ? `–${end}` : ''}`, all = (f: (r: string) => boolean) => refs.every(f)
   const [more, setMore] = useState(false), [tool, setTool] = useState<Tool>(null), [out, setOut] = useState(false), box = useRef<HTMLDivElement>(null), here = useRef({ sel, tool }); here.current = { sel, tool }
   const close = () => setSel(null), text = (n: number) => verses(ver, b, c)?.[n - 1] ?? '', words = () => sel.slice(1).map(text)
-  useEffect(() => { void adopt() }, [])
   // open: a drawer takes the place of the menu. When it starts to go away the menu is there again, under it
   const open = (t: Tool) => { setTool(t); setOut(false); covered(true) }
   const leaving = () => { setOut(true); covered(false) }, gone = () => { setTool(null); setOut(false); covered(false) }
@@ -62,7 +61,7 @@ export function VerseBar({ sel, setSel, note, covered }: { sel: number[]; setSel
     {(!tool || (out && (tool === 'colors' || tool === 'tags'))) && <div ref={box} role="toolbar" aria-label="Verse tools" className="absolute inset-x-[8px] bottom-[8px] z-20 animate-[lift_.16s_ease-out] rounded-[18px] bg-bar px-[6px] pt-[6px] pb-[4px] text-[1rem] leading-[normal] text-on-bar shadow-2 wm:mx-auto wm:max-w-[572px] wl:mx-auto wl:max-w-[572px] ls:bottom-[10px] lg:bottom-[20px]">
       <div className="flex items-center pl-[12px]">
         <span className="flex-1 text-[.9375rem] font-semibold">{ref}</span>
-        <button type="button" aria-label="Bookmark" aria-pressed={saved} onClick={bookmark} className={`${IB} ${saved ? 'gap-[6px] bg-white/12 pr-[14px] pl-[10px]' : 'w-[44px]'}`}>{saved ? <><Pic n="saved" className="text-accent" /><span className="text-[.875rem] font-semibold">Saved</span></> : <Pic n="mark" />}</button>
+        <button type="button" aria-label={saved ? 'Bookmark, saved' : 'Bookmark'} aria-pressed={saved} onClick={bookmark} className={`${IB} ${saved ? 'gap-[6px] bg-white/12 pr-[14px] pl-[10px]' : 'w-[44px]'}`}>{saved ? <><Pic n="saved" className="text-accent" /><span className="text-[.875rem] font-semibold">Saved</span></> : <Pic n="mark" />}</button>
         <button type="button" aria-label="Close verse tools" onClick={close} className={`${IB} w-[44px]`}><Pic n="close" /></button>
       </div>
       <div className="flex items-start justify-between px-[4px]">
