@@ -55,7 +55,7 @@ function Today({ go, write }: { go: Go; write: () => void }) {
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2"><h2 className="font-serif text-[1.1875rem] font-semibold">Today</h2>{P && <span className="text-[.8125rem] text-muted">{P.def.name} · day {P.i + 1}</span>}</div>
-      <div className="pic relative isolate flex flex-col gap-1 overflow-hidden rounded-2xl bg-[#1d5a74] pt-3 pr-3 pb-2 pl-4 text-white shadow-1">
+      <div className="pic relative isolate flex flex-col gap-1 overflow-hidden rounded-2xl bg-sea pt-3 pr-3 pb-2 pl-4 text-white shadow-1">
         <svg viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full"><defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#7CC4D4" /><stop offset="1" stopColor="#12344A" /></linearGradient></defs><path d="M0 0h120v120H0z" fill="url(#sea)" /><path d="M0 70Q15 64 30 70T60 70 90 70 120 70V120H0Z" fill="#1d5a74" opacity=".8" /><path d="M0 90Q15 84 30 90T60 90 90 90 120 90V120H0Z" fill="#0f3a52" /><path d="M0 0h120v120H0z" opacity=".6" /></svg>
         <p className="text-[.8125rem] font-semibold">Verse of the day</p>
         <button type="button" className="min-h-11 font-serif text-[.9375rem] leading-[1.45]" onClick={() => go({ b: V.b, c: V.c, v: V.v }, true)}>{t ? quote(t) : '…'}</button>
@@ -109,7 +109,7 @@ function Explore() {
       <Feature kind="Person of the day" title={p.name} text={p.who} foot={`${p.count} verses`} onClick={() => peek({ kind: 'person', id: p.id })} sky="linear-gradient(160deg,#4f7fae,#b9d0dd)" hills={['#6f9677', '#33573f']}
         mark={p.face ? <img src={V3 + p.face} alt="" className="h-19 w-19 rounded-full object-cover shadow-[0_0_0_3px_var(--surface)]" /> : <b className="flex h-19 w-19 items-center justify-center rounded-full bg-surface font-serif text-[1.75rem]">{p.name[0]}</b>} />
       <Feature kind="Word of the day" title={`${w.say} · ${w.means}`} text={w.text} foot={w.lang} onClick={() => peek({ kind: 'word', id: w.id })} sky="linear-gradient(160deg,#6d4f8f,#e3c9d6)" hills={['#a9788f', '#5d3550']}
-        mark={<b lang={w.lang === 'Hebrew' ? 'he' : 'el'} className="flex h-14.5 min-w-14.5 items-center justify-center rounded-full bg-[#fffdf8] px-1.5 font-serif text-[1.0625rem] text-[#2b2a33] shadow-2">{w.word}</b>} />
+        mark={<b lang={w.lang === 'Hebrew' ? 'he' : 'el'} className="flex h-14.5 min-w-14.5 items-center justify-center rounded-full bg-paper px-1.5 font-serif text-[1.0625rem] text-paper-ink shadow-2">{w.word}</b>} />
     </section>
   )
 }
