@@ -829,8 +829,8 @@ with sync_playwright() as pw:
   c,p=init(b);p.evaluate("s=>{__vbApp.setState(s);__vbApp.goTab('read')}",st);p.wait_for_timeout(500);p.evaluate("a=>__vbApp.openPassage(...a)",list(bk));p.wait_for_function("k=>__vbApp.state.book+' '+__vbApp.state.ch===k&&document.querySelector('.rinf').style.clipPath",arg=bk[0]+' '+str(bk[1]));p.wait_for_timeout(2500);fw=[];got=set();q=p.evaluate(SEE);k0=q['k']
   while q['k']==k0 and len(fw)<30: fw.append(q['n']);got|=set(q['see']);al=q['all'];p.keyboard.press('ArrowRight');p.wait_for_timeout(700);q=p.evaluate(SEE)
   assert got==set(range(al)) and fw==list(range(len(fw))) and len(fw)>1,(st,bk,'lines never whole on a page',sorted(set(range(al))-got)[:5],fw);bw=[]
-  for _ in fw: p.keyboard.press('ArrowLeft');p.wait_for_timeout(700);q=p.evaluate(SEE);assert q['k']==k0,q['k'];bw.append(q['n'])
-  assert bw==fw[::-1],(st,'other pages going back',fw,bw);c.close()
+  for _ in fw: p.keyboard.press('ArrowLeft');p.wait_for_timeout(700);q=p.evaluate(SEE);bw.append((q['k'],q['n']))
+  assert bw==[(k0,n) for n in fw[::-1]],(st,'other pages going back',fw,bw);c.close()
  c,p=init(b);p.evaluate("__vbApp.openPassage('John',3)");p.wait_for_function("document.querySelector('.rscroll')&&document.querySelector('.rscroll').style.clipPath");p.wait_for_timeout(2500);pn=lambda:p.evaluate(SEE)['n'];assert pn()==0 and re.match('1 of [0-9]+$',p.locator('.pgn').inner_text())
  p.mouse.move(195,400);p.mouse.wheel(0,120);p.wait_for_timeout(1200);assert pn()==1,('one turn of the wheel is one page',pn());p.keyboard.press('ArrowRight');p.wait_for_timeout(900);q=p.evaluate(SEE);v=q['v'][1]
  p.set_viewport_size({'width':700,'height':600});p.wait_for_timeout(1300);assert v in p.evaluate(SEE)['v'],(v,p.evaluate(SEE));p.set_viewport_size({'width':390,'height':844});p.wait_for_timeout(1300);assert p.evaluate(SEE)['v']==q['v'],(q,p.evaluate(SEE))
