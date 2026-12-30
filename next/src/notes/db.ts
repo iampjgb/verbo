@@ -25,7 +25,7 @@ function db() {
   })
 }
 // everything inside one step: all of it is saved, or nothing
-async function step<T>(mode: IDBTransactionMode, f: (t: IDBTransaction, give: (v: T) => void) => void): Promise<T> {
+export async function step<T>(mode: IDBTransactionMode, f: (t: IDBTransaction, give: (v: T) => void) => void): Promise<T> {
   const t = (await db()).transaction(['notes', 'files', 'meta'], mode)
   return new Promise((ok, no) => { let v: T; t.oncomplete = () => ok(v); t.onabort = t.onerror = () => no(t.error); try { f(t, x => { v = x }) } catch (e) { t.abort(); no(e) } })
 }
@@ -56,7 +56,9 @@ export function useNotes(): { rows: Row[] | null; failed: boolean } {
   return { rows: r === 'x' ? null : r as Row[] | null, failed }
 }
 
+export const readLib = () => step<Lib>('readonly', (t, give) => { t.objectStore('meta').get('lib').onsuccess = e => give({ folders: [], tpls: [], prefs: null, ...(e.target as IDBRequest<Lib | undefined>).result }) })
 export const useLib = () => { useNotes(); return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, () => lib) }
+export const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const allRows = () => rows ?? []
 
 const DR = 'vnext-draft-'

@@ -1,6 +1,6 @@
 """Bringing a person's things over from the live app on the same device, and the full backup both ways.  VERBO_TEST_ENGINE=webkit for Safari's engine.
 The live app's own data is written here only to set up the test, before the trial opens; after that it must stay exactly as it was."""
-import hashlib, json, os, re, sys, tempfile
+import hashlib, json, os, re, sys, tempfile, time
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
 from testsite import *
@@ -70,7 +70,10 @@ def sheet(g): g.get_by_role('button', name='Bring in or save notes').click()
 def shut(g): g.get_by_role('button', name='Close', exact=True).last.click(); g.wait_for_selector('dialog', state='detached')
 def status(g): return g.locator('dialog [role=status]').inner_text()
 def carry(g):
-    sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(); g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000); s = status(g); shut(g)
+    sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(); t0 = time.monotonic()
+    try: g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000)
+    except Exception: print('STOPPED', status(g), '|', g.locator('dialog button').all_inner_texts(), page_errors[-3:], said[-3:], g.evaluate('navigator.storage.estimate().then(e => [e.usage, e.quota])'), flush=True); raise
+    print(f'{time.monotonic() - t0:.1f} s'); s = status(g); shut(g)
     assert 'Nothing was changed' not in s, (s, said[-5:]); return s
 def rows(g): a, lib = g.evaluate(ROWS); return {r['id']: r for r in a}, lib
 def restore(g, path): # the live app's own restore, with everything in it
@@ -98,7 +101,7 @@ with sync_playwright() as pw:
     P = g.evaluate(LS, 'vnext-prefs'); assert P['fs'] == 24 and P['theme'] == 'dark' and P['red'] is False and P['nums'] is False and P['ver'] == 'KJV' and P['ts'] == 1.15, P # the size chosen in the trial stays
     assert g.evaluate(LS, 'vnext-place') == {'b': 44, 'c': 8, 'v': 28} and g.evaluate(LS, 'vnext-hl') == {'John 3:16': 'gold', 'Psalms 23:1': 'sage'}
     assert [m['id'] for m in g.evaluate(LS, 'vnext-mem')['list']] == ['m1'] and g.evaluate(LS, 'vnext-memset')['au'] == {'n': 3, 'r': 1.25}
-    assert [x['q'] for x in g.evaluate(LS, 'vnext-search')['list']] == ['love', 'grace', 'Moses'] and g.evaluate(LS, 'vnext-plan')['read'] == {'John.1': '2026-12-20', 'John.2': '2026-12-21'}
+    assert [x['q'] for x in g.evaluate(LS, 'vnext-search')['list']] == ['love', 'grace', 'Moses'] and g.evaluate(LS, 'vnext-plans')['list'][0]['read'] == {'John.1': '2026-12-20', 'John.2': '2026-12-21'}
     assert g.evaluate("async () => !!(await (await caches.open('vnext-audio')).match(new URL('./', location.href).href + '~audio/audio/hays/BSB_43_Jhn_001_H.mp3'))")
     g.get_by_text('Grace and peace').wait_for() # it shows in the Journal
     print('ok carried')

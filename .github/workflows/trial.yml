@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, carry over, stripes, library, search, search same, study, maps, audio, memorize, books]
+        part: [reader, notes, notes files, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, menu]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
@@ -30,6 +30,19 @@ jobs:
           - { part: audio, run: python3 -u next/tests/audio.py }
           - { part: memorize, run: python3 -u next/tests/mem.py }
           - { part: books, run: python3 -u next/tests/books.py }
+          - { part: menu, run: python3 -u next/tests/menudo.py }
+          # the menu and its pages beside the live app, picture against picture
+          - { part: menu same paper, engine: chromium, run: 'LOOK=eink python3 -u next/tests/menu.py' }
+          - { part: menu same dark, engine: chromium, run: 'LOOK=dark python3 -u next/tests/menu.py' }
+          - { part: menu same wide, engine: chromium, run: 'LOOK=paper python3 -u next/tests/menu.py' }
+          - { part: menu same small, engine: chromium, run: 'LOOK=white python3 -u next/tests/menu.py' }
+          - { part: menu same tablet, engine: chromium, run: 'LOOK=tablet python3 -u next/tests/menu.py' }
+          - { part: menu same side, engine: chromium, run: 'LOOK=side python3 -u next/tests/menu.py' }
+          - { part: menu same large, engine: chromium, run: 'LOOK=large python3 -u next/tests/menu.py' }
+          - { part: menu same largest, engine: chromium, run: 'LOOK=largest python3 -u next/tests/menu.py' }
+          - { part: menu same steps, engine: chromium, run: 'LOOK=way ONLY=settings,calendar,tour,reminder,share python3 -u next/tests/menu.py' }
+          - { part: menu same plans, engine: chromium, run: 'LOOK=way ONLY=plans,own python3 -u next/tests/menu.py' }
+          - { part: menu same offline, engine: chromium, run: 'LOOK=way ONLY=offline,about python3 -u next/tests/menu.py' }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,8 +53,8 @@ jobs:
       - run: npm ci && npm run build
         working-directory: next
       - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
-      # books.py makes its own pictures and PDFs to add as books
-      - if: matrix.part == 'books'
+      # books.py makes its own pictures and PDFs to add as books, and menu.py compares pictures
+      - if: matrix.part == 'books' || startsWith(matrix.part, 'menu')
         run: python3 -m pip install pillow reportlab python-docx
       - run: ${{ matrix.run }}
         env:
