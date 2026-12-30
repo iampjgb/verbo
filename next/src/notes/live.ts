@@ -45,7 +45,7 @@ export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Bl
     const mk = keys.filter(k => k.startsWith('mb/'))
     if (mk.length) {
       const R = IDBKeyRange.bound('mb/', 'mb0')
-      try { const [ks, vs] = await new Promise<[IDBValidKey[], unknown[]]>((ok, no) => { const t = d.transaction('meta', 'readonly'), s = t.objectStore('meta'), a = s.getAllKeys(R), v = s.getAll(R); t.oncomplete = () => ok([a.result, v.result]); t.onerror = t.onabort = () => no(t.error) }); ks.forEach((k, i) => { meta[String(k)] = vs[i] }) }
+      try { const [ks, vs] = await Promise.all([ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys(R)), ask<unknown[]>(d, 'meta', o => o.getAll(R))]); if (ks.length !== vs.length) throw new Error('changed meanwhile'); ks.forEach((k, i) => { meta[String(k)] = vs[i] }) }
       catch { for (const k of mk) { try { meta[k] = await ask<unknown>(d, 'meta', o => o.get(k)) } catch { meta[k] = null } } }
     }
     const has = d.objectStoreNames.contains('files')
