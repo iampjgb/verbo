@@ -1116,7 +1116,7 @@ with sync_playwright() as pw:
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
  tab=lambda n:p.locator('.navb',has_text=n).click();mk=lambda:p.locator('.verse.vmk').evaluate_all('l=>l.map(e=>e.dataset.v)')
  tab('Search');p.locator('input:visible').first.fill('Philippians 4:6-7');p.keyboard.press('Enter');p.locator('.pill.pri:visible',has_text='Read').first.click();p.locator('.verse.vmk.e[data-v="7"]').wait_for();assert mk()==['6','7'],mk()
- p.wait_for_timeout(4200);assert mk()==['6','7'],mk();p.locator('.verse[data-v="8"]').click();p.locator('.verse.vmk').first.wait_for(state='detached');p.keyboard.press('Escape')
+ p.wait_for_timeout(4200);assert mk()==['6','7'],mk();p.mouse.click(*p.evaluate("(()=>{const e=[...document.querySelectorAll('.rscroll .verse[data-v]')].find(e=>{const q=e.getBoundingClientRect();return !['6','7'].includes(e.dataset.v)&&q.top>80&&q.bottom<740}),q=e.getBoundingClientRect();return [q.left+60,q.top+14]})()"));p.locator('.verse.vmk').first.wait_for(state='detached');p.keyboard.press('Escape')
  tab('Search');p.locator('input:visible').first.fill('angels to Abraham');p.keyboard.press('Enter');p.get_by_text(re.compile('^Luke 16:22')).first.click();p.locator('.lka',has_text='Open').click();p.locator('.verse.vmk[data-v="22"]').wait_for()
  p.wait_for_function("(h=>h&&[...h].map(r=>r.toString()).join('|')==='angels to Abraham')(CSS.highlights.get('vb-vm'))")
  print('The opened verses are marked until the text is tapped',flush=True);c.close()
