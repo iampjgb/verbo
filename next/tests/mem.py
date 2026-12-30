@@ -43,6 +43,7 @@ def phrases(ver, n):
         o.append(' '.join(w)[:80])
     return o
 
+EMBED = json.loads((R / 'data/embed.json').read_text())['L']
 def rules(b):
     c1 = b.new_context(service_workers='block', bypass_csp=True); L = c1.new_page(); L.set_default_timeout(90000); L.on('pageerror', lambda e: page_errors.append(str(e))); L.add_init_script("localStorage.setItem('verbo-welcomed','1');if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',JSON.stringify({book:'John',ch:3,v:16,hl:{}}))")
     L.goto(URL); L.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); L.evaluate(FAKE); L.evaluate(STAND)
@@ -80,7 +81,11 @@ def rules(b):
         L.evaluate("v => { __vbApp.mmSugg('the lord is my shepherd', v); }", ver); L.wait_for_function("v => !__vbApp.mmText(v, 'the lord').wait", arg=ver, timeout=90000); T.evaluate("async v => { await S.refs.prepare(v); if (!S.refs.index(v).done) throw new Error('not all books'); }", ver)
         a = L.evaluate("([q, v]) => q.map(t => { const r = __vbApp.mmSugg(t, v); return [r.L.map(x => [x.b, x.c, x.v, x.v2]), r.bk, r.err, r.w || '']; })", [P, ver]); m = T.evaluate("([q, v]) => q.map(t => { const r = S.refs.suggest(t, w => S.refs.inText(v, w)); return [r.list.map(x => [x.b, x.c, x.v, x.v2]), r.books, r.err, r.words]; })", [P, ver])
         own = lambda t, x: re.match(r'(i|ii|iii|first|second|third)\s+[a-z]', t.strip().lower()) and not x[0] and not x[1] # the live app takes the I of "I can do all things" for a 1 and finds nothing
-        n = sum(not same(x, y, repr(t)) for t, x, y in zip(P, a, m) if not own(t, x)); assert not n, f'{n} of {len(P)} suggestions'; print('ok suggestions', ver, len(P), ', with verses', sum(bool(x[0]) for x in a), flush=True)
+        # the live app carries an older text of a few chapters (data/embed.json), with a stray "(Mat. 26:6)" after some verses: those verses have another length and place
+        old = {(k, int(c), i + 1) for k, C in EMBED.get(ver.lower(), {}).items() for c, l in C.items() for i, (p, q) in enumerate(zip(l, json.loads((R / f'data/{ver.lower()}/{[y[0] for y in BOOKS].index(k)}.json').read_text())[c])) if p != q}
+        def cut(x, y):
+            X, Y = ([v for v in z[0] if tuple(v[:3]) not in old] for z in (x, y)); k = min(len(X), len(Y)) if len(X) < len(x[0]) or len(Y) < len(y[0]) else 9; return [X[:k], *x[1:]], [Y[:k], *y[1:]]
+        n = sum(not same(*cut(x, y), repr(t)) for t, x, y in zip(P, a, m) if not own(t, x)); assert not n, f'{n} of {len(P)} suggestions'; print('ok suggestions', ver, len(P), ', with verses', sum(bool(x[0]) for x in a), flush=True)
 
     # --- the words of a verse, which of them are hidden, and the questions of the quiz
     X = []
