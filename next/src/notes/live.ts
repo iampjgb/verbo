@@ -32,21 +32,22 @@ export async function look(): Promise<Found | null> {
   catch { return null } finally { d?.close() }
 }
 
-export async function read(): Promise<Opened | null> {
-  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? sort({}, L, async () => null) : null }
+// use: what is done with the live app's things. Its database stays open until that is over: Chrome can lose the files of a database that was closed
+export async function read<T>(use: (x: Opened) => Promise<T>): Promise<T | null> {
+  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? use(await sort({}, L, async () => null)) : null }
   try {
     const keys = (await ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys())).map(String), meta: Record<string, unknown> = {}
     for (const k of WANT) if (keys.includes(k)) { try { meta[k] = await ask<unknown>(d, 'meta', o => o.get(k)) } catch { /* a damaged record: left out, and said */ } }
     for (const k of keys) if (k.startsWith('mb/')) meta[k] = 1 // only counted: the Margin Bible isn't in the trial yet
     const has = d.objectStoreNames.contains('files')
-    return await sort(meta, liveLocal(), async id => {
+    return await use(await sort(meta, liveLocal(), async id => {
       if (!has) return null
       const b = await ask<unknown>(d, 'files', o => o.get(id))
       if (b instanceof Blob) return b instanceof File ? b : new File([b], 'file', { type: b.type })
       if (b && typeof b === 'object' && Array.isArray((b as { strokes?: unknown }).strokes)) return { strokes: (b as { strokes: unknown[] }).strokes }
       if (b && typeof b === 'object' && (b as Raw).buf instanceof ArrayBuffer) { const x = b as Raw; return new File([x.buf], x.name || 'file', { type: x.type || '' }) }
       return null
-    })
+    }))
   } finally { d.close() }
 }
 
@@ -95,10 +96,11 @@ async function audio(): Promise<number> {
 
 export type Carried = { brought: Brought; settled: Settled; audio: number; lost: number; damaged: number; kept: number }
 export async function carry(): Promise<Carried | null> {
-  const x = await read(); if (!x) return null
-  const kept = await keep(x) // when this fails, nothing has changed yet
-  for (const [id, b] of x.files) if (b instanceof Blob) await adopt(id, b) // files first, one at a time: bring() then finds them here
-  const brought = await bring(x), settled = settle(x, { place: true })
-  let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
-  return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }
+  return read(async x => {
+    const kept = await keep(x) // when this fails, nothing has changed yet
+    for (const [id, b] of x.files) if (b instanceof Blob) await adopt(id, b) // files first, one at a time: bring() then finds them here
+    const brought = await bring(x), settled = settle(x, { place: true })
+    let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
+    return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }
+  })
 }
