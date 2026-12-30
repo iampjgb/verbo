@@ -41,7 +41,7 @@ def reader(g, place, **prefs):
     g.goto('about:blank'); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(700)
 # the reader turns pages: the verses on this one, and the first thing on it
 ON = "() => { const c = document.querySelector('[data-pages]').parentElement.getBoundingClientRect(); return [...document.querySelectorAll('[data-pages] [data-at]')].filter(e => [...e.getClientRects()].some(q => q.right > c.left + 1 && q.left < c.right - 1)).map(e => e.id); }"
-NUM = "document.querySelector('[data-page]').textContent"; STILL = "() => [...document.querySelectorAll('html, body, main, [data-reader], [data-reader] *')].every(e => !e.scrollTop && !e.scrollLeft)"
+NUM = "document.querySelector('[data-leafno]').textContent"; STILL = "() => [...document.querySelectorAll('html, body, main, [data-reader], [data-reader] *')].every(e => !e.scrollTop && !e.scrollLeft)"
 def turned(g): g.wait_for_function("!document.querySelector('[data-leaf]')"); g.wait_for_timeout(100)
 def key(g, k): g.keyboard.press(k); g.wait_for_timeout(60); turned(g)
 CHS = "() => [...document.querySelectorAll('section[data-ch]')].map(e => +e.dataset.ch)"
