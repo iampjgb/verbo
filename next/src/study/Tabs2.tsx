@@ -10,7 +10,7 @@ import { useStore } from '../lib/store'
 import { Icon } from '../ui/Icon'
 import { failed, useFile } from './data'
 import { Lbl, Pill, Small } from './kit'
-import { Line, Msg, Wait, useGo } from './parts'
+import { Line, Msg, Wait, tellNext, useGo } from './parts'
 import { usePages } from './pages'
 import { ArkRow } from './ArkRow'
 
@@ -52,7 +52,7 @@ export const ThingPic = ({ g }: { g?: number }) => <span aria-hidden="true" clas
 export function Things({ l, b, c, v }: { l: [Thing, number][] | null; b: number; c: number; v: number }) {
   return <>
     <ArkRow b={b} c={c} v={v} />
-    {!l ? <Wait f={failed(THINGS) ? THINGS : null} what="The things" /> : !l.length ? <Msg>No objects, animals or plants are listed here.</Msg> : l.map(([x, n]) => <button key={x.key} type="button" onClick={() => peek({ kind: 'thing', id: x.key })} className="flex w-full items-center gap-[14px] py-[8px]"><ThingPic g={x.g} /><span className="flex min-w-0 flex-1 flex-col gap-[2px]"><b className="text-[1rem] leading-[1.3] font-semibold">{x.t}{x.t === 'Ark, ship' && <Cube />}</b><small className="text-[.84375rem] text-muted">{x.c} · {v ? `${x.n.toLocaleString('en-US')} ${x.n === 1 ? 'verse' : 'verses'}` : `${n} ${n === 1 ? 'verse' : 'verses'} here`}</small></span><span className="text-muted"><Icon n="next" size={18} w={2} /></span></button>)}
+    {!l ? <Wait f={failed(THINGS) ? THINGS : null} what="The things" /> : !l.length ? <Msg>No objects, animals or plants are listed here.</Msg> : l.map(([x, n]) => <button key={x.key} type="button" onClick={() => peek(tellNext({ kind: 'thing', id: x.key }, { from: { b, c, v } }))} className="flex w-full items-center gap-[14px] py-[8px]"><ThingPic g={x.g} /><span className="flex min-w-0 flex-1 flex-col gap-[2px]"><b className="text-[1rem] leading-[1.3] font-semibold">{x.t}{x.t === 'Ark, ship' && <Cube />}</b><small className="text-[.84375rem] text-muted">{x.c} · {v ? `${x.n.toLocaleString('en-US')} ${x.n === 1 ? 'verse' : 'verses'}` : `${n} ${n === 1 ? 'verse' : 'verses'} here`}</small></span><span className="text-muted"><Icon n="next" size={18} w={2} /></span></button>)}
     <Small>From the handbooks of the United Bible Societies (CC BY-SA 4.0).</Small>
   </>
 }

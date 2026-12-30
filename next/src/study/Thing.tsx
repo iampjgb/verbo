@@ -6,12 +6,12 @@ import { ArkRow } from './ArkRow'
 import { useFile } from './data'
 import { Foot, Lbl, Main, Small } from './kit'
 import { usePages } from './pages'
-import { Body, Head, Img, Msg, VerseLine, Wait } from './parts'
+import { Body, Head, Img, Msg, VerseLine, Wait, useKept } from './parts'
 import { THINGS, refsOf, type Thing } from './Tabs2'
 
 // An animal, a plant or an object, short enough for the drawer
-export default function ThingDrawer({ id, from }: { id: string; from?: { b: number; c: number; v: number } }) {
-  const T = useFile<{ l: Thing[] }>(THINGS)?.l, x = T?.find(t => t.key === id), has = usePages(), { ver } = useStore('prefs')
+export default function ThingDrawer({ id }: { id: string }) {
+  const [from] = useKept<{ b: number; c: number; v: number } | null>('from', null), T = useFile<{ l: Thing[] }>(THINGS)?.l, x = T?.find(t => t.key === id), has = usePages(), { ver } = useStore('prefs')
   if (!x) return <><Head title={T ? 'Not found' : 'Opening…'} /><Body>{T ? <Msg>Verbo has no page for this.</Msg> : <Wait f={THINGS} what="Things" />}</Body></>
   const at = from ?? { ...get('place'), v: 0 }, p = x.p[0], first = (x.d ?? x.u ?? x.m ?? x.s ?? [''])[0].replace(/\bPsalm(?= \d)/g, 'Psalms'), key = x.q.map(r => r.split('.').map(Number)).filter(r => !(r[0] === at.b && r[1] === at.c)), here = refsOf(x).filter(r => r[0] === at.b && r[1] === at.c && !(at.v && r[2] === at.v)).slice(0, 6)
   return (

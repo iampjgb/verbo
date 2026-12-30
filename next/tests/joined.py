@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         # a verse in a commentary of the Library
         g.locator('nav button', has_text='Library').click(); pic('library')
         ask('John 3:16'); g.locator('main button', has_text=re.compile('^Study$')).first.click(); g.locator('[aria-label="Study sections"] button', has_text='Commentary').click(); dr().get_by_role('button', name='Matthew Henry', exact=True).or_(dr().get_by_role('button', name=re.compile('^MH( Complete)?$'))).first.click(); dr().locator('article').first.wait_for(); dr().locator('button', has_text=re.compile('^Open Matthew Henry')).click(); g.locator(D).first.wait_for(state='detached'); g.wait_for_selector('section[data-sec]'); a = g.locator('main section a', has_text=re.compile(r'\d+[:.]\s?\d+')).first; a.wait_for(); pic('book'); a.click(); dr().locator('h2').wait_for(); pic('verse')
-        t = dr().locator('h2').inner_text(); dr().locator('button', has_text='Open chapter').click(); g.locator(D).first.wait_for(state='detached'); g.wait_for_timeout(1500); assert t.split(':')[0] in g.locator('[data-bars] button').first.get_attribute('aria-label'), t
+        t = dr().locator('h2').inner_text(); dr().locator('button', has_text=re.compile('^Open (in Bible|[1-3A-Z].* \\d+)$')).last.click(); g.locator(D).first.wait_for(state='detached'); g.wait_for_timeout(1500); assert t.split(':')[0] in g.locator('[data-bars] button').first.get_attribute('aria-label'), t
         # a note with a typed reference
         g.locator('nav button', has_text='Journal').click(); pic('journal'); c.close(); print('ok', th)
     # the newer parts: from Home, the Library and the verse bar, and the small player with every page

@@ -21,3 +21,6 @@
 .xpw path.ll { stroke-width: 1; stroke-linecap: butt; opacity: .45 } .xpw path.ll.d { opacity: .14 }
 .xpw text { font: 500 11.5px Inter, sans-serif; fill: var(--muted) } .xpw text.l { font-weight: 600; fill: var(--ink2) } .xpw text.o { opacity: .45 } .xpw text.b { font-weight: 700; fill: var(--ink) }
 @media (prefers-reduced-motion: reduce) { .xpw path.go { animation: none } }
+/* words that were searched, and the verse that has them */
+.hit { background: var(--uhl, rgba(255, 214, 102, .55)); color: inherit; border-radius: 3px } .hitv { background: color-mix(in srgb, var(--uhl, #FFD666) 22%, transparent) }
+html[data-theme=dark] :is(.hit, .hitv) { --uhl: rgba(255, 214, 102, .38) }

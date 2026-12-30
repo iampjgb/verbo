@@ -158,13 +158,13 @@ export function useVerse(b: number, c: number, v: number, z = v): { t: string | 
   const n = Math.min(z, v + 2)
   return { t: A.slice(v - 1, n).filter(Boolean).join(' ') + (z > n ? ' …' : '') || gap(ver, A, v - 1), ver }
 }
-export function VerseLine({ r, note, dim, go }: { r: number[]; note?: string; dim?: boolean; go?: () => void }) { // [book, chapter, verse] and, for a range, the last verse, or its chapter and verse
+export function VerseLine({ r, note, dim, tight, go }: { r: number[]; note?: string; dim?: boolean; tight?: boolean; go?: () => void }) { // [book, chapter, verse] and, for a range, the last verse, or its chapter and verse
   const [b, c, v] = r, cross = r.length > 4 && r[3] !== c, z = r.length > 4 ? cross ? v + 2 : r[4] : r[3] && r[3] > v ? r[3] : v, { t, ver } = useVerse(b, c, v, z)
   const ref = `${bookName(b, ver)} ${c}${v ? `:${v}` : ''}${cross ? `–${r[3]}:${r[4]}` : z > v ? `–${z}` : ''}`
   return (
     <button type="button" onClick={go ?? (() => peek(v ? { kind: 'verse', b, c, v, ...(z > v ? { z } : {}) } : { kind: 'study', b, c }))} className="-mx-2 block w-[calc(100%+16px)] rounded-2xl px-2 py-2.5">
       <span className="flex items-center justify-between text-[.875rem] font-semibold text-ref"><span>{ref}{note && <span className="font-normal text-muted"> · {note}</span>}</span><span className="text-muted"><Icon n="next" size={18} /></span></span>
-      <span lang={LANG[ver] ?? 'en'} className={`mt-0.5 font-serif text-[1rem] leading-[1.55] ${dim ? 'text-ink2' : ''} line-clamp-3`}>{t ?? 'Loading…'}</span>
+      <span lang={LANG[ver] ?? 'en'} className={`mt-0.5 font-serif ${tight ? 'line-clamp-2 text-[.9375rem] leading-[1.5]' : 'line-clamp-3 text-[1rem] leading-[1.55]'} ${dim ? 'text-ink2' : ''}`}>{t ?? 'Loading…'}</span>
     </button>
   )
 }

@@ -8,7 +8,7 @@ import { refBook } from '../search/refs'
 import { Icon } from '../ui/Icon'
 import { counter, undelta, useFile } from './data'
 import { wsRows } from './grammar'
-import { Arrow, GROW, Lbl, LinkBtn, Rail, Small, Strong, Tab } from './kit'
+import { GROW, Lbl, LinkBtn, Rail, Small, Strong, Tab } from './kit'
 import { Body, Head, Msg, Paras, Segs, Wait, useKept } from './parts'
 import { family, findIn, fits, related, word, type Fam, type Lexes, type Roots } from './roots'
 import { say, canSay } from './say'
@@ -62,16 +62,16 @@ export default function Word({ at }: { at: Extract<At, { kind: 'word' }> }) {
           {M.notes.length > 0 && <Notes l={M.notes} />}
           {own?.[4] && <><Lbl>KJV renderings</Lbl><p className="text-[.9375rem] leading-[1.5]">{own[4]}</p></>}
           {own?.[5] && <><Lbl>Where it comes from</Lbl><p className="mb-[6px] text-[.9375rem] leading-[1.5]">{own[5]}</p></>}
-          <Small className="mt-[14px]">{own ? `Meaning and roots: Strong’s ${he ? 'Hebrew and Chaldee' : 'Greek'} Dictionary (James Strong, 1890, public domain).` : `Meaning: STEP Bible (STEPBible.org), Tyndale House, CC BY 4.0.${he ? '' : ' Greek entries draw on Abbott-Smith.'}`}</Small>
         </>)}
         {tab === 'family' && (!R || !X || (cross && !O && !isBad('lex/H.json')) ? <Wait f={isBad('words/roots1.json') ? 'words/roots1.json' : lf} what="The word families" /> : fam && <Family fam={fam} rel={rel} R={R} LX={LX} sid={sid} />)}
         {tab === 'stats' && (G ? <Stats G={G} show={b => { setBook(b); go('uses') }} /> : noStat)}
         {tab === 'uses' && (G ? <Verses G={G} open={book} setOpen={setBook} /> : noStat)}
+        {e && <Small className="mt-[14px]">{own ? `Meaning and roots: Strong’s ${he ? 'Hebrew and Chaldee' : 'Greek'} Dictionary (James Strong, 1890, public domain).` : `Meaning: STEP Bible (STEPBible.org), Tyndale House, CC BY 4.0.${he ? '' : ' Greek entries draw on Abbott-Smith.'}`}</Small>}
       </Body>
     </>
   )
 }
-const Tile = ({ a, b, big }: { a: string; b: string; big?: boolean }) => <div className="min-w-0 flex-1 rounded-[12px] border border-line px-[10px] py-[8px]"><b className={`block font-bold wrap-anywhere ${big ? 'text-[1.25rem]' : 'text-[1rem]'}`}>{a}</b><span className="block text-[max(11px,.78125rem)] text-muted">{b}</span></div>
+const Tile = ({ a, b }: { a: string; b: string }) => <div className="min-w-0 flex-1 rounded-[12px] border border-line px-[10px] py-[8px]"><b className="block text-[max(11px,.8125rem)] font-bold wrap-anywhere">{a}</b><span className="mt-[2px] block text-[max(11px,.78125rem)] text-muted">{b}</span></div>
 function Notes({ l }: { l: Meaning['notes'] }) {
   const [on, setOn] = useKept('notes', false)
   return <><button type="button" aria-expanded={on} onClick={() => setOn(!on)} className="mt-[14px] flex min-h-[46px] w-full items-center justify-between rounded-[12px] bg-chip px-[14px] text-[.90625rem] font-semibold"><span>Scholar notes</span><span className="text-[.8125rem] font-medium text-muted">{on ? 'Hide' : 'Show'}</span></button>{on && <p className="mt-[10px] text-[.9375rem] leading-[1.6]"><Segs l={l} /></p>}</>
@@ -86,7 +86,7 @@ function Here({ ref: rf, ot, w, lem, tr, sid, fam, R, LX, M, go }: { ref: string
   return <>
     <div className="rounded-[14px] border border-line px-[14px] py-[12px]">
       <div className="flex items-baseline justify-between gap-[10px]"><div><Lbl className="">In {rf}</Lbl><p className="mt-[2px] text-[.9375rem] text-ink2">{[w[1], gloss(w)].filter(Boolean).join(' · ')}</p></div><span lang={ot ? 'he' : 'el'} dir={ot ? 'rtl' : 'ltr'} className="font-serif text-[1.625rem] leading-[1.3] text-[var(--word)]">{form(w, ot)}</span></div>
-      <dl className="mt-[8px] text-[.90625rem]">{rows.map(r => <div key={r.k} className="flex gap-[8px] py-[6px]"><dt className="w-[38%] flex-none text-muted">{r.k}</dt><dd className={`min-w-0 flex-1 ${r.na ? 'text-muted italic' : ''}`}>{r.go ? <button type="button" onClick={r.go} className={`font-semibold ${GROW}`}>{r.v} ›</button> : r.v}</dd></div>)}</dl>
+      <dl className="mt-[8px] text-[.90625rem] leading-[1.2]">{rows.map(r => <div key={r.k} className="flex gap-[8px] py-[6px]"><dt className="w-[38%] flex-none text-muted">{r.k}</dt><dd className={`min-w-0 flex-1 ${r.na ? 'text-muted italic' : ''}`}>{r.go ? <button type="button" onClick={r.go} className={`font-semibold ${GROW}`}>{r.v} ›</button> : r.v}</dd></div>)}</dl>
       <LinkBtn go={() => setCode(!code)} open={code}>{code ? `Grammar code: ${w[4]}` : 'Show the grammar code'}</LinkBtn>
     </div>
     {why && <div className="mt-[12px] rounded-[16px] bg-chip px-[16px] py-[12px]"><p className="text-[.9375rem] leading-[1.6]">{why}</p><Strong go={() => go('family')}>See the word family ›</Strong></div>}
@@ -107,14 +107,14 @@ function Family({ fam, rel, R, LX, sid }: { fam: Fam; rel: ReturnType<typeof rel
   if (fam.par.length > 1) put('Built from', rows(fam.par))
   if (fam.heb) put('From Hebrew', rows([fam.heb]))
   put('Other connected words', rel.filter(x => !seen.has(num(x.id)) || /sense/.test(x.why)).map(x => ({ lemma: x.lemma, he: x.id[0] === 'H', tr: x.tr, gl: x.gl, s: `${x.why} · ${num(x.id)}`, go: () => peek({ kind: 'word', id: x.id }) })))
-  return <>{secs.map(([h, l], i) => <Sec key={h + i} h={h} l={l} k={'f' + i} />)}{!secs.length && <Msg>No related words are known.</Msg>}<Small className="mt-[14px]">Hebrew roots: Brown-Driver-Briggs word index, Open Scriptures (CC BY 4.0). Greek roots: Strong’s dictionary, 1890 (public domain), with doubtful links left out.</Small></>
+  return <>{secs.map(([h, l], i) => <Sec key={h + i} h={h} l={l} k={'f' + i} />)}{!secs.length && <Msg>No related words are known.</Msg>}<Small className="mt-[14px]">Hebrew roots follow the Brown-Driver-Briggs word index (Open Scriptures, CC BY 4.0). Greek roots follow Strong’s dictionary (1890), with doubtful links left out.</Small></>
 }
 const wide = (t: string) => { const n = t.normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g, '').length; return n > 10 ? 'text-[.875rem]' : n > 7 ? 'text-[1.03125rem]' : 'text-[1.25rem]' }
 function Sec({ h, l, k }: { h: string; l: Rw[]; k: string }) {
   const [all, setAll] = useKept(k, false)
   return <section><Lbl className="mt-[12px] mb-[6px] first:mt-[2px]">{h}</Lbl>{(all ? l : l.slice(0, 12)).map((x, i) => {
     const c = `mb-[8px] flex min-h-[62px] w-full items-center gap-[12px] rounded-[14px] bg-surface px-[12px] py-[9px] text-[.9375rem] leading-[1.35] ${x.me ? 'border-2 border-primary' : 'border border-line'} ${x.dash ? 'border-dashed' : ''}`, b = <><bdi lang={x.he ? 'he' : 'el'} className={`w-[96px] flex-none text-center font-serif leading-[1.25] wrap-anywhere ${wide(x.lemma)}`}>{x.lemma}</bdi><span className="min-w-0 flex-1"><b className="font-semibold">{x.tr}</b> {x.gl}<small className="mt-[2px] block text-[max(11px,.78125rem)] text-muted">{x.s}</small></span></>
-    return x.go && !x.me ? <button key={i} type="button" onClick={x.go} className={c}>{b}<Arrow size={16} /></button> : <div key={i} className={c}>{b}</div>
+    return x.go && !x.me ? <button key={i} type="button" onClick={x.go} className={c}>{b}</button> : <div key={i} className={c}>{b}</div>
   })}{l.length > 12 && !all && <LinkBtn go={() => setAll(true)}>Show all {l.length}</LinkBtn>}</section>
 }
 
@@ -122,9 +122,9 @@ function Sec({ h, l, k }: { h: string; l: Rw[]; k: string }) {
 function Stats({ G, show }: { G: Uses; show: (b: number) => void }) {
   const [all, setAll] = useKept('bars', false), L = [...G.by].sort((a, b) => b[1].length - a[1].length || a[0] - b[0]), top = L[0][1].length, got = G.kjv.reduce((a, x) => a + x[1], 0), four = G.kjv.filter(x => x[0] !== 'o').slice(0, 4), rest = got - four.reduce((a, x) => a + x[1], 0)
   return <>
-    <div className="flex gap-[8px]"><Tile big a={N(G.uses)} b={G.uses === 1 ? 'time' : 'times'} /><Tile big a={N(G.n)} b={G.n === 1 ? 'verse' : 'verses'} /><Tile big a={N(L.length)} b={L.length === 1 ? 'book' : 'books'} /></div>
+    <div className="flex gap-[8px]"><Tile a={N(G.uses)} b={G.uses === 1 ? 'time' : 'times'} /><Tile a={N(G.n)} b={G.n === 1 ? 'verse' : 'verses'} /><Tile a={N(L.length)} b={L.length === 1 ? 'book' : 'books'} /></div>
     <Lbl>Verses per book</Lbl>
-    <div className="flex flex-col gap-[2px]">{(all ? L : L.slice(0, 6)).map(([b, l]) => <button key={b} type="button" onClick={() => show(b)} aria-label={`${BOOKS[b][0]}, ${many(l.length, 'verse')}. Show them`} className="flex min-h-[44px] items-center gap-[8px] text-[.84375rem] text-ink2"><span className="w-[34%] flex-none truncate">{BOOKS[b][0]}</span><span className="min-w-0 flex-1"><i className="block h-[12px] rounded-[6px] bg-primary" style={{ width: `${Math.max(4, Math.round(100 * l.length / top))}%` }} /></span><span className="w-[44px] flex-none text-right font-semibold">{N(l.length)}</span></button>)}</div>
+    <div className="flex flex-col gap-[2px]">{(all ? L : L.slice(0, 6)).map(([b, l]) => <button key={b} type="button" onClick={() => show(b)} aria-label={`${BOOKS[b][0]}, ${many(l.length, 'verse')}. Show them`} className="flex min-h-[30px] items-center gap-[8px] text-[.84375rem] text-ink2"><span className="w-[34%] flex-none truncate">{BOOKS[b][0]}</span><span className="min-w-0 flex-1"><i className="block h-[12px] rounded-[6px] bg-primary" style={{ width: `${Math.max(4, Math.round(100 * l.length / top))}%` }} /></span><span className="w-[44px] flex-none text-right font-semibold">{N(l.length)}</span></button>)}</div>
     {L.length > 6 && <LinkBtn go={() => setAll(!all)} open={all}>{all ? 'Show the top 6' : `Show all ${L.length} books`}</LinkBtn>}
     {G.kjv.length > 0 && <><Lbl>How the KJV translates it</Lbl><div className="flex flex-wrap gap-[8px]">{four.map(([w, n]) => <span key={w} className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surface px-[16px] text-[.875rem] font-medium text-ink2">{w} · {N(n)}</span>)}{rest > 0 && <span className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surface px-[16px] text-[.875rem] font-medium text-ink2">other words · {N(rest)}</span>}</div>
       <Small>{got > G.uses ? `These add up to ${N(got)} for ${many(G.uses, 'use')}, because one use can be more than one KJV word. The counts are close but not exact.` : `The app matched ${N(got)} of ${many(G.uses, 'use')} to a KJV word, so these counts are close but not exact.`} The BSB isn’t tagged word by word in the app’s data, so BSB counts can’t be shown.</Small></>}

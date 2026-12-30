@@ -4,7 +4,6 @@ import { isBad, retry as again, useData } from '../lib/data'
 import { menu, peek, push, type At, type Stop } from '../lib/nav'
 import { useStudyList } from '../lib/stx'
 import { small, useStore } from '../lib/store'
-import { useBooks } from '../books/db'
 import { useNotes, type Note } from '../notes/db'
 import { clean } from '../notes/plain'
 import { Icon } from '../ui/Icon'
@@ -127,9 +126,9 @@ function Refs({ l, f, ready, b: me, k, mark }: { l: number[][]; f: string; ready
     {arcs && <>
       <Arcs n={n} me={me} sel={b} ver={ver} k={k} pick={x => setB(x === b || x < 0 ? -1 : x)} />
       <p aria-live="polite" className="mt-[4px] text-[.90625rem] leading-[1.45]">{b >= 0 ? `${n.get(b)} ${n.get(b) === 1 ? 'link' : 'links'}${b === me ? ' inside ' : ' in '}${name(b)}.` : `${l.length} linked verses${nt && old ? ': ' : '. '}${!nt ? 'All in the Old Testament.' : !old ? 'All in the New Testament.' : `${old} Old Testament, ${nt} New.`}`}</p>
-      <div className="-mx-5 pt-[8px]"><Rail name="Show one book" now={b}><Chip on={b < 0} go={() => setB(-1)}>All {l.length}</Chip>{[...n].sort((x, y) => y[1] - x[1] || x[0] - y[0]).map(([x, m]) => <Chip key={x} on={b === x} go={() => setB(b === x ? -1 : x)}>{name(x)} {m}</Chip>)}</Rail></div>
+      <div className="-mx-5 pt-[8px]"><Rail plain name="Show one book" now={b}><Chip on={b < 0} go={() => setB(-1)}>All {l.length}</Chip>{[...n].sort((x, y) => y[1] - x[1] || x[0] - y[0]).map(([x, m]) => <Chip key={x} on={b === x} go={() => setB(b === x ? -1 : x)}>{name(x)} {m}</Chip>)}</Rail></div>
     </>}
-    {some.map((x, i) => <VerseLine key={x.join() + i} r={x} go={() => peek({ kind: 'verse', ...stops[i], walk: { l: stops, i, kind: 'cross-ref' } })} />)}
+    {some.map((x, i) => <VerseLine key={x.join() + i} r={x} tight go={() => peek({ kind: 'verse', ...stops[i], walk: { l: stops, i, kind: 'cross-ref' } })} />)}
     <Small className="mt-[10px]">Cross-references: OpenBible.info, CC BY, ranked by reader votes.</Small>
   </>
 }
@@ -140,7 +139,7 @@ function Commentary({ b, c, v, E }: { b: number; c: number; v: number; E: Ents |
   const L = useMemo(() => onVerse(C.id, entries(C.id, R, c), v), [C, R, c, v]), pick = (k: string) => { setId(k); small('comm', k) }
   return <>
     {!mine.length && cm.length > 0 && <p role="status" className="mb-[8px] text-[.875rem] leading-[1.45] text-muted">None of the commentaries you chose covers {BOOKS[b][0]}. These do.</p>}
-    <div className="-mx-5"><Rail name="Commentary" now={C.id}>{all.map(x => <Chip key={x.id} on={x.id === C.id} go={() => pick(x.id)}>{x.short}</Chip>)}</Rail></div>
+    <div className="-mx-5"><Rail plain name="Commentary" now={C.id}>{all.map(x => <Chip key={x.id} on={x.id === C.id} go={() => pick(x.id)}>{x.short}</Chip>)}</Rail></div>
     {!R ? <Wait f={f} what={C.name} /> : !L.length ? <Msg>{C.name} has no note on this verse.</Msg>
       : C.id === 'otn' ? <Plain l={L} b={b} c={c} v={v} />
         : L.map((x, i) => <Entry key={`${C.id}${c}:${v}${i}`} x={x} head={`${BOOKS[b][0]} ${c}:${x.a}${x.z > x.a ? `–${x.z}` : ''}`} E={E} rich={C.id !== 'mh' && C.id !== 'sco'} />)}
@@ -178,7 +177,7 @@ function Outline({ b, c }: { b: number; c: number }) {
   const eng = ['BSB', 'KJV', 'WEB'].includes(ver)
   return <>
     <p className="pb-1 text-[.8125rem] text-muted">{mine && ver === 'ADB' ? 'Section headings from Ang Salita ng Diyos. Tap one to jump to it.' : ver === 'BSB' || (mine && !eng) ? 'Tap a section to jump to it.' : `Section headings from the BSB. ${eng ? '' : 'This Bible has none of its own here. '}Tap one to jump to it.`}</p>
-    {L.map((h, i) => { const z = L[i + 1] ? L[i + 1][0] - 1 : A?.length ?? 0, p = sectionPic(b, c, h[0]); return <button key={i} type="button" onClick={() => go(b, c, h[0])} className="-mx-2 flex min-h-16 w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-1.5"><span className="w-18 flex-none text-[.8125rem] font-semibold">{c}:{h[0]}{z > h[0] ? `–${z}` : ''}</span><span lang={mine ? LANG[ver] ?? 'en' : 'en'} className="min-w-0 flex-1 font-serif text-[1.0625rem] leading-snug">{h[1]}</span>{p && <span className="h-13 w-13 flex-none overflow-hidden rounded-xl bg-chip"><Img src={p} alt="" className="h-full w-full object-cover" /></span>}</button> })}
+    {L.map((h, i) => { const z = L[i + 1] ? L[i + 1][0] - 1 : A?.length ?? 0, p = sectionPic(b, c, h[0]); return <button key={i} type="button" onClick={() => go(b, c, h[0])} className="-mx-2 flex min-h-16 w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-1.5"><span className="w-18 flex-none text-[.875rem] font-semibold text-primary">{c}:{h[0]}{z > h[0] ? `–${z}` : ''}</span><span lang={mine ? LANG[ver] ?? 'en' : 'en'} className="min-w-0 flex-1 font-serif text-[1.0625rem] leading-snug">{h[1]}</span>{p && <span className="h-13 w-13 flex-none overflow-hidden rounded-xl bg-chip"><Img src={p} alt="" className="h-full w-full object-cover" /></span>}<Arrow /></button> })}
   </>
 }
 
@@ -196,6 +195,7 @@ function Named({ ids, tags, E, one, place }: { ids: string[]; tags: Map<string, 
   const L = ids.map(t => ({ f: E.get('f' + t), v: tags.get(t)! })).filter((x): x is { f: Ent; v: number[] } => !!x.f).sort((a, b) => a.v[0] - b.v[0]), [n, setN] = useKept('all' + place, 40)
   if (!L.length) return <Msg>{place ? 'No places are named here.' : 'No one is named here.'}</Msg>
   return <>
+    {place && !one && <h3 className="mt-[10px] mb-[4px] font-serif text-[1.125rem] font-semibold">{L.length} {L.length === 1 ? 'place' : 'places'}, in reading order</h3>}
     {L.slice(0, n).map(x => <EntLine key={x.f.id} f={x.f} r={one ? undefined : list(x.v)} />)}
     {L.length > n && <More n={`Show all ${L.length}`} go={() => setN(9999)} />}
     <Credit>{place ? 'Places' : 'People'}: Theographic Bible Metadata, CC BY-SA. Descriptions: UBS dictionaries © United Bible Societies, and ACAI, CC BY-SA 4.0. Some are made with AI and marked on the page.</Credit>
@@ -219,7 +219,7 @@ function Events({ ids, E, V, one }: { ids: string[]; E: Ents; V: Vix; one: boole
   return <>
     <div className="relative py-[8px] before:absolute before:top-[16px] before:bottom-[16px] before:left-[10px] before:w-[4px] before:bg-[radial-gradient(circle,var(--muted)_1.3px,transparent_1.8px)] before:bg-[length:4px_9px] before:bg-repeat-y before:opacity-55 before:content-['']">{L.map((x, i) => { const y = year(V.ev[x.n]?.[1]), pic = eventPic(E, x.n, x.f.name), here = !x.pre; return <button key={i} type="button" onClick={() => peek({ kind: 'verse', ...x.s, walk: { l: stops, i, kind: 'event' } })} className="relative flex min-h-[56px] w-full gap-[14px] py-[8px]">
       <span aria-hidden="true" className="flex w-[24px] flex-none justify-center pt-[4px]"><i className={`h-[12px] w-[12px] rounded-full border-2 ${here ? 'border-primary bg-primary shadow-[0_0_0_4px_var(--tint)]' : 'border-muted bg-surface'}`} /></span>
-      <span className="min-w-0 flex-1"><span className="block text-[max(11px,.75rem)] text-muted">{[x.pre, y || 'date unknown'].filter(Boolean).join(' · ')}</span><span className={`block text-[1rem] ${here ? 'font-semibold' : 'font-medium text-muted'}`}>{x.f.name}</span><span className="block text-[.8125rem] text-ref">{x.t}</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-[max(11px,.75rem)] leading-[1.35] text-muted">{[x.pre, y ? `about ${y}` : 'date unknown'].filter(Boolean).join(' · ')}</span><span className={`block text-[1rem] leading-[1.25] ${here ? 'font-semibold' : 'font-medium text-muted'}`}>{x.f.name}</span><span className="block text-[.8125rem] leading-[1.3] text-ref">{x.t}</span></span>
       {pic && <span className="h-[52px] w-[52px] flex-none overflow-hidden rounded-[12px] bg-chip"><Img src={pic} alt="" className="h-full w-full object-cover object-[center_20%]" /></span>}<span className="self-center"><Arrow /></span></button> })}</div>
     <Small className="mt-[10px]">Events and dates: Theographic Bible Metadata, CC BY-SA. Dates are estimates. Years follow the chronology Theographic uses, Floyd Nolen Jones’s, which builds on Ussher’s. Many scholars date these events differently.</Small>
   </>
@@ -247,7 +247,7 @@ function Topic({ t, I, b, c, v, E, TV }: { t: number; I: Index; b: number; c: nu
 
 // ---------- where your own books cite this verse
 function InBooks({ b, c, v }: { b: number; c: number; v: number }) {
-  const { books } = useBooks(), l = useCites(!!books?.length, b, c, v)
-  if (!l.length) return <Msg>{!books ? 'Loading…' : books.length ? `No book in your library cites ${BOOKS[b][0]} ${c}:${v}.` : 'Add a book to your library to see where it cites this verse.'}</Msg>
+  const l = useCites(b, c, v)
+  if (!l.length) return <Msg>No book in your library cites {BOOKS[b][0]} {c}:{v}.</Msg>
   return <><p className="mt-[6px] mb-[2px] text-[.8125rem] text-muted">Passages in your books that cite this verse, or its whole chapter.</p>{l.map((x: Cite, i) => <button key={i} type="button" onClick={() => peek(tellNext({ kind: 'more', id: 'cite' }, { cite: x }))} className="flex min-h-[52px] w-full flex-col gap-[4px] py-[12px]"><span className="flex w-full items-center gap-[8px] text-[.875rem] font-semibold text-primary"><span className="min-w-0 flex-1">{x.src}</span><Arrow /></span><span className="text-[max(11px,.78125rem)] text-muted">{x.sec} · cites {x.ref}</span><span className="line-clamp-2 font-serif text-[.9375rem] leading-[1.5]">{x.snip}</span></button>)}</>
 }
