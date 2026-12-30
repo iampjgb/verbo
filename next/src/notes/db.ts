@@ -197,8 +197,10 @@ export async function unsnap(s: { rows: Row[]; lib: Lib }) {
 }
 // A file from another database, copied here as new bytes, one at a time, when nothing is here under its name yet.
 // Chrome can't always read a big file again that was stored straight from one database into another
-export async function adopt(id: string, b: Blob) {
-  if (await step<boolean>('readonly', (t, give) => { const q = t.objectStore('files').getKey(id); q.onsuccess = () => give(q.result !== undefined) })) return
+// true: it was stored now. false: one is here already, and bring() compares the two
+export async function adopt(id: string, b: Blob): Promise<boolean> {
+  if (await step<boolean>('readonly', (t, give) => { const q = t.objectStore('files').getKey(id); q.onsuccess = () => give(q.result !== undefined) })) return false
   const x = new File([await b.arrayBuffer()], (b as File).name || 'file', { type: b.type })
   await step<void>('readwrite', t => { const s = t.objectStore('files'), q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(x, id) } })
+  return true
 }

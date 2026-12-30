@@ -93,12 +93,24 @@ async function audio(): Promise<number> {
   return n
 }
 
+// null: the file itself can't be read, tried twice. Any other trouble, such as a full device, stops the carry as before
+async function readable<T>(f: () => Promise<T>): Promise<T | null> {
+  for (let i = 0; i < 2; i++) try { return await f() } catch (e) { if (!/^(NotReadableError|NotFoundError)$/.test((e as Error)?.name ?? '')) throw e; if (!i) await new Promise(r => setTimeout(r, 300)) }
+  return null
+}
+
 export type Carried = { brought: Brought; settled: Settled; audio: number; lost: number; damaged: number; kept: number }
 export async function carry(): Promise<Carried | null> {
   const x = await read(); if (!x) return null
   const kept = await keep(x) // when this fails, nothing has changed yet
-  for (const [id, b] of x.files) if (b instanceof Blob) await adopt(id, b).catch(e => { console.log('CARRY adopt', id, b.size, String(e), e?.stack); throw e }) // files first, one at a time: bring() then finds them here
-  const brought = await bring(x).catch(e => { console.log('CARRY bring', String(e), e?.stack); throw e }), settled = settle(x, { place: true })
+  // files first, one at a time: bring() then finds them here. A file that can't be read (a damaged one, or a private window of Chrome) is left out and
+  // counted, and the notes still come over: its note keeps its place for it, and a later carry brings it when it can be read again
+  for (const [id, b] of [...x.files]) if (b instanceof Blob) {
+    const now = await readable(() => adopt(id, b))
+    if (now === null) x.lost++
+    if (now !== false || await readable(() => b.arrayBuffer()) === null) x.files.delete(id) // stored now, or not to be read: nothing left to compare
+  }
+  const brought = await bring(x), settled = settle(x, { place: true })
   let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
   return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }
 }
