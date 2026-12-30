@@ -30,7 +30,7 @@ def pair(b, theme='eink', size=(390, 844), **k):
         g.wait_for_timeout(1200); out.append((c, g))
     return out
 # the live app's classes, and what marks the same part in the trial
-SAME = {'.drawer': '[data-drawer]', '.sheet': '[data-low]', '.page': '[data-page]', '.sbody': '[data-body]', '.pbody': '[data-body]', '.rpl-row': '[data-page] button[data-plan]', '.rpl-top': '[data-open-plan]', '.plb input': '[data-low] input[type=text]', '.plb button.plo': '[data-add]', '.abv, .offss, .abnm, .wn-d': '[data-own]'}
+SAME = {'.drawer': '[data-drawer]', '.sheet': '[data-low]', '.page': '[data-page]', '.sbody': '[data-body]', '.pbody': '[data-body]', '.rpl-row': '[data-page] button[data-plan]', '.rpl-top': '[data-open-plan]', '.plb input': '[data-low] input[type=text]', '.plb button.plo': '[data-add]', '.abv, .offss, .abfold:has(.aball) .abnm, .wn-d': '[data-own]'}
 def S(g, sel): return SAME.get(sel, sel) if getattr(g, '_trial', 0) else sel
 def row(g, name): g.get_by_role('button', name='Open menu').first.click(); g.wait_for_selector(S(g, '.drawer')); settle(g); g.locator(S(g, '.drawer') + ' button').filter(has_text=re.compile('^\\s*' + name)).first.click(); settle(g)
 def settle(g): g.clock.run_for(900); g.wait_for_timeout(500)
@@ -45,7 +45,7 @@ def compare(name, A, B, sel, most=.0):
 # What is right to differ: the version, what the last version brought, and how much this phone has saved
 def same_saved(g): # the live app also keeps the King James chapter beside the one that is read
     if not getattr(g, '_trial', 0): g.evaluate("caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys().then(l => Promise.all(l.filter(r => /\\/kjv\\//.test(r.url)).map(r => c.delete(r))))))))")
-def norm(g): g.locator(S(g, '.abv, .offss, .abnm, .wn-d')).evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })"); g.locator('.drawer button').filter(has_text='Two pages side by side').evaluate_all("l => l.forEach(e => { e.style.display = 'none'; })") # the trial has no second column yet
+def norm(g): g.locator(S(g, '.abv, .offss, .abfold:has(.aball) .abnm, .wn-d')).evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })"); g.locator('.drawer button').filter(has_text='Two pages side by side').evaluate_all("l => l.forEach(e => { e.style.display = 'none'; })") # the trial has no second column yet
 def quiet(g): # the first word about offline use comes and goes
     for i in range(12):
         if i > 3 and not g.locator('[role=status]').filter(has_text='offline.').locator('visible=true').count(): break

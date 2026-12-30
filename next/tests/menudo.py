@@ -41,7 +41,7 @@ def settings(b):
 def basic(b):
     c, g = trial(b); row(g, 'Settings'); tap(g, '^Basic or Pro'); tap(g, '^Basic'); assert ls(g, 'vnext-stx')['t'] == 'basic', ls(g, 'vnext-stx')
     tap(g, '^Done'); g.go_back(); settle(g); g.go_back(); settle(g)
-     g.evaluate("localStorage.setItem('vnext-place', JSON.stringify({ b: 42, c: 3, v: 16 }))"); g.goto('about:blank'); g.wait_for_timeout(200); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(800)
+    g.evaluate("localStorage.setItem('vnext-place', JSON.stringify({ b: 42, c: 3, v: 16 }))"); g.goto('about:blank'); g.wait_for_timeout(200); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(800)
     g.locator('[data-go$="-16"].t').first.click(); g.wait_for_timeout(300); g.get_by_role('button', name=re.compile('^Study')).first.click(); g.wait_for_selector('dialog [role=tab], dialog [aria-label="Study sections"] button'); g.wait_for_timeout(1500)
     t = g.locator('dialog [aria-label="Study sections"] button').all_inner_texts(); assert t[0].startswith('Commentary') and not any(x.startswith(('People', 'Topics')) for x in t), t; c.close()
 @step
