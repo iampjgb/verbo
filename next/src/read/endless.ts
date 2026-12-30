@@ -12,14 +12,15 @@ let done = 0
 // Chapters above are added only while the page is still: changing the scroll place in the middle of a swipe stops the swipe on an iPhone.
 // The page puts sc on what scrolls and body on the box whose children are the chapters (data-ch={i}). Headings have the id c{i}, verses v{i}-{verse}, both with data-at.
 // files: what a chapter of this book needs before it has its real height. top: how much of the top is under a bar. bars: the person scrolls up (true) or down
-// land: how far down the page an opened verse lands, as a part of its height (.25 in the single reader). Without it the verse lands at the top
-export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0 }: { jump: Jump; files: (b: number) => string[]; top: number; bars: (on: boolean) => void; opened: () => void; cur?: (i: number) => void; land?: number }) {
+// land: how far down the page an opened verse lands, as a part of its height (.25 in the single reader). Without it the verse lands at the top, gap under the bar
+// keep: how many chapters stay on the page
+export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0, gap = 14, keep = KEEP }: { jump: Jump; files: (b: number) => string[]; top: number; bars: (on: boolean) => void; opened: () => void; cur?: (i: number) => void; land?: number; gap?: number; keep?: number }) {
   const [at0] = useState(() => { const p = jump && jump.n !== done ? jump.p : get('place'); return chapterAt(p.b, p.c) })
   const [win, setWin] = useState<[number, number]>([at0, Math.min(at0 + 1, CHAPTERS.length - 1)]), [cur, setCur] = useState(at0), [flash, setFlash] = useState(''), [glow, setGlow] = useState('')
   const sc = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), anchor = useRef<Anchor>(null), aim = useRef<string | null>(null)
   const touch = useRef(false), last = useRef(0), idle = useRef(0), sync = useRef(0), aimed = useRef(0), deep = useRef(false), since = useRef(0), mine = useRef(-1)
-  const top0 = useRef(top), need = useRef(files), said = useRef({ bars, opened }), low = useRef(land), key = files(CHAPTERS[win[0]].b).join() + files(CHAPTERS[win[1]].b).join()
-  top0.current = top; need.current = files; said.current = { bars, opened }; low.current = land
+  const top0 = useRef(top), need = useRef(files), said = useRef({ bars, opened }), low = useRef(land), how = useRef({ gap, keep }), key = files(CHAPTERS[win[0]].b).join() + files(CHAPTERS[win[1]].b).join()
+  top0.current = top; need.current = files; said.current = { bars, opened }; low.current = land; how.current = { gap, keep }
   useLayoutEffect(() => { tell?.(cur) }, [cur, tell])
 
   // the heading or verse at the top of the page, and how far from the top it is
@@ -42,7 +43,7 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
     if (aim.current) { const e = document.getElementById(aim.current) ?? document.getElementById(aim.current.replace(/^v(\d+)-.*/, 'c$1')); if (e) {
       const y = e.getBoundingClientRect().top - top, h = document.getElementById(aim.current.replace(/^v(\d+)-.*/, 'c$1')), title = h ? h.getBoundingClientRect().top - top - 14 : y - 14
       // an opened verse lands a part of the way down, but never so low that the end of the chapter before shows
-      const d = e === h ? title : deep.current ? Math.max(title, y + top0.current - low.current * s.clientHeight) : y - (low.current ? 12 : 14)
+      const d = e === h ? title : deep.current ? Math.max(title, y + top0.current - low.current * s.clientHeight) : y - (low.current ? 12 : how.current.gap)
       if (Math.abs(d) > .5) { s.scrollTop += d; mine.current = s.scrollTop }
       anchor.current = mark(); return
     } }
@@ -65,7 +66,7 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
     const ready = (i: number, or = false) => !!CHAPTERS[i] && need.current(CHAPTERS[i].b).every(f => !!peek(f) || (or && isBad(f))) // after a chapter that couldn't be loaded, none is added
     const down = s.scrollHeight - s.scrollTop - s.clientHeight, up = s.scrollTop
     setWin(w => {
-      const [a, z] = w; let A = a, Z = z
+      const [a, z] = w, KEEP = how.current.keep; let A = a, Z = z
       if (down < AHEAD && ready(z) && z < CHAPTERS.length - 1) Z = z + 1
       if (still && up < AHEAD && ready(a) && ready(a - 1, true)) A = a - 1 // only with its text: a chapter without one has no real height yet
       if (still && Z - A >= KEEP) { if (down > up) Z = Math.max(z - (Z - A - KEEP + 1), A + 4); else A = Math.min(a + (Z - A - KEEP + 1), Z - 4) }
