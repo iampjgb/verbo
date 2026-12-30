@@ -54,6 +54,7 @@ export default function Split(p: PaneProps) {
     if (upper) pane.dispatchEvent(new Event('wheel')) // to useEndless this is a person who scrolls: it no longer aims at the verse it opened
     lock.current = { el: pane, t: performance.now() }
     pane.scrollTop = Math.max(0, pane.scrollTop + within(pane, best) - 8)
+    if (upper) pane.dispatchEvent(new Event('scroll')) // and it notes the new place at once: the next redraw would go back to the old one
   }, [up])
   const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = verseAt(a, marksAbove(a, live.current.at)) ?? 1; bring(z, v); setV(v) }, [bring, up])
   const jump = useCallback((v: number) => {
