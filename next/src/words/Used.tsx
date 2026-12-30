@@ -28,10 +28,10 @@ function Pick<T extends string>({ name, now, list, on, wide }: { name: string; n
 // a word or a book, how often, and a bar beside it
 function Line({ r, rw, t, s, lang, n, part, open, go }: { r: number; rw?: string; t: string; s?: string; lang?: string; n: number; part: number; open?: boolean; go: () => void }) {
   return (
-    <button type="button" aria-expanded={open} aria-label={`${s || t}, ${count(n, 'time')}`} onClick={go} className="flex min-h-13 w-full items-center gap-2.5 rounded-xl py-1.5">
+    <button type="button" aria-expanded={open} onClick={go} className="flex min-h-13 w-full items-center gap-2.5 rounded-xl py-1.5">
       <span className="flex-none text-[.8125rem] font-semibold text-muted" style={{ minWidth: rw ?? '1.6rem' }}>{r}</span>
       <span className="w-[38%] flex-none text-[.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]"><bdi lang={lang} className={lang ? 'font-serif text-[1.125rem]' : ''}>{t}</bdi>{s && <span className="block text-[.8125rem] font-normal text-muted">{s}</span>}</span>
-      <Bar part={part} /><span className="min-w-11 flex-none text-right text-[.875rem]">{N(n)}</span>
+      <Bar part={part} /><span className="min-w-11 flex-none text-right text-[.875rem]">{N(n)}<span className="sr-only"> {n === 1 ? 'time' : 'times'}</span></span>
     </button>
   )
 }
@@ -46,8 +46,8 @@ function List({ back }: { back: () => void }) {
       <div className="flex flex-col gap-2.5">
         <Seg name="Which part of the Bible" list={[['all', 'All'], ['old', 'Old'], ['new', 'New'], ['book', 'One book']]} now={s} on={x => { setS(x); setFull(false) }} />
         {s === 'book' && <Pick wide name="Book" now={String(b)} list={BOOKS.map((x, i) => [String(i), x[0]])} on={x => { setB(+x); setFull(false) }} />}
-        <div role="group" aria-label="Language" className="flex gap-2">{([['en', 'English'], ['or', 'Hebrew, Greek']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={l === k} onClick={() => { setL(k); setQ(''); setFull(false) }} className={pill(l === k)}>{t}</button>)}</div>
-        <div className="flex gap-2"><div className="min-w-0 flex-1"><Find q={q} set={setQ} hint="Find a word" /></div><Pick name="Order" now={o} list={[['most', 'Most first'], ['least', 'Least first'], ['az', 'A to Z']]} on={setO} /></div>
+        <div role="group" aria-label="Language" className="flex flex-wrap gap-2">{([['en', 'English'], ['or', 'Hebrew, Greek']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={l === k} onClick={() => { setL(k); setQ(''); setFull(false) }} className={pill(l === k)}>{t}</button>)}</div>
+        <div className="flex flex-wrap gap-2"><div className="min-w-[8.5rem] flex-1"><Find q={q} set={setQ} hint="Find a word" /></div><Pick name="Order" now={o} list={[['most', 'Most first'], ['least', 'Least first'], ['az', 'A to Z']]} on={setO} /></div>
       </div>
       <div className="mt-2">{!A ? <Wait files={files} what="The word counts" /> : rows.length ? <><p role="status" className="sr-only">{dq.trim() ? count(rows.length, 'word') : ''}</p>{few ? <ul>{rows.slice(0, 10).map(row)}</ul> : <Rows key={id} id={id} list={rows} row={row} />}</> : <p role="status" className="py-4 text-[.9375rem] text-muted">No word starts like that here.</p>}</div>
       {few && <button type="button" className="btn mt-2 w-full border border-control bg-surface" onClick={() => setFull(true)}>Show the full list, {N(rows.length)} words</button>}

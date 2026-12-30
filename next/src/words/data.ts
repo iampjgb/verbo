@@ -37,7 +37,7 @@ export function forms(I: Index): Forms {
   made = { of: I, F }; return F
 }
 export const family = (F: Forms, w: string) => { const r = F.root.get(w) ?? w, k = F.kids.get(r); return k ? [r, ...k] : [] }
-export const common = (w: string, n: number) => n >= 1000 && w.length <= 3
+const MANY = 2500 // data/conc/en leaves out the verses of the 41 words in more verses than this. (The live app says "too common" of short words from 1,000 on, also when their page has every verse: man, are, out.)
 // the rows of a letter, or of what is typed. A form joins the row of its word, unless the search is for that form itself
 export function english(I: Index, l: string, q: string): Index {
   const F = forms(I), all = I.filter(w => w[0].startsWith(q || l)), has = new Set(all.map(w => w[0]))
@@ -45,7 +45,7 @@ export function english(I: Index, l: string, q: string): Index {
 }
 export function lineOf(F: Forms, w: string, n: number): string {
   const f = F.kids.get(w)
-  return common(w, n) ? `${count(n, 'verse')} · too common to list each one` : f ? `Forms: ${[w, ...f].slice(0, 5).map(x => `${x} ${(F.n.get(x) ?? 0).toLocaleString('en-US')}`).join(', ')}${f.length > 4 ? ' …' : ''}` : count(n, 'verse')
+  return n > MANY ? `${count(n, 'verse')} · too common to list each one` : f ? `Forms: ${[w, ...f].slice(0, 5).map(x => `${x} ${(F.n.get(x) ?? 0).toLocaleString('en-US')}`).join(', ')}${f.length > 4 ? ' …' : ''}` : count(n, 'verse')
 }
 
 // every verse of a word, with the Greek or Hebrew word behind it: H157, G26, or '' when none matched

@@ -60,10 +60,10 @@ function Tag({ E, w }: { E: Ents | null; w: string }) {
   return <button type="button" aria-label={`${w}, ${t}. Show details`} className="relative z-1 flex min-h-11 flex-none items-center" onClick={() => peek({ kind: f.kind, id: f.id })}><span className="rounded-full bg-chip px-2.5 py-1 text-[.75rem] font-semibold text-ink2">{t}</span></button>
 }
 const origRow = (x: () => Orig) => { const r = x(); return (
-  <li key={r.id}><button type="button" onClick={() => peek({ kind: 'word', id: r.k })} className="flex min-h-14 w-full items-center gap-3 rounded-xl py-2">
-    <span className="w-[6.4rem] flex-none"><span lang={r.he ? 'he' : 'el'} dir={r.he ? 'rtl' : 'ltr'} className={`block text-left font-serif leading-snug [overflow-wrap:anywhere] ${r.lem.length > 9 ? 'text-[1rem]' : r.lem.length > 6 ? 'text-[1.125rem]' : 'text-[1.25rem]'}`}>{r.lem}</span><span className="block text-[.8125rem] text-muted [overflow-wrap:anywhere]">{r.tr}</span></span>
-    <span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold [overflow-wrap:anywhere]">{r.gl}</span><span className="block text-[.8125rem] text-muted">{r.sub}</span>{r.also && <span className="block text-[.8125rem] text-muted">{r.also}</span>}</span>
-    {r.tag && <span className="flex-none rounded-full bg-chip px-2.5 py-1 text-[.75rem] font-semibold text-ink2">{r.tag}</span>}<Go /></button></li>) }
+  <li key={r.id} className="@container"><button type="button" onClick={() => peek({ kind: 'word', id: r.k })} className="flex min-h-14 w-full items-center gap-3 rounded-xl py-2">
+    <span className="w-[min(6.4rem,34%)] flex-none"><span lang={r.he ? 'he' : 'el'} dir={r.he ? 'rtl' : 'ltr'} className={`block text-left font-serif leading-snug [overflow-wrap:anywhere] ${r.lem.length > 9 ? 'text-[1rem]' : r.lem.length > 6 ? 'text-[1.125rem]' : 'text-[1.25rem]'}`}>{r.lem}</span><span className="block text-[.8125rem] text-muted [overflow-wrap:anywhere]">{r.tr}</span></span>
+    <span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold [overflow-wrap:anywhere]">{r.gl}</span><span className="block text-[.8125rem] text-muted">{r.sub}</span>{r.also && <span className="block text-[.8125rem] text-muted">{r.also}</span>}{r.tag && <span className="mt-1 hidden rounded-full bg-chip px-2.5 py-1 text-[.75rem] font-semibold text-ink2 @max-[17rem]:inline-block">{r.tag}</span>}</span>
+    {r.tag && <span className="flex-none @max-[17rem]:hidden rounded-full bg-chip px-2.5 py-1 text-[.75rem] font-semibold text-ink2">{r.tag}</span>}<Go /></button></li>) }
 function Original({ id, L, by, q, next, head }: Group & { L: 'H' | 'G'; by: string }) {
   const X = useLex(), D = X?.[L], ok = useMade(D, prepare), rows = useMemo(() => D && ok ? original(D, by, q) : [], [D, ok, by, q])
   if (!D || !ok) return <Wait files={LEXF} what="The dictionary" />
