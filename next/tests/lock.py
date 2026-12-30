@@ -134,20 +134,25 @@ with sync_playwright() as pw:
     if 'same' in PARTS and not WEBKIT:
         from PIL import Image, ImageChops
         def shot(g): g.evaluate('document.fonts.ready'); g.wait_for_timeout(400); return Image.open(io.BytesIO(g.screenshot(animations='disabled', caret='hide'))).convert('RGB')
-        bad = []
+        bad, looks = [], []
+        # how the passphrase box and its tick are drawn, said when the pictures differ
+        STYLE = """() => { const d = document.querySelector('[aria-label="Verbo is locked"]'), i = d.querySelector('input:not([type=checkbox])'), t = d.querySelector('input[type=checkbox]'), k = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'fontFeatureSettings', 'color', 'textAlign', 'height', 'paddingLeft', 'borderTopColor', 'colorScheme', 'appearance', 'margin', 'width', 'accentColor', 'textIndent', 'webkitTextSecurity'], one = (e, p) => { const c = getComputedStyle(e, p); return Object.fromEntries(k.map(x => [x, c[x]])); };
+          return { box: one(i), hint: getComputedStyle(i, '::placeholder').color, tick: one(t), html: getComputedStyle(document.documentElement).colorScheme, at: [i.getBoundingClientRect().y, t.getBoundingClientRect().y] }; }"""
         for theme in ('eink', 'paper', 'white', 'dark'):
             pics = []
             for live in (True, False):
                 c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block'); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
-                if live: g.add_init_script("localStorage.setItem('verbo-welcomed', '1'); localStorage.setItem('verbo-theme', %s); localStorage.setItem('vblock-app', %s)" % (json.dumps(theme), json.dumps(json.dumps({'id': ID})))); g.goto(URL)
+                if live: g.add_init_script("localStorage.setItem('verbo-welcomed', '1'); localStorage.setItem('verbo-eink', '1'); localStorage.setItem('verbo-theme', %s); localStorage.setItem('vblock-app', %s)" % (json.dumps(theme), json.dumps(json.dumps({'id': ID})))); g.goto(URL)
                 else: g.add_init_script("localStorage.setItem('vnext-prefs', JSON.stringify({ theme: %s })); localStorage.setItem('vnext-lock', %s)" % (json.dumps(theme), json.dumps(json.dumps({'id': ID})))); g.goto(NEXT)
                 d = LOCKED(g); d.wait_for(); one = shot(g); d.get_by_role('button', name='Use passphrase instead').click(); two = shot(g)
+                looks.append(('live ' if live else 'trial ') + theme + ' ' + json.dumps(g.evaluate(STYLE)))
                 pics.append((one, two)); c.close()
             for n, (a, z) in zip(('first', 'passphrase'), zip(*pics)):
                 w = Image.new('RGB', (a.width * 2 + 20, a.height), 'white'); w.paste(a, (0, 0)); w.paste(z, (a.width + 20, 0)); w.save(OUT / f'lock-{theme}-{n}.png')
                 x = ImageChops.difference(a, z); box = x.getbbox()
                 if box: x.point(lambda v: 255 if v else 0).save(OUT / f'lock-{theme}-{n}-where.png'); bad.append(f'{theme} {n}: differs in {box}, {sum(1 for p in x.getdata() if any(p))} dots; at the corner {a.getpixel((4, 4))} and {z.getpixel((4, 4))}')
             print('ok compared', theme)
+        if bad: print('\n'.join(looks))
         assert not bad, 'the lock screens differ (live app left, trial right, in ' + str(OUT) + '):\n' + '\n'.join(bad)
         print('ok the same as the live app, dot by dot')
     finish(b)
