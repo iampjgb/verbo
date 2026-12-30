@@ -105,7 +105,8 @@ export async function carry(): Promise<Carried | null> {
     const kept = await keep(x) // when this fails, nothing has changed yet
     for (const [id, b] of [...x.files]) if (b instanceof Blob) { const c = await adopt(id, () => again(id)); if (c) x.files.set(id, c); else { x.files.delete(id); x.lost++ } } // files first, one at a time, as fresh bytes: bring() then works with the copy here
     const brought = await bring(x), settled = settle(x, { place: true })
-    try { settled.lock = await (await import('../lock/carry')).carryLock(seal) } catch { /* the locks can be set up again in Offline and backup */ }
+    let app: string | null = null; try { app = localStorage.getItem('vblock-app') } catch { /* no app lock to read */ } // the live app's app lock: the id of its passkey
+    try { settled.lock = await (await import('../lock/carry')).carryLock(seal, app) } catch { /* the locks can be set up again in Offline and backup */ }
     let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
     return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }
   })
