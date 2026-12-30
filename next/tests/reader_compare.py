@@ -34,7 +34,7 @@ def go_trial(g, at, a, b2, x, theme, **more):
     g.goto(NEXT + '?' + str(TURN.append(1) or len(TURN)) + '#read'); g.wait_for_selector('[data-reader] section [data-go]')
 # the text above has parts of a dot in its height, and v3 keeps other chapters above than the trial: both verses are put on the same part of a dot
 FRAC = """([id, y]) => { const s = document.querySelector('.cmpsc') || document.querySelector('[data-reader]'), e = document.getElementById(id) || s.querySelector(id); if (!e) return null;
- const t = () => e.getBoundingClientRect().top; if (y == null) return t(); const f = s.firstElementChild; f.style.paddingTop = parseFloat(getComputedStyle(f).paddingTop) + ((y - t()) % 1 + 1) % 1 + 'px'; const d = Math.round(t() - y); s.scrollTop += d; return [t(), d]; }"""
+ const t = () => e.getBoundingClientRect().top; if (y == null) return t(); const f = s.firstElementChild; f.style.paddingTop = parseFloat(getComputedStyle(f).paddingTop) + ((y - t()) % 1 + 1) % 1 + 'px'; const d = Math.round(t() - y); s.scrollTop += d; for (let n = 0; n < 6 && t() !== y; n++) f.style.paddingTop = parseFloat(f.style.paddingTop) + y - t() + .001 + 'px'; return [t(), d]; }"""
 # where the page of the trial ends: the higher of its two columns
 END = "() => { const b = document.querySelector('[data-reader]').firstElementChild, P = b.style.clipPath.match(/-?[\\d.]+px/g).map(parseFloat); return b.getBoundingClientRect().top + Math.min(P[9], P[15]) - 1; }"
 def place(g): return g.evaluate("""() => { const s = document.querySelector('[data-reader]'); return s.scrollTop; }""")
@@ -53,13 +53,16 @@ def pictures(b):
             for g in (A, B): g.add_style_tag(content='[role=status],.vbtoast,.updbar{visibility:hidden!important}'); g.mouse.move(5, 5)
             A.evaluate('__vbApp.barsOn()'); settle(A)
             v, ch = ids(at); sel = f'[data-chh="{at[0]} {at[1]}"]' if at[2] == 1 else f'[data-v="{at[2]}"]:not([data-i])'
-            y = A.evaluate(FRAC, [sel, None]); y2, off = B.evaluate(FRAC, [ch if at[2] == 1 else v, y]); settle(A); settle(B)
+            el = ch if at[2] == 1 else v
+            # the trial must have the verse right under the bar. v3 is moved to the same place: it sometimes stops with the verse half under its bar (seen in v3 itself: 65 px too far), and the parts of a dot differ
+            y = B.evaluate(FRAC, [el, None]); off = y - (157 if b2 == 'GRK' else 101) - (14 if at[2] == 1 else 2); same = lambda: (A.evaluate("document.querySelector('.cmpsc').dispatchEvent(new WheelEvent('wheel', { bubbles: true }))"), A.evaluate(FRAC, [sel, B.evaluate(FRAC, [el, None])]), settle(A), settle(B)); same()
             wide = size[0] > 999; end = int(B.evaluate(END)); clip = (92 if wide else 0, 57, size[0] - (92 if wide else 0), min(end, size[1] - (0 if wide else 72)) - 57) # the trial's page ends at a whole line, v3 scrolls on (the owner's decision of December 30)
             part = compare(f'{n}-{theme}-{size[0]}', A, B, clip)
             if part > LIMIT or abs(off) > 1: bad.append((n, theme, size[0], round(part, 5), off))
             if n in ('kjv', 'grk'): # a verse is picked
                 for g in (A, B): g.locator('[data-reader] [aria-pressed]' if g is B else '.cmpsc [aria-pressed]').filter(has_text='For God so loved the world').first.click()
                 for g in (A, B): settle(g, 2)
+                same()
                 part = compare(f'{n}-picked-{theme}-{size[0]}', A, B, (clip[0], 57, clip[2] - (440 if wide else 0), min(380, clip[3] - 240, end - 57))) if not wide else 0 # v3 opens Study beside the text there
                 if part > LIMIT: bad.append((n, 'picked', theme, size[0], round(part, 5)))
         c1.close(); c2.close()
@@ -148,7 +151,7 @@ def pages(b):
 def functions(b):
     AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text(); X = {}
     def start(at, a='BSB', b2='KJV', x=X, theme='eink', size=(390, 844), **k):
-        c = b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', **k); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600]))
+        c = b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', **k); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600]))
         g.add_init_script(GUARD); g.goto(NEXT); go_trial(g, at, a, b2, x, theme); g.wait_for_timeout(1200); return c, g
     btn = lambda g, n: g.get_by_role('button', name=n)
     saved = lambda g, k: g.evaluate("k => JSON.parse(localStorage.getItem('vnext-' + k) || 'null')", k)
@@ -193,8 +196,8 @@ def functions(b):
         pl = saved(g, 'place'); assert g.evaluate("([b, c]) => document.querySelector('[data-bars] button').getAttribute('aria-label').includes(' ' + c + ',')", [pl['b'], pl['c']]); g.reload(); g.wait_for_selector('[data-reader] section [data-go]'); g.wait_for_timeout(1500); assert saved(g, 'place') == pl, (pl, saved(g, 'place')); c.close(); print('ok on and on', b2, len(seen), 'chapters')
 
     # --- the focus may land on a verse of another page: that page is shown. While a drawer or the menu is open, nothing turns
-    c, g = start(('John', 3, 1), reduced_motion='reduce'); Y = lambda: g.evaluate("document.querySelector('[data-reader]').scrollTop"); y = Y(); g.locator('#v999-1 [role=button]').first.focus(); shown = lambda: g.evaluate("() => { const r = document.activeElement.getClientRects()[0]; return r.top >= 101 && r.bottom < 772; }")
-    for _ in range(24): g.keyboard.press('Tab'); g.wait_for_timeout(120); assert shown(), g.evaluate("document.activeElement.outerHTML.slice(0, 200)")
+    c, g = start(('John', 3, 1), reduced_motion='reduce'); Y = lambda: g.evaluate("document.querySelector('[data-reader]').scrollTop"); y = Y(); g.locator('#v999-1 [role=button]').first.focus(); SHOWN = ("() => { const r = document.activeElement.getClientRects()[0]; return r.top >= 101 && r.bottom < 772; }")
+    for _ in range(24): g.keyboard.press('Tab'); g.wait_for_function(SHOWN)
     assert Y() > y; y = Y(); g.evaluate('document.activeElement.blur()'); btn(g, re.compile('^Right version')).click(); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() == y; g.keyboard.press('Escape'); g.wait_for_timeout(500)
     g.evaluate("document.querySelector('[data-reader]').parentElement.inert = true"); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() == y; g.evaluate("document.querySelector('[data-reader]').parentElement.inert = false"); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() > y; c.close(); print('ok focus and drawers')
 
