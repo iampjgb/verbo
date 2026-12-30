@@ -93,7 +93,7 @@ export default function Search({ go }: { go: Go }) {
               {R.err && R.b != null && <section aria-label="Reference not found" className="card mx-4 flex flex-col items-start gap-2 p-4"><p className="font-semibold">{R.err}</p><button type="button" className="btn border border-control bg-surface" onClick={() => go({ b: R.b!, c: R.last!, v: 1 })}>Go to {BOOKS[R.b][0]} {R.last}</button></section>}
               {dead && <Bad text="Search couldn’t start. Check your connection." />}
               {failed && <Bad text="Your notes couldn’t be read, so they weren’t searched. Nothing was changed." go={() => void readNotes()} />}
-              {S && <Results A={S} scope={scope} done={fresh && !S.load} slow={slow} sort={sort} range={range} isRef={R.refs.some(r => !r.heb)} open={open} to={to} search={search} menu={setMenu} />}
+              {S && <Results A={S} scope={scope} done={fresh && !S.load} slow={slow} sort={sort} isRef={R.refs.some(r => !r.heb)} open={open} to={to} search={search} menu={setMenu} />}
               {!S && slow && !dead && !R.refs.length && <p className="px-5 text-[.875rem] text-muted">Searching…</p>}
             </>}
           </div>
@@ -103,7 +103,7 @@ export default function Search({ go }: { go: Go }) {
           <Suggest list={list} open={open} to={to} search={search} send={send} hold={() => { held.current = Date.now() }} up={() => box.current?.focus()} />
         </>}
       </div>
-      {menu && S && <Menus k={menu} A={S} q={q} sort={sort} range={range} ver={ver} close={() => setMenu(null)} setSv={setSv} setRange={r => { mem.top = 0; setRange(r); setScope('bible') }} setSort={setSort} />}
+      {menu && S && <Menus k={menu} A={S} q={q} sort={sort} ver={ver} close={() => setMenu(null)} setSv={setSv} setRange={r => { mem.top = 0; setRange(r); setScope('bible') }} setSort={setSort} />}
     </div>
   )
 }
@@ -147,7 +147,7 @@ function GoTo({ refs, ver, go }: { refs: Ref[]; ver: string; go: Go }) {
 const OpenRow = ({ children, go }: { children: ReactNode; go: () => void }) => <button type="button" onClick={go} className="flex min-h-12 w-full flex-col items-start gap-0.5 py-2.5">{children}</button>
 const TAG: Record<string, string> = { p: 'Person', l: 'Place', e: 'Event', t: 'Topic', w: 'Word', h: '', n: 'Note', dv: 'Devotion' }
 
-const Results = memo(function Results({ A, scope, done, slow, sort, range, isRef, open, to, search, menu }: { A: Answer; scope: Scope; done: boolean; slow: boolean; sort: string; range: string; isRef: boolean; open: OpenIt; to: (k: Scope) => void; search: (t: string) => void; menu: (m: Menu) => void }) {
+const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open, to, search, menu }: { A: Answer; scope: Scope; done: boolean; slow: boolean; sort: string; isRef: boolean; open: OpenIt; to: (k: Scope) => void; search: (t: string) => void; menu: (m: Menu) => void }) {
   const q = A.q.trim(), all = scope === 'all', B = A.best, seen = A.groups.filter(g => g.n && (all || g.k === scope)), first = B?.kind === 'ent' && /^fp/.test(B.id), offBible = A.off && A.pct < 100
   const list = first ? [...seen.filter(g => g.k === 'people'), ...seen.filter(g => g.k !== 'people')] : seen, here = scope === 'all' ? A.total : A.groups.find(g => g.k === scope)?.n ?? 0, bad = !!A.names || offBible
   if (isRef) return null
@@ -168,7 +168,7 @@ const Results = memo(function Results({ A, scope, done, slow, sort, range, isRef
     {!all && !here && A.total > 0 && done && !bad && <p className="px-5 text-[.8125rem] text-muted">Nothing here for this search. Tap All to see the rest.</p>}
     {list.map(g => {
       const n = num(g.n) + (g.plus ? '+' : ''), max = all ? SHOW[g.k] ?? 4 : 60, more = all && g.n > max ? () => to(g.k) : undefined
-      if (g.k === 'bible') return <Bible key="bible" A={A} n={n} all={all} max={max} more={more} sort={sort} range={range} open={open} search={search} menu={menu} />
+      if (g.k === 'bible') return <Bible key="bible" A={A} n={n} all={all} max={max} more={more} sort={sort} open={open} search={search} menu={menu} />
       const rows = g.rows.filter(r => !all || !B || r.id !== B.id), l = rows.slice(0, max); if (!l.length) return null
       return (
         <Section key={g.k} k={g.k} name={g.name} n={n} all={more}>
@@ -189,10 +189,10 @@ const Results = memo(function Results({ A, scope, done, slow, sort, range, isRef
   </>
 })
 
-function Bible({ A, n, all, max, more, sort, range, open, search, menu }: { A: Answer; n: string; all: boolean; max: number; more?: () => void; sort: string; range: string; open: OpenIt; search: (t: string) => void; menu: (m: Menu) => void }) {
-  const l = all ? A.verses.slice(0, max) : A.verses, nm = rangeName(range, A)
+function Bible({ A, n, all, max, more, sort, open, search, menu }: { A: Answer; n: string; all: boolean; max: number; more?: () => void; sort: string; open: OpenIt; search: (t: string) => void; menu: (m: Menu) => void }) {
+  const l = all ? A.verses.slice(0, max) : A.verses, nm = rangeName(A.range, A.sv)
   const rows = l.map(v => (
-    <button key={`${v.b}.${v.c}.${v.v}`} type="button" onClick={() => open({ at: { kind: 'verse', b: v.b, c: v.c, v: v.v } }, v.ref.replace(/ · .*/, ''))} className="flex w-full flex-col gap-0.5 py-2.5 [content-visibility:auto] [contain-intrinsic-size:auto_76px]">
+    <button key={`${v.b}.${v.c}.${v.v}`} type="button" onClick={() => open({ at: { kind: 'verse', b: v.b, c: v.c, v: v.v } }, v.ref.replace(/ · .*/, ''))} className="flex w-full flex-col gap-0.5 py-2.5">
       <span className="text-[.84375rem] font-semibold text-ref">{v.ref}</span><span className="font-serif text-[.9375rem] leading-normal"><Marked seg={v.seg} /></span>
       {v.en && <span className="mt-1.5 rounded-[10px] bg-chip px-3 py-2 font-serif text-[.9375rem] leading-[1.45] text-ink2"><b className="block font-sans text-[max(11px,.71875rem)] font-bold">{v.enRef}</b><span className="line-clamp-2">{v.en}</span></span>}
     </button>
@@ -202,23 +202,22 @@ function Bible({ A, n, all, max, more, sort, range, open, search, menu }: { A: A
     {!!A.bridge.length && <div role="group" aria-label="Try in English" className="mb-2 flex flex-wrap items-center gap-2 text-[.875rem]"><span className="text-muted">Try in English</span>{A.bridge.map(([w]) => <Chip key={w} go={() => search(w)}>{w}</Chip>)}</div>}
     <div role="group" aria-label="Bible results" className="-mx-5 mb-1.5 flex gap-2 overflow-x-auto overflow-y-hidden px-5 [scrollbar-width:none]">
       <Drop label={`Bible version: ${A.sv}, ${num(A.vBy[A.sv] ?? 0)}. Change`} go={() => menu('ver')}>{A.sv} · {num(A.vBy[A.sv] ?? 0)}</Drop>
-      {!all && A.books.length > 1 && <Drop label={`Books: ${nm}. Change`} go={() => menu('range')}>{nm}</Drop>}
+      {!all && (A.books.length > 1 || A.range !== 'all') && <Drop label={`Books: ${nm}. Change`} go={() => menu('range')}>{nm}</Drop>}
       {!all && <Drop label={`Order: ${sort === 'order' ? 'Bible order' : 'Best match'}. Change`} go={() => menu('sort')}>{sort === 'order' ? 'Bible order' : 'Best match'}</Drop>}
     </div>
     {!all && A.phrase && <p className="mb-0.5 text-[.8125rem] text-muted">Whole phrase first</p>}
   </>
-  if (!all) return <section aria-label="Bible" className="px-5">{top}{rows}{A.shown > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(A.shown)} verses.{range.startsWith('b') ? '' : ' Choose a book or add a word to narrow it.'}</p>}</section>
+  if (!all) return <section aria-label="Bible" className="px-5">{top}{rows}{A.shown > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(A.shown)} verses.{A.range.startsWith('b') ? '' : ' Choose a book or add a word to narrow it.'}</p>}</section>
   return <Section k="bible" name="Bible" n={n} all={more}>{top}{rows}</Section>
 }
 const GAP = <span className="w-12 flex-none" /> // where other rows have an arrow
-function rangeName(r: string, A: Answer): string {
-  const b = /^b\d+$/.test(r) ? +r.slice(1) : -1; if (b >= 0 && A.books.some(x => x[0] === b)) return bookName(b, A.sv)
-  if ((r === 'ot' || r === 'nt') && A.books.some(x => (x[0] >= 39) === (r === 'nt'))) return r === 'nt' ? 'New Testament' : 'Old Testament'
-  const g = PARTS.find(x => x[0] === r); return g && A.books.some(x => x[0] >= g[2] && x[0] <= g[3]) ? g[1] : 'All books'
+function rangeName(r: string, ver: string): string {
+  if (r === 'ot' || r === 'nt') return r === 'nt' ? 'New Testament' : 'Old Testament'
+  return /^b\d+$/.test(r) ? bookName(+r.slice(1), ver) : PARTS.find(x => x[0] === r)?.[1] ?? 'All books'
 }
 
-function Menus({ k, A, q, sort, range, ver, close, setSv, setRange, setSort }: { k: Menu; A: Answer; q: string; sort: 'best' | 'order'; range: string; ver: string; close: () => void; setSv: (v: string) => void; setRange: (r: string) => void; setSort: (s: 'best' | 'order') => void }) {
-  const on = rangeName(range, A) === 'All books' ? 'all' : range, [ex, setEx] = useState(() => { const b = /^b(\d+)$/.exec(on); return b ? PARTS.find(g => +b[1] >= g[2] && +b[1] <= g[3])?.[0] ?? '' : '' })
+function Menus({ k, A, q, sort, ver, close, setSv, setRange, setSort }: { k: Menu; A: Answer; q: string; sort: 'best' | 'order'; ver: string; close: () => void; setSv: (v: string) => void; setRange: (r: string) => void; setSort: (s: 'best' | 'order') => void }) {
+  const on = A.range, [ex, setEx] = useState(() => { const b = /^b(\d+)$/.exec(on); return b ? PARTS.find(g => +b[1] >= g[2] && +b[1] <= g[3])?.[0] ?? '' : '' })
   if (k === 'ver') return <Sheet title="Bible version" onClose={close}><p className="mb-2 text-[.875rem] text-muted">Verses that match “{q.trim()}” in each</p>{[...VERSIONS].sort((x, y) => +(y[0] === ver) - +(x[0] === ver)).map(([v, name]) => <Pick key={v} on={v === A.sv} a={v} b={name.replace(/\s*\(\d+\)$/, '')} n={v in A.vBy ? num(A.vBy[v]) : 'Search'} go={() => { setSv(v); close() }} />)}</Sheet>
   if (k === 'sort') return <Sheet title="Order" onClose={close}><p className="mb-2 text-[.875rem] text-muted">How the verses are listed</p>{([['best', 'Best match', 'Closest matches first'], ['order', 'Bible order', 'Genesis to Revelation']] as const).map(([v, a, b]) => <Pick key={v} on={v === sort} a={a} b={b} go={() => { setSort(v); close() }} />)}</Sheet>
   const all = A.books.reduce((x, b) => x + b[1], 0), pick = (r: string) => { setRange(r); close() }

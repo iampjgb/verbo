@@ -12,7 +12,7 @@ export type Aka = { from: string; to: string; text: string; at?: At }
 export type Sug = { t: 'head'; k: Scope; name: string; n: string } | { t: 'chips'; label: string; list: [string, number][] } | (Open & { t: 'row'; seg: Seg[]; sub: string; ic: string; scope?: Scope; verse?: true })
 export type Answer = {
   n: number; q: string; ql: string; exact: boolean; fixed: string; total: number; plus: boolean
-  vBy: Record<string, number>; sv: string; books: [number, number][]; shown: number; verses: Verse[]; phrase: boolean; vNote: string; bridge: [string, number][]; orig: boolean
+  vBy: Record<string, number>; sv: string; books: [number, number][]; shown: number; range: string; verses: Verse[]; phrase: boolean; vNote: string; bridge: [string, number][]; orig: boolean
   groups: Group[]; best: Best | null; aka: Aka | null; sug: Sug[]; miss: string[]
   load: boolean; bibleLoad: boolean; pct: number; names: string; off: boolean
 }

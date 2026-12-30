@@ -245,8 +245,8 @@ async function go(a: Ask) {
   if (orig) { sv = a.ver; hits = R.ow.verses.map(([g, w]) => { const p = place(g), h: Hit = [0, p.b, p.c, p.v]; tag.set(h, w); return h }); vBy[sv] = hits.length }
   const by = new Map<number, number>(); for (const h of hits) by.set(h[1], (by.get(h[1]) ?? 0) + 1)
   const br = LANG[sv] && !vBy.BSB ? bridge(sv, hits) : []
-  let list = hits
-  if (a.scope === 'bible' && a.range !== 'all') { const g = (lists.groups as [string, string, number, number][]).find(x => x[0] === a.range), b = /^b\d+$/.test(a.range) ? +a.range.slice(1) : -1, f = hits.filter(h => g ? h[1] >= g[2] && h[1] <= g[3] : a.range === 'ot' ? h[1] < 39 : a.range === 'nt' ? h[1] >= 39 : h[1] === b); if (f.length) list = f }
+  let list = hits, range = 'all'
+  if (a.scope === 'bible' && a.range !== 'all') { const g = (lists.groups as [string, string, number, number][]).find(x => x[0] === a.range), b = /^b\d+$/.test(a.range) ? +a.range.slice(1) : -1, f = hits.filter(h => g ? h[1] >= g[2] && h[1] <= g[3] : a.range === 'ot' ? h[1] < 39 : a.range === 'nt' ? h[1] >= 39 : h[1] === b); if (f.length || bibles) { list = f; range = a.range } }
   if (a.sort !== 'order') list = list.map((h, i) => [h, i] as const).sort((x, y) => y[0][0] - x[0][0] || x[1] - y[1]).map(x => x[0])
   const terms = exact ? [used] : used.split(/\s+/).filter(Boolean)
   const verses: Verse[] = list.slice(0, a.scope === 'bible' ? 200 : 5).map(h => { const [, b, c, v] = h, t = text(sv, b, c, v), w = tag.get(h), en = LANG[sv] && !w ? bsb(b, c, v) : ''; return { b, c, v, ref: `${bookName(b, sv)} ${c}:${v}${w ? ' · ' + w : orig ? '' : ' · ' + sv}`, seg: w ? [[t || 'Getting this verse…', 0]] : segs(t, terms, !fixed), ...(en ? { en, enRef: `BSB · ${refKey(b, c, v)}` } : {}) } })
@@ -265,7 +265,7 @@ async function go(a: Ask) {
   }
   const off = !navigator.onLine, l = [...names]
   const A: Answer = {
-    n: a.n, q: a.q, ql, exact, fixed, total, plus: groups.some(g => g.plus), vBy, sv, books: [...by].sort((x, y) => x[0] - y[0]), shown: list.length, verses, phrase: a.sort !== 'order' && !fixed && terms.length > 1 && list[0]?.[0] >= 100,
+    n: a.n, q: a.q, ql, exact, fixed, total, plus: groups.some(g => g.plus), vBy, sv, books: [...by].sort((x, y) => x[0] - y[0]), shown: list.length, range, verses, phrase: a.sort !== 'order' && !fixed && terms.length > 1 && list[0]?.[0] >= 100,
     vNote: orig || vBy[a.ver] || sv === a.ver || !vBy[sv] ? '' : LANG[sv] && !LANG[a.ver] ? `${{ tl: 'Tagalog', ceb: 'Cebuano', ilo: 'Ilocano', hil: 'Hiligaynon' }[LANG[sv]]} words, found in ${verName(sv).replace(/\s*\(\d+\)$/, '')}. The BSB wording is under each verse.` : `No results in ${a.ver}. ${num(vBy[sv])} in ${verName(sv).replace(/\s*\(\d+\)$/, '')}.`,
     bridge: br, orig, groups, best: null, aka: null, sug: [], miss: [], load, bibleLoad: !short && W.have < W.of && !W.bad, pct: Math.floor(W.have / W.of * 100), off,
     names: l.length > 3 ? 'Some parts of Search' : l.map((x, i) => i ? x.replace(/^The /, 'the ') : x).join(', ').replace(/, ([^,]*)$/, ' and $1'),
