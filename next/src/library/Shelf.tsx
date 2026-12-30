@@ -7,6 +7,7 @@ import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { AddSheet, Adding, OwnCover, OwnSheet } from '../books/parts'
 import { useBooks, type Book } from '../books/db'
+import { MenuButton } from '../menu/Button'
 import { PRE } from './Classic'
 import { Source } from './Commentary'
 import gen from './gen.json'
@@ -51,7 +52,8 @@ export function Shelf({ go }: { go: Go }) {
   return (<>
     <div ref={sc} className="absolute inset-0 overflow-x-hidden overflow-y-auto">
       <div className="mx-auto max-w-135 px-5 pb-28 lg:max-w-250">
-        <h1 className="pt-[calc(18px+env(safe-area-inset-top))] pb-3 font-serif text-[1.875rem] leading-tight font-semibold">Library</h1>
+        <div className="-mx-2.5 flex pt-[calc(6px+env(safe-area-inset-top))]"><MenuButton /></div>
+        <h1 className="pt-1 pb-3 font-serif text-[1.875rem] leading-tight font-semibold">Library</h1>
         <div className="sticky top-0 z-5 -mx-5 bg-bg px-5 pt-1 pb-2">
           <Find q={q} set={setQ} hint="Search your library" />
           <div className="mt-2 flex items-center gap-2"><div className="min-w-0 flex-1 overflow-hidden px-5 [margin-inline:-20px_0]"><Chips name="Kind" list={FILTERS.filter(x => !HEAD[x] || x === f || mine?.some(b => b.kind === x)).map(x => [x, HEAD[x] ?? x])} now={f} on={setF} /></div>

@@ -5,16 +5,16 @@ export class Said extends Error {} // a reason to show
 export class Locked extends Error {} // needs the passphrase or the recovery key
 export type Secret = { v: string; rec: boolean }
 type Meta = { notes?: unknown; ntrash?: unknown; ntpls?: unknown; ntplPrefs?: unknown }
-type Back = { app?: string; kind?: string; v?: number; at?: string; meta?: Meta; files?: Record<string, { type?: string; name?: string; size?: number; data?: string; path?: string }>; draws?: Record<string, unknown[]>; local?: Record<string, string> }
-type Wrap = { s: string; i: string; n: number; c: string }
-type Lock = { app?: string; kind?: string; v?: number; id?: string; lock?: { pass?: Wrap; rec?: Wrap }; iv?: string; data?: string }
+export type Back = { app?: string; kind?: string; v?: number; at?: string; meta?: Meta; files?: Record<string, { type?: string; name?: string; size?: number; data?: string; path?: string }>; draws?: Record<string, unknown[]>; local?: Record<string, string> }
+export type Wrap = { s: string; i: string; n: number; c: string }
+export type Lock = { app?: string; kind?: string; v?: number; id?: string; lock?: { pass?: Wrap; rec?: Wrap }; iv?: string; data?: string }
 const DAMAGED = 'This backup is damaged, or it didn’t finish downloading. Nothing was changed.', NEWER = 'This backup is from a newer Verbo. Nothing was changed.', NOT = 'This file isn’t a Verbo backup. Nothing was changed.'
 const BIT = 4 * 1048576
 // names inside a backup file, only ever read from or written into that file
 const IN = { folders: `verbo-folders`, read: `verbo-read` }
 
 let table: Uint32Array | null = null
-function crc(b: Uint8Array, was = 0) {
+export function crc(b: Uint8Array, was = 0) {
   if (!table) { table = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[i] = c >>> 0 } }
   let c = was ^ 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = table[(c ^ b[i]) & 255] ^ (c >>> 8)
   return (c ^ 0xFFFFFFFF) >>> 0
@@ -47,10 +47,12 @@ async function unzip(f: Blob) {
     return new Blob(out)
   } }
 }
+export const unwrap64 = (d: string) => bytes(d)
+export const tie = (id: string, name: string, i: number, last: boolean) => new TextEncoder().encode(['verbo2', id, name, i, last ? 1 : 0].join('|'))
 const bytes = (d: string) => { const s = atob(d.slice(d.indexOf(',') + 1)), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b }
 
 // Locked backups: AES-GCM under a key that is itself locked twice, with the passphrase and with the recovery key. What is typed is used once here and never kept
-async function key(j: Lock, s: Secret): Promise<CryptoKey> {
+export async function key(j: Lock, s: Secret): Promise<CryptoKey> {
   const w = j.lock?.[s.rec ? 'rec' : 'pass'], n = +(w?.n ?? 0), text = s.rec ? s.v.toUpperCase().replace(/[^A-Z0-9]/g, '') : s.v.normalize('NFC').trim()
   if (!w || !(n >= 100000 && n <= 2000000)) throw new Said(DAMAGED)
   let raw: ArrayBuffer
@@ -64,7 +66,7 @@ async function unseal(k: CryptoKey, id: string, name: string, b: Blob): Promise<
   const pre = new Uint8Array(await b.slice(0, 8).arrayBuffer()), W = BIT + 16, n = Math.ceil((b.size - 8) / W), out: Blob[] = []; if (n < 1) throw new Said(DAMAGED)
   for (let i = 0; i < n; i++) {
     const iv = new Uint8Array(12); iv.set(pre); new DataView(iv.buffer).setUint32(8, i)
-    try { out.push(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(['verbo2', id, name, i, i === n - 1 ? 1 : 0].join('|')) }, k, await b.slice(8 + i * W, 8 + (i + 1) * W).arrayBuffer())])) } catch { throw new Said(DAMAGED) }
+    try { out.push(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: tie(id, name, i, i === n - 1) }, k, await b.slice(8 + i * W, 8 + (i + 1) * W).arrayBuffer())])) } catch { throw new Said(DAMAGED) }
   }
   return new Blob(out)
 }
@@ -73,16 +75,16 @@ async function unseal(k: CryptoKey, id: string, name: string, b: Blob): Promise<
 export type Opened = { notes: Note[]; bin: Note[]; files: Map<string, Stored>; lost: number; folders: Folder[]; tpls: Tpl[]; prefs: Prefs | null; hl: Record<string, string>; damaged: number; meta: Record<string, unknown>; local: Record<string, string> }
 const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const parse = (t: string | undefined): unknown => { try { return JSON.parse(t ?? 'null') } catch { return null } }
-// got: a file that a note shows, from wherever these things are kept; null when it can't be read
-export async function sort(meta: Record<string, unknown>, local: Record<string, string> | undefined, got: (id: string) => Promise<Stored | null>): Promise<Opened> {
+// got: a file that a note shows, from wherever these things are kept; null when it can't be read. Without got no file is read. more: files that no note needs, but are wanted too
+export async function sort(meta: Record<string, unknown>, local: Record<string, string> | undefined, got: ((id: string) => Promise<Stored | null>) | null, more: string[] = []): Promise<Opened> {
   const L: Record<string, string> = {}; for (const [k, v] of Object.entries(obj(local) ? local : {})) if (typeof v === 'string') L[k] = v
   const str = (v: unknown) => typeof v === 'string' ? v : ''
   let damaged = 0
   const tidy = (l: unknown) => { const a = Array.isArray(l) ? l : [], ok = a.filter((n): n is Note => obj(n) && /^(string|number)$/.test(typeof n.id) && String(n.id) !== ''); damaged += a.length - ok.length; return ok.map(n => ({ ...n, id: String(n.id), title: str(n.title), body: str(n.body), ...('tags' in n ? { tags: Array.isArray(n.tags) ? n.tags.filter(t => typeof t === 'string') : [] } : {}), ...('html' in n ? { html: str(n.html) } : {}) })) }
   const notes = tidy(meta.notes), bin = tidy(meta.ntrash).filter(n => !('mg' in n)) // a removed margin isn't a note
   // only the files that a note needs
-  const need = new Set([...notes, ...bin].flatMap(n => fids(n.html))), files = new Map<string, Stored>(); let lost = 0
-  for (const id of need) { try { const b = await got(id); if (b) files.set(id, b); else lost++ } catch { lost++ } }
+  const need = new Set(got ? [...more, ...[...notes, ...bin].flatMap(n => fids(n.html))] : []), files = new Map<string, Stored>(); let lost = 0
+  for (const id of need) { try { const b = await got!(id); if (b) files.set(id, b); else lost++ } catch { lost++ } }
   const fo = parse(L[IN.folders]), rd = parse(L[IN.read]), P = meta.ntplPrefs, ids = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined
   return { notes, bin, files, lost, damaged, meta, local: L,
     folders: (Array.isArray(fo) ? fo : []).filter((x): x is Folder => obj(x) && typeof x.id === 'string' && typeof x.n === 'string' && !!x.n),
@@ -91,7 +93,9 @@ export async function sort(meta: Record<string, unknown>, local: Record<string, 
     hl: Object.fromEntries(Object.entries(obj(rd) && obj(rd.hl) ? rd.hl : {}).filter((x): x is [string, string] => /^[1-3]?[A-Za-z ]+ \d+:\d+$/.test(x[0]) && typeof x[1] === 'string' && /^[a-z]{2,12}$/.test(x[1]))) }
 }
 
-export async function open(f: File, secret?: Secret): Promise<Opened> {
+// what a backup holds, before any of its files is read
+export type Found = { j: Back; zip: boolean; take: (n: string) => Promise<Blob> }
+export async function look(f: Blob, secret?: Secret): Promise<Found> {
   const h = new Uint8Array(await f.slice(0, 2).arrayBuffer()), Z = h[0] === 80 && h[1] === 75 ? await unzip(f) : null
   let j: Back & Lock, take = (n: string) => Z!.get(n)
   const read = (t: string): Back & Lock => { const v = parse(t); if (!obj(v)) throw new Said(Z ? DAMAGED : NOT); return v }
@@ -109,12 +113,18 @@ export async function open(f: File, secret?: Secret): Promise<Opened> {
   }
   if (j.app !== 'verbo' || j.kind !== 'backup' || !obj(j.meta)) throw new Said(NOT)
   if ((j.v ?? 1) > (Z ? 2 : 1)) throw new Said(NEWER)
-  return sort(j.meta as Record<string, unknown>, j.local, async id => {
+  return { j, zip: !!Z, take }
+}
+export const open = async (f: File, secret?: Secret) => gather(await look(f, secret))
+// all: also the files that no note needs. light: no files at all. lostN: the names of the files that couldn't be read
+export async function gather({ j, zip: Z, take }: Found, all = false, light = false): Promise<Opened & { lostN: string[] }> {
+  const lostN: string[] = [], x = await sort(j.meta as Record<string, unknown>, j.local, light ? null : async id => {
     const x = j.files?.[id], s = j.draws?.[id]
     if (Array.isArray(s)) return { strokes: s }
-    const b = x && (x.path && Z ? await take(x.path) : x.data ? new Blob([bytes(x.data)]) : null); if (!b || (x!.size != null && b.size !== x!.size)) return null
-    return new File([b], x!.name || 'file', { type: x!.type || '' })
-  })
+    try { const b = x && (x.path && Z ? await take(x.path) : x.data ? new Blob([bytes(x.data)]) : null); if (b && (x!.size == null || b.size === x!.size)) return new File([b], x!.name || 'file', { type: x!.type || '' }) } catch { /* damaged */ }
+    lostN.push(x?.name || 'a file'); return null
+  }, all ? [...Object.keys(j.files ?? {}), ...Object.keys(j.draws ?? {})] : [])
+  return { ...x, lostN }
 }
 
 // The way back: a backup that the live app restores. Its restore keeps the newer version of a note and never throws one away,
