@@ -120,7 +120,6 @@ def pages(b):
     """nothing scrolls: pages turn, whole, and every line of a chapter is on one of them"""
     sizes = ((390, 844), (320, 640), (1280, 800)); more = {'il': {'gr': True}}
     todo = [(('John', 3, 1), 'BSB', 'KJV', {}), (('John', 3, 1), 'BSB', 'GRK', more), (('Ezra', 4, 1), 'BSB', 'GRK', more), (('Ezra', 4, 1), 'BSB', 'GRK', {'il': {'gr': True, 'side': True}}), (('Ezra', 4, 1), 'BSB', 'CEB', {}), (('Numbers', 7, 1), 'BSB', 'HIL', {})]
-    CUR = "() => +[...document.querySelectorAll('[data-reader] section')].filter(e => e.querySelector('h2').getBoundingClientRect().top < 220).pop().dataset.ch"
     for size in sizes:
         for at, a, b2, x in todo:
             if CASE and at[0] not in CASE: continue
@@ -130,7 +129,7 @@ def pages(b):
             for n in range(150):
                 p = g.evaluate(PAGE, i); cut += p['cut']; assert not p['other'], (name, 'another chapter shows', n, p['other']); assert n or p['title'], (name, 'the chapter begins its page'); assert p['seen'], (name, 'empty page', n, ys); seen |= set(p['seen']); ys.append(p['y'])
                 g.keyboard.press(('ArrowRight', 'ArrowDown', 'PageDown', ' ')[n % 4]); g.wait_for_timeout(60)
-                if g.evaluate(CUR) != i: break
+                if g.evaluate(PAGE, i + 1)['title']: break # its name shows: a last page may be so short that it stands near the top, but hidden
             left = [z for z in p['all'] if z not in seen]; q = g.evaluate(PAGE, i + 1); assert q['title'] and not q['other'], (name, 'the next chapter begins its page')
             back = 0
             for n in range(200):
