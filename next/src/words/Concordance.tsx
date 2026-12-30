@@ -46,9 +46,9 @@ const None = ({ children }: { children: React.ReactNode }) => <p role="status" c
 
 function English({ id, l, q, next, head, open }: Group & { l: string; open: (w: string) => void }) {
   const I = useFile<Index>(IX), { E } = useEnts(), F = I && forms(I), rows = useMemo(() => I ? english(I, l, q) : [], [I, l, q])
-  const row = useCallback(([w, n]: Index[number]) => <li key={w} className="flex items-center">
-    <button type="button" onClick={() => open(w)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl py-2"><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{cap(w)}</span><span className="block text-[.8125rem] leading-snug text-muted">{lineOf(F!, w, n)}</span></span></button>
-    <Tag E={E} w={cap(w)} /><button type="button" tabIndex={-1} aria-hidden="true" className="flex h-11 items-center pl-2" onClick={() => open(w)}><Go /></button></li>, [F, E, open])
+  const row = useCallback(([w, n]: Index[number]) => <li key={w} className="relative flex items-center gap-2">
+    <button type="button" onClick={() => open(w)} className="after:absolute after:inset-0 after:content-[''] flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl py-2"><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{cap(w)}</span><span className="block text-[.8125rem] leading-snug text-muted">{lineOf(F!, w, n)}</span></span></button>
+    <Tag E={E} w={cap(w)} /><Go /></li>, [F, E, open])
   if (!I) return <Wait files={[IX]} what="The concordance" />
   return <><Head q={q} n={rows.length} t={head} />{rows.length ? <Rows id={id} list={rows} row={row} after={next} /> : <None>No KJV word starts with “{q}”.</None>}</>
 }
@@ -57,7 +57,7 @@ function Tag({ E, w }: { E: Ents | null; w: string }) {
   const l = E?.by[w]; if (!l?.length) return null
   const k = l[0].kind, t = l.length === 1 ? cap(k) : l.every(f => f.kind === k) ? `${l.length} ${k === 'person' ? 'people' : k + 's'}` : ''; if (!t) return null
   const f = [...l].sort((a, b) => b.count - a.count)[0]
-  return <button type="button" aria-label={`${w}, ${t}. Show details`} className="flex min-h-11 flex-none items-center" onClick={() => peek({ kind: f.kind, id: f.id })}><span className="rounded-full bg-chip px-2.5 py-1 text-[.75rem] font-semibold text-ink2">{t}</span></button>
+  return <button type="button" aria-label={`${w}, ${t}. Show details`} className="relative z-1 flex min-h-11 flex-none items-center" onClick={() => peek({ kind: f.kind, id: f.id })}><span className="rounded-full bg-chip px-2.5 py-1 text-[.75rem] font-semibold text-ink2">{t}</span></button>
 }
 const origRow = (x: () => Orig) => { const r = x(); return (
   <li key={r.id}><button type="button" onClick={() => peek({ kind: 'word', id: r.k })} className="flex min-h-14 w-full items-center gap-3 rounded-xl py-2">
