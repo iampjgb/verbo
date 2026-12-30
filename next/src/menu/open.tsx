@@ -23,3 +23,8 @@ export const useShown = () => useSyncExternalStore(f => { subs.add(f); return ()
 
 // the live app's menu button: 44 px, three lines
 export const MenuButton = () => <button type="button" aria-label="Open menu" onClick={openMenu} className="icb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+
+// the dot on Journal while today's devotion waits
+let dot = false; const dots = new Set<() => void>()
+export const setDot = (on: boolean) => { if (on !== dot) { dot = on; dots.forEach(f => f()) } }
+export const useDot = () => useSyncExternalStore(f => { dots.add(f); return () => { dots.delete(f) } }, () => dot)

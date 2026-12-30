@@ -33,7 +33,7 @@ export function notesFor(notes: Note[], book: string, c: number, v: number): { n
 
 export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const { b, c } = at, [v, setV] = useKept('v', at.v ?? 1), [scope, setScope] = useKept<'v' | 'c'>('scope', at.v ? 'v' : 'c'), one = scope === 'v'
-  const [vt, setVt] = useKept<VT>('vt', 'words'), [ct, setCt] = useKept<CT>('ct', 'outline'), { ver } = useStore('prefs'), hl = useStore('hl'), note = useNote()
+  const [vt, setVt] = useKept<VT>('vt', (get('study').v[0] ?? 'words') as VT), [ct, setCt] = useKept<CT>('ct', (get('study').c[0] ?? 'outline') as CT), { ver } = useStore('prefs'), hl = useStore('hl'), note = useNote(), study = useStore('study')
   const A = useData<Text>(textFile(ver, b))?.[c], ref = `${bookName(b, ver)} ${c}${one ? `:${v}` : ''}`, key = refKey(b, c, v), [long, setLong] = useState(false)
   const V = useVix(), { E, bad } = useEnts(), X = useData<Xref>(xrefFile(b)), { rows } = useNotes(), TV = useFile<Record<string, number[]>>(`topics/v/${b}.json`), I = useFile<Index>('topics/index.json')
   const dv = useDeferredValue(v), vv = one ? dv : 0
@@ -42,7 +42,8 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const n = { notes: notes.length, people: pick('p').length, places: pick('l').length, events: pick('e').length, topics: tops?.length ?? 0 }
   const T = (k: string, t: string, x: number, wait: boolean): [string, string][] => wait || x ? [[k, x ? `${t} ${x}` : t]] : [], w = !tags
   const shared = [...T('people', 'People', n.people, w), ...T('places', 'Places', n.places, w), ...T('events', 'Events', n.events, w), ...T('topics', 'Topics', n.topics, !tops)]
-  const list = one ? [['words', 'Words'], ...(links.length || !X ? [['refs', 'Cross-refs']] : []), ['comm', 'Commentary'], ['notes', n.notes ? `Notes ${n.notes}` : 'Notes'], ...shared] : [['outline', 'Outline'], ['notes', n.notes ? `Notes ${n.notes}` : 'Notes'], ...shared]
+  const all = one ? [['words', 'Words'], ...(links.length || !X ? [['refs', 'Cross-refs']] : []), ['comm', 'Commentary'], ['notes', n.notes ? `Notes ${n.notes}` : 'Notes'], ...shared] : [['outline', 'Outline'], ['notes', n.notes ? `Notes ${n.notes}` : 'Notes'], ...shared]
+  const pk = study[one ? 'v' : 'c'], some = pk.length ? pk.flatMap(k => all.filter(x => x[0] === k)) : all, list = some.length ? some : all
   const want: string = one ? vt : ct, now = list.some(x => x[0] === want) ? want : list[0][0] // a tab that is empty here gives way to the first
   const here = useMemo(() => V && E ? namesIn(E, named(V, b, c).keys()) : undefined, [V, E, b, c])
   const step = (d: number) => { setLong(false); setV(v + d) }
@@ -103,8 +104,8 @@ function Refs({ l, f, ready }: { l: number[][]; f: string; ready: boolean }) {
 }
 
 function Commentary({ b, c, v, E }: { b: number; c: number; v: number; E: Ents | null }) {
-  const all = commsFor(b, c), [id, setId] = useState(() => small('comm') ?? 'otn')
-  const C = all.find(x => x.id === id) ?? all.find(x => x.id === (id === 'otn' ? 'mh' : 'otn')) ?? all.find(x => x.id === 'mh')!, f = commFile(C.id, b), R = useFile<unknown>(f)
+  const every = commsFor(b, c), { cm } = useStore('study'), mine = cm.flatMap(k => every.filter(x => x.id === k)), all = mine.length ? mine : every, [id, setId] = useState(() => small('comm') ?? cm[0] ?? 'otn')
+  const C = all.find(x => x.id === id) ?? all.find(x => x.id === (id === 'otn' ? 'mh' : 'otn')) ?? all[0], f = commFile(C.id, b), R = useFile<unknown>(f)
   const L = useMemo(() => onVerse(C.id, entries(C.id, R, c), v), [C, R, c, v]), pick = (k: string) => { setId(k); small('comm', k) }
   return <>
     <div role="group" aria-label="Commentary" className="-mx-5 flex gap-2 overflow-x-auto overflow-y-hidden px-5 pb-3 [scrollbar-width:none]">{all.map(x => <Chip key={x.id} on={x.id === C.id} go={() => pick(x.id)}>{x.short}</Chip>)}</div>

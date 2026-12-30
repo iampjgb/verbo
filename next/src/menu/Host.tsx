@@ -15,7 +15,7 @@ import { make, type Vals } from './live/code'
 import { lock } from './live/lock'
 import { icons, page } from './live/page'
 import styles from './live/styles'
-import { go, setHost, setShown, type Page } from './open'
+import { go, setDot, setHost, setShown, type Page } from './open'
 
 // The live app's menu, its pages and its update notice, drawn by the live app's own code (live/, written by next/tools/menu.mjs) inside a shadow root, so its styles and the trial's don't touch.
 // What that code asks of the rest of the app is answered here: the trial's reader, storage, saved files and address.
@@ -141,7 +141,21 @@ function build(root: ShadowRoot) {
     c2Set() {} saveWhere() {} dvVals() {} chipOff() {}
     extraDev(R: St) { return R }
     async offOld() {}
-    stripSet() { dress() }
+    // the colour behind the clock, a little darker with Brightness. The drawers of the trial are above everything else, so they darken by themselves
+    stripSet() { const h = document.documentElement, o = this._dmO || 0; dress(); h.toggleAttribute('data-dim', o > 0); h.style.setProperty('--vdim', String(1 - o)); const m = document.querySelector('meta[name=theme-color]'), c = m?.getAttribute('content') ?? ''; if (o && /^#[\da-f]{6}$/i.test(c)) m!.setAttribute('content', `rgb(${[1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - o))).join(',')})`) }
+    // a day counts as read when a Bible chapter or a book was open for 20 seconds (rcWatch in the live app)
+    dayOn() { return !document.hidden && !this.depth() && /^#(read$|library\/(own|bk)\/.)/.test(location.hash) }
+    days() {
+      const on = this.dayOn(), k = this.rcKey(new Date()); if (!on) { clearTimeout(this._rcT); this._rcT = 0; return } if (this._rcOk === k || this._rcT) return
+      this._rcT = setTimeout(() => { this._rcT = 0; if (document.hidden) return; const k2 = this.rcKey(new Date()), a = this.rcDays(); this._rcOk = k2; if (!a.includes(k2)) { a.push(k2); LS.setItem('verbo-days', JSON.stringify(a.slice(-1500))) } }, 20000)
+    }
+    // what Study shows goes to the trial's own Study, and the dot of today's devotion to the row of tabs
+    tellTrial() {
+      const p = { v: this.stxOn('v'), c: this.stxOn('c'), cm: this.stxOn('cm') }, t = this.stxRaw(), own = t.t !== 'pro' || Object.keys(t.pro).some(k => k !== 'rd'), want = own ? p : { v: [], c: [], cm: [] }
+      if (JSON.stringify(want) !== JSON.stringify(get('study'))) put('study', want)
+      const d = new Date().toDateString(), was = LS.getItem('verbo-jnseen') === d, here = /^#(journal|note-)/.test(location.hash); if (here && !was) LS.setItem('verbo-jnseen', d)
+      setDot(!!this._nr && !here && !was && !this.jnOff() && !this.state.notes.some((n: St) => { if (!(n.kind === 'dev' || (!n.kind && !n.work && !n.ref))) return false; const t = n.date || n.createdAt || n.updatedAt; return !!t && new Date(t).toDateString() === d }))
+    }
     async storeState(ask: boolean) { let kept: boolean | null = null, use = 0; try { if (ask) await navigator.storage.persist(); kept = await navigator.storage.persisted(); use = (await navigator.storage.estimate()).usage || 0 } catch { /* not known here */ } this.setState({ stKeep: kept, stUse: use }); return kept }
     async storeKeepTap() { if (await this.storeState(true)) this.toast('Your photos and videos are kept safe on this phone'); else this.toastAct(/iPhone|iPad|iPod/.test(navigator.userAgent) && (navigator as any).standalone !== true ? 'Safari said no for now. Add Verbo to your Home Screen, or save a backup to keep a copy.' : 'Your phone said no for now. Save a backup to keep a copy.', 'Save a backup', () => this.bkSave()) }
     swDo(key: string) {
@@ -185,9 +199,9 @@ function build(root: ShadowRoot) {
       this._off.push(subscribe(() => this.fromTrial()), watchNotes(() => this.setState({ notes: notesNow() })))
       const tick = () => { if (!document.hidden) { this.dsTick(); this.tsTick() } }
       if (LS.getItem('verbo-disp') === null && get('prefs').ts !== 1) this.dsSet({ ts: get('prefs').ts })
-      this.dsTick(); this.tsTick(); const iv = setInterval(tick, 30000); this._off.push(() => clearInterval(iv)); on(document, 'visibilitychange', tick)
+      this.dsTick(); this.tsTick(); const iv = setInterval(tick, 30000), dy = () => { this.days(); this.tellTrial() }; for (const t of ['popstate', 'click', 'visibilitychange']) on(t === 'visibilitychange' ? document : window, t, () => setTimeout(dy, 60)); setTimeout(dy, 60); this._off.push(() => clearInterval(iv)); on(document, 'visibilitychange', tick)
       this.initSheets(); this.swWire(); this.offWire(); this.initUpdates()
-      void loadNotes().then(async () => { this.setState({ notes: notesNow() }); await readFolders(); await this.bkMend(); setTimeout(() => this.bkResShow(), 700) })
+      void loadNotes().then(async () => { this._nr = 1; this.setState({ notes: notesNow() }); await readFolders(); await this.bkMend(); setTimeout(() => this.bkResShow(), 700) })
       void VDB.get('meta', 'bkLock').then(l => this.setState({ encOn: !!l }), () => {})
       void W.VLOCK.can().then((ok: boolean) => this.setState({ alCan: ok || W.VLOCK.on(), alOn: W.VLOCK.on() }))
       void this.libRead_()
@@ -199,7 +213,7 @@ function build(root: ShadowRoot) {
       const s = this.state, d = D.documentElement; if (d.getAttribute('data-vbt') !== s.theme) d.setAttribute('data-vbt', s.theme)
       { const ts = this.tsNow(); if (get('prefs').ts !== ts) put('prefs', { ...get('prefs'), ts }) } // the size of the app's text is one for all pages
       this.bkAskEnd(); if (s.ovFrom && !['settings', 'me', 'remind'].includes(s.overlay)) this.setState({ ovFrom: null })
-      this.syncHistory(); const open = this.depth() > 0; setShown(open); if (open && !this._was) void this.libRead_(); this._was = open
+      this.tellTrial(); this.syncHistory(); const open = this.depth() > 0; setShown(open); if (open && !this._was) void this.libRead_(); this._was = open
     }
     // the trial's reader or another window changed something
     fromTrial() {
@@ -220,7 +234,7 @@ function build(root: ShadowRoot) {
   }
   const VERS = Object.fromEntries(VERSIONS.map(([k, n]) => [k, { ab: k, name: n }]))
   const { Live, start } = make(Main, {
-    VDB, WD, D: { books: app.books }, xdGet, xdFail: (r: string) => isBad(xd(r)), need: (v: string, b: string) => void want(`${v.toLowerCase()}/${bookIx(b)}.json`), verseText, VERS, DL: { ok: {} }, CUR: 'BSB', BUILD, mbKeys, mbCount() {}, bkKeys, bkTwins, keepStorage: () => navigator.storage?.persist?.().catch(() => false) ?? Promise.resolve(false), quo, parseRef, BASE: V3,
+    VDB, WD, D: { books: app.books }, xdGet, xdFail: (r: string) => isBad(xd(r)), need: (v: string, b: string) => void want(`${v.toLowerCase()}/${bookIx(b)}.json`), verseText, VERS, DL: { ok: {} }, CUR: 'BSB', BUILD, mbKeys, mbCount() {}, dlScan() {}, bkKeys, bkTwins, keepStorage: () => navigator.storage?.persist?.().catch(() => false) ?? Promise.resolve(false), quo, parseRef, BASE: V3,
     localStorage: LS, sessionStorage: SS, document: D, window: W, caches: CA, fetch: FETCH,
   })
   lock({ window: W, localStorage: LS })

@@ -11,7 +11,7 @@ export async function erase() {
   m.append(t, a, b, go); document.head.append(style); document.body.replaceChildren(m); history.replaceState(null, '', location.pathname)
   const run = async () => {
     say('Erasing Verbo', 'Keep this page open for a moment.')
-    let bad = false; try { await eraseTrial(); await new Promise(r => setTimeout(r, 700)); if (Object.keys(localStorage).some(k => k.startsWith('vnext-')) || (await caches.keys()).some(k => k.startsWith('vnext-'))) await eraseTrial(); bad = Object.keys(localStorage).some(k => k.startsWith('vnext-')) } catch { bad = true }
+    let bad = false; try { await eraseTrial(); for (const k of Object.keys(sessionStorage)) if (k.startsWith('vnext-')) sessionStorage.removeItem(k); await new Promise(r => setTimeout(r, 700)); if (Object.keys(localStorage).some(k => k.startsWith('vnext-')) || (await caches.keys()).some(k => k.startsWith('vnext-'))) await eraseTrial(); bad = Object.keys(localStorage).some(k => k.startsWith('vnext-')) } catch { bad = true }
     if (bad) return say('Not everything was erased', 'Something is still saved on this phone. Close other Verbo windows, then try again.', '', 'Try again', () => void run())
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     say('Verbo is erased', `Your notes, books and settings are gone from ${ios ? 'this app' : 'this phone'}. Backup files you saved elsewhere are still there.${ios ? ' If you also used Verbo in Safari, or added it to your Home Screen, erase it there too.' : ''}`, 'To remove Verbo itself, delete its icon from your Home Screen. To use it again, start again here. That needs internet.', 'Start again', () => location.replace(location.pathname))

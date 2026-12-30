@@ -1,10 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Mini } from './audio/Mini'
 import { Home } from './home/Home'
 import { back, push, usePath, usePeek, wish } from './lib/nav'
 import { put, useStore, type Place } from './lib/store'
 import { Journal } from './notes/Journal'
-import { leave, setGo, useShown } from './menu/open'
+import { leave, setGo, useDot, useShown } from './menu/open'
 import { fresh, type Note } from './notes/db'
 import { Reader } from './read/Reader'
 import { TrialSheet } from './ui/TrialSheet'
@@ -13,6 +13,8 @@ import { Toast } from './ui/toast'
 
 // Each area loads when it's first opened, so the start stays fast
 const Search = lazy(() => import('./search/Search')), Library = lazy(() => import('./library/Library')), Peek = lazy(() => import('./study/Peek')), Maps = lazy(() => import('./maps/Maps')), Own = lazy(() => import('./books/Own')), Player = lazy(() => import('./audio/Player')), Memorize = lazy(() => import('./mem/Memorize')), Menu = lazy(() => import('./menu/Host'))
+// a fault in the menu must never take the reader and the notes down with it
+class Guard extends Component<{ children: ReactNode }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true } } render() { return this.state.bad ? null : this.props.children } }
 export type Go = (p: Place, flash?: boolean) => void
 const TABS: [string, IconName][] = [['Home', 'home'], ['Read', 'read'], ['Library', 'library'], ['Search', 'search'], ['Journal', 'journal']]
 const page = () => /^#(read$|player)/.test(location.hash) ? 1 : /^#library/.test(location.hash) ? 2 : /^#search/.test(location.hash) ? 3 : /^#(journal|note-)/.test(location.hash) ? 4 : 0
@@ -30,7 +32,7 @@ export function App({ dress }: { dress: () => void }) {
   const go: Go = useCallback((p, flash = false) => leave(() => { put('place', p); setJump(j => ({ p, flash, n: (j?.n ?? 0) + 1 })); open(1) }), [open])
   useEffect(() => setGo(go), [go])
   // the menu, its pages and the update notice load once the first page is up
-  const [menu, setMenu] = useState(false), shown = useShown(); useEffect(() => { const t = setTimeout(() => setMenu(true), 300); return () => clearTimeout(t) }, [])
+  const [menu, setMenu] = useState(false), shown = useShown(), dot = useDot(); useEffect(() => { const t = setTimeout(() => setMenu(true), 300); return () => clearTimeout(t) }, [])
   const openNote = useCallback((k: string, n?: Note) => { setMade(n ?? null); if (noteId()) history.replaceState(history.state, '', '#note-' + k); else history.pushState({ in: 1 }, '', '#note-' + k); setTab(4); setId(k) }, [])
   const closeNote = useCallback(() => { if (history.state?.in) history.back(); else { history.replaceState(null, '', '#journal'); setId(null) } }, [])
   const path = usePath(), peek = usePeek()
@@ -42,9 +44,9 @@ export function App({ dress }: { dress: () => void }) {
       <Mini />
       <nav aria-label="Main" className={`relative z-30 flex-none ${(id && tab === 4) || (tab === 2 && path.startsWith('library/')) || /^memorize/.test(path) ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
         {TABS.map(([t, ic], i) => (
-          <button key={t} type="button" aria-label={t} aria-current={i === tab ? 'page' : undefined} onClick={() => open(i)}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[.75rem] lg:flex-none ${i === tab ? 'font-semibold text-primary' : 'font-medium text-muted'}`}>
-            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-240 ${i === tab ? 'bg-tint' : ''}`}><Icon n={ic} size={24} /></span>{t}
+          <button key={t} type="button" aria-label={dot && i === 4 ? 'Journal, today’s devotion is waiting' : t} aria-current={i === tab ? 'page' : undefined} onClick={() => open(i)}
+            className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[.75rem] lg:flex-none ${i === tab ? 'font-semibold text-primary' : 'font-medium text-muted'}`}>
+            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-240 ${i === tab ? 'bg-tint' : ''}`}><Icon n={ic} size={24} /></span>{dot && i === 4 && <i aria-hidden="true" className="absolute top-[7px] left-[calc(50%+9px)] h-[9px] w-[9px] rounded-full bg-primary shadow-[0_0_0_2px_var(--surface)]" />}{t}
           </button>
         ))}
       </nav>
@@ -53,7 +55,7 @@ export function App({ dress }: { dress: () => void }) {
       {peek && <Suspense><Peek key={peek.n} at={peek.at} go={go} note={noteOn} /></Suspense>}
       {about && <TrialSheet onClose={() => setAbout(false)} />}
       <Toast />
-    {menu && <Suspense><Menu /></Suspense>}
+    {menu && <Guard><Suspense><Menu /></Suspense></Guard>}
     </>
   )
 }

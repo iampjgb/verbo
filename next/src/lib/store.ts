@@ -15,9 +15,13 @@ export type Place = { b: number; c: number; v: number }
 export type Plan = { id: string; start: string; read: Record<string, string>; remind?: { on: boolean; time: string }; own?: { n: string; off: number[]; days: [number, number][][]; [k: string]: unknown } }
 // a search that was sent or that opened something: t and o are what it opened
 export type Recent = { q: string; pin?: true; t?: string; o?: Open }
-type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape
+// what Study shows, in order (Settings, Basic or Pro): the tabs of a verse, of a chapter, and the commentaries. Empty: all of them
+export type StudyPick = { v: string[]; c: string[]; cm: string[] }
+// today's devotion is waiting: the dot on Journal
+type Shape = { study: StudyPick; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape
 
 const first: Shape = {
+  study: { v: [], c: [], cm: [] },
   prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1, sp: 'comfortable', pics: true, pen: true, names: true, par: true, orig: 'both' },
   place: { b: 42, c: 1, v: 1 },
   hl: {},
