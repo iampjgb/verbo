@@ -140,7 +140,7 @@ const seen = new Set(), tops = [...wantT].map(k => [k, top.get(k)]).sort((a, b) 
 const meths = [...wantM].map(k => [k, method.get(k)]).sort((a, b) => a[1].n.start - b[1].n.start).map(([k, x]) => { if (x.n.type === 'Property' && !x.n.method) throw new Error('not a method: ' + k); return '  ' + patch(k, x.t) })
 const done = new Set(), loc = [...wantL].map(k => locals.get(k)).sort((a, b) => a.d.start - b.d.start).filter(x => !done.has(x.d) && done.add(x.d)).map(x => `    ${x.kind} ${src(x.d)};`)
 const free = [...OURS_TOP].filter(k => k !== 'SRCS_')
-const used = new Set(); for (const k of wantT) names(top.get(k).n, used); for (const k of wantM) names(method.get(k).n, used); for (const k of wantL) names(locals.get(k).d, used); used.add('BASE')
+const used = new Set(); for (const k of wantT) names(top.get(k).n, used); for (const k of wantM) names(method.get(k).n, used); for (const k of wantL) names(locals.get(k).d, used); used.add('BASE'); used.add('dlScan')
 const env = [...free.filter(k => used.has(k)), 'BASE', 'localStorage', 'sessionStorage', 'document', 'window', 'caches', 'fetch']
 out('code.js', HEAD + `// Main: the host's own class. The names after it come from the host too: the trial's storage, database and page, never the live app's\nexport function make(Main, { ${env.join(', ')} }) {\n${tops.join('\n')}\n${src(CHECK)}\nclass Live extends Main {\n${meths.join('\n')}\n  vals() {\n${loc.join('\n')}\n    const R = {\n${vals.map(x => '      ' + x).join(',\n')}\n    };\n    this.hostVals(R, top); ${FILL.map(k => `this.${k}(R);`).join(' ')} this.hostAfter(R, top);\n    return R;\n  }\n}\nreturn { Live, FONTS, THEMES, start: PLANS_START } }\n`)
 

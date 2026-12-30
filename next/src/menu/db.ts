@@ -1,5 +1,5 @@
 import { BOOKS } from '../lib/bible'
-import { get, put, saveFailed, type Plan, type Prefs, type Theme } from '../lib/store'
+import { get, put, saveFailed, type Me, type Plan, type Prefs, type Remind, type Theme } from '../lib/store'
 import type { Verse as MemVerse } from '../mem/core'
 import { DAYS, allRows, load as loadNotes, readLib, step, type Folder, type Lib, type Note, type Row, type Stored, type Tpl } from '../notes/db'
 
@@ -30,6 +30,8 @@ const MAP: Record<string, Own> = {
     },
     del() { put('hl', {}); localStorage.removeItem(PRE + READ) },
   },
+  'verbo-me': { get: () => Object.keys(get('me')).length ? JSON.stringify(get('me')) : null, set: t => { put('me', JSON.parse(t) as Me); kept() }, del: () => put('me', {}) },
+  'verbo-remind': { get: () => Object.keys(get('remind')).length ? JSON.stringify(get('remind')) : null, set: t => { put('remind', JSON.parse(t) as Remind); kept() }, del: () => put('remind', {}) },
   'verbo-theme': { get: () => get('prefs').theme, set: t => { if (['eink', 'paper', 'white', 'dark'].includes(t)) set({ theme: t as Theme }) }, del() {} },
   'verbo-reading-plans': { get: () => { const l = get('plans').list; return l.length ? JSON.stringify(l) : null }, set: t => { put('plans', { list: JSON.parse(t) as Plan[] }); kept() }, del: () => put('plans', { list: [] }) },
   'verbo-mem': { get: () => { const l = get('mem').list; return l.length ? JSON.stringify(l) : null }, set: t => { put('mem', { list: JSON.parse(t) as MemVerse[] }); kept() }, del: () => put('mem', { list: [] }) },

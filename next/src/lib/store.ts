@@ -18,10 +18,13 @@ export type Recent = { q: string; pin?: true; t?: string; o?: Open }
 // what Study shows, in order (Settings, Basic or Pro): the tabs of a verse, of a chapter, and the commentaries. Empty: all of them
 export type StudyPick = { v: string[]; c: string[]; cm: string[] }
 // today's devotion is waiting: the dot on Journal
-type Shape = { study: StudyPick; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape
+// Your details and the daily reminder (the menu), in the live app's own shape
+export type Me = { name?: string; verse?: string; ver?: string; [k: string]: unknown }
+export type Remind = { time?: string; read?: boolean; dev?: boolean; mem?: boolean; [k: string]: unknown }
+type Shape = { study: StudyPick; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape
 
 const first: Shape = {
-  study: { v: [], c: [], cm: [] },
+  study: { v: [], c: [], cm: [] }, me: {}, remind: {},
   prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1, sp: 'comfortable', pics: true, pen: true, names: true, par: true, orig: 'both' },
   place: { b: 42, c: 1, v: 1 },
   hl: {},

@@ -10,7 +10,7 @@ jobs:
   quick:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { look: [eink, dark, paper] } }
+    strategy: { fail-fast: false, matrix: { look: [eink, dark, paper, way, do] } }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -19,7 +19,7 @@ jobs:
       - run: npm ci && npx tsc --noEmit && npx vite build --minify false
         working-directory: next
       - run: python3 -m pip install -r tools/ci/requirements.txt pillow && python3 -m playwright install --with-deps chromium
-      - run: LOOK=${{ matrix.look }} OUT=/tmp/menu python3 -u next/tests/menu.py
+      - run: SOFT=1 LOOK=${{ matrix.look }} OUT=/tmp/menu python3 -u next/tests/${{ matrix.look == 'do' && 'menudo' || 'menu' }}.py
       - if: always()
         run: |
           python3 - <<'P'

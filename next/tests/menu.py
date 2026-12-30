@@ -36,27 +36,68 @@ def compare(name, A, B, sel, most=.0):
     if a.size != b_.size: print('DIFF', name, 'size', a.size, b_.size); return 1.
     d = ImageChops.difference(a, b_).convert('L').point(lambda v: 255 if v > 24 else 0); part = sum(1 for v in d.getdata() if v) / (w * h); box = d.getbbox(); print('same' if part <= most else 'DIFF', name, f'{part:.5f}', box or ''); return part
 
+# What is right to differ: the version, what the last version brought, and how much this phone has saved
+def norm(g): g.locator('.abv, .offss, .abnm, .wn-d').evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })")
+def quiet(g): # the first word about offline use comes and goes
+    for i in range(12):
+        if i > 3 and not g.locator('[role=status]').filter(has_text='offline.').locator('visible=true').count(): break
+        g.clock.run_for(1500); g.wait_for_timeout(120)
+def tap(g, name, n=-1, exact=False):
+    l = g.locator('.drawer, .sheet, .page, .updbar, [role=dialog]').get_by_role('button', name=name if exact else re.compile(name), exact=exact).locator('visible=true'); l.nth(n if n >= 0 else l.count() - 1).click(); settle(g)
+def end(g, sel='.sbody'): g.locator(sel).last.evaluate('e => { e.scrollTop = 1e6; }'); settle(g)
+def up(g, sel, y): g.locator(sel).last.evaluate('(e, y) => { e.scrollTop = y; }', y); settle(g)
+
 PAGES = [ # name, how to get there from Home, what is looked at
     ('menu', None, '.drawer'), ('settings', 'Settings', '.sheet'), ('plans', 'Reading plans', '.page'), ('calendar', 'Calendar', '.page'), ('offline', 'Offline and backup', '.page'), ('about', 'About and sources', '.page'), ('details', 'Your details', '.sheet'), ('reminder', 'Daily reminder', '.sheet'), ('share', 'Share Verbo', '.page'), ('tour', 'Quick tour', '[role=dialog]'),
 ]
+# Longer ways through the pages: from the menu's row, then (what is done, the picture's name, what is looked at)
+WAYS = {
+    'settings': ('Settings', [(lambda g: tap(g, 'Change theme by itself|^Change theme'), None, None), (lambda g: g.locator('.sheet [role=switch]').first.click(), 'auto', '.sheet'), (lambda g: g.locator('.sheet [role=switch]').first.click(), None, None), (lambda g: up(g, '.sbody', 420), 'middle', '.sheet'), (lambda g: end(g), 'end', '.sheet'),
+        (lambda g: (up(g, '.sbody', 0), tap(g, '^Basic or Pro')), 'study', '.sheet'), (lambda g: tap(g, '^Basic'), 'basic', '.sheet'), (lambda g: tap(g, '^Whole chapter'), 'chapter', '.sheet'), (lambda g: end(g), 'studyend', '.sheet'), (lambda g: (up(g, '.sbody', 0), tap(g, '^This verse'), tap(g, 'Choose commentaries')), 'comms', '.sheet')]),
+    'plans': ('Reading plans', [(lambda g: g.locator('.page .rpl-row').nth(1).click(), 'ready', '.sheet, .rpl-sheet'), (lambda g: tap(g, '^Start today'), 'started', '.page'), (lambda g: tap(g, 'Mark read'), 'read', '.page'), (lambda g: tap(g, 'Change$'), 'remind', '.sheet'), (lambda g: tap(g, 'Close', exact=True), None, None),
+        (lambda g: g.locator('.rpl-top').first.click(), 'open', '.sheet'), (lambda g: end(g), 'openend', '.sheet')]),
+    'own': ('Reading plans', [(lambda g: tap(g, 'Make your own'), 'form', '.sheet'), (lambda g: (g.locator('.plb input').first.fill('Morning psalms'), settle(g)), None, None), (lambda g: g.locator('.plb button.plo').first.click(), 'books', '.sheet')]),
+    'calendar': ('Calendar', [(lambda g: tap(g, 'Month before'), 'november', '.page')]),
+    'offline': ('Offline and backup', [(lambda g: end(g, '.pbody'), 'end', '.page'), (lambda g: tap(g, 'Erase Verbo'), 'erase', '.sheet'), (lambda g: tap(g, 'without a new backup|Go on'), 'erase2', '.sheet'), (lambda g: tap(g, 'Cancel', exact=True), None, None), (lambda g: g.locator('.pbody').get_by_text(re.compile('passphrase|Protect your backups|Lock', re.I)).first.click(), 'lock', '.sheet')]),
+    'about': ('About and sources', [(lambda g: end(g, '.pbody'), 'end', '.page'), (lambda g: (up(g, '.pbody', 0), tap(g, '^Privacy')), 'privacy', '.page'), (lambda g: end(g, '.pbody'), 'privacyend', '.page')]),
+    'tour': ('Quick tour', [(lambda g: tap(g, '^Next'), 'two', '[role=dialog]'), (lambda g: tap(g, '^Next'), 'three', '[role=dialog]')]),
+    'share': ('Share Verbo', [(lambda g: end(g, '.pbody'), 'end', '.page')]),
+    'reminder': ('Daily reminder', [(lambda g: tap(g, 'Memory verses'), 'three', '.sheet')]),
+}
+OK = {'offline': .012} # the live app also keeps the King James chapter beside the one that is read
 if __name__ == '__main__':
+    look = os.environ.get('LOOK', ''); looks = {'eink': (390, 844), 'dark': (390, 844), 'paper': (1280, 800)}; worst = {}
     with sync_playwright() as pw:
-        b = launch(pw); worst = {}
-        for theme, size in [x for x in (('eink', (390, 844)), ('dark', (390, 844)), ('paper', (1280, 800))) if os.environ.get('LOOK', x[0]) == x[0]]:
-            for name, to, sel in PAGES:
-                if ONLY and name not in ONLY: continue
-                (c1, A), (c2, B) = pair(b, theme, size); k = f'{name}-{theme}-{size[0]}'
-                try:
-                    for g in (A, B):
-                        if to: row(g, to)
-                        else: g.get_by_role('button', name='Open menu').first.click(); settle(g)
-                    worst[k] = compare(k, A, B, sel)
-                except Exception as e:
-                    print('FAIL', k, str(e)[:600]); worst[k] = 1.
-                    for n, g in (('live', A), ('trial', B)):
-                        try: g.screenshot(path=str(OUT / f'{k}-{n}-fail.png'))
-                        except Exception: pass
-                c1.close(); c2.close()
-        for e in page_errors: print('ERROR', e[:500])
+        b = launch(pw)
+        def fail(k, e, A, B):
+            print('FAIL', k, str(e)[:500].replace('\n', ' ')); worst[k] = 1.
+            for n, g in (('live', A), ('trial', B)):
+                try: g.screenshot(path=str(OUT / f'{k}-{n}-fail.png'))
+                except Exception: pass
+        if look in looks or not look:
+            for theme, size in looks.items():
+                if look and theme != look: continue
+                for name, to, sel in PAGES:
+                    if ONLY and name not in ONLY: continue
+                    (c1, A), (c2, B) = pair(b, theme, size); k = f'{name}-{theme}-{size[0]}'
+                    try:
+                        for g in (A, B): quiet(g); row(g, to) if to else (g.get_by_role('button', name='Open menu').first.click(), settle(g)); quiet(g); norm(g)
+                        worst[k] = compare(k, A, B, sel, OK.get(name, 0))
+                        if worst[k] <= OK.get(name, 0): worst[k] = 0
+                    except Exception as e: fail(k, e, A, B)
+                    c1.close(); c2.close()
+        for name, (to, steps) in WAYS.items():
+            if (look and look != 'way') or (ONLY and name not in ONLY): continue
+            (c1, A), (c2, B) = pair(b); k = name
+            try:
+                for g in (A, B): quiet(g); row(g, to); quiet(g)
+                for do, pic, sel in steps:
+                    k = f'{name}-{pic or "step"}'
+                    for g in (A, B): do(g); settle(g); quiet(g); norm(g)
+                    if pic: r = compare('way-' + k, A, B, sel, OK.get(name, 0)); worst[k] = 0 if r <= OK.get(name, 0) else r
+            except Exception as e: fail(k, e, A, B)
+            c1.close(); c2.close()
+        for e in page_errors: print('ERROR', e[:700])
         for e in csp_hits: print('CSP', e[:300])
-        print('different:', [k for k, v in worst.items() if v > 0])
+        bad = [k for k, v in worst.items() if v > 0]; print('different:', bad)
+        if not os.environ.get('SOFT'): assert not bad and not page_errors, 'the menu is not the same as in the live app'

@@ -136,9 +136,15 @@ function build(root: ShadowRoot) {
     }
     openPassage(b: string, c: number, v?: number) { const i = bookIx(b); if (i >= 0) this.leave(() => go({ b: i, c, v: v || 1 }, !!v)) }
     lkOpen(_k: string, id: string) { const r = readRef(id); if (r) peek({ kind: 'verse', b: r.b, c: r.c, v: r.v || 1 }) }
+    // around an update: the page of the menu that was open comes back, with a word that it worked. The rest of the trial keeps its own place
+    saveWhere() { const { stack, rets, overlay, ovFrom } = this.state; try { SS.setItem('vb-restore', JSON.stringify({ t: Date.now(), st: { stack, rets, overlay, ovFrom }, top: D.querySelector('.page .pbody')?.scrollTop ?? 0 })) } catch { /* it opens at the start then */ } }
+    restoreWhere() {
+      let d: any = null; try { d = JSON.parse(SS.getItem('vb-restore') || 'null'); SS.removeItem('vb-restore') } catch { /* unreadable */ } if (!d || Date.now() - d.t > 120000) return
+      this._navOff = 1; this.setState(d.st, () => { this._navOff = 0 }); setTimeout(() => { const b = D.querySelector('.page .pbody'); if (b) b.scrollTop = d.top; this.toastAct('Updated. You are back where you were.', 'What\u2019s new', () => this.push('about')) }, 700)
+    }
     homeRead(f: () => void) { f() }
     rdHold(f: () => void) { f() }
-    c2Set() {} saveWhere() {} dvVals() {} chipOff() {}
+    c2Set() {} dvVals() {} chipOff() {}
     extraDev(R: St) { return R }
     async offOld() {}
     // the colour behind the clock, a little darker with Brightness. The drawers of the trial are above everything else, so they darken by themselves
@@ -206,7 +212,7 @@ function build(root: ShadowRoot) {
       void W.VLOCK.can().then((ok: boolean) => this.setState({ alCan: ok || W.VLOCK.on(), alOn: W.VLOCK.on() }))
       void this.libRead_()
       setHost({ menu: () => this.setState({ overlay: 'menu' }), page: (p: Page) => this.push(p), settings: () => this.setState({ overlay: 'display' }), leave: f => this.leave(f) })
-      this.componentDidUpdate()
+      this.restoreWhere(); this.componentDidUpdate()
     }
     componentWillUnmount() { setHost(null); this._off.forEach(f => f()) }
     componentDidUpdate() {

@@ -1,6 +1,6 @@
 // Made by next/tools/menu.mjs from the live app. Do not change this file: change the live app, then run the tool again.
 // Main: the host's own class. The names after it come from the host too: the trial's storage, database and page, never the live app's
-export function make(Main, { VDB, WD, D, xdGet, xdFail, need, verseText, VERS, DL, CUR, BUILD, mbKeys, mbCount, bkKeys, bkTwins, keepStorage, quo, parseRef, BASE, localStorage, sessionStorage, document, window, caches, fetch }) {
+export function make(Main, { VDB, WD, D, xdGet, xdFail, need, verseText, VERS, dlScan, DL, CUR, BUILD, mbKeys, mbCount, bkKeys, bkTwins, keepStorage, quo, parseRef, BASE, localStorage, sessionStorage, document, window, caches, fetch }) {
 const L = { kjv: {}, web: {}, asd: {}, adb: {}, mh: {}, heads: {}, eph: { status: '', ov: {}, n: [] }, deut: { status: '', ov: {}, n: [] } };
 const HD_OWN = { ASD: 'asd', ADB: 'asd', CEB: 'ceb', HIL: 'hil' };
 function hdFile(ver){ return HD_OWN[ver] ? 'data/heads-' + HD_OWN[ver] + '.json' : 'data/heads.json'; }
