@@ -1,5 +1,10 @@
 import { flushSync } from 'react-dom'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Bar, useWide } from '../ink/Bar'
+import type { Stroke } from '../ink/Drawing'
+import { Hand } from '../ink/hand'
+import { inkStyles } from '../ink/pal'
+import { clean } from './plain'
 import type { Command } from 'prosemirror-state'
 import { bookName, readRef } from '../lib/bible'
 import { want } from '../lib/data'
@@ -20,6 +25,11 @@ import { target, VMAP } from './refs'
 import { all, esc, has, strip, unwritten } from './tpl'
 
 type Ed = ReturnType<typeof start>
+const Drawing = lazy(() => import('../ink/Drawing'))
+inkStyles() // the colors of handwriting and drawings, in every look
+const newId = () => 'nf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, '0')
+// a drawing as the live app writes it into the note (nedDrawSave)
+const drawFig = (id: string, svg: string) => `<figure class="ndraw" contenteditable="false" data-file="${id}">${svg}<button type="button" class="natt-x" data-act="fdel" aria-label="Remove this drawing">\u00D7</button></figure>`
 const STYLES = [['p', 'Body'], ['h1', 'Title'], ['h2', 'Heading'], ['h3', 'Subheading'], ['sm', 'Small']] as const
 const HL = ['gold', 'green', 'blue', 'pink', 'purple']
 
@@ -43,11 +53,15 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const [st, setSt] = useState<Now | null>(null), [status, setStatus] = useState(''), [panel, setPanel] = useState(false), [kb, setKb] = useState(false), [sheet, setSheet] = useState<'ask' | 'tpl' | 'tplm' | 'date' | 'tags' | 'fold' | 'add' | null>(null), [lock, setLock] = useState(0), [, draw] = useState(0)
   const { folders, tpls } = useLib(), { rows } = useNotes(), had = useRef(allRows().some(x => x.id === note.id)), old = useRef(had.current), ttl = useRef<HTMLInputElement>(null), pick = useRef<HTMLInputElement>(null), method = useRef<string | null>(null)
   const dirty = useRef(false), timer = useRef(0), chain = useRef<Promise<unknown>>(Promise.resolve()), gone = useRef(false)
+  // writing by hand: the note's page is shown as it is, the pens write on its pieces (ink/hand.ts), and the editor takes it back after
+  const hand = useRef<Hand | null>(null), inkBox = useRef<HTMLDivElement>(null), scr = useRef<HTMLDivElement>(null), [inking, setInking] = useState(false), [, steps] = useState(0), wide = useWide()
+  const [drawing, setDrawing] = useState<{ id: string; strokes: Stroke[]; el: HTMLElement | null } | null>(null)
+  const body = () => hand.current && inkBox.current ? hand.current.saved() : ed.current?.html() ?? ''
 
   const keep = useCallback((): Promise<boolean> => { // one save after the other
     clearTimeout(timer.current)
     if (!dirty.current || !ed.current || gone.current) return chain.current.then(() => !dirty.current)
-    const h = ed.current.html()
+    const h = body()
     if (blank(title.current, h, cur.current.quote) && (!isDev(cur.current) || !had.current)) { setStatus(''); return Promise.resolve(true) } // an emptied note is dealt with when it's closed
     const n = finish(method.current === null ? cur.current : { ...cur.current, method: method.current }, title.current, h); cur.current = n; dirty.current = false
     draft(n); setStatus('Saving…')
@@ -69,7 +83,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       const d = t.dataset, c = t.classList, id = d.id ?? ''
       if (c.contains('ndt')) return setSheet('date')
       if (c.contains('natt-file')) return void show(t.closest<HTMLElement>('figure')!)
-      if (c.contains('ndraw')) return soon(c.contains('nink') ? 'Writing by hand' : 'Drawing')
+      if (c.contains('ndraw')) return c.contains('nink') ? startInk(d.file ?? null, t) : void openDraw(t)
       if (c.contains('ref')) { const h = spot(d.r ?? '') ?? spot(t.textContent ?? ''); if (h) return peek(at(h)) }
       if (c.contains('ent')) { const k = /^fp/.test(id) ? 'person' : /^fl/.test(id) ? 'place' : /^fe/.test(id) ? 'event' : null; if (k) return peek({ kind: k, id }) }
       if (c.contains('word') && d.k) return peek({ kind: 'word', id: d.k })
@@ -92,7 +106,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   }, [])
 
   const leave = async (done = false) => {
-    ed.current?.flush()
+    stopInk(); ed.current?.flush()
     const h = ed.current?.html() ?? '', n = cur.current, dev = isDev(n), none = dev && !title.current.trim() && unwritten(h)
     if (dev && !old.current && none && !done) { // started now, and nothing was written: no draft is left behind
       dirty.current = false; gone.current = true; await chain.current; if (had.current) await kill([cur.current.id]).catch(() => {}); toast('Nothing written, so it was not kept'); return close()
@@ -100,6 +114,37 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     if (dirty.current && !dev && blank(title.current, h, n.quote)) { dirty.current = false; gone.current = true; await chain.current; if (had.current) { const id = cur.current.id; await bin(id, Date.now()); toast('The empty note was moved to Recently deleted', { label: 'Undo', go: () => void bin(id, undefined) }) } return close() }
     if (dev && done && !n.completedAt) { if (none) { toast('Saved as a draft. Write something to complete it.'); if (!had.current) { had.current = true; dirty.current = true } } else { cur.current = { ...n, completedAt: Date.now() }; dirty.current = true } }
     if (await keep()) close(); else toast('Not saved. Your words are still here. Try again.')
+  }
+  // writing by hand on the page (the live app's nkStart and nkOff)
+  const startInk = (_id: string | null, at?: HTMLElement) => {
+    const e = ed.current; if (!e || hand.current) return
+    e.flush(); const h = e.html(), F = [...e.view.dom.querySelectorAll('figure.nink')], i = at ? F.findIndex(f => f.contains(at) || at.contains(f)) : -1
+    ;(document.activeElement as HTMLElement | null)?.blur?.(); setPanel(false)
+    flushSync(() => setInking(true))
+    const el = inkBox.current!; el.innerHTML = clean(h)
+    el.querySelectorAll<HTMLElement>('figure.natt[data-file]').forEach(f => void file(f.dataset.file!).then(b => { const m = f.querySelector<HTMLImageElement | HTMLMediaElement>('img,video,audio'); if (m && b instanceof Blob && el.isConnected) m.src = URL.createObjectURL(b) }, () => {}))
+    hand.current = new Hand(el, { scroller: () => scr.current, change, steps: () => steps(k => k + 1) })
+    if (i >= 0) el.querySelectorAll('figure.nink')[i]?.scrollIntoView({ block: 'nearest' })
+  }
+  const stopInk = () => {
+    const H = hand.current, e = ed.current; if (!H) return
+    const h = H.end(); hand.current = null; inkBox.current?.querySelectorAll<HTMLMediaElement>('[src^="blob:"]').forEach(m => URL.revokeObjectURL(m.src))
+    if (e) e.put(h || '<p><br></p>', method.current ?? cur.current.method ?? 'Blank')
+    flushSync(() => setInking(false)); change()
+  }
+  // Drawing: the strokes are kept in the files of the note, and a picture of them stands in the note (nedDrawOpen, nedDrawSave)
+  const openDraw = async (f: HTMLElement) => {
+    const id = f.dataset.file; let strokes: Stroke[] = []
+    if (id) { const b = await file(id).catch(() => undefined); if (b && !(b instanceof Blob) && Array.isArray(b.strokes)) strokes = b.strokes as Stroke[] }
+    ;(document.activeElement as HTMLElement | null)?.blur?.(); setPanel(false)
+    setDrawing({ id: id ?? newId(), strokes, el: f })
+  }
+  const drawDone = (s: Stroke[], svg: string) => {
+    const D = drawing, e = ed.current; setDrawing(null); if (!D || !e) return
+    if (!svg) { if (D.el) e.swap(D.el, null); void keep(); return }
+    hold(D.id, { strokes: s }); const h = drawFig(D.id, svg)
+    if (!(D.el && e.swap(D.el, h))) e.run(insertFigure(h))
+    void keep()
   }
   const meta = (x: Partial<Note>) => { cur.current = { ...cur.current, ...x }; change(); draw(k => k + 1) }
   const setDate = (day: number | null) => {
@@ -137,7 +182,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
         {status === 'Not saved' && <button type="button" className="btn bg-primary px-4! text-on-primary" onClick={() => void keep()}>Try again</button>}
         <button type="button" className="icb" aria-label="Delete note" onClick={() => setSheet('ask')}><Icon n="trash" /></button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onClick={e => { if (e.target === e.currentTarget) ed.current?.view.focus() }}>
+      <div ref={scr} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onClick={e => { if (e.target === e.currentTarget) ed.current?.view.focus() }}>
         <div className="mx-auto max-w-170 px-5 pt-1 pb-[40vh]">
           {(src || n.quote) && <div className="mb-3 rounded-[16px] bg-chip">
             <button type="button" disabled={!R} onClick={() => R && peek(at(R))} className="flex min-h-11 w-full flex-col gap-1.5 px-4 py-3">
@@ -154,10 +199,13 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
           </div>
           <input ref={ttl} defaultValue={title.current} aria-label="Title" placeholder={n0.autoTitle && n0.title ? n0.title : 'Title (optional)'} autoComplete="off" onChange={e => { title.current = e.target.value; change() }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); ed.current?.view.focus() } }} className="mb-2 w-full bg-transparent py-1 text-[1.3125rem] font-semibold outline-none placeholder:text-muted" />
           {lock > 0 && <p className="mb-3 rounded-[14px] bg-chip px-4 py-3 text-[.875rem]">{lock === 1 ? 'One part' : `${lock} parts`} of this note can’t be edited in the trial. It stays in the note, unchanged.</p>}
-          <div ref={box} />
+          <div ref={box} hidden={inking} />
+          {inking && <div ref={inkBox} className="ned" role="region" aria-label="Writing by hand. One finger writes, two fingers scroll" />}
         </div>
       </div>
-      <div className={`flex-none bg-surface shadow-[0_-6px_20px_rgba(0,0,0,.06)] ${kb ? '' : 'pb-[env(safe-area-inset-bottom)]'}`}>
+      {inking && <Bar undo={() => hand.current?.undo(-1)} redo={() => hand.current?.undo(1)} can={hand.current?.can() ?? [false, false]} done={stopInk} />}
+      {drawing && <Suspense fallback={null}><Drawing strokes={drawing.strokes} onCancel={() => setDrawing(null)} onDone={drawDone} /></Suspense>}
+      <div hidden={inking} className={`flex-none bg-surface shadow-[0_-6px_20px_rgba(0,0,0,.06)] ${kb ? '' : 'pb-[env(safe-area-inset-bottom)]'}`}>
         {panel && st && <div className="mx-auto flex max-w-170 flex-col gap-2 px-3 pt-3">
           <div role="group" aria-label="Style" className="flex gap-1 overflow-x-auto overflow-y-hidden">{STYLES.map(([k, t]) => <button key={k} type="button" aria-pressed={st.block === k && !st.list && !st.quote} onMouseDown={e => e.preventDefault()} onClick={() => run(style(k))} className={`btn flex-none px-3.5! ${st.block === k && !st.list && !st.quote ? 'bg-primary text-on-primary' : 'bg-chip'}`}>{t}</button>)}</div>
           <div role="group" aria-label="Format" className="flex flex-wrap items-center gap-1">
@@ -170,13 +218,14 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
         <div role="toolbar" aria-label="Writing tools" className="mx-auto flex max-w-170 items-center justify-between px-2 py-1">
           <B n="Text format" t={<span className="font-serif text-[1.125rem] font-semibold">Aa</span>} on={panel} go={() => setPanel(!panel)} />
           <B n="Checklist" ic="tick" on={st?.list === 'chk'} go={() => run(list('chk'))} /><B n="Add a photo or file" ic="plus" go={() => setSheet('add')} />
+          <B n={wide ? 'Write by hand on the page' : 'Draw or write by hand'} ic="note" go={() => wide ? startInk(null) : void openDraw(document.createElement('figure'))} />
           <B n="Undo" ic="undo" off={!st?.undo} go={() => run(ed.current!.undo)} /><B n="Redo" ic="redo" off={!st?.redo} go={() => run(ed.current!.redo)} />
           {kb ? <button type="button" className="btn border border-control px-4!" onMouseDown={e => e.preventDefault()} onClick={() => { (document.activeElement as HTMLElement)?.blur(); setPanel(false) }}>Done</button> : <button type="button" className="btn bg-primary px-4! text-on-primary" onClick={() => void leave(dev)}>{dev ? 'Finish' : 'Close'}</button>}
         </div>
       </div>
       <input ref={pick} type="file" multiple hidden aria-hidden="true" onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; void add(l) }} />
       {sheet === 'ask' && <Sheet title="Delete this note?" onClose={() => setSheet(null)}><div className="flex flex-col gap-3 text-[.9375rem]"><p>It goes to Recently deleted in the trial, for 30 days. The note in the real Verbo stays.</p><button type="button" className="btn bg-primary text-on-primary" onClick={async () => { gone.current = true; dirty.current = false; await chain.current; if (had.current) { const id = cur.current.id; await bin(id, Date.now()); toast('Note deleted', { label: 'Undo', go: () => void bin(id, undefined) }) } close() }}>Delete note</button></div></Sheet>}
-      {sheet === 'add' && <Sheet title="Add to note" onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Photos and videos', 'photo', 'image/*,video/*'], ['File', 'file', '']] as const).map(([t, ic, a]) => <button key={t} type="button" className="flex min-h-14 items-center gap-3 rounded-[14px] bg-chip px-4 font-semibold" onClick={() => { const i = pick.current!; i.accept = a; i.click() }}><Ic n={ic} size={24} />{t}</button>)}<p className="pt-1 text-[.8125rem] text-muted">They stay on this device, in this note. 100 MB each at most.</p></div></Sheet>}
+      {sheet === 'add' && <Sheet title="Add to note" onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Photos and videos', 'photo', 'image/*,video/*'], ['File', 'file', '']] as const).map(([t, ic, a]) => <button key={t} type="button" className="flex min-h-14 items-center gap-3 rounded-[14px] bg-chip px-4 font-semibold" onClick={() => { const i = pick.current!; i.accept = a; i.click() }}><Ic n={ic} size={24} />{t}</button>)}<button type="button" className="flex min-h-14 items-center gap-3 rounded-[14px] bg-chip px-4 font-semibold" onClick={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }}><Icon n="note" size={24} />{wide ? 'Drawing' : 'Write on the page'}</button><p className="pt-1 text-[.8125rem] text-muted">They stay on this device, in this note. 100 MB each at most.</p></div></Sheet>}
       {sheet === 'tplm' && <Sheet title={method.current ?? n.method ?? 'Template'} onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" className="flex min-h-13 items-center rounded-[14px] bg-chip px-4 font-semibold" onClick={f}>{t}</button>)}</div></Sheet>}
       {sheet === 'tpl' && <TemplateSheet note={{ ...n, method: method.current ?? n.method }} onClose={() => setSheet(null)} use={template} />}
       {sheet === 'date' && <DateSheet note={n} onClose={() => setSheet(null)} set={setDate} />}
