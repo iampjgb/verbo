@@ -125,7 +125,7 @@ export function Summary({ E, f, near, page }: { E: Ents; f: Ent; near: Near; pag
   if (!x) return null
   const s: string[] = []; let c = ''; for (const t of x[0].match(/[^.!?]+(?:[.!?]+["”’)]*|$)\s*/g) ?? []) { c += t; if (c.length >= 180) { s.push(c.trim()); c = '' } } if (c.trim()) s.push(c.trim())
   const src = `Made with AI${x[1]?.length ? ` from ${x[1].join(', ').replace(/,(?=[^,]*$)/, ' and')}` : ''}. Check the verses it cites.`
-  if (page) { const P = paras(E, s, near), l = on ? P : P.slice(0, 1); return <Card name="Summary"><Lbl more={<Ai />}>Summary</Lbl>{l.map((p, i) => <div key={i} className="contents"><p className={`text-[.9375rem] leading-[1.6] ${i ? 'mt-[10px]' : 'mt-[6px]'}`}><Linked l={p.segs} /></p>{i === l.length - 1 && on ? page.figs.slice(i) : page.figs[i]}</div>)}{P.length > 1 && <Less on={on} go={() => setOn(!on)}>{on ? 'Show less' : 'Read more'}</Less>}<Small>{src}</Small></Card> }
+  if (page) { const P = paras(E, s, near), l = on ? P : P.slice(0, 1); return <Card name="Summary"><Lbl more={<Ai />}>Summary</Lbl>{l.map((p, i) => <div key={i} className="contents"><p className={`text-[.9375rem] leading-[1.6] ${i ? 'mt-[10px]' : 'mt-[6px]'}`}><Linked ink l={p.segs} /></p>{i === l.length - 1 && on ? page.figs.slice(i) : page.figs[i]}</div>)}{P.length > 1 && <Less on={on} go={() => setOn(!on)}>{on ? 'Show less' : 'Read more'}</Less>}<Small>{src}</Small></Card> }
   return <section aria-label="Summary"><H>Summary <span className="ml-1 rounded-md bg-chip px-1.5 py-0.5 text-[.75rem] font-medium">Made with AI</span></H><Paras l={paras(E, s, near)} /><Credit>{src}</Credit></section>
 }
 

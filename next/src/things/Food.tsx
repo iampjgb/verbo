@@ -53,7 +53,7 @@ function One({ m }: { m: Meal }) {
         <h3>You need</h3><ul className="list-disc">{C.i.map(x => <li key={x}>{x}</li>)}</ul>
         <h3>What to do</h3><ol className="list-decimal">{C.s.map(x => <li key={x}>{x}</li>)}</ol>
         <p className="mt-[14px] text-[.90625rem] leading-[1.5]"><b>Before you cook:</b> {C.w}</p>
-        <p className="mt-[10px] mb-[14px] text-[.875rem] leading-[1.45] text-muted">A home recipe using foods of that time and place. It is not a recipe from the Bible, and we have not kitchen-tested it.</p>
+        <p className="mt-[10px] mb-[14px] text-[.8125rem] leading-[1.45] text-muted">A home recipe using foods of that time and place. It is not a recipe from the Bible, and we have not kitchen-tested it.</p>
         <Pill go={() => void keep()}>Save as a note</Pill>
       </section>}
       {!T ? <Wait files={[FILE]} what="The foods in this meal" /> : some && <section aria-label="Foods in this meal"><Lab className="mt-[8px] pb-[9px]">Foods in this meal</Lab><Foods T={T} l={m.f} /></section>}

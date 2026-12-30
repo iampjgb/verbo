@@ -14,11 +14,11 @@ export function useNear<T extends Element>(): [React.RefObject<T | null>, boolea
   }, [on])
   return [ref, on]
 }
-const JAR = 'M8 4h8M9 4v4c-3 1.5-4 4-4 6.5C5 18 7.500 20 12 20s7-2 7-5.500C19 12 18 9.500 15 8V4M6 13h12'
+const JAR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M8 4h8M9 4v4c-3 1.5-4 4-4 6.5C5 18 7.5 20 12 20s7-2 7-5.5C19 12 18 9.5 15 8V4M6 13h12'/%3E%3C/svg%3E")`
 // the small picture: one of a hundred on a sheet
 export function Thumb({ x }: { x: Thing }) {
   const [ref, near] = useNear<HTMLSpanElement>(), g = x.g, k = (g ?? 0) % 100
-  return <span ref={ref} aria-hidden="true" className="pic flex h-[60px] w-[60px] flex-none items-center justify-center overflow-hidden rounded-[12px] bg-chip bg-no-repeat text-muted" style={g != null && near ? { backgroundImage: `url(${D}things/sheet${Math.floor(g / 100)}.webp)`, backgroundSize: '600px auto', backgroundPosition: `-${k % 10 * 60}px -${Math.floor(k / 10) * 60}px` } : undefined}>{g == null && <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="opacity-55"><path d={JAR} /></svg>}</span>
+  return <span ref={ref} aria-hidden="true" className={`pic flex h-[60px] w-[60px] flex-none items-center justify-center overflow-hidden rounded-[12px] bg-chip bg-no-repeat before:h-[24px] before:w-[24px] before:bg-muted before:opacity-55 before:[mask:var(--jar)_center/contain_no-repeat] ${g == null ? "before:content-['']" : ''}`} style={g != null && near ? { backgroundImage: `url(${D}things/sheet${Math.floor(g / 100)}.webp)`, backgroundSize: '600px auto', backgroundPosition: `-${k % 10 * 60}px -${Math.floor(k / 10) * 60}px` } : g == null ? { '--jar': JAR } as React.CSSProperties : undefined}></span>
 }
 export const ThingRow = ({ x, sub }: { x: Thing; sub?: string }) => (
   <button type="button" onClick={() => peek({ kind: 'thing', id: x.key })} className="flex w-full items-center gap-[14px] py-[8px] active:opacity-70">

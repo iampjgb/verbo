@@ -25,8 +25,9 @@ export function glue(l: Seg[]): G[] {
   })
   return o.filter(g => g.to || g.t)
 }
-export const Linked = ({ l }: { l: Seg[] }) => <>{glue(l).map((s, i) => s.to
-  ? <span key={i} className="whitespace-nowrap">{s.pre}<button type="button" onClick={() => peek(s.to!)} className={`inline underline decoration-[1.5px] underline-offset-[3px] ${s.k === 'ref' ? 'text-ref decoration-dotted' : 'text-ent decoration-dashed'}`}>{s.t}</button>{s.post}</span>
+// ink: links in the colour of the text, with only their line coloured
+export const Linked = ({ l, ink }: { l: Seg[]; ink?: boolean }) => <>{glue(l).map((s, i) => s.to
+  ? <span key={i} className="whitespace-nowrap">{s.pre}<button type="button" onClick={() => peek(s.to!)} className={`inline underline decoration-[1.5px] underline-offset-[3px] ${s.k === 'ref' ? `${ink ? 'decoration-ref' : 'text-ref'} decoration-dotted` : `${ink ? 'decoration-ent' : 'text-ent'} decoration-dashed`}`}>{s.t}</button>{s.post}</span>
   : s.k === 'note' ? <span key={i} className="mx-px inline-block rounded-full bg-chip px-[8px] align-[1px] text-[max(11px,.78125rem)] leading-[21px] font-medium whitespace-nowrap text-word">{s.t}</span> : s.t)}</>
 // the text of an article: figs are the pictures that follow each paragraph
 export function Rd({ l, clamp, figs = [] }: { l: Para[]; clamp?: boolean; figs?: ReactNode[][] }) {

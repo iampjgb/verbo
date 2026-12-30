@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         g.goto(NEXT + '#player'); g.reload(); pic('player'); c.close(); print('ok newer parts', th)
     # the study pages: each opens from its tile in the Library, shows its own title, and Back returns to the shelf
     c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block'); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: errs.append(str(e))); g.goto(NEXT + '#library')
-    for t, h in (('People and places', 'People and places'), ('Events', None), ('Genealogy', 'Genealogy'), ('Things', 'Things'), ('Food in the Bible', 'Food in the Bible'), ('Media', 'Media'), ('Concordance', 'Concordance'), ('Most used words', 'Most used words'), ('Hebrew and Greek letters', 'Hebrew and Greek letters'), ('Study charts', None), ('Hebrew calendar', 'Hebrew calendar'), ('Bible trivia', 'Bible trivia')):
+    for t, h in (('People and places', 'People and places'), ('Events', None), ('Genealogy', 'Genealogy'), ('Things', 'Things'), ('Food in the Bible', 'Food in the Bible'), ('Media', 'Media'), ('Concordance', 'Concordance'), ('Most used words', 'Most used words'), ('Hebrew and Greek letters', 'Hebrew and Greek'), ('Study charts', None), ('Hebrew calendar', 'Hebrew calendar'), ('Bible trivia', 'Bible trivia')):
         g.locator('section[aria-label="Study tools"] button', has_text=re.compile('^' + t)).click()
         if h: g.locator('h1', has_text=h).first.wait_for()
         g.wait_for_timeout(900); assert not g.locator('text=isn’t part of this trial').count(), t
