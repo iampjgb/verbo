@@ -25,7 +25,7 @@ export function lives(el: HTMLElement, E: Ents, G: Line, W: World, world: boolea
   mk('p', '', wb).textContent = 'Meanwhile in the world'; info.setAttribute('role', 'status'); info.tabIndex = 0; kn.setAttribute('role', 'slider'); kn.setAttribute('aria-label', 'Year'); kn.setAttribute('aria-valuemin', String(Y0)); kn.setAttribute('aria-valuemax', String(Y1)); zb.innerHTML = '<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>'
   const bar = (cls: string, into: Element) => { const e = mk('button', 'tlb' + cls, into), q = mk('span', '', e); return { e, q, lw: 0, out: false } }
   const P: Life[] = livesOf(E, G).map(x => { const o: Life = { ...x, ...bar((x.t ? ' t' : '') + (x.b == null ? ' q' : ''), lv), r: 0 }; o.q.append(x.n); if (x.age) mk('em', '', o.q).textContent = ' ' + x.age; o.lw = tw(`${x.n} ${x.age}`, 7.2); o.e.setAttribute('aria-label', `${x.n}${x.age ? ` ${x.age} years` : ''}, ${span(x.a, x.b)}`); o.e.dataset.i = String(x.i); return o })
-  const PL = agesOf(W).map((p, k) => ({ n: p.n, l: p.l.map((x, j): Age => { const o: Age = { ...x, ...bar(' w', wb), f: [`${p.n} · ${x.n}`, x.n, p.n, p.n.split(' ').pop()!].map(t => [t, tw(t, 6.7)]) }; o.e.style.top = `${24 + k * 26}px`; o.e.dataset.w = `${k}:${j}`; o.e.setAttribute('aria-label', `${p.n} · ${x.n}, ${span(x.a, x.b)}`); return o }) }))
+  const PL = agesOf(W).map((p, k) => ({ n: p.n, l: p.l.map((x, j): Age => { const o: Age = { ...x, ...bar(' w', wb), f: [`${p.n} · ${x.n}`, x.n, p.n, p.n.split(' ').pop()!].map(t => [t, tw(t, 6.7)]) }; o.e.style.top = `${25 + k * 26}px`; o.e.dataset.w = `${k}:${j}`; o.e.setAttribute('aria-label', `${p.n} · ${x.n}, ${span(x.a, x.b)}`); return o }) }))
   const EV: Mark[] = marksOf(E).map(x => ({ ...x, r: -1 }))
   if (!S.S) S.S = vw() / 2350
   let raf = 0, rows = 0, laid = 0, last = '', late = 0
@@ -126,7 +126,7 @@ export function lives(el: HTMLElement, E: Ents, G: Line, W: World, world: boolea
   }, { passive: false })
   kn.addEventListener('keydown', e => { const d = ({ ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -50, PageUp: 50 } as Record<string, number>)[e.key]; if (d) { e.preventDefault(); S.X += d * (e.shiftKey ? 10 : 1); paint() } })
   el.addEventListener('scroll', () => { el.scrollTop = el.scrollLeft = 0 })
-  const setWorld = (on: boolean) => { world = on; wb.style.display = on ? '' : 'none'; wb.style.height = `${30 + PL.length * 26}px`; last = ''; paint() }
+  const setWorld = (on: boolean) => { world = on; wb.style.display = on ? '' : 'none'; wb.style.height = `${31 + PL.length * 26}px`; last = ''; paint() }
   lay(); setWorld(world); const size = new ResizeObserver(() => { if (el.isConnected && vw() && !raf && !Q.size) paint() }); size.observe(el)
   return { world: setWorld, end: () => { stop(); clearTimeout(late); size.disconnect(); el.textContent = '' }, to: y => { const s = y < -2400 ? vw() / 2350 : y < -1400 ? vw() / 620 : vw() / 330; anim(y - vw() * .5 / s, s, 0, 600); S.L = .5 } }
 }

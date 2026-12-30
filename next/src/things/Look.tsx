@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { back, peek } from '../lib/nav'
 import { swap } from '../library/way'
-import { Page, Wait, useKept } from '../library/parts'
+import { Note, Page, Wait, useKept } from '../library/parts'
 import { licence, retryEnts } from '../study/data'
 import { Fail } from '../study/parts'
-import { Icon } from '../ui/Icon'
+import { IB, Ic, Pill } from '../menu/frame'
 import { copy, toast } from '../ui/toast'
 import { FILES, by, said, show, useAll, where, type Cat, type Item } from './data'
 import { openThing } from './Thing'
@@ -27,18 +27,18 @@ export function Look({ i, go }: { i: number; go: Go }) {
   const step = useCallback((d: number) => { const n = list[k + d]; if (n) swap(`library/media/${n.i}`) }, [list, k])
   useEffect(() => { const f = (e: KeyboardEvent) => { if (document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [step])
   return (
-    <Page id="look" title="Picture" back={up}>
-      {bad ? <Fail what="The pictures" go={retryEnts} /> : !all ? <Wait files={FILES} what="The list of pictures" /> : !x ? <p role="status" className="py-6 text-muted">Verbo has no picture with this address.</p> : <>
+    <Page id="look" title="Picture" back={up} gap="gap-[14px]">
+      {bad ? <Fail what="The pictures" go={retryEnts} /> : !all ? <Wait files={FILES} what="The list of pictures" /> : !x ? <Note>Verbo has no picture with this address.</Note> : <>
         <Stage list={list} k={k} step={step} />
-        <div className="flex items-center justify-between"><button type="button" className="icb disabled:opacity-35" aria-label="Previous picture" disabled={k <= 0} onClick={() => step(-1)}><Icon n="back" size={24} /></button><span role="status" className="text-[.875rem] text-muted">{(k + 1).toLocaleString('en-US')} of {list.length.toLocaleString('en-US')}</span><button type="button" className="icb disabled:opacity-35" aria-label="Next picture" disabled={k >= list.length - 1} onClick={() => step(1)}><Icon n="next" size={24} /></button></div>
-        <h2 className="mt-2 font-serif text-[1.25rem] leading-snug font-semibold">{x.t}</h2>
-        {said(x) && <p className="mt-1.5 text-[.9375rem] leading-[1.6]">{said(x)}</p>}
-        <div className="mt-3.5 flex flex-wrap gap-2.5">
-          {x.r && <button type="button" className="btn bg-primary text-on-primary" onClick={() => go({ b: x.r![0], c: x.r![1], v: x.r![2] }, true)}>Read {where(x)}</button>}
-          {to(x) && <button type="button" className="btn bg-chip" onClick={() => { if (x.thing) openThing(x.thing); else peek({ kind: x.c === 'p' ? 'person' : x.c === 'l' ? 'place' : 'event', id: x.id }) }}>{to(x)}</button>}
-          <button type="button" className="btn bg-chip" onClick={() => void give(x)}>Share</button>
+        <div className="flex items-center justify-between"><button type="button" className={`${IB} disabled:opacity-35`} aria-label="Previous picture" disabled={k <= 0} onClick={() => step(-1)}><Ic n="back" size={24} zoom /></button><span role="status" className="text-[.84375rem] text-muted">{(k + 1).toLocaleString('en-US')} of {list.length.toLocaleString('en-US')}</span><button type="button" className={`${IB} disabled:opacity-35`} aria-label="Next picture" disabled={k >= list.length - 1} onClick={() => step(1)}><Ic n="next" size={24} zoom /></button></div>
+        <h2 className="font-serif text-[calc(21px*var(--tb))] leading-[1.3] font-semibold">{x.t}</h2>
+        {said(x) && <p className="text-[.9375rem] leading-[1.55] text-ink2">{said(x)}</p>}
+        <div className="flex flex-wrap gap-[8px]">
+          {x.r && <Pill pri go={() => go({ b: x.r![0], c: x.r![1], v: x.r![2] }, true)}>Read {where(x)}</Pill>}
+          {to(x) && <Pill go={() => { if (x.thing) openThing(x.thing); else peek({ kind: x.c === 'p' ? 'person' : x.c === 'l' ? 'place' : 'event', id: x.id }) }}>{to(x)}</Pill>}
+          <Pill go={() => void give(x)}>Share</Pill>
         </div>
-        <p className="mt-4 text-[.8125rem] leading-relaxed text-muted">{by(x)}{x.lic && <> <a className="underline underline-offset-2" href={licence(x.lic)} target="_blank" rel="noopener noreferrer">Licence</a></>}{x.pg && <>{x.lic ? ' · ' : ' '}<a className="underline underline-offset-2" href={x.pg} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
+        <p className="text-[.8125rem] leading-[1.5] text-muted">{by(x)}{x.lic && <> <a className="underline" href={licence(x.lic)} target="_blank" rel="noopener noreferrer">Licence</a></>}{x.pg && <>{x.lic ? ' · ' : ' '}<a className="underline" href={x.pg} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
       </>}
     </Page>
   )

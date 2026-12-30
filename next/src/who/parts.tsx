@@ -4,7 +4,7 @@ import { useData } from '../lib/data'
 import { peekClose, push } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { useFile, type Ents } from '../study/data'
-import { Icon } from '../ui/Icon'
+import { Head, PAGE } from '../library/parts'
 import { Sheet } from '../ui/Sheet'
 import { count, quick, QUICK, type Count, type Line, type Lines } from './line'
 import { choose, famNote, kinRows } from './lists'
@@ -14,17 +14,7 @@ import './who.css'
 export const LINES = 'gen/lines1.json'
 export const useLines = () => useFile<Lines>(LINES)
 // a page whose middle fills the screen: the tree and the timeline
-export function Frame({ title, back, tools, children }: { title: string; back: () => void; tools: ReactNode; children: ReactNode }) {
-  return (
-    <div className="absolute inset-0 flex flex-col">
-      <header className="z-6 flex flex-none items-center gap-1 px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><h1 className="min-w-0 flex-1 truncate font-serif text-[1.25rem] font-semibold">{title}</h1></header>
-      <div className="flex-none px-5 pb-2.5">{tools}</div>
-      <div className="relative min-h-0 flex-1">{children}</div>
-    </div>
-  )
-}
-export const Pill = ({ on, go, children }: { on: boolean; go: () => void; children: ReactNode }) => <button type="button" aria-pressed={on} onClick={go} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] font-semibold ${on ? 'border-primary bg-primary text-on-primary' : 'border-control bg-surface'}`}>{children}</button>
-export const Search = ({ q, set, hint }: { q: string; set: (q: string) => void; hint: string }) => <input type="search" value={q} onChange={e => set(e.target.value)} aria-label={hint} placeholder={hint} autoComplete="off" autoCorrect="off" className="h-11 w-0 min-w-0 flex-1 rounded-full border border-control bg-chip px-4 text-[max(16px,1rem)] placeholder:text-muted" />
+export const Frame = ({ title, back, tools, children }: { title: string; back: () => void; tools: ReactNode; children: ReactNode }) => <div className={PAGE}><Head title={title} back={back} />{tools}<div className="relative min-h-0 flex-1 line-t">{children}</div></div>
 export const Say = ({ t, l, close }: { t: string; l: string[]; close: () => void }) => <Sheet title={t} onClose={close}><div className="flex flex-col gap-3 text-[.9375rem] leading-[1.55] text-ink2">{l.map(x => <p key={x}>{x}</p>)}</div></Sheet>
 const Small = ({ children }: { children: ReactNode }) => <h3 className="mb-1.5 text-[.84375rem] font-semibold text-muted">{children}</h3>
 

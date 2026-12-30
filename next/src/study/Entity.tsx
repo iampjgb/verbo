@@ -5,6 +5,7 @@ import { bare, counter, refOf, retryEnts, span, undelta, useEnts, useFile, year,
 import { NAME, article, fileOf, keyVerses, nearOf, sources, type Src, type Tie } from './dict'
 import { familyOf, type Rel } from './family'
 import { Body, Chip, Clock, Credit, EntLine, Fail, H, Head, Line, More, Msg, Paras, Picture, Seg2, Segs, Tabs, VerseList, Wait, useArt, useKept } from './parts'
+import { Ai, Card, Lbl, Less, Linked, Rd, Small } from './page'
 import { eventPic } from './Study'
 import { parse, paras, setCounts, type Near } from './text'
 
@@ -81,15 +82,30 @@ function Facts({ E, f }: { E: Ents; f: Ent }) {
 
 // ---------- the dictionaries: Tyndale first, then Easton's and Smith's; a summary only when none has an entry
 // page: on a full profile, with its story pictures between the paragraphs and a way to the whole article
-export function Article({ E, f, page }: { E: Ents; f: Ent; page?: { figs: ReactNode[] } }) {
+type Figs = { figs: ReactNode[] }
+export function Article({ E, f, page }: { E: Ents; f: Ent; page?: Figs }) {
   const TM = useFile<Tie>('tyn/map1.json'), SM = useFile<Tie>('smith-map1.json'), src = sources(f, TM, SM), [want, setWant] = useKept<Src | ''>('dic', ''), k = want && src.includes(want) ? want : src[0]
   const ff = k && (k !== 't' || TM) ? fileOf(k, f) : null, F = useFile<unknown>(ff), [on, setOn] = useKept('dicOn', false), near = useMemo(() => nearOf(E, f), [E, f])
   const A = useMemo(() => { const a = k ? article(k, f, F) : null; return a && { l: paras(E, a.ps, near), mean: a.mean } }, [k, f, F, E, near])
   const stub = src.length === 1 && k === 'e' && (/^\W*See /.test(f.desc) || f.desc.length <= 24)
   if (!TM) return <Wait f="tyn/map1.json" what="The dictionary" />
-  if (!k || stub) return <><Summary E={E} f={f} near={near} />{k && <p className="mb-2 text-[.9375rem] leading-[1.6]"><Segs l={paras(E, [f.desc], near)[0].segs} /></p>}</>
+  if (!k || stub) return page ? <Summary E={E} f={f} near={near} page={page} /> : <><Summary E={E} f={f} near={near} />{k && <p className="mb-2 text-[.9375rem] leading-[1.6]"><Segs l={paras(E, [f.desc], near)[0].segs} /></p>}</>
   const tie = (k === 't' ? TM : k === 's' ? SM : undefined)?.[f.id], whole = page && F && tie ? (F as [string, string[]][])[k === 't' ? tie[0] % 150 : tie[0]]?.[1].length > tie[2] - tie[1] : false
   const more = !!A && (A.l.length > 1 || (A.l[0]?.segs.reduce((n, x) => n + x.t.length, 0) ?? 0) > 260)
+  if (page) { // each picture after its paragraph, the last paragraph takes the rest
+    const l = !A ? [] : on || !more ? A.l : A.l.slice(0, 1), T = l.filter(p => p.k !== 'h' && p.k !== 'h2').length, all = on || !more, two = src.length > 1
+    return <Card name="Dictionary">
+      <Lbl more={!two && <span className="text-[max(11px,.78125rem)] font-normal">{NAME[k].join(', ')}</span>}>Dictionary</Lbl>
+      {two && <div role="group" aria-label="Which dictionary" className="mt-[8px] mb-[12px] flex gap-[4px] rounded-full bg-chip p-[4px]">{src.map(x => <button key={x} type="button" aria-pressed={x === k} onClick={() => { setWant(x); setOn(false) }} className={`relative min-h-[40px] flex-1 rounded-full text-center text-[.875rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-[''] tm:flex-[1_0_auto] tl:flex-[1_0_auto] txl:flex-[1_0_auto] ${x === k ? 'bg-surface text-ink shadow-1' : 'text-ink2'}`}>{src.length < 3 ? NAME[x].join(', ') : NAME[x][0]}</button>)}</div>}
+      {!A ? <Wait f={ff} what="This part of the dictionary" /> : <>
+        {A.mean && <p className="mt-[6px] mb-[10px] flex flex-wrap items-baseline gap-[10px] rounded-[12px] bg-chip px-[12px] py-[10px] text-[.9375rem]"><span className="text-[.8125rem] text-muted">Name means</span><b className="font-semibold">{A.mean}</b></p>}
+        <Rd l={l} clamp={!all} figs={Array.from({ length: T }, (_, i) => i === T - 1 && all ? page.figs.slice(i) : page.figs.slice(i, i + 1))} />
+        {more && <Less on={on} go={() => setOn(!on)}>{on ? 'Show less' : 'Read more'}</Less>}
+        {whole && all && <Less arrow={false} go={() => push(`library/dict/${k === 't' ? 'ty' : 'sm'}/${tie![0]}`)}>Everyone and everything by this name ›</Less>}
+        {k === 't' ? <Small>Adapted from Tyndale Open Bible Dictionary, 2023. CC BY-SA 4.0.</Small> : on && <Small>{NAME[k][0]} Bible Dictionary, {NAME[k][1]}. An older work, so some of its views are dated.</Small>}
+      </>}
+    </Card>
+  }
   return (
     <section aria-label="Dictionary">
       <H>Dictionary</H>
@@ -104,11 +120,13 @@ export function Article({ E, f, page }: { E: Ents; f: Ent; page?: { figs: ReactN
     </section>
   )
 }
-export function Summary({ E, f, near }: { E: Ents; f: Ent; near: Near }) {
-  const L = f.name.toLowerCase().replace(/[^a-z]/g, '')[0] || 'x', own = E.sum[f.id], S = useFile<Record<string, [string, string[]]>>(`sum/${L}.json`), x = S?.[f.id] ?? own
+export function Summary({ E, f, near, page }: { E: Ents; f: Ent; near: Near; page?: Figs }) {
+  const L = f.name.toLowerCase().replace(/[^a-z]/g, '')[0] || 'x', own = E.sum[f.id], S = useFile<Record<string, [string, string[]]>>(`sum/${L}.json`), x = S?.[f.id] ?? own, [on, setOn] = useKept('sumOn', false)
   if (!x) return null
   const s: string[] = []; let c = ''; for (const t of x[0].match(/[^.!?]+(?:[.!?]+["”’)]*|$)\s*/g) ?? []) { c += t; if (c.length >= 180) { s.push(c.trim()); c = '' } } if (c.trim()) s.push(c.trim())
-  return <section aria-label="Summary"><H>Summary <span className="ml-1 rounded-md bg-chip px-1.5 py-0.5 text-[.75rem] font-medium">Made with AI</span></H><Paras l={paras(E, s, near)} /><Credit>Made with AI{x[1]?.length ? ` from ${x[1].join(', ').replace(/,(?=[^,]*$)/, ' and')}` : ''}. Check the verses it cites.</Credit></section>
+  const src = `Made with AI${x[1]?.length ? ` from ${x[1].join(', ').replace(/,(?=[^,]*$)/, ' and')}` : ''}. Check the verses it cites.`
+  if (page) { const P = paras(E, s, near), l = on ? P : P.slice(0, 1); return <Card name="Summary"><Lbl more={<Ai />}>Summary</Lbl>{l.map((p, i) => <div key={i} className="contents"><p className={`text-[.9375rem] leading-[1.6] ${i ? 'mt-[10px]' : 'mt-[6px]'}`}><Linked l={p.segs} /></p>{i === l.length - 1 && on ? page.figs.slice(i) : page.figs[i]}</div>)}{P.length > 1 && <Less on={on} go={() => setOn(!on)}>{on ? 'Show less' : 'Read more'}</Less>}<Small>{src}</Small></Card> }
+  return <section aria-label="Summary"><H>Summary <span className="ml-1 rounded-md bg-chip px-1.5 py-0.5 text-[.75rem] font-medium">Made with AI</span></H><Paras l={paras(E, s, near)} /><Credit>{src}</Credit></section>
 }
 
 function Keys({ f, E, all }: { f: Ent; E: Ents; all: number[][] }) {

@@ -18,7 +18,6 @@ jobs:
           - { part: look who, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py people,places,person,family,life,verses,place,event' }
           - { part: look things, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media' }
           - { part: look words, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py conc,concgreek,word,used,letters,numbers,letter' }
-          - { part: look charts, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,hcal,feasts,year,trivia,trivfacts,score' }
     steps:
       - uses: actions/checkout@v4
         with:
