@@ -17,7 +17,7 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 1
   const [at0] = useState(() => { const p = jump && jump.n !== done ? jump.p : get('place'); return chapterAt(p.b, p.c) })
   const [win, setWin] = useState<[number, number]>([at0, Math.min(at0 + 1, CHAPTERS.length - 1)]), [cur, setCur] = useState(at0), [flash, setFlash] = useState('')
   const sc = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), anchor = useRef<Anchor>(null), aim = useRef<string | null>(null)
-  const touch = useRef(false), last = useRef(0), idle = useRef(0), sync = useRef(0), aimed = useRef(0)
+  const touch = useRef(false), last = useRef(0), moved = useRef(0), idle = useRef(0), sync = useRef(0), aimed = useRef(0)
   const top0 = useRef(top), need = useRef(files), said = useRef({ bars, opened }), how = useRef({ land, keep }), key = files(CHAPTERS[win[0]].b).join() + files(CHAPTERS[win[1]].b).join()
   top0.current = top; need.current = files; said.current = { bars, opened }; how.current = { land, keep }
   useLayoutEffect(() => { tell?.(cur) }, [cur, tell])
@@ -38,10 +38,10 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 1
   const hold = useCallback(() => {
     const s = sc.current
     if (!s) return
-    const top = s.getBoundingClientRect().top + top0.current
+    const top = s.getBoundingClientRect().top + top0.current, y0 = s.scrollTop
     if (aim.current) { const e = document.getElementById(aim.current) ?? document.getElementById(aim.current.replace(/^v(\d+)-.*/, 'c$1')); if (e) { s.scrollTop += e.getBoundingClientRect().top - top - (aim.current[0] === 'v' && e.id[0] === 'v' ? how.current.land : 14); anchor.current = mark(); return } }
     const a = anchor.current, e = a && document.getElementById(a.id)
-    if (a && e) { const d = e.getBoundingClientRect().top - top - a.y; if (Math.abs(d) > .5) s.scrollTop += d }
+    if (a && e) { const d = e.getBoundingClientRect().top - top - a.y; if (Math.abs(d) > .5) { s.scrollTop += d; moved.current += s.scrollTop - y0 } }
   }, [mark])
 
   // which chapter is being read: the last one that starts above a line a quarter down the page
@@ -98,6 +98,7 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 1
     const on = () => {
       last.current = performance.now()
       if (!aim.current) anchor.current = mark()
+      prev += moved.current; moved.current = 0 // what hold() moved isn't the person's scrolling: the bars stay
       const y = s.scrollTop, d = y - prev
       if (!aim.current && Math.abs(d) > 6 && y > 0) { said.current.bars(d < 0 || y < 40); prev = y } else if (aim.current) prev = y
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; where(); fill(false) })

@@ -48,6 +48,7 @@ def pictures(b):
             at, a, b2, x = CASES[n]; go_live(A, at, a, b2, x); go_trial(B, at, a, b2, x, theme)
             for g in (A, B): settle(g, 4)
             for g in (A, B): g.add_style_tag(content='[role=status],.vbtoast,.updbar{visibility:hidden!important}'); g.mouse.move(5, 5)
+            A.evaluate('__vbApp.barsOn()'); settle(A)
             v, ch = ids(at); sel = f'[data-chh="{at[0]} {at[1]}"]' if at[2] == 1 else f'[data-v="{at[2]}"]:not([data-i])'
             y = A.evaluate(FRAC, [sel, None]); y2, off = B.evaluate(FRAC, [ch if at[2] == 1 else v, y]); settle(A); settle(B)
             wide = size[0] > 999; clip = (92 if wide else 0, 57, size[0] - (92 if wide else 0), size[1] - 57 - (0 if wide else 72))
@@ -56,10 +57,105 @@ def pictures(b):
         c1.close(); c2.close()
     print('pictures that differ:', bad or 'none'); return bad
 
+def grammar(b):
+    """every grammar code of the whole Bible, and the language of every verse and chapter, worked out by both apps"""
+    import subprocess, tempfile
+    tmp = Path(tempfile.mkdtemp()); src = (R / 'next/src/read/ilx.ts').as_posix()
+    subprocess.run(['node', '--input-type=module', '-e', "import { build } from 'vite'; await build({ configFile: false, logLevel: 'error', define: { 'process.env.NODE_ENV': '\"production\"' }, build: { lib: { entry: '%s', formats: ['iife'], name: 'IL', fileName: () => 's.js' }, outDir: '%s' } })" % (src, tmp / 'out')], cwd=R / 'next', check=True)
+    js = re.sub(r'^var IL ?=', 'window.IL =', (tmp / 'out/s.js').read_text(), flags=re.M)
+    v3 = (R / 'app.js').read_text(); v3 = 'const ILX = { d: {}, st: {} }, ilOT = b => books.indexOf(b) < 39;' + v3[v3.index('const ilForm'):v3.index('// Verse-level cross-references')] # v3's own lines, run as they are
+    c = b.new_context(bypass_csp=True, service_workers='block'); g = c.new_page(); g.goto(URL + 'manifest.webmanifest'); g.evaluate(js + ';window.IL = IL')
+    r = g.evaluate("async books => {" + v3 + """ const bad = []; let codes = 0, verses = 0; const seen = new Set();
+      for (let i = 0; i < 66; i++) { const W = await (await fetch('/v3/data/ilx/' + i + '.json')).json(), ot = i < 39; ILX.d[books[i]] = W; const chs = new Set();
+        for (const [k, ws] of Object.entries(W)) { verses++; chs.add(+k.split(':')[0]); if (ot && IL.mixed(ws) !== ilAram(ws)) bad.push([i, k, IL.mixed(ws), ilAram(ws)]);
+          for (const w of ws) { if (IL.form(w, ot) !== ilForm(w[0], ot) || IL.gloss(w) !== ilGloss(w[2])) bad.push([i, k, w]); const q = ot + w[4]; if (seen.has(q)) continue; seen.add(q); codes++; const x = IL.grammar(w[4], ot), y = ilParse(w[4], ot, false); if (x !== y) bad.push([w[4], x, y]); } }
+        for (const ch of chs) if (IL.language(i, ch, W) !== ilChLang(books[i], ch)) bad.push([i, ch, IL.language(i, ch, W)]); }
+      return { codes, verses, n: bad.length, bad: bad.slice(0, 12) }; }""", BK)
+    c.close(); assert r['codes'] > 1000 and r['verses'] > 30000 and not r['n'], r; print('ok grammar', r['codes'], 'codes,', r['verses'], 'verses')
+
+def functions(b):
+    AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text(); X = {}
+    def start(at, a='BSB', b2='KJV', x=X, theme='eink', size=(390, 844), **k):
+        c = b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', **k); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600]))
+        g.add_init_script(GUARD); g.goto(NEXT); go_trial(g, at, a, b2, x, theme); g.wait_for_timeout(1200); return c, g
+    btn = lambda g, n: g.get_by_role('button', name=n)
+    saved = lambda g, k: g.evaluate("k => JSON.parse(localStorage.getItem('vnext-' + k) || 'null')", k)
+    TOP = "() => { const s = document.querySelector('[data-reader]'), t = document.querySelector('[role=group][aria-label^=Lines]') ? 157 : 101; for (const e of s.querySelectorAll('[data-at]')) { const r = e.getBoundingClientRect(); if (r.bottom > t + 24) return [e.id, Math.round(r.top - t)]; } }"
+    CHS = "() => [...document.querySelectorAll('section[data-ch]')].map(e => +e.dataset.ch)"
+    roll = lambda g, d: g.evaluate("d => { const s = document.querySelector('[data-reader]'); s.dispatchEvent(new WheelEvent('wheel')); s.scrollTop += d; }", d)
+    near = lambda x, v, d=1: abs(int(x[0].split('-')[1]) - v) <= d
+
+    # --- the second Bible, changing places, and choosing at the left what stands at the right
+    c, g = start(('John', 3, 16)); btn(g, re.compile('^Right version, KJV')).click(); d = g.locator('dialog'); assert d.get_by_role('heading', name='Compare with').count() and d.get_by_role('button', pressed=True).count() == 1
+    d.get_by_role('button', name=re.compile('World English Bible')).click(); btn(g, re.compile('^Right version, WEB')).wait_for(); g.get_by_text('Comparing with World English Bible').wait_for(); g.wait_for_timeout(900)
+    assert saved(g, 'view')['ver2'] == 'WEB' and near(g.evaluate(TOP), 16), g.evaluate(TOP)
+    btn(g, 'Swap the two versions').click(); g.wait_for_timeout(900); assert (saved(g, 'prefs')['ver'], saved(g, 'view')['ver2']) == ('WEB', 'BSB') and near(g.evaluate(TOP), 16)
+    btn(g, re.compile('^Left version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('Berean')).click(); g.wait_for_timeout(1200); assert (saved(g, 'prefs')['ver'], saved(g, 'view')['ver2']) == ('BSB', 'WEB'), 'the two change places'
+    btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^Orig')).click(); btn(g, re.compile('^Right version, Greek')).wait_for(); g.wait_for_timeout(900); assert near(g.evaluate(TOP), 16), g.evaluate(TOP)
+    btn(g, 'Swap the two versions').click(); g.get_by_text('Greek can be compared, not read on its own').wait_for(); assert saved(g, 'prefs')['ver'] == 'BSB'; print('ok versions')
+
+    # --- word by word: the lines are kept, a word opens its drawer and stays marked until the drawer closes
+    v = '#v999-16 ~ div '; assert g.locator(v + 'button').first.inner_text().split() == ['οὕτως', 'houtōs', 'Thus']
+    btn(g, re.compile('^Grammar')).click(); btn(g, re.compile('^Meaning')).click(); btn(g, re.compile('^Transliteration')).click(); btn(g, re.compile('^Side by side')).click(); g.wait_for_timeout(400)
+    assert g.locator(v + 'button').first.inner_text().split() == ['οὕτως', 'adv'] and saved(g, 'view')['il'] == {'tr': False, 'me': False, 'gr': True, 'side': True} and near(g.evaluate(TOP), 16)
+    g.reload(); g.wait_for_selector(v + 'button'); g.wait_for_timeout(1000); assert btn(g, re.compile('^Grammar')).get_attribute('aria-pressed') == btn(g, re.compile('^Side by side')).get_attribute('aria-pressed') == 'true' and near(g.evaluate(TOP), 16)
+    lit = lambda: g.locator('[data-w]').evaluate_all("l => l.filter(e => getComputedStyle(e).boxShadow !== 'none').map(e => e.dataset.w)")
+    w = g.locator(v + 'button').nth(2); w.click(); g.locator('dialog').wait_for(); g.wait_for_timeout(1500); assert 'Strong’s G25' in g.locator('dialog').inner_text(), g.locator('dialog').inner_text()[:80]; assert lit() == ['999-16-2'], lit()
+    g.keyboard.press('Escape'); g.wait_for_timeout(700); assert not g.locator('dialog').count() and not lit(); w.focus(); g.keyboard.press('Enter'); g.locator('dialog').wait_for(); g.keyboard.press('Escape'); c.close(); print('ok word by word')
+
+    # --- picking verses at either side, a highlight, the letter of the cross-references, the keyboard
+    c, g = start(('John', 3, 16)); g.locator('#v999-16 > span').nth(1).click(); on = lambda: g.locator('[data-reader] [aria-pressed=true]').evaluate_all('l => l.map(e => e.dataset.go)'); assert on() == ['999-16']; g.get_by_role('toolbar').wait_for()
+    g.locator('#v999-17 [role=button]').first.click(); assert on() == ['999-16', '999-17']; btn(g, 'Highlight gold').click(); g.wait_for_timeout(300); assert saved(g, 'hl') == {'John 3:16': 'gold', 'John 3:17': 'gold'} and not on()
+    bg = lambda i: g.evaluate("i => getComputedStyle(document.getElementById(i)).backgroundColor", i); assert bg('v999-16') == 'rgb(254, 244, 204)' and bg('v999-18') == 'rgba(0, 0, 0, 0)'
+    g.locator('#v999-18 [role=button]').first.focus(); g.keyboard.press('Enter'); assert on() == ['999-18']; g.keyboard.press('Enter'); assert not on()
+    g.locator('#v999-16 [data-x]').click(); g.get_by_role('heading', name=re.compile('^Cross-references')).wait_for(); g.locator('dialog .card').first.click(); g.wait_for_timeout(1500); assert not g.evaluate(TOP)[0].startswith('v999') and g.locator('[data-cmpver]').count(); c.close(); print('ok verses')
+
+    # --- joined verses are one row, and a mark on a verse without words of its own shows on its passage
+    c, g = start(('Genesis', 5, 1), 'ASD', 'CEB', {'hl': {'Genesis 5:2': 'green'}}); assert g.evaluate("getComputedStyle(document.getElementById('v4-1')).backgroundColor") == 'rgb(217, 240, 220)', bg; assert re.match('1–2', g.locator('#v4-1').inner_text()); c.close(); print('ok joined')
+
+    # --- on and on in both directions; the bars slide away without moving the words, and come back
+    for b2, at in (('KJV', ('John', 20, 1)), ('GRK', ('Malachi', 4, 1))):
+        c, g = start(at, 'BSB', b2); seen = set()
+        for d in (1200, -1200):
+            for k in range(70 if b2 == 'GRK' else 45): roll(g, d * (1 if d > 0 else 1.3)); g.wait_for_timeout(60 if d > 0 else 240); L = g.evaluate(CHS); assert L == list(range(L[0], L[-1] + 1)) and len(L) <= 40, L; seen.update(L)
+        assert max(seen) - min(seen) >= (4 if b2 == 'GRK' else 8), seen; g.wait_for_timeout(1500); assert len(g.evaluate(CHS)) <= 14, g.evaluate(CHS); t0 = g.evaluate(TOP); g.wait_for_timeout(900); t1 = g.evaluate(TOP); assert t0[0] == t1[0] and abs(t0[1] - t1[1]) <= 1, (t0, t1)
+        for _ in range(4): roll(g, 40); g.wait_for_timeout(120)
+        g.wait_for_timeout(500); bar = g.locator('[data-cmpver]'); assert bar.bounding_box()['y'] == 0 and bar.bounding_box()['height'] == 36, bar.bounding_box(); t0 = g.evaluate(TOP); btn(g, re.compile('Show the reading tools')).click(); g.wait_for_timeout(600); t1 = g.evaluate(TOP)
+        assert bar.bounding_box()['y'] == 57 and t0 == t1, (t0, t1); c.close(); print('ok endless and bars', b2, min(seen), max(seen))
+
+    # --- the place is kept when the layout changes and changes back
+    for b2 in ('KJV', 'GRK'):
+        c, g = start(('Psalms', 119, 100), 'BSB', b2); lay = lambda k: (g.evaluate("k => { const v = JSON.parse(localStorage.getItem('vnext-view')); v.layout = k; localStorage.setItem('vnext-view', JSON.stringify(v)); dispatchEvent(new StorageEvent('storage', { key: 'vnext-view' })); }", k), g.wait_for_timeout(1800))
+        assert near(g.evaluate(TOP), 100), g.evaluate(TOP)
+        for _ in range(2): lay('single'); assert not g.locator('[data-cmpver]').count(); lay('compare'); assert g.locator('[data-cmpver]').count() and near(g.evaluate(TOP), 100, 2), g.evaluate(TOP)
+        c.close()
+    print('ok place kept')
+
+    # --- the introduction and the chapters that tell the same
+    c, g = start(('Luke', 1, 1)); btn(g, re.compile('^Parallels: Matthew 1')).click(); g.locator('dialog').wait_for(); g.keyboard.press('Escape'); g.wait_for_timeout(500); btn(g, re.compile('^About Luke')).click(); g.wait_for_timeout(700); assert g.evaluate('location.hash') == '#library/intro/41'; g.go_back(); g.wait_for_selector('[data-cmpver]'); c.close(); print('ok ways out')
+
+    # --- files that can't be loaded
+    c, g = start(('John', 3, 16)); g.route('**/data/ilx/*', lambda r: r.abort()); g.route('**/data/web/*', lambda r: r.abort())
+    btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^Orig')).click(); g.get_by_text('The Greek words for John aren’t on this phone yet.').first.wait_for(); g.unroute('**/data/ilx/*'); btn(g, 'Try again').first.click(); g.wait_for_selector('[data-w]')
+    btn(g, re.compile('^Right version')).click(); g.locator('dialog').get_by_role('button', name=re.compile('^WEB')).click(); g.get_by_text(re.compile('World English Bible for John .* isn’t on this phone yet')).first.wait_for(); assert g.locator('#v999-16').inner_text().count('God'); g.unroute('**/data/web/*'); btn(g, 'Try again').first.click(); g.locator('#v999-16', has_text='one and only').locator('span').first.wait_for(); c.close(); print('ok failed files')
+
+    # --- everyone: axe, on a phone and wide
+    for th in ('eink', 'dark'):
+        for size in ((390, 844), (1280, 800)):
+            for at, b2, x in ((('John', 3, 16), 'KJV', {'hl': HL}), (('Daniel', 2, 4), 'GRK', {'il': {'gr': True}}), (('Daniel', 2, 4), 'GRK', {'il': {'gr': True, 'side': True}})):
+                c, g = start(at, 'BSB', b2, x, th, size, bypass_csp=True, reduced_motion='reduce'); g.evaluate(AX)
+                def ax(w): r = g.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200))]))"); assert not r, (th, size, b2, w, r)
+                ax('open'); btn(g, re.compile('^Right version')).click(); g.wait_for_timeout(300); ax('versions'); g.keyboard.press('Escape'); g.wait_for_timeout(300)
+                if size[0] < 999: [(roll(g, 40), g.wait_for_timeout(120)) for _ in range(4)]; g.wait_for_timeout(400); assert g.locator('[data-bars=off]').count(); ax('bars away')
+                c.close()
+    print('ok axe')
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         b = launch(pw); bad = []
         if ONLY in ('', 'pictures'): bad = pictures(b)
+        if ONLY in ('', 'grammar'): grammar(b)
+        if ONLY in ('', 'functions'): functions(b)
         b.close()
     assert not page_errors, page_errors[:3]
     assert not bad, bad

@@ -91,7 +91,7 @@ function SecondSheet({ now, onClose }: { now: string; onClose: () => void }) {
 }
 
 const Down = () => <svg width="16" height="16" className="flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-const VER = 'flex items-center px-[6px] gap-[2px] text-[.875rem] font-bold text-primary active:opacity-70'
+const VER = 'flex text-center items-center px-[6px] gap-[2px] text-[.875rem] font-bold text-primary active:opacity-70'
 function Chip({ on, name, short, say, tap: go }: { on: boolean; name: string; short?: string; say: string; tap: () => void }) {
   return (
     <button type="button" aria-pressed={on} aria-label={`${name}: ${say}`} onClick={go} className={`inline-flex min-h-[44px] min-w-0 flex-auto items-center justify-center gap-[4px] rounded-full border px-[8px] text-[.875rem] leading-[normal] whitespace-nowrap active:opacity-70 [@container(max-width:300px)]:gap-[3px] [@container(max-width:300px)]:px-[5px] [@container(max-width:300px)]:text-[.8125rem] ${on ? ON : OFF}`}>
