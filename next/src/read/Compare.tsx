@@ -104,7 +104,7 @@ const ON = 'border-[color-mix(in_srgb,var(--word)_45%,transparent)] bg-[color-mi
 
 const wide = matchMedia('(min-width:1000px) and (min-height:560px)')
 export default function Compare(p: PaneProps) {
-  const prefs = useStore('prefs'), { ver } = prefs, { ver2, il, par } = useView(), { sel, setSel, bars, top } = p, open = usePeek()
+  const prefs = useStore('prefs'), { ver, par } = prefs, { ver2, il } = useView(), { sel, setSel, bars, top } = p, open = usePeek()
   const [at, setAt] = useState(() => { const q = p.jump?.p ?? get('place'); return chapterAt(q.b, q.c) }), [pick, setPick] = useState<'a' | 'b' | null>(null), [word, setWord] = useState('')
 
   // the version read at the left was chosen at the right too: the two change places

@@ -25,7 +25,7 @@ def pair(b, theme='eink', size=(390, 844), place=('John', 42, 3, 16), live=None,
             g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady')
             g.evaluate("([b, c, v]) => __vbApp.openPassage(b, c, v, { quiet: 1 })", [name, ch, v])
         else:
-            g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', %s); S('vnext-place', { b: %d, c: %d, v: %d }); S('vnext-view', %s); }" % (json.dumps({'theme': theme, **(prefs or {})}), bk, ch, v, json.dumps(view or {})))
+            g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', %s); S('vnext-place', { b: %d, c: %d, v: %d }); S('vnext-view', %s); }" % (json.dumps({'theme': theme, **{k: v for k, v in (view or {}).items() if k in ('sp', 'names', 'pics', 'par')}, **(prefs or {})}), bk, ch, v, json.dumps({k: v for k, v in (view or {}).items() if k not in ('sp', 'names', 'pics', 'par')})))
             g.goto(NEXT + '#read')
         out.append((c, g))
     for _, g in out: settle(g, 4)

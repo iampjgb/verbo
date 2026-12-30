@@ -79,7 +79,7 @@ def functions(b):
     AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
     def fresh(place, theme='eink', view=None, **k):
         c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', reduced_motion='reduce', **k); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)))
-        g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { localStorage.setItem('vnext-place', '%s'); localStorage.setItem('vnext-prefs', '%s'); localStorage.setItem('vnext-view', '%s'); }" % (json.dumps(place), json.dumps({'theme': theme}), json.dumps(view or {})))
+        g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { localStorage.setItem('vnext-place', '%s'); localStorage.setItem('vnext-prefs', '%s'); localStorage.setItem('vnext-view', '%s'); }" % (json.dumps(place), json.dumps({'theme': theme, **{k: v for k, v in (view or {}).items() if k in ('sp', 'names', 'pics', 'par')}}), json.dumps({k: v for k, v in (view or {}).items() if k not in ('sp', 'names', 'pics', 'par')})))
         g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(900); return c, g
     P = lambda g: g.evaluate("JSON.parse(localStorage.getItem('vnext-prefs'))"); V = lambda g: g.evaluate("JSON.parse(localStorage.getItem('vnext-view'))")
     top = "() => { const t = 57; for (const e of document.querySelectorAll('[data-at]')) { const r = e.getBoundingClientRect(); if (r.bottom > t + 2) return [e.id, Math.round(r.top - t)]; } }"
@@ -96,7 +96,7 @@ def functions(b):
     d = g.locator('dialog'); d.get_by_role('button', name='Larger text', exact=True).click(); assert P(g)['fs'] == 19 and css('section[data-ch]', 'fontSize') == '19px'
     d.get_by_role('slider', name='Text size', exact=True).press('ArrowRight'); assert P(g)['fs'] == 20; d.get_by_role('button', name='Reset text size to 18').click(); assert P(g)['fs'] == 18
     d.get_by_role('button', name='Lora', exact=True).click(); assert P(g)['font'] == 'Lora' and css('section[data-ch]', 'fontFamily').startswith('Lora')
-    d.get_by_role('button', name='Airy', exact=True).click(); assert V(g)['sp'] == 'airy' and css('section[data-ch]', 'lineHeight') == '35.1px'
+    d.get_by_role('button', name='Airy', exact=True).click(); assert P(g)['sp'] == 'airy' and css('section[data-ch]', 'lineHeight') == '35.1px'
     d.get_by_role('button', name='Larger app text', exact=True).click(); assert P(g)['ts'] == 1.15; d.get_by_role('button', name='Reset app text to 100%').click(); assert P(g)['ts'] == 1
     assert not d.get_by_role('switch', name='Words of Jesus in red').count(), 'Paper has no red'; d.get_by_role('button', name='White', exact=True).click(); assert P(g)['theme'] == 'white'
     red = lambda: css('#v999-16', 'color'); was = red(); d.get_by_role('switch', name='Words of Jesus in red').click(); assert red() != was and not P(g)['red']; d.get_by_role('switch', name='Words of Jesus in red').click()
@@ -124,7 +124,7 @@ def functions(b):
     # switched off: no names, pictures or parallels
     c, g = fresh({'b': 39, 'c': 3, 'v': 1}, view={'names': False, 'pics': False, 'par': False}); g.wait_for_timeout(1500); assert not g.locator('.pic').count() and not g.get_by_role('button', name=re.compile('^(Also in|Parallels)')).count() and not g.evaluate("CSS.highlights.get('vnext-ent')?.size || 0")
     options(g); g.locator('dialog button', has_text='Text and display').click()
-    for n in ('Pictures while reading', 'Name links', 'Parallel passages'): g.get_by_role('switch', name=n).click()
+    g.get_by_role('switch', name='Pictures while reading').click(); g.evaluate("() => { const p = JSON.parse(localStorage.getItem('vnext-prefs')); localStorage.setItem('vnext-prefs', JSON.stringify({ ...p, names: true, par: true })); dispatchEvent(new StorageEvent('storage', { key: 'vnext-prefs' })); }") # these two are switched in Settings
     g.keyboard.press('Escape'); g.locator('.pic').first.wait_for(); g.get_by_role('button', name=re.compile('^Also in')).first.wait_for(); g.wait_for_function("CSS.highlights.get('vnext-ent')?.size > 3"); c.close(); print('ok parallels, pictures, about, switches')
     # what arrives late doesn't move the words being read
     c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); g = c.new_page(); g.add_init_script("if (!localStorage.getItem('vnext-place')) localStorage.setItem('vnext-place', '{\"b\":39,\"c\":14,\"v\":20}')")

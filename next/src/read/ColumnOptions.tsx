@@ -1,36 +1,21 @@
 import type { CSSProperties } from 'react'
 import { useStore } from '../lib/store'
+import { FONTS } from './Chapter'
 import './columns.css'
 import { setView, useView, type View } from './view'
 
 // Two columns keeps its own text size and font, so the usual reading page stays as it is
-export const COLUMN_FONTS: Record<string, string> = {
-  Literata: 'Literata,Georgia,serif', Lora: 'Lora,Georgia,serif', 'Source Serif': "'Source Serif 4',Georgia,serif", Garamond: "'EB Garamond',Georgia,serif", Merriweather: 'Merriweather,Georgia,serif',
-  Gentium: "'Gentium Book Plus',Georgia,serif", Atkinson: "'Atkinson Hyperlegible',Inter,sans-serif", Dyslexic: "OpenDyslexic,'Atkinson Hyperlegible',sans-serif", Classic: "'STIX Two Text','Times New Roman',serif", Narrow: "'Verbo Narrow',Georgia,serif",
-}
+export const COLUMN_FONTS = FONTS
 const MIN = 11, MAX = 24, USUAL = 15
-const LINE: Record<string, number> = { compact: 1.36, comfortable: 1.48, airy: 1.64 } // by the line spacing of the reader (sp in view.ts); without it, comfortable
-export function columnText(v: View & { sp?: string }) { // L: the height of a line in whole px, so that a page can hold a whole number of them
+const LINE: Record<string, number> = { compact: 1.36, comfortable: 1.48, airy: 1.64 } // by the line spacing of the reader (prefs.sp)
+export function columnText(v: View, sp: string) { // L: the height of a line in whole px, so that a page can hold a whole number of them
   const fs = v.c2fs && v.c2fs >= MIN && v.c2fs <= MAX ? Math.round(v.c2fs) : USUAL
-  return { fs, font: v.c2font && COLUMN_FONTS[v.c2font] ? v.c2font : 'Narrow', L: Math.round(fs * (LINE[v.sp ?? ''] ?? LINE.comfortable)) }
-}
-
-// On or off. Two columns belongs to the single layout
-export function ColumnSwitch() {
-  const v = useView(), on = v.col2 && v.layout === 'single'
-  return (
-    <div className="flex min-h-[52px] w-full items-center justify-between gap-[14px] px-[20px] py-[10px] text-[1rem] leading-[normal]">
-      <span>Two columns<small className="mt-[2px] block text-[.8125rem] text-muted">Like a printed Bible</small></span>
-      <button type="button" role="switch" aria-label="Two columns" aria-checked={on} onClick={() => setView({ col2: !on, layout: 'single' })} className={`relative h-[26px] w-[46px] flex-none rounded-[13px] after:absolute after:-inset-x-[4px] after:-inset-y-[10px] ${on ? 'bg-primary' : 'bg-line'}`}>
-        <span className={`absolute top-[2px] h-[22px] w-[22px] rounded-[11px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.3)] transition-[left] duration-160 ${on ? 'left-[22px]' : 'left-[2px]'}`} />
-      </button>
-    </div>
-  )
+  return { fs, font: v.c2font && COLUMN_FONTS[v.c2font] ? v.c2font : 'Narrow', L: Math.round(fs * (LINE[sp] ?? LINE.comfortable)) }
 }
 
 // Size and font of the text in two columns, for the Text and display sheet while two columns is on. It brings its own side space of 20 px
 export function ColumnOptions() {
-  const { fs, font } = columnText(useView()), { ts } = useStore('prefs'), size = (n: number) => setView({ c2fs: Math.max(MIN, Math.min(MAX, n)) })
+  const { ts, sp } = useStore('prefs'), { fs, font } = columnText(useView(), sp), size = (n: number) => setView({ c2fs: Math.max(MIN, Math.min(MAX, n)) })
   const step = 'relative min-h-[44px] min-w-[32px] text-center font-serif leading-[normal] font-semibold after:absolute after:-inset-[6px]'
   return (
     <div className="leading-[normal]">

@@ -3,7 +3,6 @@ import { BOOKS, CHAPTERS, bookName, headFile, type Heads } from '../lib/bible'
 import { isBad, useData } from '../lib/data'
 import { push } from '../lib/nav'
 import { useStore } from '../lib/store'
-import { useView } from './view'
 
 // What stands between the verses besides the Bible's own words: headings, "Also in" lines, pictures and the row about the book.
 // Only this small part is in the start of the app. The rest (extras.load.ts, names, the large picture) comes once the first text is on the screen
@@ -33,7 +32,7 @@ export function useHeads(i: number, ver: string): { at: Record<number, Head>; ta
 
 // the parallel passages and pictures of a chapter; empty until they have loaded, and where they are switched off
 export function useExtras(i: number, ver: string, heads: Record<number, Head>): Extras {
-  const { b, c } = CHAPTERS[i], M = useLate(), { par, pics } = useView()
+  const { b, c } = CHAPTERS[i], M = useLate(), { par, pics } = useStore('prefs')
   const pf = M && par ? M.parFile(b) : null, P = useData<never>(pf), S = useData<never>(M && pics ? 'scene/scenes5.json' : null), B = useData<Heads>(M && pics ? 'heads.json' : null)
   return useMemo(() => M ? M.between(b, c, ver, heads, pf ? P : undefined, pics ? S : undefined, B) : NONE, [M, b, c, ver, heads, pf, P, pics, S, B])
 }

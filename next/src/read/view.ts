@@ -1,19 +1,17 @@
 import { useSyncExternalStore } from 'react'
 import { small } from '../lib/store'
 
-// How the reader is laid out, and what is shown between the lines. Kept as vnext-view, beside prefs.
+// How the reader is laid out, kept as vnext-view. The font, the line spacing (sp), name links, pictures and parallels are in prefs, because Settings changes them too
 export type Layout = 'single' | 'compare' | 'split'
 export type View = {
   layout: Layout; col2: boolean // two columns, only with single
   ver2: string // the second Bible of Compare, or GRK for word by word
   il: { tr: boolean; me: boolean; gr: boolean; side: boolean } // word by word: transliteration, meaning, grammar, side by side
   res: string; h: number; w: number // Split: what is below, its part of the height, and of the width on wide screens
-  names: boolean; pics: boolean; par: boolean // name links, pictures beside headings, parallel passages
-  sp?: 'compact' | 'comfortable' | 'airy' // line spacing; without it, comfortable
   link: boolean; tuck: boolean // Split: the two panes scroll together; the lower one is tucked away
   c2fs?: number; c2font?: string // two columns: its own text size and font (ColumnOptions.tsx)
 }
-const first: View = { layout: 'single', col2: false, ver2: 'KJV', il: { tr: true, me: true, gr: false, side: false }, res: 'comm', h: .5, w: .5, names: true, pics: true, par: true, link: true, tuck: false }
+const first: View = { layout: 'single', col2: false, ver2: 'KJV', il: { tr: true, me: true, gr: false, side: false }, res: 'comm', h: .5, w: .5, link: true, tuck: false }
 let now: View | null = null
 const subs = new Set<() => void>()
 export function view(): View {

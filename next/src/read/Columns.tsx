@@ -20,7 +20,7 @@ type Aim = { i: number; v: number | 'end' } // where a chapter opens
 type Held = { i: number; v: number; p: number; sig: string } // the place being read: it survives another size, font, width or Bible
 
 export default function Columns(p: PaneProps) {
-  const { ver } = useStore('prefs'), { fs, font, L } = columnText(useView()), { jump, sel, setSel, setBars, cur, top } = p
+  const { ver, sp } = useStore('prefs'), { fs, font, L } = columnText(useView(), sp), { jump, sel, setSel, setBars, cur, top } = p
   const [at, setAt] = useState(() => { const q = get('place'); return chapterAt(q.b, q.c) }), [flash, setFlash] = useState(0), [lift, setLift] = useState(0)
   const { b, c } = CHAPTERS[at], file = textFile(ver, b), A = useData<Text>(file)?.[c], name = `${bookName(b, ver)} ${c}`
   const said = useAudio(s => s.playing && s.b === b && s.c === c ? s.v : 0), voice = useAudio(s => s.playing ? chapterAt(s.b, s.c) : -1)

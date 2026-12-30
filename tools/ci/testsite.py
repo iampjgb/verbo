@@ -49,7 +49,7 @@ Page.wait_for_function=_wait_for_function
 # VERBO_TEST_ENGINE=webkit runs the same tests in Safari's engine. Each test gets a browser of its own with a real profile, because a private window there can't keep files
 WEBKIT=os.environ.get('VERBO_TEST_ENGINE')=='webkit'
 # what that engine reports when a page closes while something is still being read: it says nothing about the app
-def noise(e): return WEBKIT and any(k in str(e) for k in('due to access control checks','Context is stopped'))
+def noise(e): return WEBKIT and any(k in str(e) for k in('due to access control checks','Context is stopped','ResizeObserver loop'))
 # the engine on Linux can't make touches; an iPhone can
 TOUCH="try{new Touch({identifier:1,target:document})}catch(e){window.Touch=function(o){Object.assign(this,o)};window.TouchEvent=function(t,o){const e=new Event(t,o);for(const k of['touches','targetTouches','changedTouches'])e[k]=(o&&o[k])||[];return e}}"
 class Safari:
@@ -61,7 +61,7 @@ class Safari:
  def close(self): [d.cleanup() for d in self.dirs]
 def launch(pw):
  if WEBKIT: return Safari(pw)
- b=pw.chromium.launch(executable_path=os.environ.get('VERBO_TEST_CHROMIUM') or None)
+ b=pw.chromium.launch(executable_path=os.environ.get('VERBO_TEST_CHROMIUM') or None,args=os.environ.get('VERBO_TEST_ARGS','').split())
  # Every page in this run reports anything the content security policy stops: the app's own work must never be stopped.
  _ctx=b.new_context
  def _new_context(*a,**k):

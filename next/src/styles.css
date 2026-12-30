@@ -4,12 +4,24 @@
   --color-*: initial;
   --color-bg: var(--bg); --color-surface: var(--surface); --color-ink: var(--ink); --color-ink2: var(--ink2); --color-muted: var(--muted);
   --color-line: var(--line); --color-control: var(--control); --color-chip: var(--chip); --color-primary: var(--primary); --color-on-primary: var(--on-primary);
-  --color-accent: var(--accent); --color-tint: var(--tint); --color-ok: var(--ok); --color-ok-tint: var(--ok-tint); --color-ref: var(--ref); --color-red: var(--red);
+  --color-accent: var(--accent); --color-tint: var(--tint); --color-ok: var(--ok); --color-ok-tint: var(--ok-tint); --color-ref: var(--ref); --color-link: var(--link); --color-raised: var(--raised); --color-warn: var(--warn); --color-danger: var(--danger); --color-ent: var(--ent); --color-red: var(--red);
   --color-bar: var(--bar); --color-on-bar: var(--on-bar); --color-white: #fff; --color-transparent: transparent; --color-current: currentColor;
   --font-sans: Inter, system-ui, sans-serif; --font-serif: Literata, Georgia, serif;
   --shadow-1: var(--sh1); --shadow-2: var(--sh2); --shadow-3: var(--sh3); --shadow-p: var(--shp);
   --ease-out: cubic-bezier(.32, .72, 0, 1);
 }
+/* the live app's sizes of the app's text, and its wide layouts: with room at both sides, with a rail, and a phone on its side */
+@custom-variant tl (html[data-ts=l] &);
+@custom-variant txl (html[data-ts=xl] &);
+@custom-variant tm (html[data-ts=m] &);
+@custom-variant ink (html[data-theme=eink] &);
+@custom-variant wm (@media (min-width: 640px) and (min-height: 760px));
+@custom-variant wl (@media (min-width: 1000px) and (min-height: 560px));
+@custom-variant ls (@media (min-width: 560px) and (max-height: 559.98px));
+/* the thin line between two rows, one dot high, drawn in the background: no element has a border on one side only (tests/stripes.py) */
+@utility line-t { background-image: linear-gradient(var(--lc, var(--line)), var(--lc, var(--line))); background-size: 100% 1px; background-repeat: no-repeat }
+@utility line-b { background-image: linear-gradient(var(--line), var(--line)); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat }
+@utility line-l { background-image: linear-gradient(var(--line), var(--line)); background-size: 1px 100%; background-repeat: no-repeat }
 @layer base {
   html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none }
   html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
@@ -22,6 +34,16 @@
 @utility card { background: var(--surface); border-radius: 16px; box-shadow: var(--sh1) }
 @utility btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: .9375rem }
 @utility icb { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: none }
+
+/* a slider, and the arrows of a list to choose from (the menu) */
+@utility slide {
+  -webkit-appearance: none; appearance: none; height: 44px; background: transparent; margin: 0;
+  &::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary) var(--p, 30%), var(--line) var(--p, 30%)) }
+  &::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--sh1); margin-top: -12px }
+  &::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line) } &::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--primary) }
+  &::-moz-range-thumb { width: 24px; height: 24px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--sh1) }
+}
+@utility arrows { padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-size: 6px 6px; background-position: right 19px top 50%, right 13px top 50%; background-repeat: no-repeat }
 
 /* the Bible text */
 .verse { padding: 3px 6px; margin: 0 -6px; border-radius: 6px }
@@ -85,5 +107,12 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .38); animation: fade .24s }
 dialog.sheet.out { transform: translateY(100%); transition: transform .24s cubic-bezier(.32, .72, 0, 1) }
 dialog.sheet.out::backdrop { opacity: 0; transition: opacity .24s }
 @keyframes up { from { transform: translateY(100%) } }
+@keyframes right { from { transform: translateX(104%) } }
+@keyframes left { from { transform: translateX(-100%) } }
+@keyframes lift { from { transform: translateY(48px); opacity: .3 } }
 @keyframes fade { from { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; transition: none !important } }
+
+/* Brightness (Settings): the layer that darkens the page lies under the browser's own drawers, so these darken themselves */
+html[data-dim] dialog { filter: brightness(var(--vdim, 1)) }
+.secret-type { -webkit-text-security: disc }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import app from '../gen/app.json'
 import type { Go } from '../App'
 import { BOOKS, CHAPTERS, LANG, VERSIONS, bookName, quote, readRef, refKey, textFile, verses, xrefFile, type Text, type Xref } from '../lib/bible'
@@ -14,6 +14,7 @@ import { FONTS } from './Chapter'
 import { Low } from './low'
 import { setView, useView, type Layout } from './view'
 
+const ColumnOptions = lazy(() => import('./ColumnOptions').then(m => ({ default: m.ColumnOptions })))
 const set = (x: Partial<Prefs>) => put('prefs', { ...get('prefs'), ...x })
 const COLORS = ['gold', 'green', 'blue', 'pink', 'purple']
 
@@ -87,7 +88,7 @@ const LAYOUTS: [Layout | 'margins', string, ReactNode][] = [
 ]
 const Svg = ({ children, w = 2 }: { children: ReactNode; w?: number }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 const Way = ({ icon, name, note, go }: { icon: ReactNode; name: string; note: string; go: () => void }) => (
-  <button type="button" onClick={go} className="flex min-h-[60px] w-full items-center gap-[12px] border-t border-[color-mix(in_srgb,var(--ink)_8%,transparent)] px-[20px] py-[8px] text-left active:opacity-70">
+  <button type="button" onClick={go} className="flex min-h-[60px] w-full items-center gap-[12px] line-t [--lc:color-mix(in_srgb,var(--ink)_8%,transparent)] px-[20px] py-[8px] text-left active:opacity-70">
     <span className="flex w-[28px] justify-center font-serif text-[1.0625rem] font-semibold">{icon}</span>
     <span className="flex flex-1 flex-col"><span className="text-[.9375rem] font-semibold">{name}</span><span className="text-[max(11px,.78125rem)] text-muted">{note}</span></span>
   </button>
@@ -116,7 +117,7 @@ const Top = ({ name, now, reset, label }: { name: string; now: string | number; 
 // the books of the Library open it from their own Reading options, without the choices that are only for the Bible
 export const OptionsSheet = ({ onClose }: { onClose: () => void }) => <DisplaySheet book onClose={onClose} />
 export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () => void }) {
-  const p = useStore('prefs'), v = useView(), sp = v.sp ?? 'comfortable', k = SIZES.reduce((a, x, i) => Math.abs(x - p.ts) < Math.abs(SIZES[a] - p.ts) ? i : a, 0)
+  const p = useStore('prefs'), v = useView(), two = !book && v.col2 && v.layout === 'single', sp = p.sp, k = SIZES.reduce((a, x, i) => Math.abs(x - p.ts) < Math.abs(SIZES[a] - p.ts) ? i : a, 0)
   const app = (i: number) => set({ ts: SIZES[Math.max(0, Math.min(6, i))] }), fs = (n: number) => set({ fs: Math.max(14, Math.min(28, n)) })
   return (
     <Low name="Text and display" onClose={onClose}>
@@ -126,7 +127,8 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
         <div className="flex items-center gap-[12px]"><button type="button" aria-label="Smaller app text" onClick={() => app(k - 1)} className={`${AB} text-[14px]`}>A</button><Slide name="App text size" min={0} max={6} now={k} on={app} text={`${Math.round(p.ts * 100)}%`} /><button type="button" aria-label="Larger app text" onClick={() => app(k + 1)} className={`${AB} text-[26px]`}>A</button></div>
         <p className="text-[.8125rem] leading-[1.45] text-muted">Menus, lists, cards, dictionaries and commentaries.</p>
       </section>
-      {/* with two columns, ColumnOptions.tsx belongs here in place of the size and the font: that page keeps its own */}
+      {/* two columns has a size and a font of its own */}
+      {two ? <Suspense><ColumnOptions /></Suspense> : <>
       <section className="flex flex-col gap-[10px] px-[20px] pt-[16px]">
         <Top name="Bible text" now={p.fs} reset={() => fs(18)} label="Reset text size to 18" />
         <div className="rounded-[14px] bg-chip px-[14px] py-[12px] leading-[1.55]" style={{ fontFamily: FONTS[p.font] ?? FONTS.Literata, fontSize: p.fs }}>In the beginning was the Word, and the Word was with God.</div>
@@ -135,18 +137,17 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
       <section className="px-[20px] pt-[14px]"><Lbl className="mb-[8px]">Font</Lbl>
         <div role="group" aria-label="Font" className="grid grid-cols-4 gap-[8px]">{Object.keys(FONTS).map(f => <button key={f} type="button" aria-pressed={p.font === f} onClick={() => set({ font: f })} className={`flex min-w-0 flex-col items-center gap-[3px] rounded-[14px] px-[2px] py-[8px] text-[max(11px,min(.71875rem,16.1px))] font-semibold active:opacity-70 ${p.font === f ? 'bg-primary text-on-primary' : 'bg-chip'}`}><em aria-hidden="true" className="text-[23px] leading-[30px] font-normal not-italic" style={{ fontFamily: FONTS[f] }}>Ag</em><span>{f}</span></button>)}</div>
       </section>
+      </>}
       <section className="flex flex-col gap-[10px] pt-[16px]"><Lbl className="px-[20px]">Line spacing</Lbl>
-        <div role="group" aria-label="Line spacing" className="flex gap-[8px] overflow-x-auto overflow-y-hidden px-[20px] py-[2px] [scrollbar-width:none]">{([['compact', 'Compact'], ['comfortable', 'Comfortable'], ['airy', 'Airy']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={sp === k} onClick={() => setView({ sp: k })} className={`min-h-[44px] flex-none rounded-full border px-[16px] text-[.875rem] whitespace-nowrap active:opacity-70 ${sp === k ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium text-ink2'}`}>{t}</button>)}</div>
+        <div role="group" aria-label="Line spacing" className="flex gap-[8px] overflow-x-auto overflow-y-hidden px-[20px] py-[2px] [scrollbar-width:none]">{([['compact', 'Compact'], ['comfortable', 'Comfortable'], ['airy', 'Airy']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={sp === k} onClick={() => set({ sp: k })} className={`min-h-[44px] flex-none rounded-full border px-[16px] text-[.875rem] whitespace-nowrap active:opacity-70 ${sp === k ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium text-ink2'}`}>{t}</button>)}</div>
       </section>
       {!book && <><section className="pt-[12px]">
         <Sw name="Verse numbers" on={p.nums} flip={() => set({ nums: !p.nums })} />
         {p.theme !== 'eink' && <Sw name="Words of Jesus in red" on={p.red} flip={() => set({ red: !p.red })} />}
         <Sw name="Cross-reference markers" on={p.letters} flip={() => set({ letters: !p.letters })} />
-        <Sw name="Pictures while reading" on={v.pics} flip={() => setView({ pics: !v.pics })} />
+        <Sw name="Pictures while reading" on={p.pics} flip={() => set({ pics: !p.pics })} />
         <Sw name="Margin pencils" on={false} flip={noMargins} />
-      </section>
-      {/* the live app keeps these two in Settings, under Basic or Pro. They stand here until that page is in the trial */}
-      <section data-extra><Sw name="Name links" note="People and places you can tap" on={v.names} flip={() => setView({ names: !v.names })} /><Sw name="Parallel passages" note="Also in Mark and Luke" on={v.par} flip={() => setView({ par: !v.par })} /></section></>}
+      </section></>}
     </Low>
   )
 }

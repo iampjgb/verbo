@@ -25,7 +25,7 @@ function db() {
   })
 }
 // everything inside one step: all of it is saved, or nothing
-async function step<T>(mode: IDBTransactionMode, f: (t: IDBTransaction, give: (v: T) => void) => void): Promise<T> {
+export async function step<T>(mode: IDBTransactionMode, f: (t: IDBTransaction, give: (v: T) => void) => void): Promise<T> {
   const t = (await db()).transaction(['notes', 'files', 'meta'], mode)
   return new Promise((ok, no) => { let v: T; t.oncomplete = () => ok(v); t.onabort = t.onerror = () => no(t.error); try { f(t, x => { v = x }) } catch (e) { t.abort(); no(e) } })
 }
@@ -56,7 +56,9 @@ export function useNotes(): { rows: Row[] | null; failed: boolean } {
   return { rows: r === 'x' ? null : r as Row[] | null, failed }
 }
 
+export const readLib = () => step<Lib>('readonly', (t, give) => { t.objectStore('meta').get('lib').onsuccess = e => give({ folders: [], tpls: [], prefs: null, ...(e.target as IDBRequest<Lib | undefined>).result }) })
 export const useLib = () => { useNotes(); return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, () => lib) }
+export const watch = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const allRows = () => rows ?? []
 
 const DR = 'vnext-draft-'
@@ -122,7 +124,7 @@ export async function move(ids: string[], to: string | null) {
 }
 export async function folders(f: (l: Folder[]) => Folder[]) { await setLib(x => ({ ...x, folders: f(x.folders) })); tell(); said() }
 export const file = async (id: string): Promise<Stored | undefined> => whole(held.get(id) ?? await step<Stored | Raw | undefined>('readonly', (t, give) => { const q = t.objectStore('files').get(id); q.onsuccess = () => give(q.result) }))
-export const wipe = () => new Promise<void>(ok => { void opening?.then(d => d.close()); opening = null; for (const k of Object.keys(localStorage)) if (k.startsWith(DR)) localStorage.removeItem(k); const r = indexedDB.deleteDatabase(DB); r.onsuccess = r.onerror = r.onblocked = () => ok() })
+export const wipe = () => new Promise<void>(ok => { void opening?.then(d => d.close()); opening = null; for (const k of Object.keys(localStorage)) if (k.startsWith(DR)) localStorage.removeItem(k); const r = indexedDB.deleteDatabase(DB); r.onsuccess = r.onerror = r.onblocked = () => { const k = indexedDB.deleteDatabase('vnext-keep'); k.onsuccess = k.onerror = k.onblocked = () => ok() } }) // and the copies kept before a carry (live.ts)
 
 async function same(a: Stored | undefined, b: Stored): Promise<boolean> {
   if (!a) return false; if (!(a instanceof Blob) || !(b instanceof Blob)) return !(a instanceof Blob) && !(b instanceof Blob) && JSON.stringify(a) === JSON.stringify(b)
@@ -186,3 +188,17 @@ export function finish(n: Note, title: string, html: string, now = Date.now()): 
   return { ...n, title: t || (isDev(n) && n.ref && n.ref !== 'No passage' ? n.ref : '') || body.split('\n')[0].slice(0, 60) || says(html).slice(0, 60) || (/\bnink\b/.test(html) ? 'Handwritten note' : 'Untitled note'), autoTitle: !t, html, body, when: 'Just now', updatedAt: Math.max(now, (n.updatedAt ?? 0) + 1), createdAt: n.createdAt || now }
 }
 export const blank = (title: string, html: string, quote?: string) => !quote && !title.trim() && !text(html) && !/<(hr|figure|img|svg)/i.test(html)
+
+// the whole of the trial's notes as they are, and putting them back exactly so (src/notes/live.ts keeps one before a carry)
+export const snap = () => step<{ rows: Row[]; lib: Lib }>('readonly', (t, give) => { const q = t.objectStore('notes').getAll(), m = t.objectStore('meta').get('lib'); m.onsuccess = () => give({ rows: q.result as Row[], lib: { folders: [], tpls: [], prefs: null, ...m.result } }) })
+export async function unsnap(s: { rows: Row[]; lib: Lib }) {
+  await step<void>('readwrite', t => { const n = t.objectStore('notes'); n.clear(); for (const r of s.rows) n.put(r); t.objectStore('meta').put(s.lib, 'lib') })
+  await load(); said()
+}
+// A file from another database, copied here as new bytes, one at a time, when nothing is here under its name yet.
+// Chrome can't always read a big file again that was stored straight from one database into another
+export async function adopt(id: string, b: Blob) {
+  if (await step<boolean>('readonly', (t, give) => { const q = t.objectStore('files').getKey(id); q.onsuccess = () => give(q.result !== undefined) })) return
+  const x = new File([await b.arrayBuffer()], (b as File).name || 'file', { type: b.type })
+  await step<void>('readwrite', t => { const s = t.objectStore('files'), q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(x, id) } })
+}
