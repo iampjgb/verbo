@@ -10,8 +10,9 @@ def two(b, **k):
     cs = pair(b, live={**OFF, **k.pop('live', {})}, view={'col2': True, **k.pop('view', {})}, **k); A = cs[0][1]
     # v3 opens at the asked verse, and its tips at the bottom (offline copy, hold Journal) are hidden
     name, _, ch, v = k['place']; A.add_style_tag(content='.vb [role=status], .xbchip, .updbar { visibility: hidden !important }')
-    A.evaluate("([b, c, v]) => { __vbApp._rdJump = { key: b + c, v }; }", [name, ch, v]); A.evaluate("() => { __vbApp.c2Set({ col2: true, layout: 'single' }); __vbApp.toast = () => {}; __vbApp.setState({ toast: null }); }"); settle(A, 3); A.evaluate("() => { const s = __vbApp.tcEl(); __vbApp.tcSet(s, s._p); }") # v3 may have written the verses in the running head before its font was there
+    A.evaluate("([b, c, v]) => { __vbApp._rdJump = { key: b + c, v }; }", [name, ch, v]); A.evaluate("() => { __vbApp.c2Set({ col2: true, layout: 'single' }); __vbApp.toast = () => {}; __vbApp.setState({ toast: null }); }"); settle(A, 3); A.evaluate(LABEL)
     settle(cs[1][1]); return cs
+LABEL = "() => { const s = __vbApp.tcEl(); __vbApp.tcSet(s, s._p); }" # v3 may have written the verses in the running head before its font was there, and leaves them so
 RANGE = "document.querySelector('[data-range]').textContent"; HEAD = "document.querySelector('[data-bars] button').getAttribute('aria-label').replace(', go to a chapter', '')"
 PLACE = "JSON.parse(localStorage['vnext-place'])"
 RECT = "v => { const s = document.querySelector('[data-reader]').getBoundingClientRect(); return [...document.querySelector(`[data-v=\"${v}\"]`).getClientRects()].filter(q => q.right > s.left + 2 && q.left < s.right - 2).map(q => [q.left, q.top, q.right, q.bottom]); }"
@@ -49,7 +50,7 @@ with sync_playwright() as pw:
         B.evaluate("() => { localStorage['vnext-hl'] = JSON.stringify({ 'Matthew 5:3': 'gold', 'Matthew 5:4': 'blue', 'Matthew 5:5': 'green' }); dispatchEvent(new StorageEvent('storage', { key: 'vnext-hl' })); }"); settle(B)
         same('highlights', A, B, PHONE)
         for font, fs in (('Classic', 15), ('Narrow', 11), ('Classic', 24), ('Garamond', 18), ('Literata', 13)):
-            A.evaluate("([font, fs]) => __vbApp.c2Set({ c2font: font, c2fs: fs })", [font, fs]); settle(A, 2)
+            A.evaluate("([font, fs]) => __vbApp.c2Set({ c2font: font, c2fs: fs })", [font, fs]); settle(A, 2); A.evaluate(LABEL)
             B.evaluate("x => { localStorage['vnext-view'] = JSON.stringify({ ...JSON.parse(localStorage['vnext-view']), ...x }); dispatchEvent(new StorageEvent('storage', { key: 'vnext-view' })); }", {'c2font': font, 'c2fs': fs}); settle(B, 2); same(f'font-{font}-{fs}', A, B, PHONE)
         c1.close(); c2.close()
         (c1, A), (c2, B) = two(b, place=('John', 42, 3, 1), live={'ver': 'ASD'}, prefs={'ver': 'ASD'})
