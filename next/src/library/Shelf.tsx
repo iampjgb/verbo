@@ -1,22 +1,27 @@
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import type { Go } from '../App'
 import { VERSIONS, bookName } from '../lib/bible'
-import { push } from '../lib/nav'
+import { menu, push } from '../lib/nav'
 import { get, put, useStore } from '../lib/store'
-import { Icon } from '../ui/Icon'
-import { Sheet } from '../ui/Sheet'
+import { New } from '../home/New'
+import { Low } from '../read/low'
 import { AddSheet, Adding, OwnCover, OwnSheet } from '../books/parts'
 import { useBooks, type Book } from '../books/db'
+import { toast } from '../ui/toast'
 import { MenuButton } from '../menu/Button'
 import { PRE } from './Classic'
 import { Source } from './Commentary'
 import gen from './gen.json'
-import { Chips, Cover, Find, Glyph, Row, useKept, useScroll } from './parts'
+import { Badge, RowSave, SaveLine, useKeeps } from './kept'
+import { useRead } from './last'
+import { MyNotes, MyStudy } from './MyStudy'
+import { Chips, Cover, Glyph, Row, useKept, useScroll } from './parts'
+import { Tiles, isTile, tilesFor } from './Tiles'
 
 type Lib = { id: string; title: string; type: string; sub: string; desc: string; cv?: string; kw?: string; init?: string; own?: Book }
 const PAGE: Record<string, string> = { strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm' }
 const COMM = new Set(gen.comms.map(c => c.id)), BIBLE = new Set(VERSIONS.map(v => v[0].toLowerCase()))
-const ALL: Lib[] = [...(gen.lib as Lib[]).filter(l => BIBLE.has(l.id) || COMM.has(l.id) || PAGE[l.id]), ...PRE.map(p => ({ id: p.id, title: p.title, type: 'Classics', sub: `Classic · ${p.author}`, desc: p.desc, kw: p.author }))]
+const ALL: Lib[] = [...(gen.lib as Lib[]).filter(l => BIBLE.has(l.id) || COMM.has(l.id) || PAGE[l.id]), ...PRE.map(p => ({ id: p.id, title: p.title, type: 'Classics', init: p.title.slice(0, 2), sub: p.author, desc: p.desc, kw: p.author }))]
 const TOOLS: [string, string, string, string, string][] = [
   ['Bible dictionary', 'Three dictionaries, A to Z', 'dict', 'library/dict/ty', 'tyndale easton smith people places words'], ['Greek and Hebrew', 'Every word, with its meaning', 'aa', 'library/words', 'strongs strong’s lexicon dictionary aramaic'],
   ['Topics', 'Nave’s, A to Z', 'tag', 'library/topics', 'naves topical people places'], ['Maps and journeys', '23 maps, 66 journeys', 'map', 'library/maps', 'atlas places routes paul exodus abraham'], ['About the books', 'Author, date and message', 'intro', 'library/intro', 'introduction introductions bible books'],
@@ -24,56 +29,73 @@ const TOOLS: [string, string, string, string, string][] = [
 // what the real Verbo has and the trial doesn't, so nobody looks for it in vain
 const NOT = [...(gen.lib as Lib[]).filter(l => !ALL.some(x => x.id === l.id)).map(l => l.title), 'People and places', 'Events', 'Things', 'Genealogy', 'Media', 'Concordance', 'Most used words', 'Study charts', 'Hebrew and Greek letters', 'Hebrew calendar', 'Food in the Bible', 'Bible trivia']
 const KINDS = ['Bibles', 'Commentaries', 'Dictionaries', 'Classics', 'Books', 'Documents'] as const, HEAD: Record<string, string> = { Books: 'Your books', Documents: 'Your documents' }
-type Filter = 'All' | 'Study tools' | typeof KINDS[number]
-const FILTERS: Filter[] = ['All', 'Study tools', ...KINDS]
+type Filter = 'All' | 'My study' | 'Tools' | typeof KINDS[number] | 'Saved'
+const FILTERS: Filter[] = ['All', 'My study', 'Tools', ...KINDS, 'Saved']
 const Cov = ({ l, t, short }: { l: Lib; t?: string; short?: string }) => l.own ? <OwnCover b={l.own} /> : <Cover id={l.id} title={t ?? l.title} short={short} />
 const short = (l: Lib) => l.cv ?? l.title
 
+const SEARCH = 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM20 20l-3.500-3.500'
+
 export function Shelf({ go }: { go: Go }) {
-  const shelf = useStore('shelf'), place = useStore('place'), prefs = useStore('prefs'), [q, setQ] = useKept('lib:q', ''), dq = useDeferredValue(q).trim().toLowerCase(), [f, setF] = useKept<Filter>('lib:f', 'All'), [item, setItem] = useState<Lib | null>(null), sc = useScroll('shelf'), { books: mine, failed } = useBooks(), [adding, setAdding] = useState(false)
-  const LIBS = useMemo<Lib[]>(() => [...ALL, ...(mine ?? []).map(b => ({ id: b.id, title: b.title, type: b.kind, sub: b.sub, desc: b.desc, kw: `${b.author} ${b.fname}`, own: b }))], [mine]), byId = (id: string) => LIBS.find(l => l.id === id)
-  const read = useMemo(() => Object.entries(shelf.places).sort((a, b) => b[1].at - a[1].at).flatMap(([k, p]) => { const m = /^cm-([a-z]+)-(\d+)$/.exec(k), l = byId(m ? m[1] : k); return l ? [{ k, p, l, to: m ? `library/cm/${m[1]}/${m[2]}/at` : l.own ? `library/own/${k}` : `library/bk/${k}` }] : [] }), [shelf.places, LIBS])
-  const list = useMemo(() => {
-    const rank = (id: string) => { const i = read.findIndex(r => r.l.id === id); return i < 0 ? 99 : i }, l = LIBS.filter(x => (f === 'All' || x.type === f) && (!dq || `${x.title} ${x.sub} ${x.type} ${x.kw ?? ''}`.toLowerCase().includes(dq)))
+  const shelf = useStore('shelf'), place = useStore('place'), prefs = useStore('prefs'), [q, setQ] = useKept('lib:q', ''), dq = useDeferredValue(q).trim().toLowerCase(), [item, setItem] = useState<Lib | null>(null), sc = useScroll('shelf'), { books: mine, failed } = useBooks(), [adding, setAdding] = useState(false), read = useRead(), kept = useKeeps()
+  const f: Filter = FILTERS.find(x => x === shelf.kind) ?? 'All', keep = (x: Partial<typeof shelf>) => put('shelf', { ...get('shelf'), ...x }), setF = (k: Filter) => { keep({ kind: k }); if (sc.current) sc.current.scrollTop = 0 }
+  const LIBS = useMemo<Lib[]>(() => [...ALL, ...(mine ?? []).map(b => ({ id: b.id, title: b.title, type: b.kind, sub: b.sub, desc: b.desc, kw: `${b.author} ${b.fname}`, own: b }))], [mine]), saved = (l: Lib) => !!l.own || kept(l.id).on
+  const found = useMemo(() => LIBS.filter(x => !dq || `${x.title} ${x.sub} ${x.type} ${x.kw ?? ''}`.toLowerCase().includes(dq)), [LIBS, dq]), list = useMemo(() => {
+    const rank = (id: string) => { const i = read.findIndex(r => r.id === id); return i < 0 ? 99 : i }, l = f === 'My study' || f === 'Tools' ? [] : found.filter(x => f === 'All' || f === 'Saved' || x.type === f)
     return shelf.title ? l.sort((a, b) => a.title.localeCompare(b.title)) : l.sort((a, b) => rank(a.id) - rank(b.id))
-  }, [f, dq, shelf.title, read, LIBS])
-  const tools = f === 'All' || f === 'Study tools' ? TOOLS.filter(t => !dq || `${t[0]} ${t[1]} ${t[4]}`.toLowerCase().includes(dq)) : [], not = dq ? NOT.filter(n => n.toLowerCase().includes(dq)) : []
-  const keep = (x: Partial<typeof shelf>) => put('shelf', { ...get('shelf'), ...x }), shelves = f === 'All' && !dq
+  }, [f, found, shelf.title, read]).filter(l => f !== 'Saved' || saved(l))
+  const tool = f === 'All' || f === 'Tools', study = f === 'All' || f === 'My study', tools = tool ? TOOLS.filter(t => !isTile(t[0]) && (!dq || `${t[0]} ${t[1]} ${t[4]}`.toLowerCase().includes(dq))) : [], tiles = tool ? tilesFor(dq) : [], not = dq && tool ? NOT.filter(n => !isTile(n) && n.toLowerCase().includes(dq)) : [], shelves = f === 'All' && !dq
   const open = (l: Lib) => {
     setItem(null)
-    if (BIBLE.has(l.id)) { put('prefs', { ...get('prefs'), ver: l.id.toUpperCase() }); go(get('place')) } else push(PAGE[l.id] ?? (COMM.has(l.id) ? `library/cm/${l.id}` : `library/bk/${l.id}`))
+    if (BIBLE.has(l.id)) { put('prefs', { ...get('prefs'), ver: l.id.toUpperCase() }); toast(`Reading the ${l.title}`); go(get('place')) } else push(PAGE[l.id] ?? (COMM.has(l.id) ? `library/cm/${l.id}` : `library/bk/${l.id}`))
   }
+  const say = (l: Lib) => l.own || kept(l.id).on ? 'saved on this phone' : kept(l.id).say.toLowerCase()
   const books = (l: Lib[], row = false): ReactNode => shelf.list
-    ? <ul className={row ? '' : 'mt-1'}>{l.map(x => <li key={x.id}><Row t={x.title} s={x.sub} onClick={() => setItem(x)} lead={<span className="w-9 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cov l={x} /></span>} /></li>)}</ul>
-    : <ul className={row ? 'row0 shelf relative -mx-5 flex gap-3.5 overflow-x-auto overflow-y-hidden px-5 pt-1 pb-3.5' : 'mt-3 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]'}>{l.map(x => <li key={x.id} className={row ? 'w-27 flex-none' : ''}><button type="button" onClick={() => setItem(x)} className="block w-full"><Cov l={x} short={short(x)} />{row ? <span className="sr-only">{x.title}, {x.sub}</span> : <><span className="mt-2.5 block text-[.875rem] leading-snug font-semibold">{x.title}</span><span className="block text-[.8125rem] text-muted">{x.sub}</span></>}</button></li>)}</ul>
-  const H = ({ children, n, all }: { children: string; n?: number; all?: () => void }) => <div className="mt-5 flex min-h-11 items-center gap-2"><h2 className="text-[1.0625rem] font-semibold">{children}</h2>{n !== undefined && <span className="text-[.8125rem] text-muted">{n}</span>}{all && <button type="button" onClick={all} aria-label={`See all ${children}`} className="ml-auto min-h-11 px-1 text-[.875rem] font-medium">See all</button>}</div>
+    ? <ul className="-mr-[14px] pb-[6px]">{l.map(x => { const k = kept(x.id), on = saved(x); return <li key={x.id} className="flex items-center"><button type="button" onClick={() => setItem(x)} aria-label={[x.title, x.sub, say(x)].filter(Boolean).join(', ')} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-[14px] py-[10px] pr-[8px] leading-[normal] active:opacity-70"><span className="w-[52px] flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cov l={x} /></span><span className="flex min-w-0 flex-col gap-[2px]"><span className="font-semibold">{x.title}</span><span className="text-[.8125rem] text-muted">{x.sub}</span><span className={`text-[max(11px,.78125rem)] ${on ? 'font-semibold text-ok' : 'text-muted'}`}>{x.own ? 'Saved' : k.say}</span></span></button><RowSave k={x.own ? { ...k, on: true } : k} title={x.title} more={() => setItem(x)} /></li> })}</ul>
+    : <ul className={row ? 'row0 shelf relative -mx-[20px] flex gap-[14px] overflow-x-auto overflow-y-hidden px-[20px] pt-[4px] pb-[14px]' : 'mt-[18px] mb-[28px] grid grid-cols-2 gap-x-[20px] gap-y-[24px] sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]'}>{l.map(x => <li key={x.id} className={row ? 'w-[108px] flex-none' : ''}>
+      <div className="relative"><button type="button" tabIndex={-1} aria-hidden="true" onClick={() => setItem(x)} className="block w-full"><Cov l={x} short={short(x)} /></button>{!x.own && <Badge k={kept(x.id)} title={x.title} shelf={row} />}</div>
+      <button type="button" onClick={() => setItem(x)} className="flex w-full flex-col gap-[3px] pt-[10px] leading-[normal]"><span className={`${row ? 'text-[.84375rem]' : 'text-[.875rem]'} leading-[1.25] font-semibold [overflow-wrap:anywhere]`}>{x.title}</span><span className="text-[max(11px,.78125rem)] text-muted">{x.sub}</span><span className="sr-only">{say(x)}</span></button></li>)}</ul>
+  const H = ({ children }: { children: string }) => <h2 className="mt-[20px] mb-[10px] ml-[4px] text-[1.0625rem] leading-[normal] font-semibold">{children}</h2>, plain = 'relative flex min-h-[44px] items-center gap-[8px] leading-[normal]'
+  const nothing = !list.length && !tools.length && !tiles.length && !not.length && !(study && (!dq || 'my study highlights bookmarks tags memory reading plan notes devotions'.includes(dq)))
   return (<>
     <div ref={sc} className="absolute inset-0 overflow-x-hidden overflow-y-auto">
-      <div className="mx-auto max-w-135 px-5 pb-28 lg:max-w-250">
-        <div className="-mx-2.5 flex pt-[calc(6px+env(safe-area-inset-top))]"><MenuButton /></div>
-        <h1 className="pt-1 pb-3 font-serif text-[1.875rem] leading-tight font-semibold">Library</h1>
-        <div className="sticky top-0 z-5 -mx-5 bg-bg px-5 pt-1 pb-2">
-          <Find q={q} set={setQ} hint="Search your library" />
-          <div className="mt-2 flex items-center gap-2"><div className="min-w-0 flex-1 overflow-hidden px-5 [margin-inline:-20px_0]"><Chips name="Kind" list={FILTERS.filter(x => !HEAD[x] || x === f || mine?.some(b => b.kind === x)).map(x => [x, HEAD[x] ?? x])} now={f} on={setF} /></div>
-            <div role="group" aria-label="View" className="flex flex-none rounded-[14px] bg-chip p-0.5">{([[false, 'grid', 'Cover view'], [true, 'list', 'List view']] as const).map(([v, g, n]) => <button key={g} type="button" aria-label={n} aria-pressed={shelf.list === v} onClick={() => keep({ list: v })} className={`flex h-11 w-11 items-center justify-center rounded-xl ${shelf.list === v ? 'bg-surface shadow-1' : ''}`}><Glyph n={g} size={20} /></button>)}</div></div>
+      <div className="mx-auto max-w-135 px-[20px] pb-[84px] lg:max-w-250">
+        <div className="-mx-[10px] flex pt-[calc(6px+env(safe-area-inset-top))]"><MenuButton /></div>
+        <h1 className="mt-[4px] mb-[8px] font-serif text-[calc(30px*var(--tb))] leading-[normal] font-semibold">Library</h1>
+        <button type="button" onClick={() => menu('offline')} className="-mt-[8px] mb-[2px] inline-flex min-h-[44px] items-center gap-[6px] text-[.84375rem] font-medium active:opacity-70"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.500 4.500 0 0 1-.5 9zM9.500 13l2 2 3.500-3.500" /></svg>{LIBS.filter(saved).length} on this phone</button>
+        <div className="sticky top-0 z-5 -mx-[20px] -mt-[6px] bg-bg px-[16px] pt-[6px] pb-[4px]">
+          <div className="flex min-h-[46px] items-center gap-[8px] rounded-[14px] bg-chip pr-[4px] pl-[12px] has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent"><span className="text-muted"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={SEARCH} /></svg></span>
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label="Search your library" placeholder="Search your library" autoComplete="off" autoCorrect="off" className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[max(16px,1rem)] outline-none placeholder:text-hint [&::-webkit-search-cancel-button]:hidden" />
+            {q && <button type="button" className="icb" aria-label="Clear search" onPointerDown={e => e.preventDefault()} onClick={() => setQ('')}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>}</div>
+          <div className="mt-[10px] flex items-center gap-[8px]"><div className="min-w-0 flex-1 overflow-hidden px-[20px] [margin-inline:-16px_0]"><Chips name="Filter library" list={FILTERS.map(x => [x, x])} now={f} on={setF} /></div>
+            <div role="group" aria-label="View" className="flex flex-none rounded-[12px] bg-chip p-[3px]">{([[false, 'M4.500 3h5A1.500 1.500 0 0 1 11 4.500v5A1.500 1.500 0 0 1 9.500 11h-5A1.500 1.500 0 0 1 3 9.500v-5A1.500 1.500 0 0 1 4.500 3zM14.500 3h5A1.500 1.500 0 0 1 21 4.500v5a1.500 1.500 0 0 1-1.500 1.500h-5A1.500 1.500 0 0 1 13 9.500v-5A1.500 1.500 0 0 1 14.500 3zM4.500 13h5a1.500 1.500 0 0 1 1.500 1.500v5A1.500 1.500 0 0 1 9.500 21h-5A1.500 1.500 0 0 1 3 19.500v-5A1.500 1.500 0 0 1 4.500 13zM14.500 13h5a1.500 1.500 0 0 1 1.500 1.500v5a1.500 1.500 0 0 1-1.500 1.500h-5a1.500 1.500 0 0 1-1.500-1.500v-5a1.500 1.500 0 0 1 1.500-1.500z', 'Cover view'], [true, 'M4 6h16M4 12h16M4 18h16', 'List view']] as const).map(([v, d, n]) => <button key={n} type="button" aria-label={n} aria-pressed={shelf.list === v} onClick={() => keep({ list: v })} className={`relative flex h-[32px] w-[40px] items-center justify-center rounded-[9px] after:absolute after:-inset-x-[2px] after:-inset-y-[6px] after:content-[''] ${shelf.list === v ? 'bg-surface text-primary shadow-[0_1px_3px_rgba(0,0,0,.2)]' : 'text-muted'}`}><svg width="18" height="18" viewBox="0 0 24 24" fill={v ? 'none' : 'currentColor'} stroke={v ? 'currentColor' : 'none'} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg></button>)}</div></div>
         </div>
+        <div className="-mx-[4px]">
         <Adding again={() => setAdding(true)} />
         {failed && <p role="alert" className="card mt-3 p-4 text-[.9375rem]">Your own books couldn’t be opened. Close the trial and open it again.</p>}
-        {shelves && <section aria-label="Continue"><H>Continue</H><div className="card divide-none px-4 py-1 lg:grid lg:grid-cols-2 lg:gap-x-6">
+        {study && <Part name="My study"><MyStudy q={dq} list={shelf.list} /></Part>}
+        {f === 'My study' && !dq && <section aria-label="Continue"><H>Continue reading</H><div className="card divide-none px-4 py-1 lg:grid lg:grid-cols-2 lg:gap-x-6">
           <Row t={`${bookName(place.b, prefs.ver)} ${place.c}`} s={VERSIONS.find(v => v[0] === prefs.ver)?.[1]} onClick={() => go(get('place'))} lead={<span className="w-8 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cover id={prefs.ver.toLowerCase()} title="Bible" /></span>} />
-          {read.slice(0, 3).map(r => <Row key={r.k} t={r.l.title} s={[r.p.n, r.p.p ? `${r.p.p}%` : ''].filter(Boolean).join(' · ')} onClick={() => push(r.to)} lead={<span className="w-8 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cov l={r.l} /></span>} />)}
+          {read.slice(0, 3).map(r => { const l = LIBS.find(x => x.id === r.id); return l && <Row key={r.k} t={r.title} s={r.sub} onClick={() => push(r.to)} lead={<span className="w-8 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cov l={l} /></span>} /> })}
         </div></section>}
-        {!!tools.length && <section aria-label="Study tools"><H>Study tools</H><div className="card grid grid-cols-1 gap-x-3 px-4 py-1.5 min-[360px]:grid-cols-2 lg:grid-cols-4">{tools.map(t => <button key={t[0]} type="button" onClick={() => push(t[3])} className="flex min-h-16 items-center gap-2.5 py-2"><Glyph n={t[2]} /><span className="min-w-0"><span className="block text-[.9375rem] leading-tight font-semibold">{t[0]}</span><span className="block text-[.8125rem] leading-snug text-muted">{t[1]}</span></span></button>)}</div></section>}
-        {f !== 'Study tools' && !!list.length && <div className="mt-5 flex min-h-11 items-center"><h2 className="text-[1.0625rem] font-semibold">{f === 'All' ? 'Books' : HEAD[f] ?? f}</h2><span role="status" className="ml-2 text-[.8125rem] text-muted">{list.length}</span><button type="button" onClick={() => keep({ title: !shelf.title })} aria-label={`Sort: ${shelf.title ? 'Title' : 'Recent'}, change order`} className="ml-auto min-h-11 text-[.8125rem]">Sort: <b className="font-semibold">{shelf.title ? 'Title' : 'Recent'}</b></button></div>}
-        {f !== 'Study tools' && (shelves ? KINDS.filter(k => list.some(x => x.type === k)).map(k => { const l = list.filter(x => x.type === k), h = HEAD[k] ?? k; return <section key={k} aria-label={h}><div className="-mt-3"><H n={l.length} all={() => { if (HEAD[k]) push('library/own'); else { setF(k); sc.current!.scrollTop = 0 } }}>{h}</H></div>{books(l, true)}</section> }) : books(list))}
-        {!!dq && !list.length && !tools.length && !not.length && <p role="status" className="py-6 text-muted">Nothing here matches “{q.trim()}”.</p>}
+        {(f === 'My study' || (f === 'All' && dq.length > 1)) && <MyNotes q={dq} />}
+        {!!tiles.length && <section aria-label="Explore"><H>Explore</H><Tiles tools={TOOLS} q={dq} list={shelf.list} /></section>}
+        {!!tools.length && <section aria-label="Study tools"><H>Look up</H><div className="card grid grid-cols-2 gap-x-[8px] py-[4px] leading-[normal] txl:grid-cols-1 lg:grid-cols-4">{tools.map(t => <button key={t[0]} type="button" onClick={() => push(t[3])} className="flex min-h-[64px] items-center gap-[10px] py-[10px] pr-[6px] pl-[14px] active:opacity-70"><span className="text-primary"><Glyph n={t[2]} /></span><span className="min-w-0"><span className="block text-[.875rem] font-semibold">{t[0]}</span><span className="block text-[.8125rem] text-muted">{t[1]}</span></span></button>)}</div></section>}
+        {!!list.length && <div className={`${plain} mt-[10px] ml-[4px]`}>{f === 'All' && <h2 className="text-[1.0625rem] font-semibold">Books</h2>}<span role="status" className="text-[.8125rem] text-muted">{list.length}{f === 'All' ? '' : list.length === 1 ? ' item' : ' items'}</span><button type="button" onClick={() => keep({ title: !shelf.title })} aria-label={`Sort: ${shelf.title ? 'Title' : 'Recent'}, change order`} className="ml-auto min-h-[44px] pr-[4px] pl-[12px] text-[.8125rem] text-muted">Sort: <b className="font-semibold text-ink">{shelf.title ? 'Title' : 'Recent'}</b> ▾</button></div>}
+        <div className="px-[4px]">{shelves ? KINDS.filter(k => list.some(x => x.type === k)).map(k => { const l = list.filter(x => x.type === k), h = HEAD[k] ?? k; return <section key={k} aria-label={h}><div className="mt-[8px] mb-[4px] flex min-h-[44px] items-center gap-[8px] leading-[normal]"><h3 className="text-[.9375rem] font-semibold">{h}</h3><span className="text-[.8125rem] text-muted">{l.length}</span>{!shelf.list && l.length > 3 && <button type="button" onClick={() => setF(k)} aria-label={`See all ${h}`} className="ml-auto min-h-[44px] pl-[10px] text-[.875rem] font-semibold text-primary">See all</button>}</div>{books(l, true)}</section> }) : books(list)}</div>
+        {nothing && <div role="status" className="px-[8px] py-[36px] text-center leading-[normal]"><p className="text-[1.0625rem] font-semibold">Nothing found</p><p className="mt-[6px] text-[.9375rem] text-muted">{dq ? 'Try another word, or choose All.' : 'Tap Add a file to add one of your own.'}</p></div>}
         {!!not.length && <div className="card mt-5 p-4 text-[.9375rem]"><p className="font-semibold">Not in this trial yet</p><p className="mt-1 text-ink2">{not.join(', ')}. You’ll find {not.length === 1 ? 'it' : 'them'} in the real Verbo.</p></div>}
-        {!dq && (f === 'All' || f === 'Study tools') && <div className="card mt-6 p-4 text-[.875rem] leading-relaxed"><p className="font-semibold">Not in this trial yet</p><p className="mt-1 text-ink2">{NOT.join(', ')}. They are in the real Verbo.</p></div>}
+        {!dq && tool && NOT.some(n => !isTile(n)) && <div className="card mt-6 p-4 text-[.875rem] leading-relaxed"><p className="font-semibold">Not in this trial yet</p><p className="mt-1 text-ink2">{NOT.filter(n => !isTile(n)).join(', ')}. They are in the real Verbo.</p></div>}
+        </div>
       </div>
     </div>
-      <button type="button" aria-label="Add a book or file" onClick={() => setAdding(true)} className="absolute right-5 bottom-5 z-10 flex h-15 w-15 items-center justify-center rounded-full bg-primary text-on-primary shadow-p"><Icon n="plus" size={26} /></button>
+      <New more={[{ k: 'file', name: 'Add a file', icon: <path d="M12 16V5m0 0L8 9m4-4 4 4M5 19h14" />, go: () => setAdding(true) }]} />
       {adding && <AddSheet onClose={() => setAdding(false)} />}
       {item?.own && <OwnSheet b={item.own} onClose={() => setItem(null)} />}
-      {item && !item.own && <Sheet title={item.title} onClose={() => setItem(null)}><div className="flex flex-col gap-3 text-[.9375rem] leading-relaxed"><div className="flex items-center gap-4"><span className="w-16 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cover id={item.id} title={item.title} /></span><p className="text-muted">{item.sub}</p></div><p>{item.desc}</p><button type="button" className="btn self-start bg-primary px-6 text-on-primary" onClick={() => open(item)}><Icon n="read" size={20} />Open</button><div className="text-[.8125rem] leading-relaxed text-muted"><Source id={item.id} /></div></div></Sheet>}
+      {item && !item.own && <Low name={item.title} bare body="" onClose={() => setItem(null)}><div className="flex flex-col gap-[12px] px-[20px] pb-[24px]">
+        <div className="flex items-center gap-[14px]"><span aria-hidden="true" className="flex h-[60px] w-[60px] flex-none items-center justify-center rounded-[14px] bg-tint font-serif text-[1.125rem] font-bold text-primary">{item.init ?? item.title.replace(/^The /, '')[0]}</span><div><p className="font-serif text-[1.25rem] font-semibold">{item.title}</p><p className="mt-[2px] text-[.875rem] text-muted">{item.sub}</p></div></div>
+        <p className="text-[.9375rem] leading-[1.55] text-ink2">{item.desc}</p><SaveLine k={kept(item.id)} title={item.title} open={() => open(item)} /><div className="text-[max(11px,.75rem)] leading-[1.45] text-muted"><Source id={item.id} /></div></div></Low>}
   </>)
 }
+// a part with a heading; one that has nothing to show for these words says nothing
+function Part({ name, children }: { name: string; children: ReactNode }) { return <section aria-label={name} className="[&:not(:has(>:nth-child(2)))]:hidden"><h2 className="mt-[12px] mb-[10px] ml-[4px] text-[1.0625rem] leading-[normal] font-semibold">{name}</h2>{children}</section> }

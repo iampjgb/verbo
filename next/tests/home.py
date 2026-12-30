@@ -1,4 +1,4 @@
-"""Home and the round New button beside v3: pictures side by side, and what each part does.  OUT=folder  ONLY=pictures|functions  VERBO_TEST_ENGINE=webkit"""
+"""Home, the first page of the Library and the round New button beside v3: pictures side by side, and what each part does.  OUT=folder  ONLY=pictures|library|functions  VERBO_TEST_ENGINE=webkit"""
 import re
 from pair import *
 ONLY = os.environ.get('ONLY', '')
@@ -17,6 +17,29 @@ def pictures(b):
             (c1, A), (c2, B) = home(b, th, first=first); k = f"{th}-{'first' if first else 'home'}"; both(A, B, k)
             if not first: both(A, B, k + '-2', 560); both(A, B, k + '-3', 5000)
             A.locator('.fab').first.click(); btn(B, 'New').click(); settle(A); settle(B); compare(k + '-new', A, B); c1.close(); c2.close()
+def library(b):
+    for th in ('eink', 'dark'):
+        (c1, A), (c2, B) = home(b, th); A.evaluate("() => __vbApp.setState({ tab: 'library', stack: [], toast: null })"); B.evaluate("() => { location.hash = '#library'; dispatchEvent(new PopStateEvent('popstate')); }"); settle(A, 3); settle(B, 3)
+        for y in (0, 560, 1080, 1900):
+            A.evaluate("y => { document.querySelector('.libpin').closest('.scroll').scrollTop = y }", y); B.evaluate("y => { document.querySelector('main .overflow-y-auto').scrollTop = y }", y); settle(A); settle(B); compare(f'lib-{th}-{y}', A, B)
+        for g in (A, B): g.get_by_label('List view').first.click(); settle(g); compare(f'lib-{th}-list', A, B)
+        for g in (A, B): btn(g, 'Commentaries').click(); settle(g); g.get_by_role('button', name=re.compile('^Calvin’s Commentaries')).first.click(); settle(g)
+        compare(f'lib-{th}-item', A, B); c1.close(); c2.close()
+    # what it does
+    (c1, A), (c2, g) = home(b); A.close(); g.evaluate("() => { location.hash = '#library'; dispatchEvent(new PopStateEvent('popstate')); }"); settle(g, 3); I = g.get_by_label('Search your library')
+    btn(g, 'Commentaries').click(); settle(g); assert ls(g, 'vnext-shelf')['kind'] == 'Commentaries'; g.reload(); settle(g, 4); assert btn(g, 'Commentaries').get_attribute('aria-pressed') == 'true'
+    save = btn(g, 'Save Scofield Reference Notes to this phone')
+    if save.count(): # a browser that runs the offline worker may have it already
+        save.click()
+        for _ in range(60):
+            settle(g)
+            if not btn(g, 'Save Scofield Reference Notes to this phone').count() and not g.get_by_text('…', exact=True).count(): break
+    btn(g, 'Saved').click(); settle(g, 2); assert g.get_by_text('Scofield Reference Notes').count(), 'not saved'
+    btn(g, 'All').click(); I.fill('zzzz'); settle(g); g.get_by_text('Nothing found').wait_for(); btn(g, 'Clear search').click(); assert I.input_value() == ''
+    btn(g, 'My study').click(); settle(g); assert g.get_by_role('region', name='Continue').count() and not g.get_by_role('region', name='Explore').count(); btn(g, 'Tools').click(); settle(g); btn(g, 'Maps and journeys, 23 maps, 66 journeys').click(); settle(g, 2); assert g.evaluate('location.hash').startswith('#library/maps'); g.go_back(); settle(g, 2)
+    btn(g, 'New').click(); settle(g); assert g.get_by_role('menuitem').count() == 6; g.get_by_role('menuitem', name='Add a file').click(); settle(g); g.get_by_role('dialog', name='Add to your library').wait_for()
+    # reading a commentary for 20 seconds makes it a day of reading
+    g.evaluate("() => { localStorage.setItem('vnext-days', '{\"list\":[]}'); location.hash = '#library/cm/mh/42/3/16'; }"); g.reload(); settle(g, 3); g.clock.run_for(22000); g.wait_for_timeout(300); assert len(ls(g, 'vnext-days')['list']) == 1, ls(g, 'vnext-days'); c1.close(); c2.close(); print('library ok', flush=True)
 def functions(b):
     (c1, A), (c2, g) = home(b, first=True); A.close()
     g.get_by_role('region', name='Start reading').wait_for(); btn(g, 'Choose a plan').wait_for(); btn(g, re.compile('^Basic or Pro')).click(); settle(g, 2); g.get_by_role('dialog').first.wait_for(); g.go_back(); settle(g, 2)
@@ -43,7 +66,7 @@ def functions(b):
     c1.close(); c2.close(); print('functions ok', flush=True)
 with sync_playwright() as pw:
     b = launch(pw)
-    for f in (pictures, functions):
+    for f in (pictures, library, functions):
         if not ONLY or f.__name__ in ONLY.split(','): f(b)
     b.close()
 print('page errors', page_errors); os._exit(1 if page_errors else 0)

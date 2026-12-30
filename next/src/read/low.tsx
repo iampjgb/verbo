@@ -6,8 +6,8 @@ import { Box } from '../ui/box'
 // the browser keeps the focus inside and closes it on Escape. A pull on its top edge makes it taller, lower, or closes it
 const EASE = 'cubic-bezier(.32,.72,0,1)', calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 type Pull = { h0: number; y0: number; x0: number; dy: number; ly: number; t: number; v: number; on: boolean; max: number; min: number }
-// tall: always at its full height. pin: what stays above the part that scrolls
-export function Low({ name, sub, max = 88, tall, pin, body = 'pb-[24px]', onClose, children }: { name: string; sub?: string; max?: number; tall?: boolean; pin?: ReactNode; body?: string; onClose: () => void; children: ReactNode }) {
+// bare: the name is only said, not shown. tall: always at its full height. pin: what stays above the part that scrolls
+export function Low({ name, sub, max = 88, tall, pin, bare, body = 'pb-[24px]', onClose, children }: { name: string; sub?: string; max?: number; tall?: boolean; pin?: ReactNode; bare?: boolean; body?: string; onClose: () => void; children: ReactNode }) {
   const [at, setAt] = useState<HTMLElement | null>(null), box = useRef<HTMLDialogElement>(null), low = useRef<HTMLDivElement>(null), gone = useRef(false), d = useRef<Pull | null>(null), base = useRef(0)
   const shut = useCallback(() => {
     if (gone.current) return
@@ -50,7 +50,7 @@ export function Low({ name, sub, max = 88, tall, pin, body = 'pb-[24px]', onClos
       <div ref={low} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ maxHeight: max + '%', height: tall ? max + '%' : undefined }} className="absolute inset-x-0 bottom-0 mx-auto flex lg:left-[92px] animate-[up_.32s_cubic-bezier(.32,.72,0,1)] flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 [@media(min-width:560px)_and_(max-height:559.98px)]:max-w-[600px] [@media(min-width:640px)_and_(min-height:760px)]:max-w-[640px] [@media(min-width:1000px)_and_(min-height:560px)]:max-w-[640px]">
         <div className={`mx-auto h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40 ${sub ? 'mt-[12px] mb-[5px]' : 'mt-[9px] mb-[2px]'}`} />
         <div className="flex min-h-[48px] flex-none touch-none items-center pr-[8px] pl-[20px] select-none">
-          <div className="min-w-0 flex-1"><h2 className="font-serif text-[min(1.25rem,29px)] font-semibold">{name}</h2>{sub && <p className="mt-[1px] truncate text-[.84375rem] text-muted">{sub}</p>}</div>
+          <div className="min-w-0 flex-1"><h2 className={bare ? 'sr-only' : 'font-serif text-[min(1.25rem,29px)] font-semibold'}>{name}</h2>{sub && <p className="mt-[1px] truncate text-[.84375rem] text-muted">{sub}</p>}</div>
           <button type="button" className="icb active:opacity-70" aria-label="Close" onClick={shut}><Icon n="close" /></button>
         </div>
         {pin}

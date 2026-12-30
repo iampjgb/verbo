@@ -118,8 +118,12 @@ def trial(b, th='eink', w=390, h=844, **k):
     k.setdefault('service_workers', 'block'); c = b.new_context(viewport={'width': w, 'height': h}, **k); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: page_errors.append('trial ' + str(e)))
     g.add_init_script("window.__bad = 0; window.alert = () => { window.__bad++ }; if (!localStorage.getItem('vnext-prefs')) localStorage.setItem('vnext-prefs', JSON.stringify({ theme: '%s' }))" % th); g.goto(NEXT + '#library'); g.get_by_role('heading', name='Library', exact=True).wait_for(); return c, g
 READ = """() => new Promise((ok, no) => { const q = indexedDB.open('vnext-books'); q.onerror = no; q.onsuccess = () => { const d = q.result, t = d.transaction(['books', 'text', 'pics', 'files']), g = r => new Promise(k => { r.onsuccess = () => k(r.result); }); Promise.all([g(t.objectStore('books').getAll()), g(t.objectStore('text').getAll()), g(t.objectStore('pics').getAllKeys()), g(t.objectStore('files').getAllKeys())]).then(x => { d.close(); ok(x); }); }; })"""
+def new_file(g): # in the Library it is one of the things of the New button
+    b = g.get_by_role('button', name='Add a book or file')
+    if b.count(): return b.first.click()
+    g.get_by_role('button', name='New', exact=True).click(); g.get_by_role('menuitem', name='Add a file').click()
 def put(g, name, data, kind='Books', wait=True):
-    g.get_by_role('button', name='Add a book or file').first.click(); g.locator(f'input[data-pick={kind}]').set_input_files({'name': name, 'mimeType': 'application/octet-stream', 'buffer': data})
+    new_file(g); g.locator(f'input[data-pick={kind}]').set_input_files({'name': name, 'mimeType': 'application/octet-stream', 'buffer': data})
     if not wait: return
     g.wait_for_function("() => { const t = document.querySelector('p.bg-bar')?.textContent || ''; return t && !/^Adding/.test(t) && !document.querySelector('[role=status].card'); }", timeout=60000); return g.evaluate("document.querySelector('p.bg-bar').textContent")
 def drop_all(g):  # by hand, one after the other, on the page of all your books
@@ -242,7 +246,7 @@ with sync_playwright() as p:
                 if os.environ.get('SHOT'): h.screenshot(path=f"{os.environ['SHOT']}/{th}-{W}-{n}.png")
                 if not h.evaluate('!!window.axe'): h.evaluate(AXE)
                 v = h.evaluate("async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 160) + ' ' + (n.any[0]?.message || ''))])"); assert not v, (th, W, n, v)
-            h.get_by_role('button', name='Add a book or file').click(); look('add'); h.keyboard.press('Escape'); h.wait_for_function("!document.querySelector('dialog')"); put(h, 'rich.epub', RICH); put(h, 'word.docx', DOCX, 'Documents'); put(h, 'book.pdf', pdf('book')); put(h, 'bad.epub', b'<p>'); h.wait_for_timeout(3000); look('shelf'); h.get_by_role('button', name='Dismiss').click()
+            new_file(h); look('add'); h.keyboard.press('Escape'); h.wait_for_function("!document.querySelector('dialog')"); put(h, 'rich.epub', RICH); put(h, 'word.docx', DOCX, 'Documents'); put(h, 'book.pdf', pdf('book')); put(h, 'bad.epub', b'<p>'); h.wait_for_timeout(3000); look('shelf'); h.get_by_role('button', name='Dismiss').click()
             h.locator('main li button', has_text='A Small Book').first.click(); look('book'); h.locator('dialog').get_by_role('button', name='Remove from library').click(); look('remove'); h.keyboard.press('Escape'); h.wait_for_function("!document.querySelector('dialog')"); h.evaluate("location.hash = '#library/own'"); h.get_by_text('3 files use').wait_for(); look('own')
             B = {x['title']: x['id'] for x in h.evaluate(READ)[0]}; h.evaluate(f"location.hash = '#library/own/{B['A Small Book']}/1'"); h.wait_for_selector('section[data-sec="1"]'); look('read'); h.evaluate(f"location.hash = '#library/own/{B['Word Work']}/0'"); h.wait_for_selector('section[data-sec="0"]'); look('word'); h.evaluate(f"location.hash = '#library/own/{B['A PDF Book']}'"); h.wait_for_selector('.pdfp canvas', timeout=30000); look('pages'); h.get_by_role('button', name='Text', exact=True).click(); h.wait_for_selector('section[data-sec]'); look('text'); t.close()
         print('ok axe')
