@@ -121,7 +121,7 @@ READ = """() => new Promise((ok, no) => { const q = indexedDB.open('vnext-books'
 def put(g, name, data, kind='Books', wait=True):
     g.get_by_role('button', name='Add a book or file').first.click(); g.locator(f'input[data-pick={kind}]').set_input_files({'name': name, 'mimeType': 'application/octet-stream', 'buffer': data})
     if not wait: return
-    g.wait_for_function("() => { const t = document.querySelector('p.rounded-full.bg-bar')?.textContent || ''; return t && !/^Adding/.test(t) && !document.querySelector('[role=status].card'); }", timeout=60000); return g.evaluate("document.querySelector('p.rounded-full.bg-bar').textContent")
+    g.wait_for_function("() => { const t = document.querySelector('p.bg-bar')?.textContent || ''; return t && !/^Adding/.test(t) && !document.querySelector('[role=status].card'); }", timeout=60000); return g.evaluate("document.querySelector('p.bg-bar').textContent")
 def drop_all(g):  # by hand, one after the other, on the page of all your books
     g.evaluate("location.hash = '#library/own'"); m = g.get_by_role('button', name=re.compile('^More about'))
     for _ in g.evaluate(READ)[0]: m.first.click(); d = g.locator('dialog'); d.get_by_role('button', name='Remove from library').click(); g.get_by_role('heading', name='Remove this book?').wait_for(); d.get_by_role('button', name='Remove from library').click(); d.wait_for(state='detached')

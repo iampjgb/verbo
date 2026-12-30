@@ -5,17 +5,6 @@ from menu import *
 DOC = "document.documentElement"
 STEPS = []
 def step(f): STEPS.append(f); return f
-PLACE = [None] # what the server gives out as the newest version
-_get = QuietHandler.do_GET
-def _swap(self):
-    n = self.path.split('?')[0]
-    if PLACE[0] and n in ('/next/sw.js', '/next/whatsnew.json'):
-        t = (DIST / n[6:]).read_text(); v = json.loads((DIST / 'whatsnew.json').read_text())['versions'][0]['v']
-        if n.endswith('.js'): assert v in t; t = t.replace(v, PLACE[0]) + '\n// new'
-        else: j = json.loads(t); j['versions'].insert(0, {'v': PLACE[0], 'date': '2026-12-31', 'title': 'A test version', 'items': ['One thing changed']}); t = json.dumps(j)
-        o = t.encode(); self.send_response(200); self.send_header('Content-Type', 'text/javascript' if n.endswith('.js') else 'application/json'); self.send_header('Cache-Control', 'no-cache'); self.send_header('Content-Length', str(len(o))); self.end_headers(); self.wfile.write(o); return
-    _get(self)
-QuietHandler.do_GET = _swap
 def trial(b, clock=True, **k):
     c = b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True, **k); g = c.new_page(); g.set_default_timeout(12000); g.on('dialog', lambda d: (print('ASKED', d.message[:200].replace('\n', ' ')), d.accept())); g.on('pageerror', lambda e: page_errors.append('trial: ' + str(e) + ' ' + str(e.stack)[:700]))
     if clock: g.clock.install(time=NOW)

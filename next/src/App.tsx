@@ -40,12 +40,13 @@ export function App({ dress }: { dress: () => void }) {
   const closeNote = useCallback(() => { if (history.state?.in) history.back(); else { history.replaceState(null, '', '#journal'); setId(null) } }, [])
   const path = usePath(), peek = usePeek()
   const noteOn = useCallback((x: Partial<Note>) => { const n = fresh(x); openNote(n.id, n) }, [openNote])
+  const bare = !!(id && tab === 4) || (tab === 2 && path.startsWith('library/')) || /^memorize/.test(path) // pages without the row of tabs
   return (
     <>
     <div className="relative flex h-full flex-col lg:flex-row-reverse" inert={shown} data-under>
       <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}>{/^memorize/.test(path) ? <Memorize path={path.slice(9)} go={go} back={() => back('')} /> : path === 'player' ? <Player go={go} back={() => back('read')} /> : tab === 3 ? <Search go={go} /> : /^library\/maps?(\/|$)/.test(path) ? <Maps path={path} go={go} back={back} /> : /^library\/own(\/|$)/.test(path) ? <Own path={path} go={go} back={back} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => open(1)} write={() => { wish.devotion = true; open(4) }} about={() => setAbout(true)} />}</Suspense></main>
       <Mini />
-      <nav aria-label="Main" className={`relative z-30 flex-none ${(id && tab === 4) || (tab === 2 && path.startsWith('library/')) || /^memorize/.test(path) ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
+      <nav aria-label="Main" className={`relative z-30 flex-none ${bare ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
         {TABS.map(([t, ic], i) => (
           <button key={t} type="button" aria-label={dot && i === 4 ? 'Journal, today’s devotion is waiting' : t} aria-current={i === tab ? 'page' : undefined} onClick={() => open(i)}
             className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[.75rem] lg:flex-none ${i === tab ? 'font-semibold text-primary' : 'font-medium text-muted'}`}>
@@ -57,7 +58,7 @@ export function App({ dress }: { dress: () => void }) {
     {/* outside the part that rests while the menu is open: its pages can open these too */}
       {peek && <Suspense><Peek key={peek.n} at={peek.at} go={go} note={noteOn} /></Suspense>}
       {about && <TrialSheet onClose={() => setAbout(false)} />}
-      <UpdateBar covered={shown} />
+      <UpdateBar covered={shown || bare} />
       <Toast />
       <i aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2147483001] bg-[#000] opacity-[calc(1-var(--vdim,1))] transition-opacity duration-160" />
     {(menu || shown) && <Guard><Suspense><Menu /></Suspense></Guard>}

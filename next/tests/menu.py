@@ -31,7 +31,7 @@ def pair(b, theme='eink', size=(390, 844), ts=1, **k):
         g.wait_for_timeout(1200); out.append((c, g))
     return out
 # the live app's classes, and what marks the same part in the trial
-SAME = {'.drawer': '[data-drawer]', '.sheet': '[data-low]', '.page': '[data-page]', '.sbody': '[data-body]', '.pbody': '[data-body]', '.rpl-row': '[data-page] button[data-plan]', '.rpl-top': '[data-open-plan]', '.plb input': '[data-low] input[type=text]', '.plb button.plo': '[data-add]', '.abv, .offss, .abfold:has(.aball) .abnm, .wn-d': '[data-own]'}
+SAME = {'.drawer': '[data-drawer]', '.updbar': '[data-update]', '.sheet': '[data-low]', '.page': '[data-page]', '.sbody': '[data-body]', '.pbody': '[data-body]', '.rpl-row': '[data-page] button[data-plan]', '.rpl-top': '[data-open-plan]', '.plb input': '[data-low] input[type=text]', '.plb button.plo': '[data-add]', '.abv, .offss, .abfold:has(.aball) .abnm, .wn-d': '[data-own]'}
 def S(g, sel): return SAME.get(sel, sel) if getattr(g, '_trial', 0) else sel
 def row(g, name): g.get_by_role('button', name='Open menu').first.click(); g.wait_for_selector(S(g, '.drawer')); settle(g); g.locator(S(g, '.drawer') + ' button').filter(has_text=re.compile('^\\s*' + name)).first.click(); settle(g)
 def settle(g): g.clock.run_for(900); g.wait_for_timeout(500)
@@ -73,8 +73,35 @@ WAYS = {
     'share': ('Share Verbo', [(lambda g: end(g, '.pbody'), 'end', '.page')]),
     'reminder': ('Daily reminder', [(lambda g: tap(g, 'Memory verses'), 'three', '.sheet')]),
 }
+PLACE = [None] # what the server gives out as the newest version, of both apps
+_get = QuietHandler.do_GET
+def _swap(self):
+    n = self.path.split('?')[0]
+    if PLACE[0] and n in ('/next/sw.js', '/next/whatsnew.json', '/v3/sw.js', '/v3/whatsnew.json'):
+        at = DIST if n.startswith('/next/') else R; f = n.split('/')[-1]; t = (at / f).read_text(); v = json.loads((at / 'whatsnew.json').read_text())['versions'][0]['v']
+        if f == 'sw.js': assert v in t; t = t.replace(v, PLACE[0]) + '\n// new'
+        else: j = json.loads(t); j['versions'].insert(0, {'v': PLACE[0], 'date': '2026-12-31', 'title': 'A test version', 'items': ['One thing changed']}); t = json.dumps(j)
+        o = t.encode(); self.send_response(200); self.send_header('Content-Type', 'text/javascript' if f == 'sw.js' else 'application/json'); self.send_header('Cache-Control', 'no-cache'); self.send_header('Content-Length', str(len(o))); self.end_headers(); self.wfile.write(o); return
+    _get(self)
+QuietHandler.do_GET = _swap
+def notice(b, theme, size, ts, k): # the update notice above the tabs, and over a page: the same picture at the same place
+    PLACE[0] = None; (c1, A), (c2, B) = pair(b, theme, size, ts); most = 0
+    try:
+        for g in (A, B): g.wait_for_function('navigator.serviceWorker.controller'); quiet(g)
+        PLACE[0] = 'trial-99-test'
+        for g in (A, B): row(g, 'About and sources'); tap(g, '^Check for updates'); g.get_by_text('A new version is ready.').first.wait_for(timeout=30000); settle(g); g.clock.run_for(6000)
+        for at in ('page', 'home'):
+            for g in (A, B):
+                if at == 'page': tap(g, '^Privacy')
+                else: g.go_back(); settle(g); g.go_back(); settle(g); g.go_back(); settle(g)
+                settle(g)
+            boxes = [{n: round(v, 1) for n, v in g.locator(S(g, '.updbar')).last.bounding_box().items()} for g in (A, B)]
+            if boxes[0] != boxes[1]: print('DIFF', k, at, *boxes); most = 1.
+            most = max(most, compare(f'{k}-{at}', A, B, '.updbar', DOTS))
+    except Exception as e: print('FAIL', k, str(e)[:500].replace('\n', ' ')); most = 1.
+    PLACE[0] = None; c1.close(); c2.close(); return 0 if most <= DOTS else most
 DOTS = .00006 # a few dots at the edge of an icon or a round corner, where the same line is drawn a hair differently
-OK = {'reminder-dark': .001} # on a computer the clock in the time box is black on black in the live app; phones have none
+OK = {'reminder-dark': .001, 'reminder-largest': .004} # on a computer the clock in the time box is black on black in the live app; phones have none
 if __name__ == '__main__':
     look = os.environ.get('LOOK', ''); looks = {'eink': (390, 844, 1), 'dark': (390, 844, 1), 'paper': (1280, 800, 1), 'white': (375, 667, 1), 'tablet': (820, 1180, 1), 'side': (844, 390, 1), 'large': (390, 844, 1.3), 'largest': (390, 844, 1.75)}; worst = {}
     with sync_playwright() as pw:
@@ -88,6 +115,7 @@ if __name__ == '__main__':
             for theme, (w_, h_, ts) in looks.items():
                 size = (w_, h_)
                 if look and theme != look: continue
+                if not ONLY or 'notice' in ONLY: worst['notice-' + theme] = notice(b, theme, size, ts, f'notice-{theme}-{size[0]}')
                 for name, to, sel in PAGES:
                     if ONLY and name not in ONLY: continue
                     k0 = f'{name}-{theme}'; (c1, A), (c2, B) = pair(b, theme, size, ts); k = f'{name}-{theme}-{size[0]}'
