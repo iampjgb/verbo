@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
-import { menuBack, menuShut } from '../lib/nav'
-import { Icon } from '../ui/Icon'
+import { menuBack, steps } from '../lib/nav'
 import { toast } from '../ui/toast'
 
 // What every page and drawer of the menu is made of. Sizes and colours are the live app's: boxes in px, letters in rem, because the size of the app's text is the size of <html>
@@ -68,7 +67,7 @@ export function Low({ name, title, sub, back, children, close, tall, head, foot,
   return (
     <div ref={ref} role="dialog" aria-modal="true" aria-label={name} tabIndex={-1} data-low onPointerDown={down} className={`pointer-events-auto absolute inset-x-0 bottom-0 z-60 mx-auto flex max-h-[88%] flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 outline-none animate-[up_.32s_cubic-bezier(.32,.72,0,1)] wm:max-w-[640px] wl:max-w-[640px] ls:max-h-[calc(100dvh-12px)] ls:max-w-[600px] ${tall ? 'h-[88%]' : ''}`}>
       <div className="mx-auto mt-[9px] mb-[2px] h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40" />
-      {sub && <button type="button" aria-label="Back to the menu" onClick={() => menuBack()} className="mt-[2px] mb-[-6px] ml-[8px] flex min-h-[36px] flex-none touch-none items-center gap-[2px] self-stretch px-[12px] text-[.875rem] font-semibold text-link active:opacity-70"><Ic n="back" size={20} w={2} /><span>Menu</span></button>}
+      {sub && <button type="button" aria-label="Back to the menu" onClick={() => menuBack(steps() - 1)} className="mt-[2px] mb-[-6px] ml-[8px] flex min-h-[36px] flex-none touch-none items-center gap-[2px] self-stretch px-[12px] text-[.875rem] font-semibold text-link active:opacity-70"><Ic n="back" size={20} w={2} /><span>Menu</span></button>}
       {head ?? <div className="flex min-h-[48px] touch-none items-center pr-[8px] pl-[20px] select-none tl:flex-none tl:py-[6px] txl:flex-none txl:py-[6px]">{back && <button type="button" aria-label="Back to the plan" onClick={back} className={`${IB} -ml-[12px]`}><Ic n="back" /></button>}<h2 className="min-w-0 flex-1 font-serif text-[calc(20px*min(var(--ts),1.45))] font-semibold">{title ?? name}</h2><button type="button" aria-label="Close" onClick={close} className={IB}><Ic n="close" /></button></div>}
       <div data-body className={`flex-1 overflow-y-auto ${body}`}>{children}</div>{foot}
     </div>
@@ -97,7 +96,7 @@ export function Page({ title, children, more }: { title: string; children: React
 export const Lbl = ({ children, className = '', id }: { children: ReactNode; className?: string; id?: string }) => <h3 id={id} className={`text-[.875rem] font-semibold text-muted ${className}`}>{children}</h3>
 export const ROW = 'flex min-h-[52px] w-full items-center gap-[14px] px-[20px] py-[10px] text-left text-[1rem] active:opacity-70'
 export const Row = ({ ic, text, go, arrow = <Arrow />, tone = 'text-primary', size = 22, className = '', zoom }: { ic: Ico; text: string; go: () => void; arrow?: ReactNode; tone?: string; size?: number; className?: string; zoom?: boolean }) => <button type="button" onClick={go} className={`${ROW} ${className}`}><span className={`flex ${tone}`}><Ic n={ic} size={size} zoom={zoom} /></span><span className="flex-1">{text}</span>{arrow}</button>
-export const Sw = ({ name, on, flip }: { name: string; on: boolean; flip: () => void }) => <button type="button" role="switch" aria-label={name} aria-checked={on} onClick={flip} className={`relative h-[26px] w-[46px] flex-none rounded-[13px] shadow-[inset_0_0_0_1px_var(--control)] after:absolute after:-inset-x-[4px] after:-inset-y-[10px] after:content-[''] active:opacity-70 ${on ? 'bg-primary' : 'bg-line'}`}><span className="absolute top-[2px] h-[22px] w-[22px] rounded-[11px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.3)] transition-[left] duration-160" style={{ left: on ? 22 : 2 }} /></button>
+export const Sw = ({ name, on, flip, control }: { name: string; on: boolean; flip: () => void; control?: boolean }) => <button type="button" role="switch" aria-label={name} aria-checked={on} onClick={flip} className={`relative h-[26px] w-[46px] flex-none rounded-[13px] shadow-[inset_0_0_0_1px_var(--control)] after:absolute after:-inset-x-[4px] after:-inset-y-[10px] after:content-[''] active:opacity-70 ${on ? 'bg-primary' : control ? 'bg-control' : 'bg-line'}`}><span className="absolute top-[2px] h-[22px] w-[22px] rounded-[11px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.3)] transition-[left] duration-160" style={{ left: on ? 22 : 2 }} /></button>
 // a switch with its words before it
 export const SwRow = ({ name, note, on, flip, bare }: { name: string; note?: string; on: boolean; flip: () => void; bare?: boolean }) => <div className={`flex min-h-[52px] w-full items-center justify-between gap-[14px] py-[10px] text-[1rem] ${bare ? '' : 'px-[20px]'}`}><span>{name}{note && <small className="mt-[2px] block text-[.8125rem] font-normal text-muted">{note}</small>}</span><Sw name={name} on={on} flip={flip} /></div>
 export const Seg = <T extends string>({ name, list, now, on, className = '' }: { name: string; list: [T, string][]; now: T; on: (k: T) => void; className?: string }) => <div role="group" aria-label={name} className={`flex gap-[4px] rounded-full bg-chip p-[4px] ${className}`}>{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`relative min-h-[40px] flex-1 rounded-full text-center text-[.875rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-[''] active:opacity-70 ${k === now ? 'bg-raised text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}</div>
@@ -105,6 +104,27 @@ export const PILL = 'inline-flex min-h-[44px] items-center justify-center gap-[8
 export const Pill = ({ children, go, pri, className = '', ...a }: { children: ReactNode; go: () => void; pri?: boolean; className?: string; disabled?: boolean; 'aria-busy'?: boolean; 'aria-disabled'?: boolean; style?: CSSProperties }) => <button type="button" onClick={go} {...a} className={`${PILL} ${pri ? 'border-primary bg-primary text-on-primary shadow-p' : 'border-control bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,.04)]'} ${className}`}>{children}</button>
 export const Chip = ({ on, go, children }: { on: boolean; go: () => void; children: ReactNode }) => <button type="button" aria-pressed={on} onClick={go} className={`min-h-[44px] flex-none rounded-full border px-[16px] text-center text-[.875rem] whitespace-nowrap active:opacity-70 ${on ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium text-ink2'}`}>{children}</button>
 export const Range = ({ name, min, max, step = 1, now, on, say }: { name: string; min: number; max: number; step?: number; now: number; on: (n: number) => void; say?: string }) => <input type="range" aria-label={name} aria-valuetext={say} min={min} max={max} step={step} value={now} onChange={e => on(+e.target.value)} className="slide min-w-0 flex-1" style={{ '--p': Math.round((now - min) / (max - min) * 100) + '%' } as CSSProperties} />
+
+// ---------- a row that slides to the left. A short pull shows the word, a long one does it at once
+const W = 110
+export function Swipe({ name, go, children, stop }: { name: string; go: () => void; children: ReactNode; stop?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null), g = useRef<{ x: number; y: number; id: number; b: number; w: number; on: boolean; v: number; far: boolean } | null>(null), open = useRef(false), ate = useRef(0), run = useRef(go), [x, setX] = useState(0), [soft, setSoft] = useState(false), [far, setFar] = useState(false); run.current = go
+  const shut = () => { open.current = false; setSoft(true); setX(0); setFar(false) }
+  useEffect(() => { // anything else that is touched puts it back
+    const f = (e: Event) => { if (open.current && !ref.current?.contains(e.target as Node)) shut() }; addEventListener('pointerdown', f, true); addEventListener('scroll', f, true); return () => { removeEventListener('pointerdown', f, true); removeEventListener('scroll', f, true) }
+  }, [])
+  const act = () => { open.current = false; setSoft(true); setX(ref.current!.offsetWidth); setTimeout(() => { run.current(); setSoft(false); setX(0); setFar(false) }, calm() ? 0 : 230) }
+  if (stop) return <>{children}</>
+  return <div ref={ref} className="relative flex-none touch-pan-y overflow-hidden rounded-[20px]"
+    onPointerDown={e => { if (!e.isPrimary || e.pointerType === 'mouse' || e.clientX < 28) return; g.current = { x: e.clientX, y: e.clientY, id: e.pointerId, b: open.current ? W : 0, w: ref.current!.offsetWidth, on: false, v: 0, far: false } }}
+    onPointerMove={e => { const m = g.current; if (m?.id !== e.pointerId) return; const dx = e.clientX - m.x, dy = e.clientY - m.y; if (!m.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * .7) { g.current = null; return } if (Math.abs(dx) < 11 || Math.abs(dx) < Math.abs(dy) * 1.6) return; if (dx > 0 && !m.b) { g.current = null; return } m.on = true; m.x += dx < 0 ? -11 : 11; ref.current!.setPointerCapture(e.pointerId); setSoft(false) } m.v = Math.min(m.w, Math.max(0, m.b - (e.clientX - m.x))); const l = m.v > m.w * .56; if (l !== m.far) { m.far = l; setFar(l) } setX(m.v) }}
+    onPointerUp={() => { const m = g.current; g.current = null; if (!m?.on) return; ate.current = Date.now(); if (m.far) act(); else if (m.v > W * .5) { open.current = true; setSoft(true); setX(W) } else shut() }}
+    onPointerCancel={() => { if (g.current?.on) shut(); g.current = null }}
+    onClickCapture={e => { if (Date.now() - ate.current < 380) { ate.current = 0; e.preventDefault(); e.stopPropagation(); return } if (!open.current) return; e.preventDefault(); e.stopPropagation(); if (e.clientX >= ref.current!.getBoundingClientRect().right - W) act(); else shut() }}>
+    {x > 0 && <div aria-hidden="true" className={`absolute inset-y-0 right-0 flex items-center gap-[6px] overflow-hidden pl-[16px] text-[.875rem] font-semibold whitespace-nowrap text-white ${far ? 'bg-[#8C1D18]' : 'bg-[#B3261E]'}`} style={{ width: Math.max(x, 0) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="flex-none"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg>{name}</div>}
+    <div style={{ transform: x ? `translateX(${-x}px)` : undefined }} className={soft ? 'transition-transform duration-240 ease-out' : ''} onTransitionEnd={() => setSoft(false)}>{children}</div>
+  </div>
+}
 
 // ---------- a list to choose from and a time, in the theme's colours, because the phone's own can't be coloured. The phone's own never opens: a button lies over it
 const place = (at: DOMRect, box: DOMRect, w: number) => Math.max(12, Math.min(box.width - w - 12, at.left - box.left))
@@ -151,6 +171,4 @@ export function Time({ label, value, on, className = '' }: { label?: string; val
       </div></Pop>}
   </span>
 }
-export const shutMenu = () => menuShut()
 export const clock12 = (t = '07:00') => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${pad(m)}${h < 12 ? ' AM' : ' PM'}` }
-export { Icon }

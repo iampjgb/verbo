@@ -5,7 +5,7 @@ import { get, put, useStore, type Prefs, type Theme } from '../lib/store'
 import { ALL, isMine, listOf, moveTo, resetTier, setTier, shown, toggle, type Which } from '../lib/stx'
 import { FONTS } from '../read/Chapter'
 import { hap } from '../ui/hap'
-import { Arrow, Chip, Choice, clock12, Ic, IB, Lbl, Low, PILL, Range, Row, Seg, SwRow, Time } from './frame'
+import { Chip, Choice, clock12, Ic, IB, Lbl, Low, PILL, Range, Row, Seg, SwRow, Time } from './frame'
 import type { On } from './Menu'
 
 const set = (x: Partial<Prefs>) => put('prefs', { ...get('prefs'), ...x })
@@ -56,7 +56,7 @@ export function Settings({ close, sub }: On) {
         <SwRow name="Margin pencils" on={p.pen} flip={() => set({ pen: !p.pen })} />
       </section>
       <section className="flex flex-col gap-[10px] px-[20px] pt-[4px]"><Lbl>Greek in word study</Lbl><Seg name="Greek display" now={p.orig} on={orig => set({ orig })} list={[['original', 'Original'], ['translit', 'Transliteration'], ['both', 'Both']]} /></section>
-      <section className="pt-[20px]"><Lbl className="px-[20px] pb-[4px]">Your data</Lbl>{([['cloud', 'Offline and backup', 'offline', 1], ['compass', 'Quick tour', 'tour', 1], ['info', 'About and sources', 'about', 1], ['user', 'Your details', 'details', 0], ['bulb', 'Daily reminder', 'remind', 0], ['share', 'Share Verbo', 'share', 1]] as const).map(([ic, t, to, a]) => <Row key={to} zoom ic={ic} text={t} go={() => menu(to)} arrow={a ? <Ic n="next" size={18} zoom /> : null} />)}</section>
+      <section className="pt-[20px]"><Lbl className="px-[20px] pb-[4px]">Your data</Lbl>{([['cloud', 'Offline and backup', 'offline', 1], ['compass', 'Quick tour', 'tour', 1], ['info', 'About and sources', 'about', 1], ['user', 'Your details', 'details', 0], ['bulb', 'Daily reminder', 'remind', 0], ['share', 'Share Verbo', 'share', 1]] as const).map(([ic, t, to, a]) => <Row key={to} zoom ic={ic} text={t} go={() => to === 'tour' ? menu.only(to) : to === 'details' || to === 'remind' ? menu.swap(to) : menu(to)} arrow={a ? <Ic n="next" size={18} zoom /> : null} />)}</section>
     </Low>
   )
 }
@@ -96,4 +96,3 @@ export function StudyEdit({ rest, close }: On) {
     </Low>
   )
 }
-export { Arrow }

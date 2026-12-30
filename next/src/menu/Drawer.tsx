@@ -17,7 +17,7 @@ export function Drawer({ close }: On) {
         <Row ic="cloud" text="Offline and backup" go={() => menu('offline')} />
         <div className="h-[12px]" aria-hidden="true" />
         <Row ic="gear" text="Settings" go={() => menu('settings', true)} />
-        <Row ic="compass" text="Quick tour" go={() => menu('tour')} arrow={null} />
+        <Row ic="compass" text="Quick tour" go={() => menu.only('tour')} arrow={null} />
         <Row ic="info" text="About and sources" go={() => menu('about')} />
         <Row ic="user" text="Your details" go={() => menu('details', true)} />
         <Row ic="bulb" text="Daily reminder" go={() => menu('remind', true)} />

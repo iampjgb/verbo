@@ -32,7 +32,7 @@ export default function Menu() {
     if (old && from.page === now.page && path) return setViews([{ ...now, id: old.id }])
     if (!path && !old?.page) return setViews([])
     const next = path ? { ...now, id: ++n } : null
-    if (calm() || matchMedia('(min-width:1000px) and (min-height:560px)').matches && false || !old && !now.page) return setViews(next ? [next] : [])
+    if (calm() || !old && !now.page) return setViews(next ? [next] : [])
     setViews([...(old ? [old] : []), ...(next ? [next] : [])]); move.current = { dir, old: old?.id, next: next?.id }
   }, [path]) // eslint-disable-line react-hooks/exhaustive-deps
   // a new page comes in from the right over the old one, which goes a little to the left; Back is the same the other way round. The page of the trial under it moves too

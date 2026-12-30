@@ -19,17 +19,18 @@ export const greeting = (h = new Date().getHours()) => h < 12 ? 'Good morning' :
 export const dateLine = (t = new Date()) => `${t.toLocaleDateString('en-US', { weekday: 'long' })}, ${t.getDate()} ${t.toLocaleDateString('en-US', { month: 'long' })}`
 
 // Reading plans: the six of the live app, and plans a person made (src/menu makes and changes them)
-type Ch = [number, number]
+export type Ch = [number, number]
 const range = (a: number, z = a): Ch[] => BOOKS.slice(a, z + 1).flatMap((x, i) => Array.from({ length: x[1] }, (_, c): Ch => [a + i, c + 1]))
 const split = (l: Ch[], n: number) => Array.from({ length: n }, (_, i) => l.slice(Math.floor(i * l.length / n), Math.floor((i + 1) * l.length / n)))
 const psalms = split(range(18), 31).map((d, i): Ch[] => [...d, [19, i + 1]])
-const PLANS = [
+export const PLANS: { id: string; name: string; days: Ch[][] }[] = [
   { id: 'john21', name: 'John in 21 days', days: split(range(42), 21) }, { id: 'gos30', name: 'The Gospels in 30 days', days: split(range(39, 42), 30) }, { id: 'pp31', name: 'Psalms and Proverbs in a month', days: psalms },
   { id: 'rom16', name: 'Romans in 16 days', days: split(range(44), 16) }, { id: 'nt90', name: 'New Testament in 90 days', days: split(range(39, 65), 90) }, { id: 'year', name: 'The Bible in a year', days: split(range(0, 65), 365) },
 ]
 export const planKey = (b: number, c: number) => `${BOOKS[b][0]}.${c}`
+export const defOf = (p: Plan | undefined) => p && (p.own ? { id: p.id, name: p.own.n, days: p.own.days as Ch[][] } : PLANS.find(x => x.id === p.id))
 export function planToday(p: Plan | undefined) {
-  const def = p && (p.own ? { id: p.id, name: p.own.n, days: p.own.days as Ch[][] } : PLANS.find(x => x.id === p.id))
+  const def = defOf(p)
   if (!p || !def) return null
   const [y, m, d] = p.start.split('-').map(Number), n = Math.round((day(new Date()) - Date.UTC(y, m - 1, d)) / 864e5), off = p.own?.off ?? []; let k = n
   if (off.length && off.length < 7) { k = -1; for (let i = 0; i <= n; i++) if (!off.includes(new Date(y, m - 1, d + i).getDay())) k++ } // days without reading don't count

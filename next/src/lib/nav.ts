@@ -12,13 +12,18 @@ export const usePath = () => useSyncExternalStore(sub, () => decodeURIComponent(
 export const useMenu = () => useSyncExternalStore(sub, () => isMenu() ? decodeURIComponent(location.hash.slice(1)) : '')
 // how many steps of the menu are open, one on top of the other: the phone's Back takes them one by one
 export const steps = (): number => isMenu() ? history.state?.m ?? 0 : 0
-export function menu(path = '') { history.pushState({ in: 1, base: under(), m: steps() + 1 }, '', '#menu' + (path && '/' + path)); dispatchEvent(new PopStateEvent('popstate')) }
+// sub: it came from the menu, so it shows a way back there
+const push2 = (path: string, sub: boolean, swap: boolean) => { const s = { in: 1, base: under(), m: steps() + +!swap, sub }, u = '#menu' + (path && '/' + path); if (swap) history.replaceState(s, '', u); else history.pushState(s, '', u); dispatchEvent(new PopStateEvent('popstate')) }
+export const menu = Object.assign((path = '', sub = false) => push2(path, sub, false), {
+  swap: (path: string, sub: boolean = !!history.state?.sub) => push2(path, sub, true), // in the place of what is open
+  only: (path: string) => menuBack(steps() - 1, () => push2(path, false, isMenu())), // the one thing of the menu that stays open
+})
 // closes n steps, or everything of the menu; then() runs when they are gone from the phone's Back too
 export function menuBack(n = 1, then?: () => void) {
   const m = steps()
   if (isMenu() && m < n) { if (m) history.go(-m); history.replaceState(null, '', under() || location.pathname); dispatchEvent(new PopStateEvent('popstate')); then?.(); return } // opened at this address, with nothing before it
   if (!m || !n) { then?.(); return }
-  if (then) addEventListener('popstate', () => setTimeout(then), { once: true })
+  if (then) addEventListener('popstate', () => setTimeout(then), { once: true }) // after everyone has heard of the step back
   history.go(-n)
 }
 export const menuShut = (then?: () => void) => menuBack(steps() || +isMenu(), then)

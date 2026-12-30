@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BOOKS } from '../lib/bible'
-import { menu, menuShut } from '../lib/nav'
+import { menu } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { iso, planNow } from '../lib/today'
 import { goTo } from './go'
@@ -10,7 +10,6 @@ let kept = 0
 export function Calendar() {
   const [off, setOff] = useState(kept), { list } = useStore('days'), { b, c, v } = useStore('place'), P = planNow(useStore('plans').list), now = new Date(), m = new Date(now.getFullYear(), now.getMonth() + off, 1), got = new Set(list), today = iso(now)
   const days = Array.from({ length: new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate() }, (_, i) => iso(new Date(m.getFullYear(), m.getMonth(), i + 1))), n = days.filter(d => got.has(d)).length, step = (d: number) => { kept = off + d; setOff(kept) }
-  void menuShut
   return <Page title="Calendar">
     <div className="flex items-center gap-[4px]"><h3 aria-live="polite" className="flex-1 font-serif text-[calc(22px*var(--tb))] font-semibold">{m.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3><button type="button" aria-label="Month before" onClick={() => step(-1)} className={IB}><Ic n="back" size={20} zoom /></button><button type="button" aria-label="Month after" onClick={() => step(1)} className={IB}><Ic n="next" size={20} zoom /></button></div>
     <div className="grid grid-cols-7 gap-[4px]">

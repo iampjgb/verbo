@@ -6,10 +6,11 @@ import { toast } from '../ui/toast'
 export type Which = 'v' | 'c' | 'cm'
 const shared: [string, string, string][] = [['notes', 'Notes', 'What you wrote'], ['people', 'People', 'Who is named here'], ['places', 'Map', 'Where it happened'], ['things', 'Things', 'Animals, plants and objects'], ['events', 'Events', 'What happened, and when'], ['topics', 'Topics', 'What it teaches, by theme']]
 const trivia: [string, string, string] = ['trivia', 'Trivia', 'Short facts you may not know'], media: [string, string, string] = ['media', 'Media', 'Pictures, video and sound']
+const SHORT: Record<string, string> = { otn: 'Plain notes', mhc: 'Matthew Henry', mh: 'MH Concise', jfb: 'JFB', cla: 'Clarke', cal: 'Calvin', kd: 'Keil and Delitzsch', tdv: 'Spurgeon', bar: 'Barnes', cat: 'Church fathers', sco: 'Scofield' }
 export const ALL: Record<Which, [string, string, string][]> = {
   v: [['words', 'Words', 'Greek and Hebrew, word by word'], ['refs', 'Cross-refs', 'Verses that say the same'], trivia, ['comm', 'Commentary', ''], ...shared, media, ['lib', 'Library', 'Your books that cite it']],
   c: [['outline', 'Outline', 'The parts of the chapter'], trivia, ['parallels', 'Parallels', 'The same story elsewhere'], ...shared, ['background', 'Background', 'Customs and history'], media],
-  cm: (comms as { id: string; name: string; sub: string }[]).map(c => [c.id, c.name, c.sub]),
+  cm: (comms as { id: string; name: string; sub: string }[]).map(c => [c.id, c.name, c.sub, SHORT[c.id] ?? c.name]),
 }
 const BASIC: Record<Which, string[]> = { v: ['comm', 'refs', 'words', 'notes', 'trivia'], c: ['outline', 'parallels', 'notes', 'trivia'], cm: ['otn', 'mh'] }
 function first(t: Stx['t'], k: Which): List {

@@ -19,7 +19,7 @@ function worker(): Plugin {
     },
   }
 }
-const build = JSON.parse(readFileSync('public/whatsnew.json', 'utf8')).versions[0].v as string, warm = JSON.parse(readFileSync('src/menu/live/warm.json', 'utf8')) as { list: string[]; fonts: string[] }
+const build = JSON.parse(readFileSync('public/whatsnew.json', 'utf8')).versions[0].v as string, warm = JSON.parse(readFileSync('src/gen/warm.json', 'utf8')) as { list: string[]; fonts: string[] }
 export default defineConfig({
   define: { __BUILD__: JSON.stringify(build) },
   base: './',

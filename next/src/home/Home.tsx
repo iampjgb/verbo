@@ -4,9 +4,9 @@ import { BOOKS, bookName, headFile, quote, readRef, textFile, verName, type Head
 import { V3, useData } from '../lib/data'
 import { put, useStore } from '../lib/store'
 import { dateLine, greeting, iso, personOfDay, planKey, planNow, verseOfDay, wordOfDay } from '../lib/today'
-import { MenuButton, openPage } from '../menu/open'
+import { MenuButton } from '../menu/Button'
 import { Icon, type IconName } from '../ui/Icon'
-import { peek, push } from '../lib/nav'
+import { menu, peek, push } from '../lib/nav'
 import { dueToday, minutes, name, useVerses } from '../mem/core'
 import { isDev, useNotes, when } from '../notes/db'
 import { copy, share } from '../ui/toast'
@@ -80,7 +80,7 @@ function Today({ go, write }: { go: Go; write: () => void }) {
       <div className="card flex flex-col py-1.5">
         <Row icon="devotion" title={`Devotion · ${V.ref}`} text={(atDev ? 'Waiting for you' : 'Write about today’s verse') + atDev} onClick={write} />
         <Memorize />
-        <Row icon="plan" title={P ? P.def.name : 'Reading plan'} text={P ? `${P.had} of ${P.def.days.flat().length} chapters read${atRead}` : 'Choose a plan'} onClick={() => openPage('plans')} />
+        <Row icon="plan" title={P ? P.def.name : 'Reading plan'} text={P ? `${P.had} of ${P.def.days.flat().length} chapters read${atRead}` : 'Choose a plan'} onClick={() => menu('plans')} />
       </div>
     </section>
   )

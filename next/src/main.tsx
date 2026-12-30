@@ -1,10 +1,11 @@
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { V3 } from './lib/data'
+import { startDisplay } from './lib/display'
 import { dress } from './lib/dress'
 import './styles.css'
 
-dress()
+dress(); startDisplay()
 // the fonts are the live app's own files
 const f = document.createElement('link'); f.rel = 'stylesheet'; f.href = V3 + 'fonts/fonts.css'; document.head.append(f)
 createRoot(document.getElementById('root')!).render(<App dress={dress} />)
