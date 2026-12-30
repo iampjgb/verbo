@@ -141,7 +141,7 @@ def three(b):
     for s, x, y in zip(TXT, LV, GOT): assert x == y, (s, x, y)
     print('ok', sum(map(len, LV)), 'references link as in the live app')
     h.wait_for_timeout(700); x = next(iter(rows(h).values()))['n']['html']; assert x.startswith('<p><span class="ref" data-r="John 3:16">John 3:16</span>'), x[:200]
-    P = h.locator('.ned p'); P.nth(0).click(); K = h.keyboard; K.press('Home'); [K.press('ArrowRight') for _ in range(8)]; K.press('Backspace'); K.type('1'); assert h.evaluate("() => document.querySelector('.ned p span.ref').dataset.r") == 'John 3:16' # typed back
+    P = h.locator('.ned p'); P.nth(0).click(); h.wait_for_timeout(200); K = h.keyboard; K.press('Home'); [K.press('ArrowRight') for _ in range(8)]; K.press('Backspace'); K.type('1'); assert h.evaluate("() => document.querySelector('.ned p span.ref').dataset.r") == 'John 3:16' # typed back
     K.press('End'); K.press('Backspace'); K.press('Backspace'); K.type('7'); h.wait_for_timeout(80); assert h.evaluate("() => { const s = document.querySelector('.ned p span.ref'); return [s.textContent, s.dataset.r]; }") == ['John 3:17', 'John 3:17']
     K.press('Home'); K.type('x'); h.wait_for_timeout(80); a = h.evaluate("() => document.querySelector('.ned p').innerHTML"); assert 'John 3:17' in a; [K.press('ArrowRight') for _ in range(2)]; K.type('q'); h.wait_for_timeout(80); assert not P.nth(0).locator('span.ref').count(), 'a word that is no reference any more'; K.press('Control+z' if not WEBKIT else 'Control+z'); h.wait_for_timeout(900)
     # tapping a link opens the small drawer
@@ -167,7 +167,7 @@ def three(b):
         h.wait_for_selector('dialog', state='detached')
     for n in names[1:] + names[:1]:
         use(n); h.wait_for_timeout(620); x = rows(h)['tp']['n']; w = LT[n] if n != 'Blank' else ''; got = x['html']
-        if n == 'Blank': assert got in ('', '<p><br></p>'), got; continue
+        if n == 'Blank': assert h.locator('.ned').inner_text().strip() == '' and not h.locator('.ned section').count() and h.get_by_label('Title').input_value() == ''; continue # an empty note is dealt with when it's closed
         assert got == w, (n, got, w); assert x['method'] == n and x['title'] == n, (n, x['title'])
     print('ok 19 templates and Blank, the same as in the live app')
     # writing stays when the template changes; Undo takes back the template and its name; the headings can go and the writing stays
