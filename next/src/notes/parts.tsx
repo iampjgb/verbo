@@ -1,0 +1,98 @@
+import { useMemo, useState, type ReactNode } from 'react'
+import { get as pref } from '../lib/store'
+import { bookName } from '../lib/bible'
+import { Icon } from '../ui/Icon'
+import { Sheet } from '../ui/Sheet'
+import { folders as setFolders, isDev, useLib, type Folder, type Note } from './db'
+import { down, foldOf, kids, made, path, taken, tall } from './folders'
+import { clean } from './plain'
+import { all, apply, fill, hidden, longDate, pins, type T } from './tpl'
+
+const D = {
+  tpl: 'M4 4h16v16H4zM4 9h16M10 9v11', cal: 'M5 5h14a1.500 1.500 0 0 1 1.500 1.500v12A1.500 1.500 0 0 1 19 20H5a1.500 1.500 0 0 1-1.500-1.500v-12A1.500 1.500 0 0 1 5 5zM3.500 10h17M8 3v4M16 3v4', folder: 'M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+  tag: 'M3.500 11.500V4.500h7l10 10-7 7zM7.500 8.500h.01', down: 'm6 9 6 6 6-6', more: 'M5 12h.01M12 12h.01M19 12h.01', photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15.500 9h.01', file: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
+}
+export const Ic = ({ n, size = 18, w = 1.8 }: { n: keyof typeof D; size?: number; w?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={n === 'more' ? 3 : w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none"><path d={D[n]} /></svg>
+export const Chip = ({ ic, children, label, onClick }: { ic: keyof typeof D; children: ReactNode; label: string; onClick: () => void }) => <button type="button" aria-label={label} onClick={onClick} className="relative inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full border border-control bg-surface px-3 text-[.8125rem] font-semibold text-ink2 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']"><Ic n={ic} /><span className="truncate">{children}</span><Ic n="down" size={16} w={2} /></button>
+export const Row = ({ ic, t, s, onClick, end, on, off, pad = 16 }: { ic?: ReactNode; t: ReactNode; s?: string; onClick: () => void; end?: ReactNode; on?: boolean; off?: boolean; pad?: number }) => <button type="button" aria-pressed={on} disabled={off} onClick={onClick} style={{ paddingLeft: pad }} className="flex min-h-14 w-full items-center gap-3 rounded-[14px] py-2 pr-4 disabled:text-muted">{ic}<span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold [overflow-wrap:anywhere]">{t}</span>{s && <span className="block text-[.8125rem] text-muted">{s}</span>}</span>{end}</button>
+const field = 'h-12 w-full rounded-[14px] border border-control bg-surface px-4 text-[max(16px,1rem)]'
+
+// --- templates
+const GRP: [string, string][] = [['pinned', 'Pinned'], ['mine', 'My templates'], ['start', 'Start with'], ['study', 'Study methods'], ['pray', 'Prayer and sermons'], ['books', 'For books']]
+export const reading = () => { const p = pref('place'); return `${bookName(p.b)} ${p.c}` }
+export function TemplateSheet({ note, onClose, use }: { note: Note; onClose: () => void; use: (t: T) => void }) {
+  const { tpls, prefs } = useLib(), [q, setQ] = useState(''), [seen, setSeen] = useState<T | null>(null), P = pins(prefs), k = q.trim().toLowerCase(), work = !!note.work
+  const list = all(tpls).filter(t => (t.name === note.method || !hidden(prefs).includes(t.id)) && (!t.mine || t.show === 'both' || t.show === (work ? 'books' : 'bible')) && (!k || `${t.name} ${t.desc}`.toLowerCase().includes(k)))
+  const html = useMemo(() => seen ? clean(fill(seen.html, note, reading())) : '', [seen, note])
+  if (seen) return (
+    <Sheet key="one" title={seen.name} onClose={onClose}>
+      <p className="mb-3 text-[.875rem] text-muted">Grey lines are hints. They never become note text.</p>
+      <div className="card mb-4 px-4 py-2"><div className="ned tplv" dangerouslySetInnerHTML={{ __html: html }} /></div>
+      <div className="sticky bottom-0 flex gap-2 bg-bg py-2"><button type="button" className="btn flex-1 border border-control bg-surface" onClick={() => setSeen(null)}>Back</button><button type="button" className="btn flex-1 bg-primary text-on-primary" onClick={() => use(seen)}>Use template</button></div>
+    </Sheet>)
+  return (
+    <Sheet key="all" title="Templates" onClose={onClose} pin={<><p className="mb-2 text-[.875rem] text-muted">{note.ref && note.ref !== 'No passage' ? `For ${note.ref}` : 'Pick a layout. Your text stays.'}</p><input type="search" aria-label="Search templates" placeholder="Search templates" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" className="h-12 w-full rounded-full border border-control bg-surface px-5 text-[max(16px,1rem)]" /></>}>
+      {!list.length && <p className="py-4 text-muted">No template matches “{q.trim()}”.</p>}
+      {(work ? [GRP[0], GRP[1], GRP[5], GRP[2], GRP[3], GRP[4]] : GRP).map(([g, n]) => { const l = g === 'pinned' ? P.map(id => list.find(t => t.id === id)).filter(t => !!t) : list.filter(t => t.g === g && !P.includes(t.id)); return !!l.length && <section key={g} className="mb-2"><h3 className="mt-2 mb-1 text-[.875rem] font-medium text-muted">{n}</h3>{l.map(t => <Row key={t.id} pad={0} on={t.name === note.method} t={t.name} s={t.desc} ic={<span aria-hidden="true" className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-[.8125rem] font-semibold ${t.name === note.method ? 'bg-primary text-on-primary' : 'bg-chip'}`}>{t.ab}</span>} onClick={() => t.id === 'b:blank' ? use(t) : setSeen(t)} />)}</section> })}
+    </Sheet>)
+}
+export const withTpl = (html: string, t: T, note: Note, mine: Parameters<typeof all>[0]) => apply(html, t, note, reading(), all(mine))
+
+// --- the note date
+export const dayOf = (t: number | Date) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() }
+export const shortDate = (t: number, y = true) => new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(y ? { year: 'numeric' } : {}) }).replace(/^(\w+) /, '$1, ').replace('Sept', 'Sep')
+// noon of the chosen day; nothing when it's the day the note was written
+export const dateFor = (day: number | null, wrote: number) => { if (day === null) return null; const v = Math.min(dayOf(day), dayOf(Date.now())) + 432e5; return dayOf(v) === dayOf(wrote) ? null : v }
+const long = (t: number) => `${new Date(t).toLocaleDateString('en-US', { weekday: 'long' })}, ${longDate(t)}`
+export function DateSheet({ note, onClose, set }: { note: Note; onClose: () => void; set: (day: number | null) => void }) {
+  const now = new Date(), today = dayOf(now), wrote = note.createdAt || Date.now(), [sel, setSel] = useState(dayOf(note.date || wrote)), [mon, setMon] = useState(() => { const d = new Date(sel); return new Date(d.getFullYear(), d.getMonth(), 1) })
+  const at = (n: number) => dayOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n)), Y = mon.getFullYear(), M = mon.getMonth(), lead = mon.getDay(), rows = Math.ceil((lead + new Date(Y, M + 1, 0).getDate()) / 7), to = (t: number) => { setSel(t); const d = new Date(t); setMon(new Date(d.getFullYear(), d.getMonth(), 1)) }
+  const quick = ([['Today', today], ['Yesterday', at(1)], ['Last Sunday', at(now.getDay() || 7)]] as [string, number][]).filter((x, i, l) => i < 2 || x[1] !== l[1][1])
+  return (
+    <Sheet title="Note date" onClose={onClose}>
+      <p className="mb-3 text-[.875rem] text-muted">Shows on this note and decides where it sits in your lists.</p>
+      <div role="group" aria-label="Quick dates" className="mb-3 flex flex-wrap gap-2">{quick.map(([n, t]) => <button key={n} type="button" aria-pressed={t === sel} onClick={() => to(t)} className={`btn px-4! ${t === sel ? 'bg-primary text-on-primary' : 'bg-chip'}`}>{n}</button>)}</div>
+      <div className="flex items-center"><b aria-live="polite" className="flex-1 font-semibold">{mon.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</b><button type="button" className="icb" aria-label="Previous month" onClick={() => setMon(new Date(Y, M - 1, 1))}><Icon n="back" /></button><button type="button" className="icb" aria-label="Next month" onClick={() => setMon(new Date(Y, M + 1, 1))}><Icon n="next" /></button></div>
+      <div className="grid grid-cols-7 text-center text-[.9375rem]">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <span key={d} aria-hidden="true" className="py-1 text-[.75rem] text-muted">{d}</span>)}
+        {Array.from({ length: rows * 7 }, (_, i) => { const d = new Date(Y, M, 1 - lead + i), t = d.getTime(); return <button key={t} type="button" disabled={t > today} aria-pressed={t === sel} aria-label={long(t) + (t === today ? ', today' : '') + (t === dayOf(wrote) ? ', day you wrote it' : '')} onClick={() => to(t)} className="flex min-h-11 items-center justify-center disabled:opacity-40"><span className={`flex h-10 w-10 items-center justify-center rounded-full ${t === sel ? 'bg-primary font-semibold text-on-primary' : t === today ? 'border border-control' : d.getMonth() !== M ? 'text-muted' : ''}`}>{d.getDate()}</span></button> })}</div>
+      <div className="mt-4 flex flex-wrap justify-end gap-2">{(!!note.date || sel !== dayOf(wrote)) && <button type="button" className="btn border border-control bg-surface" onClick={() => set(null)}>Use the day I wrote it</button>}<button type="button" className="btn bg-primary px-8! text-on-primary" onClick={() => set(sel)}>Save</button></div>
+    </Sheet>)
+}
+
+// --- tags: plain words of 30 letters at most, as in the live app
+export function TagSheet({ tags, known, onClose, set }: { tags: string[]; known: string[]; onClose: () => void; set: (t: string[]) => void }) {
+  const [v, setV] = useState(''), add = (x: string) => { const t = x.trim().replace(/\s+/g, ' ').slice(0, 30); setV(''); if (t) set([...tags.filter(y => y.toLowerCase() !== t.toLowerCase()), t]) }, more = known.filter(t => !tags.some(x => x.toLowerCase() === t.toLowerCase()) && t.toLowerCase().includes(v.trim().toLowerCase())).slice(0, 20)
+  return (
+    <Sheet title="Tags" onClose={onClose}>
+      <form className="mb-3 flex gap-2" onSubmit={e => { e.preventDefault(); add(v) }}><input value={v} maxLength={30} onChange={e => setV(e.target.value)} aria-label="New tag" placeholder="New tag" autoComplete="off" autoCapitalize="none" className={field} /><button type="submit" disabled={!v.trim()} className="btn bg-primary text-on-primary disabled:opacity-50">Add</button></form>
+      {tags.length ? <ul aria-label="Tags on this note" className="flex flex-wrap gap-2">{tags.map(t => <li key={t}><button type="button" aria-label={`Remove tag ${t}`} onClick={() => set(tags.filter(x => x !== t))} className="btn bg-chip px-4! [overflow-wrap:anywhere]">{t}<Icon n="close" size={16} w={2.2} /></button></li>)}</ul> : <p className="text-[.9375rem] text-muted">No tags on this note yet.</p>}
+      {!!more.length && <><h3 className="mt-4 mb-2 text-[.875rem] font-medium text-muted">Tags you use</h3><div className="flex flex-wrap gap-2">{more.map(t => <button key={t} type="button" aria-label={`Add tag ${t}`} onClick={() => add(t)} className="btn border border-control bg-surface px-4!">{t}</button>)}</div></>}
+    </Sheet>)
+}
+
+// --- folders
+export function NameSheet({ list, p, of, onClose, done }: { list: Folder[]; p: string | null; of?: Folder; onClose: () => void; done: (n: string) => void }) {
+  const [v, setV] = useState(of?.n ?? ''), [err, setErr] = useState('')
+  return (
+    <Sheet title={of ? 'Rename folder' : 'New folder'} onClose={onClose}>
+      <form className="flex flex-col gap-3" onSubmit={e => { e.preventDefault(); const n = v.replace(/\s+/g, ' ').trim(); if (!n) setErr('Give the folder a name.'); else if (taken(list, p, n, of?.id)) setErr('There is already a folder with this name here.'); else done(n) }}>
+        <label className="text-[.875rem] font-medium">Folder name<input autoFocus value={v} maxLength={60} onChange={e => { setV(e.target.value); setErr('') }} autoComplete="off" className={field + ' mt-1 font-normal'} /></label>
+        {err && <p role="alert" className="text-[.875rem] font-medium">{err}</p>}
+        <button type="submit" className="btn bg-primary text-on-primary">{of ? 'Save' : 'Create folder'}</button>
+      </form>
+    </Sheet>)
+}
+export const words = (l: Note[]) => { const d = l.filter(isDev).length, n = l.length - d; return [n ? `${n} note${n === 1 ? '' : 's'}` : '', d ? `${d} devotion${d === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'Empty' }
+export function MoveSheet({ list, notes, at, folder, onClose, pick }: { list: Folder[]; notes: Note[]; at: string | null; folder?: Folder; onClose: () => void; pick: (to: string | null) => void }) {
+  const [to, setTo] = useState(at), [make, setMake] = useState(false), bad = folder ? down(list, folder.id) : [], high = folder ? tall(list, folder.id) : 0
+  const dot = (on: boolean) => <span aria-hidden="true" className={`h-6 w-6 flex-none rounded-full ${on ? 'border-7 border-primary' : 'border-2 border-control'}`} />
+  const rows = (p: string | null, d: number): ReactNode => kids(list, p).map(f => { const own = bad.includes(f.id), no = own || (!!folder && d + high > 3); return <div key={f.id}><Row pad={4 + (d - 1) * 28} off={no} on={to === f.id} ic={dot(to === f.id)} t={f.n} s={no && !own ? 'Folders go three levels deep' : words(notes.filter(n => down(list, f.id).includes(foldOf(list, n) ?? '')))} onClick={() => setTo(f.id)} />{rows(f.id, d + 1)}</div> })
+  if (make) return <NameSheet list={list} p={to} onClose={() => setMake(false)} done={async n => { const f = made(n, to); try { await setFolders(l => [...l, f]); setTo(f.id) } finally { setMake(false) } }} />
+  return (
+    <Sheet title={folder ? `Move “${folder.n}”` : 'Move to folder'} onClose={onClose}>
+      <Row pad={4} on={to === null} ic={dot(to === null)} t={folder ? 'Top level' : 'No folder'} onClick={() => setTo(null)} />
+      {rows(null, 1)}
+      {(to === null || path(list, to).length + high < 3) && <Row pad={4} ic={<Icon n="plus" size={24} />} t="New folder" onClick={() => setMake(true)} />}
+      <div className="sticky bottom-0 bg-bg pt-2"><button type="button" className="btn w-full bg-primary text-on-primary" onClick={() => pick(to)}>Move</button></div>
+    </Sheet>)
+}

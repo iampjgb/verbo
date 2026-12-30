@@ -1,52 +1,80 @@
-import { lazy, Suspense, useDeferredValue, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { Go } from '../App'
+import { BOOKS, bookName, quote, textFile, verses, type Text } from '../lib/bible'
+import { useData, want } from '../lib/data'
+import { back, push, usePath } from '../lib/nav'
+import { get, put, saveFailed, useStore } from '../lib/store'
+import { verseOfDay } from '../lib/today'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
-import { bring, fresh, isDev, load, useNotes, when, type Note, type Row } from './db'
+import { bring, fresh, isDev, load, says, useLib, useNotes, when, type Note, type Row } from './db'
 
 const NotePage = lazy(() => import('./NotePage'))
+const parts = () => import('./Folders')
+type More = Awaited<ReturnType<typeof parts>>
 type Seg = 'all' | 'dev' | 'note'
 const SEG: [Seg, string][] = [['all', 'All'], ['dev', 'Devotions'], ['note', 'Notes']]
 const day = (t: number) => { const d = new Date(t), n = new Date(), k = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 864e5); return !t ? 'No date' : k === 0 ? 'Today' : k === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) }
+// what Search looks through, words added to handwriting too
+const texts = new WeakMap<Note, string>(), textOf = (n: Note) => { let t = texts.get(n); if (t === undefined) texts.set(n, t = `${n.title} ${n.ref ?? ''} ${n.body} ${(n.tags ?? []).join(' ')} ${says(n.html)}`.toLowerCase()); return t }
 
-export function Journal({ open, id, made, close, go }: { open: (id: string, n?: Note) => void; id: string | null; made: Note | null; close: () => void; go: Go }) {
-  const { rows, failed } = useNotes(), [seg, setSeg] = useState<Seg>('all'), [q, setQ] = useState(''), dq = useDeferredValue(q), [more, setMore] = useState(60), [copy, setCopy] = useState(false)
-  const all = useMemo(() => (rows ?? []).filter(r => !r.gone).sort((a, b) => when(b.n) - when(a.n)), [rows])
-  const list = useMemo(() => { const w = dq.toLowerCase().split(/\s+/).filter(Boolean); return all.filter(r => (seg === 'all' || isDev(r.n) === (seg === 'dev')) && (!w.length || (t => w.every(x => t.includes(x)))(`${r.n.title} ${r.n.ref ?? ''} ${r.n.body}`.toLowerCase()))) }, [all, seg, dq])
+export function Journal({ open, id, made, close }: { open: (id: string, n?: Note) => void; id: string | null; made: Note | null; close: () => void; go: Go }) {
+  const { rows, failed } = useNotes(), { tpls, prefs } = useLib(), [seg, setSeg] = useState<Seg>('all'), [q, setQ] = useState(''), dq = useDeferredValue(q), [more, setMore] = useState(60), [copy, setCopy] = useState(false), [pick, setPick] = useState(false)
+  const [P, setP] = useState<More | null>(null); useEffect(() => { let on = true; parts().then(m => { if (on) setP(m) }, () => {}); return () => { on = false } }, [])
+  const path = usePath(), [spot, setSpot] = useState('journal'), at = path.startsWith('journal') ? path : spot; useEffect(() => { if (path.startsWith('journal')) setSpot(path) }, [path]) // the list stays where it was while a note is open
+  const [, view = '', fold = ''] = at.split('/')
+  const all = useMemo(() => (rows ?? []).filter(r => !r.gone).sort((a, b) => when(b.n) - when(a.n)), [rows]), gone = useMemo(() => (rows ?? []).filter(r => r.gone).sort((a, b) => b.gone! - a.gone!), [rows])
+  const list = useMemo(() => { const w = dq.toLowerCase().split(/\s+/).filter(Boolean); return all.filter(r => (seg === 'all' || isDev(r.n) === (seg === 'dev')) && (!w.length || (t => w.every(x => t.includes(x)))(textOf(r.n)))) }, [all, seg, dq])
   const groups = useMemo(() => { const g: [string, Row[]][] = []; for (const r of list.slice(0, more)) { const d = day(when(r.n)); if (g.length && g[g.length - 1][0] === d) g[g.length - 1][1].push(r); else g.push([d, [r]]) } return g }, [list, more])
-  const note = id ? made?.id === id ? made : all.find(r => r.id === id)?.n ?? null : null
+  const note = id ? made?.id === id ? made : all.find(r => r.id === id)?.n ?? null : null, here = view === 'folders' && fold ? { fold } : {}, dev = seg === 'dev' && !view
+  // a new devotion: the verse of the day and the first favorite template, straight to writing
+  const V = verseOfDay(), { ver } = useStore('prefs'), text = useData<Text>(textFile(ver, V.b))?.[V.c]?.[V.v - 1], now = all.find(r => isDev(r.n) && day(when(r.n)) === 'Today'), T = P?.first(tpls, prefs)
+  const devotion = async (t = T) => {
+    const M = P ?? await parts().catch(() => null), tp = t ?? M?.first(tpls, prefs); if (!M || !tp) return toast('This needs internet once. Try again when you’re online.')
+    await want(textFile(ver, V.b)); const n = fresh({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'dev', ref: V.ref, book: BOOKS[V.b][0], quote: verses(ver, V.b, V.c)?.[V.v - 1] ?? '', method: tp.name, createdAt: Date.now(), ...here })
+    n.html = M.withTpl('', tp, n, tpls).html; setPick(false); open(n.id, n)
+  }
   return (
     <div className="absolute inset-0 lg:flex">
-      <div className={`absolute inset-0 overflow-y-auto lg:relative lg:inset-auto lg:block lg:w-105 lg:flex-none ${id ? 'hidden' : ''}`}>
+      <div className={`absolute inset-0 overflow-y-auto lg:relative lg:inset-auto lg:block lg:w-105 lg:flex-none ${id ? 'hidden' : ''}`} key={at}>
         <div className="mx-auto flex max-w-135 flex-col gap-3 px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-28">
-          <div className="flex items-center justify-between"><h1 className="font-serif text-[1.75rem] font-semibold">Journal</h1><button type="button" className="icb" aria-label="Bring in or save notes" onClick={() => setCopy(true)}><Icon n="share" /></button></div>
+          {view ? P ? view === 'deleted' ? <P.Deleted rows={gone} close={() => back('journal')} /> : <P.Folders rows={all} at={fold || null} id={id} open={open} close={() => back(fold ? 'journal/folders' : 'journal')} /> : <p role="status" className="text-muted">Opening…</p> : <>
+          <div className="flex items-center"><h1 className="flex-1 font-serif text-[1.75rem] font-semibold">Journal</h1><button type="button" className="icb" aria-label="Folders" onClick={() => push('journal/folders')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></button><button type="button" className="icb" aria-label="Bring in or save notes" onClick={() => setCopy(true)}><Icon n="share" /></button></div>
           <div role="group" aria-label="Show" className="flex rounded-full bg-chip p-1">{SEG.map(([k, t]) => <button key={k} type="button" aria-pressed={seg === k} onClick={() => { setSeg(k); setMore(60) }} className={`min-h-11 flex-1 rounded-full text-center text-[.875rem] font-semibold ${seg === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
+          {seg !== 'note' && !dq && rows && !now?.n.completedAt && <section aria-label="Today’s verse" className="flex flex-col gap-3 rounded-[16px] bg-tint p-4.5">
+            <p className="text-[.875rem] font-medium">Today’s verse</p>{text && <p className="font-serif text-[1.125rem] leading-relaxed">{quote(text)}</p>}
+            <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[.875rem] font-semibold">{bookName(V.b, ver)} {V.c}:{V.v} <span className="font-normal">{ver}</span></p>
+              {now ? <button type="button" className="btn bg-primary text-on-primary" onClick={() => open(now.id)}>Continue</button> : <span className="flex"><button type="button" className="btn rounded-r-none! bg-primary pr-3! text-on-primary" onClick={() => void devotion()}>Write {T?.name ?? 'a devotion'}</button><button type="button" aria-label="Choose another template" className="btn rounded-l-none! bg-primary pr-4! pl-3! text-on-primary" onClick={() => setPick(true)}><Icon n="next" size={16} w={2.4} /></button></span>}</div>
+          </section>}
           {all.length > 0 && <input type="search" value={q} onChange={e => { setQ(e.target.value); setMore(60) }} aria-label="Search your notes" placeholder="Search your notes" autoComplete="off" className="h-12 rounded-full border border-control bg-surface px-5 text-[max(16px,1rem)]" />}
           {failed && <div className="card p-4"><p>Your notes couldn’t be read. Nothing was changed.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => void load()}>Try again</button></div>}
           {rows && !all.length && <div className="card flex flex-col gap-3 p-5"><p className="font-serif text-[1.1875rem] font-semibold">No notes in the trial yet</p><p className="text-[.9375rem] leading-relaxed text-ink2">Write one with the round button, or bring in a copy of your own notes from a Verbo backup. The real Verbo isn’t touched.</p><button type="button" className="btn bg-primary text-on-primary" onClick={() => setCopy(true)}>Bring in a copy</button></div>}
           {rows && !!all.length && !list.length && <p className="py-4 text-muted">{dq ? `No notes with “${dq.trim()}”.` : 'Nothing here yet.'}</p>}
           {groups.map(([d, l], i) => <section key={d + i}><h2 className="mb-1.5 px-1 text-[.875rem] font-medium text-muted">{d}</h2><div className="card overflow-hidden py-1">{l.map(r => <NoteRow key={r.id} r={r} on={r.id === id} open={open} />)}</div></section>)}
           {list.length > more && <button type="button" className="btn bg-chip" onClick={() => setMore(more + 200)}>Show more ({list.length - more} left)</button>}
+          {!!gone.length && !dq && <button type="button" className="flex min-h-13 items-center gap-3 px-1 text-ink2" onClick={() => push('journal/deleted')}><Icon n="trash" /><span className="flex-1">Recently deleted</span><span className="text-[.875rem] text-muted">{gone.length}</span><Icon n="next" size={18} /></button>}
+          </>}
         </div>
       </div>
-      <button type="button" aria-label="New note" onClick={() => { const n = fresh(); open(n.id, n) }} className={`absolute right-5 bottom-5 z-10 ${id ? 'hidden lg:flex' : 'flex'} h-15 w-15 items-center justify-center rounded-full bg-primary text-on-primary shadow-p lg:right-auto lg:left-84`}><Icon n="plus" size={26} w={2} /></button>
+      {view !== 'deleted' && <button type="button" aria-label={dev ? 'New devotion' : 'New note'} onClick={() => { if (dev) return void devotion(); const n = fresh(here); open(n.id, n) }} className={`absolute right-5 bottom-5 z-10 ${id ? 'hidden lg:flex' : 'flex'} h-15 w-15 items-center justify-center rounded-full bg-primary text-on-primary shadow-p lg:right-auto lg:left-84`}><Icon n="plus" size={26} w={2} /></button>}
       <div className={`lg:relative lg:min-w-0 lg:flex-1 ${id ? 'absolute inset-0' : 'hidden lg:block'}`}>
-        {note ? <Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}><NotePage key={note.id} note={note} close={close} go={go} /></Suspense>
+        {note ? <Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}><NotePage key={note.id} note={note} close={close} open={open} /></Suspense>
           : id && rows ? <div className="p-6"><p>This note isn’t in the trial.</p><button type="button" className="btn mt-3 bg-chip" onClick={close}>Back to Journal</button></div>
             : <p className="hidden h-full items-center justify-center text-muted lg:flex">Choose a note, or write a new one.</p>}
       </div>
       {copy && <CopySheet rows={all} onClose={() => setCopy(false)} />}
+      {pick && P && <P.TemplateSheet note={{ ...fresh(), kind: 'dev', ref: V.ref, quote: text ?? '', method: '' }} onClose={() => setPick(false)} use={t => void devotion(t)} />}
     </div>
   )
 }
 
-function NoteRow({ r, on, open }: { r: Row; on: boolean; open: (id: string) => void }) {
-  const n = r.n, b = n.body.startsWith(n.title) ? n.body.slice(n.title.length).trim() : n.body
+export function NoteRow({ r, on, open }: { r: Row; on: boolean; open: (id: string) => void }) {
+  const n = r.n, b = (n.body.startsWith(n.title) ? n.body.slice(n.title.length).trim() : n.body) || says(n.html), dev = isDev(n)
   return (
     <button type="button" aria-current={on || undefined} onClick={() => open(r.id)} className={`flex min-h-14 w-full items-center gap-3 px-4 py-2.5 ${on ? 'bg-chip' : ''}`}>
-      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-chip"><Icon n={isDev(n) ? 'devotion' : 'note'} size={20} /></span>
-      <span className="min-w-0 flex-1"><span className="block truncate text-[.9375rem] font-semibold">{n.title || 'Untitled note'}</span><span className="block truncate text-[.8125rem] text-muted">{[n.ref && n.ref !== 'No passage' && n.ref !== n.title ? n.ref : '', b.slice(0, 120).replace(/\n/g, ' ')].filter(Boolean).join(' · ') || 'No text'}</span></span>
+      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-chip"><Icon n={dev ? 'devotion' : 'note'} size={20} /></span>
+      <span className="min-w-0 flex-1"><span className="flex items-center gap-2"><span className="truncate text-[.9375rem] font-semibold">{n.title || 'Untitled note'}</span>{dev && !n.completedAt && <span className="flex-none rounded-full bg-chip px-2 py-0.5 text-[.75rem] font-medium">Draft</span>}</span><span className="block truncate text-[.8125rem] text-muted">{[n.ref && n.ref !== 'No passage' && n.ref !== n.title ? n.ref : '', b.slice(0, 120).replace(/\n/g, ' ')].filter(Boolean).join(' · ') || 'No text'}</span></span>
       <span className="flex-none text-[.8125rem] text-muted">{when(n) ? new Date(when(n)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</span>
     </button>
   )
@@ -54,22 +82,25 @@ function NoteRow({ r, on, open }: { r: Row; on: boolean; open: (id: string) => v
 
 const some = (n: number, t: string) => `${n} ${t}${n === 1 ? '' : 's'}`
 function CopySheet({ rows, onClose }: { rows: Row[]; onClose: () => void }) {
-  const inp = useRef<HTMLInputElement>(null), [busy, setBusy] = useState(false), [say, setSay] = useState<string[] | null>(null)
-  const take = async (f: File) => {
-    setBusy(true); setSay(null)
+  const inp = useRef<HTMLInputElement>(null), [busy, setBusy] = useState(false), [say, setSay] = useState<string[] | null>(null), [lock, setLock] = useState<File | null>(null), [rec, setRec] = useState(false), [show, setShow] = useState(false), word = useRef<HTMLInputElement>(null), { folders, tpls } = useLib()
+  const take = async (f: File, secret?: { v: string; rec: boolean }) => {
+    setBusy(true); setSay(null); if (!secret) setLock(null)
     try {
       const B = await import('./backup')
       try {
-        const x = await B.open(f), r = await bring(x.notes, x.files)
-        setSay([r.added + r.newer + r.kept ? `${some(r.added, 'note')} added${r.newer ? `, ${r.newer} updated` : ''}.` : x.notes.length ? 'You already have all of these notes.' : 'There are no notes in this backup.', r.kept ? `${some(r.kept, 'note')} you changed here ${r.kept === 1 ? 'was' : 'were'} left as ${r.kept === 1 ? 'it is' : 'they are'}.` : '', x.lost ? `${some(x.lost, 'photo or file')} couldn’t be read from the backup.`.replace('photo or files', 'photos or files') : ''].filter(Boolean))
-      } catch (e) { setSay([e instanceof B.Said ? e.message : (e as Error)?.name === 'QuotaExceededError' ? 'There isn’t enough space on this device. Nothing was changed.' : 'The notes couldn’t be saved. Nothing was changed.']) }
+        const x = await B.open(f, secret), r = await bring(x), mine = get('hl'), hl = Object.keys(x.hl).filter(k => !(k in mine)).length
+        if (hl) put('hl', { ...x.hl, ...mine }) // a highlight made here stays as it is
+        setLock(null); if (word.current) word.current.value = ''
+        setSay([r.added + r.newer + r.kept ? `${some(r.added, 'note')} added${r.newer ? `, ${r.newer} updated` : ''}.` : x.notes.length ? 'You already have all of these notes.' : 'There are no notes in this backup.', r.kept ? `${some(r.kept, 'note')} you changed here ${r.kept === 1 ? 'was' : 'were'} left as ${r.kept === 1 ? 'it is' : 'they are'}.` : '', r.binned ? `${some(r.binned, 'note')} in Recently deleted.` : '', hl ? saveFailed() ? 'The highlights couldn’t be saved. This device has no room left.' : `${some(hl, 'highlight')} added.` : '', x.lost ? `${some(x.lost, 'photo or file')} couldn’t be read from the backup.`.replace('photo or files', 'photos or files') : ''].filter(Boolean))
+      } catch (e) { if (e instanceof B.Locked) { setLock(f); setRec(false); setShow(false) } else setSay([e instanceof B.Said ? e.message : (e as Error)?.name === 'QuotaExceededError' ? 'There isn’t enough space on this device. Nothing was changed.' : 'The notes couldn’t be saved. Nothing was changed.']) }
     } catch { setSay(['This needs internet once. Try again when you’re online.']) }
     setBusy(false)
   }
   const give = async () => {
     setBusy(true)
     try {
-      const b = await (await import('./backup')).make(rows), f = new File([b], `verbo-trial-notes-${new Date().toLocaleDateString('en-CA')}.json`, { type: 'application/json' })
+      const { file: b, lost } = await (await import('./backup')).make(rows, { folders, tpls, hl: get('hl') }), f = new File([b], `verbo-trial-notes-${new Date().toLocaleDateString('en-CA')}.json`, { type: 'application/json' })
+      if (lost) setSay([`${some(lost, 'photo or file')} in your notes ${lost === 1 ? 'isn’t' : 'aren’t'} on this device, so ${lost === 1 ? 'it isn’t' : 'they aren’t'} in this file.`.replace('photo or files', 'photos or files')])
       if (/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent) && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }).catch(e => { if (e.name !== 'AbortError') throw e })
       else { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Saved ' + f.name) }
     } catch { toast('Couldn’t save the file. Try again.') }
@@ -79,9 +110,15 @@ function CopySheet({ rows, onClose }: { rows: Row[]; onClose: () => void }) {
     <Sheet title="Your notes" onClose={onClose}>
       <div className="flex flex-col gap-3 text-[.9375rem] leading-relaxed">
         <p>To bring in a copy of your notes, open the real Verbo, save a backup in <b className="font-semibold">Offline and backup</b>, then choose that file here.</p>
-        <p>Only notes and their photos come in. The real Verbo and the backup file stay as they are.</p>
+        <p>Notes come in with their photos, files, folders and templates, and your verse highlights. The real Verbo and the backup file stay as they are.</p>
         <input ref={inp} type="file" accept=".json,.zip,application/json,application/zip" hidden aria-hidden="true" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f) }} />
         <button type="button" disabled={busy} className="btn bg-primary text-on-primary disabled:opacity-60" onClick={() => inp.current?.click()}>{busy ? 'Working…' : 'Choose a backup file'}</button>
+        {lock && <form className="flex flex-col gap-3 rounded-[16px] bg-chip p-4" onSubmit={e => { e.preventDefault(); const v = word.current?.value ?? ''; if (v.trim()) void take(lock, { v, rec }); else setSay([rec ? 'Type your recovery key.' : 'Type your passphrase.']) }}>
+          <p className="font-serif text-[1.0625rem] font-semibold">This backup is locked</p><p className="text-[.875rem] [overflow-wrap:anywhere]">{lock.name}</p>
+          <label className="text-[.875rem] font-medium">{rec ? 'Recovery key' : 'Passphrase'}<input key={String(rec)} ref={word} type="text" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} style={{ WebkitTextSecurity: show ? 'none' : 'disc' } as React.CSSProperties} className="mt-1 h-12 w-full rounded-[14px] border border-control bg-surface px-4 text-[max(16px,1rem)] font-normal" /></label>
+          <button type="submit" disabled={busy} className="btn bg-primary text-on-primary disabled:opacity-60">{busy ? 'Opening…' : 'Open backup'}</button>
+          <div className="flex flex-wrap gap-2"><button type="button" className="btn px-3!" onClick={() => { setRec(!rec); setSay(null) }}>{rec ? 'Use passphrase instead' : 'Use recovery key instead'}</button><button type="button" aria-pressed={show} className="btn px-3!" onClick={() => setShow(!show)}>{show ? 'Hide what I type' : 'Show what I type'}</button></div>
+        </form>}
         <div role="status">{say && <div className="rounded-[14px] bg-chip px-4 py-3">{say.map(t => <p key={t}>{t}</p>)}</div>}</div>
         {!!rows.length && <button type="button" disabled={busy} className="btn border border-control bg-surface" onClick={give}>Save the trial’s notes to a file</button>}
       </div>
