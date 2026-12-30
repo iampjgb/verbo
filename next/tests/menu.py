@@ -43,6 +43,8 @@ def compare(name, A, B, sel, most=.0):
     d = ImageChops.difference(a, b_).convert('L').point(lambda v: 255 if v > 24 else 0); part = sum(1 for v in d.getdata() if v) / (w * h); box = d.getbbox(); print('same' if part <= most else 'DIFF', name, f'{part:.5f}', box or ''); return part
 
 # What is right to differ: the version, what the last version brought, and how much this phone has saved
+def same_saved(g): # the live app also keeps the King James chapter beside the one that is read
+    if not getattr(g, '_trial', 0): g.evaluate("caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys().then(l => Promise.all(l.filter(r => /\\/kjv\\//.test(r.url)).map(r => c.delete(r))))))))")
 def norm(g): g.locator(S(g, '.abv, .offss, .abnm, .wn-d')).evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })"); g.locator('.drawer button').filter(has_text='Two pages side by side').evaluate_all("l => l.forEach(e => { e.style.display = 'none'; })") # the trial has no second column yet
 def quiet(g): # the first word about offline use comes and goes
     for i in range(12):
@@ -70,7 +72,7 @@ WAYS = {
     'share': ('Share Verbo', [(lambda g: end(g, '.pbody'), 'end', '.page')]),
     'reminder': ('Daily reminder', [(lambda g: tap(g, 'Memory verses'), 'three', '.sheet')]),
 }
-OK = {'offline': .012} # the live app also keeps the King James chapter beside the one that is read
+OK = {'reminder-dark': .001} # on a computer the clock in the time box is black on black in the live app; phones have none
 if __name__ == '__main__':
     look = os.environ.get('LOOK', ''); looks = {'eink': (390, 844), 'dark': (390, 844), 'paper': (1280, 800)}; worst = {}
     with sync_playwright() as pw:
@@ -85,22 +87,22 @@ if __name__ == '__main__':
                 if look and theme != look: continue
                 for name, to, sel in PAGES:
                     if ONLY and name not in ONLY: continue
-                    (c1, A), (c2, B) = pair(b, theme, size); k = f'{name}-{theme}-{size[0]}'
+                    k0 = f'{name}-{theme}'; (c1, A), (c2, B) = pair(b, theme, size); k = f'{name}-{theme}-{size[0]}'
                     try:
-                        for g in (A, B): quiet(g); row(g, to) if to else (g.get_by_role('button', name='Open menu').first.click(), settle(g)); quiet(g); norm(g)
-                        worst[k] = compare(k, A, B, sel, OK.get(name, 0))
-                        if worst[k] <= OK.get(name, 0): worst[k] = 0
+                        for g in (A, B): quiet(g); same_saved(g); row(g, to) if to else (g.get_by_role('button', name='Open menu').first.click(), settle(g)); quiet(g); norm(g)
+                        worst[k] = compare(k, A, B, sel, OK.get(k0, 0))
+                        if worst[k] <= OK.get(k0, 0): worst[k] = 0
                     except Exception as e: fail(k, e, A, B)
                     c1.close(); c2.close()
         for name, (to, steps) in WAYS.items():
             if (look and look != 'way') or (ONLY and name not in ONLY): continue
-            (c1, A), (c2, B) = pair(b); k = name
+            (c1, A), (c2, B) = pair(b); k = k0 = name
             try:
-                for g in (A, B): quiet(g); row(g, to); quiet(g)
+                for g in (A, B): quiet(g); same_saved(g); row(g, to); quiet(g)
                 for do, pic, sel in steps:
                     k = f'{name}-{pic or "step"}'
                     for g in (A, B): do(g); settle(g); quiet(g); norm(g)
-                    if pic: r = compare('way-' + k, A, B, sel, OK.get(name, 0)); worst[k] = 0 if r <= OK.get(name, 0) else r
+                    if pic: r = compare('way-' + k, A, B, sel, OK.get(k0, 0)); worst[k] = 0 if r <= OK.get(k0, 0) else r
             except Exception as e: fail(k, e, A, B)
             c1.close(); c2.close()
         for e in page_errors: print('ERROR', e[:700])
