@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-362-verse",
+  "date": "2026-12-30",
+  "title": "The verse you open stays open",
+  "items": [
+   "Opening a passage right after scrolling no longer jumps to another chapter",
+   "Two pages side by side: if the right page gets stuck while opening, it now opens again by itself"
+  ]
+ },
+ {
   "v": "v3-proto-361-whole",
   "date": "2026-12-30",
   "title": "Safer updates",
