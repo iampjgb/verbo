@@ -32,7 +32,7 @@ export function Section({ k, name, n, all, children }: { k: string; name: string
     </section>
   )
 }
-export const Chip = ({ on, children, go }: { on?: boolean; children: ReactNode; go: () => void }) => <button type="button" aria-pressed={on} onClick={go} className={`relative min-h-9 flex-none rounded-full border px-3 text-[.8125rem] whitespace-nowrap after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] ${on ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-line bg-surface font-medium text-ink2'}`}>{children}</button>
+export const Chip = ({ on, children, go }: { on?: boolean; children: ReactNode; go: () => void }) => <button type="button" aria-pressed={on} onClick={go} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] whitespace-nowrap ${on ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium text-ink2'}`}>{children}</button>
 export const Idea = ({ children, go }: { children: ReactNode; go: () => void }) => <button type="button" onClick={go} className="relative inline-flex h-8.5 flex-none items-center gap-1.5 rounded-full bg-chip px-3.5 text-[.875rem] font-medium whitespace-nowrap after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-['']">{children}</button>
 export const Drop = ({ children, label, go }: { children: ReactNode; label: string; go: () => void }) => <button type="button" aria-haspopup="dialog" aria-label={label} onClick={go} className="inline-flex min-h-11 flex-none items-center gap-1 rounded-full bg-chip pr-2.5 pl-3.5 text-[.875rem] font-medium whitespace-nowrap">{children}<Ic k="more" size={18} /></button>
 // a row of a sheet: chosen or not

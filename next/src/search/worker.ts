@@ -231,6 +231,7 @@ async function go(a: Ask) {
   if (a.sv) extra.add(a.sv)
   missed.clear()
   const vers = [...new Set([a.ver, ...first3(a.ver), ...extra])], short = ref || ql.length < 3 || !!yearOf(ql), w0 = ref ? null : want(vers), W = short || !w0 ? { have: 1, of: 1, bad: false } : w0
+  bibles = !short && !W.bad && W.have < W.of
   let R: Res | null = ref ? { groups: new Map(), ow: none(), vBy: {}, hits: {}, alias: new Set(), ents: [], year: null } : await run(ql, false, exact, a, vers, old), fixed = '', used = ql
   if (!R || old()) return
   const count = (r: Res) => [...r.groups.values()].reduce((x, g) => x + g.n, 0) + Object.values(r.vBy).reduce((x, y) => x + y, 0) + r.ow.verses.length
@@ -296,8 +297,9 @@ function ideas() {
 }
 
 function ask() { timer = 0; last = performance.now(); ideas(); if (cur) { cur = { ...cur }; void go(cur) } }
-// files that come in run the search again: soon after the first, then at most once a second
-const later = () => { if (!timer) timer = self.setTimeout(ask, Math.max(60, last + 1000 - performance.now())) }
+// files that come in run the search again: soon after the first, then now and then while whole Bibles arrive
+let bibles = false
+const later = () => { if (!timer) timer = self.setTimeout(ask, Math.max(30, last + (bibles ? 1000 : 120) - performance.now())) }
 
 self.addEventListener('message', e => {
   const m = (e as MessageEvent<Said>).data

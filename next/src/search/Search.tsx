@@ -90,7 +90,7 @@ export default function Search({ go }: { go: Go }) {
           <div className="mx-auto flex max-w-190 flex-col gap-4 pt-3 pb-10">
             {!has ? <Empty from={from.k === `${place.b}.${place.c}.${ver}` ? from.l : []} at={`${bookName(place.b, ver)} ${place.c}`} search={search} open={open} /> : <>
               {R.refs.length > 0 && <GoTo refs={R.refs} ver={ver} go={go} />}
-              {R.err && R.b != null && <section aria-label="Reference not found" className="card mx-4 flex flex-col items-start gap-2 p-4"><p className="font-semibold">{R.err}</p><button type="button" className="btn border border-line bg-surface" onClick={() => go({ b: R.b!, c: R.last!, v: 1 })}>Go to {BOOKS[R.b][0]} {R.last}</button></section>}
+              {R.err && R.b != null && <section aria-label="Reference not found" className="card mx-4 flex flex-col items-start gap-2 p-4"><p className="font-semibold">{R.err}</p><button type="button" className="btn border border-control bg-surface" onClick={() => go({ b: R.b!, c: R.last!, v: 1 })}>Go to {BOOKS[R.b][0]} {R.last}</button></section>}
               {dead && <Bad text="Search couldn’t start. Check your connection." />}
               {failed && <Bad text="Your notes couldn’t be read, so they weren’t searched. Nothing was changed." go={() => void readNotes()} />}
               {S && <Results A={S} scope={scope} done={fresh && !S.load} slow={slow} sort={sort} range={range} isRef={R.refs.some(r => !r.heb)} open={open} to={to} search={search} menu={setMenu} />}
@@ -114,7 +114,7 @@ function useSlow(on: boolean) {
   useEffect(() => { if (!on) { set(false); return } const t = setTimeout(() => set(true), 300); return () => clearTimeout(t) }, [on])
   return s && on
 }
-const Bad = ({ text, go = retry }: { text: string; go?: () => void }) => <div className="mx-4 flex items-center gap-3 rounded-xl bg-chip px-3.5 py-3 text-[.875rem] leading-snug text-ink2"><span className="flex-1">{text}</span><button type="button" className="btn border border-line bg-surface" onClick={go}>Try again</button></div>
+const Bad = ({ text, go = retry }: { text: string; go?: () => void }) => <div className="mx-4 flex items-center gap-3 rounded-xl bg-chip px-3.5 py-3 text-[.875rem] leading-snug text-ink2"><span className="flex-1">{text}</span><button type="button" className="btn border border-control bg-surface" onClick={go}>Try again</button></div>
 
 const Scopes = memo(function Scopes({ A, scope, to }: { A: Answer; scope: Scope; to: (k: Scope) => void }) {
   const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls')
@@ -137,8 +137,8 @@ function GoTo({ refs, ver, go }: { refs: Ref[]; ver: string; go: Go }) {
       <p className="text-[.875rem] font-semibold text-muted">Go to</p>
       <p className="font-serif text-[1.375rem] font-semibold">{label}</p>
       {!r.heb && <p className="font-serif leading-[1.55] text-ink2">{vs.length ? vs : note || (text ? '' : 'Getting this passage…')}</p>}
-      <div className="mt-1 flex gap-2"><button type="button" className="btn flex-1 bg-primary text-on-primary shadow-p" onClick={at(r)}><Icon n="read" size={18} />Read</button><button type="button" className="btn flex-1 border border-line bg-surface" onClick={() => { hist.keep(mem.q, label, { go: { b: r.b, c: r.c, v: r.v ?? 1 } }); peek({ kind: 'study', b: r.b, c: r.c, ...(r.v ? { v: r.v } : {}) }) }}><Ic k="study" size={18} />Study</button></div>
-      {!!plain.length && !r.heb && <button type="button" className="btn border border-line bg-surface" onClick={() => void copy(`${plain.join(' ')} — ${label} (${ver})`, 'Copied with the reference')}><Icon n="copy" size={18} />Copy</button>}
+      <div className="mt-1 flex gap-2"><button type="button" className="btn flex-1 bg-primary text-on-primary shadow-p" onClick={at(r)}><Icon n="read" size={18} />Read</button><button type="button" className="btn flex-1 border border-control bg-surface" onClick={() => { hist.keep(mem.q, label, { go: { b: r.b, c: r.c, v: r.v ?? 1 } }); peek({ kind: 'study', b: r.b, c: r.c, ...(r.v ? { v: r.v } : {}) }) }}><Ic k="study" size={18} />Study</button></div>
+      {!!plain.length && !r.heb && <button type="button" className="btn border border-control bg-surface" onClick={() => void copy(`${plain.join(' ')} — ${label} (${ver})`, 'Copied with the reference')}><Icon n="copy" size={18} />Copy</button>}
     </section>
     {!!more.length && <section aria-label="More references" className="card mx-4 flex flex-col gap-1 px-4 py-3"><p className="text-[.875rem] font-semibold text-muted">Also</p>{more.map((x, i) => <button key={i} type="button" className="min-h-11 text-[1.0625rem] font-semibold" onClick={at(x)}>{refLabel(x)}</button>)}</section>}
   </>
@@ -161,7 +161,7 @@ const Results = memo(function Results({ A, scope, done, slow, sort, range, isRef
     </section>}
     {A.aka && <section aria-label={`Did you mean ${A.aka.to}`} className="card mx-4 flex flex-col gap-2.5 p-4">
       <p className="text-[.875rem] font-semibold text-primary">Did you mean {A.aka.to}?</p><p className="text-[.9375rem] leading-normal text-ink2">{A.aka.text}</p>
-      <div className="flex flex-wrap gap-2"><button type="button" className="btn flex-auto bg-primary text-on-primary shadow-p" onClick={() => search(A.aka!.to)}>Search {A.aka.to}</button>{A.aka.at && <button type="button" className="btn flex-auto border border-line bg-surface" onClick={() => open({ at: A.aka!.at }, 'Person')}>{A.aka.to}’s profile</button>}</div>
+      <div className="flex flex-wrap gap-2"><button type="button" className="btn flex-auto bg-primary text-on-primary shadow-p" onClick={() => search(A.aka!.to)}>Search {A.aka.to}</button>{A.aka.at && <button type="button" className="btn flex-auto border border-control bg-surface" onClick={() => open({ at: A.aka!.at }, 'Person')}>{A.aka.to}’s profile</button>}</div>
     </section>}
     {(offBible ? !A.load : A.bibleLoad && slow) && <p className="mx-4 rounded-xl bg-chip px-3.5 py-2.5 text-[.875rem] leading-snug text-ink2">{A.off ? 'You’re offline. Searched only the Bible books saved on this device.' : `Getting the rest of the Bible versions… ${A.pct}% searched so far.`}</p>}
     {A.names && !A.load && <Bad text={`${A.names} couldn’t load. Check your connection.`} />}
@@ -194,7 +194,7 @@ function Bible({ A, n, all, max, more, sort, range, open, search, menu }: { A: A
   const rows = l.map(v => (
     <button key={`${v.b}.${v.c}.${v.v}`} type="button" onClick={() => open({ at: { kind: 'verse', b: v.b, c: v.c, v: v.v } }, v.ref.replace(/ · .*/, ''))} className="flex w-full flex-col gap-0.5 py-2.5 [content-visibility:auto] [contain-intrinsic-size:auto_76px]">
       <span className="text-[.84375rem] font-semibold text-ref">{v.ref}</span><span className="font-serif text-[.9375rem] leading-normal"><Marked seg={v.seg} /></span>
-      {v.en && <span className="mt-1.5 line-clamp-3 rounded-[10px] bg-chip px-3 py-2 font-serif text-[.9375rem] leading-[1.45] text-ink2"><b className="block font-sans text-[max(11px,.71875rem)] font-bold">{v.enRef}</b>{v.en}</span>}
+      {v.en && <span className="mt-1.5 rounded-[10px] bg-chip px-3 py-2 font-serif text-[.9375rem] leading-[1.45] text-ink2"><b className="block font-sans text-[max(11px,.71875rem)] font-bold">{v.enRef}</b><span className="line-clamp-2">{v.en}</span></span>}
     </button>
   ))
   const top = <>
@@ -210,6 +210,7 @@ function Bible({ A, n, all, max, more, sort, range, open, search, menu }: { A: A
   if (!all) return <section aria-label="Bible" className="px-5">{top}{rows}{A.shown > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(A.shown)} verses.{range.startsWith('b') ? '' : ' Choose a book or add a word to narrow it.'}</p>}</section>
   return <Section k="bible" name="Bible" n={n} all={more}>{top}{rows}</Section>
 }
+const GAP = <span className="w-12 flex-none" /> // where other rows have an arrow
 function rangeName(r: string, A: Answer): string {
   const b = /^b\d+$/.test(r) ? +r.slice(1) : -1; if (b >= 0 && A.books.some(x => x[0] === b)) return bookName(b, A.sv)
   if ((r === 'ot' || r === 'nt') && A.books.some(x => (x[0] >= 39) === (r === 'nt'))) return r === 'nt' ? 'New Testament' : 'Old Testament'
@@ -223,11 +224,11 @@ function Menus({ k, A, q, sort, range, ver, close, setSv, setRange, setSort }: {
   const all = A.books.reduce((x, b) => x + b[1], 0), pick = (r: string) => { setRange(r); close() }
   return (
     <Sheet title="Books" onClose={close}><p className="mb-2 text-[.875rem] text-muted">Tap an arrow to choose one book</p>
-      <Pick on={on === 'all'} a="All books" n={num(all)} go={() => pick('all')} />
-      {(['ot', 'nt'] as const).map(t => { const nt = t === 'nt', l = A.books.filter(b => (b[0] >= 39) === nt); if (!l.length) return null; return <div key={t}><h3 className="mt-2 text-[.875rem] font-semibold text-muted">{nt ? 'New Testament' : 'Old Testament'}</h3><Pick on={on === t} a={nt ? 'All of the New Testament' : 'All of the Old Testament'} n={num(l.reduce((x, b) => x + b[1], 0))} go={() => pick(t)} />
+      <Pick on={on === 'all'} a="All books" n={num(all)} go={() => pick('all')} end={GAP} />
+      {(['ot', 'nt'] as const).map(t => { const nt = t === 'nt', l = A.books.filter(b => (b[0] >= 39) === nt); if (!l.length) return null; return <div key={t}><h3 className="mt-2 text-[.875rem] font-semibold text-muted">{nt ? 'New Testament' : 'Old Testament'}</h3><Pick on={on === t} a={nt ? 'All of the New Testament' : 'All of the Old Testament'} n={num(l.reduce((x, b) => x + b[1], 0))} go={() => pick(t)} end={GAP} />
         {PARTS.filter(g => (g[2] >= 39) === nt).map(([id, name, a, z]) => {
           const bs = A.books.filter(b => b[0] >= a && b[0] <= z), n = bs.reduce((x, b) => x + b[1], 0); if (!n) return null
-          if (bs.length === 1) return <Pick key={id} on={on === 'b' + bs[0][0] || on === id} a={bookName(bs[0][0], A.sv)} n={num(n)} go={() => pick('b' + bs[0][0])} />
+          if (bs.length === 1) return <Pick key={id} on={on === 'b' + bs[0][0] || on === id} a={bookName(bs[0][0], A.sv)} n={num(n)} go={() => pick('b' + bs[0][0])} end={GAP} />
           const op = ex === id
           return <div key={id}><Pick on={on === id} a={name} n={num(n)} go={() => pick(id)} end={<button type="button" aria-label={`Books in ${name}`} aria-expanded={op} onClick={() => setEx(op ? '' : id)} className="flex h-13 w-12 items-center justify-center text-ink2"><span className={`transition-transform duration-160 ${op ? 'rotate-180' : ''}`}><Ic k="more" /></span></button>} />
             {op && <div className="grid grid-cols-2 gap-x-2 pb-2 pl-2">{bs.map(([b, c]) => <button key={b} type="button" aria-pressed={on === 'b' + b} onClick={() => pick('b' + b)} className={`flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-[.875rem] ${on === 'b' + b ? 'bg-chip font-semibold text-primary' : ''}`}><span className="min-w-0 flex-1 truncate">{bookName(b, A.sv)}</span><span className="text-muted tabular-nums">{num(c)}</span></button>)}</div>}</div>
