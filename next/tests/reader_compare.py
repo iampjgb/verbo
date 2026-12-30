@@ -55,7 +55,13 @@ def pictures(b):
             v, ch = ids(at); sel = f'[data-chh="{at[0]} {at[1]}"]' if at[2] == 1 else f'[data-v="{at[2]}"]:not([data-i])'
             el = ch if at[2] == 1 else v
             # the trial must have the verse right under the bar. v3 is moved to the same place: it sometimes stops with the verse half under its bar (seen in v3 itself: 65 px too far), and the parts of a dot differ
-            y = B.evaluate(FRAC, [el, None]); off = y - (157 if b2 == 'GRK' else 101) - (14 if at[2] == 1 else 2); same = lambda: (A.evaluate("document.querySelector('.cmpsc').dispatchEvent(new WheelEvent('wheel', { bubbles: true }))"), A.evaluate(FRAC, [sel, B.evaluate(FRAC, [el, None])]), settle(A), settle(B)); same()
+            y = B.evaluate(FRAC, [el, None]); off = y - (157 if b2 == 'GRK' else 101) - (14 if at[2] == 1 else 2)
+            def same():
+                for _ in range(4): # moving v3 makes its bars slide away now and then: they come back, and it is moved again
+                    A.evaluate("document.querySelector('.cmpsc').dispatchEvent(new WheelEvent('wheel', { bubbles: true }))"); A.evaluate(FRAC, [sel, B.evaluate(FRAC, [el, None])]); settle(A, 2); settle(B)
+                    if not A.evaluate("document.body.hasAttribute('data-bars-off')"): break
+                    A.evaluate('__vbApp.barsOn()'); settle(A)
+            same()
             wide = size[0] > 999; end = int(B.evaluate(END)); clip = (92 if wide else 0, 57, size[0] - (92 if wide else 0), min(end, size[1] - (0 if wide else 72)) - 57) # the trial's page ends at a whole line, v3 scrolls on (the owner's decision of December 30)
             part = compare(f'{n}-{theme}-{size[0]}', A, B, clip)
             if part > LIMIT or abs(off) > 1: bad.append((n, theme, size[0], round(part, 5), off))
