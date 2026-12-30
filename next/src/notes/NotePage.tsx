@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Command } from 'prosemirror-state'
 import { bookName, readRef } from '../lib/bible'
@@ -109,7 +110,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const template = (t: Parameters<typeof withTpl>[1]) => { setSheet(null); const e = ed.current; if (!e) return; const x = withTpl(e.html(), t, cur.current, tpls); e.put(x.html, t.name); if (x.say) toast(x.say) }
   const untpl = (keepIt: boolean) => { setSheet(null); const e = ed.current; if (!e) return; const x = strip(e.html(), keepIt, all(tpls)); e.put(x.html, 'Blank'); const now = e.view.state.doc; toast(x.names + (keepIt ? ' headings removed' : ' removed'), { label: 'Undo', go: () => { if (ed.current === e && e.view.state.doc.eq(now)) e.run(e.undo); else toast('You wrote more since then. Use Undo in the tool bar.') } }) }
   const add = async (l: File[]) => {
-    setSheet(null)
+    flushSync(() => setSheet(null)); ed.current?.view.focus() // the cursor is back at once: a large video takes a while to read, and what is typed meanwhile must land in the note
     for (const f0 of l) {
       if (f0.size > 100 * 1048576) { toast(f0.name + ' is over 100 MB. It was not added.'); continue }
       let f: File; try { f = await ready(f0) } catch { toast(`${f0.name || 'This file'} couldn’t be read. It was not added.`); continue }
