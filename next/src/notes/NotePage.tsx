@@ -139,7 +139,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onClick={e => { if (e.target === e.currentTarget) ed.current?.view.focus() }}>
         <div className="mx-auto max-w-170 px-5 pt-1 pb-[40vh]">
           {(src || n.quote) && <div className="mb-3 rounded-[16px] bg-chip">
-            <button type="button" disabled={!R} aria-label={R ? `Open the verse: ${src}` : undefined} onClick={() => R && peek(at(R))} className="flex min-h-11 w-full flex-col gap-1.5 px-4 py-3">
+            <button type="button" disabled={!R} onClick={() => R && peek(at(R))} className="flex min-h-11 w-full flex-col gap-1.5 px-4 py-3">
               <span className="flex w-full items-center gap-2 text-[.875rem] font-semibold"><Icon n="read" size={18} /><span className="min-w-0 flex-1">{src || 'Quote'}</span>{R && <>Open<Icon n="next" size={16} w={2} /></>}</span>
               {n.quote && !(dev && inside) && <span className="font-serif text-[.9375rem] leading-relaxed text-ink2">{n.quote}</span>}
             </button>
