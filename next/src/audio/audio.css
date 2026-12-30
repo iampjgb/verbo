@@ -1,0 +1,18 @@
+.aup.dim { --bg: #121212; --ink: #F2F2F2; --ink2: #D9D9D9; --muted: rgba(242, 242, 242, .6); --surface: #1E1E1E; --chip: #2A2A2A; --line: #333; color-scheme: dark }
+.aut { font-family: Literata, Georgia, serif; line-height: 1.5; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent) }
+.auv { display: block; width: 100%; padding: 10px 0; color: var(--muted); transition: color .32s, transform .32s; transform-origin: left center }
+.auv sup { font: 700 max(11px, .75rem) Inter, system-ui, sans-serif; margin-right: 6px; vertical-align: super }
+.auv.on { color: var(--ink); transform: scale(1.02) } .auv.on sup { color: var(--primary) }
+.auv:focus-visible { border-radius: 10px }
+.aup.dim .auv:not(.on) { color: rgba(242, 242, 242, .38) }
+.auc { --fac: color-mix(in srgb, var(--primary) 78%, #000); padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 22%, var(--bar)) 0%, var(--bar) 55%); color: #fff; border-radius: 28px 28px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .12) }
+.auc :focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.auc input { position: relative; display: block; width: 100%; height: 24px; margin: 0; accent-color: var(--primary) }
+.auk { position: relative; display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 22px }
+.auk.on { background: rgba(255, 255, 255, .16) }
+.aug { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 30px; background: #fff; color: var(--fac); box-shadow: 0 6px 18px rgba(0, 0, 0, .22) }
+.aur { display: flex; gap: 5px; padding: 5px 0; overflow: auto hidden; scrollbar-width: none } .aur::-webkit-scrollbar { display: none }
+.aul { position: relative; display: flex; flex: none; align-items: center; gap: 4px; min-height: 34px; padding: 0 9px; border-radius: 17px; background: rgba(255, 255, 255, .16); font-weight: 600; font-size: .8125rem; white-space: nowrap }
+.aul:first-child { margin-left: auto } .aul:last-child { margin-right: auto }
+.aul::after { content: ''; position: absolute; inset: -5px 0 }
+.aul.on { background: #fff; color: var(--fac) }
