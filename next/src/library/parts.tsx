@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { IB, Ic } from '../menu/frame'
+import { Choice, IB, Ic } from '../menu/frame'
 import { toast } from '../ui/toast'
 import { Icon } from '../ui/Icon'
 import gen from './gen.json'
@@ -33,7 +33,7 @@ export const Head = ({ title, back, tool }: { title: ReactNode; back: () => void
     <button type="button" aria-label="Tabs, 1 open" onClick={() => toast('Tabs aren’t part of this trial yet.')} className="flex h-[44px] w-[44px] flex-none items-center justify-center select-none active:opacity-70"><span className="h-[22px] min-w-[22px] rounded-[6px] border-2 border-current px-[4px] text-center text-[max(11px,calc(12px*min(var(--ts),1.12)))] leading-[18px] font-bold">1</span></button>
   </header>
 )
-export const PAGE = 'absolute inset-0 mx-auto flex max-w-[540px] flex-col bg-bg leading-[normal] wm:max-w-[820px] wl:max-w-[820px] ls:max-w-none ls:px-[max(env(safe-area-inset-left),calc((100vw-760px)/2))]'
+export const PAGE = 'box absolute inset-0 mx-auto flex max-w-[540px] flex-col bg-bg leading-[normal] wm:max-w-[820px] wl:max-w-[820px] ls:max-w-none ls:px-[max(env(safe-area-inset-left),calc((100vw-760px)/2))]'
 // top: stays above what scrolls. side: the strip of letters. gap: between the parts, 12 or 16 px
 // pin: stays under the header while the rest goes by
 export function Page({ title, back, children, top, pin, id, tool, side, gap = 'gap-[12px]', body = 'pt-[16px]' }: { side?: ReactNode; pin?: ReactNode; body?: string; title: ReactNode; back: () => void; children: ReactNode; top?: ReactNode; id: string; tool?: ReactNode; gap?: string }) {
@@ -45,7 +45,8 @@ export function Page({ title, back, children, top, pin, id, tool, side, gap = 'g
     </div>
   )
 }
-export const Pin = ({ children }: { children: ReactNode }) => <div className="sticky -top-[16px] z-3 -mx-[20px] -mt-[16px] flex flex-col gap-[10px] bg-bg px-[20px] pt-[12px] pb-[8px]">{children}</div>
+// low: starts further down on the page
+export const Pin = ({ children, low }: { children: ReactNode; low?: boolean }) => <div className={`sticky -top-[16px] z-3 -mx-[20px] flex flex-col gap-[10px] bg-bg px-[20px] pb-[8px] ${low ? 'pt-[8px]' : '-mt-[16px] pt-[12px]'}`}>{children}</div>
 // a page keeps its scroll place until the app is closed. key: a page that shows something else starts at its top
 export function useScroll(key: string) {
   const ref = useRef<HTMLDivElement>(null)
@@ -99,6 +100,9 @@ export const Pick = ({ on, go, children, className = '' }: { on: boolean; go: ()
 export const Seg = <T extends string>({ name, list, now, on, plain }: { name: string; list: [T, string][]; now: T; on: (k: T) => void; plain?: boolean }) => <div role="group" aria-label={name} className="flex flex-none gap-[4px] rounded-full bg-chip p-[4px] tm:overflow-x-auto tl:overflow-x-auto txl:overflow-x-auto">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`relative min-h-[40px] flex-1 rounded-full px-[6px] text-center text-[.875rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-[''] active:opacity-70 tm:flex-[1_0_auto] tm:whitespace-nowrap tl:flex-[1_0_auto] tl:whitespace-nowrap txl:flex-[1_0_auto] txl:whitespace-nowrap ${k === now ? `${plain ? 'bg-surface' : 'bg-raised'} text-ink shadow-1` : plain ? 'text-ink2' : 'text-muted'}`}>{t}</button>)}</div>
 // the parts of a long page, the open one underlined; c: how many there are
 export const Tabs = <T extends string>({ list, now, on }: { list: [T, string, number][]; now: T; on: (k: T) => void }) => <div role="group" aria-label="Sections" className="flex flex-wrap overflow-hidden pb-px line-b select-none">{list.map(([k, t, n]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`relative min-h-[44px] min-w-auto flex-[1_1_0] py-[8px] text-center text-[.9375rem] whitespace-nowrap active:opacity-70 ${k === now ? 'font-semibold' : 'font-medium'}`}><span className="block min-w-[58px] px-[3px]">{t}</span><small className="block text-[max(11px,.6875rem)] leading-[14px] font-medium opacity-80">{n > 1 ? n.toLocaleString('en-US') : '\u00A0'}</small>{k === now && <i aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-primary" />}</button>)}</div>
+// a list to choose from, with its name in a round box
+const DOWN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`
+export const Choose = ({ name, list, now, on, wide, round = 'rounded-[20px]' }: { name: string; list: [string, string][]; now: string; on: (v: string) => void; wide?: boolean; round?: string }) => <span className={`flex max-w-full ${wide ? 'w-full' : 'flex-none'}`}><Choice label={name} list={list} value={now} on={on} style={{ backgroundImage: DOWN }} className={`h-[46px] max-w-full border border-control bg-surface bg-[position:right_10px_center] bg-[size:16px] bg-no-repeat pr-[32px] pl-[12px] text-[.84375rem] font-semibold ${round}`} /></span>
 // a small heading with room around it
 export const Lab = ({ children, className = 'mt-[8px]' }: { children: ReactNode; className?: string }) => <h2 className={`mx-[4px] flex items-center text-[.875rem] font-semibold text-muted ${className}`}>{children}</h2>
 // rows in a card: a name, a line about it and an arrow
@@ -123,7 +127,7 @@ export function Letters({ now, on, list = AZ, top = 'top-[150px]' }: { now: stri
 }
 // the name of what follows, which stays at the top while its rows go by; and the way to the next letter
 export const Sec = ({ children }: { children: ReactNode }) => <h2 className="sticky -top-px z-2 bg-bg py-[6px] text-[.8125rem] font-semibold tracking-[.06em] text-muted">{children}</h2>
-export const Next = ({ l, go }: { l: string; go: () => void }) => <button type="button" onClick={go} className="min-h-[44px] self-stretch text-left text-[.9375rem] font-semibold active:opacity-70">Next: {l.toUpperCase()} ›</button>
+export const Next = ({ l, go }: { l: string; go: () => void }) => <button type="button" onClick={go} className="min-h-[44px] self-stretch text-left text-[.9375rem] font-semibold active:opacity-70">Next: {/^\d/.test(l) ? l : l.toUpperCase()} ›</button>
 export const nextLetter = (l: string) => AZ[AZ.indexOf(l) + 1]
 // a small picture that is cut to its place; one that can't be loaded leaves the colour of the place
 export const Thumb = ({ src, className = '' }: { src?: string | null; className?: string }) => <span aria-hidden="true" className={`pic block flex-none bg-cover bg-no-repeat ${className}`} style={src ? { backgroundImage: `url("${src}")` } : undefined} />

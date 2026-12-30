@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { peek, push, type At } from '../lib/nav'
 import { small } from '../lib/store'
 import type { PageProps } from '../library/more'

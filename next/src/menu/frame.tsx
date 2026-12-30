@@ -128,7 +128,7 @@ export function Swipe({ name, go, children, flat }: { name: string; go: () => vo
 // ---------- a list to choose from and a time, in the theme's colours, because the phone's own can't be coloured. The phone's own never opens: a button lies over it
 const place = (at: DOMRect, box: DOMRect, w: number) => Math.max(12, Math.min(box.width - w - 12, at.left - box.left))
 function Pop({ at, end, name, over, children, width }: { at: HTMLElement; end: () => void; name: string; over: (m: HTMLElement, at: DOMRect, box: DOMRect) => void; children: ReactNode; width?: number; }) {
-  const box = useContext(Box)!, m = useRef<HTMLDivElement>(null)
+  const box = useContext(Box) ?? at.closest<HTMLElement>('.box')!, m = useRef<HTMLDivElement>(null) // .box: a page outside the menu
   useLayoutEffect(() => { over(m.current!, at.getBoundingClientRect(), box.getBoundingClientRect()); const f = () => end(); addEventListener('resize', f); addEventListener('popstate', f); return () => { removeEventListener('resize', f); removeEventListener('popstate', f) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return createPortal(<div className="pointer-events-auto absolute inset-0 z-90" onPointerDown={e => e.stopPropagation()}><button type="button" tabIndex={-1} aria-label={name} onClick={end} className="absolute inset-0 h-full w-full" /><div ref={m} style={{ width }} className="absolute">{children}</div></div>, box)
 }
