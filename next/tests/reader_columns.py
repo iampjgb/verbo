@@ -95,12 +95,12 @@ with sync_playwright() as pw:
             q = [x for x in g.evaluate(RECT, n)]
             if not q: key(g, 'ArrowRight'); q = g.evaluate(RECT, n)
             if q[-1][3] < 560 and n % 5: continue
-            g.mouse.click(q[0][0] + 12, (q[0][1] + q[0][3]) / 2); g.wait_for_timeout(420); bar = g.locator('[role="toolbar"]').bounding_box(); q = g.evaluate(RECT, n); assert max(x[3] for x in q) <= bar['y'] + 1, (n, q, bar); assert min(x[1] for x in q) >= 60, (n, q)
+            g.mouse.click(q[0][0] + 12, (q[0][1] + q[0][3]) / 2); g.wait_for_timeout(420); bar = g.locator('[role="toolbar"]').bounding_box(); q = g.evaluate(RECT, n); lo = min(x[1] for x in q); assert max(x[3] for x in q) <= bar['y'] + 1 or lo <= 67, (n, q, bar); assert lo >= 60, (n, q) # a verse from the foot of one column to the head of the next can't be shown whole: v3 too keeps its end in sight
             was = g.evaluate(RANGE); g.keyboard.press('ArrowRight'); g.wait_for_timeout(100); assert g.evaluate(RANGE) == was; g.locator('[role="toolbar"] [aria-label="Close"]').click(); g.wait_for_timeout(320); assert g.evaluate("getComputedStyle(document.querySelector('[data-columns]')).translate") in ('none', '0px')
         print('ok picked verse'); assert g.evaluate("document.querySelector('[data-reader]').scrollLeft") == 0; c.close()
         # --- the single layout turns a page of whole lines and comes back to the same line; past the end of a chapter the next one starts at the top
         c, g = one(b, (42, 3, 1), view={'col2': False}); Y = "document.querySelector('[data-reader]').scrollTop"; g.wait_for_timeout(1200)
-        TOPL = "() => { for (const e of document.querySelectorAll('.verse, section > h2, section > h3')) { const w = document.createTreeWalker(e, 4), r = document.createRange(); while (w.nextNode()) { r.selectNodeContents(w.currentNode); for (const q of r.getClientRects()) if (q.bottom > 58 && q.height > 12) return [e.id || e.textContent, Math.round(q.top)]; } } }"
+        TOPL = "() => { for (const e of document.querySelectorAll('.verse, section > h2, section > h3')) { const w = document.createTreeWalker(e, 4), r = document.createRange(); while (w.nextNode()) { r.selectNodeContents(w.currentNode); for (const q of r.getClientRects()) if (q.bottom > 63 && q.height > 12) return [e.id || e.textContent, Math.round(q.top)]; } } }"
         BOT = "() => { const y = document.querySelector('[data-reader]').getBoundingClientRect().bottom; let last = ''; for (const e of document.querySelectorAll('.verse')) { const w = document.createTreeWalker(e, 4), r = document.createRange(); while (w.nextNode()) { r.selectNodeContents(w.currentNode); for (const q of r.getClientRects()) if (q.bottom <= y && q.height > 12) last = e.id; } } return last; }"
         L = [g.evaluate(TOPL)]
         for _ in range(7):
