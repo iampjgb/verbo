@@ -19,7 +19,7 @@ type Tight = 0 | 1 // 1: only the ink of a letter counts, not the room above and
 // the top of the highest thing that y goes through, or y itself
 function through(e: Element, y: number, tight: Tight): number {
   let up = y
-  const look = (r: DOMRect, text: boolean) => { const a = text && tight ? r.height * .18 : 0; if (r.width && r.height && r.top + a < y - 1 && r.bottom - a > y + 1) up = Math.min(up, r.top + a) }
+  const look = (r: DOMRect, text: boolean) => { const a = text && tight ? r.height * .18 : 0; if (r.width && r.height && r.top + a < y - (a ? .1 : 1) && r.bottom - a > y + (a ? .1 : 1)) up = Math.min(up, r.top + a) }
   const go = (e: Element) => {
     if (e.matches(WHOLE)) { for (const r of e.getClientRects()) look(r, false); return }
     for (const n of e.childNodes) {
@@ -32,7 +32,7 @@ function through(e: Element, y: number, tight: Tight): number {
 // the bottom of the line that y goes through, or 0
 function crossing(e: Element, y: number): number {
   let low = 0; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange()
-  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top + r.height * .18 < y - 1 && r.bottom - r.height * .18 > y + 1) low = Math.max(low, r.bottom) }
+  while (w.nextNode()) { if (!w.currentNode.nodeValue!.trim()) continue; g.selectNodeContents(w.currentNode); const q = g.getBoundingClientRect(); if (q.top > y || q.bottom < y) continue; for (const r of g.getClientRects()) if (r.width && r.top + r.height * .18 < y - .1 && r.bottom - r.height * .18 > y + .1) low = Math.max(low, r.bottom) }
   return low
 }
 // where a column begins on a page that starts at y: a line that y goes through was whole on the page before
