@@ -2,6 +2,14 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-7-offline",
+   "date": "2026-12-30",
+   "title": "The offline copy finishes",
+   "items": [
+    "Verbo no longer looks for a file that isn’t there any more, so it can say that it is ready offline"
+   ]
+  },
+  {
    "v": "trial-6-menu",
    "date": "2026-12-30",
    "title": "The side menu and updates",

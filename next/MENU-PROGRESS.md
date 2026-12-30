@@ -31,3 +31,6 @@ Right to differ: the version and its news, the MB saved, and no "Two pages side 
 
 ## Joined
 The owner looked at the pictures and said yes on December 30, 2026, 10:11 PM. This branch is joined to `next`; new work goes on a new branch.
+
+## Seen on the live site, 11:05 PM
+The offline copy asked for `data/embed.json`, which version 364 of the live app renamed to `embed2.json`; the trial doesn't use either. It is out of `src/gen/warm.json` (version trial-7-offline, waits for the owner's yes). `next` still holds the older data of `main`: compare `src/gen/warm.json` with `main` before every publish.
