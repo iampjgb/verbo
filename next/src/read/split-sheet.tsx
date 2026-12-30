@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { Icon } from '../ui/Icon'
 import { useChoices } from './split-content'
 
@@ -6,7 +6,7 @@ import { useChoices } from './split-content'
 export function BelowSheet({ b, c, now, pick, onClose }: { b: number; c: number; now: string; pick: (res: string) => void; onClose: () => void }) {
   const list = useChoices(b, c), ref = useRef<HTMLDialogElement>(null), gone = useRef(false)
   const close = useCallback(() => { if (gone.current) return; gone.current = true; ref.current?.classList.add('out'); setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 230) }, [onClose])
-  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal() }, [])
+  useLayoutEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close() }, []) // closing it gives the focus back to what opened it
   return (
     <dialog ref={ref} aria-label="Show below the Bible text" onCancel={e => { e.preventDefault(); close() }} onClick={e => { if (e.target === ref.current) close() }}
       className="sheet h-[80%] max-w-none! rounded-t-[24px]! bg-surface! leading-[normal] backdrop:bg-[rgba(0,0,0,.42)]! sm:max-w-[640px]! lg:left-[92px]!">

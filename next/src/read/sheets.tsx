@@ -12,7 +12,7 @@ import { Sheet } from '../ui/Sheet'
 import { copy, soon, toast } from '../ui/toast'
 import { FONTS } from './Chapter'
 import { Low } from './low'
-import { setView, useView, type Layout } from './view'
+import { setView, useView, view, type Layout } from './view'
 
 const ColumnOptions = lazy(() => import('./ColumnOptions').then(m => ({ default: m.ColumnOptions })))
 const set = (x: Partial<Prefs>) => put('prefs', { ...get('prefs'), ...x })
@@ -59,7 +59,7 @@ export function PassageSheet({ at, go, onClose }: { at: { b: number; c: number }
 export function VersionSheet({ onClose }: { onClose: () => void }) {
   const { ver } = useStore('prefs')
   return <Sheet title="Bible version" onClose={onClose}><div className="flex flex-col gap-1">{VERSIONS.map(([k, n, m]) => (
-    <button key={k} type="button" aria-pressed={k === ver} onClick={() => { set({ ver: k }); onClose() }} className={`flex min-h-14 items-center gap-3 rounded-2xl px-3 ${k === ver ? 'bg-chip' : ''}`}><b className="w-11 text-[.875rem]">{k}</b><span className="min-w-0 flex-1"><span className="block font-semibold">{n}</span><span className="block text-[.8125rem] text-muted">{m}</span></span>{k === ver && <Icon n="check" size={20} w={2.2} />}</button>))}</div></Sheet>
+    <button key={k} type="button" aria-pressed={k === ver} onClick={() => { if (k === view().ver2) setView({ ver2: ver }); set({ ver: k }); onClose() }} className={`flex min-h-14 items-center gap-3 rounded-2xl px-3 ${k === ver ? 'bg-chip' : ''}`}><b className="w-11 text-[.875rem]">{k}</b><span className="min-w-0 flex-1"><span className="block font-semibold">{n}</span><span className="block text-[.8125rem] text-muted">{m}</span></span>{k === ver && <Icon n="check" size={20} w={2.2} />}</button>))}</div></Sheet>
 }
 
 // ---------- Reading options, and Text and display
@@ -96,7 +96,7 @@ const Way = ({ icon, name, note, go }: { icon: ReactNode; name: string; note: st
 const noMargins = () => soon('Margin Bible') // its page and its pencils are not in the trial yet
 export function LayoutSheet({ display, onClose }: { display: () => void; onClose: () => void }) {
   const { layout, col2, ver2 } = useView(), { ver } = useStore('prefs')
-  const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return noMargins(); setView({ layout: k }); if (k === 'compare') toast(`Comparing ${ver} with ${ver2}`) }
+  const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return noMargins(); const other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; setView({ layout: k, ver2: other }); if (k === 'compare') toast(`Comparing ${ver} with ${other}`) }
   return (
     <Low name="Reading options" onClose={onClose}>
       <div className="px-[20px] pt-[4px] pb-[6px]"><Themes /></div>

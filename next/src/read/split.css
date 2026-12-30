@@ -28,3 +28,12 @@
 .below-cm .utb { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font: .8125rem Inter, sans-serif; color: var(--muted) }
 .below-cm .utb button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: 600 .8125rem Inter, sans-serif; color: var(--ink) }
 .below-cm > :first-child { margin-top: 4px }
+
+/* the upper pane: a smaller title than in the single reader, and what stands between the verses follows the size of the app's text, as in the live app */
+.split-up > section > h2 { font-size: calc(26px * var(--tb)) }
+.split-up > section > h3 { font-size: .9375rem }
+.split-up > section > h3 > span { font-size: max(11px, .6875rem) }
+.split-up > section > p > button { font-size: .875rem }
+.split-up > section > button { font-size: .8125rem }
+.split-up > section > button b { font-size: .96875rem }
+.split-up > section > button small { font-size: .84375rem }

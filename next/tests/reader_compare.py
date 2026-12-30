@@ -1,5 +1,5 @@
 """Compare and word by word (src/read/Compare.tsx) beside v3: the same picture, dot by dot, and what every button does.
-  python3 next/tests/reader_compare.py            ONLY=pictures|grammar|functions   LOOK=dark   CASE=grk   OUT=/tmp/pictures   VERBO_TEST_ENGINE=webkit
+  python3 next/tests/reader_compare.py            ONLY=pictures|grammar|pages|functions   LOOK=dark   CASE=grk   OUT=/tmp/pictures   VERBO_TEST_ENGINE=webkit
 Only the part between the top bar and the bottom menu is compared: those two belong to the reader and the app."""
 import os, re
 os.environ.setdefault('OUT', '/tmp/reader-compare')
@@ -89,6 +89,50 @@ def grammar(b):
       return { codes, verses, n: bad.length, bad: bad.slice(0, 12) }; }""", BK)
     c.close(); assert r['codes'] > 1000 and r['verses'] > 30000 and not r['n'], r; print('ok grammar', r['codes'], 'codes,', r['verses'], 'verses')
 
+# what is on the page now: every line of text of chapter i, by its place in the text, that shows whole (seen) or is cut by an edge of the page, and what of other chapters shows
+PAGE = """i => { const s = document.querySelector('[data-reader]'), b = s.firstElementChild, m = /inset\\(([-\\d.]+)px [-\\d.]+px ([-\\d.]+)px/.exec(b.style.clipPath) || /inset\\(([-\\d.]+)px [-\\d.]+px ([-\\d.]+)px/.exec(b.style.clipPath + ' '), r = b.getBoundingClientRect();
+ const bar = Math.max(...[...s.parentElement.children].filter(e => e !== s && getComputedStyle(e).position === 'absolute' && e.getBoundingClientRect().top < 200 && !e.matches('[role=toolbar]')).map(e => e.getBoundingClientRect().bottom)), top = Math.max(bar, r.top + +m[1]), end = Math.min(r.bottom - +m[2], s.getBoundingClientRect().bottom);
+ const seen = [], all = [], cut = []; let other = 0, n = 0;
+ for (const c of b.children) { const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), g = document.createRange(), mine = +c.dataset.ch === i; if (!mine) { const q = c.getBoundingClientRect(); if (q.bottom < top - 200 || q.top > end + 200) continue; }
+  while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; g.selectNodeContents(w.currentNode); if (mine) n++; let k = 0; for (const q of g.getClientRects()) { if (!q.width || !q.height) continue; k++; const ink = q.height * .18, id = n + '.' + k; if (mine) all.push(id);
+    if (q.bottom - ink <= top || q.top + ink >= end) continue; if (q.top + ink >= top - 1 && q.bottom - ink <= end + 1) { if (mine) seen.push(id); else other++; } else cut.push(w.currentNode.nodeValue.slice(0, 40) + ' ' + [q.top, q.bottom, top, end].map(Math.round)); } } }
+ const h = document.getElementById('c' + i).getBoundingClientRect(); return { seen, all, cut, other, y: s.scrollTop, title: h.top >= top && h.bottom <= end, room: end - top }; }"""
+def pages(b):
+    """nothing scrolls: pages turn, whole, and every line of a chapter is on one of them"""
+    sizes = ((390, 844), (320, 640), (1280, 800)); more = {'il': {'gr': True}}
+    todo = [(('John', 3, 1), 'BSB', 'KJV', {}), (('John', 3, 1), 'BSB', 'GRK', more), (('Ezra', 4, 1), 'BSB', 'GRK', more), (('Ezra', 4, 1), 'BSB', 'GRK', {'il': {'gr': True, 'side': True}}), (('Ezra', 4, 1), 'BSB', 'CEB', {}), (('Numbers', 7, 1), 'BSB', 'HIL', {})]
+    CUR = "() => +[...document.querySelectorAll('[data-reader] section')].filter(e => e.querySelector('h2').getBoundingClientRect().top < 220).pop().dataset.ch"
+    for size in sizes:
+        for at, a, b2, x in todo:
+            if CASE and at[0] not in CASE: continue
+            c = b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', reduced_motion='reduce'); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600]))
+            g.add_init_script(GUARD); g.goto(NEXT); go_trial(g, at, a, b2, x, 'eink'); g.wait_for_timeout(1500); i = int(ids(at)[1][1:]); name = f'{at[0]} {b2} {size[0]}{" side" if x.get("il", {}).get("side") else ""}'
+            seen, ys, cut, small = set(), [], [], 0
+            for n in range(150):
+                p = g.evaluate(PAGE, i); cut += p['cut']; assert not p['other'], (name, 'another chapter shows', n, p['other']); assert n or p['title'], (name, 'the chapter begins its page'); assert p['seen'], (name, 'empty page', n, ys); seen |= set(p['seen']); ys.append(p['y'])
+                g.keyboard.press(('ArrowRight', 'ArrowDown', 'PageDown', ' ')[n % 4]); g.wait_for_timeout(60)
+                if g.evaluate(CUR) != i: break
+            left = [z for z in p['all'] if z not in seen]; q = g.evaluate(PAGE, i + 1); assert q['title'] and not q['other'], (name, 'the next chapter begins its page')
+            back = 0
+            for n in range(200):
+                g.keyboard.press(('ArrowLeft', 'ArrowUp', 'PageUp', 'Shift+ ')[n % 4]); g.wait_for_timeout(60); p = g.evaluate(PAGE, i); back += 1; assert not p['other'], (name, 'back', n)
+                if p['title']: break
+            assert back == len(ys), (name, back, len(ys)); assert not left and not cut, (name, 'not on any page', left[:8], len(left), 'cut', cut[:6], len(cut)); print('ok pages', name, len(ys)); c.close()
+    # with the paper curling: a swipe sideways and up, the wheel, and nothing moves by a fraction of a page
+    for b2 in ('KJV', 'GRK'):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', has_touch=True); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600]))
+        g.add_init_script(GUARD); g.goto(NEXT); go_trial(g, ('John', 3, 16), 'BSB', b2, {}, 'eink'); g.wait_for_timeout(1500); Y = lambda: g.evaluate("document.querySelector('[data-reader]').scrollTop"); rest = lambda: (g.wait_for_function("!document.querySelector('[data-leaf]')"), g.wait_for_timeout(150))
+        st = g.evaluate("() => { const e = document.querySelector('[data-paged]'), q = getComputedStyle(e); return [q.overflowY, q.touchAction]; }"); assert st == ['hidden', 'pinch-zoom'], st
+        r = g.evaluate("() => { const t = document.getElementById('v999-16').getBoundingClientRect().top, b = [...document.querySelectorAll('[data-cmpver],[role=group][aria-label^=Lines]')].pop().getBoundingClientRect().bottom; return t - b; }"); assert 0 <= r <= 6, r
+        y = [Y()]
+        def drag(x0, y0, x1, y1, n=8): g.mouse.move(x0, y0); g.mouse.down(); [(g.mouse.move(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n), g.wait_for_timeout(16)) for k in range(1, n + 1)]; g.mouse.up(); g.wait_for_timeout(80); rest()
+        drag(330, 500, 40, 480); y.append(Y()); assert y[1] > y[0] + 200, y; drag(60, 500, 350, 480); y.append(Y()); drag(200, 650, 205, 300); y.append(Y()); assert y[3] > y[2] + 200, y
+        drag(200, 300, 205, 650); y.append(Y()); g.mouse.move(200, 500); g.mouse.wheel(0, 30); g.wait_for_timeout(400); assert Y() == y[-1], 'a small wheel step moves nothing'; g.mouse.wheel(0, 300); g.wait_for_timeout(80); rest(); assert Y() > y[-1] + 200; assert g.locator('[data-bars=on]').count()
+        y = Y(); g.evaluate("() => { document.querySelector('[data-reader]').scrollTop += 77; }"); g.wait_for_timeout(300); assert Y() == y, 'whatever moves it, the page goes back to its place'
+        g.keyboard.press('ArrowRight'); g.wait_for_timeout(80); rest(); n = g.evaluate("() => [...document.querySelectorAll('[data-reader] [data-at]')].filter(e => e.getBoundingClientRect().top > 170 && e.getBoundingClientRect().bottom < 760).map(e => e.id).pop()")
+        g.locator('#' + n + ' [role=button]').first.click(); g.get_by_role('toolbar').wait_for(); g.wait_for_timeout(500); u = g.evaluate("n => [document.getElementById(n).getBoundingClientRect().bottom, document.querySelector('[role=toolbar]').getBoundingClientRect().top]", n); assert u[0] <= u[1], ('the menu covers the verse', u)
+        g.keyboard.press('ArrowRight'); y = Y(); g.wait_for_timeout(300); assert Y() == y; g.get_by_role('toolbar').get_by_role('button', name='Close').click(); g.wait_for_timeout(400); assert g.evaluate("document.querySelector('[data-reader]').getBoundingClientRect().top") == 0; c.close(); print('ok turning', b2)
+
 def functions(b):
     AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text(); X = {}
     def start(at, a='BSB', b2='KJV', x=X, theme='eink', size=(390, 844), **k):
@@ -171,6 +215,7 @@ if __name__ == '__main__':
         b = launch(pw); bad = []
         if ONLY in ('', 'pictures'): bad = pictures(b)
         if ONLY in ('', 'grammar'): grammar(b)
+        if ONLY in ('', 'pages'): pages(b)
         if ONLY in ('', 'functions'): functions(b)
         b.close()
     assert not page_errors, page_errors[:3]

@@ -45,7 +45,9 @@ export default function Split(p: PaneProps) {
   const { b, c } = CHAPTERS[at], x = useBelow(res, b, c, ver), par = res.startsWith('par:'), on = link && !par
 
   // ---------- the two panes on the same verse
-  const lock = useRef<{ el: Element; t: number } | null>(null), live = useRef({ at, on })
+  // A pane that was brought along says it scrolled. That is known by the place it was put at, not only by the clock as in the live app: on a slow phone the word comes
+  // late, and a short commentary, which can't come as far as the verse, then pulled the Bible back to its own last verse
+  const lock = useRef<{ el: Element; t: number } | null>(null), put = useRef(new WeakMap<Element, number>()), live = useRef({ at, on })
   live.current = { at, on }
   const bring = useCallback((pane: HTMLElement, v: number) => { // the last mark that isn't after the verse
     const upper = pane === up.current, marks = upper ? marksAbove(pane, live.current.at) : marksBelow(pane); let best: Element | null = null
@@ -53,7 +55,7 @@ export default function Split(p: PaneProps) {
     if (!best) return
     if (upper) pane.dispatchEvent(new Event('wheel')) // to useEndless this is a person who scrolls: it no longer aims at the verse it opened
     lock.current = { el: pane, t: performance.now() }
-    pane.scrollTop = Math.max(0, pane.scrollTop + within(pane, best) - 8)
+    pane.scrollTop = Math.max(0, pane.scrollTop + within(pane, best) - 8); put.current.set(pane, pane.scrollTop)
     if (upper) pane.dispatchEvent(new Event('scroll')) // and it notes the new place at once: the next redraw would go back to the old one
   }, [up])
   const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = verseAt(a, marksAbove(a, live.current.at)) ?? 1; bring(z, v); setV(v) }, [bring, up])
@@ -67,6 +69,8 @@ export default function Split(p: PaneProps) {
     const a = up.current, z = bot.current; if (!a || !z) return
     const scrolled = (from: HTMLElement, to: HTMLElement) => () => {
       if (lock.current?.el === from && performance.now() - lock.current.t < 250) return
+      const own = put.current.get(from); if (own !== undefined && Math.abs(own - from.scrollTop) < 1) return
+      put.current.delete(from)
       const v = verseAt(from, from === a ? marksAbove(from, live.current.at) : marksBelow(from)); if (v == null) return
       if (live.current.on) bring(to, v)
       if (from === a || !view().res.startsWith('par:')) setV(v)
@@ -122,8 +126,8 @@ export default function Split(p: PaneProps) {
     <div data-split={wide ? 'side' : tuck ? 'tucked' : 'open'} className={`absolute inset-x-0 top-[calc(57px+env(safe-area-inset-top))] bottom-0 leading-[normal] ${wide ? 'grid grid-rows-[auto_minmax(0,1fr)]' : 'flex flex-col'}`} style={wide ? { gridTemplateColumns: `${w * 100}% minmax(0,1fr)` } : undefined}>
       <div ref={up} data-reader tabIndex={-1} onClick={act} onKeyDown={keys(act)} style={wide ? undefined : { flex: flexOf(h, tuck) }}
         className={`relative min-w-0 ${wide ? '' : 'box-content'} touch-pan-y overflow-x-hidden overflow-y-auto pb-[14px] transition-[flex-basis] duration-240 ease-out [overflow-anchor:none] has-[+[data-drag]]:transition-none ${wide ? 'col-start-1 row-span-2 row-start-1' : ''}`}>
-        <div ref={E.body} className="px-[22px] pt-[14px] pb-[60px] [&>section]:pb-[60px] [&>section>h2]:text-[1.625rem] [&>section>h2]:leading-[1.2]">
-          {E.list.map(i => <Chapter key={i} i={i} sel={sel && sel[0] === i ? sel : null} flash={flash.startsWith(i + '-') ? +flash.split('-')[1] : E.flash(i)} />)}
+        <div ref={E.body} className="px-[22px] pt-[14px] pb-[60px] [&>section]:pb-[60px] split-up">
+          {E.list.map(i => <Chapter key={i} i={i} sel={sel && sel[0] === i ? sel : null} flash={flash.startsWith(i + '-') ? +flash.split('-')[1] : E.flash(i)} names={false} />)}
         </div>
       </div>
       <div ref={bar} onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClickCapture={e => { if (performance.now() - dragged.current < 350) { e.stopPropagation(); e.preventDefault() } }}

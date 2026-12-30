@@ -21,6 +21,9 @@ export const peek = <T,>(path: string) => got.get(path) as T | undefined
 export const isBad = (path: string) => bad.has(path)
 export function retry(path: string) { bad.delete(path); void want(path); tell() }
 
+// what failed without internet is asked for again as soon as it is back
+addEventListener('online', () => { if (bad.size) { bad.clear(); tell() } })
+
 // the file, or undefined while it loads
 export function useData<T>(path: string | null): T | undefined {
   useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, () => tick)

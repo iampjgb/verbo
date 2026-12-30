@@ -21,6 +21,15 @@ export function textIsIn() {
 }
 export const useLate = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => mod)
 
+// a second later still: the names of people and places, which need large files
+let calm = false, waits = false
+const hush = new Set<() => void>()
+export function useQuiet() {
+  const late = useLate()
+  if (late && !waits) { waits = true; setTimeout(() => { calm = true; hush.forEach(f => f()) }, 900) }
+  return useSyncExternalStore(f => { hush.add(f); return () => { hush.delete(f) } }, () => calm)
+}
+
 export type Head = { h?: string; s?: string }
 // the headings of a chapter: one title and one small line for a verse, as in the live app. tag: whose headings they are when this Bible has none of its own
 export function useHeads(i: number, ver: string): { at: Record<number, Head>; tag: string } {
