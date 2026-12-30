@@ -17,13 +17,15 @@ GUARD = """(() => { const bad = n => { throw new Error('a name of the live app: 
 def pair(b, theme='eink', size=(390, 844), **k):
     out = []
     for live in (True, False):
-        c = b.new_context(viewport={'width': size[0], 'height': size[1]}, **k); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e, w='live' if live else 'trial': page_errors.append(w + ': ' + str(e))); g.clock.install(time=NOW)
+        c = b.new_context(viewport={'width': size[0], 'height': size[1]}, **k); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e, w='live' if live else 'trial': page_errors.append(w + ': ' + str(e) + ' ' + str(e.stack)[:900])); g.clock.install(time=NOW)
         if live:
             g.add_init_script("if (!localStorage.getItem('verbo-read')) { const S = (k, v) => localStorage.setItem(k, typeof v == 'string' ? v : JSON.stringify(v)); S('verbo-eink', '1'); S('verbo-welcomed', '1'); S('verbo-me', { skip: 1 }); S('verbo-swtip', 1); S('verbo-theme', '%s'); S('verbo-read', { book: 'John', ch: 3, v: 16, hl: { 'John 3:16': 'gold' } }); }" % theme)
             g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady')
         else:
             g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', { theme: '%s' }); S('vnext-place', { b: 42, c: 3, v: 16 }); S('vnext-hl', { 'John 3:16': 'gold' }); S('vnext-live.verbo-swtip', 1); }" % theme)
-            g.goto(NEXT); g.wait_for_selector('#menu >> .vhtml', state='attached')
+            g.goto(NEXT)
+            try: g.wait_for_selector('#menu .vhtml', state='attached', timeout=6000)
+            except Exception: print('NOT UP', g.evaluate("document.body.innerHTML.slice(0, 300) + ' | ' + (document.querySelector('#menu')?.shadowRoot?.innerHTML || '').replace(/<style>[^]*?<.style>/, '').slice(0, 900)")); [print('ERROR', e) for e in page_errors]; [print('CSP', e) for e in csp_hits]; raise
         g.wait_for_timeout(1200); out.append((c, g))
     return out
 def row(g, name): g.get_by_role('button', name='Open menu').first.click(); g.wait_for_selector('.drawer'); settle(g); g.locator('.drawer .mi, .drawer button').filter(has_text=re.compile('^\\s*' + name)).first.click(); settle(g)
@@ -40,7 +42,7 @@ PAGES = [ # name, how to get there from Home, what is looked at
 if __name__ == '__main__':
     with sync_playwright() as pw:
         b = launch(pw); worst = {}
-        for theme, size in (('eink', (390, 844)), ('dark', (390, 844)), ('paper', (1280, 800))):
+        for theme, size in [x for x in (('eink', (390, 844)), ('dark', (390, 844)), ('paper', (1280, 800))) if os.environ.get('LOOK', x[0]) == x[0]]:
             for name, to, sel in PAGES:
                 if ONLY and name not in ONLY: continue
                 (c1, A), (c2, B) = pair(b, theme, size); k = f'{name}-{theme}-{size[0]}'
