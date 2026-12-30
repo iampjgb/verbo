@@ -2,7 +2,7 @@
 // Both files must come from the same version: index.html asks for app.js?v=<version number>.
 // APP_V is that number. When the page asked for another one, the page is an older copy: it is fetched and loaded again, twice at most.
 // If that doesn't help, Verbo doesn't start with two versions mixed: it says so and stops here, so nothing is read or written
-(function () { const APP_V = '361', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
+(function () { const APP_V = '362', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
   // the saved copy of the app is of no use when it is mixed: with internet (sw.js always comes from the network) it is thrown away, so the page and its code are fetched again. Notes and books are kept elsewhere
   const mend = async () => { const r = await fetch('./sw.js', { cache: 'no-store' }); if (!r.ok) return; try { const w = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (w && w.waiting) w.waiting.postMessage('skipWaiting'); else if (w) w.update().catch(() => {}); } catch (x) {}
     if (window.caches) for (const k of await caches.keys()) if (k.indexOf('verbo-v3-shell-') === 0) await caches.delete(k); await fetch(location.pathname, { cache: 'reload' }); };
@@ -642,11 +642,15 @@ const SB = {
     const up = e => { if (g !== e.pointerId) return; g = null; E.classList.remove('drag'); this.save(); }; D.addEventListener('pointerup', up); D.addEventListener('pointercancel', up); D.addEventListener('dblclick', () => { this.f = 0.5; this.lay(); this.save(); });
     D.addEventListener('keydown', e => { const d = { ArrowLeft: -0.02, ArrowRight: 0.02 }[e.key]; if (!d) return; e.preventDefault(); this.f = this.clamp(this.f + d); this.lay(); this.save(); });
     document.addEventListener('pointerdown', e => { if (this.on && document.body.contains(e.target)) this.use(1); }, true); document.addEventListener('focusin', e => { if (this.on && document.body.contains(e.target)) this.use(1); }, true);
-    const F = this.fr = document.createElement('iframe'); F.name = 'verbo-side-2'; F.title = 'Right page'; F.setAttribute('allow', 'autoplay; microphone; clipboard-write; fullscreen; web-share'); window.__sb = this; let n = 0;
+    const F = this.fr = document.createElement('iframe'); F.name = 'verbo-side-2'; F.title = 'Right page'; F.setAttribute('allow', 'autoplay; microphone; clipboard-write; fullscreen; web-share'); window.__sb = this; this.fn = 0; this.tries = 0;
     // a restored backup or a cleared store loads the frame again; this page must then start fresh too, or it could save its older copy
-    F.addEventListener('load', () => { if (n++) location.reload(); }); F.src = './?side=2'; $('.sbs-f').append(F); },
+    F.addEventListener('load', () => { if (this.fn++) location.reload(); else this.pulse(); }); F.src = './?side=2'; $('.sbs-f').append(F); },
   // the page in the frame has started
   ready(app){ const w = this.el && this.el.querySelector('.sbs-w'); if (w) w.remove(); const z = this.first; this.first = null; if (z) setTimeout(() => { app._sbUp = 1; app.ptApply(Object.assign({}, z, { id: app.state.ptCur })); }, 0); else app.sbAgain(); if (z) { this.use(2); try { this.fr.focus(); } catch (e) {} } this.paint(); },
+  // Safari's engine can start the frame with its clock standing still on a busy device: no timer ever runs there and the opening picture stays (v362).
+  // This page sees that from outside, and loads the frame again with what it was asked to show
+  pulse(){ const w = this.fr && this.fr.contentWindow, fr = this.fr; if (!w) return; let alive = false; w.setTimeout(() => { alive = true; }, 0);
+    const look = k => setTimeout(() => { if (alive || !this.on || this.fr !== fr || fr.contentWindow !== w) return; if (document.visibilityState !== 'visible') { look(k); return; } if (k < 2) { look(k + 1); return; } if (this.tries++ > 2) return; this.fn = 0; w.location.reload(); }, 1200); look(0); },
   // what a page shows, with the Margin Bible's own chapter
   snap(a){ const x = a.ptSnap(), at = a.sbAt(); if (at && a._mb && x.snap) { x.snap.book = at[0]; x.snap.ch = at[1]; } return x; },
   rail(){ return window.innerWidth >= 1000 ? 92 : 64; },
@@ -4558,7 +4562,8 @@ class Component extends DCLogic {
   // once scrolling stops: the chapter being read becomes the open one, and the page stays where it is
   infCheck(sc){ const s = this.state; const dk = this.wdDock(); if (s.tab !== 'read' || (!dk && (s.overlay || s.sel)) || s.stack.length || this._infKeep || !sc.isConnected || !sc._infUser) return;
     if (this._fing || this._turning || this._whereRun) { clearTimeout(this._infT); this._infT = setTimeout(() => this.infCheck(sc), 200); return; }
-    const k = this.infAt(sc), open = s.book + ' ' + s.ch; if (!k || k === open) return; let t = null;
+    const k = this.infAt(sc), open = s.book + ' ' + s.ch; if (sc._infK && sc._infK !== open) return; // a passage was just opened and isn't drawn yet: the page still shows the chapter before it
+    if (!k || k === open) return; let t = null;
     for (let i = 1; i < 28 && !t; i++) [i, -i].forEach(d => { const x = this.nbAt(s.book, s.ch, d); if (x && x[0] + ' ' + x[1] === k) t = x; }); if (!t) return;
     if (!hasText(t[0], t[1])) { clearTimeout(this._infT); this._infT = setTimeout(() => this.infCheck(sc), 400); return; } // the next book is still loading
     { const a = this.infAnchor(sc), v = Math.max(1, a && a.ck === k && a.v || 1); this.infSwitch(t[0], t[1], a, dk && s.overlay === 'study' ? { sel: s.studyScope === 'verse' ? v : null, selR: null, studyV: v } : null); } }
