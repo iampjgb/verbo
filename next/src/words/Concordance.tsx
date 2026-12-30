@@ -84,6 +84,15 @@ const TOO = 'This word is too common to list every verse, as in a printed concor
 const Bad = ({ files }: { files: string[] }) => <div role="alert" className="card my-4 p-4 text-[.9375rem]"><p>This part of the concordance couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => files.forEach(retry)}>Try again</button></div>
 const inShort = (L: Lexes | null, k: string) => { const x = L && word(L, k); return { he: k[0] === 'H', lem: x?.lem ?? k, t: x ? [x.tr, x.gl.split(':')[0].trim()].filter(Boolean).join(' · ') : '' } }
 
+// a Greek or Hebrew word behind the English one. on: the page shows only its verses
+function Card({ k, n, L, on, go }: { k: string; n: number; L: Lexes | null; on?: boolean; go: () => void }) {
+  const x = inShort(L, k)
+  return (
+    <button type="button" aria-pressed={on} onClick={go} className={`flex w-40 flex-none flex-col justify-center gap-0.5 rounded-[14px] border px-3 py-2.5 ${on ? 'border-primary bg-tint' : 'border-line bg-surface'}`}>
+      {k && <span className="flex w-full items-baseline justify-between gap-1.5"><span lang={x.he ? 'he' : 'el'} dir={x.he ? 'rtl' : 'ltr'} className="truncate font-serif text-[1.25rem] leading-snug">{x.lem}</span><span className="flex-none text-[.75rem] font-semibold text-muted">{k}</span></span>}
+      <span className={`w-full text-[.84375rem] font-semibold ${k ? 'truncate' : ''}`}>{k ? x.t : 'No Greek or Hebrew word matched'}</span><span className="text-[.75rem] text-muted">{count(n, 'verse')}</span></button>
+  )
+}
 function WordSheet({ w, onClose }: { w: string; onClose: () => void }) {
   const { L, U, n, bad, wait } = useWord(w), S = U ? senses(U).slice(0, 4) : [], g = S.some(x => x[0][0] === 'G'), h = S.some(x => x[0][0] === 'H')
   const go = () => { chosen.set(w, start()); push(`library/conc/${w}`) }
@@ -92,10 +101,10 @@ function WordSheet({ w, onClose }: { w: string; onClose: () => void }) {
       <p className="-mt-1 text-[.875rem] text-muted">{n ? `${count(n, 'verse')} in the King James Version` : 'King James Version'}</p>
       {bad.length ? <Bad files={bad} /> : wait ? <p role="status" className="py-4 text-muted">Loading…</p> : !U ? <p className="py-3 text-[.9375rem]">{TOO}</p> : <>
         {S.length > 0 && <><h3 className="mt-4 mb-2 text-[.875rem] font-semibold text-muted">{g && h ? 'Greek and Hebrew' : h ? 'Hebrew' : 'Greek'} behind it</h3>
-          <ul>{S.map(([k, c]) => { const x = inShort(L, k); return <li key={k}><button type="button" onClick={() => peek({ kind: 'word', id: k })} className="flex min-h-13 w-full items-center gap-3 rounded-xl py-1.5"><span lang={x.he ? 'he' : 'el'} dir={x.he ? 'rtl' : 'ltr'} className="w-24 flex-none text-left font-serif text-[1.25rem] leading-snug [overflow-wrap:anywhere]">{x.lem}</span><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-medium">{x.t}</span><span className="block text-[.8125rem] text-muted">{k} · {count(c, 'verse')}</span></span><Go /></button></li> })}</ul></>}
+          <div className="row0 -mx-5 flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-1">{S.map(([k, c]) => <Card key={k} k={k} n={c} L={L} go={() => peek({ kind: 'word', id: k })} />)}</div></>}
         <h3 className="mt-4 mb-1 text-[.875rem] font-semibold text-muted">{U.length > 2 ? 'First verses' : U.length === 1 ? 'The verse' : 'The verses'}</h3>
         <ul>{U.slice(0, U.length === 3 ? 2 : 3).map((u, i) => <Verse key={i} u={u} w={w} E={null} L={null} />)}</ul></>}
-      {!wait && <button type="button" className="btn mt-4 w-full bg-primary text-on-primary" onClick={go}>{U && n > 2 ? `See all ${n.toLocaleString('en-US')} verses` : 'Open the page'}</button>}
+      {!wait && <div className="sticky bottom-0 -mx-5 bg-bg px-5 pt-2"><button type="button" className="btn w-full bg-primary text-on-primary" onClick={go}>{U && n > 2 ? `See all ${n.toLocaleString('en-US')} verses` : 'Open the page'}</button></div>}
     </Sheet>
   )
 }
@@ -104,7 +113,7 @@ function Verse({ u, w, E, L }: { u: Use; w: string; E: Ents | null; L: Lexes | n
   const f = `kjv/${u.b}.json`, T = useFile<Text>(f), t = T?.[u.c]?.[u.v - 1], x = L && u.k ? word(L, u.k)?.tr || u.k : '', open = () => peek({ kind: 'verse', b: u.b, c: u.c, v: u.v })
   return (
     <li className="-mx-2 cursor-pointer rounded-2xl px-2 pt-0.5 pb-2.5" onClick={open}>
-      <div className="flex items-center justify-between gap-2"><button type="button" aria-label={`${ref(u)}. Show the verse`} className="min-h-11 text-[.875rem] font-semibold text-ref">{ref(u)}</button>
+      <div className="-mb-2 flex items-center justify-between gap-2"><button type="button" aria-label={`${ref(u)}. Show the verse`} className="min-h-11 text-[.875rem] font-semibold text-ref">{ref(u)}</button>
         {x && <button type="button" lang="en" aria-label={`${x}, Strong’s ${u.k}. Show the word`} className="flex min-h-11 min-w-11 items-center justify-end" onClick={e => { e.stopPropagation(); peek({ kind: 'word', id: u.k }) }}><span className="rounded-full bg-chip px-2.5 py-1 text-[.78125rem] font-semibold">{x}</span></button>}</div>
       <p className="font-serif text-[1rem] leading-[1.55]">{t == null ? isBad(f) ? 'This verse couldn’t be loaded.' : 'Loading…' : <Marked t={t} w={w} E={E} />}</p>
     </li>
@@ -131,10 +140,7 @@ function WordPage({ w, back }: { w: string; back: () => void }) {
           {books && <div role="group" aria-label="Book" className="mt-1 flex max-h-[38vh] flex-wrap gap-2 overflow-y-auto pt-1 pb-2">{V.books.map(([b, c]) => <Pill key={b} p={{ k: '', t: BOOKS[b][0], n: num(c), on: f.b === b, go: () => set({ b: f.b === b ? null : b }) }} />)}</div>}
         </div>
         {S.length > 0 && <><Lead>Greek and Hebrew behind it</Lead>
-          <div role="group" aria-label="Filter by the Greek or Hebrew word" className="row0 -mx-5 flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-1 lg:flex-wrap">{[...S.slice(0, 10), ...(none ? [['', none] as [string, number]] : [])].map(([k, c]) => { const x = inShort(L, k), on = f.k === k; return (
-            <button key={k} type="button" aria-pressed={on} onClick={() => set({ k: on ? 'all' : k })} className={`flex w-40 flex-none flex-col justify-center gap-0.5 rounded-[14px] border px-3 py-2.5 ${on ? 'border-primary bg-tint' : 'border-line bg-surface'}`}>
-              {k && <span className="flex w-full items-baseline justify-between gap-1.5"><span lang={x.he ? 'he' : 'el'} dir={x.he ? 'rtl' : 'ltr'} className="truncate font-serif text-[1.25rem] leading-snug">{x.lem}</span><span className="flex-none text-[.75rem] font-semibold text-muted">{k}</span></span>}
-              <span className={`w-full text-[.84375rem] font-semibold ${k ? 'truncate' : ''}`}>{k ? x.t : 'No Greek or Hebrew word matched'}</span><span className="text-[.75rem] text-muted">{count(c, 'verse')}</span></button>) })}</div>
+          <div role="group" aria-label="Filter by the Greek or Hebrew word" className="row0 -mx-5 flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-1 lg:flex-wrap">{[...S.slice(0, 10), ...(none ? [['', none] as [string, number]] : [])].map(([k, c]) => <Card key={k} k={k} n={c} L={L} on={f.k === k} go={() => set({ k: f.k === k ? 'all' : k })} />)}</div>
           {S.length > 10 && <p className="mt-1.5 text-[.8125rem] text-muted">The 10 found most, of {S.length} words.</p>}
           {f.k && f.k !== 'all' && <button type="button" className="btn mt-2 bg-chip" onClick={() => peek({ kind: 'word', id: f.k })}>About {inShort(L, f.k).t.split(' · ')[0] || f.k}</button>}</>}
         {f.b === null && V.most.length > 1 && <div className="row0 -mx-5 mt-2 flex items-center gap-2 overflow-x-auto overflow-y-hidden px-5 py-1"><span className="flex-none text-[.875rem] text-muted">Most in</span>{V.most.map(([b, c]) => <button key={b} type="button" onClick={() => set({ b })} className="min-h-11 flex-none rounded-full bg-chip px-3.5 text-[.875rem] font-semibold whitespace-nowrap text-ref">{BOOKS[b][0]} {num(c)}</button>)}</div>}

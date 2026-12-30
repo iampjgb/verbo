@@ -39,9 +39,8 @@ const NONE: Ranked[] = []
 function List({ back }: { back: () => void }) {
   const [s, setS] = useKept<Scope>('tw:s', 'all'), [b, setB] = useKept('tw:b', 0), [l, setL] = useKept<Lang>('tw:l', 'en'), [o, setO] = useKept<Order>('tw:o', 'most'), [q, setQ] = useKept('tw:q', ''), [small, setSmall] = useKept('tw:small', false), [full, setFull] = useKept('tw:full', false), [open, setOpen] = useState<string | null>(null)
   const dq = useDeferredValue(q), { L, A, files } = useCounts(l), all = useMemo(() => A ? ranked(A, L, s, b, small) : NONE, [A, L, s, b, small]), rows = useMemo(() => arranged(all, L, dq, o), [all, L, dq, o])
-  const top = all[0]?.n ?? 1, rw = `${.5 + .55 * String(rows.reduce((a, y) => Math.max(a, y.r), 1)).length}rem`, id = `tw:${l}:${s}:${s === 'book' ? b : ''}:${o}:${small}:${dq.trim()}`
+  const few = !full && rows.length > 10, top = all[0]?.n ?? 1, rw = `${.5 + .55 * String((few ? rows.slice(0, 10) : rows).reduce((a, y) => Math.max(a, y.r), 1)).length}rem`, id = `tw:${l}:${s}:${s === 'book' ? b : ''}:${o}:${small}:${dq.trim()}`
   const row = useCallback((y: Ranked) => { const w = L && word(L, y.x.w); return <li key={y.x.w}><Line r={y.r} rw={rw} t={w ? w.lem : y.x.w} s={w ? `${w.tr}, ${w.gl}` : undefined} lang={w ? y.x.w[0] === 'H' ? 'he' : 'el' : undefined} n={y.n} part={y.n / top} go={() => setOpen(y.x.w)} /></li> }, [L, top, rw])
-  const few = !full && rows.length > 10
   return (
     <Page id={id} title="Most used words" back={back}>
       <div className="flex flex-col gap-2.5">

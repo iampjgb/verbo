@@ -188,5 +188,5 @@ export function greek(n: number): { r: string; p: number[] } {
   const L = ['αβγδεϛζηθ', 'ικλμνξοπϟ', 'ρστυφχψωϡ'], p: number[] = [], t = Math.floor(n / 1000); let r = ''
   if (t) { r = '\u0375' + L[0][t - 1]; p.push(t * 1000) }
   for (const [x, i] of [[100, 2], [10, 1], [1, 0]]) { const d = Math.floor(n / x) % 10; if (d) { r += L[i][d - 1]; p.push(d * x) } }
-  return { r: r + '\u0374', p }
+  return { r: r + '\u02B9', p }
 }
