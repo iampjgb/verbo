@@ -25,8 +25,7 @@ def live_page(b, mb, book, ch): # the live app's own Margin Bible: its record fo
 def trial(b, place, mb=None, theme='eink'):
     c = b.new_context(**OPT); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
     g.goto(NEXT); g.evaluate("([p, mb, th]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); const q = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...q, theme: th, ver: 'BSB' })); if (mb) localStorage.setItem('vnext-mb', JSON.stringify(mb)); }", [place, mb, theme])
-    g.goto(NEXT + '#read'); g.reload(); g.wait_for_selector('.verse') # loaded again: the trial reads its settings when it starts
-    g.get_by_role('button', name=re.compile('Reading options')).first.click(); g.get_by_role('radio', name='Margins').click()
+    g.goto(NEXT + '#margin'); g.reload() # loaded again, straight on the Margin Bible: the trial reads its settings when it starts, and the reader would move the place as it scrolls
     g.get_by_role('dialog', name='Margin Bible').wait_for(); g.locator('section[data-page]').first.wait_for()
     return c, g
 
@@ -55,6 +54,7 @@ with sync_playwright() as pw:
 
     # --- writing, rubbing out, undo and redo, saved in the live app's own shape
     c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); before = g.evaluate(LIVE); K = 'mb/BSB/m/42/3'
+    assert re.match('John 3, page 1', g.locator('section[data-page]').first.get_attribute('aria-label')), g.locator('section[data-page]').first.get_attribute('aria-label')
     s = g.locator('section[data-page]').first; bx = s.bounding_box(); X, Y, W = bx['x'], bx['y'], bx['width']
     tool(g, 'Pen'); drag(g, X + W * .2, Y + 120, X + W * .6, Y + 124); r = saved(g, K)
     pen = r['ink'][0]; assert len(pen) == 1 and pen[0]['t'] == 'pen' and pen[0]['c'] == 'blue' and pen[0]['w'] == 2.1 and len(pen[0]['p']) >= 4, pen
