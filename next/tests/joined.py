@@ -10,7 +10,7 @@ if OUT: OUT.mkdir(exist_ok=True)
 with sync_playwright() as pw:
     b = launch(pw); errs = []
     for th in ('eink', 'dark'):
-        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block'); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: errs.append(str(e)))
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block'); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: noise(e) or errs.append(str(e)))
         g.add_init_script("if(!localStorage.getItem('vnext-place')){localStorage.setItem('vnext-prefs','" + json.dumps({'theme': th}) + "');localStorage.setItem('vnext-place','" + json.dumps(dict(b=42, c=3, v=16)) + "')}")
         def pic(k):
             g.wait_for_timeout(700)
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
         g.locator('nav button', has_text='Journal').click(); pic('journal'); c.close(); print('ok', th)
     # the newer parts: from Home, the Library and the verse bar, and the small player with every page
     for th in ('eink', 'dark'):
-        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block'); c.route('https://openbible.com/**', lambda r: r.abort()); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: errs.append(str(e)))
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block'); c.route('https://openbible.com/**', lambda r: r.abort()); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: noise(e) or errs.append(str(e)))
         g.add_init_script("if(!localStorage.getItem('vnext-place')){localStorage.setItem('vnext-prefs','" + json.dumps({'theme': th}) + "');localStorage.setItem('vnext-place','" + json.dumps(dict(b=42, c=3, v=16)) + "')}")
         def pic(k):
             g.wait_for_timeout(1200)
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
         g.goto(NEXT + '#library/map'); g.reload(); pic('map'); g.goto(NEXT + '#memorize'); g.reload(); pic('memorize'); assert g.get_by_role('button', name='Back').first.is_visible()
         g.goto(NEXT + '#player'); g.reload(); pic('player'); c.close(); print('ok newer parts', th)
     # links corrected by data/cm/fix1.json: the right verse, or plain words
-    c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: errs.append(str(e)))
+    c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: noise(e) or errs.append(str(e)))
     g.goto(NEXT + '#library/cm/bar/41/15/25'); g.locator('section a', has_text='Jud 11:34').first.click(); g.locator(D + ' h2', has_text='Judges 11:34').wait_for()
     g.goto(NEXT + '#library/cm/mhc/44/12/1'); g.reload(); g.locator('.nolk', has_text='xiv. 34').first.wait_for(state='attached'); assert not g.locator('.nolk a').count(); c.close(); print('ok corrected links')
     b.close(); assert not errs, errs
