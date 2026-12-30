@@ -11,6 +11,7 @@ export type View = {
   names: boolean; pics: boolean; par: boolean // name links, pictures beside headings, parallel passages
   sp?: 'compact' | 'comfortable' | 'airy' // line spacing; without it, comfortable
   link: boolean; tuck: boolean // Split: the two panes scroll together; the lower one is tucked away
+  c2fs?: number; c2font?: string // two columns: its own text size and font (ColumnOptions.tsx)
 }
 const first: View = { layout: 'single', col2: false, ver2: 'KJV', il: { tr: true, me: true, gr: false, side: false }, res: 'comm', h: .5, w: .5, names: true, pics: true, par: true, link: true, tuck: false }
 let now: View | null = null

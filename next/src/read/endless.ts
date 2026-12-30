@@ -123,3 +123,5 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
   // flash: the verse that was opened, marked until the next tap. glow: the verse where reading goes on, lit for a moment
   return { sc, body, list, cur, mark, hold, flash: (i: number) => of(flash, i), glow: (i: number) => of(glow, i) }
 }
+// for a layout that doesn't scroll (Columns): true once for each new jump, in whatever layout it was made
+export const newJump = (n: number) => n !== done && !!(done = n)
