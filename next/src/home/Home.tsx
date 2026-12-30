@@ -10,13 +10,14 @@ import { menu, peek, push } from '../lib/nav'
 import { dueToday, minutes, name, useVerses } from '../mem/core'
 import { isDev, useNotes, when } from '../notes/db'
 import { copy, share } from '../ui/toast'
+import { TabsSq } from '../tabs/Square'
 
 export function Home({ go, read, write, about }: { go: Go; read: () => void; write: () => void; about: () => void }) {
   return (
     <div className="absolute inset-0 overflow-y-auto">
       <div className="mx-auto flex max-w-135 flex-col gap-4 px-5 pt-[calc(6px+env(safe-area-inset-top))] pb-6 lg:max-w-260">
         <header>
-          <div className="-mx-2.5 flex items-center justify-between"><MenuButton /><p className="text-[.8125rem] font-medium text-muted">{dateLine()}</p><button type="button" onClick={about} className="min-h-11 rounded-full px-1"><span className="rounded-full border border-control px-3 py-1.5 text-[.8125rem] font-semibold">Trial</span></button></div>
+          <div className="-mx-2.5 flex items-center justify-between"><MenuButton /><p className="text-[.8125rem] font-medium text-muted">{dateLine()}</p><span className="flex items-center"><button type="button" onClick={about} className="min-h-11 rounded-full px-1"><span className="rounded-full border border-control px-3 py-1.5 text-[.8125rem] font-semibold">Trial</span></button><TabsSq /></span></div>
           <h1 className="mt-1 font-serif text-[1.625rem] leading-tight font-semibold">{greeting()}<Name /></h1>
           <Life go={go} />
         </header>

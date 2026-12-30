@@ -10,6 +10,7 @@ import { MenuButton } from '../menu/Button'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
 import { bring, fresh, isDev, load, says, useLib, useNotes, when, type Brought, type Note, type Row } from './db'
+import { TabsSq } from '../tabs/Square'
 
 const NotePage = lazy(() => import('./NotePage'))
 const parts = () => import('./Folders')
@@ -41,7 +42,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
     <div className="absolute inset-0 lg:flex">
       <div className={`absolute inset-0 overflow-y-auto lg:relative lg:inset-auto lg:block lg:w-105 lg:flex-none ${id ? 'hidden' : ''}`} key={at}>
         <div className="mx-auto flex max-w-135 flex-col gap-3 px-5 pt-[calc(6px+env(safe-area-inset-top))] pb-28">
-          {!view && <div className="-mx-2.5 -mb-3 flex"><MenuButton /></div>}
+          {!view && <div className="-mx-2.5 -mb-3 flex justify-between"><MenuButton /><TabsSq /></div>}
           {view ? P ? view === 'deleted' ? <P.Deleted rows={gone} close={() => back('journal')} /> : <P.Folders rows={all} at={fold || null} id={id} open={open} close={() => back(fold ? 'journal/folders' : 'journal')} /> : <p role="status" className="text-muted">Opening…</p> : <>
           <div className="flex items-center"><h1 className="flex-1 font-serif text-[1.75rem] font-semibold">Journal</h1><button type="button" className="icb" aria-label="Folders" onClick={() => push('journal/folders')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></button><button type="button" className="icb" aria-label="Bring in or save notes" onClick={() => setCopy(true)}><Icon n="share" /></button></div>
           <div role="group" aria-label="Show" className="flex rounded-full bg-chip p-1">{SEG.map(([k, t]) => <button key={k} type="button" aria-pressed={seg === k} onClick={() => { setSeg(k); setMore(60) }} className={`min-h-11 flex-1 rounded-full text-center text-[.875rem] font-semibold ${seg === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
