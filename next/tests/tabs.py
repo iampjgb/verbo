@@ -16,7 +16,7 @@ def page(c, hash=''):
 SQ = lambda g: g.locator('[data-tabsq]:visible').last
 def count(g): return int(SQ(g).inner_text().strip())
 def switcher(g): SQ(g).click(); d = g.get_by_role('dialog', name='Tabs'); d.wait_for(); return d
-def cards(g): return g.locator('[data-ptid]').evaluate_all("l => l.map(c => [c.querySelector('.truncate').textContent, !!c.querySelector('[title=Pinned]'), c.querySelector('[aria-current]').getAttribute('aria-current') === 'true'])")
+def cards(g): return g.locator('[data-ptid]').evaluate_all("l => l.map(c => [c.querySelector('.truncate').textContent, !!c.querySelector('[title=Pinned]'), c.querySelector('[data-open]').getAttribute('aria-current') === 'true'])")
 def done(g): g.get_by_role('button', name='Done', exact=True).click(); g.get_by_role('dialog', name='Tabs').wait_for(state='detached')
 def hold(g, loc, ms=700):
     b = loc.bounding_box(); g.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); g.mouse.down(); g.wait_for_timeout(ms); g.mouse.up(); g.wait_for_timeout(150)
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     g.goto(NEXT); g.wait_for_selector('[data-tabsq]'); print('ok square on every page')
 
     # --- the switcher: words, one card, Done and Escape
-    d = switcher(g); here = [d.locator('h2').inner_text(), d.get_by_role('button', name='Close all').inner_text(), d.get_by_role('button', name='New tab').inner_text().strip(), d.get_by_role('button', name='Done').inner_text()]
+    d = switcher(g); here = [d.locator('h2').first.inner_text(), d.get_by_role('button', name='Close all').inner_text(), d.get_by_role('button', name='New tab').inner_text().strip(), d.get_by_role('button', name='Done').inner_text()]
     assert here == live, (here, live)
     assert cards(g) == [['Home', False, True]], cards(g)
     axe(g, 'switcher'); done(g)
@@ -73,22 +73,22 @@ with sync_playwright() as pw:
     # a tab remembers its passage, version and layout
     t = saved(g); assert t['list'][0]['path'] == 'read' and t['list'][0]['place']['c'] == 1 and t['list'][0]['ver'] == 'BSB', t
     t['list'][0].update(place={'b': 0, 'c': 3, 'v': 15}, ver='KJV', layout='compare'); g.evaluate("t => localStorage.setItem('vnext-tabs', JSON.stringify(t))", t); g.reload(); g.wait_for_selector('[data-tabsq]')
-    switcher(g); g.locator('[data-ptid]').first.locator('button[aria-current]').click(); g.get_by_role('button', name='Genesis 3, go to a chapter').wait_for()
+    switcher(g); g.locator('[data-ptid]').first.locator('button[data-open]').click(); g.get_by_role('button', name='Genesis 3, go to a chapter').wait_for()
     g.get_by_role('button', name='KJV, change Bible version').wait_for(); assert g.evaluate("JSON.parse(localStorage.getItem('vnext-view')).layout") == 'compare'
     g.evaluate("() => localStorage.setItem('vnext-view', JSON.stringify({ layout: 'single' }))")
     print('ok each tab its own page')
 
     # --- pin by holding a card, Close all keeps it, Undo
-    switcher(g); hold(g, g.locator('[data-ptid]').nth(1).locator('button[aria-current]')); toast(g, 'Pinned. It stays when you close all')
+    switcher(g); hold(g, g.locator('[data-ptid]').nth(1).locator('button[data-open]')); toast(g, 'Pinned. It stays when you close all')
     assert cards(g)[1][1] and g.get_by_role('dialog', name='Tabs').count() == 1, cards(g)
     g.get_by_role('button', name='Close all').click(); toast(g, 'Closed all but pinned tabs'); assert [x[0] for x in cards(g)] == ['Library'], cards(g)
     undo(g); assert len(cards(g)) == 2, cards(g)
-    hold(g, g.locator('[data-ptid]').nth(1).locator('button[aria-current]')); toast(g, 'Unpinned'); assert not cards(g)[1][1]
+    hold(g, g.locator('[data-ptid]').nth(1).locator('button[data-open]')); toast(g, 'Unpinned'); assert not cards(g)[1][1]
     # the X, and Undo
     g.locator('[data-ptid]').nth(1).get_by_role('button', name='Close Library').click(); toast(g, 'Closed Library'); assert len(cards(g)) == 1
     undo(g); assert len(cards(g)) == 2
     # a swipe closes a card
-    k = g.locator('[data-ptid]').nth(1).locator('button[aria-current]').bounding_box(); y = k['y'] + 60
+    k = g.locator('[data-ptid]').nth(1).locator('button[data-open]').bounding_box(); y = k['y'] + 60
     g.mouse.move(k['x'] + 120, y); g.mouse.down(); [g.mouse.move(k['x'] + 120 - i * 15, y) for i in range(1, 12)]; g.mouse.up(); g.wait_for_timeout(500)
     assert len(cards(g)) == 1 and count(g) == 1, cards(g); toast(g, 'Closed'); undo(g); assert len(cards(g)) == 2
     done(g); print('ok pin, close all, close and undo')
@@ -102,11 +102,11 @@ with sync_playwright() as pw:
     switcher(g)
     while len(cards(g)) > 1: g.locator('[data-ptid]').last.get_by_role('button', name=re.compile('^Close ')).click(); g.wait_for_timeout(120)
     for i in range(8):
-        hold(g, g.locator('[data-ptid]').last.locator('button[aria-current]'))
+        hold(g, g.locator('[data-ptid]').last.locator('button[data-open]'))
         if i < 7: g.get_by_role('button', name='New tab').click(); g.get_by_role('dialog', name='Tabs').wait_for(state='detached'); switcher(g)
     assert all(x[1] for x in cards(g)) and len(cards(g)) == 8, cards(g)
     g.get_by_role('button', name='New tab').click(); toast(g, 'You have 8 pinned tabs. Unpin one to open more.'); assert len(cards(g)) == 8
-    for i in range(8): hold(g, g.locator('[data-ptid]').nth(i).locator('button[aria-current]'))
+    for i in range(8): hold(g, g.locator('[data-ptid]').nth(i).locator('button[data-open]'))
     g.get_by_role('button', name='Close all').click(); assert len(cards(g)) == 1 and not cards(g)[0][1]; done(g)
     print('ok eight at most')
 
@@ -159,8 +159,8 @@ with sync_playwright() as pw:
     g.get_by_role('button', name='Close', exact=True).last.click(); g.wait_for_selector('dialog', state='detached')
     assert count(g) == 3 and g.evaluate("() => localStorage.getItem('verbo-ptabs')") == live, 'the live app\'s tabs are only read'
     switcher(g); assert cards(g) == [['Home', True, False], ['Romans 8', False, True], ['Library', False, False]], cards(g)
-    g.locator('[data-ptid]').nth(1).locator('button[aria-current]').click(); g.get_by_role('button', name='Romans 8, go to a chapter').wait_for(); g.get_by_role('button', name='KJV, change Bible version').wait_for()
-    switcher(g); g.locator('[data-ptid]').nth(2).locator('button[aria-current]').click(); g.get_by_role('heading', name='Library').wait_for()
+    g.locator('[data-ptid]').nth(1).locator('button[data-open]').click(); g.get_by_role('button', name='Romans 8, go to a chapter').wait_for(); g.get_by_role('button', name='KJV, change Bible version').wait_for()
+    switcher(g); g.locator('[data-ptid]').nth(2).locator('button[data-open]').click(); g.get_by_role('heading', name='Library').wait_for()
     c.close(); print('ok carried over')
 
     assert not [e for e in page_errors if not noise(e)], page_errors

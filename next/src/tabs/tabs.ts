@@ -86,7 +86,8 @@ function shoot(): Shot | null {
   const src = [root, ...root.querySelectorAll('*')], cl = root.cloneNode(true) as HTMLElement, dst = [cl, ...cl.querySelectorAll('*')]
   if (src.length !== dst.length) return null
   src.forEach((e, i) => { const d = dst[i] as HTMLElement; if (e.scrollTop) d.setAttribute('data-pst', String(e.scrollTop)); if (i && e.matches('[role=status],video,audio,iframe,canvas,script')) d.remove() })
-  cl.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'))
+  cl.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); cl.querySelectorAll('input,textarea,select,button,a,[tabindex]').forEach(e => e.setAttribute('tabindex', '-1'))
+  cl.querySelectorAll('[data-tabsq],[aria-current]').forEach(e => { e.removeAttribute('data-tabsq'); e.removeAttribute('aria-current') })
   cl.removeAttribute('data-under'); cl.removeAttribute('inert'); cl.setAttribute('aria-hidden', 'true')
   const html = cl.outerHTML; return html.length > 900000 ? null : { html, w: innerWidth, h: innerHeight }
 }

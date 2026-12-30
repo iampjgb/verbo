@@ -66,7 +66,7 @@ function Card({ t, cur }: { t: Tab; cur: boolean }) {
         {t.pin && <span className="flex flex-none text-primary" title="Pinned"><Svg d={D.pin} size={13} w={2.2} /></span>}
         <button type="button" data-x aria-label={`Close ${title}`} onClick={() => closeTab(t.id)} className="relative flex h-[32px] w-[32px] flex-none items-center justify-center rounded-[16px] text-muted after:absolute after:-inset-[6px] after:content-[''] active:opacity-70"><Svg d="M6 6l12 12M18 6 6 18" size={16} w={2.4} /></button>
       </div>
-      <button type="button" aria-current={cur ? 'true' : 'false'} aria-label={`${kind}, ${title}${t.pin ? ', pinned' : ''}${cur ? ', open now' : ''}. Touch and hold to ${t.pin ? 'unpin' : 'pin'}`}
+      <button type="button" data-open aria-current={cur ? 'true' : 'false'} aria-label={`${kind}, ${title}${t.pin ? ', pinned' : ''}${cur ? ', open now' : ''}. Touch and hold to ${t.pin ? 'unpin' : 'pin'}`}
         onClick={() => { if (Date.now() < eat.current || ate()) return; goTab(t.id) }} className="block flex-none cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
         <Preview t={t} />
       </button>
