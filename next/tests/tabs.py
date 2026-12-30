@@ -165,5 +165,6 @@ with sync_playwright() as pw:
     switcher(g); g.locator('[data-ptid]').nth(2).locator('button[data-open]').click(); g.get_by_role('heading', name='Library').wait_for()
     c.close(); print('ok carried over')
 
-    assert not [e for e in page_errors if not noise(e)], page_errors
+    left = [e for e in page_errors if not noise(e) and not re.search('Access is denied|operation is insecure', e)]; assert not left, left # an empty page between two visits, in Safari's engine
+    assert not csp_hits, csp_hits[:4]
     print('all tabs tests passed')
