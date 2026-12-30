@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     assert not bar.get_by_role('button', name='Redo stroke').is_visible(), 'on a phone the live app has no Redo in the bar'
     stroke(h, P, [(.05, .2), (.3, .5), (.6, .3)]); assert h.locator(P).first.evaluate(STROKES) == n0 + 1
     paths = h.locator(P).first.evaluate("f => f.querySelectorAll('path:not(pattern path)').length")
-    bar.get_by_role('button', name='Eraser').click(); stroke(h, P, [(.16, .05), (.16, .95)])
+    bar.get_by_role('button', name='Eraser').click(); stroke(h, P, [(.55, .05), (.55, .38)]) # across the new stroke only
     assert h.locator(P).first.evaluate("f => f.querySelectorAll('path:not(pattern path)').length") != paths, 'the eraser cuts what it rubs'
     bar.get_by_role('button', name='Shapes').click(); h.get_by_role('button', name='Box', exact=True).click(); stroke(h, P, [(.5, .1), (.8, .4)])
     assert h.locator(P).first.evaluate("f => [...f.querySelectorAll('svg>g:last-of-type>g')].some(g => /M[\\d.]+ [\\d.]+l[\\d.]+ 0l0 [\\d.]+l-/.test(g.querySelector('path').getAttribute('d')))"), 'a box is drawn'
@@ -86,7 +86,8 @@ with sync_playwright() as pw:
     said(h); bar.get_by_role('button', name='Back to typing').click(); h.wait_for_selector('.ned.inking', state='detached'); said(h)
     html = rows(h)['ink1']['n']['html']
     assert 'nink-t' not in html and 'nk-on' not in html, 'empty pieces and the chosen mark are never saved'
-    assert html.count('class="ndraw nink"') >= 2 and all(d in html for d in made['d'][:1]), 'the old writing stays, and a new piece is kept'
+    assert all(d in html for d in made['d']), ('the live app\'s writing stays as it was', html[:600])
+    assert html.count('<g><path') + html.count('<g class=') > 3, ('new writing is kept', html[:600])
     assert re.search(r'data-n="\d+"', html) and 'viewBox="0 0 400 ' in html
     assert json.loads(h.evaluate("localStorage.getItem('vnext-dpens')"))['l'][0]['k'] == 'pen' and h.evaluate("Object.keys(localStorage).filter(k => /^(verbo|vb)-/.test(k)).length") == 0
     print('writes by hand', flush=True)
