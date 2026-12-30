@@ -11,7 +11,7 @@ import './library.css'
 
 // A book: its sections stand one after the other, and reading goes on without an end, in both directions, by the rules of the Bible reader (read/Reader.tsx).
 export type Section = { t: string; html: (() => string) | null; b?: number; c?: number } // b, c: the Bible chapter a commentary's section is about
-export type Work = { id: string; title: string; secs: Section[]; toc: { t: string; sec: number; id: string; lvl: number }[]; credit: ReactNode }
+export type Work = { id: string; title: string; secs: Section[]; toc: { t: string; sec: number; id: string; lvl: number }[]; credit: ReactNode; safe?: (html: string) => HTMLElement } // safe: how a person's own book is made safe (books/safe.ts)
 export type Aim = { sec: number; id?: string }
 const TOP = 8, AHEAD = 1600, KEEP = 7
 type Anchor = { e: Element; y: number; sec: number; k: number; f: number } | null
@@ -19,11 +19,17 @@ type Anchor = { e: Element; y: number; sec: number; k: number; f: number } | nul
 const Part = memo(function Part({ work, i }: { work: Work; i: number }) {
   const ref = useRef<HTMLDivElement>(null)
   // filled before the first paint, so its real height is known when it's added
-  useLayoutEffect(() => { const s = work.secs[i], b = dress(safe(s.html!()), { b: s.b ?? -1, c: s.c ?? 0, at: -1e9, sure: s.b !== undefined }, `s${i}-`); ref.current!.replaceChildren(...b.childNodes) }, [work, i])
+  useLayoutEffect(() => {
+    const s = work.secs[i], w = { b: s.b ?? -1, c: s.c ?? 0, at: -1e9, sure: s.b !== undefined }, all = (work.safe ?? safe)(s.html!()), box = ref.current!; let t = 0
+    if (!work.safe || all.textContent!.length < 6e4) { box.replaceChildren(...dress(all, w, `s${i}-`).childNodes); return }
+    // a person's own book can be one very long section: the start is there at once, the rest follows in steps, so the page doesn't freeze
+    const step = () => { const d = document.createElement('div'); let n = 0; while (all.firstChild && n < 6e4) { n += all.firstChild.textContent!.length; d.append(all.firstChild) } box.append(...dress(d, w, `s${i}-`).childNodes); w.at -= n; if (all.firstChild) t = window.setTimeout(step, 4) }
+    box.replaceChildren(); step(); return () => clearTimeout(t)
+  }, [work, i])
   return <section data-sec={i} data-n={work.secs[i].t} className="pb-10"><div ref={ref} className="book" /></section>
 })
 
-export function Book({ work, aim, exact, back, foot, pick }: { work: Work; aim: Aim; exact: Spot | null; back: () => void; foot?: (sec: number) => ReactNode; pick?: () => void }) {
+export function Book({ work, aim, exact, back, foot, pick, bar }: { work: Work; aim: Aim; exact: Spot | null; back: () => void; foot?: (sec: number) => ReactNode; pick?: () => void; bar?: ReactNode }) {
   const prefs = useStore('prefs'), order = work.secs.flatMap((s, i) => s.html ? [i] : []), last = order.length - 1
   const near = (sec: number) => { const k = order.findIndex(i => i >= sec); return k < 0 ? last : k }
   const at0 = near(exact?.s ?? aim.sec), [win, setWin] = useState<[number, number]>([at0, Math.min(at0 + 1, last)]), [cur, setCur] = useState(at0)
@@ -138,6 +144,7 @@ export function Book({ work, aim, exact, back, foot, pick }: { work: Work; aim: 
         <button type="button" className="icb" aria-label="Reading options" onClick={() => setSheet('aa')}><Glyph n="aa" /></button>
         <button type="button" className="icb" aria-label="Contents" onClick={() => setSheet('toc')}><Icon n="bullets" /></button>
       </header>
+      {bar}
       <div className="relative min-h-0 flex-1">
         <div ref={sc} tabIndex={0} role="region" aria-label={work.title} onClick={act} onKeyDown={keys} className="absolute inset-0 touch-pan-y overflow-x-hidden overflow-y-auto [overflow-anchor:none] [-webkit-user-select:text] [user-select:text]">
           <div className="mx-auto max-w-170 px-5.5 pt-2 pb-10" style={{ fontFamily: FONTS[prefs.font] ?? FONTS.Literata, fontSize: prefs.fs, lineHeight: 1.72 }}>
@@ -151,20 +158,20 @@ export function Book({ work, aim, exact, back, foot, pick }: { work: Work; aim: 
       </footer>
       {sheet === 'aa' && <OptionsSheet onClose={() => setSheet(null)} />}
       {sheet === 'toc' && <Contents work={work} sec={sec} onClose={() => setSheet(null)} go={x => open(x)} />}
-      {sheet && typeof sheet === 'object' && 'note' in sheet && <Note html={sheet.note} n={sheet.n} s={work.secs[sheet.sec]} onClose={() => setSheet(null)} />}
-      {sheet && typeof sheet === 'object' && 'table' in sheet && <Sheet title="Table" onClose={() => setSheet(null)}><Html html={sheet.table} className="book wide overflow-x-auto" /></Sheet>}
+      {sheet && typeof sheet === 'object' && 'note' in sheet && <Note html={sheet.note} n={sheet.n} s={work.secs[sheet.sec]} own={work.safe} onClose={() => setSheet(null)} />}
+      {sheet && typeof sheet === 'object' && 'table' in sheet && <Sheet title="Table" onClose={() => setSheet(null)}><Html html={sheet.table} own={work.safe} className="book wide overflow-x-auto" /></Sheet>}
     </div>
   )
 }
 
 // HTML that was made safe and has its references linked
-export function Html({ html, s, className = 'book' }: { html: string; s?: Section; className?: string }) {
+export function Html({ html, s, className = 'book', own }: { html: string; s?: Section; className?: string; own?: Work['safe'] }) {
   const ref = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => { ref.current!.replaceChildren(...dress(safe(html), { b: s?.b ?? -1, c: s?.c ?? 0, at: -1e9, sure: s?.b !== undefined }).childNodes) }, [html, s])
+  useLayoutEffect(() => { ref.current!.replaceChildren(...dress((own ?? safe)(html), { b: s?.b ?? -1, c: s?.c ?? 0, at: -1e9, sure: s?.b !== undefined }).childNodes) }, [html, s, own])
   const act = (e: React.MouseEvent | React.KeyboardEvent) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-r]'); if (t) { e.preventDefault(); openCode(t.dataset.r!) } }
   return <div ref={ref} className={className} onClick={act} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') act(e) }} />
 }
-const Note = ({ html, n, s, onClose }: { html: string; n: string; s: Section; onClose: () => void }) => <Sheet title={`Note ${n}`} onClose={onClose}><Html html={html} s={s} className="book note" /></Sheet>
+const Note = ({ html, n, s, own, onClose }: { html: string; n: string; s: Section; own?: Work['safe']; onClose: () => void }) => <Sheet title={`Note ${n}`} onClose={onClose}><Html html={html} s={s} own={own} className="book note" /></Sheet>
 
 function Contents({ work, sec, onClose, go }: { work: Work; sec: number; onClose: () => void; go: (a: Aim) => void }) {
   const here = useRef<HTMLButtonElement>(null), [openAt, setOpen] = useState(sec), tops = work.toc.filter(x => !x.lvl), many = work.toc.length > tops.length
