@@ -177,7 +177,7 @@ with sync_playwright() as pw:
                 s = g.evaluate("[...document.querySelectorAll('dialog button, dialog a[role=button], dialog a[href]')].filter(e => e.offsetHeight && !e.classList.contains('lk') && !e.closest('figcaption') && e.offsetHeight < 32).map(e => e.outerHTML.slice(0, 120))"); assert not s, (th, n, s)
             btn(g, re.compile('and he heard')).wait_for(); ax('words')
             for t in ('Cross-refs', 'Commentary', 'Notes', 'People', 'Map', 'Trivia', 'Things', 'Topics', 'Media', 'Library'): tab(g, t); g.wait_for_timeout(500); ax(t)
-            btn(g, re.compile('^Abraham ?Defeats')).first.click(); title(g, 'Abraham'); g.wait_for_timeout(500); ax('topic'); btn(g, re.compile('^Abraham')).first.click(); btn(g, 'Read more').click(); ax('person')
+            tab(g, 'Topics'); btn(g, re.compile('^Abraham ?Defeats')).first.click(); title(g, 'Abraham'); g.wait_for_timeout(500); ax('topic'); btn(g, re.compile('^Abraham')).first.click(); btn(g, 'Read more').click(); ax('person')
             for t in ('Family', 'Life', 'Verses'): tab(g, t); ax('person ' + t)
             tab(g, 'Life'); btn(g, re.compile('^Abraham enters Canaan')).click(); title(g, 'Abraham enters Canaan'); ax('event'); btn(g, BK).click(); tab(g, 'Verses'); btn(g, re.compile('^Genesis 11:26')).click(); title(g, 'Genesis 11:26'); ax('verse')
             for _ in range(3): btn(g, BK).click(); g.wait_for_timeout(200)

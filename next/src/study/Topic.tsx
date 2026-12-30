@@ -1,11 +1,21 @@
 import { useMemo } from 'react'
+import Theme from './Theme'
 import { bookName } from '../lib/bible'
 import { peek } from '../lib/nav'
-import { useEnts, useFile } from './data'
+import { failed, useEnts, useFile } from './data'
 import { Body, Credit, EntLine, H, Head, Line, More, Msg, VerseLine, Wait, useKept } from './parts'
-import { about, covers, label, topicFile, type Index, type Names, type Sub } from './topics'
+import { themeOf, useThemes } from './themes'
+import { about, covers, kindOf, label, topicFile, type Index, type Names, type Sub } from './topics'
 
+// from anywhere but Study's own list, a topic that the Dictionary of Bible Themes has too opens there (xTopPeek)
 export default function Topic({ id }: { id: string }) {
+  const [here] = useKept<number[] | null>('here', null), X = useThemes(), I = useFile<Index>('topics/index.json'), { E, bad } = useEnts()
+  if (here) return <Nave id={id} />
+  if ((!X && !failed('dbt/ix1.gz')) || (!E && !bad) || (!I && !failed('topics/index.json'))) return <><Head title="Opening…" /><Body><Msg>Loading…</Msg></Body></>
+  const th = I && X && kindOf(E, I, +id) === 't' ? themeOf(X, +id) : -1
+  return th >= 0 ? <Theme at={{ kind: 'theme', id: String(th) }} /> : <Nave id={id} />
+}
+function Nave({ id }: { id: string }) {
   const n = +id, I = useFile<Index>('topics/index.json'), N = useFile<Names>('topics/name.json'), t = I?.[n], f = I && t ? topicFile(I, n) : null, F = useFile<Record<string, Sub[]>>(f), { E } = useEnts()
   const [here] = useKept<number[] | null>('here', null), [show, setShow] = useKept('show', 12)
   // the entries that name the verse it was opened from come first
