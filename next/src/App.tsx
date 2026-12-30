@@ -21,7 +21,7 @@ export function App({ dress }: { dress: () => void }) {
   const prefs = useStore('prefs'), [tab, setTab] = useState(page), [id, setId] = useState(noteId), [made, setMade] = useState<Note | null>(null), [about, setAbout] = useState(false), [jump, setJump] = useState<{ p: Place; flash: boolean; n: number } | null>(null)
   useLayoutEffect(dress, [prefs, dress])
   // made is cleared too: a note opened again comes from the saved ones, not from the empty one it began as
-  useEffect(() => { const f = () => { setTab(page()); setId(noteId()); setMade(null) }; addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
+  useEffect(() => { const f = () => { setTab(page()); setId(noteId()); setMade(null) }; addEventListener('popstate', f); f() /* an address that came between the first drawing and this */; return () => removeEventListener('popstate', f) }, [])
   const open = useCallback((i: number) => {
     const k = ['', 'read', 'library', 'search', 'journal'][i]; if (location.hash.slice(1) !== k) push(k, true) // also from a page inside the same tab
     setTab(i); setId(null)
