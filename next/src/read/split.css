@@ -8,7 +8,7 @@
 .below-cm blockquote { margin: 1em 0; padding-left: 14px }
 .below-cm :is(ul, ol) { padding-left: 1.4em } .below-cm ul { list-style: disc } .below-cm ol { list-style: decimal } .below-cm li { margin-bottom: .4em }
 .below-cm :is(b, strong) { font-weight: 700 } .below-cm :is(i, em, cite) { font-style: italic }
-.below-cm sup { font-size: .7em; line-height: 0; vertical-align: super } .below-cm sub { font-size: .7em; line-height: 0; vertical-align: sub }
+.below-cm :is(sup, sub) { position: static } .below-cm sup { font-size: .7em; line-height: 0; vertical-align: super } .below-cm sub { font-size: .7em; line-height: 0; vertical-align: sub }
 .below-cm figure { margin: 1em 0 } .below-cm figcaption { font-size: .85em; color: var(--muted); text-align: center }
 .below-cm img { display: block; max-width: 100%; height: auto; margin: 12px auto; border-radius: 6px }
 .below-cm pre { white-space: pre-wrap; font-size: .85em }
@@ -18,6 +18,7 @@
 .below-cm .pnv { margin: 0 0 .6em; font: 500 1.125rem/1.5 Literata, Georgia, serif } .below-cm :is(.pnw, .pnv) + p { margin-top: .7em }
 .below-cm .uref { color: var(--ref); text-decoration: underline dotted 1.5px var(--ref); text-underline-offset: 3px; cursor: pointer }
 .below-cm .uent { color: var(--ent); text-decoration: underline dashed 1.5px var(--ent); text-underline-offset: 3px; cursor: pointer }
+.below-cm .uword { color: var(--word); text-decoration: underline double 1.5px var(--word); text-underline-offset: 3px; cursor: pointer }
 .below-cm .uext { color: var(--link); text-decoration: underline; text-underline-offset: 3px }
 .below-cm .ufn { position: relative; margin: -4px -2px; padding: 4px 5px; color: var(--primary); cursor: pointer }
 .below-cm .utbl { margin: 1em 0 }
@@ -26,3 +27,4 @@
 .below-cm :is(td, th) { min-width: 96px; max-width: 240px; padding: 8px 12px; text-align: left; vertical-align: top } .below-cm th { background: var(--chip); font-weight: 600 }
 .below-cm .utb { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font: .8125rem Inter, sans-serif; color: var(--muted) }
 .below-cm .utb button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: 600 .8125rem Inter, sans-serif; color: var(--ink) }
+.below-cm > :first-child { margin-top: 4px }

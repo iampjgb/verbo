@@ -6,6 +6,7 @@ import { useFile } from '../lib/files'
 import { useEnts, useVix, type Ents, type Vix } from '../study/data'
 import { Sheet } from '../ui/Sheet'
 import { namer, type Name } from './split-names'
+import { useWords, wordsIn } from './split-words'
 import type { Below } from './split-content'
 import './split.css'
 
@@ -22,7 +23,7 @@ function names(root: HTMLElement, find: Find, to: Map<string, At>) {
     for (const h of hits) {
       if (h.i > at) f.append(x.data.slice(at, h.i))
       const a = document.createElement('a'), id = String(to.size); to.set(id, h.to)
-      a.textContent = h.t; a.className = 'uent'; a.dataset.to = id; a.setAttribute('role', 'button'); a.tabIndex = 0; f.append(a); at = h.i + h.t.length
+      a.textContent = h.t; a.className = h.to.kind === 'word' ? 'uword' : 'uent'; a.dataset.to = id; a.setAttribute('role', 'button'); a.tabIndex = 0; f.append(a); at = h.i + h.t.length
     }
     if (at < x.data.length) f.append(x.data.slice(at))
     x.replaceWith(f)
@@ -32,13 +33,13 @@ let last: { k: string; f: Find } | null = null
 const finder = (E: Ents, V: Vix, b: number, c: number) => { const k = `${b}.${c}`; if (last?.k !== k) last = { k, f: namer(E, V, b, c) }; return last.f }
 // one entry of a commentary. It is put on the page once, and again when the names arrive, so a selection isn't lost
 const Rich = memo(function Rich({ html, b, c, open }: { html: string; b: number; c: number; open: (x: Open) => void }) {
-  const { E } = useEnts(), V = useVix(), vm = useFile('conc/vmap.json') // vmap: how many verses a chapter has, so a link to a verse that isn't there is no link
+  const { E } = useEnts(), V = useVix(), W = useWords(html), vm = useFile('conc/vmap.json') // vmap: how many verses a chapter has, so a link to a verse that isn't there is no link
   const box = useRef<HTMLDivElement>(null), to = useRef(new Map<string, At>())
   useLayoutEffect(() => {
     const root = dress(safe(html), { b, c, at: 0, sure: true }, 'below-'); to.current = new Map()
-    if (E && V) names(root, finder(E, V, b, c), to.current)
+    const f = E && V && finder(E, V, b, c); if (f || W) names(root, t => [...(f ? f(t) : []), ...(W ? wordsIn(W, t) : [])].sort((x, y) => x.i - y.i), to.current)
     box.current!.replaceChildren(...root.childNodes)
-  }, [html, b, c, E, V, vm])
+  }, [html, b, c, E, V, W, vm])
   const tap = (e: React.MouseEvent | React.KeyboardEvent) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>('[data-to],[data-r],a.ufn,button[data-full]'); if (!t) return
     e.preventDefault()
@@ -59,7 +60,7 @@ export const Blocks = memo(function Blocks({ x, b, c, jump }: { x: Below; b: num
       <div key={i} data-v={k.v} className="mb-[6px] py-[6px]">
         {k.k === 'verse' ? <button type="button" className="align-baseline leading-[inherit]" onClick={() => jump(k.v)}><Num>{k.n}</Num><span lang={x.lang}>{k.t}</span></button>
           : k.k === 'head' ? <p className={label}>{k.n}</p>
-          : k.k === 'note' ? <button type="button" className="w-full leading-[normal]" onClick={() => push('note-' + k.note)}><span className={`block ${label}`}>{k.n}</span><span className="block font-bold">{k.t}</span><span className="block text-ink2">{k.ps![0]}</span></button>
+          : k.k === 'note' ? <button type="button" className="w-full leading-[inherit]" onClick={() => push('note-' + k.note)}><span className={`block ${label}`}>{k.n}</span><span className="block font-bold">{k.t}</span><span className="block text-ink2">{k.ps![0]}</span></button>
           : <>
             <button type="button" className={`min-h-[28px] leading-[normal] ${label}`} onClick={() => jump(k.v)}>{k.n}</button>
             {k.t && <p className="mt-[2px] font-bold">{k.t}</p>}

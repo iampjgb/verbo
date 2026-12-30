@@ -120,7 +120,7 @@ export default function Split(p: PaneProps) {
   return (
     <div data-split={wide ? 'side' : tuck ? 'tucked' : 'open'} className={`absolute inset-x-0 top-[calc(57px+env(safe-area-inset-top))] bottom-0 leading-[normal] ${wide ? 'grid grid-rows-[auto_minmax(0,1fr)]' : 'flex flex-col'}`} style={wide ? { gridTemplateColumns: `${w * 100}% minmax(0,1fr)` } : undefined}>
       <div ref={up} data-reader tabIndex={-1} onClick={act} onKeyDown={keys(act)} style={wide ? undefined : { flex: flexOf(h, tuck) }}
-        className={`relative min-w-0 touch-pan-y overflow-x-hidden overflow-y-auto pb-[14px] transition-[flex-basis] duration-240 ease-out [overflow-anchor:none] has-[+[data-drag]]:transition-none ${wide ? 'col-start-1 row-span-2 row-start-1' : ''}`}>
+        className={`relative min-w-0 ${wide ? '' : 'box-content'} touch-pan-y overflow-x-hidden overflow-y-auto pb-[14px] transition-[flex-basis] duration-240 ease-out [overflow-anchor:none] has-[+[data-drag]]:transition-none ${wide ? 'col-start-1 row-span-2 row-start-1' : ''}`}>
         <div ref={E.body} className="px-[22px] pt-[14px] pb-[60px] [&>section]:pb-[60px] [&>section>h2]:text-[1.625rem] [&>section>h2]:leading-[1.2]">
           {E.list.map(i => <Chapter key={i} i={i} sel={sel && sel[0] === i ? sel : null} flash={flash.startsWith(i + '-') ? +flash.split('-')[1] : E.flash(i)} />)}
         </div>
@@ -129,11 +129,11 @@ export default function Split(p: PaneProps) {
         className={`group relative z-2 flex-none bg-surface select-none ${wide ? 'col-start-2 row-start-1 min-w-0 pt-[4px] shadow-[-1px_0_0_var(--line)]' : 'mt-[-14px] touch-none rounded-t-[22px] shadow-[0_-6px_24px_rgba(0,0,0,.12)] data-drag:shadow-[0_-10px_34px_rgba(0,0,0,.2)]'}`}>
         {!wide && <button type="button" aria-label={`Resize the lower pane, now ${size}`} onClick={step} className="flex h-[20px] w-full cursor-grab items-center justify-center"><span aria-hidden="true" className="h-[5px] w-[40px] rounded-[3px] bg-line group-data-drag:w-[48px] group-data-drag:bg-ink2" /></button>}
         {tuck && <div className="flex items-center gap-[6px] pr-[4px] pb-[6px] pl-[14px]">
-          <button type="button" aria-label={`Open ${x.title}`} onClick={() => setView({ tuck: false })} className="flex min-h-[48px] min-w-0 flex-1 flex-col items-start justify-center"><span className="text-[1rem] font-bold">{x.title}</span><span className="text-[max(11px,.78125rem)] text-muted">{say}Tap or drag up to open</span></button>
+          <button type="button" aria-label={`Open ${x.title}`} onClick={() => setView({ tuck: false })} className="flex min-h-[48px] min-w-0 flex-1 px-[6px] py-px flex-col items-start justify-center"><span className="text-[1rem] font-bold">{x.title}</span><span className="text-[max(11px,.78125rem)] text-muted">{say}Tap or drag up to open</span></button>
           <span className="rotate-180 text-muted"><Down size={20} /></span>{shut}
         </div>}
         <div className="flex items-center gap-[6px] pr-[4px] pb-[6px] pl-[14px]">
-          <button type="button" aria-label={`Choose what shows below: ${x.title}`} onClick={() => setSheet(true)} className="flex min-h-[44px] min-w-0 flex-1 flex-col items-start justify-center">
+          <button type="button" aria-label={`Choose what shows below: ${x.title}`} onClick={() => setSheet(true)} className="flex min-h-[44px] min-w-0 flex-1 flex-col px-[6px] py-px items-start justify-center">
             <span className="flex max-w-full items-center gap-[2px] text-[1.0625rem] font-bold"><span className="truncate">{x.title}</span><Down size={16} /></span>
             <span className="text-[.8125rem] text-muted">{link ? v ? `Both at verse ${v}` : 'Panes scroll together' : 'Each pane scrolls on its own'}</span>
           </button>
