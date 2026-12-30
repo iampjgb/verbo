@@ -3,7 +3,7 @@ import { small } from '../lib/store'
 import { bio, isOn } from '.'
 
 // The live app's locks, on this same device, come into the trial when a person brings their things over, so a person who locked Verbo stays locked.
-// Only read there: the app lock (localStorage vblock-app, the id of a passkey), the mark that backups are locked (vblock-on) and the backup lock
+// Only read there: the app lock (the saved id of a passkey), the mark that backups are locked (vblock-on) and the backup lock
 // itself (bkLock in verbo-lib's meta) stay as they are. Both apps share one web address, so the same passkey opens both with Face ID or a fingerprint,
 // and the same passphrase or recovery key opens the backup lock. Nothing secret is written out: the lock's key can't be read out of a database,
 // it is only handed from one database to the other as the browser allows, and the passphrase and the recovery key are never kept anywhere.
@@ -20,8 +20,8 @@ function isSeal(l: unknown): l is Seal {
 }
 const id64 = (t: unknown) => { if (typeof t !== 'string' || !t || t.length > 2048) return false; try { return atob(t).length > 0 } catch { return false } }
 
-// liveSeal: reads the backup lock from the live app's database, or null when there is none
-export async function carryLock(liveSeal: () => Promise<unknown>): Promise<LockCarried> {
+// liveSeal: reads the backup lock from the live app's database, or null when there is none. liveApp: the live app's saved app lock, as it is (notes/live.ts reads both)
+export async function carryLock(liveSeal: () => Promise<unknown>, liveApp: string | null): Promise<LockCarried> {
   const out: LockCarried = { seal: false, app: false, off: false }
   let have = !!await readSeal().catch(() => null)
   if (!have) {
@@ -32,7 +32,7 @@ export async function carryLock(liveSeal: () => Promise<unknown>): Promise<LockC
       catch { await keepSeal(null).catch(() => {}); small('locked', '') }
     }
   }
-  let t: string | null = null; try { t = localStorage.getItem('vblock-app') } catch { /* no lock to read */ }
+  const t = liveApp
   if (t !== null) {
     let id: unknown; try { const j: unknown = JSON.parse(t); id = obj(j) ? j.id : undefined } catch { id = undefined }
     const key = id64(id) ? id as string : ''

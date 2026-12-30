@@ -145,8 +145,8 @@ with sync_playwright() as pw:
                 pics.append((one, two)); c.close()
             for n, (a, z) in zip(('first', 'passphrase'), zip(*pics)):
                 w = Image.new('RGB', (a.width * 2 + 20, a.height), 'white'); w.paste(a, (0, 0)); w.paste(z, (a.width + 20, 0)); w.save(OUT / f'lock-{theme}-{n}.png')
-                box = ImageChops.difference(a, z).getbbox()
-                if box: bad.append(f'{theme} {n}: differs in {box}')
+                x = ImageChops.difference(a, z); box = x.getbbox()
+                if box: x.point(lambda v: 255 if v else 0).save(OUT / f'lock-{theme}-{n}-where.png'); bad.append(f'{theme} {n}: differs in {box}, {sum(1 for p in x.getdata() if any(p))} dots; at the corner {a.getpixel((4, 4))} and {z.getpixel((4, 4))}')
             print('ok compared', theme)
         assert not bad, 'the lock screens differ (live app left, trial right, in ' + str(OUT) + '):\n' + '\n'.join(bad)
         print('ok the same as the live app, dot by dot')

@@ -69,3 +69,10 @@ jobs:
       - run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # the lock's pictures, live app beside trial, to look at when they differ
+      - if: failure() && matrix.part == 'lock'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lock-pictures-${{ matrix.engine }}
+          path: /tmp/lock
+          if-no-files-found: ignore
