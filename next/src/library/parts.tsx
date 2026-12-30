@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Icon } from '../ui/Icon'
 import gen from './gen.json'
 import { isBad, retry } from './files'
+import { TabsSq } from '../tabs/Square'
 
 const G: Record<string, string> = {
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', list: 'M4 6h16M4 12h16M4 18h16', aa: 'M2.500 18 8 5l5.500 13M4.600 13.500h6.800M14 18l3.500-8.500L21 18M15.200 15.300h4.600',
@@ -29,7 +30,7 @@ export function Page({ title, back, children, pin, id, tool, side }: { side?: Re
   const ref = useScroll(id)
   return (
     <div className="absolute inset-0 flex flex-col">
-      <header className="z-6 flex flex-none items-center gap-1 px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><h1 className="min-w-0 flex-1 truncate font-serif text-[1.25rem] font-semibold">{title}</h1>{tool}</header>
+      <header className="z-6 flex flex-none items-center gap-1 px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><h1 className="min-w-0 flex-1 truncate font-serif text-[1.25rem] font-semibold">{title}</h1>{tool}<TabsSq /></header>
       {pin && <div className="flex-none"><div className="mx-auto max-w-170 px-5 pb-2">{pin}</div></div>}
       <div className="relative min-h-0 flex-1"><div ref={ref} className="absolute inset-0 overflow-x-hidden overflow-y-auto"><div className={`mx-auto max-w-170 pl-5 ${side ? 'pr-11' : 'pr-5'} pt-2 pb-[calc(40px+env(safe-area-inset-bottom))]`}>{children}</div></div>{side}</div>
     </div>

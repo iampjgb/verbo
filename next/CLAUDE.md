@@ -85,7 +85,7 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 
 ### Tests that exist
 
-`trial.py` and `joined.py` (Home, reader, areas together), `notes.py`, `library.py`, `search.py`, `study.py`, `maps.py`, `audio.py`, `mem.py`, `books.py`, `menu.py` (side menu, picture against picture) and `menudo.py` (what the menu does). `shots.py` makes pictures of both apps side by side.
+`trial.py` and `joined.py` (Home, reader, areas together), `notes.py`, `library.py`, `search.py`, `study.py`, `maps.py`, `audio.py`, `mem.py`, `books.py`, `menu.py` (side menu, picture against picture) and `menudo.py` (what the menu does), `tabs.py` (tabs for any page). `shots.py` makes pictures of both apps side by side.
 
 ### Tests still to be made
 
@@ -109,7 +109,8 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 | Maps, journeys, the Atlas | works |
 | Bible audio and Memorize | works; not heard on a real iPhone |
 | Your own books | works |
-| Tabs, Margin Bible, bookmarks and tags, Noah's ark in 3D, harmony, money and measures | missing |
+| Tabs for any page | works: the square on every page, the switcher, pins, the hold menus, kept as `vnext-tabs` and brought over from v3 (`src/tabs/`, `tests/tabs.py`); card pictures and every page not compared dot by dot |
+| Margin Bible, bookmarks and tags, Noah's ark in 3D, harmony, money and measures | missing |
 | Side menu, Settings, plans, calendar, offline and backup, about, updates | works, the same as v3 dot by dot (`tests/menu.py`) |
 | People, places, events, things, genealogy, media, concordance, charts, letters, Hebrew calendar, food, trivia | being built on `study-pages` |
 

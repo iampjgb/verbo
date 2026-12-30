@@ -18,6 +18,7 @@ import { Chip, DateSheet, dateFor, dayOf, Ic, MoveSheet, shortDate, TagSheet, Te
 import { doc } from './plain'
 import { target, VMAP } from './refs'
 import { all, esc, has, strip, unwritten } from './tpl'
+import { TabsSq } from '../tabs/Square'
 
 type Ed = ReturnType<typeof start>
 const STYLES = [['p', 'Body'], ['h1', 'Title'], ['h2', 'Heading'], ['h3', 'Subheading'], ['sm', 'Small']] as const
@@ -136,7 +137,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
         <div className="min-w-0 flex-1"><h1 className="font-serif text-[1.125rem] leading-tight font-semibold">{dev ? 'Devotion' : 'Note'}</h1><p role="status" className="min-h-4 text-[.8125rem] text-muted">{status}</p></div>
         {status === 'Not saved' && <button type="button" className="btn bg-primary px-4! text-on-primary" onClick={() => void keep()}>Try again</button>}
         <button type="button" className="icb" aria-label="Delete note" onClick={() => setSheet('ask')}><Icon n="trash" /></button>
-      </header>
+      {!dev && <TabsSq />}</header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onClick={e => { if (e.target === e.currentTarget) ed.current?.view.focus() }}>
         <div className="mx-auto max-w-170 px-5 pt-1 pb-[40vh]">
           {(src || n.quote) && <div className="mb-3 rounded-[16px] bg-chip">

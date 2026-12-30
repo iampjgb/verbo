@@ -13,6 +13,7 @@ import { Reader } from './read/Reader'
 import { TrialSheet } from './ui/TrialSheet'
 import { Icon, type IconName } from './ui/Icon'
 import { Toast } from './ui/toast'
+import { TabsLayer } from './tabs/Layer'
 
 // Each area loads when it's first opened, so the start stays fast
 const Search = lazy(() => import('./search/Search')), Library = lazy(() => import('./library/Library')), Peek = lazy(() => import('./study/Peek')), Maps = lazy(() => import('./maps/Maps')), Own = lazy(() => import('./books/Own')), Player = lazy(() => import('./audio/Player')), Memorize = lazy(() => import('./mem/Memorize')), Menu = lazy(() => import('./menu/Menu'))
@@ -62,6 +63,7 @@ export function App({ dress }: { dress: () => void }) {
       <Toast />
       <i aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2147483001] bg-black opacity-[calc(1-var(--vdim,1))] transition-opacity duration-160" />
     {(menu || shown) && <Guard><Suspense><Menu /></Suspense></Guard>}
+      <Guard><TabsLayer /></Guard>
     </>
   )
 }
