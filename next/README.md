@@ -11,6 +11,11 @@ A test of a rebuilt Verbo with React components and Tailwind. It has Home, the B
 - **Backups** (`backup.ts`): the trial's backup is the live app's own format with its settings in the live app's names (`outward()`), so the live app restores it; over 25 MB of files it is a zip, read one part at a time. A backup brought in here takes the same settings as a carry.
 - **No edge stripes:** `tests/stripes.py` fails on a border on some sides only, or an inset shadow that draws one edge, in the code and on every page in the e-ink and dark looks.
 - **Pages and drawers** go through `src/lib/nav.ts`: addresses after the #, and `peek()` for the one small drawer. The addresses of the Library are listed in `src/library/Library.tsx`; `tests/joined.py` walks from one area to the next.
+- **The phone's Back** (`lib/nav.ts`): every step in `history` has a number (`p`), and a drawer adds a step of its own at the same address (`d`). Back takes that step away and closes the drawer; a step that is left over is used by the next drawer, or walked over. A new drawer needs nothing when it is made of `ui/Low.tsx` or `ui/Sheet.tsx`; anything else that Back should close calls `useHold(close)`. A passage opened from another page keeps the page's name in the step (`from`), which is the arrow at the left of the reader's bar; `peekClose(true)` lets Back open the small drawers again.
+- **One drawer** (`ui/Low.tsx`): the grab handle, the pull with its stops, the grain of Paper. `Sheet` and the small drawers of Study are made of it.
+- **Movement** (`ui/move.ts`): the browser's view transitions, 320 ms. `push()` and Back slide pages by themselves. A row of choices with `data-slide` slides what stands below it (`data-slide="chips"` without the gliding mark). Pages keep their scroll place through `ui/tops.ts`.
+- **Spacing** is in px (`--spacing: 4px`), only letters are in rem: at 200% text the boxes stay as they are, as in the live app.
+- **Start picture:** `trial.html` and `public/boot.js`; the app says it is ready with the event `trial-up`.
 - **Bible audio** (`src/audio/`): only `start.ts`, `Listen.tsx` and `Mini.tsx` are in the start, because iPhones let a sound begin only inside the tap; `engine.ts` follows. A jump stays silent until the verse is really reached. Saved chapters are in the store `vnext-audio` under addresses of the trial (`~audio/…`), and `sw.js` gives them out in parts. Nothing is asked of another site before the person starts to listen. `tests/audio.py` (`PART=1` to `4`, `SEED=`) uses a silent sound file, and a stand-in for the audio element where Safari's engine has no decoders.
 - **Maps** (`src/maps/`) are drawn by the live app's own functions, taken over; `tests/maps.py` compares the drawings.
 - **Bible audio** (`src/audio/`): `start.ts` is in the start and makes the sound begin inside the tap; `engine.ts` comes after it. Saved chapters are in the cache `vnext-audio`, which `sw.js` plays. Memorize plays Hays through `src/mem/recording.ts`.
@@ -22,6 +27,7 @@ A test of a rebuilt Verbo with React components and Tailwind. It has Home, the B
 npm ci && npm run build
 python3 tests/trial.py      # Home and the reader; needs playwright, as in tools/ci
 python3 tests/joined.py     # the areas together
+python3 tests/feel.py       # Back, drawers, tabs, movement, large text; ONLY=back,way,…
 python3 tests/notes.py      # and library.py, search.py, study.py; some take PART=
 VERBO_TEST_ENGINE=webkit python3 tests/study.py      # Safari's engine
 python3 tests/shots.py OUT  # pictures of both apps, side by side

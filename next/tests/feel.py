@@ -86,7 +86,7 @@ with sync_playwright() as pw:
             g.locator('[aria-label="Filter library"] button, main [data-slide] button').nth(1).click(); still(g); t = did()
             if calm: assert [x[0] for x in (a, z, i, o, t)] == [[]] * 5, 'nothing moves'
             elif g.evaluate("'startViewTransition' in document"):
-                assert (a[0], z[0], i[0], o[0], t[0]) == (['r'], ['l'], ['in'], ['out'], ['tab']), (a[0], z[0], i[0], o[0], t[0])
+                assert (a[0], z[0], i[0], o[0], t[0]) == (['rise'], ['l'], ['in'], ['out'], ['tab']), (a[0], z[0], i[0], o[0], t[0])
                 assert any('old(vp0)' in x[0] and '-100%' in x[1] and x[2] == 320 for x in t[1]) and any('new(vp0)' in x[0] and '(100%' in x[1] for x in t[1]), t[1]
             tab(g, 'Read'); g.locator('.verse').first.wait_for(); c.close()
         print('ok movement')

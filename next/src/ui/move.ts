@@ -2,7 +2,8 @@ import { flushSync } from 'react-dom'
 
 // How one screen gives way to the next, as in the live app (mvPage, slideNav), 320 ms. The browser takes a picture of the old screen and moves it against the new one, so nothing is ever drawn twice
 //   r, l: the next or an earlier tab · in, out: a page opened, or gone back from · up, down: a page for making something
-export type Kind = 'r' | 'l' | 'in' | 'out' | 'up' | 'down' | ''
+//   rise: to Search, whose box rises out of its icon in the row
+export type Kind = 'rise' | 'r' | 'l' | 'in' | 'out' | 'up' | 'down' | ''
 type VT = { skipTransition(): void; ready: Promise<void>; finished: Promise<void> }
 type Doc = { startViewTransition?: (f: () => unknown) => VT }
 const h = document.documentElement, EASE = 'cubic-bezier(.32,.72,0,1)'
@@ -21,7 +22,7 @@ export function move(kind: Kind, run: () => void, all = false) {
   if (!kind || calm()) return run()
   if (!can) { // older iPhones: only the new page slides in
     run(); const m = document.querySelector('main'), y = kind === 'up'
-    if (kind !== 'down') requestAnimationFrame(() => m?.animate([{ transform: y ? 'translateY(100%)' : `translateX(${kind === 'r' || kind === 'in' ? 100 : kind === 'l' ? -100 : -28}%)` }, { transform: 'none' }], { duration: 320, easing: EASE })); return
+    if (kind !== 'down' && kind !== 'rise') requestAnimationFrame(() => m?.animate([{ transform: y ? 'translateY(100%)' : `translateX(${kind === 'r' || kind === 'in' ? 100 : kind === 'l' ? -100 : -28}%)` }, { transform: 'none' }], { duration: 320, easing: EASE })); return
   }
   h.toggleAttribute('data-mvall', all)
   start(() => { flushSync(run); return here() }, kind)
@@ -50,7 +51,7 @@ export function tabWire(felt: (b: Element) => void) {
     const v = start(() => {
       name(old, false); pass = true; try { flushSync(() => b.click()) } finally { pass = false }
       if (!list.isConnected) return
-      now = old.length ? below(root) : []; name(now, true); const c = clip(now); css.textContent = Array.from({ length: Math.max(cut.length, c.length) }, (_, i) => c[i] ?? cut[i]).join('')
+      now = old.length ? below(root) : []; name(now, true); const c = clip(now); css.textContent = Array.from({ length: Math.max(cut.length, c.length) }, (_, i) => `::view-transition-group(vp${i}){animation:none}` + (c[i] ?? cut[i])).join('')
       const nb = all().find(sel), cs = nb && getComputedStyle(nb); if (!nb || !cs || list.matches('[data-slide=chips]') || /, 0\)$|transparent/.test(cs.backgroundColor)) return
       const r1 = nb.getBoundingClientRect(), l1 = list.getBoundingClientRect(); if (Math.abs((r1.top - l1.top) - (r0.top - l0.top)) > 3) return
       const x1 = r1.left - l1.left + list.scrollLeft, g = document.createElement('i'), keep = list.style.cssText, T = { duration: 320, easing: EASE, fill: 'both' as const }; g.setAttribute('aria-hidden', 'true')

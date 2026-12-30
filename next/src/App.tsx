@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Mini } from './audio/Mini'
 import { Home } from './home/Home'
-import { address, back, bare as noTabs, fromPeek, menu as openMenu, menuShut, say, slide, under, useMenu, usePath, usePeek, wish, type Step } from './lib/nav'
+import { address, back, bare as noTabs, fromPeek, menu as openMenu, menuShut, say, slide, steps, under, useMenu, usePath, usePeek, wish, type Step } from './lib/nav'
 import { get, put, useStore, type Place } from './lib/store'
 import { Journal } from './notes/Journal'
 import { startDays, useDot } from './menu/Button'
@@ -43,12 +43,12 @@ export function App({ dress }: { dress: () => void }) {
   }, [])
   useEffect(() => { dispatchEvent(new Event('trial-up')) }, []) // the first page is there: the start picture goes (public/boot.js)
   const show = useCallback((i: number) => { say(); setTab(i); setId(null) }, [])
-  const go: Go = useCallback((p, flash = false, plain = false) => menuShut(() => {
+  const go: Go = useCallback((p, flash = false, plain = false) => { const viaMenu = steps() > 0; menuShut(() => {
     const a = location.hash, away = a !== '#read', on = away || (!plain && (flash || fromPeek()))
     if (on) { const at = get('place'); if (!away) history.replaceState({ ...history.state, pl: at }, ''); address('read', { from: nameOf(at) }) }
     const run = () => { put('place', p); setJump(j => ({ p, flash, n: (j?.n ?? 0) + 1 })); show(1) }
-    if (on) slide(a, '#read', 'in', run); else run()
-  }), [show])
+    if (on && !viaMenu) slide(a, '#read', 'in', run); else run() // the menu slides away by itself, and shows the reader under it
+  }) }, [show])
   // a tab at the bottom: the page slides in from the side you are heading to. The one that is open goes to its top, in the reader to the start of the chapter
   const tap = (i: number) => {
     const a = location.hash, root = a.slice(1) === KEYS[i]
@@ -60,7 +60,7 @@ export function App({ dress }: { dress: () => void }) {
     }
     if (!root) address(KEYS[i]) // also from a page inside the same tab
     if (i === tab) { show(i); return topOf(KEYS[i]) }
-    move(i > tab ? 'r' : 'l', () => { show(i); topOf(KEYS[i]) }, !matchMedia('(min-width: 1024px)').matches && noTabs(a))
+    move(i === 3 ? 'rise' : i > tab ? 'r' : 'l', () => { show(i); topOf(KEYS[i]) }, !matchMedia('(min-width: 1024px)').matches && noTabs(a))
   }
   useEffect(() => setGo(go), [go])
   // the menu, its pages and the update notice load once the first page is up
@@ -80,12 +80,12 @@ export function App({ dress }: { dress: () => void }) {
       <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" data-opening className="p-6 text-muted">Opening…</p>}>{/^memorize/.test(path) ? <Memorize path={path.slice(9)} go={go} back={() => back('')} /> : path === 'player' ? <Player go={go} back={() => back('read')} /> : tab === 3 ? <Search go={go} /> : /^library\/maps?(\/|$)/.test(path) ? <Maps path={path} go={go} back={back} /> : /^library\/own(\/|$)/.test(path) ? <Own path={path} go={go} back={back} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => go(get('place'))} write={() => { wish.devotion = true; tap(4) }} about={() => setAbout(true)} />}</Suspense></main>
       <Mini />
       {/* the live app's row: 68 px and the round behind the open one, which glides. Letters grow to 112% at most */}
-      <nav aria-label="Main" style={{ '--ni': tab } as CSSProperties} className={`relative z-30 flex-none ${bare ? 'hidden lg:flex' : 'flex'} bg-surface px-[6px] pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-[92px] lg:flex-col lg:gap-[6px] lg:px-0 lg:pt-[18px]`}>
+      <nav aria-label="Main" style={{ '--ni': tab } as CSSProperties} className={`relative z-30 -mt-[4px] flex-none lg:mt-0 ${bare ? 'hidden lg:flex' : 'flex'} bg-surface px-[6px] pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-[92px] lg:flex-col lg:gap-[6px] lg:px-0 lg:pt-[18px]`}>
         <i aria-hidden="true" className="pointer-events-none absolute top-[6px] left-[6px] h-[32px] w-[calc((100%-12px)/5)] translate-x-[calc(var(--ni)*100%)] transition-transform duration-320 before:absolute before:left-1/2 before:-ml-[28px] before:h-[32px] before:w-[56px] before:rounded-[16px] before:bg-tint before:content-[''] lg:top-[23px] lg:left-0 lg:w-full lg:translate-x-0 lg:translate-y-[calc(var(--ni)*72px)]" />
         {TABS.map(([t, ic], i) => (
           <button key={t} type="button" aria-label={dot && i === 4 ? 'Journal, today’s devotion is waiting' : t} aria-current={i === tab ? 'page' : undefined} onClick={() => tap(i)}
             className={`relative flex h-[64px] min-w-0 flex-1 flex-col items-center justify-center gap-[3px] text-center text-[max(11px,min(.75rem,13.44px))] leading-[normal] select-none lg:h-[66px] lg:flex-none ${i === tab ? 'font-semibold text-primary' : 'font-medium text-muted'}`}>
-            <span className={`flex h-[24px] items-center justify-center transition-transform duration-320 ${i === tab ? '-translate-y-px scale-105' : ''}`}><Icon n={ic} size={24} /></span>{dot && i === 4 && <i aria-hidden="true" className="absolute top-[7px] left-[calc(50%+9px)] h-[9px] w-[9px] rounded-full bg-primary shadow-[0_0_0_2px_var(--surface)]" />}{t}
+            <span data-sr={i === 3 && i !== tab || undefined} className={`flex h-[24px] items-center justify-center transition-transform duration-320 ${i === tab ? '-translate-y-px scale-105' : ''}`}><Icon n={ic} size={24} /></span>{dot && i === 4 && <i aria-hidden="true" className="absolute top-[7px] left-[calc(50%+9px)] h-[9px] w-[9px] rounded-full bg-primary shadow-[0_0_0_2px_var(--surface)]" />}{t}
           </button>
         ))}
       </nav>

@@ -23,9 +23,10 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, ink, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, menu, reader single, reader compare, reader split, reader columns]
+        part: [reader, feel, notes, notes files, ink, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, menu, reader single, reader compare, reader split, reader columns]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
+          - { part: feel, run: python3 -u next/tests/feel.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
           - { part: notes files, run: PART=2 python3 -u next/tests/notes.py && PART=3 python3 -u next/tests/notes.py }
           - { part: ink, run: python3 -u next/tests/ink.py }
@@ -76,7 +77,7 @@ jobs:
       - if: env.ON == 'true'
         run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, and menu.py compares pictures
-      - if: env.ON == 'true' && (matrix.part == 'books' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader'))
+      - if: env.ON == 'true' && (matrix.part == 'books' || matrix.part == 'feel' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader'))
         run: python3 -m pip install pillow reportlab python-docx
       - if: env.ON == 'true'
         run: ${{ matrix.run }}

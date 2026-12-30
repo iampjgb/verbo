@@ -9,8 +9,8 @@ const EASE = 'cubic-bezier(.32,.72,0,1)'
 type Pull = { h0: number; y0: number; x0: number; dy: number; ly: number; t: number; v: number; on: boolean; max: number; min: number }
 // tall: always 88% high · head: another top row, given the way to close · pin: a part under it that doesn't scroll · still: it takes the place of another drawer, so it doesn't rise
 // hold: Back of the phone closes it. The small drawers (study/parts.tsx) tell nav.ts themselves
-export type LowProps = { name: string; sub?: string; max?: number; tall?: boolean; head?: (shut: () => void) => ReactNode; pin?: ReactNode; body?: string; still?: boolean; hold?: boolean; esc?: () => void; box?: RefObject<HTMLDialogElement | null>; onClose: () => void; children: ReactNode }
-export function Low({ name, sub, max = 88, tall, head, pin, body = 'pb-[24px]', still, hold = true, esc, box: given, onClose, children }: LowProps) {
+export type LowProps = { name: string; title?: string; sub?: string; max?: number; tall?: boolean; head?: (shut: () => void) => ReactNode; pin?: ReactNode; body?: string; still?: boolean; hold?: boolean; esc?: () => void; box?: RefObject<HTMLDialogElement | null>; onClose: () => void; children: ReactNode | ((shut: () => void) => ReactNode) }
+export function Low({ name, title = name, sub, max = 88, tall, head, pin, body = 'pb-[24px]', still, hold = true, esc, box: given, onClose, children }: LowProps) {
   const own = useRef<HTMLDialogElement>(null), box = given ?? own, low = useRef<HTMLDivElement>(null), gone = useRef(false), d = useRef<Pull | null>(null), base = useRef(0)
   const shut = useCallback(() => {
     if (gone.current) return
@@ -48,17 +48,18 @@ export function Low({ name, sub, max = 88, tall, head, pin, body = 'pb-[24px]', 
     if (!to) return shut()
     el.style.transition = calm() ? 'none' : `transform .32s ${EASE},height .32s ${EASE}`; el.style.height = to + 'px'; el.style.transform = 'none'
   }
+  const inner = typeof children === 'function' ? children(shut) : children
   return (
     <dialog ref={box} aria-label={name} onCancel={e => { e.preventDefault(); (esc ?? shut)() }} onClick={e => { if (e.target === box.current) shut() }} className="low sheet group fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 font-sans text-[1rem] text-ink">
       <div data-scrim onClick={shut} className={`absolute inset-0 lg:left-[92px] ${still ? '' : 'animate-[fade_.24s_ease-out]'} bg-black/42 transition-opacity duration-240 group-[.gone]:opacity-0`} />
       <div ref={low} data-low-panel onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ maxHeight: max + '%', height: tall ? max + '%' : undefined }} className={`absolute inset-x-0 bottom-0 mx-auto flex lg:left-[92px] ${still ? '' : 'animate-[up_.32s_cubic-bezier(.32,.72,0,1)]'} flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 [@media(min-width:560px)_and_(max-height:559.98px)]:max-w-[600px] [@media(min-width:640px)_and_(min-height:760px)]:max-w-[640px] [@media(min-width:1000px)_and_(min-height:560px)]:max-w-[640px]`}>
         <div data-grab className={`mx-auto h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40 ${sub ? 'mt-[12px] mb-[5px]' : 'mt-[9px] mb-[2px]'}`} />
         {head ? head(shut) : <div className="flex min-h-[48px] flex-none touch-none items-center pr-[8px] pl-[20px] leading-[normal] select-none">
-          <div className="min-w-0 flex-1 py-[2px]"><h2 className="font-serif text-[min(1.25rem,29px)] leading-[1.2] font-semibold [overflow-wrap:anywhere]">{name}</h2>{sub && <p className="mt-[1px] truncate text-[.84375rem] text-muted">{sub}</p>}</div>
+          <div className="min-w-0 flex-1 py-[2px]"><h2 className="font-serif text-[min(1.25rem,29px)] leading-[1.2] font-semibold [overflow-wrap:anywhere]">{title}</h2>{sub && <p className="mt-[1px] truncate text-[.84375rem] text-muted">{sub}</p>}</div>
           <button type="button" className="icb active:opacity-70" aria-label="Close" onClick={shut}><Icon n="close" /></button>
         </div>}
         {pin && <div className="flex-none px-[20px] pt-[4px] pb-[12px]">{pin}</div>}
-        {tall && head ? children : <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${body}`}>{children}</div>}
+        {tall && head ? inner : <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${body}`}>{inner}</div>}
       </div>
     </dialog>
   )
