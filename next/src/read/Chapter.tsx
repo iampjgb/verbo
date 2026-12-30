@@ -4,7 +4,9 @@ import { BOOKS, CHAPTERS, LANG, RED, bookName, gap, headFile, label, letters, re
 import { isBad, retry, useData } from '../lib/data'
 import { useStore } from '../lib/store'
 
-export const FONTS: Record<string, string> = { Literata: 'Literata,Georgia,serif', Lora: 'Lora,Georgia,serif', Merriweather: 'Merriweather,Georgia,serif', Atkinson: "'Atkinson Hyperlegible',Inter,sans-serif", Inter: 'Inter,sans-serif' }
+// the live app's fonts, under its names
+export const FONTS: Record<string, string> = { Literata: 'Literata,Georgia,serif', Lora: 'Lora,Georgia,serif', 'Source Serif': "'Source Serif 4',Georgia,serif", Garamond: "'EB Garamond',Georgia,serif", Merriweather: 'Merriweather,Georgia,serif', Gentium: "'Gentium Book Plus',Georgia,serif", Atkinson: "'Atkinson Hyperlegible',Inter,sans-serif", Dyslexic: "OpenDyslexic,'Atkinson Hyperlegible',sans-serif", Classic: "'STIX Two Text','Times New Roman',serif", Narrow: "'Verbo Narrow',Georgia,serif" }
+const SPACE = { compact: 1.55, comfortable: 1.75, airy: 1.95 }
 
 export const Chapter = memo(function Chapter({ i, sel, flash }: { i: number; sel: number[] | null; flash: number }) {
   const { b, c } = CHAPTERS[i], p = useStore('prefs'), hl = useStore('hl'), file = textFile(p.ver, b), hf = headFile(p.ver)
@@ -13,7 +15,7 @@ export const Chapter = memo(function Chapter({ i, sel, flash }: { i: number; sel
   const let_ = useMemo(() => letters(X, c, A?.length ?? 0), [X, A, c]), red = p.red ? RED[`${BOOKS[b][0]} ${c}`] ?? [] : []
   const pal = app.hl[p.theme === 'dark' ? 'dark' : 'light'] as Record<string, string>
   return (
-    <section data-ch={i} lang={LANG[p.ver] ?? 'en'} className="pb-14" style={{ fontFamily: FONTS[p.font] ?? FONTS.Literata, fontSize: p.fs, lineHeight: 1.75 }}>
+    <section data-ch={i} lang={LANG[p.ver] ?? 'en'} className="pb-14" style={{ fontFamily: FONTS[p.font] ?? FONTS.Literata, fontSize: p.fs, lineHeight: SPACE[p.sp] ?? 1.75 }}>
       <h2 id={`c${i}`} data-at className="mb-1.5 font-serif text-[1.875rem] leading-tight font-semibold">{bookName(b, p.ver)} {c}</h2>
       {!A && (isBad(file)
         ? <div className="card my-6 p-4 font-sans text-[.9375rem]"><p>This chapter couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => retry(file)}>Try again</button></div>

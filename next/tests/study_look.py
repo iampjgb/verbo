@@ -1,0 +1,69 @@
+"""The study pages of the trial beside the live app, box against box: every word, picture and filled or outlined box must stand at the same place, in the same size and colour.
+python3 next/tests/study_look.py [name,name]   LOOK=eink,dark   SIZE=390x844   LINES=how many differences to print for a page   PICS=1 prints small pictures into the log"""
+import base64, difflib, io, json, os, re, sys
+from pathlib import Path
+R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci')); os.environ.setdefault('VERBO_TEST_ARGS', '--disable-lcd-text')
+from testsite import *
+from playwright.sync_api import sync_playwright
+(Path(site.name) / 'next').symlink_to(R / 'next/dist', target_is_directory=True)
+NEXT = URL.replace('/v3/', '/next/trial.html'); ONLY = [x for x in (sys.argv[1] if len(sys.argv) > 1 else '').split(',') if x]; LINES = int(os.environ.get('LINES') or 40)
+W_, H_ = map(int, (os.environ.get('SIZE') or '390x1500').split('x'))
+tap = lambda n: lambda g: g.locator('button', has_text=re.compile(r'^\s*' + n)).locator('visible=true').first.click()
+prof = lambda i, t='about': dict(profId=i, pgTab=t)
+# name, the live app's page and what it needs, the trial's address, what is tapped in both
+PAGES = [('people', 'people', {}, 'people', []), ('places', 'people', {}, 'people', [tap('Places')]), ('person', 'profile', prof('fp671'), 'people/fp671', []), ('family', 'profile', prof('fp671', 'family'), 'people/fp671/family', []), ('life', 'profile', prof('fp671', 'life'), 'people/fp671/life', []), ('verses', 'profile', prof('fp671', 'verses'), 'people/fp671/verses', []), ('place', 'profile', prof('fl637'), 'people/fl637', []), ('event', 'profile', prof('fe100'), 'people/fe100', []),
+    ('events', 'events', {}, 'events', []), ('lives', 'events', {}, 'events', [tap('Lives')]), ('gen', 'gen', {}, 'gen', []), ('genlist', 'gen', {}, 'gen', [tap('List')]),
+    ('things', 'things', {}, 'things', []), ('food', 'food', {}, 'food', []), ('foods', 'food', {}, 'food', [tap('Foods')]), ('facts', 'food', {}, 'food', [tap('Did you')]), ('recipe', 'food', {}, 'food', [tap('Ezekiel’s bread')]), ('media', 'media', {}, 'media', []),
+    ('conc', 'conc', {}, 'conc', []), ('concgreek', 'conc', {}, 'conc', [tap('Greek')]), ('word', 'concW', {'ccW': 'grace', 'ccF': 'all', 'ccT': 'all', 'ccB': None, 'ccMore': 0}, 'conc/grace', []), ('used', 'words', {}, 'used', []), ('letters', 'alph', {}, 'letters', []), ('numbers', 'alph', {}, 'letters', [tap('Numbers')]), ('letter', 'alph', {}, 'letters', [tap('(ב\\s*)?Bet')]),
+    ('charts', 'charts', {}, 'charts', []), ('harmony', 'harmony', {}, 'charts/parallel', []), ('harmonyot', 'harmony', {}, 'charts/parallel', [tap('Old Testament')]), ('money', 'money', {}, 'charts/money', []), ('length', 'money', {}, 'charts/money', [tap('Length')]), ('hcal', 'hcal', {}, 'hcal', []), ('feasts', 'hcal', {}, 'hcal', [tap('Feasts')]), ('year', 'hcal', {}, 'hcal', [tap('Year')]),
+    ('trivia', 'triv', {}, 'trivia', []), ('trivfacts', 'triv', {}, 'trivia', [tap('Facts')]), ('score', 'triv', {}, 'trivia', [tap('My score')])]
+# what a page is made of: [what it is, what it shows, x, y, width, height, how it looks]
+READ = """root => { const out = [], r1 = v => Math.round(v * 2) / 2, P = document.querySelector(root) ?? document.body, B = P.getBoundingClientRect(), H = innerHeight;
+ const clear = c => !c || c === 'transparent' || /, 0\\)$/.test(c) || /\\/ 0\\)$/.test(c), in_ = r => r.width > .5 && r.height > .5 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < innerWidth;
+ const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].join('.') };
+ const shut = e => { for (let p = e; p && p !== document.documentElement; p = p.parentElement) { const s = getComputedStyle(p); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .02) return 1; if (/hidden|auto|scroll|clip/.test(s.overflowX + s.overflowY) && p !== e) { const a = p.getBoundingClientRect(), b = e.getBoundingClientRect(); if (b.right <= a.left || b.left >= a.right || b.bottom <= a.top || b.top >= a.bottom || a.width <= 1) return 1 } } return 0 };
+ const w = document.createTreeWalker(P, NodeFilter.SHOW_TEXT);
+ for (let n; (n = w.nextNode());) { const t = n.nodeValue.replace(/\\s+/g, ' ').trim(); if (!t) continue; const e = n.parentElement, g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (!in_(r) || /^(SCRIPT|STYLE|OPTION)$/.test(e.tagName) || shut(e)) continue; const s = getComputedStyle(e), rows = new Set([...g.getClientRects()].map(q => Math.round(q.top))).size; out.push(['t', t.slice(0, 60), r1(r.left), r1(r.top), r1(r.width), r1(r.height), `${parseFloat(s.fontSize).toFixed(1)} ${s.fontWeight} ${s.fontFamily.split(',')[0].replace(/"/g, '')} ${rgb(s.color)} ${s.fontStyle[0]}${rows > 1 ? ' rows' + rows : ''}`]) }
+ for (const e of P.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (!in_(r)) continue; const s = getComputedStyle(e), svg = e.tagName === 'svg', img = e.tagName === 'IMG' || /url\\(/.test(s.backgroundImage) && !/data:image\\/svg/.test(s.backgroundImage), box = !e.closest('svg') && (!clear(s.backgroundColor) || ['Top', 'Right', 'Bottom', 'Left'].some(k => parseFloat(s['border' + k + 'Width']) && s['border' + k + 'Style'] !== 'none' && !clear(s['border' + k + 'Color'])) || s.boxShadow !== 'none'); if (!(svg || img || box || /^(INPUT|SELECT)$/.test(e.tagName)) || shut(e) || (r.height >= H - 1 && r.width >= B.width - 1)) continue;
+  const bs = ['Top', 'Right', 'Bottom', 'Left'].map(k => s['border' + k + 'Style'] === 'none' ? 0 : parseFloat(s['border' + k + 'Width'])); out.push([svg ? 'icon' : img ? 'pic' : e.tagName === 'INPUT' ? 'input' : 'box', e.tagName === 'INPUT' ? e.placeholder : '', r1(r.left), r1(r.top), r1(r.width), r1(r.height), svg ? rgb(s.color) : `${clear(s.backgroundColor) ? '-' : rgb(s.backgroundColor)} b${bs.join('')} ${bs.some(x => x) ? rgb(s['border' + ['Top', 'Right', 'Bottom', 'Left'][bs.findIndex(x => x)] + 'Color']) : ''} r${Math.min(parseFloat(s.borderTopLeftRadius) || 0, r1(Math.min(r.width, r.height) / 2))}${s.boxShadow !== 'none' ? ' sh' : ''}${e.tagName === 'INPUT' ? ' ' + parseFloat(s.fontSize).toFixed(1) : ''}`]) }
+ return out }"""
+def both(L, M, page):
+    name, p, st, to, do = page
+    L.bring_to_front(); L.goto('about:blank'); L.goto(URL); L.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); L.wait_for_timeout(500); L.evaluate("([p, s]) => __vbApp.setState({ tab: 'library' }, () => __vbApp.push(p, s))", [p, st]); L.wait_for_timeout(2300); [(f(L), L.wait_for_timeout(1300)) for f in do]
+    M.bring_to_front(); M.goto('about:blank'); M.goto(NEXT + '#library/' + to); M.wait_for_timeout(2300); [(f(M), M.wait_for_timeout(1300)) for f in do]
+def compare(a, b): # pairs the same words and boxes by their order down the page
+    a, b = [sorted(l, key=lambda x: (x[0] != 't', x[3] // 4, x[2])) for l in (a, b)]; out = []
+    for kind in ('t', 'rest'):
+        x = [i for i in a if (i[0] == 't') == (kind == 't')]; y = [i for i in b if (i[0] == 't') == (kind == 't')]
+        key = (lambda i: i[1]) if kind == 't' else (lambda i: (i[0], round(i[4] / 8), round(i[5] / 8)))
+        for op, i, j, k, l in difflib.SequenceMatcher(None, [key(i) for i in x], [key(i) for i in y], False).get_opcodes():
+            if op == 'equal':
+                for m, n in zip(x[i:j], y[k:l]):
+                    if any(abs(m[q] - n[q]) > .5 for q in (2, 3, 4, 5)) or m[6] != n[6]: out.append((m[3], m, n))
+            else: out += [(m[3], m, None) for m in x[i:j]] + [(n[3], None, n) for n in y[k:l]]
+    return sorted(out, key=lambda o: o[0]), len(a)
+def line(o):
+    _, m, n = o
+    if not n: return f'  only live   {m}'
+    if not m: return f'  only trial  {n}'
+    return f"  {m[0]} «{m[1][:34]}» live {m[2:6]} trial {n[2:6]}" + ('' if m[6] == n[6] else f' | {m[6]} | {n[6]}')
+bad = {}
+with sync_playwright() as pw:
+    b = launch(pw)
+    for th in (os.environ.get('LOOK') or 'eink').split(','):
+        c = b.new_context(viewport={'width': W_, 'height': H_}, service_workers='block', bypass_csp=True, timezone_id='Asia/Manila'); L = c.new_page(); M = c.new_page()
+        for g in (L, M): g.set_default_timeout(15000); g.clock.set_fixed_time(FIXED_DATE); g.on('pageerror', lambda e: page_errors.append(str(e)))
+        L.add_init_script("if(location.protocol!=='about:'&&!localStorage.getItem('verbo-read')){const S=(k,v)=>localStorage.setItem(k,typeof v=='string'?v:JSON.stringify(v));S('verbo-eink','1');S('verbo-theme','%s');S('verbo-welcomed','1');S('verbo-me',{skip:1});S('verbo-offready','1');S('verbo-read',{book:'John',ch:3,v:16,hl:{}})}" % th)
+        M.add_init_script("if(location.protocol!=='about:'&&!localStorage.getItem('vnext-prefs')){localStorage.setItem('vnext-prefs',JSON.stringify({theme:'%s'}));localStorage.setItem('vnext-offready','1')}" % th)
+        for page in PAGES:
+            n = page[0]
+            if ONLY and n not in ONLY: continue
+            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type'); M.bring_to_front(); y = M.evaluate(READ, '#root')
+            except Exception as e: print('FAIL', th, n, str(e)[:300].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; continue
+            d, of = compare(x, y); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
+            if d: bad[f'{th} {n}'] = len(d)
+            if os.environ.get('PICS'):
+                for w, g in (('live', L), ('trial', M)): g.bring_to_front(); print(f'PIC {th}-{n}-{w} ' + base64.b64encode(g.screenshot(type='jpeg', quality=60, animations='disabled')).decode())
+        c.close()
+    print('different:', bad); errs = [e for e in page_errors if not noise(e)]; print(errs[:5])
+if not os.environ.get('SOFT'): assert not bad and not errs, bad

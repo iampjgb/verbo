@@ -1,7 +1,9 @@
+# Checks the trial in next/. It publishes nothing.
 name: Verbo trial
 on:
   push:
     branches: [study-check]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -13,8 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: carry 1, engine: chromium, run: python3 -u next/tests/carry_try.py }
-          - { part: carry 2, engine: chromium, run: python3 -u next/tests/carry_try.py }
+          - { part: look who, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py people,places,person,family,life,verses,place,event' }
+          - { part: look things, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media' }
+          - { part: look words, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py conc,concgreek,word,used,letters,numbers,letter' }
+          - { part: look charts, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,hcal,feasts,year,trivia,trivfacts,score' }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +28,10 @@ jobs:
           node-version: '22'
       - run: npm ci && npm run build
         working-directory: next
-      - run: python3 -m pip install -r tools/ci/requirements.txt pillow && python3 -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
+      # books.py makes its own pictures and PDFs to add as books, things.py its own photos for notes, and menu.py compares pictures
+      - if: matrix.pil || matrix.part == 'things' || startsWith(matrix.part, 'menu')
+        run: python3 -m pip install pillow reportlab python-docx
       - run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}

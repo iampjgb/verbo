@@ -11,7 +11,7 @@ const LAST = 'carried' // vnext-carried: what the last carry set, to know whethe
 const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const parse = (t: string | undefined): unknown => { try { return JSON.parse(t ?? 'null') } catch { return null } }
 const THEMES: Theme[] = ['eink', 'paper', 'white', 'dark']
-const FIRST: Prefs = { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1 }
+const FIRST: Prefs = { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1, sp: 'comfortable', pics: true, pen: true, names: true, par: true, orig: 'both' }
 const FONTS = /^[A-Za-z][A-Za-z0-9 ]{1,40}$/
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -70,18 +70,17 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
     if (add.length) { put('search', { list: [...have, ...add].slice(0, 60) }); out.search = add.length }
   }
 
-  // a reading plan: the first of the live app's plans that the trial knows, while none is going here
-  const pls = parse(L['verbo-reading-plans'])
-  if (Array.isArray(pls) && get('plan') === null && !('plan' in last)) {
-    const p = pls.find(q => obj(q) && typeof q.id === 'string' && PLANS.some(d => d.id === q.id) && typeof q.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(q.start) && obj(q.read)) as { id: string; start: string; read: Record<string, unknown> } | undefined
-    if (p) { const pl: Plan = { id: p.id, start: p.start, read: Object.fromEntries(Object.entries(p.read).filter((e): e is [string, string] => typeof e[1] === 'string' && /^[1-3]?[A-Za-z ]+\.\d+$/.test(e[0]))) }; put('plan', pl); set.plan = p.id; out.plan = true }
+  // the reading plans, the ready ones and the person's own, while none is going here
+  const pls = parse(L['verbo-reading-plans']), known = (Array.isArray(pls) ? pls : []).filter((q): q is Plan => obj(q) && typeof q.id === 'string' && typeof q.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(q.start) && obj(q.read) && (PLANS.some(d => d.id === q.id) || (obj(q.own) && typeof q.own.n === 'string' && Array.isArray(q.own.days))))
+  if (known.length && !get('plans').list.length && !('plan' in last)) {
+    put('plans', { list: known.map(p => ({ ...p, read: Object.fromEntries(Object.entries(p.read).filter((e): e is [string, string] => typeof e[1] === 'string' && /^[1-3]?[A-Za-z ]+\.\d+$/.test(e[0]))) })) }); set.plan = known[0].id; out.plan = true
   }
   small(LAST, JSON.stringify(set))
 
   // what the trial has no place for yet: it stays in the live app, as it is
   const M = x.meta, n = (v: unknown) => Array.isArray(v) ? v.length : obj(v) ? Object.keys(v).length : 0
   const bms = n(M.bms), wn = n(M.wnotes), lh = n(M.hls), own = Array.isArray(M.libUser) ? M.libUser.filter(u => obj(u) && u.user && !String(u.id).startsWith('pre-')).length : 0, mb = Object.keys(M).filter(k => k.startsWith('mb/')).length
-  const tags = n(R.vtags), marks = n(R.marks), vids = n(parse(L['verbo-videos'])), pics = n(parse(L['verbo-votdpics'])), here = get('plan')?.id, others = Array.isArray(pls) ? pls.filter(q => !(obj(q) && q.id === here)).length : 0
+  const tags = n(R.vtags), marks = n(R.marks), vids = n(parse(L['verbo-videos'])), pics = n(parse(L['verbo-votdpics'])), here = new Set(get('plans').list.map(q => q.id)), others = Array.isArray(pls) ? pls.filter(q => !(obj(q) && here.has(q.id as string))).length : 0
   if (bms) out.left.push(some(bms, 'bookmark'))
   if (wn) out.left.push(some(wn, 'note in a library book', 'notes in library books'))
   if (lh) out.left.push(some(lh, 'highlight in a library book', 'highlights in library books'))
@@ -97,13 +96,13 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
 
 // the trial's settings in the live app's own names, for a backup
 export function outward(): Record<string, string> {
-  const P = get('prefs'), pl = get('place'), m = get('mem'), ms = get('memset'), s = get('search').list, plan = get('plan'), o: Record<string, string> = {}
+  const P = get('prefs'), pl = get('place'), m = get('mem'), ms = get('memset'), s = get('search').list, plans = get('plans').list, o: Record<string, string> = {}
   o['verbo-read'] = JSON.stringify({ fs: P.fs, font: P.font, red: P.red, vnums: P.nums, hl: get('hl'), book: BOOKS[pl.b]?.[0], ch: pl.c, v: pl.v })
   o['verbo-theme'] = P.theme
   if (m.list.length) o['verbo-mem'] = JSON.stringify(m.list)
   o['verbo-memau'] = JSON.stringify(ms.au); o['verbo-memlr'] = JSON.stringify(ms.lr); if (Object.keys(ms.vo).length) o['verbo-memvo'] = JSON.stringify(ms.vo)
   if (s.length) o['verbo-search'] = JSON.stringify({ recent: s.filter(r => !r.pin).map(r => r.q), pins: s.filter(r => r.pin).map(r => r.q) })
-  if (plan) o['verbo-reading-plans'] = JSON.stringify([plan])
+  if (plans.length) o['verbo-reading-plans'] = JSON.stringify(plans)
   return o
 }
 

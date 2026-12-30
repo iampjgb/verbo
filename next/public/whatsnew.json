@@ -1,0 +1,51 @@
+{
+ "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
+ "versions": [
+  {
+   "v": "trial-7-study",
+   "date": "2026-12-30",
+   "title": "The study pages of the Library",
+   "items": [
+    "People and places, with full profiles, family trees and verses by topic",
+    "Events, a timeline of lives, and the line from Adam to Jesus as a tree",
+    "Things, food with recipes, and all the pictures and sound in one place",
+    "Concordance, most used words, and the Hebrew and Greek letters",
+    "Gospels side by side, money and measures, the Hebrew calendar and Bible trivia"
+   ]
+  },
+  {
+   "v": "trial-6-menu",
+   "date": "2026-12-30",
+   "title": "The side menu and updates",
+   "items": [
+    "The menu opens from Home, Library and Journal, as in the everyday Verbo",
+    "Reading plans: six ready plans, and plans of your own",
+    "Calendar, Offline and backup, Settings, Quick tour, Your details and Daily reminder",
+    "Verbo tells you when a new version is ready, and what changed",
+    "In the Journal you can bring your notes and settings over from the everyday Verbo"
+   ]
+  },
+  {
+   "v": "trial-5-four",
+   "date": "2026-12-30",
+   "title": "Maps, Bible audio, Memorize and your own books",
+   "items": [
+    "Maps and journeys, also in the small drawers",
+    "Listen to the Bible, with chapters you can save",
+    "Learn verses by heart, with practice and a quiz",
+    "Add your own EPUB, Word and PDF files"
+   ]
+  },
+  {
+   "v": "trial-4-areas",
+   "date": "2026-12-30",
+   "title": "Study, Search, Library and Journal",
+   "items": [
+    "Study a verse or a chapter, with small drawers for people, places and words",
+    "Search the whole Bible, your notes and the library",
+    "Commentaries, dictionaries and classics in the Library",
+    "Notes and devotions, with templates and folders"
+   ]
+  }
+ ]
+}

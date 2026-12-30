@@ -157,12 +157,6 @@ with sync_playwright() as pw:
         # without the files, the page says so and tries again
         c, h = trial(b); h.route('**/data/conc/**', lambda r: r.abort()); h.goto(NEXT + '#library/conc/grace'); h.get_by_text('couldn’t be loaded').first.wait_for(); h.unroute('**/data/conc/**'); h.get_by_role('button', name='Try again').click(); h.locator('main mark').first.wait_for(); c.close(); print('ok a file that failed is asked for again')
 
-    if part('again'):
-        for n in range(8):
-            c, h = trial(b); log = []; h.on('request', lambda r: '/data/conc' in r.url and log.append('ask ' + r.url[-24:])); h.on('requestfailed', lambda r: log.append('failed ' + r.url[-24:])); h.on('response', lambda r: '/data/conc' in r.url and log.append(f'{r.status} ' + r.url[-24:])); h.route('**/data/conc/**', lambda r: r.abort()); h.goto(NEXT + '#library/conc/grace')
-            try: h.get_by_text('couldn’t be loaded').first.wait_for(timeout=9000); print(n, 'said so', log)
-            except Exception: print(n, 'NOT', log, h.evaluate("[location.href, document.body.innerText.slice(0, 700)]"), page_errors)
-            c.close()
     if part('look'): # --- axe, touch areas, sideways overflow, small text, all-caps
         AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text(); VIEW = [('#library/conc', 'main li button', None), ('#library/conc', 'main li button', 'Greek'), ('#library/conc/love', 'main mark', None), ('#library/used', 'main li', None), ('#library/used/en/love', 'main li', re.compile(r'^\d+ Psalms')), ('#library/letters', 'main li', None), ('#library/letters', 'main li', 'Numbers'), ('#library/letters/g17', 'main canvas', None)]
         for th, w, ht, ts in (('eink', 390, 844, 1), ('dark', 390, 844, 1), ('eink', 1366, 1024, 1), ('white', 320, 640, 1.5)):
