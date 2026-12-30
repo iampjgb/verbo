@@ -38,8 +38,9 @@ export default function Margin({ back }: { back: () => void }) {
   const place = useStore('prefs'), at = useStore('place'), theme = place.theme
   const [P, setP] = useState<MbPrefs>(prefs), ver = place.ver === 'GRK' ? 'BSB' : place.ver, { b, c } = at
   const T = useData<Text>(textFile(ver, b)), H = useData<Heads>(titleFile(ver)), A = T?.[c]
-  const [rec, setRec] = useState<Rec | null>(null), [k, setK] = useState(''), [bad, setBad] = useState(false), [clean, setClean] = useState(false), [panel, setPanel] = useState(false)
+  const [rec0, setRec] = useState<Rec | null>(null), [k, setK] = useState(''), [forId, setFor] = useState(''), id = `${ver}/${b}/${c}`, [bad, setBad] = useState(false), [clean, setClean] = useState(false), [panel, setPanel] = useState(false)
   const undo = useRef<Step[]>([]), redo = useRef<Step[]>([]), [, bump] = useState(0)
+  const rec = rec0 && forId === id ? rec0 : null // never the last chapter's page under this chapter's name
   // a chapter keeps the margin it was written with (sd); a new choice here becomes its margin
   const pref = (o: Partial<MbPrefs>) => { const n = setPrefs(o); setP(n); const r = recRef.current; if (r && ('side' in o || 'mw' in o) && o.side !== 'mid') { const x: Rec = { ...r, sd: { s: n.side, l: n.ml ?? n.mw, r: n.mr ?? n.mw } }; recRef.current = x; setRec(x); if (marks(x)) { dirty.current = true; void flush() } } }
   const mid = k ? k.split('/')[2][0] === 'c' : P.side === 'mid'
@@ -63,14 +64,14 @@ export default function Margin({ back }: { back: () => void }) {
         for (const q of mine) { const r = await read(q); if (r && marks(r) && (!best || r.at > best[1].at)) best = [q, r] }
         if (off) return
         undo.current = []; redo.current = []
-        if (best) { recRef.current = best[1]; kRef.current = best[0]; setRec(best[1]); setK(best[0]); return }
+        if (best) { recRef.current = best[1]; kRef.current = best[0]; setRec(best[1]); setK(best[0]); setFor(`${ver}/${bi}/${c}`); return }
         const hf = titleFile(ver)
         if (!A || (hf && !H && !isBad(hf))) { recRef.current = null; kRef.current = ''; setRec(null); setK(''); return } // the headings too, so the page is laid out once
         const tk = want, L = look(tk), heads: Record<number, string[]> = {}
         for (const [v, t, z] of H?.[BOOKS[b][0]]?.[c] ?? []) if (!z) (heads[v] ??= []).push(t)
         const lines = lay(`${bookName(b, ver)} ${c}`, A, heads, L, L.mid)
         const r: Rec = { v: 1, sd: { s: P.side, l: P.ml ?? P.mw, r: P.mr ?? P.mw }, ...(L.mid ? { m: 96 } : {}), lines, ink: lines.map(() => []), bl: lines.map(() => 0), gone: {}, at: 0 }
-        recRef.current = r; kRef.current = key(ver, tk, b, c); setRec(r); setK(kRef.current)
+        recRef.current = r; kRef.current = key(ver, tk, b, c); setRec(r); setK(kRef.current); setFor(`${ver}/${b}/${c}`)
       } catch { if (!off) setBad(true) }
     })()
     return () => { off = true }

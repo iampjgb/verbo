@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     lc.close()
     # the next chapter, then back: the marks are where they were. A reload keeps them
     g.get_by_role('button', name='Next: John 4').click(); g.wait_for_function("() => /John 4/.test(document.querySelector('section[data-page]')?.getAttribute('aria-label') || '')")
-    assert g.locator('section[data-page] svg path').count() == 0
+    g.wait_for_timeout(600); assert g.locator('section[data-page] svg path').count() == 0
     g.get_by_role('button', name='Back to John 3').click(); g.wait_for_function("() => document.querySelectorAll('section[data-page] svg path').length === 3")
     g.reload(); g.locator('section[data-page]').first.wait_for(); g.wait_for_function("() => document.querySelectorAll('section[data-page] svg path').length === 3")
     # a chapter with writing keeps its margin and its size
