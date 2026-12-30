@@ -842,6 +842,7 @@ class Live extends Main {
   }
   mmGet(){ return this.state.mm || (this.state.mm = (() => { try { const a = JSON.parse(localStorage.getItem('verbo-mem') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.b && x.c && x.v && typeof x.tx === 'string' && x.tx) : []; } catch (e) { return []; } })()); }
   vdGet(){ return this.state.vids || (this.state.vids = (() => { try { const a = JSON.parse(localStorage.getItem('verbo-videos') || '[]'); return Array.isArray(a) ? a.filter(v => v && /^[\w-]{1,64}$/.test(v.id || '') && (v.k === 'file' || (v.k === 'yt' && /^[\w-]{11}$/.test(v.yt || '')) || (v.k === 'url' && /^https:\/\//i.test(v.url || '')))) : []; } catch (e) { return []; } })()); }
+  jnOff(){ try { return localStorage.getItem('verbo-jndot') === '0'; } catch (e) { return false; } }
   lsGet(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   lsSet(k, v){ try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); return true; } catch (e) { this.toast('Could not save. Try again.'); return false; } }
   meOpen(){ const m = this.lsGet('verbo-me') || {}; this.setState({ overlay: 'me', meD: { name: m.name || '', verse: m.verse || '', ver: m.ver || this.state.ver || 'BSB' } }); }

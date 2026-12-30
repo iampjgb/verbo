@@ -29,7 +29,7 @@ for (const k of PAGES) { const t = part(k), own = new Set([...t.matchAll(/ as="(
 // ---------- 2. the code
 // Methods the host has its own of. Nothing of these is taken over
 const OURS = new Set(('setState,push,back,goTab,openPassage,lkOpen,lkBack,extraDev,extraPt,extraAu,extraHome,dvVals,fabOpen,saveWhere,restoreWhere,storeState,storeKeepTap,rdHold,c2Set,qnClose,sbSend,sbTitle,sbWatch,erRun,stPage,hardBack,openWork,'
-  + 'stIn,whereSave,loadLib,jnOff,urProg,fbVals,fbOpen,fbFlush,homeRead,clsGet,dvFinish,ntSoon,ptOpen,noteOpenBook,pgOpen,isOn,offCut,offOld,greekSay,mapTerrain,navRestore,nedSave,rcWatch,stripSet,swDo,jnGo').split(','))
+  + 'stIn,whereSave,loadLib,urProg,fbVals,fbOpen,fbFlush,homeRead,clsGet,dvFinish,ntSoon,ptOpen,noteOpenBook,pgOpen,isOn,offCut,offOld,greekSay,mapTerrain,navRestore,nedSave,rcWatch,stripSet,swDo,jnGo').split(','))
 // Names at the top of the live app's code the host gives: its data, its database, its windows
 const OURS_TOP = new Set('VDB,SB,WD,SIDE,D,LEX,ILX,XD,xdGet,xdFail,need,needFirst,needAll,ilxNeed,lexLoad,WORKS,shHub,MarginBible,verseText,chapOf,VERS,dataGet,dataFull,dlScan,DL,CUR,SHJ,SHW,BUILD,mbKeys,mbCount,bkKeys,bkTwins,keepStorage,quo,parseRef,SRCS_'.split(','))
 // Values of the page the host fills in itself
