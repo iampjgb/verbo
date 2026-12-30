@@ -16,6 +16,7 @@ def at(A, B, name, ch, v, text):
     A.evaluate("([b, c, v]) => __vbApp.openPassage(b, c, v || undefined)", [name, ch, v if ':' in text else 0])
     B.locator('[data-bars] button').first.click(); B.get_by_label('Book, chapter or verse').fill(text); B.keyboard.press('Enter'); B.wait_for_selector('dialog', state='detached')
     for g in (A, B): settle(g, 4)
+    B.evaluate('() => document.activeElement.blur()') # the ring around the button that opened the drawer: v3's passage was opened without the keyboard
     A.evaluate("() => __vbApp.setState({ toast: null })"); settle(A)
 def bible(A, ver):
     if ver != 'BSB': A.evaluate("v => __vbApp.setState({ ver: v })", ver); settle(A, 4)
@@ -31,7 +32,7 @@ def same(name, A, B, clip=None, limit=LIMIT):
     if part > limit: bad.append((name, round(part, 5)))
 # The owner decided on December 30, 2026 that the reader turns pages and never scrolls. So only the first page of a chapter can be compared with v3, down to the
 # last line on it: v3 goes on where the page ends
-END = "() => { const B = document.querySelector('[data-pages]'), C = B.parentElement.getBoundingClientRect(); let y = 0; for (const e of B.querySelectorAll('.verse')) for (const q of e.getClientRects()) if (q.right > C.left + 1 && q.left < C.right - 1) y = Math.max(y, q.bottom); return Math.floor(y) - 4; }"
+END = "() => { const B = document.querySelector('[data-pages]'), C = B.parentElement.getBoundingClientRect(); let y = 0; for (const e of B.querySelectorAll('.t')) for (const q of e.getClientRects()) if (q.right > C.left + 1 && q.left < C.right - 1) y = Math.max(y, q.bottom); return Math.floor(y); }"
 def view(size, B): return (0, 0, size[0], B.evaluate(END)) if size[0] < 1000 else (93, 0, size[0] - 93, B.evaluate(END))
 
 def pictures(b):
@@ -46,7 +47,7 @@ def pictures(b):
                 c1.close(); c2.close()
     # the verse that is picked: fill only, no ring. v3's own bar of a verse lies at the bottom, so only the verse is compared
     (c1, A), (c2, B) = pair(b, 'white', place=('John', 42, 1, 1), reduced_motion='reduce'); calm(A, B); at(A, B, 'John', 3, 1, 'John 3')
-    A.locator('.verse[data-v="2"] .xrverse-action').first.click(position={'x': 40, 'y': 14}); B.locator('#v999-2 .t').click(position={'x': 40, 'y': 14}); settle(A); settle(B)
+    A.locator('.verse[data-v="2"] .xrverse-action').first.click(position={'x': 40, 'y': 14}); B.locator('#v999-2 .t').click(position={'x': 40, 'y': 14}); settle(A); settle(B); level(A, B)
     same('picked', A, B, (0, 57, 390, 500)); c1.close(); c2.close()
 
 def sheets(b):
