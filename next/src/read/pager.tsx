@@ -12,7 +12,7 @@ import { useTurn, type Dir } from './turn'
 // Reading in pages, for one pane and for two columns: one chapter in CSS columns, moved a page at a time with transform. Nothing scrolls.
 // The layout puts sc on the whole pane and body on the element with the columns. Its verses have data-v and the id v{chapter}-{verse}.
 type Aim = { i: number; v: number | 'end' } // where a chapter opens
-type Held = { i: number; v: number; p: number; sig: string } // the place being read: it survives another size, font, width or Bible
+type Held = { i: number; v: number; k: number; sig: string } // the place being read, k pages after the one where its verse begins: it survives another size, font, width or Bible
 export type Mark = { v: number; lit: boolean } | null // a verse that was opened, marked until the next tap; or where reading goes on, lit for a moment
 export type Shown = { from: number; to: number; page: number; pages: number } // the first and the last verse on this page, 0 when there is none
 export type Pages = {
@@ -55,8 +55,8 @@ export function usePager(how: Pages) {
     }
     B.style.transform = q ? `translateX(${-q * m.w}px)` : ''
     H.current.shown({ from: a, to: z, page: q + 1, pages: m.n })
-    const v = own || first || a || 1; held.current = { i: at, v, p: q, sig: sig ?? held.current?.sig ?? '' }; put('place', { ...CHAPTERS[at], v })
-  }, [at, measure])
+    const v = own || first || a || 1; held.current = { i: at, v, k: q - Math.max(0, pageOf(v)), sig: sig ?? held.current?.sig ?? '' }; put('place', { ...CHAPTERS[at], v })
+  }, [at, measure, pageOf])
 
   // after every redraw: the height of a page, and the page that holds the place
   const sync = useCallback(() => {
@@ -66,10 +66,11 @@ export function usePager(how: Pages) {
     if (!A) { B.style.transform = ''; page.current = 0; H.current.shown(null); if (held.current) held.current.sig = ''; return } // another Bible on its way: the verse is found again in it
     const sig = [at, ver, high, B.clientWidth, B.scrollWidth, look].join(), was = held.current?.i === at ? held.current : null, to = aim.current?.i === at ? aim.current.v : 0
     if (to) aim.current = null // an aim at another chapter waits until that one is drawn
-    const v = to || (was ? was.sig !== sig ? was.v : 0 : 1)
+    const v = to || (was ? 0 : 1)
+    if (!v && was!.sig !== sig) { const r = body.current!.querySelector(`[data-v="${was!.v}"]`)?.getClientRects(), q = pageOf(was!.v); show(q < 0 || !r ? 0 : was!.k > 0 ? Math.min(q + was!.k, measure().of(r[r.length - 1])) : q + was!.k, sig, q < 0 ? 0 : was!.v) } // never past the end of that verse
     if (v) { const q = v === 'end' ? 1e6 : v === 1 ? 0 : pageOf(v); show(q < 0 ? 0 : q, sig, v !== 'end' && q >= 0 ? v : 0) } // verse 1 opens the chapter at its title
     const f = drawn.current; drawn.current = null; if (f) requestAnimationFrame(f)
-  }, [A, at, ver, look, pageOf, show])
+  }, [A, at, ver, look, measure, pageOf, show])
 
   // a verse near the bottom would sit behind its own menu: the page moves up just enough, and back down after
   const raise = useCallback(() => {
