@@ -90,8 +90,8 @@ function SecondSheet({ now, onClose }: { now: string; onClose: () => void }) {
   )
 }
 
-const Down = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-const VER = 'flex items-center gap-[2px] text-[.875rem] font-bold text-primary active:opacity-70'
+const Down = () => <svg width="16" height="16" className="flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+const VER = 'flex items-center px-[6px] gap-[2px] text-[.875rem] font-bold text-primary active:opacity-70'
 function Chip({ on, name, short, say, tap: go }: { on: boolean; name: string; short?: string; say: string; tap: () => void }) {
   return (
     <button type="button" aria-pressed={on} aria-label={`${name}: ${say}`} onClick={go} className={`inline-flex min-h-[44px] min-w-0 flex-auto items-center justify-center gap-[4px] rounded-full border px-[8px] text-[.875rem] leading-[normal] whitespace-nowrap active:opacity-70 [@container(max-width:300px)]:gap-[3px] [@container(max-width:300px)]:px-[5px] [@container(max-width:300px)]:text-[.8125rem] ${on ? ON : OFF}`}>
@@ -151,7 +151,7 @@ export default function Compare(p: PaneProps) {
         <button type="button" aria-pressed={il.side} aria-label="Side by side: English and the original in two columns" onClick={() => set({ side: !il.side })} className={`inline-flex min-h-[44px] w-[44px] flex-none items-center justify-center rounded-full border active:opacity-70 ${il.side ? ON : OFF}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M12 4.5v15" /></svg></button>
       </div>)}
     <div ref={E.sc} data-reader tabIndex={-1} onClick={act} onKeyDown={keys(act)} className="absolute inset-x-0 top-[env(safe-area-inset-top)] bottom-0 touch-pan-y overflow-x-hidden overflow-y-auto [overflow-anchor:none]">
-      <div ref={E.body} className="px-[14px] pb-[140px] leading-[1.6]" style={{ paddingTop: head + 14, fontSize: Math.max(14, prefs.fs - 2), fontFamily: 'var(--rf)', ['--rf' as string]: FONTS[prefs.font] ?? FONTS.Literata }}>
+      <div ref={E.body} className="mx-auto px-[14px] pb-[140px] leading-[1.6] [@media_(min-width:640px)_and_(min-height:760px)]:max-w-[760px] [@media_(min-width:1000px)_and_(min-height:560px)]:max-w-[760px] [@media_(min-width:560px)_and_(max-height:559.98px)]:max-w-[680px]" style={{ paddingTop: head + 14, fontSize: Math.max(14, prefs.fs - 2), fontFamily: 'var(--rf)', ['--rf' as string]: FONTS[prefs.font] ?? FONTS.Literata }}>
         {E.list.map(i => <Chapter key={i} i={i} a={a} b2={b2} sel={sel && sel[0] === i ? sel : null} tapped={tapped.startsWith(i + '-') ? tapped.slice(String(i).length + 1) : null} il={il} par={par} />)}
       </div>
     </div>
