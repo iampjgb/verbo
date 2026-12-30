@@ -125,7 +125,9 @@ with sync_playwright() as pw:
     assert [x.strip() for x in o.get_by_role('button').all_inner_texts()] == liveHold, (o.get_by_role('button').all_inner_texts(), liveHold)
     assert o.locator('p').inner_text() in ('Continue', 'Start reading'); axe(g, 'hold menu')
     assert g.evaluate('location.hash') == '', 'the hold itself opens nothing'
-    o.get_by_role('button', name='Open in new tab', exact=True).click(); toast(g, 'Opened in a new tab'); g.wait_for_selector('.verse')
+    o.get_by_role('button', name='Open in new tab', exact=True).click(); toast(g, 'Opened in a new tab')
+    try: g.wait_for_selector('.verse')
+    except Exception: print('NOT OPENED', g.evaluate("() => [location.hash, document.querySelector('[data-tabsq]')?.textContent, (document.querySelector('main')?.innerText || '').slice(0, 300), localStorage.getItem('vnext-tabs')]"), page_errors[-3:], flush=True); raise
     assert count(g) == 2 and g.evaluate('location.hash') == '#read'
     switcher(g); assert [x[0] for x in cards(g)] == ['Home', 'John 1'] and cards(g)[1][2], cards(g); done(g)
     hold(g, g.get_by_role('button', name='Library', exact=True)); g.get_by_role('button', name='Open in new tab and pin').click(); toast(g, 'Opened in a new pinned tab')
