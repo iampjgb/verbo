@@ -1136,6 +1136,9 @@ with sync_playwright() as pw:
  for k,z in (('H0310B','Hebrew adverb'),('H3227B','Hebrew noun'),('G3131','Hebrew noun'),('G0026','Greek noun')):
   t=p.evaluate("k=>{__vbApp.xWordOpen(k);return __vbApp.lkView().lkSub}",k);assert z in t,(k,t)
  print('Commentary links, Tagalog search and parts of speech',flush=True);c.close()
+ # Ang Salita ng Diyos: the chapters built into the app say what the Bible's own file says, without the passages of the next title (v364)
+ c,p=init(b);p.evaluate("()=>{__vbApp.setState({ver:'ASD'});__vbApp.openPassage('John',18,14)}");w=p.locator('.rscroll .verse[data-v="14"]',has_text='sambayanan').first;w.wait_for(timeout=60000);t=w.inner_text();assert 'buong sambayanan.' in t and 'Mat.' not in t,t;assert not p.locator('.rscroll .verse',has_text='(Mat. ').count()
+ print('Ang Salita ng Diyos, John 18',flush=True);c.close()
  # chrome only: the testing tool can't do this in Safari's engine
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))

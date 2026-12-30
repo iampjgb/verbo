@@ -71,6 +71,13 @@ src = json.loads((ROOT / 'tools/sources.json').read_text(encoding='utf-8'))['dat
 said = {json.loads('"' + x.replace("\\'", "'") + '"') for x in re.findall(r"^  \['((?:[^'\\]|\\.)+)', '", html[html.index('const SRCS = ['):html.index('// ---------- notes: quick verse notes')], re.M)}
 assert have == set(src), f'tools/sources.json must name everything in data/: {sorted(have ^ set(src))}'
 assert all(n == 'verbo' or n in said for v in src.values() for n in v), f"Not in About and sources: {sorted({n for v in src.values() for n in v} - said - {'verbo'})}"
+# the chapters built into embed2.json are shown instead of the Bible's own files, so they must say the same (v364)
+extra = json.loads((ROOT / 'data/embed2.json').read_text(encoding='utf-8'))['L']; order = ['Genesis', 'Psalms', 'Isaiah', 'Matthew', 'John', 'Romans', 'Ephesians']; at = dict(zip(order, (0, 18, 22, 39, 42, 44, 48)))
+for ver in ('asd', 'adb'):
+    for book, chapters in extra[ver].items():
+        full = json.loads((ROOT / f'data/{ver}/{at[book]}.json').read_text(encoding='utf-8'))
+        for ch, text in chapters.items():
+            assert text == full[ch], f'embed2.json and data/{ver} differ in {book} {ch}'
 import datalock
 datalock.run()
 import keys
