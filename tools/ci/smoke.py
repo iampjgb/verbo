@@ -1139,6 +1139,20 @@ with sync_playwright() as pw:
  # Ang Salita ng Diyos: the chapters built into the app say what the Bible's own file says, without the passages of the next title (v364)
  c,p=init(b);p.evaluate("()=>{__vbApp.setState({ver:'ASD'});__vbApp.openPassage('John',18,14)}");w=p.locator('.rscroll .verse[data-v="14"]',has_text='sambayanan').first;w.wait_for(timeout=60000);t=w.inner_text();assert 'buong sambayanan.' in t and 'Mat.' not in t,t;assert not p.locator('.rscroll .verse',has_text='(Mat. ').count()
  print('Ang Salita ng Diyos, John 18',flush=True);c.close()
+ # Listening (v365): the sound stays in its chapter when the reader scrolls on, joins the page again, and goes along when a chapter is opened. The step to the verse before skips one the BSB leaves out
+ c,p=init(b);p.evaluate("()=>{window.__said=[];const P=SpeechSynthesis.prototype;P.getVoices=()=>[];P.cancel=()=>{};P.speak=u=>{__said.push(u.text);window.__u=u};const a=__vbApp;a.openPassage('John',3,30);a.setState({auSrc:'tts',overlay:null})}");p.wait_for_function("__vbApp.state.ch===3&&document.querySelector('.rscroll [data-v=\"36\"]')");p.wait_for_timeout(700)
+ p.evaluate("__vbApp.setState({playing:true,playV:34})");p.wait_for_function("__said.length===1");p.mouse.move(200,420)
+ for _ in range(40): # until the title of chapter 4 is near the top
+  y=p.evaluate("(document.querySelector('.rscroll [data-chh=\"John 4\"]')||document.body).getBoundingClientRect().top")
+  if 0<y<120 or p.evaluate("__vbApp.state.ch")==4: break
+  p.mouse.wheel(0,min(300,max(40,y-60)) if y>0 else 200);p.wait_for_timeout(150)
+ p.wait_for_function("__vbApp.state.ch===4&&!__vbApp._infKeep");p.wait_for_timeout(900);assert p.evaluate("[__said.length,__vbApp.state.playing,__vbApp.state.playV,__vbApp.auS().ch]")==[1,True,34,3];p.locator('.rplay',has_text='John 3:34').first.wait_for()
+ p.evaluate("__u.onend()");p.wait_for_function("__said.length===2");assert p.evaluate("__said[1]===__vbApp.auVerses()[34]&&__vbApp.state.ch===4")
+ p.evaluate("__u.onend()");p.wait_for_function("__said.length===3");p.evaluate("__u.onend()");p.wait_for_function("__said.length===4&&!__vbApp.state.auAt&&__vbApp.state.playV===1&&__vbApp.state.ch===4") # the sound reaches the chapter that is open
+ p.evaluate("__vbApp.openPassage('John',5,3)");p.wait_for_function("__vbApp.state.ch===5&&__said.length===5&&__vbApp.auS().ch===5");p.evaluate("__vbApp.setState({playing:false})")
+ p.evaluate("__vbApp.openPassage('Matthew',17,20)");p.wait_for_function("__vbApp.state.ch===17&&__vbApp.auVerses().length===27");T=json.loads((ROOT/'data/audio/h39.json').read_text())['17']
+ assert p.evaluate("T=>{const a=__vbApp;a.setState({auSrc:null});a._auT=T;const at=v=>{a.state.playV=v;return a};return [at(22).auBeside(-1),at(20).auBeside(1),at(1).auBeside(-1),at(27).auBeside(1),at(5).auBeside(1)]}",T)==[20,22,1,27,6]
+ print('Listening while reading on',flush=True);c.close()
  # chrome only: the testing tool can't do this in Safari's engine
  # "Ready offline" has to be true: lost files are noticed at once, and saved again by themselves when the internet is back.
  c=b.new_context(viewport={'width':390,'height':844},service_workers='allow');p=c.new_page();p.on('pageerror',lambda e:page_errors.append(str(e)))
