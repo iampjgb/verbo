@@ -16,10 +16,15 @@ QuietHandler.do_GET = _slow # text that arrives late
 # --- what can be read from the files
 mine = re.search(r"function vbMineKey\(k\) \{ return (/.*?/)\.test", (R / 'erase.js').read_text()).group(1)
 assert mine == '/^(verbo-|vb-|vb2-|vblock-)/', 'the live app has a new kind of name: check that the trial still stays clear of it'
-own = [p for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js')]; src = '\n'.join(p.read_text() for p in own)
-assert sorted(p.name for p in own if re.search('indexedDB', p.read_text())) == ['db.ts'] * 2 and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases'
-assert sorted(p.name for p in own if 'localStorage' in p.read_text() and not p.name.endswith('.js')) == ['db.ts', 'erase.ts', 'store.ts'], 'only these may save'
-assert set(re.findall(r"'(vnext-[a-z]*)", src)) and "'verbo-" not in src.replace("'verbo-reminder.ics'", '')
+src = '\n'.join(p.read_text() for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js'))
+has = lambda pat: sorted(p.name for p in (R / 'next/src').rglob('*.ts*') if re.search(pat, p.read_text()))
+assert has('indexedDB') == ['db.ts', 'db.ts', 'live.ts'] and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases, and live.ts reads the live app\'s'
+assert has('localStorage') == ['db.ts', 'erase.ts', 'live.ts', 'store.ts'], 'only these may save, and live.ts reads the live app\'s settings'
+assert set(re.findall(r"'(vnext-[a-z]*)", src)) and has("'(verbo|vb|vb2|vblock)-(?!reminder.ics)") == ['carry.ts', 'live.ts'], 'the live app\'s names are only read, in the carry'
+LIVE = (R / 'next/src/notes/live.ts').read_text()
+# the carry only reads the live app: its database through one read-only step, its settings and audio never written or deleted
+assert re.findall(r"\bd\.transaction\([^)]*\)", LIVE) == ["d.transaction(s, 'readonly')"] and 'indexedDB.open(LIVE)' in LIVE and not re.search(r"indexedDB\.deleteDatabase|from\.(put|delete)|caches\.delete", LIVE)
+assert re.findall(r"localStorage\.(setItem|removeItem)\((\w+)", LIVE) == [('removeItem', 'q'), ('setItem', 'q')] and "if (q.startsWith('vnext-') && !(q in k.trial.local))" in LIVE and 'Object.entries(k.trial.local)' in LIVE and "if (k.startsWith('vnext-'))" in LIVE
 assert not (DIST / 'index.html').exists(), 'an index.html here would be saved by the first Verbo\'s offline worker as its own page'
 print('ok names')
 

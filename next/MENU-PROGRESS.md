@@ -26,5 +26,8 @@ The passing message (toast) now has the live app's look. Its button is a little 
 
 Right to differ: the version and its news, the MB saved, and no "Two pages side by side" row, since the trial has no second column yet. The Tabs square says tabs aren't part of the trial. "Add to my calendar" on a plan only shows a message, as it does in the live app. From a live backup, what the trial can't show (Margin Bible, bookmarks, videos, books without a file) is kept aside and goes back into the next backup.
 
+## With the other session's work (10:35 PM)
+`notes/live.ts` and `carry.ts` (bringing things over from the live app) came in with `next` 85e5b14. Both ways of reading a backup now share `sort()` in `notes/backup.ts`; the carry brings all reading plans, since the trial keeps several (`vnext-plans`). The thin lines between rows are drawn in the background (`line-t`, `line-b`, `line-l` in `styles.css`), as `tests/stripes.py` allows no border on one side.
+
 ## Joined
 The owner looked at the pictures and said yes on December 30, 2026, 10:11 PM. This branch is joined to `next`; new work goes on a new branch.

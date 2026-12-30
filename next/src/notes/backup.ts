@@ -71,9 +71,27 @@ async function unseal(k: CryptoKey, id: string, name: string, b: Blob): Promise<
   return new Blob(out)
 }
 
-export type Opened = { notes: Note[]; bin: Note[]; files: Map<string, Stored>; lost: number; lostN: string[]; folders: Folder[]; tpls: Tpl[]; prefs: Prefs | null; hl: Record<string, string> }
+// a person's things as the live app keeps them: what its database holds (meta) and its own settings (local)
+export type Opened = { notes: Note[]; bin: Note[]; files: Map<string, Stored>; lost: number; folders: Folder[]; tpls: Tpl[]; prefs: Prefs | null; hl: Record<string, string>; damaged: number; meta: Record<string, unknown>; local: Record<string, string> }
 const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const parse = (t: string | undefined): unknown => { try { return JSON.parse(t ?? 'null') } catch { return null } }
+// got: a file that a note shows, from wherever these things are kept; null when it can't be read. Without got no file is read. more: files that no note needs, but are wanted too
+export async function sort(meta: Record<string, unknown>, local: Record<string, string> | undefined, got: ((id: string) => Promise<Stored | null>) | null, more: string[] = []): Promise<Opened> {
+  const L: Record<string, string> = {}; for (const [k, v] of Object.entries(obj(local) ? local : {})) if (typeof v === 'string') L[k] = v
+  const str = (v: unknown) => typeof v === 'string' ? v : ''
+  let damaged = 0
+  const tidy = (l: unknown) => { const a = Array.isArray(l) ? l : [], ok = a.filter((n): n is Note => obj(n) && /^(string|number)$/.test(typeof n.id) && String(n.id) !== ''); damaged += a.length - ok.length; return ok.map(n => ({ ...n, id: String(n.id), title: str(n.title), body: str(n.body), ...('tags' in n ? { tags: Array.isArray(n.tags) ? n.tags.filter(t => typeof t === 'string') : [] } : {}), ...('html' in n ? { html: str(n.html) } : {}) })) }
+  const notes = tidy(meta.notes), bin = tidy(meta.ntrash).filter(n => !('mg' in n)) // a removed margin isn't a note
+  // only the files that a note needs
+  const need = new Set(got ? [...more, ...[...notes, ...bin].flatMap(n => fids(n.html))] : []), files = new Map<string, Stored>(); let lost = 0
+  for (const id of need) { try { const b = await got!(id); if (b) files.set(id, b); else lost++ } catch { lost++ } }
+  const fo = parse(L[IN.folders]), rd = parse(L[IN.read]), P = meta.ntplPrefs, ids = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined
+  return { notes, bin, files, lost, damaged, meta, local: L,
+    folders: (Array.isArray(fo) ? fo : []).filter((x): x is Folder => obj(x) && typeof x.id === 'string' && typeof x.n === 'string' && !!x.n),
+    tpls: (Array.isArray(meta.ntpls) ? meta.ntpls : []).filter((x): x is Tpl => obj(x) && typeof x.id === 'string' && Array.isArray(x.parts)),
+    prefs: obj(P) ? { ...P, pins: ids(P.pins), hidden: ids(P.hidden) } : null,
+    hl: Object.fromEntries(Object.entries(obj(rd) && obj(rd.hl) ? rd.hl : {}).filter((x): x is [string, string] => /^[1-3]?[A-Za-z ]+ \d+:\d+$/.test(x[0]) && typeof x[1] === 'string' && /^[a-z]{2,12}$/.test(x[1]))) }
+}
 
 // what a backup holds, before any of its files is read
 export type Found = { j: Back; zip: boolean; take: (n: string) => Promise<Blob> }
@@ -98,37 +116,59 @@ export async function look(f: Blob, secret?: Secret): Promise<Found> {
   return { j, zip: !!Z, take }
 }
 export const open = async (f: File, secret?: Secret) => gather(await look(f, secret))
-// all: also the files that no note needs. light: no files at all
-export async function gather({ j, zip: Z, take }: Found, all = false, light = false): Promise<Opened> {
-  const m = j.meta as Meta
-  const str = (v: unknown) => typeof v === 'string' ? v : ''
-  const tidy = (l: unknown) => (Array.isArray(l) ? l : []).filter((n): n is Note => obj(n) && /^(string|number)$/.test(typeof n.id)).map(n => ({ ...n, id: String(n.id), title: str(n.title), body: str(n.body), ...('tags' in n ? { tags: Array.isArray(n.tags) ? n.tags.filter(t => typeof t === 'string') : [] } : {}), ...('html' in n ? { html: str(n.html) } : {}) }))
-  const notes = tidy(m.notes), bin = tidy(m.ntrash).filter(n => !('mg' in n)) // a removed margin isn't a note
-  // only the files that a note needs
-  const need = new Set(light ? [] : [...(all ? [...Object.keys(j.files ?? {}), ...Object.keys(j.draws ?? {})] : []), ...[...notes, ...bin].flatMap(n => fids(n.html))]), files = new Map<string, Stored>(), lostN: string[] = []; let lost = 0
-  for (const id of need) {
+// all: also the files that no note needs. light: no files at all. lostN: the names of the files that couldn't be read
+export async function gather({ j, zip: Z, take }: Found, all = false, light = false): Promise<Opened & { lostN: string[] }> {
+  const lostN: string[] = [], x = await sort(j.meta as Record<string, unknown>, j.local, light ? null : async id => {
     const x = j.files?.[id], s = j.draws?.[id]
-    if (Array.isArray(s)) { files.set(id, { strokes: s }); continue }
-    try { const b = x && (x.path && Z ? await take(x.path) : x.data ? new Blob([bytes(x.data)]) : null); if (!b || (x!.size != null && b.size !== x!.size)) throw 0; files.set(id, new File([b], x!.name || 'file', { type: x!.type || '' })) } catch { lost++; lostN.push(x?.name || 'a file') }
-  }
-  const fo = parse(j.local?.[IN.folders]), rd = parse(j.local?.[IN.read]), P = m.ntplPrefs, ids = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined
-  return { notes, bin, files, lost, lostN,
-    folders: (Array.isArray(fo) ? fo : []).filter((x): x is Folder => obj(x) && typeof x.id === 'string' && typeof x.n === 'string' && !!x.n),
-    tpls: (Array.isArray(m.ntpls) ? m.ntpls : []).filter((x): x is Tpl => obj(x) && typeof x.id === 'string' && Array.isArray(x.parts)),
-    prefs: obj(P) ? { ...P, pins: ids(P.pins), hidden: ids(P.hidden) } : null,
-    hl: Object.fromEntries(Object.entries(obj(rd) && obj(rd.hl) ? rd.hl : {}).filter((x): x is [string, string] => /^[1-3]?[A-Za-z ]+ \d+:\d+$/.test(x[0]) && typeof x[1] === 'string' && /^[a-z]{2,12}$/.test(x[1]))) }
+    if (Array.isArray(s)) return { strokes: s }
+    try { const b = x && (x.path && Z ? await take(x.path) : x.data ? new Blob([bytes(x.data)]) : null); if (b && (x!.size == null || b.size === x!.size)) return new File([b], x!.name || 'file', { type: x!.type || '' }) } catch { /* damaged */ }
+    lostN.push(x?.name || 'a file'); return null
+  }, all ? [...Object.keys(j.files ?? {}), ...Object.keys(j.draws ?? {})] : [])
+  return { ...x, lostN }
 }
 
-// The way back: a backup that the live app restores. Its restore keeps the newer version of a note and never throws one away.
-// Notes deleted here stay out of it: restored there from Recently deleted, an old copy would take the place of a newer note
-export async function make(rows: Row[], x: { folders: Folder[]; tpls: Tpl[]; hl: Record<string, string> }): Promise<{ file: Blob; lost: number }> {
-  const notes = rows.filter(r => !r.gone).map(r => r.mv && r.mv > (r.n.updatedAt ?? 0) ? { ...r.n, updatedAt: r.mv } : r.n), files: Back['files'] = {}, draws: Back['draws'] = {}, miss: string[] = []
+// The way back: a backup that the live app restores. Its restore keeps the newer version of a note and never throws one away,
+// and it takes a setting only where the phone has none of its own (the reader's, the highlights and Memorize are joined).
+// Notes deleted here stay out of it: restored there from Recently deleted, an old copy would take the place of a newer note.
+// With more than 25 MB of photos and files it is a zip, as the live app makes it, and each file is read one at a time.
+export const ZIP_AT = 25 * 1048576
+export async function make(rows: Row[], x: { folders: Folder[]; tpls: Tpl[]; hl: Record<string, string>; tplPrefs?: Prefs | null; local?: Record<string, string> }): Promise<{ file: Blob; lost: number; zip: boolean }> {
+  const notes = rows.filter(r => !r.gone).map(r => r.mv && r.mv > (r.n.updatedAt ?? 0) ? { ...r.n, updatedAt: r.mv } : r.n), files: NonNullable<Back['files']> = {}, draws: NonNullable<Back['draws']> = {}, miss: string[] = []
+  const have = new Map<string, Blob>(); let heavy = 0
   for (const id of new Set(notes.flatMap(n => fids(n.html)))) {
     const b = await file(id); if (!b) { miss.push('a file in a note'); continue }
     if (!(b instanceof Blob)) { draws[id] = b.strokes; continue }
+    have.set(id, b); heavy += b.size
+  }
+  const zip = heavy > ZIP_AT, parts: [string, Blob][] = []
+  for (const [id, b] of have) {
+    if (zip) { const path = 'files/' + id + '-' + (((b as File).name || '').replace(/[^\w.-]+/g, '_').slice(-60) || 'file'); parts.push([path, b]); files[id] = { type: b.type, name: (b as File).name || '', size: b.size, path }; continue }
     const data = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = no; r.readAsDataURL(b) })
     files[id] = { type: b.type, name: (b as File).name || '', size: b.size, data }
   }
-  const local: Record<string, string> = {}; if (x.folders.length) local[IN.folders] = JSON.stringify(x.folders); if (Object.keys(x.hl).length) local[IN.read] = JSON.stringify({ hl: x.hl })
-  return { lost: miss.length, file: new Blob([JSON.stringify({ app: 'verbo', kind: 'backup', v: 1, at: new Date().toISOString(), meta: { notes, ...(x.tpls.length ? { ntpls: x.tpls } : {}) }, local, files, works: {}, draws, mb: {}, manifest: { v: 1, notes: notes.length, highlights: 0, library: 0, books: 0, files: Object.keys(files).length, drawings: Object.keys(draws).length, margins: 0, missing: miss.slice(0, 50) } })], { type: 'application/json' }) }
+  const local: Record<string, string> = { ...x.local }; if (x.folders.length) local[IN.folders] = JSON.stringify(x.folders)
+  if (!local[IN.read] && Object.keys(x.hl).length) local[IN.read] = JSON.stringify({ hl: x.hl })
+  const meta = { notes, ...(x.tpls.length ? { ntpls: x.tpls } : {}), ...(x.tplPrefs ? { ntplPrefs: x.tplPrefs } : {}) }
+  const out = { app: 'verbo', kind: 'backup', v: zip ? 2 : 1, at: new Date().toISOString(), meta, local, files, works: {}, draws, mb: {}, manifest: { v: 1, notes: notes.length, highlights: 0, library: 0, books: 0, files: Object.keys(files).length, drawings: Object.keys(draws).length, margins: 0, missing: miss.slice(0, 50) } }
+  const json = new Blob([JSON.stringify(out)], { type: 'application/json' })
+  return { lost: miss.length, zip, file: zip ? await pack([['backup.json', json], ...parts]) : json }
+}
+
+// a zip with nothing squeezed, which the live app and open() read: each part's bytes are read once for the check and once into the file
+async function pack(list: [string, Blob][]): Promise<Blob> {
+  const out: BlobPart[] = [], dir: Uint8Array[] = []; let at = 0
+  const now = new Date(), dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)), dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate())
+  for (const [name, b] of list) {
+    let c = 0; for (let p = 0; p < b.size; p += BIT) c = crc(new Uint8Array(await b.slice(p, p + BIT).arrayBuffer()), c)
+    const n = new TextEncoder().encode(name), h = new DataView(new ArrayBuffer(30))
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, c, true); h.setUint32(18, b.size, true); h.setUint32(22, b.size, true); h.setUint16(26, n.length, true); h.setUint16(28, 0, true)
+    out.push(h.buffer, n as BlobPart, b)
+    const d = new DataView(new ArrayBuffer(46)); d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x800, true); d.setUint16(10, 0, true); d.setUint16(12, dt, true); d.setUint16(14, dd, true); d.setUint32(16, c, true); d.setUint32(20, b.size, true); d.setUint32(24, b.size, true); d.setUint16(28, n.length, true); d.setUint32(42, at, true)
+    const e = new Uint8Array(46 + n.length); e.set(new Uint8Array(d.buffer)); e.set(n, 46); dir.push(e)
+    at += 30 + n.length + b.size
+  }
+  if (at > 0xFFFFFFFF) throw new Said('This backup is too big for one file. Take some videos out of your notes, then try again.')
+  const size = dir.reduce((a, e) => a + e.length, 0), end = new DataView(new ArrayBuffer(22))
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, dir.length, true); end.setUint16(10, dir.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true)
+  return new Blob([...out, ...dir as BlobPart[], end.buffer], { type: 'application/zip' })
 }
