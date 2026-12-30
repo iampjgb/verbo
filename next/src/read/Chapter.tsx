@@ -24,7 +24,7 @@ export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = f
     const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], num = label(p.ver, A, k), isRed = red.includes(n), mark = flash === n && !on
     const back = h ? pal[h] : says === n ? 'var(--tint)' : on ? 'color-mix(in srgb,var(--primary) 16%,transparent)' : undefined, quiet = !!back || isRed, x = E.v[n], hd = H.at[n]
     if (quiet) calm += n + ' '
-    // a picture and its heading stay on one page. The hair of padding keeps the picture where it stands without the box
+    // a heading, its picture and the first words under it stay on one page (.keep, pages.css). The hair of padding keeps the picture where it stands without the box
     const above = <>
         {x?.pic && <Pic x={x.pic} small={!x.pic.wide} open={setPic} />}
         {hd?.h && <h3 className={`mt-[18px] mb-[6px] font-sans text-[15px] font-bold ${x?.pic && !x.pic.wide ? 'pt-[13px] pb-[9px]' : ''}`}>{hd.h}{H.tag && <span className="ml-[8px] rounded-[6px] bg-chip px-[6px] py-[3px] align-[2px] text-[11px] leading-none font-semibold text-muted">{H.tag}</span>}</h3>}
@@ -33,7 +33,7 @@ export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = f
     </>
     return (
       <Fragment key={n}>
-        {x?.pic && n > 1 ? <div className="break-inside-avoid break-after-avoid pt-[.016px]">{above}</div> : above}
+        {n > 1 && (hd || x) ? <div className="keep pt-[.016px]">{above}</div> : above}
         <div id={`v${i}-${n}`} data-at data-v={n} data-quiet={quiet ? '' : undefined} className={`verse ${mark ? h ? 'flash own' : 'flash' : glow === n && !on ? 'glow' : ''}`} style={{ background: back, color: isRed ? h ? 'var(--redhl)' : 'var(--red)' : undefined }}>
           <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t">{p.nums && <span className="n">{num}</span>}{t || <span className="font-sans text-[.8em] text-muted">{gap(p.ver, A, k)}</span>}</span>
           {t && let_[n] && <span role="button" tabIndex={0} data-go={`${i}-${n}`} data-x="1" aria-label={`${let_[n]}, cross-references for ${bookName(b, p.ver)} ${c}:${n}`} className="x" style={quiet ? { color: 'inherit' } : undefined}><span aria-hidden="true">{'\u2060'}{let_[n]}</span></span>}

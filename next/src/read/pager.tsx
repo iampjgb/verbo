@@ -63,7 +63,7 @@ export function usePager(how: Pages) {
     const s = sc.current, B = body.current
     if (!s?.clientWidth || !B) return
     const high = H.current.high(s.clientHeight); B.style.height = high + 'px'
-    if (!A) { B.style.transform = ''; page.current = 0; H.current.shown(null); held.current = null; return }
+    if (!A) { B.style.transform = ''; page.current = 0; H.current.shown(null); if (held.current) held.current.sig = ''; return } // another Bible on its way: the verse is found again in it
     const sig = [at, ver, high, B.clientWidth, B.scrollWidth, look].join(), was = held.current?.i === at ? held.current : null, to = aim.current?.i === at ? aim.current.v : 0
     if (to) aim.current = null // an aim at another chapter waits until that one is drawn
     const v = to || (was ? was.sig !== sig ? was.v : 0 : 1)
