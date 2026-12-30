@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { wipe } from '../notes/db'
+import type { Open } from '../search/types'
 
 // The trial shares its web address with the live app, so nothing here may use a name of the live app
 // (verbo-, vb-, vb2-, vblock-). Every read and write goes through this file; tests/isolation.py watches the rest.
@@ -9,13 +10,16 @@ export type Theme = 'eink' | 'paper' | 'white' | 'dark'
 export type Prefs = { theme: Theme; fs: number; font: string; nums: boolean; letters: boolean; red: boolean; ver: string; ts: number }
 export type Place = { b: number; c: number; v: number }
 export type Plan = { id: string; start: string; read: Record<string, string> } | null
-type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plan: Plan }
+// a search that was sent or that opened something: t and o are what it opened
+export type Recent = { q: string; pin?: true; t?: string; o?: Open }
+type Shape = { search: { list: Recent[] };  prefs: Prefs; place: Place; hl: Record<string, string>; plan: Plan }
 
 const first: Shape = {
   prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1 },
   place: { b: 42, c: 1, v: 1 },
   hl: {},
   plan: null,
+  search: { list: [] },
 }
 const cache: Partial<Shape> = {}
 const subs = new Set<() => void>()
