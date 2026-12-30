@@ -2,7 +2,6 @@
 // Run from the repository root: node next/tests/margin_same.mjs
 // It reads the live app's code with git, takes only the lines it needs, and runs them in a sandbox. core.ts is loaded with Node's own type stripping.
 // Every case is run through both, and any difference is printed. The exit code is 1 when anything differs.
-import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join as pj, dirname } from 'node:path'
@@ -14,7 +13,8 @@ process.removeAllListeners('warning') // the type stripping says it is new; that
 const HERE = dirname(fileURLToPath(import.meta.url)), NEXT = pj(HERE, '..'), ROOT = pj(NEXT, '..')
 
 // ---- the live app's functions, from main
-const app = execFileSync('git', ['show', 'main:app.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n')
+// the live app as it stands in this checkout, the same one the browser tests run beside. V3_APP= names another copy
+const app = readFileSync(process.env.V3_APP || pj(ROOT, 'app.js'), 'utf8').split('\n')
 // a line that starts with this text, and the lines under it that are indented (the rest of the same function)
 const WANT = [
   'const MB_CW = ', 'const mbNew = ', 'const MB_WT = ', 'const mbMeas = ', 'const MB_FN = ', '{ const C = Array.from(', 'const mbTk = ', 'const mbTok = ', 'const mbKey = ',
