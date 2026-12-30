@@ -1,0 +1,15 @@
+/* links inside running text: a dotted line, no box */
+.lk { display: inline; padding: 0; text-align: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere }
+.lk.lr { color: var(--ref) }
+/* the text of a commentary */
+.cm { font-size: .9375rem; line-height: 1.6; overflow-wrap: break-word }
+.cm :is(p, ul, ol, blockquote) { margin: 0 0 10px }
+.cm :is(h3, h4, h5) { font-weight: 600; margin: 12px 0 4px }
+.cm > :last-child { margin-bottom: 0 }
+.cm ul { list-style: disc; padding-left: 20px } .cm ol { list-style: decimal; padding-left: 20px }
+.cm i, .cm em { font-style: italic } .cm b, .cm strong { font-weight: 600 }
+.cm sup { font-size: .7em; vertical-align: super; line-height: 0 }
+.cm .pnw { font-weight: 500 }
+.cm .utbl, .cm table { display: block; overflow-x: auto; max-width: 100% } .cm :is(td, th) { padding: 4px 8px 4px 0; vertical-align: top }
+.cm blockquote { padding: 8px 12px; border-radius: 10px; background: var(--chip) }
+.cm img { max-width: 100%; height: auto }
