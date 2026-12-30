@@ -160,7 +160,7 @@ with sync_playwright() as pw:
             c, g = ctx(b); g.route('**/data/' + path, lambda r: r.abort()); g.goto(NEXT + '#library/' + h); g.get_by_text(re.compile('couldn’t be loaded')).first.wait_for(); g.unroute('**/data/' + path); g.get_by_role('button', name='Try again').click(); g.get_by_text(re.compile('couldn’t be loaded')).wait_for(state='detached'); g.locator('.hvv, li, section').first.wait_for(); c.close()
         print('ok pages')
 
-    if part('look'): # --- nothing too small, nothing wider than the screen, and axe finds nothing, in two themes, with large text and in Tagalog
+    if part('look'): # --- nothing too small (seven days in a row are 40 px wide on the narrowest phone with large text), nothing wider than the screen, and axe finds nothing, in two themes, with large text and in Tagalog
         PG = [('charts', None), ('charts/parallel', None), ('charts/parallel/ot', 'The Law'), ('charts/event/18', None), ('charts/event/o0', None), ('charts/money/c', None), ('charts/money/w', None), ('charts/money/v', None), ('charts/money/w:shekel', None), ('charts/money/l:cubit', None), ('hcal', None), ('hcal', 'Feasts'), ('hcal', 'Year'), ('hcal/tab', None), ('hcal/fast', None), ('trivia', None), ('trivia', 'Facts'), ('trivia', 'My score'), ('trivia/day', None)]
         for th, ts, ver, vp in (('eink', 1, 'BSB', (390, 844)), ('dark', 1, 'ASD', (390, 844)), ('eink', 1.5, 'BSB', (360, 740)), ('dark', 1, 'KJV', (1366, 1024))):
             c, g = trial(b, prefs=dict(theme=th, ts=ts, ver=ver), viewport=dict(width=vp[0], height=vp[1])); g.evaluate("localStorage.setItem('vnext-triv', JSON.stringify({ n: 23, r: 17, s: { P: [8, 6] }, miss: ['0.11.26.24'], seen: [], d: null }))")
@@ -170,7 +170,7 @@ with sync_playwright() as pw:
                 g.wait_for_timeout(700); assert not g.get_by_text('Loading…').count(), (h, tap)
                 bad = g.evaluate("""() => { const o = [], m = document.querySelector('main'); if (m.scrollWidth > m.clientWidth + 1) o.push('wide');
                   for (const e of m.querySelectorAll('*')) { const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (!r.width || s.position === 'absolute' && s.clip !== 'auto') continue; const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (own && parseFloat(s.fontSize) < 10.9 && e.tagName !== 'SUP') o.push('small ' + s.fontSize + ' ' + e.textContent.slice(0, 30)); if (own && s.textTransform === 'uppercase') o.push('capitals');
-                    if (/^(BUTTON|INPUT|SELECT)$/.test(e.tagName) && !e.matches('.hvg, .hvr') && (r.height < 43.5 || r.width < 43)) o.push(e.tagName + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + (e.getAttribute('aria-label') || e.textContent).slice(0, 30));
+                    if (/^(BUTTON|INPUT|SELECT)$/.test(e.tagName) && !e.matches('.hvg, .hvr') && (r.height < 43.5 || r.width < (e.closest('.grid-cols-7') ? 40 : 43))) o.push(e.tagName + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + (e.getAttribute('aria-label') || e.textContent).slice(0, 30));
                     if (r.right > innerWidth + 1 && !e.closest('.row0')) o.push('out ' + e.tagName + ' ' + e.textContent.slice(0, 30)); } return [...new Set(o)].slice(0, 6) }""")
                 assert not bad, (th, ts, vp, h, tap, bad)
                 g.evaluate(AXE + ';0'); v = g.evaluate("async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map(x => [x.id, x.nodes.slice(0, 2).map(n => n.html.slice(0, 160))])"); assert not v, (th, ts, vp, h, tap, v)

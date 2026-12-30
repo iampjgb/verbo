@@ -39,9 +39,9 @@ function Month({ T, td, put }: { T: View; td: number; put: (x: Partial<View>) =>
       <div role="group" aria-label={M.t} className="mt-3 grid grid-cols-7 gap-[3px]">
         {[...'SMTWTFS'].map((t, i) => <span key={i} aria-hidden="true" className="pt-0.5 pb-1 text-center text-[.78125rem] font-semibold text-muted">{t}</span>)}
         {M.days.map(d => (
-          <button key={d.n} type="button" aria-label={d.label} aria-pressed={T.d === d.n} style={d.col ? { gridColumn: d.col } : undefined} onClick={() => put({ d: T.d === d.n ? null : d.n })}
-            className={`flex min-h-13 min-w-0 flex-col items-center rounded-[13px] pt-1.5 pb-1 ${d.now ? NOW : d.feast ? 'bg-[color-mix(in_srgb,var(--primary)_15%,transparent)]' : ''} ${T.d === d.n ? d.now ? 'shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--primary)]' : 'shadow-[inset_0_0_0_2px_var(--ink)]' : ''}`}>
-            <b className="text-[1rem] leading-tight font-semibold">{d.n}</b><small className={`text-[.71875rem] leading-snug whitespace-nowrap ${d.now ? '' : d.feast ? 'text-ink' : 'text-muted'}`}>{d.g}</small><i className={`mt-0.5 h-[5px] w-[5px] rounded-full ${d.event ? 'bg-current' : ''}`} />
+          <button key={d.n} type="button" aria-pressed={T.d === d.n} style={d.col ? { gridColumn: d.col } : undefined} onClick={() => put({ d: T.d === d.n ? null : d.n })}
+            className={`relative flex min-h-13 min-w-0 flex-col items-center rounded-[13px] pt-1.5 pb-1 ${d.now ? NOW : d.feast ? 'bg-[color-mix(in_srgb,var(--primary)_15%,transparent)]' : ''} ${T.d === d.n ? d.now ? 'shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--primary)]' : 'shadow-[inset_0_0_0_2px_var(--ink)]' : ''}`}>
+            <span className="sr-only">{d.label}</span><b aria-hidden="true" className="text-[1rem] leading-tight font-semibold">{d.n}</b><small aria-hidden="true" className={`text-[.71875rem] leading-snug whitespace-nowrap ${d.now ? '' : d.feast ? 'text-ink' : 'text-muted'}`}>{d.g}</small><i className={`mt-0.5 h-[5px] w-[5px] rounded-full ${d.event ? 'bg-current' : ''}`} />
           </button>
         ))}
       </div>
