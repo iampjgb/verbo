@@ -31,6 +31,9 @@ for p in sorted((R / 'next/dist/assets').glob('*.css')):
         if rule == 'hr': continue # Tailwind's starting rule for a dividing line; any that shows is checked on the page below
         if not re.match(r'\s*(0|none|0px)\s*$', m.group(1)): bad.append(f'{p.name}: {rule} {m.group(0)[:80]}')
 assert not bad, 'one-sided borders in the code:\n' + '\n'.join(bad)
+# and every colour of the screens comes from the tokens in styles.css, not written into a class
+loose = [f'{p.relative_to(R)}:{i}: {m.group(0)}' for p in sorted((R / 'next/src').rglob('*.tsx')) for i, line in enumerate(p.read_text().splitlines(), 1) for m in re.finditer(r'(?<![\w-])(?:bg|text|border|fill|stroke|from|to|via|ring|outline|decoration|shadow)-\[(?:#|rgb|hsl)[^\]]*\]', line)]
+assert not loose, 'colours written into classes; add a token to styles.css:\n' + '\n'.join(loose)
 print('ok code')
 
 # --- on the page: every element and its ::before and ::after

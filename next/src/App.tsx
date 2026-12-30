@@ -60,7 +60,7 @@ export function App({ dress }: { dress: () => void }) {
       {about && <TrialSheet onClose={() => setAbout(false)} />}
       <UpdateBar covered={shown || bare} />
       <Toast />
-      <i aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2147483001] bg-[#000] opacity-[calc(1-var(--vdim,1))] transition-opacity duration-160" />
+      <i aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2147483001] bg-black opacity-[calc(1-var(--vdim,1))] transition-opacity duration-160" />
     {(menu || shown) && <Guard><Suspense><Menu /></Suspense></Guard>}
     </>
   )
