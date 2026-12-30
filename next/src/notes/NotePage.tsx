@@ -215,12 +215,12 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
             {HL.map(c => <B key={c} n={`Highlight ${c}`} on={st.hl === c} t={<i className={`h-6 w-6 rounded-full border border-control hlc-${c}`} />} go={() => run(paint(st.hl === c ? '' : c))} />)}
           </div>
         </div>}
-        <div role="toolbar" aria-label="Writing tools" className="mx-auto flex max-w-170 items-center justify-between px-2 py-1">
+        <div role="toolbar" aria-label="Writing tools" className="mx-auto flex max-w-170 items-center justify-between px-[6px] py-1 [&>.icb]:min-w-0 [&>.icb]:flex-[0_1_44px]">
           <B n="Text format" t={<span className="font-serif text-[1.125rem] font-semibold">Aa</span>} on={panel} go={() => setPanel(!panel)} />
           <B n="Checklist" ic="tick" on={st?.list === 'chk'} go={() => run(list('chk'))} /><B n="Add a photo or file" ic="plus" go={() => setSheet('add')} />
           <B n={wide ? 'Write by hand on the page' : 'Draw or write by hand'} ic="note" go={() => wide ? startInk(null) : void openDraw(document.createElement('figure'))} />
           <B n="Undo" ic="undo" off={!st?.undo} go={() => run(ed.current!.undo)} /><B n="Redo" ic="redo" off={!st?.redo} go={() => run(ed.current!.redo)} />
-          {kb ? <button type="button" className="btn border border-control px-4!" onMouseDown={e => e.preventDefault()} onClick={() => { (document.activeElement as HTMLElement)?.blur(); setPanel(false) }}>Done</button> : <button type="button" className="btn bg-primary px-4! text-on-primary" onClick={() => void leave(dev)}>{dev ? 'Finish' : 'Close'}</button>}
+          {kb ? <button type="button" className="btn flex-none border border-control px-[12px]! text-[min(.9375rem,19px)]! whitespace-nowrap" onMouseDown={e => e.preventDefault()} onClick={() => { (document.activeElement as HTMLElement)?.blur(); setPanel(false) }}>Done</button> : <button type="button" className="btn flex-none bg-primary px-[14px]! text-[min(.9375rem,19px)]! whitespace-nowrap text-on-primary" onClick={() => void leave(dev)}>{dev ? 'Finish' : 'Close'}</button>}
         </div>
       </div>
       <input ref={pick} type="file" multiple hidden aria-hidden="true" onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; void add(l) }} />

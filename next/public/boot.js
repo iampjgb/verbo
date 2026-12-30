@@ -14,7 +14,7 @@
   function show(s, b) { var m = document.getElementById('boot-msg'), r = document.getElementById('boot-again'); if (m) { m.textContent = s; m.hidden = false } if (r) { r.hidden = !b; r.onclick = function () { location.reload() } } }
   var T = setTimeout(function () { if (!done) show('Still loading\u2026', false) }, 8000)
   addEventListener('error', function (e) { if (!done) show(e.target && e.target.tagName === 'SCRIPT' ? 'Verbo couldn\u2019t load. Check your internet.' : 'Something went wrong while opening Verbo.', true) }, true)
-  addEventListener('verbo-up', function () {
+  addEventListener('trial-up', function () {
     if (done) return; done = true; clearTimeout(T); var e = document.getElementById('boot'); if (!e) return
     setTimeout(function () { e.className = 'out'; setTimeout(function () { e.remove() }, 480) }, Math.max(0, 650 - performance.now(), 560 - (Date.now() - t0)))
   })

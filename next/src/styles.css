@@ -115,7 +115,7 @@ html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a
 @keyframes fade { from { opacity: 0 } }
 
 /* one screen gives way to the next (ui/move.ts), with the live app's times */
-html[data-mv]:not([data-mvall]) nav[aria-label=Main] { view-transition-name: vnav }
+html[data-mv]:not([data-mvall], [data-mv=tab]) nav[aria-label=Main] { view-transition-name: vnav }
 html[data-mv] body::after { view-transition-name: vgrain }
 ::view-transition { pointer-events: none; background: var(--bg) }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; mix-blend-mode: normal }

@@ -55,7 +55,7 @@ with sync_playwright() as pw:
         import random
         c, g = trial(b, '#library', place=(0, 6, 13)); S = "document.querySelector('main .overflow-y-auto').scrollTop"; g.wait_for_timeout(500)
         g.evaluate("document.querySelector('main .overflow-y-auto').scrollTop = 640"); g.wait_for_timeout(150); tab(g, 'Home'); tab(g, 'Library'); g.wait_for_timeout(750); assert abs(g.evaluate(S) - 640) < 8, g.evaluate(S)
-        g.locator('main button', has_text='Atlas').first.scroll_into_view_if_needed(); g.wait_for_timeout(150); y = g.evaluate(S); g.locator('main button', has_text='Atlas').first.click(); still(g); bk(g); g.wait_for_timeout(700); assert abs(g.evaluate(S) - y) < 8, (y, g.evaluate(S))
+        g.locator('main button', has_text='Nave’s, A to Z').first.scroll_into_view_if_needed(); g.wait_for_timeout(150); y = g.evaluate(S); g.locator('main button', has_text='Nave’s, A to Z').first.click(); still(g); bk(g); g.wait_for_timeout(700); assert abs(g.evaluate(S) - y) < 8, (y, g.evaluate(S))
         g.evaluate("document.querySelector('main .overflow-y-auto').scrollTop = 640"); tab(g, 'Library'); g.wait_for_function(S + ' < 4')
         # Read: the start of the chapter, and the toast that goes back
         tab(g, 'Read'); assert REF(g) == 'Genesis 6'; tab(g, 'Read'); t = g.locator('[role=status]', has_text='Start of Genesis 6'); t.wait_for(); assert re.sub(r'\s+', ' ', t.inner_text()).strip() == 'Start of Genesis 6 Back to verse 13' and g.evaluate(PLACE)['v'] == 1
@@ -82,7 +82,7 @@ with sync_playwright() as pw:
         for calm in (False, True):
             c, g = trial(b, reduced_motion='reduce' if calm else 'no-preference'); g.evaluate(SEEN); g.wait_for_timeout(600)
             def did(): v = g.evaluate('__v.splice(0)'); a = g.evaluate('__a.splice(0)'); return v, a
-            tab(g, 'Search'); a = did(); tab(g, 'Library'); z = did(); g.locator('main button', has_text='Atlas').first.click(); still(g); i = did(); bk(g); o = did()
+            tab(g, 'Search'); a = did(); tab(g, 'Library'); z = did(); g.locator('main button', has_text='Nave’s, A to Z').first.click(); still(g); i = did(); bk(g); o = did()
             g.locator('[aria-label="Filter library"] button, main [data-slide] button').nth(1).click(); still(g); t = did()
             if calm: assert [x[0] for x in (a, z, i, o, t)] == [[]] * 5, 'nothing moves'
             elif g.evaluate("'startViewTransition' in document"):

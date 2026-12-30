@@ -14,7 +14,7 @@ def calm(A, B):
 def at(A, B, name, ch, v, text):
     """opened by typing, in the trial; the same door of v3"""
     A.evaluate("([b, c, v]) => __vbApp.openPassage(b, c, v || undefined)", [name, ch, v if ':' in text else 0])
-    B.locator('[data-bars] button').first.click(); B.get_by_label('Book, chapter or verse').fill(text); B.keyboard.press('Enter'); B.wait_for_selector('dialog', state='detached')
+    B.locator('[data-bars] [aria-label$="go to a chapter"]').click(); B.get_by_label('Book, chapter or verse').fill(text); B.keyboard.press('Enter'); B.wait_for_selector('dialog', state='detached')
     for g in (A, B): settle(g, 4)
     A.evaluate("() => document.body.removeAttribute('data-bars-off')"); settle(A) # v3's bar slides away on a phone when it moves to the place; here it always stays (the owner's decision)
     B.evaluate('() => document.activeElement.blur()') # the ring around the button that opened the drawer: v3's passage was opened without the keyboard
@@ -74,7 +74,7 @@ def sheets(b):
 
 # --- pages: what is on this one, and that nothing scrolls
 ON = "() => { const c = document.querySelector('[data-pages]').parentElement.getBoundingClientRect(); return [...document.querySelectorAll('[data-pages] [data-at]')].filter(e => [...e.getClientRects()].some(q => q.right > c.left + 1 && q.left < c.right - 1)).map(e => e.id); }"
-NUM = "document.querySelector('[data-leafno]').textContent"; HEAD = "document.querySelector('[data-bars] button').getAttribute('aria-label').replace(', go to a chapter', '')"
+NUM = "document.querySelector('[data-leafno]').textContent"; HEAD = "document.querySelector('[data-bars] [aria-label*=chapter]').getAttribute('aria-label').replace(', go to a chapter', '')"
 STILL = "() => [...document.querySelectorAll('html, body, main, [data-reader], [data-reader] *')].filter(e => e.scrollTop || e.scrollLeft).map(e => e.outerHTML.slice(0, 120))"
 # every line on this page is whole: under the bar, above the page number, inside the page at the sides. A heading has text under it (not on the first
 # page of a phone on its side: the title, the parallels and the first heading fill it, and nothing can go before them), and a picture stands beside its heading

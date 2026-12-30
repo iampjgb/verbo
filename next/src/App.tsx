@@ -41,7 +41,7 @@ export function App({ dress }: { dress: () => void }) {
     }
     addEventListener('popstate', f); const off = startTops(); return () => { removeEventListener('popstate', f); off() }
   }, [])
-  useEffect(() => { dispatchEvent(new Event('verbo-up')) }, []) // the first page is there: the start picture goes (public/boot.js)
+  useEffect(() => { dispatchEvent(new Event('trial-up')) }, []) // the first page is there: the start picture goes (public/boot.js)
   const show = useCallback((i: number) => { say(); setTab(i); setId(null) }, [])
   const go: Go = useCallback((p, flash = false, plain = false) => menuShut(() => {
     const a = location.hash, away = a !== '#read', on = away || (!plain && (flash || fromPeek()))

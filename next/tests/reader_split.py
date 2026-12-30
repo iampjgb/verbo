@@ -159,7 +159,7 @@ with sync_playwright() as pw:
         def roll(d, n):
             for _ in range(n): B.keyboard.press('ArrowRight' if d > 0 else 'ArrowLeft'); B.clock.run_for(250); B.wait_for_timeout(60)
             settle(B, 2)
-        CHS = "() => [...document.querySelectorAll('section[data-ch]')].map(e => +e.dataset.ch)"; cur = lambda: B.locator('[data-bars] button').first.get_attribute('aria-label').split(',')[0]
+        CHS = "() => [...document.querySelectorAll('section[data-ch]')].map(e => +e.dataset.ch)"; cur = lambda: B.locator('[data-bars] [aria-label$="go to a chapter"]').get_attribute('aria-label').split(',')[0]
         roll(1, 30); L = B.evaluate(CHS); assert L == list(range(L[0], L[-1] + 1)) and L[-1] > J3 + 1 and cur() != 'John 3'; assert f"· {cur()}" in B.locator(PANE).inner_text(), cur(); assert B.locator('[data-reader]').evaluate('e => e.getBoundingClientRect().top') == 57
         roll(-1, 60); L = B.evaluate(CHS); assert L[0] < J3 and L == list(range(L[0], L[-1] + 1)); assert f"· {cur()}" in B.locator(PANE).inner_text(), cur()
         assert B.locator('[data-bars]').get_attribute('data-bars') == 'on', 'the bar stays'; print('ok follows the chapter')
