@@ -9,7 +9,7 @@ import { setCounts } from '../study/text'
 import { num, refs } from '../study/words'
 import { Icon } from '../ui/Icon'
 import { FILE, credit, line, refsOf, useThings, type Thing } from './data'
-import { Figure, H2 } from './parts'
+import { Figure } from './parts'
 
 const VMAP = 'conc/vmap.json'
 const keys = (x: Thing) => x.q.map(q => q.split('.').map(Number))
@@ -31,9 +31,9 @@ export default function ThingPeek({ id }: { id: string }) {
         <p className="text-[1rem] leading-normal">{x.l || (first.length > 320 ? first.slice(0, 320).replace(/\s+\S*$/, '') + '…' : first)}</p>
         {here.length > 0 && <><H>In {bookName(at.b, ver)} {at.c}</H>{here.map(r => <VerseLine key={r.join()} r={r} />)}</>}
         {key.length > 0 && <><H>Key verses</H>{key.map(r => <VerseLine key={r.join()} r={r} />)}</>}
-        <button type="button" className="btn mt-4 w-full bg-primary text-on-primary" onClick={() => openThing(x.key)}>Open full page</button>
         <Credit>{credit(x)}</Credit>
       </Body>
+      <div className="flex-none px-5 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom))]"><button type="button" className="btn w-full bg-primary text-on-primary" onClick={() => openThing(x.key)}>Open full page</button></div>
     </>
   )
 }
@@ -54,15 +54,15 @@ function Full({ x, back }: { x: Thing; back: () => void }) {
       {tab === 'about' && <>
         {x.p[0] && <Figure p={x.p[0]} name={x.t} />}
         {x.l && <p className="text-[1.0625rem] leading-normal">{x.l}</p>}
-        {x.q.length > 0 && <section aria-label="Key verses" className="card mt-4 px-4 pt-3.5 pb-1.5"><h2 className="text-[.875rem] font-semibold text-muted">Key verses</h2>{keys(x).map(r => <VerseLine key={r.join()} r={r} />)}</section>}
+        {x.q.length > 0 && <section aria-label="Key verses" className="card mt-4 px-4 pt-3.5 pb-1.5 [&_.line-clamp-3]:line-clamp-none"><h2 className="text-[.875rem] font-semibold text-muted">Key verses</h2>{keys(x).map(r => <VerseLine key={r.join()} r={r} />)}</section>}
         {secs.map(s => <section key={s.k} aria-label={s.h} className="card mt-4 p-4"><h2 className="text-[.875rem] font-semibold text-muted">{s.h}</h2><div className="text-[.9375rem] leading-[1.6]">{s.ps.map((t, i) => <p key={i} className="mt-2"><Segs l={refs(t)} /></p>)}</div>{s.more && <button type="button" className="btn mt-3 bg-chip" onClick={() => put({ more: { ...st.more, [s.k]: true } })}>Read more<span className="sr-only"> about {s.h.toLowerCase()}</span></button>}</section>)}
         <div className="mt-4">{x.p.slice(1).map(p => <Figure key={p[0]} p={p} name={x.t} />)}</div>
       </>}
-      {tab === 'verses' && <Steps id={`thing:${x.key}`} list={all} row={(r, i) => <li key={r.join()}>{all[i - 1]?.[0] !== r[0] && <H2>{BOOKS[r[0]][0]}</H2>}<VerseLine r={r} /></li>} />}
+      {tab === 'verses' && <Steps id={`thing:${x.key}`} list={all} row={(r, i) => <li key={r.join()}>{all[i - 1]?.[0] !== r[0] && <h2 className={`mb-1 text-[1.0625rem] font-semibold ${i ? 'mt-5' : 'mt-1'}`}>{BOOKS[r[0]][0]}</h2>}<VerseLine r={r} /></li>} />}
       {tab === 'words' && <>
         <p className="pb-2 text-[.9375rem] text-muted">The Hebrew, Aramaic and Greek words for it. Tap one to study it.</p>
         <ul>{x.w.map(([w, say, l, c, k], i) => {
-          const row = <><span lang={LANG[l][1]} dir={l === 'G' ? 'ltr' : 'rtl'} className="min-w-24 flex-none font-serif text-[1.3125rem]">{w}</span><span className="min-w-0 flex-1"><span className="block text-[1rem] font-semibold [overflow-wrap:anywhere]">{say || w}</span><span className="block text-[.84375rem] text-muted">{LANG[l][0]} · {c.toLocaleString('en-US')} {c === 1 ? 'verse' : 'verses'}{k && ` · ${num(k)}`}</span></span></>, cls = '-mx-2 flex min-h-14 w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2'
+          const row = <><span lang={LANG[l][1]} dir={l === 'G' ? 'ltr' : 'rtl'} className="min-w-[96px] flex-none text-left font-serif text-[1.3125rem]">{w}</span><span className="min-w-0 flex-1"><span className="block text-[1rem] font-semibold [overflow-wrap:anywhere]">{say || w}</span><span className="block text-[.84375rem] text-muted">{LANG[l][0]} · {c.toLocaleString('en-US')} {c === 1 ? 'verse' : 'verses'}{k && ` · ${num(k)}`}</span></span></>, cls = '-mx-2 flex min-h-14 w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2'
           return <li key={i}>{k ? <button type="button" className={cls} onClick={() => peek({ kind: 'word', id: k })}>{row}<span className="flex-none text-muted"><Icon n="next" size={18} /></span></button> : <div className={cls}>{row}</div>}</li>
         })}</ul>
       </>}

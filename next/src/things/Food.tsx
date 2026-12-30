@@ -45,7 +45,7 @@ function One({ m }: { m: Meal }) {
   return (
     <Page id={`meal:${m.id}`} title={m.t} back={() => back('library/food')}>
       <button type="button" onClick={() => read(m.r)} className="card block w-full px-4 py-3.5"><span className="mb-1 block text-[.84375rem] font-semibold text-ref">{bookName(at.b, ver)} {at.c}:{at.v}{at.z ? `–${at.z}` : ''}</span><span lang={LANG[ver] ?? 'en'} className="block font-serif text-[1rem] leading-[1.55]">{t ?? 'Loading…'}</span></button>
-      <dl className="mt-4 text-[.96875rem] leading-snug">{[['The Bible says', m.a], ['It doesn’t say', m.n]].map(([a, b]) => <div key={a} className="flex gap-3.5 py-2"><dt className="w-28 flex-none text-[.84375rem] leading-[1.6] font-semibold text-muted">{a}</dt><dd className="min-w-0 flex-1">{b}.</dd></div>)}</dl>
+      <dl className="mt-4 text-[.96875rem] leading-snug">{[['The Bible says', m.a], ['It doesn’t say', m.n]].map(([a, b]) => <div key={a} className="flex flex-wrap gap-x-3.5 py-2"><dt className="w-28 flex-none text-[.84375rem] leading-[1.6] font-semibold text-muted">{a}</dt><dd className="flex-1 basis-40 [overflow-wrap:anywhere]">{b}.</dd></div>)}</dl>
       <H2>Did you know?</H2><p className="text-[.9375rem] leading-[1.6]">{m.k}</p>
       {C && <section aria-label="Recipe" className="card mt-5 p-4 text-[.96875rem] leading-normal">
         <h2 className="font-serif text-[1.125rem] font-semibold">{C.t}</h2><p className="mt-0.5 text-[.875rem] text-muted">{C.n} · {C.m}</p>

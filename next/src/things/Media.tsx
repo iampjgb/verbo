@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { BOOKS } from '../lib/bible'
 import { push } from '../lib/nav'
 import { useStore } from '../lib/store'
@@ -10,7 +10,7 @@ import { retryEnts } from '../study/data'
 import { Fail } from '../study/parts'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
-import { FILES, show, useAll, type Cat } from './data'
+import { FILES, show, useAll, type Cat, type Item } from './data'
 import { day, film, nameOf, useMine, type Own } from './mine'
 import { Bar, H2, useNear } from './parts'
 import { Look } from './Look'
@@ -32,15 +32,20 @@ function List({ back }: { back: () => void }) {
 
 const tile = 'block aspect-square w-full overflow-hidden rounded-xl bg-chip'
 const Grid = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-3 gap-1.5 lg:grid-cols-5">{children}</ul>
+const Tile = memo(function Tile({ x, lost }: { x: Item; lost: () => void }) { // the browser's own waiting fetches far more than what is near
+  const [ref, near] = useNear<HTMLButtonElement>()
+  return <button ref={ref} type="button" aria-label={x.t + (x.r ? `, ${BOOKS[x.r[0]][0]} ${x.r[1]}` : '')} onClick={() => push(`library/media/${x.i}`)} className={tile}>{near && <img src={x.th} alt="" decoding="async" className="pic h-full w-full object-cover" onError={e => { e.currentTarget.style.visibility = 'hidden'; lost() }} />}</button>
+})
 function Pictures({ c, q: q0 }: { c: Cat | 'all'; q: string }) {
   const { all, bad } = useAll(), q = useDeferredValue(q0).trim().toLowerCase(), l = useMemo(() => all ? show(all, c, q) : [], [all, c, q]), [n, setN] = useKept(`md:n:${c}:${q}`, 60), [lost, setLost] = useState(false), [turn, setTurn] = useState(0)
+  const miss = useCallback(() => setLost(true), [])
   useEffect(() => { const f = () => { setLost(false); setTurn(t => t + 1) }; addEventListener('online', f); return () => removeEventListener('online', f) }, []) // pictures that couldn't be had are asked for again
   if (bad) return <Fail what="The pictures" go={retryEnts} />
   if (!all) return <Wait files={FILES} what="The list of pictures" />
   return <>
     <p role="status" className="pb-2 text-[.875rem] text-muted">{l.length.toLocaleString('en-US')} {l.length === 1 ? 'picture' : 'pictures'}</p>
     {lost && <p role="status" className="pb-2 text-[.875rem] text-muted">Some pictures need internet. The ones you have opened before still show.</p>}
-    <Grid key={turn}>{l.slice(0, n).map(x => <li key={x.i}><button type="button" aria-label={x.t + (x.r ? `, ${BOOKS[x.r[0]][0]} ${x.r[1]}` : '')} onClick={() => push(`library/media/${x.i}`)} className={tile}><img src={x.th} alt="" loading="lazy" decoding="async" className="pic h-full w-full object-cover" onError={e => { e.currentTarget.style.visibility = 'hidden'; setLost(true) }} /></button></li>)}</Grid>
+    <Grid key={turn}>{l.slice(0, n).map(x => <li key={x.i}><Tile x={x} lost={miss} /></li>)}</Grid>
     {l.length > n && <button type="button" className="btn mt-4 w-full bg-chip" onClick={() => setN(n + 90)}>Show more</button>}
     {!l.length && <p className="py-4 text-muted">No picture matches. Try a name, like Moses, or a book.</p>}
   </>

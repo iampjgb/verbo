@@ -38,26 +38,28 @@ export function Look({ i, go }: { i: number; go: Go }) {
           {to(x) && <button type="button" className="btn bg-chip" onClick={() => { if (x.thing) openThing(x.thing); else peek({ kind: x.c === 'p' ? 'person' : x.c === 'l' ? 'place' : 'event', id: x.id }) }}>{to(x)}</button>}
           <button type="button" className="btn bg-chip" onClick={() => void give(x)}>Share</button>
         </div>
-        <p className="mt-4 text-[.8125rem] leading-relaxed text-muted">{by(x)}{x.lic && <> <a className="underline underline-offset-2" href={licence(x.lic)} target="_blank" rel="noopener noreferrer">Licence</a></>}{x.pg && <> <a className="underline underline-offset-2" href={x.pg} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
+        <p className="mt-4 text-[.8125rem] leading-relaxed text-muted">{by(x)}{x.lic && <> <a className="underline underline-offset-2" href={licence(x.lic)} target="_blank" rel="noopener noreferrer">Licence</a></>}{x.pg && <>{x.lic ? ' · ' : ' '}<a className="underline underline-offset-2" href={x.pg} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
       </>}
     </Page>
   )
 }
 // the picture with its neighbours beside it, so a swipe shows the next one at once
 function Stage({ list, k, step }: { list: Item[]; k: number; step: (d: number) => void }) {
-  const [dx, setDx] = useState<number | null>(null), at = useRef<{ x: number; y: number; id: number; on: boolean; t: number } | null>(null), box = useRef<HTMLDivElement>(null)
+  const [dx, setDx] = useState<number | null>(null), [r, setR] = useState<Record<number, number>>({}), had = useRef(1.2), at = useRef<{ x: number; y: number; id: number; on: boolean; t: number } | null>(null), box = useRef<HTMLDivElement>(null)
   const end = (e: React.PointerEvent) => { const a = at.current; at.current = null; setDx(null); if (!a?.on || e.type === 'pointercancel') return; const d = e.clientX - a.x, w = box.current!.clientWidth; if (Math.abs(d) > w * .28 || (Math.abs(d) > 30 && Math.abs(d) / (performance.now() - a.t) > .35)) step(d < 0 ? 1 : -1) }
+  const size = useCallback((i: number, w: number, h: number) => { if (w && h) setR(r => ({ ...r, [i]: w / h })) }, []), form = r[list[k].i] ?? had.current
+  useEffect(() => { had.current = form }, [form])
   return (
-    <div ref={box} className="relative h-[min(54dvh,30rem)] touch-pan-y overflow-hidden rounded-[18px] bg-chip select-none"
+    <div ref={box} style={{ height: `min(58dvh, 40rem / ${form}, (100vw - 40px) / ${form})` }} className="relative touch-pan-y overflow-hidden rounded-[18px] bg-chip transition-[height] duration-240 ease-out select-none"
       onPointerDown={e => { if (e.isPrimary && e.button === 0) at.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, t: performance.now() } }}
       onPointerMove={e => { const a = at.current; if (!a || a.id !== e.pointerId) return; const d = e.clientX - a.x; if (!a.on) { if (Math.abs(d) < 8 || Math.abs(d) < Math.abs(e.clientY - a.y)) return; a.on = true; e.currentTarget.setPointerCapture(e.pointerId) } setDx(list[k + (d < 0 ? 1 : -1)] ? d : d / 4) }}
       onPointerUp={end} onPointerCancel={end}>
-      {[k - 1, k, k + 1].map(j => list[j] && <Shot key={list[j].i} x={list[j]} on={j === k} style={{ transform: `translateX(calc(${(j - k) * 104}% + ${dx ?? 0}px))`, transition: dx === null ? 'transform .24s cubic-bezier(.32,.72,0,1)' : 'none' }} />)}
+      {[k - 1, k, k + 1].map(j => list[j] && <Shot key={list[j].i} x={list[j]} size={size} on={j === k} style={{ transform: `translateX(calc(${(j - k) * 104}% + ${dx ?? 0}px))`, transition: dx === null ? 'transform .24s cubic-bezier(.32,.72,0,1)' : 'none' }} />)}
     </div>
   )
 }
-function Shot({ x, on, style }: { x: Item; on: boolean; style: React.CSSProperties }) {
+function Shot({ x, on, size, style }: { x: Item; on: boolean; size: (i: number, w: number, h: number) => void; style: React.CSSProperties }) {
   const [bad, setBad] = useState(false)
   useEffect(() => { const f = () => setBad(false); addEventListener('online', f); return () => removeEventListener('online', f) }, [])
-  return <div aria-hidden={!on} className="absolute inset-0 flex items-center justify-center" style={style}>{bad ? <p className="p-6 text-center text-[.9375rem] text-muted">This picture needs internet.</p> : <img src={x.src} alt={x.t} draggable={false} decoding="async" onError={() => setBad(true)} className="pic h-full w-full object-contain" />}</div>
+  return <div aria-hidden={!on} className="absolute inset-0 flex items-center justify-center" style={style}>{bad ? <p className="p-6 text-center text-[.9375rem] text-muted">This picture needs internet.</p> : <img src={x.src} alt={x.t} draggable={false} decoding="async" onLoad={e => size(x.i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} onError={() => setBad(true)} className="pic h-full w-full object-contain" />}</div>
 }

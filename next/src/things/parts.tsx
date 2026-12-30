@@ -35,4 +35,4 @@ export function Figure({ p, name }: { p: Pic; name: string }) { // a picture tha
 export function Bar<T extends string>({ list, now, on, name }: { list: [T, string][]; now: T; on: (k: T) => void; name: string }) {
   return <div role="group" aria-label={name} className="flex flex-wrap rounded-[26px] bg-chip p-1">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={now === k} onClick={() => on(k)} className={`min-h-11 flex-1 rounded-full px-1.5 text-center text-[.875rem] font-semibold whitespace-nowrap ${now === k ? 'bg-surface shadow-1' : 'text-ink2'}`}>{t}</button>)}</div>
 }
-export const H2 = ({ children }: { children: ReactNode }) => <h2 className="mt-5 mb-1.5 text-[.875rem] font-semibold text-muted">{children}</h2>
+export const H2 = ({ children }: { children: ReactNode }) => <h2 className="mt-4 mb-1.5 text-[.875rem] font-semibold text-muted">{children}</h2>
