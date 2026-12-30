@@ -1,5 +1,5 @@
 """Memorize in the trial, beside the real live app.  VERBO_TEST_ENGINE=webkit for Safari's engine.
-PART=rules (the schedule, the reading of references, hidden words, names and quiz questions, compared with the live app's own functions), use (the pages) or axe runs only that part. SEED= repeats a run."""
+PART=rules (the schedule, the reading of references, hidden words, names and quiz questions, compared with the live app's own functions), use (the pages), sound or axe runs only that part. SEED= repeats a run."""
 import json, os, random, re, subprocess, sys, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
@@ -213,11 +213,12 @@ def use(b):
     now = {x['id']: x for x in saved(g)}; moved = [i for i in now if now[i]['due'] != T[i]['due']]; assert all(now[i]['due'] == day(1) and {**now[i], 'due': 0} == {**T[i], 'due': 0} for i in moved) and all(now[i]['due'] <= day(1) or i not in moved for i in now)
     btn(g, re.compile('^Practice (it|them)$')).click(); btn(g, 'Check myself').wait_for(); btn(g, 'Back').click(); title(g, 'Memory verses'); c.close(); c, g = trial(b, [verse(0, 'John', 11, 35, 0, 0)]); g.route('**/data/bsb/*', lambda r: r.abort()); btn(g, 'Verse quiz').click(); g.get_by_text('Which verse is this?').wait_for(); c.close(); print('ok quiz', flush=True)
 
+def sounds(b):
     # --- the phone's voice: once, three times, on and on, slower, another voice, no voice, a voice that doesn't start
-    c, g = trial(b, MINE() + [verse(9, 'John', 3, 16, 0, 5, ver='ASD', tx='Sapagkat gayon na lamang')]); said = lambda: g.evaluate('window.__said'); btn(g, re.compile(r'^John 3:16\. New')).click(); g.get_by_text('Samantha, on this phone').wait_for(); btn(g, 'Listen to John 3:16').click(); btn(g, 'Listen to John 3:16').wait_for(); g.wait_for_timeout(700); assert said() == [{'t': bsb('John', 3, 16), 'r': 1, 'v': 'Samantha', 'l': 'en-US'}], said()
+    c, g = trial(b, MINE() + [verse(9, 'John', 3, 16, 0, 5, ver='ASD', tx='Sapagkat gayon na lamang')]); said = lambda: g.evaluate('window.__said'); btn(g, re.compile(r'^John 3:16\. New')).click(); g.get_by_text('Daniel Enhanced, on this phone').wait_for(); btn(g, 'Listen to John 3:16').click(); btn(g, 'Listen to John 3:16').wait_for(); g.wait_for_timeout(700); assert said() == [{'t': bsb('John', 3, 16), 'r': 1, 'v': 'Daniel (Enhanced)', 'l': 'en-GB'}], said()
     btn(g, 'Play once, change').click(); btn(g, 'Speed 1, change').click(); g.evaluate('() => { window.__said = []; }'); btn(g, 'Listen to John 3:16').click(); g.get_by_text('Time 2 of 3').wait_for(); btn(g, 'Listen to John 3:16').wait_for(); g.wait_for_timeout(700); assert [x['r'] for x in said()] == [.8] * 3, said()
     btn(g, 'Play 3 times, change').click(); g.evaluate('() => { window.__said = []; }'); btn(g, 'Listen to John 3:16').click(); g.get_by_text('Repeating').wait_for(); g.wait_for_function('window.__said.length > 3'); btn(g, 'Back').click(); title(g, 'Memory verses'); n = len(said()); g.wait_for_timeout(900); assert len(said()) == n and not g.evaluate('speechSynthesis.speaking'), 'leaving stops it'
-    btn(g, re.compile(r'^John 3:16\. New')).click(); btn(g, re.compile('^Voice: Samantha')).click(); D = g.locator('dialog'); D.get_by_text('Voices on this phone').wait_for(); assert not D.get_by_text('Zarvox').count() and not D.get_by_text('Hays').count(), 'no recordings yet, and none promised'; btn(g, 'Show all voices').click(); D.get_by_text('Zarvox').wait_for(); g.evaluate('() => { window.__said = []; }'); btn(g, re.compile('^Daniel Enhanced')).click(); g.wait_for_timeout(900); assert [x['v'] for x in said()] == ['Daniel (Enhanced)'], said(); shut(g); g.reload(); g.get_by_text('Daniel Enhanced, on this phone').wait_for(); btn(g, 'Speed 0.8, change').wait_for(); btn(g, 'Play on repeat, change').wait_for()
+    btn(g, re.compile(r'^John 3:16\. New')).click(); btn(g, re.compile('^Voice: Daniel')).click(); D = g.locator('dialog'); D.get_by_text('Voices on this phone').wait_for(); assert not D.get_by_text('Zarvox').count() and not D.get_by_text('Hays').count(), 'no recordings yet, and none promised'; btn(g, 'Show all voices').click(); D.get_by_text('Zarvox').wait_for(); g.evaluate('() => { window.__said = []; }'); btn(g, re.compile('^Samantha')).click(); g.wait_for_timeout(900); assert [x['v'] for x in said()] == ['Samantha'], said(); shut(g); g.reload(); g.get_by_text('Samantha, on this phone').wait_for(); btn(g, 'Speed 0.8, change').wait_for(); btn(g, 'Play on repeat, change').wait_for()
     g.evaluate('() => { window.__mute = 1; }'); btn(g, 'Listen to John 3:16').click(); toast(g, 'Your phone’s voice did not start. Tap Listen again.'); btn(g, 'Listen to John 3:16').wait_for(); g.evaluate('() => { window.__mute = 0; }')
     btn(g, 'Back').click(); btn(g, re.compile('^Juan 3:16 ASD')).click(); g.get_by_text('No Filipino voice yet').wait_for(); btn(g, 'Listen to Juan 3:16').click(); toast(g, 'This phone has no Filipino voice. Add one'); btn(g, 'Back').click(); print('ok the phone’s voice', flush=True)
 
@@ -261,7 +262,7 @@ def axe(b): # --- accessibility and room, light and dark, a small phone with lar
 
 with sync_playwright() as pw:
     b = launch(pw)
-    for k, f in (('rules', rules), ('use', use), ('axe', axe)):
+    for k, f in (('rules', rules), ('use', use), ('sound', sounds), ('axe', axe)):
         if PART in ('', k): f(b)
     left = [e for e in page_errors if not noise(e)]; assert not left, left[:3]; assert not csp_hits, csp_hits[:4]
 print('ALL OK', flush=True); os._exit(0)

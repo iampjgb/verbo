@@ -27,7 +27,7 @@ function Review() {
 const START: Span[] = ([['Psalms', 119, 11, 11], ['John', 3, 16, 16], ['Philippians', 4, 6, 6], ['Proverbs', 3, 5, 6], ['Romans', 8, 28, 28]] as const).map(([b, c, v, v2]) => ({ b, c, v, v2 }))
 function List({ back }: { back: () => void }) {
   const l = useVerses(), { ver } = useStore('prefs'), [adding, setAdding] = useState(false), [busy, setBusy] = useState(false)
-  const due = dueToday(l), rest = l.filter(x => !due.includes(x)).sort(soonest), n = due.length, t = iso(), next = rest.find(x => x.due > t), late = (x: Verse) => x.due <= t ? 'Tomorrow' : when(inDays(x.due))
+  const due = dueToday(l), rest = l.filter(x => !due.includes(x)).sort(soonest), n = due.length, t = iso(), next = rest.some(x => x.due <= t) ? undefined : rest[0], late = (x: Verse) => x.due <= t ? 'Tomorrow' : when(inDays(x.due))
   const coming = rest.filter(x => steps(x) < 6), known = rest.filter(x => steps(x) >= 6)
   // a page left open over midnight shows the new day
   const [, wake] = useState(0); useEffect(() => { const f = () => { if (!document.hidden) wake(Date.now()) }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [])
