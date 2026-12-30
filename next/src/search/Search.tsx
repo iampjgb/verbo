@@ -145,7 +145,7 @@ function GoTo({ refs, ver, go }: { refs: Ref[]; ver: string; go: Go }) {
 }
 
 const OpenRow = ({ children, go }: { children: ReactNode; go: () => void }) => <button type="button" onClick={go} className="flex min-h-12 w-full flex-col items-start gap-0.5 py-2.5">{children}</button>
-const TAG: Record<string, string> = { p: 'Person', l: 'Place', e: 'Event', t: 'Topic', w: 'Word', h: '', n: 'Note', dv: 'Devotion' }
+const TAG: Record<string, string> = { p: 'Person', l: 'Place', m: 'Map', e: 'Event', t: 'Topic', w: 'Word', h: '', n: 'Note', dv: 'Devotion' }
 
 const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open, to, search, menu }: { A: Answer; scope: Scope; done: boolean; slow: boolean; sort: string; isRef: boolean; open: OpenIt; to: (k: Scope) => void; search: (t: string) => void; menu: (m: Menu) => void }) {
   const q = A.q.trim(), all = scope === 'all', B = A.best, seen = A.groups.filter(g => g.n && (all || g.k === scope)), first = B?.kind === 'ent' && /^fp/.test(B.id), offBible = A.off && A.pct < 100

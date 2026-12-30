@@ -1,4 +1,5 @@
 import { BOOKS, LANG, VERSIONS, bookName, headFile, refKey, verName, type Heads } from '../lib/bible'
+import type { Atlas } from '../maps/atlas'
 import { X, again, failed, missed, start } from './files'
 import lists from './lists.json'
 import { TOPICS, ent, ents, profs, span, tagOf, topicIx, topicKind, topicOf, whoOf, year, type Ent } from './people'
@@ -86,6 +87,15 @@ async function run(q: string, whole: boolean, exact: boolean, a: Ask, vers: stri
       if (i < 60) L[f.k].push({ id: f.id, name: f.name + (f.alt && f.alt !== f.name ? ` (${f.alt})` : ''), tag: KIND[f.k], sub: sub || KIND[f.k], ic: f.k, at: atOf(f) })
     })
     put('people', 'People', L.p, n.p); put('places', 'Places', L.l, n.l); put('events', 'Events', L.e, n.e)
+  }
+
+  // maps and journeys of the Atlas: by title or reference, then by a stop
+  const AT = !exact && q.length >= 3 ? X<Atlas>('map/atlas2.json') : null
+  if (AT) {
+    const l: [number, Row][] = [], add = (id: string, name: string, tag: string, r: string, more: string, stops: () => string) => { const t = `${name} ${r}`.toLowerCase().includes(q); if (t || stops().toLowerCase().includes(q)) l.push([t ? 0 : 1, { id: 'm' + id, name, tag, sub: `${r} · ${more}`, ic: 'm', at: { kind: 'map', id } }]) }
+    for (const m of AT.maps) add(m.id, m.t, 'Map', m.r, m.y + (m.nonum ? '' : ` · ${m.stops.length} stops`), () => m.stops.map(x => x.n || (x.k != null ? ent('fl' + x.k)?.name : '') || '').join(' | '))
+    for (const j of AT.jy) add(j.id, j.t, 'Journey', j.r, s(j.steps.length, 'step'), () => `${AT.jg.find(x => x[0] === j.j)?.[1] ?? ''} ${j.a} ${j.steps.map(x => x.b).join(' ')}`)
+    put('maps', 'Maps and journeys', l.sort((x, y) => x[0] - y[0]).map(x => x[1]))
   }
 
   // Nave's topics. An empty entry like "Anxiety, see Care" shows the topic it points to
@@ -222,8 +232,8 @@ function suggest(ql: string, q: string, a: Ask, R: Res, A: Answer): Sug[] {
   return [...out.slice(0, any ? 18 : 6), { t: 'row', seg: [[any ? `See all results for “${q.trim()}”` : `See all ${nm} for “${q.trim()}”`, 0]], sub: any ? what || 'Verses, words, notes and more' : `Showing ${nm} only · tap All to see everything`, ic: 's' }]
 }
 
-const LAB: [RegExp, string][] = [[/en-index|names-tl/, ''], [/topics/, 'Topics'], [/prof\.json/, 'The timeline'], [/heads/, 'Headings'], [/fact|who|people2|places/, 'People and places'], [/conc|lex/, 'Original words']]
-const ORDER: Scope[] = ['tl', 'bible', 'people', 'places', 'events', 'topics', 'ow', 'heads', 'notes', 'hls']
+const LAB: [RegExp, string][] = [[/en-index|names-tl/, ''], [/topics/, 'Topics'], [/atlas/, 'Maps'], [/prof\.json/, 'The timeline'], [/heads/, 'Headings'], [/fact|who|people2|places/, 'People and places'], [/conc|lex/, 'Original words']]
+const ORDER: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'events', 'topics', 'ow', 'heads', 'notes', 'hls']
 
 async function go(a: Ask) {
   const old = () => cur !== a, q0 = a.q.toLowerCase(), m = q0.match(/^["\u201C\u201D](.+?)["\u201C\u201D]?$/), exact = !!m, ql = m ? m[1].trim() : q0.trim()

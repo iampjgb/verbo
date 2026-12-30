@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import app from '../gen/app.json'
 import { BOOKS, LANG, bookName, gap, headFile, quote, refKey, textFile, xrefFile, type Heads, type Text, type Xref } from '../lib/bible'
 import { isBad, retry as again, useData } from '../lib/data'
@@ -14,6 +14,7 @@ import { namesIn } from './text'
 import { about, short, topicFile, topicsOf, why, type Index, type Names, type Sub } from './topics'
 import { letters, num } from './words'
 
+const ChapterMap = lazy(() => import('../maps/Chapter'))
 type VT = 'words' | 'refs' | 'comm' | 'notes' | 'people' | 'places' | 'events' | 'topics'
 type CT = 'outline' | 'notes' | 'people' | 'places' | 'events' | 'topics'
 const HL = ['gold', 'green', 'blue', 'pink', 'purple']
@@ -66,7 +67,7 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
         {now === 'outline' && <Outline b={b} c={c} />}
         {now === 'notes' && <NotesTab l={notes} b={b} c={c} v={vv} />}
         {now === 'topics' && (tops && I ? <Topics key={vv} ids={tops} I={I} b={b} c={c} v={vv} E={E} /> : <Wait f={isBadF(`topics/v/${b}.json`)} what="The topics" />)}
-        {(now === 'people' || now === 'places' || now === 'events') && (bad ? <Fail what="People and places" go={retryEnts} /> : tags && E && V ? now === 'events' ? <Events ids={pick('e')} E={E} V={V} one={one} /> : <Named ids={pick(kn)} tags={tags} E={E} one={one} place={kn === 'l'} /> : <Msg>Loading…</Msg>)}
+        {(now === 'people' || now === 'places' || now === 'events') && (bad ? <Fail what="People and places" go={retryEnts} /> : tags && E && V ? now === 'events' ? <Events ids={pick('e')} E={E} V={V} one={one} /> : <>{kn === 'l' && <Suspense><ChapterMap b={b} c={c} v={vv} ids={pick('l').sort((x, y) => tags.get(x)![0] - tags.get(y)![0])} E={E} /></Suspense>}<Named ids={pick(kn)} tags={tags} E={E} one={one} place={kn === 'l'} /></> : <Msg>Loading…</Msg>)}
       </Body>
     </>
   )

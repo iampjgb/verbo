@@ -2,7 +2,7 @@ import type { At } from '../lib/nav'
 import type { Place } from '../lib/store'
 import type { Seg } from './text'
 
-export type Scope = 'all' | 'tl' | 'bible' | 'people' | 'places' | 'events' | 'topics' | 'ow' | 'heads' | 'notes' | 'hls'
+export type Scope = 'all' | 'tl' | 'bible' | 'people' | 'places' | 'events' | 'maps' | 'topics' | 'ow' | 'heads' | 'notes' | 'hls'
 export type Open = { at?: At; go?: Place; note?: string }
 export type Row = Open & { id: string; name: string; tag: string; sub: string; ic: string }
 export type Verse = { b: number; c: number; v: number; ref: string; seg: Seg[]; en?: string; enRef?: string }

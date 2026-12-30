@@ -16,10 +16,10 @@ const COMM = new Set(gen.comms.map(c => c.id)), BIBLE = new Set(VERSIONS.map(v =
 const ALL: Lib[] = [...(gen.lib as Lib[]).filter(l => BIBLE.has(l.id) || COMM.has(l.id) || PAGE[l.id]), ...PRE.map(p => ({ id: p.id, title: p.title, type: 'Classics', sub: `Classic · ${p.author}`, desc: p.desc, kw: p.author }))]
 const TOOLS: [string, string, string, string, string][] = [
   ['Bible dictionary', 'Three dictionaries, A to Z', 'dict', 'library/dict/ty', 'tyndale easton smith people places words'], ['Greek and Hebrew', 'Every word, with its meaning', 'aa', 'library/words', 'strongs strong’s lexicon dictionary aramaic'],
-  ['Topics', 'Nave’s, A to Z', 'tag', 'library/topics', 'naves topical people places'], ['About the books', 'Author, date and message', 'intro', 'library/intro', 'introduction introductions bible books'],
+  ['Topics', 'Nave’s, A to Z', 'tag', 'library/topics', 'naves topical people places'], ['Maps and journeys', '23 maps, 66 journeys', 'map', 'library/maps', 'atlas places routes paul exodus abraham'], ['About the books', 'Author, date and message', 'intro', 'library/intro', 'introduction introductions bible books'],
 ]
 // what the real Verbo has and the trial doesn't, so nobody looks for it in vain
-const NOT = [...(gen.lib as Lib[]).filter(l => !ALL.some(x => x.id === l.id)).map(l => l.title), 'People and places', 'Events', 'Maps and journeys', 'Things', 'Genealogy', 'Media', 'Concordance', 'Most used words', 'Study charts', 'Hebrew and Greek letters', 'Hebrew calendar', 'Food in the Bible', 'Bible trivia', 'Your own books and PDFs']
+const NOT = [...(gen.lib as Lib[]).filter(l => !ALL.some(x => x.id === l.id)).map(l => l.title), 'People and places', 'Events', 'Things', 'Genealogy', 'Media', 'Concordance', 'Most used words', 'Study charts', 'Hebrew and Greek letters', 'Hebrew calendar', 'Food in the Bible', 'Bible trivia', 'Your own books and PDFs']
 const KINDS = ['Bibles', 'Commentaries', 'Dictionaries', 'Classics'] as const
 type Filter = 'All' | 'Study tools' | typeof KINDS[number]
 const FILTERS: Filter[] = ['All', 'Study tools', ...KINDS]
