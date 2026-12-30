@@ -79,7 +79,9 @@ export function Seg2<T extends string>({ list, now, on, name }: { list: [T, stri
   return <div role="group" aria-label={name} className="inline-flex max-w-full flex-wrap rounded-[26px] bg-chip p-1">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={now === k} onClick={() => on(k)} className={`min-h-11 rounded-full px-4 text-center text-[.875rem] font-semibold ${now === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
 }
 export const Chip = ({ on, go, children, label }: { on?: boolean; go: () => void; children: ReactNode; label?: string }) => <button type="button" aria-label={label} aria-pressed={on} onClick={go} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] font-semibold ${on ? 'border-ink bg-ink text-bg' : 'border-control bg-surface'}`}>{children}</button>
-export const H = ({ children }: { children: ReactNode }) => <h3 className="mt-5 mb-1.5 text-[.875rem] font-semibold text-muted first:mt-2">{children}</h3>
+// a heading comes right under the name of what it is in: 3 in a drawer, whose name is an h2, and 2 on a page, whose name is the h1
+export const Level = createContext<2 | 3>(3)
+export function H({ children }: { children: ReactNode }) { const T = useContext(Level) === 2 ? 'h2' : 'h3'; return <T className="mt-5 mb-1.5 text-[.875rem] font-semibold text-muted first:mt-2">{children}</T> }
 export const Credit = ({ children }: { children: ReactNode }) => <p className="mt-5 text-[.75rem] leading-relaxed text-muted">{children}</p>
 export const Msg = ({ children }: { children: ReactNode }) => <p role="status" className="py-4 text-[.9375rem] text-muted">{children}</p>
 export function Fail({ what, go }: { what: string; go: () => void }) { return <div className="card my-3 p-4 text-[.9375rem]"><p>{what} couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={go}>Try again</button></div> }
@@ -122,8 +124,9 @@ export function Segs({ l }: { l: Seg[] }) {
 }
 export function Paras({ l, clamp, figs }: { l: Para[]; clamp?: boolean; figs?: ReactNode[] }) { // figs: pictures between the paragraphs, one after each; the last paragraph gets the rest
   if (figs?.length) { const T = l.filter(p => p.k !== 'h' && p.k !== 'h2'); return <>{l.map((p, i) => { const n = T.indexOf(p); return <Fragment key={i}><Paras l={[p]} />{n >= 0 && (n === T.length - 1 ? figs.slice(n) : figs.slice(n, n + 1))}</Fragment> })}</> }
+  const T = useContext(Level) === 2 ? 'h3' : 'h4'
   return <div className={`text-[.9375rem] leading-[1.6] ${clamp ? 'line-clamp-5' : ''}`}>{l.map((p, i) => p.k === 'h' || p.k === 'h2'
-    ? <h4 key={i} className={`mt-4 mb-1 font-semibold ${p.k === 'h' ? 'text-[1.0625rem]' : ''}`}><Segs l={p.segs} /></h4>
+    ? <T key={i} className={`mt-4 mb-1 font-semibold ${p.k === 'h' ? 'text-[1.0625rem]' : ''}`}><Segs l={p.segs} /></T>
     : <p key={i} className={`mb-2.5 ${p.k === 'li' || p.k === 'on' ? 'relative pl-5' : ''}`}>{p.k === 'li' && <span className="absolute left-0 text-muted" aria-hidden={!p.n}>{p.n ? `${p.n}.` : '•'}</span>}<Segs l={p.segs} /></p>)}</div>
 }
 // HTML of a commentary, already cleaned: verses and names in it open their drawer

@@ -8,7 +8,7 @@ import { artOf, bare, counter, licence, refOf, retryEnts, useEnts, useFile, year
 import { nearOf } from '../study/dict'
 import { familyOf } from '../study/family'
 import { Article, EntList, Summary } from '../study/Entity'
-import { Chip, Credit, Fail, H, Here, Img, Msg, VerseLine, VerseList, Wait, useArt } from '../study/parts'
+import { Chip, Credit, Fail, H, Here, Img, Level, Msg, VerseLine, VerseList, Wait, useArt } from '../study/parts'
 import { parse, setCounts } from '../study/text'
 import { topicFile, type Index, type Names as TopicNames, type Sub } from '../study/topics'
 import { Icon } from '../ui/Icon'
@@ -42,7 +42,7 @@ function Full({ E, f, tab: t0, back }: { E: Ents; f: Ent; tab?: string; back: ()
   // the address remembers the tab, so Back and a saved address return to it
   const pick = (k: Tab) => { set(k); history.replaceState(history.state, '', `#library/people/${f.id}${k === 'about' ? '' : '/' + k}`) }
   return (
-    <Here value={here}>
+    <Here value={here}><Level value={2}>
       <Page id={`who:${f.id}`} title={f.name} back={back}>
         {f.kind === 'place' ? f.who && <p className="px-1 pb-3 text-[1rem] leading-normal">{f.who}{f.ai && <Ai />}</p> : <Top E={E} f={f} all={all} />}
         <div role="group" aria-label="Sections" className="mt-4 mb-4 flex gap-1">{list.map(([k, t, n]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => pick(k)} className={`min-h-13 min-w-0 flex-1 rounded-2xl px-1 py-1.5 text-center ${k === now ? 'bg-tint font-semibold text-primary' : 'font-medium text-ink2'}`}><span className="block text-[.9375rem]">{t}</span>{n > 1 && <span className="block text-[.75rem] font-medium">{n.toLocaleString('en-US')}</span>}</button>)}</div>
@@ -53,7 +53,7 @@ function Full({ E, f, tab: t0, back }: { E: Ents; f: Ent; tab?: string; back: ()
         {now === 'places' && <EntList E={E} l={pls.map(i => 'fl' + i)} />}
         {now === 'verses' && <Verses E={E} f={f} all={all} vm={vm} />}
       </Page>
-    </Here>
+    </Level></Here>
   )
 }
 const Ai = () => <span className="ml-2 rounded-md bg-chip px-1.5 py-0.5 align-middle text-[.75rem] font-medium text-ink2">Made with AI</span>
@@ -180,12 +180,12 @@ function ByTopic({ E, f, I, N, T }: { E: Ents; f: Ent; I: Index; N?: TopicNames;
       {sees(g.see, `s${gi}:`)}
     </div>)}
     {T.others.length > 0 && <><h2 className="mt-5 mb-2 px-1 text-[1rem] font-semibold">Others named {bare(f.name)}</h2>
-      {(allO ? T.others : T.others.slice(0, 3)).map((o, i) => { const k = 'o' + i, on = !!open[k]; return <section key={k} className="card mb-3 px-4 py-1.5"><Fold t={o.t} s={o.s} on={on} flip={() => flip(k, on)} />{on && <>{rows(o.rows)}{sees(o.see, k + ':')}</>}</section> })}
+      {(allO ? T.others : T.others.slice(0, 3)).map((o, i) => { const k = 'o' + i, on = !!open[k]; return <section key={k} className="card mb-3 px-4 py-1.5"><Fold T="h3" t={o.t} s={o.s} on={on} flip={() => flip(k, on)} />{on && <>{rows(o.rows)}{sees(o.see, k + ':')}</>}</section> })}
       {!allO && T.others.length > 3 && <button type="button" className="btn w-full bg-chip" onClick={() => setAllO(true)}>+ {T.others.length - 3} more</button>}</>}
     {pick && <Refs p={pick} close={() => setPick(null)} />}
   </>
 }
-const Fold = ({ t, s, n, on, flip }: { t: string; s?: string; n?: number; on: boolean; flip: () => void }) => <h3><button type="button" aria-expanded={on} onClick={flip} className="flex min-h-12.5 w-full items-center gap-2.5 py-2"><span className="min-w-0 flex-1 text-[1.03rem] leading-snug font-semibold">{t}{s && <span className="block text-[.8125rem] font-normal text-muted">{s}</span>}</span>{!!n && <span className="text-[.875rem] text-muted">{n}</span>}<span className={`text-muted ${on ? '-rotate-90' : 'rotate-90'}`}><Icon n="next" size={16} /></span></button></h3>
+const Fold = ({ t, s, n, on, flip, T = 'h2' }: { t: string; s?: string; n?: number; on: boolean; flip: () => void; T?: 'h2' | 'h3' }) => <T><button type="button" aria-expanded={on} onClick={flip} className="flex min-h-12.5 w-full items-center gap-2.5 py-2"><span className="min-w-0 flex-1 text-[1.03rem] leading-snug font-semibold">{t}{s && <span className="block text-[.8125rem] font-normal text-muted">{s}</span>}</span>{!!n && <span className="text-[.875rem] text-muted">{n}</span>}<span className={`text-muted ${on ? '-rotate-90' : 'rotate-90'}`}><Icon n="next" size={16} /></span></button></T>
 function TopicRow({ r, go }: { r: Row; go: (p: Pick) => void }) {
   if ('note' in r) return <p className="py-2 text-[.875rem] font-medium text-muted">{r.note}</p>
   return <button type="button" aria-haspopup="dialog" onClick={() => go(r)} className="flex min-h-13 w-full items-center gap-3 py-2"><span className="min-w-0 flex-1"><b className="block text-[.96875rem] leading-snug font-medium">{r.t}</b><span className="mt-0.5 block text-[.84375rem] text-muted"><span className="font-medium text-ref">{refText(r.refs[0])}</span>{r.refs.length > 1 && ` + ${r.refs.length - 1} more`}</span></span><span className="text-muted"><Icon n="next" size={16} /></span></button>

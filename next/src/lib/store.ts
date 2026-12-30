@@ -70,5 +70,8 @@ export type Spot = { s: number; k: number; f: number; at: number; n: string; p?:
 type LibraryShape = { shelf: { places: Record<string, Spot>; list: boolean; title: boolean } }
 // one small choice of an area, kept as plain text under the trial's prefix: small('comm') reads it, small('comm', 'mh') saves it
 export function small(k: string, v?: string): string | null { try { if (v !== undefined) localStorage.setItem(PRE + k, v); return localStorage.getItem(PRE + k) } catch { return v ?? null } }
+// the same for what is kept as JSON: textOf(k) reads it, keepText(k, null) takes it away; false when it could not be saved
+export function textOf(k: string): string | null { try { return localStorage.getItem(PRE + k) } catch { return null } }
+export function keepText(k: string, v: string | null): boolean { try { if (v === null) localStorage.removeItem(PRE + k); else localStorage.setItem(PRE + k, v); return true } catch { return false } }
 // Memorize: the verses, in the same shape as the live app's own list, and how they are played
 type MemShape = { mem: { list: MemVerse[] }; memset: MemOpts }

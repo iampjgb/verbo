@@ -78,7 +78,7 @@ function Numbers({ now, max, on }: { now: string; max: number; on: (n: string) =
 // ---------- one English word: a drawer with the first verses, then the page
 function useWord(w: string) {
   const I = useFile<Index>(IX), file = enFile(w), F = useFile<EnFile>(file), vm = useFile<number[][]>(VM), L = useLex(), U = useMemo(() => F && vm ? usesOf(F, vm, w) : undefined, [F, vm, w])
-  return { I, L, U, n: I?.find(x => x[0] === w)?.[1] ?? 0, bad: [file, VM].filter(isBad), wait: !(F && vm) }
+  return { I, L, U, n: I?.find(x => x[0] === w)?.[1] ?? 0, bad: [file, VM].some(isBad) ? [file, VM, IX].filter(isBad) : [], wait: !(F && vm) }
 }
 const TOO = 'This word is too common to list every verse, as in a printed concordance.'
 const Bad = ({ files }: { files: string[] }) => <div role="alert" className="card my-4 p-4 text-[.9375rem]"><p>This part of the concordance couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => files.forEach(retry)}>Try again</button></div>

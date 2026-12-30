@@ -44,8 +44,8 @@ jobs:
       - run: npm ci && npm run build
         working-directory: next
       - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
-      # books.py makes its own pictures and PDFs to add as books
-      - if: matrix.part == 'books'
+      # books.py makes its own pictures and PDFs to add as books, things.py its own photos for notes
+      - if: matrix.part == 'books' || matrix.part == 'things'
         run: python3 -m pip install pillow reportlab python-docx
       - run: ${{ matrix.run }}
         env:
