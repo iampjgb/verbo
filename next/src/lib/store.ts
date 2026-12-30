@@ -9,13 +9,14 @@ export type Theme = 'eink' | 'paper' | 'white' | 'dark'
 export type Prefs = { theme: Theme; fs: number; font: string; nums: boolean; letters: boolean; red: boolean; ver: string; ts: number }
 export type Place = { b: number; c: number; v: number }
 export type Plan = { id: string; start: string; read: Record<string, string> } | null
-type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plan: Plan }
+type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plan: Plan } & LibraryShape
 
 const first: Shape = {
   prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1 },
   place: { b: 42, c: 1, v: 1 },
   hl: {},
   plan: null,
+  shelf: { places: {}, list: false, title: false }, // the Library: see LibraryShape
 }
 const cache: Partial<Shape> = {}
 const subs = new Set<() => void>()
@@ -56,3 +57,7 @@ export async function eraseTrial() {
   const here = new URL('./', location.href).href
   if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === here) await r.unregister()
 }
+
+// The Library: how its page is shown, and the place in each book. s: section, k: paragraph of it, f: how far into the paragraph, at: when, n: the section's name
+export type Spot = { s: number; k: number; f: number; at: number; n: string; p?: number }
+type LibraryShape = { shelf: { places: Record<string, Spot>; list: boolean; title: boolean } }

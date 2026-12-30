@@ -1,0 +1,64 @@
+/* the text of a book, a commentary or an article; the live app's .uhtml and .rdp */
+.book { overflow-wrap: anywhere }
+.book > :first-child { margin-top: 0 }
+.book p { margin: 0 0 .9em }
+.book h1, .book h2 { font: 600 1.45em/1.25 Literata, Georgia, serif; margin: .4em 0 .5em }
+.book h3 { font: 600 1.15em/1.35 Literata, Georgia, serif; margin: 1.3em 0 .5em }
+.book h3.cvh { font: 600 .875rem/1.5 Inter, sans-serif; color: var(--ink); margin: 1.8em 0 .4em }
+.book h2 + h3.cvh { margin-top: .6em }
+.book .cvh span { color: var(--muted); font-weight: 500 }
+.book .cvh span::before { content: ' · ' }
+.book h4, .book h5, .book h6 { font-size: 1em; font-weight: 600; line-height: 1.45; margin: 1.1em 0 .4em }
+.book ul, .book ol { margin: 0 0 .9em; padding-left: 1.4em }
+.book ul { list-style: disc }
+.book ol { list-style: decimal }
+.book ol[type=a] { list-style: lower-alpha } .book ol[type=A] { list-style: upper-alpha } .book ol[type=i] { list-style: lower-roman } .book ol[type=I] { list-style: upper-roman }
+.book li { margin: .25em 0 }
+.book blockquote { margin: 1em 0; padding: .7em 1em; border-radius: 12px; background: var(--chip) }
+.book blockquote > :last-child { margin-bottom: 0 }
+.book em, .book i, .book cite { font-style: italic }
+.book strong, .book b { font-weight: 600 }
+.book sup { font-size: .68em; line-height: 0; vertical-align: super }
+.book sub { font-size: .68em; line-height: 0; vertical-align: sub }
+.book small { font-size: max(11px, .85em) }
+.book pre { white-space: pre-wrap; font-size: .85em; margin: 0 0 1em }
+.book hr { width: 30%; margin: 1.6em auto; border: 0; height: 3px; border-radius: 2px; background: var(--line) }
+.book dt { font-weight: 600 } .book dd { margin: 0 0 .7em 1.2em }
+.book img { display: block; max-width: 100%; height: auto; margin: 1em auto; border-radius: 8px }
+html[data-theme=eink] .book img { filter: grayscale(1) contrast(.94) }
+.book figure { margin: 1em 0 } .book figcaption { font: .8125rem/1.45 Inter, sans-serif; color: var(--muted); text-align: center }
+.book .usc { font-variant-caps: small-caps }
+.book .uctr { text-align: center } .book .urgt { text-align: right }
+.book .pnw { background: var(--chip); border-radius: 14px; padding: 12px 14px; margin: .7em 0 }
+.book .uref, .book .ulink { position: relative; color: var(--ref); text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer }
+.book .uext { color: var(--ref); text-decoration: underline; text-underline-offset: 3px }
+.book .ufn { position: relative; padding: 4px 5px; margin: -4px -2px; font: 600 1em Inter, sans-serif; color: var(--primary); cursor: pointer }
+.book .ufn::after { content: ''; position: absolute; width: 40px; height: 40px; left: 50%; top: 50%; transform: translate(-50%, -50%) }
+.book .utbl { margin: 1em 0 }
+.book .utw { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--line); border-radius: 12px }
+.book table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: .9em; line-height: 1.45 }
+.book td, .book th { min-width: 96px; max-width: 240px; padding: 10px 12px; text-align: left; vertical-align: top }
+.book.wide td, .book.wide th { min-width: 110px; max-width: 320px }
+.book tr:nth-child(even) { background: color-mix(in srgb, var(--ink) 4%, transparent) }
+.book .utb { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 500 .8125rem Inter, sans-serif; color: var(--muted) }
+.book .utb button { min-height: 44px; padding: 0 12px; font-weight: 600; color: var(--ink) }
+.book.note { font: 1rem/1.6 Literata, Georgia, serif }
+
+/* articles: one reading style, 15px and 1.6 */
+.art { font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere }
+.art p { margin: 0 0 11px }
+.art h2 { margin: 18px 0 7px; font: 600 1.0625rem/1.3 Literata, Georgia, serif }
+.art h3 { margin: 16px 0 6px; font: 600 .9375rem/1.4 Inter, sans-serif }
+.art .li { position: relative; padding-left: 16px }
+.art .li::before { content: ''; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted) }
+.art .lk { display: inline; color: var(--ref); text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer }
+.art .lk.en { color: var(--ink); text-decoration-style: dashed }
+.art .tag { display: inline-block; padding: 0 8px; margin: 0 1px; border-radius: 999px; background: var(--chip); font-size: max(11px, .78rem); font-weight: 500; line-height: 21px; vertical-align: 1px; white-space: nowrap }
+
+/* covers */
+.cov { display: block; position: relative; aspect-ratio: 2 / 3; border-radius: 3px 8px 8px 3px; overflow: hidden; box-shadow: 0 10px 20px -6px rgba(0, 0, 0, .45), 0 2px 4px rgba(0, 0, 0, .25) }
+.cov .l { position: absolute; top: 8%; left: 0; right: 0; text-align: center; color: #E9CF86; font: 600 11px Inter, sans-serif; letter-spacing: .06em }
+.cov .t { position: absolute; left: 11%; right: 11%; bottom: 11%; text-align: center; color: #F7EFD9; font: 700 15px/1.15 Georgia, 'Times New Roman', serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .45) }
+.cov .s { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .4), rgba(255, 255, 255, .18) 3px, rgba(0, 0, 0, 0) 7px), linear-gradient(105deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 18%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .2)) }
+.shelf .cov .t { font-size: 11px } .shelf .cov .l { font-size: 0 }
+.row0 { scrollbar-width: none } .row0::-webkit-scrollbar { display: none }

@@ -32,7 +32,7 @@ export function App({ dress }: { dress: () => void }) {
   return (
     <div className="relative flex h-full flex-col lg:flex-row-reverse">
       <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}>{tab === 3 ? <Search go={go} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => open(1)} about={() => setAbout(true)} />}</Suspense></main>
-      <nav aria-label="Main" className={`relative z-30 flex-none ${id && tab === 4 ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
+      <nav aria-label="Main" className={`relative z-30 flex-none ${(id && tab === 4) || (tab === 2 && path.startsWith('library/')) ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
         {TABS.map(([t, ic], i) => (
           <button key={t} type="button" aria-label={t} aria-current={i === tab ? 'page' : undefined} onClick={() => open(i)}
             className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[.75rem] lg:flex-none ${i === tab ? 'font-semibold text-primary' : 'font-medium text-muted'}`}>
