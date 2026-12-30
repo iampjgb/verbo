@@ -152,15 +152,15 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
     const r = recRef.current; if (!r) return
     if (sTo && i0 >= 0) { if (!m.trim()) { put1(i0, r.ink[i0].filter(z => z.i !== sTo.i)); setSel(null) } else put1(i0, r.ink[i0].map(z => z.i === sTo.i ? { ...z, m: m.slice(0, 4000), w } : z)); return }
     if (!m.trim()) return
-    const q = place0(150); addMark({ i: newId(), t: 'tx', c: 'ink', w, p: [Math.round(q.x), Math.round(q.y)], u: Math.max(20, Math.round(q.u)), m: m.slice(0, 4000) }, q.i)
+    const q = place0(150); addMark({ i: newId(), t: 'tx', c: 'ink', w, p: [Math.round(q.x), Math.round(q.y)], m: m.slice(0, 4000), u: Math.max(20, Math.round(q.u)) }, q.i)
   }
-  const addEmoji = (e: string) => { const w = 30, u = Math.round(w * 1.32), q = place0(u); addMark({ i: newId(), t: 'tx', e: 1, c: 'ink', w, p: [Math.round(q.x + Math.max(0, Math.min(q.u - u, q.u / 2 - u / 2))), Math.round(q.y)], u, m: e }, q.i) }
+  const addEmoji = (e: string) => { const w = 30, u = Math.round(w * 1.32), q = place0(u); addMark({ i: newId(), t: 'tx', c: 'ink', w, p: [Math.round(q.x + Math.max(0, Math.min(q.u - u, q.u / 2 - u / 2))), Math.round(q.y)], e: 1, m: e, u }, q.i) }
   const addFile = async (f: File, d: 'img' | 'aud' | 'doc', secs?: number) => {
     if (f.size > 40 * 1048576) { toast('This file is too big for the Margin Bible. Pick one under 40 MB.'); return }
     const id = fileId()
     try { await putFile(id, f) } catch { toast('Not saved. Your phone may be full.'); return }
     let ratio = 0; if (d === 'img') { try { const bm = await createImageBitmap(f); ratio = bm.height / bm.width; bm.close() } catch { ratio = .75 } }
-    const q = place0(d === 'img' ? 160 : 150), u = Math.max(20, Math.round(q.u)), s: Mark = { i: newId(), t: 'md', c: 'ink', w: 1, d, f: id, p: [Math.round(q.x), Math.round(q.y)], u, h: d === 'img' ? Math.max(1, Math.round(u * ratio)) : 44, m: (f.name || (d === 'aud' ? 'Voice note' : 'File')).slice(0, 200) }
+    const q = place0(d === 'img' ? 160 : 150), u = Math.max(20, Math.round(q.u)), s: Mark = { i: newId(), t: 'md', c: 'ink', w: 1, p: [Math.round(q.x), Math.round(q.y)], d, f: id, u, h: d === 'img' ? Math.max(1, Math.round(u * ratio)) : 44, m: (f.name || (d === 'aud' ? 'Voice note' : 'File')).slice(0, 200) }
     if (secs != null) s.l = Math.round(secs)
     addMark(s, q.i)
   }

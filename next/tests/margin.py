@@ -128,7 +128,7 @@ with sync_playwright() as pw:
     tool(g, 'Pen'); bs = g.locator('section[data-page]').nth(1).bounding_box(); drag(g, bs['x'] + 60, bs['y'] + 200, bs['x'] + 200, bs['y'] + 210); r = saved(g, K); assert len(r['ink'][1]) == 1
     rec = r # the live app takes this record: shapes, a typed note, an emoji, a picture and a blank page
     lc, lg, _ = live_page(b, {'side': 'right', 'set': 1}, 'John', 4)
-    ok = lg.evaluate("r => { const c = __vbApp._mb.fns().check(r); return !!c && JSON.stringify(c.ink) === JSON.stringify(r.ink) && JSON.stringify(c.bl) === JSON.stringify(r.bl) }", rec); assert ok, 'the live app reads the record differently'
+    ok = lg.evaluate("r => { const z = v => Array.isArray(v) ? v.map(z) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, z(v[k])])) : v, j = v => JSON.stringify(z(v)), c = __vbApp._mb.fns().check(r); return !!c && j(c.ink) === j(r.ink) && j(c.bl) === j(r.bl) }", rec); assert ok, 'the live app reads the record differently'
     lc.close()
     g.get_by_role('button', name='Remove this blank page').click(); g.wait_for_function(f"() => document.querySelectorAll('section[data-page]').length === {n0}")
     r = saved(g, K); assert len(r['lines']) == n0 and not any(r['bl']), r['bl']
