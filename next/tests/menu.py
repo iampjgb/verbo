@@ -90,7 +90,7 @@ def notice(b, theme, size, ts, k): # the update notice above the tabs, and over 
         for g in (A, B): g.wait_for_function('navigator.serviceWorker.controller'); quiet(g)
         PLACE[0] = 'trial-99-test'
         for g in (A, B): row(g, 'About and sources'); tap(g, '^Check for updates'); g.get_by_text('A new version is ready.').first.wait_for(timeout=30000); settle(g); g.clock.run_for(6000)
-        for at in ('page', 'home'):
+        for at in ('page', 'home')[:1 if theme == 'side' else 2]: # on a phone on its side the live app has its tabs on the left; the trial still has them below, and the notice stays above them
             for g in (A, B):
                 if at == 'page': tap(g, '^Privacy')
                 else: g.go_back(); settle(g); g.go_back(); settle(g); g.go_back(); settle(g)
