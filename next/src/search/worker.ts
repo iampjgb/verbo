@@ -11,7 +11,7 @@ import { dict, dictAgain, dictBad, original, place, usesText, type Found } from 
 
 // The whole search, away from the page, so typing never waits for it. The same rules as xRunQ, xSearch and xSearchMore in the live app
 const say = (m: unknown) => (self as unknown as { postMessage(m: unknown): void }).postMessage(m)
-let mine: { notes: (MyNote & { low: string; says: string[] })[]; hl: Record<string, string> } = { notes: [], hl: {} }
+let mine: { notes: (MyNote & { low: string; says: string[] })[]; hl: Record<string, string>; bm: string[]; tags: Record<string, string[]>; names: Record<string, string>; list: string[] } = { notes: [], hl: {}, bm: [], tags: {}, names: {}, list: [] }
 let cur: Ask | null = null, extra = new Set<string>(), timer = 0, last = 0
 
 const bsb = (b: number, c: number, v: number) => text('BSB', b, c, v)
@@ -116,13 +116,16 @@ async function run(q: string, whole: boolean, exact: boolean, a: Ask, vers: stri
   const notes: Row[] = []
   for (const n of mine.notes) { const hw = n.says.find(x => x.toLowerCase().includes(q)); if (!hw && !n.low.includes(q)) continue; notes.push({ id: n.id, name: n.title || (n.dev ? 'Devotion' : 'Untitled note'), tag: '', sub: hw ? 'Handwriting: ' + hw.slice(0, 140) : (n.dev ? 'Devotion' : 'Note') + (n.ref ? ' · ' + n.ref : ''), ic: n.dev ? 'dv' : 'n', note: n.id }) }
   put('notes', 'Notes', notes)
-  const hls: Row[] = []
-  for (const r in mine.hl) {
-    const m = /^(.*\S)\s+(\d+):(\d+)$/.exec(r), b = m ? BOOKS.findIndex(x => x[0] === m[1]) : -1; if (!m || b < 0) continue
-    const t = text(a.ver, b, +m[2], +m[3]), c = (lists.colors as Record<string, string>)[mine.hl[r]] ?? ''
-    if (r.toLowerCase().includes(q) || t.toLowerCase().includes(q) || c.toLowerCase() === q) hls.push({ id: r, name: `${r} · ${c} highlight`, tag: '', sub: t.length > 120 ? t.slice(0, 118).replace(/\s+\S*$/, '') + '…' : t, ic: 'c:' + mine.hl[r], go: { b, c: +m[2], v: +m[3] } })
+  // highlights and bookmarks: by reference, by the words of the verse, by color, or by a tag
+  const names: Record<string, string> = Object.fromEntries([...mine.list.map(t => ['t:' + t.toLowerCase(), t]), ...Object.entries(mine.names).map(([c, n]) => ['c:' + c, n])])
+  const tagged = (r: string) => (mine.names[mine.hl[r]] ?? '').toLowerCase() === q || !!mine.tags[r]?.some(x => names[x]?.toLowerCase() === q)
+  const verse = (r: string, label: string, ic: string, extra = ''): Row[] => {
+    const m = /^(.*\S)\s+(\d+):(\d+)$/.exec(r), b = m ? BOOKS.findIndex(x => x[0] === m[1]) : -1; if (!m || b < 0) return []
+    const t = text(a.ver, b, +m[2], +m[3]); if (!r.toLowerCase().includes(q) && !t.toLowerCase().includes(q) && !(extra && extra.toLowerCase() === q) && !tagged(r)) return []
+    return [{ id: r, name: r + (label && ` · ${label}`), tag: '', sub: t.length > 120 ? t.slice(0, 118).replace(/\s+\S*$/, '') + '…' : t, ic, go: { b, c: +m[2], v: +m[3] } }]
   }
-  put('hls', 'Highlights', hls)
+  put('hls', 'Highlights', Object.entries(mine.hl).flatMap(([r, k]) => { const c = (lists.colors as Record<string, string>)[k] ?? '', n = mine.names[k]; return verse(r, `${n ? n + ' · ' : ''}${c} highlight`, 'c:' + k, c) }))
+  put('marks', 'Bookmarks', mine.bm.flatMap(r => verse(r, '', 'bm')))
   return R
 }
 
@@ -233,7 +236,7 @@ function suggest(ql: string, q: string, a: Ask, R: Res, A: Answer): Sug[] {
 }
 
 const LAB: [RegExp, string][] = [[/en-index|names-tl/, ''], [/topics/, 'Topics'], [/atlas/, 'Maps'], [/prof\.json/, 'The timeline'], [/heads/, 'Headings'], [/fact|who|people2|places/, 'People and places'], [/conc|lex/, 'Original words']]
-const ORDER: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'events', 'topics', 'ow', 'heads', 'notes', 'hls']
+const ORDER: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'events', 'topics', 'ow', 'heads', 'notes', 'hls', 'marks']
 
 async function go(a: Ask) {
   const old = () => cur !== a, q0 = a.q.toLowerCase(), m = q0.match(/^["\u201C\u201D](.+?)["\u201C\u201D]?$/), exact = !!m, ql = m ? m[1].trim() : q0.trim()
@@ -314,7 +317,7 @@ const later = () => { if (!timer) timer = self.setTimeout(ask, Math.max(30, last
 self.addEventListener('message', e => {
   const m = (e as MessageEvent<Said>).data
   if (m.t === 'init') start(m.v3, later)
-  else if (m.t === 'mine') { mine = { hl: m.hl, notes: m.notes.map(n => ({ ...n, low: n.text.toLowerCase(), says: words(n.html) })) }; if (cur) later() }
+  else if (m.t === 'mine') { mine = { hl: m.hl, bm: m.bm, tags: m.tags, names: m.names, list: m.list, notes: m.notes.map(n => ({ ...n, low: n.text.toLowerCase(), says: words(n.html) })) }; if (cur) later() }
   else if (m.t === 'from') { where = { b: m.b, c: m.c, ver: m.ver }; ideas() }
   else if (m.t === 'ask') { cur = m.ask; void go(cur) }
   else { again(); dictAgain(); ask() }

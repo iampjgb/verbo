@@ -6,6 +6,7 @@ import { isBad, retry, useData } from '../lib/data'
 import { useStore } from '../lib/store'
 import { About, Also, Names, Parallels, Pic, Picture, textIsIn, useQuiet, useExtras, useHeads, type Extra } from './extras'
 import { Safe } from './safe'
+import { Marked } from './mark'
 import { SPACE } from './view'
 
 // the live app's fonts, under its names
@@ -14,7 +15,7 @@ export const FONTS: Record<string, string> = { Literata: 'Literata,Georgia,serif
 // One chapter of the single reader. flash: a verse that was opened, marked until the next tap. glow: the verse where reading goes on. open: the chapter being read. names: false where the live app has no name links (Split).
 // The sizes are in px: the Bible text has a size of its own and doesn't follow the size of the app's text
 export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = false, names = true }: { names?: boolean; i: number; sel: number[] | null; flash: number; glow?: number; open?: boolean }) {
-  const { b, c } = CHAPTERS[i], p = useStore('prefs'), hl = useStore('hl'), file = textFile(p.ver, b), box = useRef<HTMLElement>(null), [pic, setPic] = useState<Extra['pic'] | null>(null)
+  const { b, c } = CHAPTERS[i], p = useStore('prefs'), hl = useStore('hl'), { bm } = useStore('marks'), file = textFile(p.ver, b), box = useRef<HTMLElement>(null), [pic, setPic] = useState<Extra['pic'] | null>(null)
   const A = useData<Text>(file)?.[c], X = useData<Xref>(p.letters ? xrefFile(b) : null), H = useHeads(i, p.ver), E = useExtras(i, p.ver, H.at)
   const says = useAudio(s => s.on && s.playing && s.b === b && s.c === c ? s.v : 0)
   const let_ = useMemo(() => letters(X, c, A?.length ?? 0), [X, A, c]), red = p.red ? RED[`${BOOKS[b][0]} ${c}`] ?? [] : []
@@ -39,6 +40,7 @@ export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = f
         <div id={`v${i}-${n}`} data-at data-v={n} data-quiet={quiet ? '' : undefined} className={`verse ${mark ? h ? 'flash own' : 'flash' : glow === n && !on ? 'glow' : ''}`} style={{ background: back, color: isRed ? h ? 'var(--redhl)' : 'var(--red)' : undefined }}>
           <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t">{p.nums && <span className="n">{num}</span>}{t || <span className="font-sans text-[.8em] text-muted">{gap(p.ver, A, k)}</span>}</span>
           {t && let_[n] && <span role="button" tabIndex={0} data-go={`${i}-${n}`} data-x="1" aria-label={`${let_[n]}, cross-references for ${bookName(b, p.ver)} ${c}:${n}`} className="x" style={quiet ? { color: 'inherit' } : undefined}><span aria-hidden="true">{'\u2060'}{let_[n]}</span></span>}
+          {bm[refKey(b, c, n)] && <Marked size={14} className="ml-[4px]" />}
         </div>
       </Fragment>
     )

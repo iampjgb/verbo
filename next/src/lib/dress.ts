@@ -11,5 +11,6 @@ export function dress() {
   const dim = dimNow(); h.toggleAttribute('data-dim', dim > 0); h.style.setProperty('--vdim', String(1 - dim))
   h.style.colorScheme = theme === 'dark' ? 'dark' : 'light'
   for (const k in T) h.style.setProperty('--' + k, T[k as keyof typeof T])
+  const hl = app.hl[theme === 'dark' ? 'dark' : 'light'] as Record<string, string>; for (const k in hl) h.style.setProperty('--hl-' + k, hl[k]) // the colors of highlights, for lists
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dim ? `rgb(${[1, 3, 5].map(i => Math.round(parseInt(T.bg.slice(i, i + 2), 16) * (1 - dim))).join(',')})` : T.bg)
 }

@@ -7,7 +7,8 @@ import type { Note } from '../notes/db'
 import { Icon } from '../ui/Icon'
 import type { Anchor, Jump } from './endless'
 import type { PaneProps, Sel } from './pane'
-import { DisplaySheet, LayoutSheet, LinksSheet, PassageSheet, VersionSheet, VerseBar } from './sheets'
+import { DisplaySheet, LayoutSheet, LinksSheet, PassageSheet, VersionSheet } from './sheets'
+import { VerseBar } from './VerseBar'
 import { Safe } from './safe'
 import Single from './Single'
 import { useView } from './view'
@@ -17,10 +18,10 @@ const Compare = lazy(() => import('./Compare')), Split = lazy(() => import('./Sp
 // The top bar, the bar of a picked verse and the sheets. The text itself is drawn by the layout
 export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; jump: Jump; go: Go }) {
   const prefs = useStore('prefs'), { layout, col2 } = useView()
-  const [cur, setCur] = useState(() => { const p = jump?.p ?? get('place'); return chapterAt(p.b, p.c) }), [sel, setSel] = useState<Sel>(null), [bars, setBars] = useState(true)
+  const [cur, setCur] = useState(() => { const p = jump?.p ?? get('place'); return chapterAt(p.b, p.c) }), [sel, setSel] = useState<Sel>(null), [bars, setBars] = useState(true), [covered, setCovered] = useState(false)
   const [sheet, setSheet] = useState<null | 'passage' | 'version' | 'options' | 'display' | { at: number; v: number }>(null)
   const top = useRef<(() => Anchor) | null>(null), mark = useCallback(() => top.current?.() ?? null, []), links = useCallback((at: number, v: number) => setSheet({ at, v }), [])
-  const pane: PaneProps = { jump, go, sel, setSel, bars, setBars, cur: setCur, top, links }, Pane = layout === 'compare' ? Compare : layout === 'split' ? Split : col2 ? Columns : Single
+  const pane: PaneProps = { jump, go, sel: covered ? null : sel, setSel, bars, setBars, cur: setCur, top, links }, Pane = layout === 'compare' ? Compare : layout === 'split' ? Split : col2 ? Columns : Single
   const { b, c } = CHAPTERS[cur]
   return (
     <div className="absolute inset-0 overflow-hidden">
@@ -33,7 +34,7 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
         <button type="button" className="icb active:opacity-70" aria-label="Reading options" aria-expanded={sheet === 'options'} onClick={() => { setSel(null); setSheet('options') }}><Icon n="options" /></button>
       </div>
       <Safe key={`${layout}${col2}`}><Suspense fallback={<p role="status" className="p-6 pt-20 text-muted">Opening…</p>}><Pane {...pane} /></Suspense></Safe>
-      {sel && <VerseBar sel={sel} note={note} onClose={() => setSel(null)} />}
+      {sel && <VerseBar key={sel[0]} sel={sel} setSel={setSel} note={note} covered={setCovered} />}
       {sheet === 'passage' && <PassageSheet at={{ b, c }} go={go} onClose={() => setSheet(null)} />}
       {sheet === 'version' && <VersionSheet onClose={() => setSheet(null)} />}
       {sheet === 'options' && <LayoutSheet display={() => setSheet('display')} onClose={() => setSheet(null)} />}

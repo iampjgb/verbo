@@ -24,13 +24,19 @@ export type Stx = { t: 'basic' | 'pro'; basic: Tier; pro: Tier }
 // Your details and the daily reminder (the menu), in the live app's own shape
 export type Me = { name?: string; verse?: string; ver?: string; [k: string]: unknown }
 export type Remind = { time?: string; read?: boolean; dev?: boolean; mem?: boolean; [k: string]: unknown }
-type Shape = { stx: Stx; disp: Disp; days: { list: string[] }; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape
+// what a person put on verses besides a highlight (hl), by the same keys ("John 3:16"). bm: bookmarks. tags: "t:journeys" is a tag, "c:gold" a color that has a name.
+// list: the tags without a color, as they were typed. names: the names of colors. fav: the colors in the verse menu, null while they are the usual five
+export type Marks = { bm: Record<string, true>; tags: Record<string, string[]>; list: string[]; names: Record<string, string>; fav: string[] | null }
+// Share verse: the background (s:sea is a scene, c:rose a color), the shape, the color of the words, the small mark in the corner
+export type ShareSet = { bg: string; shape: '1:1' | '4:5' | '9:16'; txt: 'auto' | 'light' | 'dark'; mark: boolean }
+type Shape = { marks: Marks; share: ShareSet; stx: Stx; disp: Disp; days: { list: string[] }; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape
 
 const first: Shape = {
   stx: { t: 'pro', basic: {}, pro: {} }, disp: { auto: false, day: '', night: 'dark', from: '18:00', to: '06:00', b: 100, dim: false }, days: { list: [] }, me: {}, remind: {},
   prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1, sp: 'comfortable', pics: true, pen: true, names: true, par: true, orig: 'both' },
   place: { b: 42, c: 1, v: 1 },
   hl: {},
+  marks: { bm: {}, tags: {}, list: [], names: {}, fav: null }, share: { bg: 's:sea', shape: '1:1', txt: 'auto', mark: true },
   plans: { list: [] },
   shelf: { places: {}, list: false, title: false }, // the Library: see LibraryShape
   search: { list: [] },

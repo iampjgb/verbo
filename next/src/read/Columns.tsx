@@ -6,6 +6,7 @@ import { useStore } from '../lib/store'
 import { COLUMN_FONTS, columnText } from './ColumnOptions'
 import './columns.css'
 import { AlsoLine, Names, type Extras, type Head } from './extras'
+import { Marked } from './mark'
 import { usePager, type Mark, type Shown } from './pager'
 import type { PaneProps } from './pane'
 import { useView } from './view'
@@ -42,7 +43,7 @@ export default function Columns(p: PaneProps) {
 }
 
 const Page = memo(function Page({ i, A, L, heads, extras, reds, sel, mark, said }: { i: number; A: string[]; L: number; heads: Record<number, Head>; extras: Extras['v']; reds: number[]; sel: number[] | null; mark: Mark | null; said: number }) {
-  const { b, c } = CHAPTERS[i], { ver, nums, theme } = useStore('prefs'), hl = useStore('hl'), po = POETRY.includes(b)
+  const { b, c } = CHAPTERS[i], { ver, nums, theme } = useStore('prefs'), hl = useStore('hl'), { bm } = useStore('marks'), po = POETRY.includes(b)
   const pal = app.hl[theme === 'dark' ? 'dark' : 'light'] as Record<string, string>
   return A.map((t, k) => {
     const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], { h: title, s: under } = heads[n] ?? {}, par = extras[n]?.par, quiet = !!h || said === n || on || reds.includes(n), opened = mark?.v === n && !on
@@ -57,6 +58,7 @@ const Page = memo(function Page({ i, A, L, heads, extras, reds, sel, mark, said 
         <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t cursor-pointer focus-visible:rounded-[3px] focus-visible:outline-2 focus-visible:outline-ref">
           {nums && n > 1 && <span className="mr-[.18em] align-[.45em] font-sans text-[.6em] leading-[0] font-semibold text-muted">{label(ver, A, k)}</span>}<span data-words className={t ? '' : 'font-sans text-[.8em] text-muted'}>{t || gap(ver, A, k)}</span>
         </span>
+        {bm[refKey(b, c, n)] && <Marked size={12} className="ml-[2px]" />}
       </div>,
     ]
   })
