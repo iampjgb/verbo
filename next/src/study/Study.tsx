@@ -9,7 +9,7 @@ import { clean } from '../notes/plain'
 import { Icon } from '../ui/Icon'
 import { copy, toast } from '../ui/toast'
 import { commFile, commsFor, entries, eventArt, named, onVerse, personArt, rangeOf, retryEnts, sectionPic, useEnts, useFile, useVix, year, type Ent, type Ents, type Vix } from './data'
-import { Body, Chip, Clock, Credit, EntLine, Fail, Head, Html, Img, Line, More, Msg, Names, Seg2, Tabs, VerseLine, Wait, tellNext, useArt, useGo, useKept, useNote } from './parts'
+import { Body, Chip, Clock, Credit, EntLine, Fail, Head, Html, Img, Line, More, Msg, ChapterNames, Seg2, Tabs, VerseLine, Wait, tellNext, useArt, useGo, useKept, useNote } from './parts'
 import { namesIn } from './text'
 import { about, short, topicFile, topicsOf, why, type Index, type Names, type Sub } from './topics'
 import { letters, num } from './words'
@@ -62,7 +62,7 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
       <Body k={now + scope + v}>
         {now === 'words' && <Words b={b} c={c} v={dv} />}
         {now === 'refs' && <Refs l={links} f={xrefFile(b)} ready={!!X} />}
-        {now === 'comm' && <Names value={here}><Commentary b={b} c={c} v={dv} E={E} /></Names>}
+        {now === 'comm' && <ChapterNames value={here}><Commentary b={b} c={c} v={dv} E={E} /></ChapterNames>}
         {now === 'outline' && <Outline b={b} c={c} />}
         {now === 'notes' && <NotesTab l={notes} b={b} c={c} v={vv} />}
         {now === 'topics' && (tops && I ? <Topics key={vv} ids={tops} I={I} b={b} c={c} v={vv} E={E} /> : <Wait f={isBadF(`topics/v/${b}.json`)} what="The topics" />)}

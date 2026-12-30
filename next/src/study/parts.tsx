@@ -124,9 +124,9 @@ export function Paras({ l, clamp }: { l: Para[]; clamp?: boolean }) {
     : <p key={i} className={`mb-2.5 ${p.k === 'li' || p.k === 'on' ? 'relative pl-5' : ''}`}>{p.k === 'li' && <span className="absolute left-0 text-muted" aria-hidden={!p.n}>{p.n ? `${p.n}.` : '•'}</span>}<Segs l={p.segs} /></p>)}</div>
 }
 // HTML of a commentary, already cleaned: verses and names in it open their drawer
-export const Names = createContext<Map<string, Ent> | undefined>(undefined)
+export const ChapterNames = createContext<Map<string, Ent> | undefined>(undefined)
 export function Html({ html, E }: { html: string; E: Ents | null }) {
-  const here = useContext(Names)
+  const here = useContext(ChapterNames)
   const [fn, setFn] = useState('')
   const out = useMemo(() => {
     const d = doc(html), at = new Map<string, At>(); let n = 0
