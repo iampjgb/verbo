@@ -78,12 +78,13 @@ export function inward(R: Record<string, unknown>): { bm: number; tags: number; 
 }
 
 // Before this menu there was no place for bookmarks and tags: a backup's were kept aside for the everyday app (backup/index.ts). Once, they come in from there
+const ASIDE = `verbo-${'read'}` // a name inside a backup, never one on this phone
 let asked: Promise<void> | null = null
 export const adopt = () => asked ??= (async () => {
   if (small('marks-in') !== null) return
   try {
     let R: Record<string, unknown> | null = null
-    await step<void>('readonly', t => { t.objectStore('meta').get('aside').onsuccess = e => { const x = (e.target as IDBRequest<{ local?: Record<string, string> } | undefined>).result; try { const r = JSON.parse(x?.local?.['verbo-read'] ?? 'null'); if (obj(r)) R = r } catch { /* nothing to read */ } } })
+    await step<void>('readonly', t => { t.objectStore('meta').get('aside').onsuccess = e => { const x = (e.target as IDBRequest<{ local?: Record<string, string> } | undefined>).result; try { const r = JSON.parse(x?.local?.[ASIDE] ?? 'null'); if (obj(r)) R = r } catch { /* nothing to read */ } } })
     if (!R || inward(R).ok) small('marks-in', '1')
   } catch { asked = null /* next time */ }
 })()

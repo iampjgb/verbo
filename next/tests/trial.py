@@ -59,7 +59,7 @@ with sync_playwright() as pw:
         a = g.evaluate(ALL); g.wait_for_timeout(1500)
         if a == g.evaluate(ALL): break
     assert 'keep1' in json.dumps(a['db']) and a['ls'].get('verbo-read'), 'the live app had something to lose'
-    g.get_by_role('button', name='Read', exact=True).click(); g.wait_for_selector('.verse'); g.wait_for_timeout(4000); g.locator('[data-go="997-4"].t').click(); g.get_by_role('button', name='Highlight green', exact=True).click()
+    g.get_by_role('button', name='Read', exact=True).click(); g.wait_for_selector('.verse'); g.wait_for_timeout(4000); g.locator('[data-go="997-4"].t').click(); g.get_by_role('button', name='Highlight Green', exact=True).click()
     g.get_by_role('button', name='Reading options', exact=True).click(); g.get_by_role('button', name='Dark', exact=True).click(); g.keyboard.press('Escape'); g.wait_for_timeout(500)
     assert g.evaluate("Object.keys(localStorage).some(k => k === 'vnext-hl')") and g.evaluate(ALL) == a, 'using the trial changed the live app'
     g.get_by_role('button', name='Home', exact=True).click(); g.get_by_role('button', name='Trial', exact=True).click(); g.get_by_role('button', name='Erase the trial from this device').click(); g.get_by_role('button', name=re.compile('^Yes, erase')).click(); g.wait_for_timeout(1500)
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     reader(g, {'b': 42, 'c': 3, 'v': 1}); g.locator('[data-bars] button').first.click(); g.get_by_label('Book, chapter or verse').fill('1 cor 13:4'); g.keyboard.press('Enter'); g.wait_for_timeout(1500)
     assert g.locator('.verse.flash').count() == 1 and '1 Corinthians 13' in g.locator('[data-bars] button').first.get_attribute('aria-label'); g.locator('.verse .x').first.wait_for()
     g.evaluate("document.querySelector('.verse.flash .x').click()"); g.locator('dialog .card').first.click(); g.wait_for_timeout(1200); assert '1 Corinthians 13' not in g.locator('[data-bars] button').first.get_attribute('aria-label')
-    id = g.evaluate("document.querySelector('.verse.flash').id"); g.evaluate("document.querySelector('.verse.flash .t').click()"); g.wait_for_timeout(200); assert not g.locator('.verse.flash').count(), 'as in v3, a tap takes the mark away'; g.get_by_role('button', name='Highlight blue', exact=True).click(); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200)
+    id = g.evaluate("document.querySelector('.verse.flash').id"); g.evaluate("document.querySelector('.verse.flash .t').click()"); g.wait_for_timeout(200); assert not g.locator('.verse.flash').count(), 'as in v3, a tap takes the mark away'; g.get_by_role('button', name='Highlight Blue', exact=True).click(); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200)
     assert g.evaluate("i => getComputedStyle(document.getElementById(i)).backgroundColor", id) not in ('rgba(0, 0, 0, 0)', 'transparent'); g.get_by_role('button', name='Home', exact=True).click(); g.get_by_text('Continue reading').wait_for(); g.go_back(); g.wait_for_selector('.verse'); print('ok passage, links, highlight, back'); c.close()
 
     # --- when a chapter can't be loaded it says so, and Try again works

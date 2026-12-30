@@ -47,7 +47,7 @@ SEED = """async ([png, big]) => {
   d.close();
   const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   S('verbo-folders', [{ id: 'fa', n: 'Church', p: null, cv: 'g' }, { id: 'fb', n: 'Sermons', p: 'fa' }]);
-  S('verbo-read', { fs: 21, font: 'Literata', red: false, vnums: false, hl: { 'John 3:16': 'gold', 'Psalms 23:1': 'sage' }, vtags: { 'John 1:1': ['t1'] }, book: 'Romans', ch: 8, v: 28 });
+  S('verbo-read', { fs: 21, font: 'Literata', red: false, vnums: false, hl: { 'John 3:16': 'gold', 'Psalms 23:1': 'sage' }, vtags: { 'John 1:1': ['t:hope'] }, tagList: ['hope'], marks: { 'John 1:2': true }, book: 'Romans', ch: 8, v: 28 });
   S('verbo-theme', 'dark'); S('verbo-where', { rd: { book: 'Romans', ch: 8, ver: 'KJV' } }); S('verbo-disp', { ts: 1.15 });
   S('verbo-mem', [{ id: 'm1', b: 'John', c: 3, v: 16, v2: 16, ver: 'BSB', tx: 'For God so loved the world', at: at, s: 2, due: '2026-12-31', last: '2026-12-29', up: at + 9 }]);
   S('verbo-memau', { n: 3, r: 1.25 }); S('verbo-search', { recent: ['grace', 'Moses'], pins: ['love'] });
@@ -94,12 +94,12 @@ with sync_playwright() as pw:
     x = trial(c, '#home'); before = x.evaluate(ALL); x.close()
     g = trial(c); sheet(g); g.get_by_text('From the real Verbo on this device').wait_for(); g.get_by_text('4 notes can come over').wait_for(); shut(g)
     say = carry(g); print(say)
-    for t in ('4 notes added', '1 note in Recently deleted', '2 highlights added', '1 memory verse added or updated', '3 searches added', 'Your reading plan came over', 'Your place in the Bible came over', '1 saved Bible chapter', '1 photo or file in your notes couldn’t be read', '2 damaged notes couldn’t be read', '2 bookmarks', '1 Margin Bible page', '1 verse with tags'): assert t in say, (t, say)
+    for t in ('4 notes added', '1 note in Recently deleted', '2 highlights added', '1 memory verse added or updated', '3 searches added', 'Your reading plan came over', 'Your place in the Bible came over', '1 saved Bible chapter', '1 photo or file in your notes couldn’t be read', '2 damaged notes couldn’t be read', '2 bookmarks in library books', '1 bookmark added', '1 Margin Bible page', 'Tags added on 1 verse'): assert t in say, (t, say)
     T, lib = rows(g); assert set(T) == {'plain', 'photo', 'dev1', 'lostfile', 'gone1'}, set(T); assert T['gone1']['gone'] and T['plain']['n']['fold'] == 'fb'
     assert [f['id'] for f in lib['folders']] == ['fa', 'fb'] and lib['tpls'][0]['id'] == 'u:mine' and lib['prefs']['pins'] == ['u:mine'], lib
     F = g.evaluate(FILES); assert F['nfphoto1'][:2] == ['sun.png', 'image/png'] and 'pen' in F['nfdraw01'] and 'nfmissing' not in F, F
     P = g.evaluate(LS, 'vnext-prefs'); assert P['fs'] == 24 and P['theme'] == 'dark' and P['red'] is False and P['nums'] is False and P['ver'] == 'KJV' and P['ts'] == 1.15, P # the size chosen in the trial stays
-    assert g.evaluate(LS, 'vnext-place') == {'b': 44, 'c': 8, 'v': 28} and g.evaluate(LS, 'vnext-hl') == {'John 3:16': 'gold', 'Psalms 23:1': 'sage'}
+    assert g.evaluate(LS, 'vnext-place') == {'b': 44, 'c': 8, 'v': 28} and g.evaluate(LS, 'vnext-hl') == {'John 3:16': 'gold', 'Psalms 23:1': 'sage'}; m = g.evaluate(LS, 'vnext-marks'); assert m['bm'] == {'John 1:2': True} and m['tags'] == {'John 1:1': ['t:hope']} and m['list'] == ['hope'], m
     assert [m['id'] for m in g.evaluate(LS, 'vnext-mem')['list']] == ['m1'] and g.evaluate(LS, 'vnext-memset')['au'] == {'n': 3, 'r': 1.25}
     assert [x['q'] for x in g.evaluate(LS, 'vnext-search')['list']] == ['love', 'grace', 'Moses'] and g.evaluate(LS, 'vnext-plans')['list'][0]['read'] == {'John.1': '2026-12-20', 'John.2': '2026-12-21'}
     assert g.evaluate("async () => !!(await (await caches.open('vnext-audio')).match(new URL('./', location.href).href + '~audio/audio/hays/BSB_43_Jhn_001_H.mp3'))")

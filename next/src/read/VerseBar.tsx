@@ -27,7 +27,7 @@ const D: Record<string, ReactNode> = {
 }
 export const Pic = ({ n, size = 22, className = '' }: { n: string; size?: number; className?: string }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`flex-none ${className}`}>{D[n]}</svg>
 const Act = ({ ic, children, go, red, ...a }: { ic: string; children: string; go: () => void; red?: boolean; 'aria-expanded'?: boolean; 'aria-pressed'?: boolean }) => (
-  <button type="button" onClick={() => { if (a['aria-pressed'] !== undefined) hap(); go() }} {...a} className={`flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-[4px] text-center text-[max(11px,.6875rem)] font-medium active:opacity-70 txl:max-[360px]:flex-[1_0_30%] ${red ? 'text-[#FF8FA0]' : ''}`}><Pic n={ic} /><span className="max-w-full truncate">{children}</span></button>
+  <button type="button" onClick={() => { if (a['aria-pressed'] !== undefined) hap(); go() }} {...a} className={`flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-[4px] text-center text-[max(11px,.6875rem)] font-medium active:opacity-70 txl:max-[360px]:flex-[1_0_30%] ${red ? 'text-remove' : ''}`}><Pic n={ic} /><span className="max-w-full truncate">{children}</span></button>
 )
 const ROW = 'flex txl:max-[360px]:flex-wrap', IB = 'inline-flex h-[44px] flex-none items-center justify-center rounded-[22px] active:opacity-70', GRAY = 'ink:[filter:saturate(.62)_brightness(.97)]'
 
