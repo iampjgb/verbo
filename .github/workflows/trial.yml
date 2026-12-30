@@ -38,6 +38,9 @@ jobs:
       - run: npm ci && npm run build
         working-directory: next
       - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
+      # books.py makes its own pictures and PDFs to add as books
+      - if: matrix.part == 'books'
+        run: python3 -m pip install pillow reportlab
       - run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
