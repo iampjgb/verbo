@@ -14,8 +14,10 @@ permissions:
 jobs:
   trial:
     name: ${{ matrix.part }} in ${{ matrix.engine }}
-    if: ${{ !inputs.part || contains(format(',{0},', inputs.part), format(',{0},', matrix.part)) }}
     runs-on: ubuntu-latest
+    # by hand, only the parts named (empty: all of them)
+    env:
+      ON: ${{ !inputs.part || contains(format(',{0},', inputs.part), format(',{0},', matrix.part)) }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -60,19 +62,24 @@ jobs:
           - { part: menu same plans, engine: chromium, run: 'LOOK=way ONLY=plans,own python3 -u next/tests/menu.py' }
           - { part: menu same offline, engine: chromium, run: 'LOOK=way ONLY=offline,about python3 -u next/tests/menu.py' }
     steps:
-      - uses: actions/checkout@v4
+      - if: env.ON == 'true'
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - if: env.ON == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci && npm run build
+      - if: env.ON == 'true'
+        run: npm ci && npm run build
         working-directory: next
       # the browser's download hangs now and then: it is stopped after 4 minutes and tried again, three times at most
-      - run: python3 -m pip install -r tools/ci/requirements.txt && { ok=; for i in 1 2 3; do timeout -k 10 240 python3 -m playwright install --with-deps ${{ matrix.engine }} && ok=1 && break; done; test -n "$ok"; }
+      - if: env.ON == 'true'
+        run: python3 -m pip install -r tools/ci/requirements.txt && { ok=; for i in 1 2 3; do timeout -k 10 240 python3 -m playwright install --with-deps ${{ matrix.engine }} && ok=1 && break; done; test -n "$ok"; }
       # books.py makes its own pictures and PDFs to add as books, and menu.py compares pictures
-      - if: matrix.part == 'books' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader')
+      - if: env.ON == 'true' && (matrix.part == 'books' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader'))
         run: python3 -m pip install pillow reportlab python-docx
-      - run: ${{ matrix.run }}
+      - if: env.ON == 'true'
+        run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
