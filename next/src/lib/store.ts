@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { wipe } from '../notes/db'
 
 // The trial shares its web address with the live app, so nothing here may use a name of the live app
 // (verbo-, vb-, vb2-, vblock-). Every read and write goes through this file; tests/isolation.py watches the rest.
@@ -49,6 +50,7 @@ addEventListener('storage', e => {
 })
 
 export async function eraseTrial() {
+  await wipe()
   for (const k of Object.keys(localStorage)) if (k.startsWith(PRE)) localStorage.removeItem(k)
   if ('caches' in window) for (const k of await caches.keys()) if (k.startsWith(PRE)) await caches.delete(k)
   const here = new URL('./', location.href).href

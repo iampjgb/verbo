@@ -8,12 +8,12 @@ export function TrialSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="About this trial" onClose={onClose}>
       <div className="flex flex-col gap-3 text-[.9375rem] leading-relaxed">
-        <p>This is a test of a rebuilt Verbo. Only Home and the Bible reader work here.</p>
-        <p><b className="font-semibold">Your notes are safe.</b> The trial keeps its own highlights and settings, and can’t see or change anything in the Verbo you use every day.</p>
+        <p>This is a test of a rebuilt Verbo. Home, the Bible reader and simple notes work here.</p>
+        <p><b className="font-semibold">Your notes are safe.</b> The trial keeps its own notes, highlights and settings, and can’t see or change anything in the Verbo you use every day.</p>
         <p>Please don’t keep anything important here: the trial can be taken down at any time.</p>
         <a className="btn bg-primary text-on-primary" href={V3}>Open the real Verbo</a>
         {ask
-          ? <button type="button" className="btn border border-control bg-surface" onClick={async () => { await eraseTrial(); location.replace(location.pathname) }}>Yes, erase the trial’s highlights and settings</button>
+          ? <button type="button" className="btn border border-control bg-surface" onClick={async () => { await eraseTrial(); location.replace(location.pathname) }}>Yes, erase the trial’s notes, highlights and settings</button>
           : <button type="button" className="btn border border-control bg-surface" onClick={() => setAsk(true)}>Erase the trial from this device</button>}
       </div>
     </Sheet>

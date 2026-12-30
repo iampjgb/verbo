@@ -3,6 +3,7 @@ import type { Go } from '../App'
 import { CHAPTERS, bookName, chapterAt, textFile } from '../lib/bible'
 import { isBad, peek, want } from '../lib/data'
 import { get, put, useStore, type Place } from '../lib/store'
+import type { Note } from '../notes/db'
 import { Icon } from '../ui/Icon'
 import { Chapter } from './Chapter'
 import { LinksSheet, OptionsSheet, PassageSheet, VersionSheet, VerseBar } from './sheets'
@@ -12,7 +13,7 @@ type Anchor = { id: string; y: number } | null
 
 // Reading goes on without an end, in both directions. Chapters below may be added at any time, because that moves nothing.
 // Chapters above are added only while the page is still: changing the scroll place in the middle of a swipe stops the swipe on an iPhone.
-export function Reader({ jump, go }: { jump: { p: Place; flash: boolean; n: number } | null; go: Go }) {
+export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; jump: { p: Place; flash: boolean; n: number } | null; go: Go }) {
   const prefs = useStore('prefs'), [start] = useState(() => jump?.p ?? get('place'))
   const at0 = chapterAt(start.b, start.c)
   const [win, setWin] = useState<[number, number]>([at0, Math.min(at0 + 1, CHAPTERS.length - 1)])
@@ -132,7 +133,7 @@ export function Reader({ jump, go }: { jump: { p: Place; flash: boolean; n: numb
           {list.map(i => <Chapter key={i} i={i} sel={sel && sel[0] === i ? sel : null} flash={flash.startsWith(i + '-') ? +flash.split('-')[1] : 0} />)}
         </div>
       </div>
-      {sel && <VerseBar sel={sel} onClose={() => setSel(null)} />}
+      {sel && <VerseBar sel={sel} note={note} onClose={() => setSel(null)} />}
       {sheet === 'passage' && <PassageSheet at={{ b, c }} go={go} onClose={() => setSheet(null)} />}
       {sheet === 'version' && <VersionSheet onClose={() => setSheet(null)} />}
       {sheet === 'options' && <OptionsSheet onClose={() => setSheet(null)} />}

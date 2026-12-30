@@ -4,6 +4,7 @@ import type { Go } from '../App'
 import { BOOKS, CHAPTERS, LANG, VERSIONS, bookName, quote, readRef, refKey, textFile, verses, xrefFile, type Text, type Xref } from '../lib/bible'
 import { useData } from '../lib/data'
 import { get, put, saveFailed, useStore, type Prefs, type Theme } from '../lib/store'
+import type { Note } from '../notes/db'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { copy, toast } from '../ui/toast'
@@ -12,13 +13,13 @@ import { FONTS } from './Chapter'
 const set = (x: Partial<Prefs>) => put('prefs', { ...get('prefs'), ...x })
 const COLORS = ['gold', 'green', 'blue', 'pink', 'purple']
 
-export function VerseBar({ sel, onClose }: { sel: number[]; onClose: () => void }) {
+export function VerseBar({ sel, onClose, note }: { note: (x: Partial<Note>) => void; sel: number[]; onClose: () => void }) {
   const [i, ...vs] = sel, { b, c } = CHAPTERS[i], hl = useStore('hl'), { ver } = useStore('prefs')
   const span = vs.map((v, k) => k && vs[k - 1] === v - 1 ? (vs[k + 1] === v + 1 ? '' : `–${v}`) : `${k ? ', ' : ''}${v}`).join(''), ref = `${bookName(b, ver)} ${c}:${span}`
   const mark = (k: string) => { const n = { ...hl }, all = vs.every(v => hl[refKey(b, c, v)] === k); for (const v of vs) if (all) delete n[refKey(b, c, v)]; else n[refKey(b, c, v)] = k; put('hl', n); if (saveFailed()) toast('Not saved: this device has no room left.'); onClose() }
   return (
     <div role="toolbar" aria-label={ref} className="absolute inset-x-3 bottom-3 z-20 mx-auto max-w-120 animate-[up_.24s_cubic-bezier(.32,.72,0,1)] rounded-[22px] bg-bar p-2 text-on-bar shadow-2">
-      <div className="flex items-center"><p className="flex-1 truncate pl-3 font-semibold">{ref}</p><button type="button" className="icb" aria-label="Copy" onClick={() => { copy(`${quote(vs.map(v => verses(ver, b, c)?.[v - 1] ?? '').filter(Boolean).join(' '))}\n${ref} (${ver})`); onClose() }}><Icon n="copy" /></button><button type="button" className="icb" aria-label="Close" onClick={onClose}><Icon n="close" /></button></div>
+      <div className="flex items-center"><p className="flex-1 truncate pl-3 font-semibold">{ref}</p><button type="button" className="icb" aria-label="Write a note" onClick={() => note({ ref: `${BOOKS[b][0]} ${c}:${span}`, book: BOOKS[b][0], kind: 'verse', method: 'Verse note' })}><Icon n="note" /></button><button type="button" className="icb" aria-label="Copy" onClick={() => { copy(`${quote(vs.map(v => verses(ver, b, c)?.[v - 1] ?? '').filter(Boolean).join(' '))}\n${ref} (${ver})`); onClose() }}><Icon n="copy" /></button><button type="button" className="icb" aria-label="Close" onClick={onClose}><Icon n="close" /></button></div>
       <div className="flex justify-between px-1">{COLORS.map(k => { const on = vs.every(v => hl[refKey(b, c, v)] === k); return <button key={k} type="button" className="icb" aria-pressed={on} aria-label={on ? `Remove ${k} highlight` : `Highlight ${k}`} onClick={() => mark(k)}><i className="flex h-8 w-8 items-center justify-center rounded-full text-[#222]" style={{ background: (app.dots as Record<string, string>)[k] }}>{on && <Icon n="check" size={18} w={2.6} />}</i></button> })}</div>
     </div>
   )

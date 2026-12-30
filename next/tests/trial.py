@@ -17,15 +17,15 @@ QuietHandler.do_GET = _slow # text that arrives late
 mine = re.search(r"function vbMineKey\(k\) \{ return (/.*?/)\.test", (R / 'erase.js').read_text()).group(1)
 assert mine == '/^(verbo-|vb-|vb2-|vblock-)/', 'the live app has a new kind of name: check that the trial still stays clear of it'
 src = '\n'.join(p.read_text() for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js'))
-assert not re.search(r'indexedDB|sessionStorage', src), 'the trial keeps nothing in the database'
-assert [p.name for p in (R / 'next/src').rglob('*.ts*') if 'localStorage' in p.read_text()] == ['store.ts'], 'only store.ts may save'
+assert [p.name for p in (R / 'next/src').rglob('*.ts*') if re.search('indexedDB|sessionStorage', p.read_text())] == ['db.ts'] and re.findall(r"DB = '([^']+)'", src) == ['vnext-lib'], 'only its own database'
+assert [p.name for p in (R / 'next/src').rglob('*.ts*') if 'localStorage' in p.read_text()] in (['store.ts', 'db.ts'], ['db.ts', 'store.ts']), 'only these two may save'
 assert set(re.findall(r"'(vnext-[a-z]*)", src)) and "'verbo-" not in src and "'vb-" not in src
 assert not (DIST / 'index.html').exists(), 'an index.html here would be saved by the first Verbo\'s offline worker as its own page'
 print('ok names')
 
 ALL = """async () => { const o = { ls: {}, db: {}, ca: {} };
  for (const k of Object.keys(localStorage)) if (!k.startsWith('vnext-')) o.ls[k] = localStorage[k];
- for (const d of indexedDB.databases ? await indexedDB.databases() : [{ name: 'verbo-lib' }]) { const db = await new Promise((r, j) => { const q = indexedDB.open(d.name); q.onsuccess = () => r(q.result); q.onerror = j; });
+ for (const d of indexedDB.databases ? await indexedDB.databases() : [{ name: 'verbo-lib' }]) { if (d.name.startsWith('vnext-')) continue; const db = await new Promise((r, j) => { const q = indexedDB.open(d.name); q.onsuccess = () => r(q.result); q.onerror = j; });
   for (const s of db.objectStoreNames) { const t = db.transaction(s).objectStore(s), g = q => new Promise(r => { q.onsuccess = () => r(q.result); }); const [k, v] = await Promise.all([g(t.getAllKeys()), g(t.getAll())]); o.db[d.name + '/' + s] = JSON.stringify([k, v]); } db.close(); }
  if ('caches' in window) for (const k of await caches.keys()) if (!k.startsWith('vnext-')) o.ca[k] = (await (await caches.open(k)).keys()).map(r => r.url).sort();
  return o; }"""
