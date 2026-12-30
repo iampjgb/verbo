@@ -22,7 +22,7 @@ const LIST = 'flex flex-none flex-col overflow-hidden rounded-[20px] bg-surface 
 
 export default function Plans() {
   const { list } = useStore('plans'), free = PLANS.filter(d => !list.some(p => p.id === d.id)), groups: [string, typeof PLANS][] = [['Under a month', free.filter(d => d.days.length < 28)], ['About a month', free.filter(d => d.days.length >= 28 && d.days.length <= 35)], ['Longer', free.filter(d => d.days.length > 35)]]
-  return <Page title="Reading plans">
+  return <Page title="Reading plans" loose>
     {!!list.length && <><h3 className="mt-[6px] mb-[-4px] font-serif text-[1.25rem] font-semibold">{list.length > 1 ? 'Your plans' : 'Your plan'}</h3>{list.map(p => <Mine key={p.id} p={p} />)}</>}
     <h3 className="mt-[6px] mb-[-4px] font-serif text-[1.25rem] font-semibold">Start a plan</h3>
     <div className={LIST}><button type="button" onClick={() => menu('plans/new')} className={ROW}><Tile n={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>} /><span className="flex min-w-0 flex-1 flex-col"><span className="text-[.9375rem] font-semibold">Make your own</span><span className={SUB}>Choose the books, pace and rest days</span></span><Ic n="next" size={16} zoom className="text-muted" /></button></div>

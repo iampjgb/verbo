@@ -20,10 +20,10 @@ def pair(b, theme='eink', size=(390, 844), ts=1, **k):
     for live in (True, False):
         c = b.new_context(viewport={'width': size[0], 'height': size[1]}, **k); g = c.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e, w='live' if live else 'trial': page_errors.append(w + ': ' + str(e) + ' ' + str(e.stack)[:900])); g.clock.install(time=NOW)
         if live:
-            g.add_init_script("if (!localStorage.getItem('verbo-read')) { const S = (k, v) => localStorage.setItem(k, typeof v == 'string' ? v : JSON.stringify(v)); S('verbo-eink', '1'); S('verbo-welcomed', '1'); S('verbo-me', { skip: 1 }); S('verbo-swtip', 1); S('verbo-theme', '%s'); S('verbo-disp', { ts: TS }); S('verbo-read', { book: 'John', ch: 3, v: 16, hl: { 'John 3:16': 'gold' } }); }".replace('TS', str(ts)) % theme)
+            g.add_init_script("if (!localStorage.getItem('verbo-read')) { const S = (k, v) => localStorage.setItem(k, typeof v == 'string' ? v : JSON.stringify(v)); S('verbo-eink', '1'); S('verbo-welcomed', '1'); S('verbo-me', { skip: 1 }); S('verbo-swtip', 1); S('verbo-offready', '1'); S('verbo-theme', '%s'); S('verbo-disp', { ts: TS }); S('verbo-read', { book: 'John', ch: 3, v: 16, hl: { 'John 3:16': 'gold' } }); }".replace('TS', str(ts)) % theme)
             g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady')
         else:
-            g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', { theme: '%s', ts: TS }); S('vnext-place', { b: 42, c: 3, v: 16 }); S('vnext-hl', { 'John 3:16': 'gold' }); }".replace('TS', str(ts)) % theme)
+            g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', { theme: '%s', ts: TS }); S('vnext-place', { b: 42, c: 3, v: 16 }); S('vnext-hl', { 'John 3:16': 'gold' }); localStorage.setItem('vnext-offready', '1'); }".replace('TS', str(ts)) % theme)
             g.goto(NEXT)
             g._trial = True
             try: g.wait_for_selector('button[aria-label="Open menu"]', timeout=9000)

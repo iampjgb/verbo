@@ -17,7 +17,7 @@ Read `next/CLAUDE.md` first: the guide for the whole rebuild.
 ## Who does what (comment on pull request 430)
 This branch: the side menu and all its pages, Home, Journal, `App.tsx`, `sw.js`, the update notice, `lib/store.ts`, `lib/nav.ts`. The other session, on `study-pages`: people and places, events, things, genealogy, media, concordance, most used words, study charts, letters, Hebrew calendar, food and trivia. Bring in the newest `next` before adding to it.
 
-## Rebuilt so far (9:50 PM)
+## Rebuilt so far (9:35 PM)
 Everything is written in React and Tailwind and builds: `menu/` (frame, Menu, Drawer, Settings with Edit Study, Small, Calendar, Share, Plans with `plan.ts`, Offline, About), `offline/` (what is saved, saving and removing), `backup/` (whole backups in the live app's shape, the lock), `lock/` (app lock), `updates/` (the notice).
 
 Same as the live app to the last pixel (Paper, Dark, wide Cream): the menu, Settings, Edit Study, Reading plans and all its drawers, the plan maker, Calendar, Your details, Daily reminder, Quick tour, Share. Offline and About: last small differences.

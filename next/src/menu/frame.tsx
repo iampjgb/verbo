@@ -68,7 +68,7 @@ export function Low({ name, title, sub, back, children, close, tall, head, foot,
     <div ref={ref} role="dialog" aria-modal="true" aria-label={name} tabIndex={-1} data-low onPointerDown={down} className={`pointer-events-auto absolute inset-x-0 bottom-0 z-60 mx-auto flex ${max ? 'max-h-[92%]' : low ? 'max-h-[80%]' : 'max-h-[88%]'} flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 outline-none animate-[up_.32s_cubic-bezier(.32,.72,0,1)] wm:max-w-[640px] wl:max-w-[640px] ls:max-h-[calc(100dvh-12px)] ls:max-w-[600px] ${tall ? 'h-[88%]' : ''}`}>
       <div className="mx-auto mt-[9px] mb-[2px] h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40" />
       {sub && <button type="button" aria-label="Back to the menu" onClick={() => menuBack(steps() - 1)} className="mt-[2px] mb-[-6px] ml-[8px] flex min-h-[36px] flex-none touch-none items-center gap-[2px] self-stretch px-[12px] text-[.875rem] font-semibold text-link active:opacity-70"><Ic n="back" size={20} w={2} /><span>Menu</span></button>}
-      {head ?? <div className="flex min-h-[48px] touch-none items-center pr-[8px] pl-[20px] select-none tl:flex-none tl:py-[6px] txl:flex-none txl:py-[6px]">{back && <button type="button" aria-label="Back to the plan" onClick={back} className={IB}><Ic n="back" /></button>}<h2 className="min-w-0 flex-1 font-serif text-[calc(20px*min(var(--ts),1.45))] font-semibold">{title ?? name}</h2><button type="button" aria-label="Close" onClick={close} className={IB}><Ic n="close" /></button></div>}
+      {head ?? <div className="flex min-h-[48px] touch-none items-center pr-[8px] pl-[20px] select-none tl:min-h-[60px] tl:flex-none tl:py-[6px] txl:min-h-[60px] txl:flex-none txl:py-[6px]">{back && <button type="button" aria-label="Back to the plan" onClick={back} className={IB}><Ic n="back" /></button>}<h2 className="min-w-0 flex-1 font-serif text-[calc(20px*min(var(--ts),1.45))] font-semibold">{title ?? name}</h2><button type="button" aria-label="Close" onClick={close} className={IB}><Ic n="close" /></button></div>}
       <div data-body className={`flex-1 overflow-y-auto ${body}`}>{children}</div>{foot}
     </div>
   )
@@ -78,13 +78,13 @@ export const IB = 'inline-flex h-[44px] w-[44px] flex-none items-center justify-
 export const Scrim = ({ close, name = 'Close' }: { close: () => void; name?: string }) => <button type="button" aria-label={name} tabIndex={-1} onClick={close} className="pointer-events-auto absolute inset-0 z-55 h-full w-full animate-[fade_.24s_ease-out] bg-[rgba(0,0,0,.42)] ls:fixed" />
 
 // ---------- a page: its name, Back, and the square of the tabs as the last thing
-export function Page({ title, children, more }: { title: string; children: ReactNode; more?: ReactNode }) {
+export function Page({ title, children, more, loose }: { title: string; children: ReactNode; more?: ReactNode; loose?: boolean }) {
   const ref = useRef<HTMLDivElement>(null); useEffect(() => { ref.current?.focus({ preventScroll: true }) }, [])
   return (
     <div ref={ref} data-page tabIndex={-1} role="region" aria-label={title} className="pointer-events-auto absolute inset-0 z-40 mx-auto flex flex-col bg-bg outline-none wm:max-w-[820px] wm:shadow-[0_0_0_100vmax_var(--bg)] wl:max-w-[820px] wl:shadow-[0_0_0_100vmax_var(--bg)] ls:px-[max(env(safe-area-inset-left),calc((100vw-760px)/2))]">
       <div className="flex min-h-[52px] flex-none items-center gap-[2px] bg-bg px-[6px] py-[8px]">
         <button type="button" aria-label="Back" onClick={() => menuBack()} className={IB}><Ic n="back" /></button>
-        <h2 className="flex-1 font-serif text-[calc(19px*min(var(--ts),1.45))] font-semibold txl:leading-[1.2]">{title}</h2>
+        <h2 className={`flex-1 font-serif text-[calc(19px*min(var(--ts),1.45))] font-semibold ${loose ? 'truncate' : 'txl:leading-[1.2]'}`}>{title}</h2>
         <button type="button" aria-label="Tabs, 1 open" onClick={() => toast('Tabs aren’t part of this trial yet.')} className="flex h-[44px] w-[44px] flex-none items-center justify-center select-none active:opacity-70"><span className="h-[22px] min-w-[22px] rounded-[6px] border-2 border-current px-[4px] text-center text-[max(11px,calc(12px*min(var(--ts),1.12)))] leading-[18px] font-bold">1</span></button>
       </div>
       <div data-body className="flex flex-1 flex-col gap-[16px] overflow-y-auto px-[20px] pt-[16px] pb-[32px]">{children}</div>{more}
