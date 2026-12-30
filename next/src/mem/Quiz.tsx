@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { push } from '../lib/nav'
 import { iso } from '../lib/today'
 import { Icon } from '../ui/Icon'
+import { box } from './box'
 import { day, list, save, useVerses, type Verse } from './core'
 import { Glyph, pill } from './parts'
 import { make, ready, type Kind, type Q } from './quiz'
 import { begin } from './session'
-import { box, stop } from './sound'
+import { stop } from './sound'
 
 // The quiz that is going on. pick: the answer chosen; seq: the pieces put in order; res: right or not, for each question answered
 type State = { q: Q[]; i: number; pick: string | null; seq: number[]; res: boolean[] }

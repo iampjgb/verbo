@@ -1,6 +1,7 @@
 import { toast } from '../ui/toast'
+import { box } from './box'
 import { hush } from './recording'
-import { box, stop as quiet } from './sound'
+import { stop as quiet } from './sound'
 
 // Your own voice, kept in memory only: it goes when you rate the verse, record again, open another verse or leave (vc… in the live app). It is never saved and never sent
 export type Mine = { id: string; s: number; on?: true; play?: true }

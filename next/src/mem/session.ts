@@ -1,6 +1,6 @@
 import { push } from '../lib/nav'
 import { list, stage, type Verse } from './core'
-import { box } from './sound'
+import { box } from './box'
 
 // The practice that is going on: which verses, which one, and how it is shown. st: 0 read, 1 blanks, 2 first letters, 3 by heart; lv: how much is blank; ck: checking; listed: opened from the list
 export type Session = { ids: string[]; i: number; st: number; lv: number; shown: ReadonlySet<number>; ck: boolean; listed: boolean }

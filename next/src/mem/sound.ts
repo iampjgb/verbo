@@ -1,13 +1,13 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect } from 'react'
 import { LANG } from '../lib/bible'
 import { get, put } from '../lib/store'
 import { toast } from '../ui/toast'
+import { box } from './box'
 import { dueToday, list, name, soonest, type Opts, type Verse } from './core'
 import { RECORDED, hush, recording, silence, type Playing } from './recording'
 
 // Everything Memorize says out loud: a verse on the practice page, and Listen and repeat (mmPlay, mmSay, ssSay, lrPlay in the live app).
 // It lives outside the pages, so it starts inside the tap: phones refuse a sound that starts later.
-export function box<T>(v: T) { const subs = new Set<() => void>(); return { get: () => v, set: (x: T) => { v = x; subs.forEach(f => f()) }, use: () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => v) } }
 export const opts = () => get('memset')
 export const setOpts = (o: Partial<Opts>) => put('memset', { ...opts(), ...o })
 

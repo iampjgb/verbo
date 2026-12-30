@@ -7,15 +7,15 @@ import { Sheet } from '../ui/Sheet'
 import { Toast } from '../ui/toast'
 import { add, at, dueToday, find, inDays, name, spanName, useVerses, when, type Span } from './core'
 import { Glyph } from './parts'
-import { COUNTS, KNOWN, inText, index, prepare, suggest } from './refs'
+import { COUNTS, KNOWN, inText, index, prepare, progress, suggest } from './refs'
 import { practice } from './session'
 
 const HELP = 'No verse found yet. Try John 3:16, or a few words of the verse.'
 export function AddSheet({ onClose }: { onClose: () => void }) {
-  const l = useVerses(), [ver, setVer] = useState(useStore('prefs').ver), [q, setQ] = useState(''), dq = useDeferredValue(q), [err, setErr] = useState(''), [busy, setBusy] = useState(''), [tick, setTick] = useState(0), box = useRef<HTMLInputElement>(null), C = useData(COUNTS)
+  const l = useVerses(), [ver, setVer] = useState(useStore('prefs').ver), [q, setQ] = useState(''), dq = useDeferredValue(q), [err, setErr] = useState(''), [busy, setBusy] = useState(''), tick = progress.use(), box = useRef<HTMLInputElement>(null), C = useData(COUNTS)
   const G = useMemo(() => suggest(dq, w => inText(ver, w)), [dq, ver, tick, C]), typed = !!q.trim(), I = index(ver)
   // the words of the whole Bible are only read when words are looked for
-  useEffect(() => { if (!G.words || (G.books.length && !G.words.includes(' ')) || G.words.length < 3 || I.done) return; let on = true; void prepare(ver, () => { if (on) setTick(t => t + 1) }); return () => { on = false } }, [G.words, ver])
+  useEffect(() => { if (!G.words || (G.books.length && !G.words.includes(' ')) || G.words.length < 3 || I.done) return; void prepare(ver) }, [G.words, ver])
   const due = dueToday(l), mineL = [...l].sort((a, b) => +due.includes(b) - +due.includes(a) || (b.at || 0) - (a.at || 0)), sugg = typed ? G.list : l.length ? [] : KNOWN.slice(0, 5).map(([b, c, v]) => ({ b, c, v, v2: v }))
   const pick = async (g: Span) => { if (busy) return; setBusy(spanName(g, ver)); setErr(''); const ok = await add(g, ver); setBusy(''); if (ok) { setQ(''); box.current?.closest('dialog')?.querySelector('.overflow-y-auto')?.scrollTo(0, 0) } }
   const enter = () => { const g = suggest(q, w => inText(ver, w)); if (g.list.length) void pick(g.list[0]); else setErr(g.err || (q.trim() ? HELP : 'Type a verse, or a few words of it.')) }
@@ -30,7 +30,7 @@ export function AddSheet({ onClose }: { onClose: () => void }) {
       <div className="min-h-[60dvh]">
         {err && <p role="alert" className="mt-2 text-[.875rem] text-(--danger)">{err}</p>}
         {typed && G.books.length > 0 && <div className="mt-1 flex flex-wrap gap-2">{G.books.map(b => <button key={b} type="button" className="btn border border-control bg-surface px-4! font-medium!" onClick={() => { setQ(bookName(at(b), ver) + ' '); setErr(''); box.current?.focus({ preventScroll: true }) }}>{bookName(at(b), ver)}</button>)}</div>}
-        {say === 'bad' ? <div role="alert" className="card my-3 p-4 text-[.9375rem]"><p>Some books couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => { for (let b = 0; b < 66; b++) if (isBad(textFile(ver, b))) retry(textFile(ver, b)); void prepare(ver, () => setTick(t => t + 1)) }}>Try again</button></div> : say && !err && <p role="status" className="my-3.5 text-[.9375rem] text-muted">{say}</p>}
+        {say === 'bad' ? <div role="alert" className="card my-3 p-4 text-[.9375rem]"><p>Some books couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => { for (let b = 0; b < 66; b++) if (isBad(textFile(ver, b))) retry(textFile(ver, b)); void prepare(ver) }}>Try again</button></div> : say && !err && <p role="status" className="my-3.5 text-[.9375rem] text-muted">{say}</p>}
         {sugg.length > 0 && <section><h3 className={head}>{typed ? 'Tap to add' : 'Good ones to start with'}</h3><ul>{sugg.map(g => <Found key={spanName(g, 'BSB')} g={g} ver={ver} words={G.words} have={!!find(l, g, ver)} busy={busy === spanName(g, ver)} pick={() => void pick(g)} />)}</ul></section>}
         {l.length > 0 && <section><h3 className={head}>Your memory verses · {l.length}</h3><ul>{mineL.slice(0, 60).map(x => <li key={x.id}><button type="button" aria-label={`Practise ${name(x)}`} className={row} onClick={() => { onClose(); practice([x.id], true) }}><Words t={name(x) + (x.ver !== 'BSB' ? ` · ${x.ver}` : '')} lang={LANG[x.ver]}>{x.tx}</Words><span className={side}>{when(inDays(x.due))}</span></button></li>)}</ul></section>}
       </div>

@@ -2,6 +2,7 @@ import { BOOKS, textFile, type Text } from '../lib/bible'
 import { isBad, peek, want } from '../lib/data'
 import today from '../gen/today.json'
 import { readRefs, refBook, refLabel, type Ref } from '../search/refs'
+import { box } from './box'
 import type { Span } from './core'
 
 // What a person may mean while adding a verse: a reference in any shape, part of a book name, or words of the verse (mmRefs, mmSugg and mmText in the live app)
@@ -46,7 +47,8 @@ export function suggest(q: string, find: (w: string) => Span[]): Sugg {
     for (const [b] of BOOKS) { const n = b.toLowerCase(); if (n.startsWith(t) || (t.length > 1 && n.replace(/^[1-3] /, '').startsWith(t))) books.push(b) }
     if (!books.length && t.length > 3) { const b = refBook(t.replace(/[\s.]/g, ''), true); if (b >= 0) books.push(name(b)) }
   }
-  const w = /\d/.test(t) ? '' : t.replace(/[^a-zÀ-ɏ' ]/g, '').trim()
+  // "I can do all things" is not a first book of something. The live app reads this I as 1 and finds nothing
+  const say = books.length ? t : q.toLowerCase().replace(/\s+/g, ' '), w = /\d/.test(say) ? '' : say.replace(/[^a-zÀ-ɏ' ]/g, '').trim()
   if (w.length >= 3 && !(books.length && !w.includes(' '))) {
     const S = find(w)
     if (books.length) for (const x of KNOWN.filter(x => x[0] === books[0]).slice(0, 3)) add(...x)
@@ -61,7 +63,9 @@ type Line = [b: string, c: number, v: number, t: string]
 type Index = { books: Line[][]; done: boolean; bad: boolean; run: Promise<void> | null }
 const all: Record<string, Index> = {}
 export const index = (ver: string): Index => all[ver] ??= { books: [], done: false, bad: false, run: null }
-export function prepare(ver: string, tell: () => void): Promise<void> {
+export const progress = box(0) // goes up as books are ready
+const tell = () => progress.set(progress.get() + 1)
+export function prepare(ver: string): Promise<void> {
   const I = index(ver)
   return I.done ? Promise.resolve() : I.run ??= (async () => {
     I.bad = false
