@@ -132,6 +132,9 @@ out('page.js', HEAD + `// h: createElement, F: Fragment, R: the values. S: a sty
 const PATCH = [
   [/new URL\(([^()]*(?:\([^()]*\))?[^()]*), location\.href\)/g, 'new URL($1, BASE)', ['offUrls0', 'offPlus']],
   [/'\.\/index\.html'/g, "'./trial.html'", ['applyUpdate']],
+  // the box around the menu's pages has no colour of its own here, because the trial's page is under it
+  [/getComputedStyle\(vb\)\.backgroundColor/g, "getComputedStyle(vb).getPropertyValue('--bg').trim()", ['slideNav']],
+  [/C\.children\.length \? bg/g, "C.querySelector(':scope>.page') ? bg", ['slideNav']],
   [/'verbo-notes'/g, "'vnext-notes'", ['bkRestore', 'bkUnmend']],
 ]
 const patch = (k, t) => { for (const [rx, to, on] of PATCH) if (on.includes(k)) { if (!t.match(rx)) throw new Error('nothing to change in ' + k); t = t.replace(rx, to) } return t }
@@ -146,7 +149,7 @@ out('code.js', HEAD + `// Main: the host's own class. The names after it come fr
 
 // ---------- 5. the styles: every rule of the live app that can match something of these pages. html and body become the two boxes the host puts around them
 const all = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
-const words = new Set((page + '\n' + tops.join('\n') + '\n' + meths.join('\n') + '\n' + vals.join('\n')).match(/[\w-]+/g))
+const words = new Set((page + '\n' + tops.join('\n') + '\n' + meths.join('\n') + '\n' + vals.join('\n') + '\n' + loc.join('\n')).match(/[\w-]+/g))
 for (const k of ['data-vbt', 'data-wd', 'data-ls', 'data-ts', 'data-upd', 'data-scrim', 'data-swo', 'data-swa', 'data-swl', 'sc-interp', 'vb', 'eink', 'paper', 'white', 'dark', 'xl', 'l', 'm', 's', 'tbrow', 'tabsq', 'ib', 'hqhd']) words.add(k)
 const NO = /\.(verse|rnav|npill|mb|ned-page|ccpage|rscroll|rinf|srtop|nbk|atl|vbar|stfp|jnm)(?![\w-])|#vb-boot|x-dc|body:after|::view-transition/
 const fits = sel => {

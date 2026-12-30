@@ -69,7 +69,7 @@ function build(root: ShadowRoot) {
   }
   // a click is looked at inside the shadow root: from outside, every one of them seems to come from the host element
   const over: Record<string, unknown> = { addEventListener: (t: string, f: EventListener, o?: boolean) => (t === 'click' ? root : window).addEventListener(t, f, o), removeEventListener: (t: string, f: EventListener, o?: boolean) => (t === 'click' ? root : window).removeEventListener(t, f, o) }
-  const W = new Proxy(over, { get: (o, k: string) => k in o ? o[k] : ((v: unknown) => typeof v === 'function' && /^[a-z]/.test(k) ? (v as () => void).bind(window) : v)((window as any)[k]), has: (o, k) => k in o || k in window, set: (o, k: string, v) => { o[k] = v; return true } }) as unknown as Window & Record<string, any>
+  const W = new Proxy(over, { get: (o, k: string) => k in o ? o[k] : (window as any)[k] === window ? W : ((v: unknown) => typeof v === 'function' && /^[a-z]/.test(k) ? (v as () => void).bind(window) : v)((window as any)[k]), has: (o, k) => k in o || k in window, set: (o, k: string, v) => { o[k] = v; return true } }) as unknown as Window & Record<string, any>
   let me: any = null
 
   class Main extends Component<{ root: ShadowRoot }, St> {
@@ -250,7 +250,7 @@ const classics = gen.pre as { id: string; file: string; title: string }[]
 
 const el = document.createElement('div'); el.id = 'menu'; el.style.cssText = 'all:initial;position:fixed;inset:0;z-index:60;pointer-events:none;display:block'
 const root = el.attachShadow({ mode: 'open' }), css = document.createElement('style'), room = document.createElement('div')
-css.textContent = styles + '\n.vhtml{background:none!important}.vb{pointer-events:none}.vb>*,.vbody>*:not(.vb){pointer-events:auto}.vb>svg,.navcopy,.srgh{pointer-events:none}'
+css.textContent = styles + '\n.vhtml{background:none!important}  .vb{pointer-events:none;background:none!important}.vb>*,.vbody>*:not(.vb){pointer-events:auto}.vb>svg,.navcopy,.srgh{pointer-events:none}'
 root.append(css, room); document.body.append(el)
 const made = build(root)
 export default function Menu() { return createPortal(h(made.Live, { root }), room) }
