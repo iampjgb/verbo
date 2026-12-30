@@ -47,14 +47,14 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     clearTimeout(timer.current)
     if (!dirty.current || !ed.current || gone.current) return chain.current.then(() => !dirty.current)
     const h = ed.current.html()
-    if (blank(title.current, h, cur.current.quote) && (!isDev(cur.current) || !had.current)) return Promise.resolve(true) // an emptied note is dealt with when it's closed
+    if (blank(title.current, h, cur.current.quote) && (!isDev(cur.current) || !had.current)) { setStatus(''); return Promise.resolve(true) } // an emptied note is dealt with when it's closed
     const n = finish(method.current === null ? cur.current : { ...cur.current, method: method.current }, title.current, h); cur.current = n; dirty.current = false
     draft(n); setStatus('Saving…')
     const p = chain.current.then(() => save(n, was.current)).then(id => { was.current = n.updatedAt; had.current = true; if (id !== n.id) { cur.current = { ...n, id }; toast('This note was changed in another window. Your version is kept as a copy.') } if (!dirty.current) setStatus('Saved'); return true }, () => { dirty.current = true; setStatus('Not saved'); return false })
     chain.current = p
     return p
   }, [])
-  const change = useCallback(() => { dirty.current = true; clearTimeout(timer.current); timer.current = window.setTimeout(() => void keep(), 500) }, [keep])
+  const change = useCallback(() => { dirty.current = true; setStatus('Saving…') /* never Saved while the newest letters aren't */; clearTimeout(timer.current); timer.current = window.setTimeout(() => void keep(), 500) }, [keep])
 
   useEffect(() => { void want(VMAP) }, [])
   useEffect(() => {
