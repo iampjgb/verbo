@@ -4,22 +4,31 @@ on:
   push:
     branches: [next]
   workflow_dispatch:
+    inputs:
+      part:
+        description: 'Only these parts, by name, with commas (empty: all of them)'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
   trial:
     name: ${{ matrix.part }} in ${{ matrix.engine }}
     runs-on: ubuntu-latest
+    # by hand, only the parts named (empty: all of them)
+    env:
+      ON: ${{ !inputs.part || contains(format(',{0},', inputs.part), format(',{0},', matrix.part)) }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, carry over, stripes, margin bible, library, search, search same, study, maps, audio, memorize, books, menu, reader single, reader compare, reader split, reader columns]
+        part: [reader, notes, notes files, ink, carry over, stripes, margin bible, library, search, search same, study, maps, audio, memorize, books, menu, reader single, reader compare, reader split, reader columns]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
           - { part: notes files, run: PART=2 python3 -u next/tests/notes.py && PART=3 python3 -u next/tests/notes.py }
+          - { part: ink, run: python3 -u next/tests/ink.py }
           - { part: carry over, run: python3 -u next/tests/carry.py }
           - { part: stripes, run: python3 -u next/tests/stripes.py }
           - { part: margin bible, run: node next/tests/margin_same.mjs && python3 -u next/tests/margin.py }
@@ -54,18 +63,23 @@ jobs:
           - { part: menu same plans, engine: chromium, run: 'LOOK=way ONLY=plans,own python3 -u next/tests/menu.py' }
           - { part: menu same offline, engine: chromium, run: 'LOOK=way ONLY=offline,about python3 -u next/tests/menu.py' }
     steps:
-      - uses: actions/checkout@v4
+      - if: env.ON == 'true'
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - if: env.ON == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci && npm run build
+      - if: env.ON == 'true'
+        run: npm ci && npm run build
         working-directory: next
-      - run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
+      - if: env.ON == 'true'
+        run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, and menu.py compares pictures
-      - if: matrix.part == 'books' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader')
+      - if: env.ON == 'true' && (matrix.part == 'books' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader'))
         run: python3 -m pip install pillow reportlab python-docx
-      - run: ${{ matrix.run }}
+      - if: env.ON == 'true'
+        run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}

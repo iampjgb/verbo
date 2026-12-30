@@ -2,6 +2,17 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-9-handwriting",
+   "date": "2026-12-31",
+   "title": "Write by hand and draw in your notes",
+   "items": [
+    "In a note or devotion, write by hand on the page. On a phone tap + and then Write on the page, on a tablet tap Write. One finger writes and two fingers scroll",
+    "Five pens, a pencil and a highlighter, all the colors, an eraser that takes only what you rub, shapes, and undo",
+    "Drawings open, and you can add to them",
+    "Handwriting and drawings from Verbo come over as they are, and go back with every stroke"
+   ]
+  },
+  {
    "v": "trial-8-pages",
    "date": "2026-12-31",
    "title": "Read by turning pages",
