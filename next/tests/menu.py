@@ -98,7 +98,10 @@ def notice(b, theme, size, ts, k): # the update notice above the tabs, and over 
             boxes = [{n: round(v, 1) for n, v in g.locator(S(g, '.updbar')).last.bounding_box().items()} for g in (A, B)]
             if boxes[0] != boxes[1]: print('DIFF', k, at, *boxes); most = 1.
             most = max(most, compare(f'{k}-{at}', A, B, '.updbar', DOTS))
-    except Exception as e: print('FAIL', k, str(e)[:500].replace('\n', ' ')); most = 1.
+    except Exception as e:
+        print('FAIL', k, getattr(g, '_trial', 0) and 'trial' or 'live', str(e)[:500].replace('\n', ' ')); most = 1.
+        try: print('STATE', g.evaluate("navigator.serviceWorker.getRegistration().then(r => [r?.installing?.state, r?.waiting?.state, r?.active?.state])")); compare(f'{k}-fail', A, B, None)
+        except Exception: pass
     PLACE[0] = None; c1.close(); c2.close(); return 0 if most <= DOTS else most
 DOTS = .00006 # a few dots at the edge of an icon or a round corner, where the same line is drawn a hair differently
 OK = {'reminder-dark': .001, 'reminder-largest': .004} # on a computer the clock in the time box is black on black in the live app; phones have none

@@ -19,7 +19,7 @@ jobs:
       - run: npm ci && npx tsc --noEmit && npx vite build --minify false
         working-directory: next
       - run: python3 -m pip install -r tools/ci/requirements.txt pillow && python3 -m playwright install --with-deps chromium
-      - run: for l in eink dark paper white tablet side large largest; do SOFT=1 ONLY=notice LOOK=$l OUT=/tmp/menu python3 -u next/tests/menu.py || true; done
+      - run: for l in eink; do SOFT=1 ONLY=notice LOOK=$l OUT=/tmp/menu python3 -u next/tests/menu.py || true; done
       - if: always()
         run: |
           python3 - <<'P'

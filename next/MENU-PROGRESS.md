@@ -12,17 +12,19 @@ Read `next/CLAUDE.md` first: the guide for the whole rebuild.
 - `src/lib/display.ts`: theme by itself, brightness, the size of the app's text.
 
 ## Checks
-`tests/menu.py` (each page beside the live app, picture against picture) and `tests/menudo.py` (what everything does). `.github/workflows/menu-quick.yml` runs them on every push of this branch and prints the pictures into its log. It goes away before the branch is joined.
+`tests/menu.py` (each page beside the live app, picture against picture) and `tests/menudo.py` (what everything does). `.github/workflows/menu-quick.yml` compares the update notice on every push of this branch and prints the pictures into its log; `trial.yml` runs everything. It goes away before the branch is joined.
 
 ## Who does what (comment on pull request 430)
 This branch: the side menu and all its pages, Home, Journal, `App.tsx`, `sw.js`, the update notice, `lib/store.ts`, `lib/nav.ts`. The other session, on `study-pages`: people and places, events, things, genealogy, media, concordance, most used words, study charts, letters, Hebrew calendar, food and trivia. Bring in the newest `next` before adding to it.
 
-## Rebuilt so far (9:35 PM)
-Everything is written in React and Tailwind and builds: `menu/` (frame, Menu, Drawer, Settings with Edit Study, Small, Calendar, Share, Plans with `plan.ts`, Offline, About), `offline/` (what is saved, saving and removing), `backup/` (whole backups in the live app's shape, the lock), `lock/` (app lock), `updates/` (the notice).
+## Rebuilt so far (9:59 PM)
+Everything is written in React and Tailwind: `menu/` (frame, Menu, Drawer, Settings with Edit Study, Small, Calendar, Share, Plans with `plan.ts`, Offline, About), `offline/` (what is saved, saving and removing), `backup/` (whole backups in the live app's shape, the lock), `lock/` (app lock), `updates/` (the notice).
 
-Same as the live app to the last pixel (Paper, Dark, wide Cream): the menu, Settings, Edit Study, Reading plans and all its drawers, the plan maker, Calendar, Your details, Daily reminder, Quick tour, Share. Offline and About: last small differences.
+Beside the live app in eight looks (phone in Paper and Dark, small phone in White, tablet, phone on its side, computer, large and largest text): every page is the same, but for a few dots at the edge of an icon and the clock in the reminder's time box, which only a computer draws. All steps of `menudo.py` pass in Chrome.
 
-What works, checked by `menudo.py`: a plan, details, a backup from the live app into the trial and back, locked backups both ways, erasing. Still to do: `settings`, `basic`, `back`, `update` steps green; Safari's engine; other sizes; pictures for the owner; then ask before joining `next`.
+The passing message (toast) now has the live app's look. Its button is a little faint in the Cream look, as in the live app, so the accessibility check of Memorize leaves that button out.
+
+Right to differ: the version and its news, the MB saved, and no "Two pages side by side" row, since the trial has no second column yet. The Tabs square says tabs aren't part of the trial. "Add to my calendar" on a plan only shows a message, as it does in the live app. From a live backup, what the trial can't show (Margin Bible, bookmarks, videos, books without a file) is kept aside and goes back into the next backup.
 
 ## Before joining
 Take out `.github/workflows/menu-quick.yml` and `side-menu` from the branches in `trial.yml`; merge the newest `next`. The copied code is out, and `menu` and `menudo` are in `trial.yml`.

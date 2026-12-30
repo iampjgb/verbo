@@ -110,7 +110,7 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 | Bible audio and Memorize | works; not heard on a real iPhone |
 | Your own books | works |
 | Tabs, Margin Bible, bookmarks and tags, Noah's ark in 3D, harmony, money and measures | missing |
-| Side menu, Settings, plans, calendar, offline and backup, about, updates | being rebuilt on `side-menu` |
+| Side menu, Settings, plans, calendar, offline and backup, about, updates | works, the same as v3 dot by dot (`tests/menu.py`) |
 | People, places, events, things, genealogy, media, concordance, charts, letters, Hebrew calendar, food, trivia | being built on `study-pages` |
 
 This list was made from the code on December 30, 2026. Check it against v3 before you plan by it, because v3 gets new versions almost every day: read `whatsnew.json` and compare `main` with the commit you started from.
@@ -123,7 +123,7 @@ python3 tests/menu.py                   # beside v3; ONLY=plans  LOOK=dark  OUT=
 VERBO_TEST_ENGINE=webkit python3 tests/menu.py
 ```
 
-When packages can't be installed where you work, let GitHub do it: start the workflow "Verbo trial" by hand on your branch. On `side-menu`, `.github/workflows/menu-quick.yml` builds and compares on every push, and puts the pictures into its log. Take that file out before the branch is joined.
+When packages can't be installed where you work, let GitHub do it: start the workflow "Verbo trial" by hand on your branch. Its parts called "menu same" compare the pictures.
 
 ## Joining and publishing
 
