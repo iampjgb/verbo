@@ -128,7 +128,7 @@ export function genTree(el: El, G: Line, act: Act, on: boolean, sub: (id: number
   fb.onclick = () => {
     if (run) return stop()
     if (row() > B[2] - 4 && S.z > .45) return mid(at[ADAM], 1, 900)
-    const end = vh() * .45 - (B[2] * RH + H / 2); if (still()) return to(vw() / 2, end, 1, 0)
+    const end = Math.max(vh() * .45 - (B[2] * RH + H / 2), vh() - ((B[2] + 1) * RH - (RH - H)) - 96); if (still()) return to(vw() / 2, end, 1, 0)
     to(vw() / 2, S.z < .45 ? 24 : Math.min(24, vh() / 2 - row() * RH), 1, 450); run = true
     const t1 = performance.now() + 470; let l = 0
     const step = (t: number) => { if (!run || over) return; if (t >= t1) { if (l) S.y -= Math.min(60, t - l) * .34; l = t; if (S.y <= end) { S.y = end; run = false; paint(); settle(); return } paint() } requestAnimationFrame(step) }
