@@ -24,7 +24,7 @@ export function board(el: HTMLElement, first: View, scene: (v: View, H: number) 
     const k = JSON.stringify({ ...op, at: op.at?.id, areas: op.areas?.map(a => a.n) }) + !!R.D.anc + !!R.D.terr + !!R.D.now
     if (k !== sum) { const svg = make(op, R.D, R.P); if (svg !== html) layer.innerHTML = html = svg; sum = k }
     layer.style.cssText = `left:${-PAD}px;top:${-PAD}px;width:${W + PAD * 2}px;height:${h + PAD * 2}px;transform-origin:${PAD + W / 2}px ${PAD + h / 2 - off}px`
-    was = { ...v, at: Date.now() }
+    was = { ...v, at: Date.now() }; el.style.setProperty('--mid', `${h / 2 - off}px`)
     ruler.style.bottom = `${sh + 6}px`; ruler.innerHTML = `<g transform="translate(2,15)">${scale(h / v.span, !!sc.now)}</g>`
   }
   function move() { // slides and scales the picture that is there

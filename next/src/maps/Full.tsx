@@ -19,8 +19,9 @@ const SHORT: Record<string, string> = { paul1: '1st journey', paul2: '2nd journe
 export function Full({ id, step, main, back }: { id: string; step: number | null; main: number | null; back: () => void }) {
   const key = id ? 'library/maps/' + id : 'library/map', A = useAtlas(), m = id ? mapOf(A, id, step) : null, was = seen.get(key)
   const [s, setS] = useState<Seen>(() => was ?? { now: false, era: 'nt', tool: '', to: null }), [lay, setLay] = useState({ ...layers }), [rel, setRel] = useState(relief)
-  const { R, bad, again: more } = useMap(s.now), N = useFile<Files['now']>(main != null ? 'map/now.json' : null)
+  const { R: R1, bad, again: more } = useMap(s.now), kept = useRef<Ready | null>(null), R = R1 ?? kept.current, N = useFile<Files['now']>(main != null ? 'map/now.json' : null)
   const el = useRef<HTMLDivElement>(null), bd = useRef<Board | null>(null), now = useRef<{ R: Ready | null; scene: (v: View, H: number) => Scene | null; tap: (k: number) => void }>(null!)
+  useEffect(() => { if (R1) kept.current = R1 }, [R1]) // while today’s map is on its way, the one that is there stays
   const put = (x: Partial<Seen>) => setS(o => ({ ...o, ...x })), f = main != null ? R?.P.l[main] : undefined, to = s.to != null ? R?.P.l[s.to] : undefined, km = f?.at && to?.at ? kmOf(f.at, to.at) : 0
   const era = m ? m.e : s.era, jy = m?.steps ? m : null, place = R && f ? f : null
   useEffect(() => { seen.set(key, { ...s, v: seen.get(key)?.v, step }) }, [key, s, step])
