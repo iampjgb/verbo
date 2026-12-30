@@ -43,7 +43,7 @@ def compare(name, A, B, sel, most=.0):
     d = ImageChops.difference(a, b_).convert('L').point(lambda v: 255 if v > 24 else 0); part = sum(1 for v in d.getdata() if v) / (w * h); box = d.getbbox(); print('same' if part <= most else 'DIFF', name, f'{part:.5f}', box or ''); return part
 
 # What is right to differ: the version, what the last version brought, and how much this phone has saved
-def norm(g): g.locator(S(g, '.abv, .offss, .abnm, .wn-d')).evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })")
+def norm(g): g.locator(S(g, '.abv, .offss, .abnm, .wn-d')).evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })"); g.locator('.drawer button').filter(has_text='Two pages side by side').evaluate_all("l => l.forEach(e => { e.style.display = 'none'; })") # the trial has no second column yet
 def quiet(g): # the first word about offline use comes and goes
     for i in range(12):
         if i > 3 and not g.locator('[role=status]').filter(has_text='offline.').locator('visible=true').count(): break

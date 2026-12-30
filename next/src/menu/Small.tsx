@@ -20,7 +20,7 @@ export function Details({ close, sub }: On) {
   return <Low name="Your details" close={close} sub={sub}><div className="px-[20px] pb-[calc(24px+env(safe-area-inset-bottom))]">
     <label className={LABEL}>Your name<input type="text" autoComplete="off" maxLength={30} value={name} onChange={e => setName(e.target.value)} className={FIELD} /></label>
     <div className={LABEL} id="me-ver">Preferred Bible<Choice aria-labelledby="me-ver" list={VERSIONS.map(([k, n]) => [k, n] as [string, string])} value={ver} on={setVer} className={FIELD} /></div>
-    <label className={LABEL}>Life verse (optional)<input type="text" autoComplete="off" maxLength={40} placeholder="John 3:16" value={verse} onChange={e => setVerse(e.target.value)} className={`${FIELD} placeholder:text-[#757575]`} /></label>
+    <label className={LABEL}>Life verse (optional)<input type="text" autoComplete="off" maxLength={40} placeholder="John 3:16" value={verse} onChange={e => setVerse(e.target.value)} className={`${FIELD} placeholder:text-ink`} /></label>
     <Pill pri go={keep} className="mt-[16px] w-full">Save</Pill>
     <p className="mt-[4px] text-[.84375rem] leading-[1.45] text-muted">Stays on this phone and goes into your backup.</p>
   </div></Low>
