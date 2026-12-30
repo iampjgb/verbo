@@ -64,9 +64,9 @@ function useMarks({ box, i, ver, sig }: NamesProps, I: Index | null | undefined,
   useEffect(() => {
     const e = box.current; if (!e) return
     const { b, c } = CHAPTERS[i], find = I && V ? finder(I, V, b, c, ver) : null, marks: Mark[] = []
-    for (const v of e.querySelectorAll<HTMLElement>('.verse')) {
+    for (const v of e.querySelectorAll<HTMLElement>('[data-v]')) {
       const q = 'quiet' in v.dataset
-      for (const n of v.querySelector('.t')?.childNodes ?? []) {
+      for (const n of (v.querySelector('[data-words]') ?? v.querySelector('.t'))?.childNodes ?? []) {
         if (n.nodeType !== 3 || n.nodeValue!.length < 3) continue
         const t = n.nodeValue!, got: [number, number][] = [], add = (from: number, to: number, id: string) => { const r = new Range(); r.setStart(n, from); r.setEnd(n, to); got.push([from, to]); marks.push({ r, id, q }); (q ? quiet : plain)!.add(r) }
         for (const m of t.matchAll(WELL)) add(m.index, m.index + m[0].length, well[m[0]])
@@ -74,7 +74,7 @@ function useMarks({ box, i, ver, sig }: NamesProps, I: Index | null | undefined,
       }
     }
     const tap = (ev: MouseEvent) => {
-      const at = ev.target as Element; if (!ev.detail || !at.closest('.verse') || at.closest('.x')) return
+      const at = ev.target as Element; if (!ev.detail || !at.closest('[data-v]') || at.closest('.x')) return
       let n: Node | null = null, o = 0
       if (document.caretPositionFromPoint) { const x = document.caretPositionFromPoint(ev.clientX, ev.clientY); if (x) { n = x.offsetNode; o = x.offset } }
       else { const x = document.caretRangeFromPoint?.(ev.clientX, ev.clientY); if (x) { n = x.startContainer; o = x.startOffset } }

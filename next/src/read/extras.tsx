@@ -31,8 +31,9 @@ export function useHeads(i: number, ver: string): { at: Record<number, Head>; ta
 }
 
 // the parallel passages and pictures of a chapter; empty until they have loaded, and where they are switched off
-export function useExtras(i: number, ver: string, heads: Record<number, Head>): Extras {
-  const { b, c } = CHAPTERS[i], M = useLate(), { par, pics } = useStore('prefs')
+// art: false for a layout without pictures
+export function useExtras(i: number, ver: string, heads: Record<number, Head>, art = true): Extras {
+  const { b, c } = CHAPTERS[i], M = useLate(), prefs = useStore('prefs'), par = prefs.par, pics = art && prefs.pics
   const pf = M && par ? M.parFile(b) : null, P = useData<never>(pf), S = useData<never>(M && pics ? 'scene/scenes5.json' : null), B = useData<Heads>(M && pics ? 'heads.json' : null)
   return useMemo(() => M ? M.between(b, c, ver, heads, pf ? P : undefined, pics ? S : undefined, B) : NONE, [M, b, c, ver, heads, pf, P, pics, S, B])
 }
@@ -44,6 +45,8 @@ export const Also = ({ x }: { x: NonNullable<Extra['par']> }) => (
     <button type="button" onClick={e => { e.stopPropagation(); below(x.res) }} className="min-h-[44px] rounded-[22px] bg-chip px-[15px] text-left font-sans text-[14px] leading-[normal] font-semibold active:opacity-70">{x.text}</button>
   </p>
 )
+// the same line in two columns: plain words, set in the lines of the text
+export const AlsoLine = ({ x }: { x: NonNullable<Extra['par']> }) => <p className="text-[.82em]"><button type="button" onClick={e => { e.stopPropagation(); below(x.res) }} className="pr-[8px] text-center text-link">{x.text}</button></p>
 // "Parallels: Matthew 14 · Mark 6" under the name of the chapter
 export const Parallels = ({ x }: { x: NonNullable<Extras['line']> }) => <button type="button" onClick={e => { e.stopPropagation(); below(x.res) }} className="relative mb-[10px] flex min-h-[36px] w-fit items-center rounded-full bg-chip px-[12px] py-[6px] text-left font-sans text-[13px] leading-[1.3] font-semibold text-ink after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-[''] active:opacity-70">{x.text}</button>
 // the small picture beside a heading; the text runs around it

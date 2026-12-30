@@ -1,28 +1,32 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useAudio } from '../audio/start'
 import app from '../gen/app.json'
-import { BOOKS, CHAPTERS, LANG, RED, bookName, chapterAt, gap, headFile, label, refKey, textFile, type Heads, type Text } from '../lib/bible'
+import { BOOKS, CHAPTERS, LANG, RED, bookName, chapterAt, gap, label, refKey, textFile, type Text } from '../lib/bible'
 import { isBad, retry, useData, want } from '../lib/data'
 import { get, put, useStore } from '../lib/store'
 import { COLUMN_FONTS, columnText } from './ColumnOptions'
 import './columns.css'
 import { newJump } from './endless'
+import { AlsoLine, Names, textIsIn, useExtras, useHeads, type Extras, type Head } from './extras'
 import { keys, tap, type PaneProps } from './pane'
 import { useTurn, type Dir } from './turn'
 import { useView } from './view'
 
 // Two columns, like a printed Bible: one chapter set in CSS columns, a whole number of lines high, moved a page at a time with transform.
+// As in the live app it has the headings, the "Also in" lines and the names, but no pictures, no letters, no "Parallels:" line and no row about the book.
 const POETRY = [17, 18, 19, 21, 24] // Job, Psalms, Proverbs, Song of Solomon, Lamentations: every verse begins a line
 const HEAD = 100, GAP = 20 // above and below the text together, and between the columns
 
 type Aim = { i: number; v: number | 'end' } // where a chapter opens
+type Mark = { i: number; v: number; lit: boolean } // a verse that was opened, marked until the next tap; or where reading goes on, lit for a moment
 type Held = { i: number; v: number; p: number; sig: string } // the place being read: it survives another size, font, width or Bible
 
 export default function Columns(p: PaneProps) {
-  const { ver, sp } = useStore('prefs'), { fs, font, L } = columnText(useView(), sp), { jump, sel, setSel, setBars, cur, top } = p
-  const [at, setAt] = useState(() => { const q = get('place'); return chapterAt(q.b, q.c) }), [flash, setFlash] = useState(0), [lift, setLift] = useState(0)
+  const { ver, sp, nums, red, names } = useStore('prefs'), { fs, font, L } = columnText(useView(), sp), { jump, sel, setSel, setBars, cur, top } = p
+  const [at, setAt] = useState(() => { const q = get('place'); return chapterAt(q.b, q.c) }), [mark, setMark] = useState<Mark | null>(null), [lift, setLift] = useState(0)
   const { b, c } = CHAPTERS[at], file = textFile(ver, b), A = useData<Text>(file)?.[c], name = `${bookName(b, ver)} ${c}`
+  const H = useHeads(at, ver), E = useExtras(at, ver, H.at, false), extra = Object.keys(E.v).length, hl = useStore('hl')
   const said = useAudio(s => s.playing && s.b === b && s.c === c ? s.v : 0), voice = useAudio(s => s.playing ? chapterAt(s.b, s.c) : -1)
   const sc = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), range = useRef<HTMLSpanElement>(null)
   const page = useRef(0), aim = useRef<Aim | null>({ i: at, v: get('place').v }), held = useRef<Held | null>(null), drawn = useRef<(() => void) | null>(null), heard = useRef({ i: -1, v: 0 })
@@ -54,14 +58,14 @@ export default function Columns(p: PaneProps) {
   const sync = useCallback(() => {
     const s = sc.current, B = body.current
     if (!s?.clientWidth || !B) return
-    const H = Math.max(2, Math.floor((s.clientHeight - HEAD) / L)) * L; B.style.height = H + 'px'
+    const high = Math.max(2, Math.floor((s.clientHeight - HEAD) / L)) * L; B.style.height = high + 'px'
     if (!A) { B.style.transform = ''; page.current = 0; range.current!.textContent = ''; held.current = null; return }
-    const sig = [at, ver, H, B.clientWidth, B.scrollWidth, fs, font].join(), was = held.current?.i === at ? held.current : null, to = aim.current?.i === at ? aim.current.v : 0
+    const sig = [at, ver, high, B.clientWidth, B.scrollWidth, fs, font, extra].join(), was = held.current?.i === at ? held.current : null, to = aim.current?.i === at ? aim.current.v : 0
     if (to) aim.current = null // an aim at another chapter waits until that one is drawn
     if (to || !was) { const v = to || 1, q = v === 'end' ? 1e6 : pageOf(v); show(q < 0 ? 0 : q, sig); if (v !== 'end' && q >= 0) held.current!.v = v }
     else if (was.sig !== sig) { const { v } = was, q = pageOf(v); show(q < 0 ? 0 : q, sig); if (q >= 0) held.current!.v = v }
     const f = drawn.current; drawn.current = null; if (f) requestAnimationFrame(f)
-  }, [A, L, at, ver, fs, font, pageOf, show])
+  }, [A, L, at, ver, fs, font, extra, pageOf, show])
 
   // a verse near the bottom would sit behind its own menu: the page moves up just enough, and back down after
   const raise = useCallback(() => {
@@ -77,12 +81,13 @@ export default function Columns(p: PaneProps) {
   useLayoutEffect(() => { cur(at) }, [cur, at])
   useLayoutEffect(() => {
     if (!jump || !newJump(jump.n)) return
-    const i = chapterAt(jump.p.b, jump.p.c); aim.current = { i, v: jump.p.v }; setAt(i); setFlash(jump.flash ? jump.p.v : 0); setSel(null)
+    const i = chapterAt(jump.p.b, jump.p.c); aim.current = { i, v: jump.p.v }; setAt(i); setMark(jump.flash || jump.p.v > 1 ? { i, v: jump.p.v, lit: !jump.flash } : null); setSel(null)
   }, [jump, setSel])
   useLayoutEffect(() => { setBars(true) }, [setBars])
   useLayoutEffect(sync)
   useLayoutEffect(raise)
-  useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(0), 3200); return () => clearTimeout(t) }, [flash, at])
+  useEffect(() => { if (!mark?.lit) return; const t = setTimeout(() => setMark(null), 3200); return () => clearTimeout(t) }, [mark])
+  useEffect(() => { if (A) textIsIn() }, [A])
   useEffect(() => {
     let t = 0; const later = () => { clearTimeout(t); t = window.setTimeout(() => { sync(); raise() }, 60) }, o = new ResizeObserver(later)
     const font = () => { if (held.current) held.current.sig = ''; later() } // the letters are others now, though the page may be as wide as before
@@ -92,7 +97,7 @@ export default function Columns(p: PaneProps) {
   useEffect(() => { for (const i of [at - 1, at + 1]) if (CHAPTERS[i]) void want(textFile(ver, CHAPTERS[i].b)) }, [at, ver])
   useEffect(() => { top.current = () => held.current ? { id: `v${held.current.i}-${held.current.v}`, y: 0 } : null; return () => { top.current = null } }, [top])
 
-  const open = useCallback((i: number, v: Aim['v']) => { aim.current = { i, v }; put('place', { ...CHAPTERS[i], v: 1 }); setAt(i); setSel(null); setFlash(0) }, [setSel])
+  const open = useCallback((i: number, v: Aim['v']) => { aim.current = { i, v }; put('place', { ...CHAPTERS[i], v: 1 }); setAt(i); setSel(null) }, [setSel])
   const turn = useTurn({
     sc, updown: true,
     copy: s => s.cloneNode(true) as HTMLElement,
@@ -132,43 +137,41 @@ export default function Columns(p: PaneProps) {
     if (q === page.current + 1 && was.i === at && was.v) go.current(1); else show(q)
   }, [voice, said, at, open, pageOf, show])
 
-  const act = tap(p)
+  const act = tap(p), reds = useMemo(() => red ? RED[`${BOOKS[b][0]} ${c}`] ?? [] : [], [red, b, c])
+  const calm = A?.map((_, k) => k + 1).filter(n => reds.includes(n) || hl[refKey(b, c, n)] || said === n || (sel?.[0] === at && sel.includes(n, 1))).join(' ') // these verses have a colour of their own, and their names take it over
   // the focus may land on a verse of another page: that page is shown, and the box itself never scrolls
   const focus = (e: React.FocusEvent) => { const v = (e.target as HTMLElement).closest<HTMLElement>('[data-v]')?.dataset.v; if (sc.current) sc.current.scrollLeft = sc.current.scrollTop = 0; if (v && e.target.matches(':focus-visible')) { const q = pageOf(+v), r = body.current!.querySelector(`[data-v="${v}"]`)!.getClientRects(); if (q >= 0 && measure().of(r[r.length - 1]) !== page.current && q !== page.current) show(q) } }
   return (
-    <div ref={sc} data-reader tabIndex={-1} onClick={e => { setFlash(0); act(e) }} onKeyDown={keys(act)} onFocus={focus} onScroll={e => { e.currentTarget.scrollLeft = e.currentTarget.scrollTop = 0 }}
+    <div ref={sc} data-reader tabIndex={-1} onClickCapture={() => setMark(null)} onClick={act} onKeyDown={keys(act)} onFocus={focus} onScroll={e => { e.currentTarget.scrollLeft = e.currentTarget.scrollTop = 0 }}
       className={`absolute inset-x-0 top-[env(safe-area-inset-top)] bottom-0 lg:bottom-[64px] touch-pinch-zoom overflow-hidden outline-none before:absolute before:bottom-[14px] before:left-1/2 before:w-px before:bg-[color-mix(in_srgb,var(--ink)_18%,transparent)] ${lift ? 'before:top-0' : 'before:top-[92px]'}`}>
       <h2 className="sr-only">{name}</h2>
       <div aria-hidden="true" className={`absolute inset-x-[16px] top-[66px] flex justify-between gap-[12px] text-[max(11px,.75rem)] leading-[16px] font-semibold text-muted ${lift ? 'invisible' : ''}`}><span>{name}</span><span ref={range} data-range /></div>
       <div ref={body} lang={LANG[ver] ?? 'en'} data-columns style={{ fontFamily: COLUMN_FONTS[font], fontSize: fs, lineHeight: `${L}px`, translate: lift ? `0px ${-lift}px` : undefined }}
         className="absolute inset-x-[16px] top-[90px] columns-2 gap-[20px] hyphens-auto wrap-break-word transition-[translate] duration-240 ease-[ease] [column-fill:auto] [orphans:1] [widows:1]">
-        {A ? <Page i={at} A={A} L={L} sel={sel && sel[0] === at ? sel : null} flash={flash} said={said} /> : isBad(file)
+        {A ? <Page i={at} A={A} L={L} heads={H.at} extras={E.v} reds={reds} sel={sel && sel[0] === at ? sel : null} mark={mark?.i === at ? mark : null} said={said} /> : isBad(file)
           ? <div className="font-sans text-[.875rem] leading-normal hyphens-manual"><p className="mb-[12px]">This chapter couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mb-[8px] w-full bg-primary px-[8px]! text-on-primary" onClick={() => retry(file)}>Try again</button></div>
           : <p role="status" className="font-sans text-[.875rem] leading-normal text-muted">Loading…</p>}
       </div>
+      {A && names && <Suspense><Names box={body} i={at} ver={ver} all sig={`${A.length} ${nums} ${calm}`} /></Suspense>}
     </div>
   )
 }
 
-const Page = memo(function Page({ i, A, L, sel, flash, said }: { i: number; A: string[]; L: number; sel: number[] | null; flash: number; said: number }) {
-  const { b, c } = CHAPTERS[i], { ver, nums, red, theme } = useStore('prefs'), hl = useStore('hl'), hf = headFile(ver), H = useData<Heads>(hf), po = POETRY.includes(b)
-  const heads = useMemo(() => { // one title and one line under it for each verse, as printed
-    const m: Record<number, { t?: string; s?: string }> = {}
-    for (const [v, w, k] of (hf && H?.[BOOKS[b][0]]?.[c]) || []) { const x = m[v] ??= {}; if (!k) x.t = w; else if (!x.s || k !== 'qa') x.s = w }
-    return m
-  }, [H, hf, b, c])
-  const reds = red ? RED[`${BOOKS[b][0]} ${c}`] ?? [] : [], pal = app.hl[theme === 'dark' ? 'dark' : 'light'] as Record<string, string>
+const Page = memo(function Page({ i, A, L, heads, extras, reds, sel, mark, said }: { i: number; A: string[]; L: number; heads: Record<number, Head>; extras: Extras['v']; reds: number[]; sel: number[] | null; mark: Mark | null; said: number }) {
+  const { b, c } = CHAPTERS[i], { ver, nums, theme } = useStore('prefs'), hl = useStore('hl'), po = POETRY.includes(b)
+  const pal = app.hl[theme === 'dark' ? 'dark' : 'light'] as Record<string, string>
   return A.map((t, k) => {
-    const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], { t: title, s: under } = heads[n] ?? {}
+    const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], { h: title, s: under } = heads[n] ?? {}, par = extras[n]?.par, quiet = !!h || said === n || on || reds.includes(n), opened = mark?.v === n && !on
     // the text has a <span> of its own: without it Chrome counts the space after a verse into the width of a full line, and breaks one word sooner than v3
     return [
       title && <h3 key={`h${n}`} className="break-inside-avoid break-after-avoid font-sans text-[.84em] font-bold hyphens-manual" style={{ marginTop: n > 1 ? L : 0 }}>{title}</h3>,
       under && <p key={`s${n}`} className="break-after-avoid text-[.92em] text-muted italic">{under}</p>,
+      par && <AlsoLine key={`a${n}`} x={par} />,
       n === 1 && <span key="c" aria-hidden="true" className="float-left -ml-px pr-[6px] font-semibold" style={{ fontSize: L * 2.1, lineHeight: `${L * 2}px`, height: L * 2 }}>{c}</span>,
-      <div key={n} id={`v${i}-${n}`} data-v={n} data-go={`${i}-${n}`} className={`rounded-[4px] box-decoration-clone ${po ? `block ${n > 1 ? 'pl-[.9em] -indent-[.9em]' : ''}` : "inline after:content-['_']"} ${flash === n && !on ? 'tc-flash' : ''}`}
-        style={{ background: h ? pal[h] : said === n ? 'var(--tint)' : on ? 'color-mix(in srgb,var(--primary) 16%,transparent)' : undefined, color: reds.includes(n) ? h ? 'var(--redhl)' : 'var(--red)' : undefined }}>
+      <div key={n} id={`v${i}-${n}`} data-v={n} data-quiet={quiet ? '' : undefined} data-go={`${i}-${n}`} className={`rounded-[4px] box-decoration-clone ${po ? `block ${n > 1 ? 'pl-[.9em] -indent-[.9em]' : ''}` : "inline after:content-['_']"} ${opened ? mark.lit ? 'tc-flash' : 'tc-open' : ''}`}
+        style={{ background: h ? pal[h] : said === n ? 'var(--tint)' : on ? 'color-mix(in srgb,var(--primary) 16%,transparent)' : opened && !mark.lit ? 'var(--vmk)' : undefined, color: reds.includes(n) ? h ? 'var(--redhl)' : 'var(--red)' : undefined }}>
         <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t cursor-pointer focus-visible:rounded-[3px] focus-visible:outline-2 focus-visible:outline-ref">
-          {nums && n > 1 && <span className="mr-[.18em] align-[.45em] font-sans text-[.6em] leading-[0] font-semibold text-muted">{label(ver, A, k)}</span>}<span className={t ? '' : 'font-sans text-[.8em] text-muted'}>{t || gap(ver, A, k)}</span>
+          {nums && n > 1 && <span className="mr-[.18em] align-[.45em] font-sans text-[.6em] leading-[0] font-semibold text-muted">{label(ver, A, k)}</span>}<span data-words className={t ? '' : 'font-sans text-[.8em] text-muted'}>{t || gap(ver, A, k)}</span>
         </span>
       </div>,
     ]
