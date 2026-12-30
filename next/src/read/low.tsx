@@ -1,19 +1,21 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../ui/Icon'
+import { Box } from '../ui/box'
 
 // The reader's drawer from the bottom, as in the live app. The <dialog> fills the window, so the paper grain can lie over the drawer and the darker page alike;
 // the browser keeps the focus inside and closes it on Escape. A pull on its top edge makes it taller, lower, or closes it
 const EASE = 'cubic-bezier(.32,.72,0,1)', calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 type Pull = { h0: number; y0: number; x0: number; dy: number; ly: number; t: number; v: number; on: boolean; max: number; min: number }
-export function Low({ name, sub, max = 88, body = 'pb-[24px]', onClose, children }: { name: string; sub?: string; max?: number; body?: string; onClose: () => void; children: ReactNode }) {
-  const box = useRef<HTMLDialogElement>(null), low = useRef<HTMLDivElement>(null), gone = useRef(false), d = useRef<Pull | null>(null), base = useRef(0)
+// tall: always at its full height. pin: what stays above the part that scrolls
+export function Low({ name, sub, max = 88, tall, pin, body = 'pb-[24px]', onClose, children }: { name: string; sub?: string; max?: number; tall?: boolean; pin?: ReactNode; body?: string; onClose: () => void; children: ReactNode }) {
+  const [at, setAt] = useState<HTMLElement | null>(null), box = useRef<HTMLDialogElement>(null), low = useRef<HTMLDivElement>(null), gone = useRef(false), d = useRef<Pull | null>(null), base = useRef(0)
   const shut = useCallback(() => {
     if (gone.current) return
     gone.current = true
     if (calm()) return onClose()
     low.current!.style.transition = `transform .24s ${EASE}`; low.current!.style.transform = 'translateY(100%)'; box.current!.classList.add('gone'); setTimeout(onClose, 230)
   }, [onClose])
-  useLayoutEffect(() => { const e = box.current!; if (!e.open) e.showModal(); return () => e.close() }, []) // closing it gives the focus back to what opened it
+  useLayoutEffect(() => { const e = box.current!; if (!e.open) e.showModal(); setAt(e); return () => e.close() }, []) // closing it gives the focus back to what opened it
   useEffect(() => { // a page can't be pulled along with the drawer, and only a listener that isn't passive can say so
     const e = low.current!, still = (x: TouchEvent) => { if (d.current && x.cancelable) x.preventDefault() }
     e.addEventListener('touchmove', still, { passive: false }); return () => e.removeEventListener('touchmove', still)
@@ -45,13 +47,14 @@ export function Low({ name, sub, max = 88, body = 'pb-[24px]', onClose, children
   return (
     <dialog ref={box} aria-label={name} onCancel={e => { e.preventDefault(); shut() }} onClick={e => { if (e.target === box.current) shut() }} className="low group fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 font-sans text-[1rem] leading-[normal] text-ink">
       <div onClick={shut} className="absolute inset-0 lg:left-[92px] animate-[fade_.24s_ease-out] bg-black/42 transition-opacity duration-240 group-[.gone]:opacity-0" />
-      <div ref={low} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ maxHeight: max + '%' }} className="absolute inset-x-0 bottom-0 mx-auto flex lg:left-[92px] animate-[up_.32s_cubic-bezier(.32,.72,0,1)] flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 [@media(min-width:560px)_and_(max-height:559.98px)]:max-w-[600px] [@media(min-width:640px)_and_(min-height:760px)]:max-w-[640px] [@media(min-width:1000px)_and_(min-height:560px)]:max-w-[640px]">
+      <div ref={low} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ maxHeight: max + '%', height: tall ? max + '%' : undefined }} className="absolute inset-x-0 bottom-0 mx-auto flex lg:left-[92px] animate-[up_.32s_cubic-bezier(.32,.72,0,1)] flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 [@media(min-width:560px)_and_(max-height:559.98px)]:max-w-[600px] [@media(min-width:640px)_and_(min-height:760px)]:max-w-[640px] [@media(min-width:1000px)_and_(min-height:560px)]:max-w-[640px]">
         <div className={`mx-auto h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40 ${sub ? 'mt-[12px] mb-[5px]' : 'mt-[9px] mb-[2px]'}`} />
         <div className="flex min-h-[48px] flex-none touch-none items-center pr-[8px] pl-[20px] select-none">
           <div className="min-w-0 flex-1"><h2 className="font-serif text-[min(1.25rem,29px)] font-semibold">{name}</h2>{sub && <p className="mt-[1px] truncate text-[.84375rem] text-muted">{sub}</p>}</div>
           <button type="button" className="icb active:opacity-70" aria-label="Close" onClick={shut}><Icon n="close" /></button>
         </div>
-        <div className={`min-h-0 flex-1 overflow-y-auto ${body}`}>{children}</div>
+        {pin}
+        <div className={`min-h-0 flex-1 overflow-y-auto ${body}`}><Box value={at}>{children}</Box></div>
       </div>
     </dialog>
   )

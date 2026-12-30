@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { menuBack, steps } from '../lib/nav'
+import { Box } from '../ui/box'
 import { toast } from '../ui/toast'
 
 // What every page and drawer of the menu is made of. Sizes and colours are the live app's: boxes in px, letters in rem, because the size of the app's text is the size of <html>
@@ -30,7 +31,6 @@ export const Ic = ({ n, size = 22, w = 1.8, zoom = false, className = '' }: { n:
 export const Arrow = () => <Ic n="next" size={18} w={2} className="text-muted" />
 
 // ---------- the layer everything lies in: lists and time wheels open inside it
-const Box = createContext<HTMLElement | null>(null)
 export function Layer({ children }: { children: ReactNode }) {
   const [box, set] = useState<HTMLElement | null>(null)
   return <div ref={set} id="menu" className="pointer-events-none fixed inset-y-0 right-0 left-0 z-40 mx-auto max-w-[540px] min-h-[560px] overflow-clip text-[1rem] leading-[normal] antialiased wm:max-w-none wl:max-w-none lg:left-23 ls:min-h-0 ls:max-w-none"><Box.Provider value={box}>{box && children}</Box.Provider></div>
