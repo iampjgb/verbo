@@ -60,7 +60,8 @@ function eat(ms: number) {
   const f = (e: Event) => { e.stopPropagation(); e.preventDefault() }
   addEventListener('click', f, true); setTimeout(() => removeEventListener('click', f, true), ms)
 }
-const eatNext = () => { const done = () => { removeEventListener('pointerup', done, true); removeEventListener('pointercancel', done, true); eat(350) }; addEventListener('pointerup', done, true); addEventListener('pointercancel', done, true) }
+const eatNext = () => { const done = () => { removeEventListener('pointerup', done, true); removeEventListener('pointercancel', done, true); eat(350); none() }; addEventListener('pointerup', done, true); addEventListener('pointercancel', done, true) }
+const none = () => { getSelection()?.removeAllRanges(); setTimeout(() => getSelection()?.removeAllRanges()) } // in Safari a mouse that pulls the page picks words on its way
 const words = () => !!String(getSelection() ?? '').trim()
 
 export function useTurn(pages: Pages): (dir: Dir) => void {
@@ -139,7 +140,7 @@ export function useTurn(pages: Pages): (dir: Dir) => void {
         return
       }
       if (!g.dir || !m) { g = null; return }
-      up = true; soft(); eat(400)
+      up = true; soft(); eat(400); none()
       const d = g, p = m, mine = box.current, turned = d.dir > 0 ? d.px < p.W * .55 || d.v < -.4 : d.px > -p.W * .2 || d.v > .4, to = (d.dir > 0) === turned ? -p.W : p.W, [x, y] = at, t0 = performance.now()
       const frame = (t: number) => {
         const k = Math.max(0, Math.min(1, (t - t0) / 320)), q = 1 - (1 - k) ** 3
