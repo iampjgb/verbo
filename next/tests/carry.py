@@ -60,8 +60,9 @@ def seed(c, big=False):
     g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.wait_for_timeout(800)
     g.goto('about:blank') # the live app is closed before its data is set, so it can't write over it
     g.goto(URL.replace('/v3/', '/next/trial.html') + '?seed'); g.evaluate(SEED, [PNG, big]); g.close()
+said = []
 def trial(c, hash='#journal'):
-    g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e))); g.goto(NEXT + hash)
+    g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e))); g.on('console', lambda m: said.append(m.text[:400]) if m.type == 'error' else None); g.goto(NEXT + hash)
     if hash == '#journal': g.get_by_role('heading', name='Journal').wait_for()
     return g
 def sheet(g): g.get_by_role('button', name='Bring in or save notes').click()
@@ -69,7 +70,7 @@ def shut(g): g.get_by_role('button', name='Close', exact=True).last.click(); g.w
 def status(g): return g.locator('dialog [role=status]').inner_text()
 def carry(g):
     sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(); g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000); s = status(g); shut(g)
-    assert 'Nothing was changed' not in s, s; return s
+    assert 'Nothing was changed' not in s, (s, said[-5:]); return s
 def rows(g): a, lib = g.evaluate(ROWS); return {r['id']: r for r in a}, lib
 def restore(g, path): # the live app's own restore, with everything in it
     g.evaluate("() => { document.getElementById('qa')?.remove(); const i = document.createElement('input'); i.type = 'file'; i.id = 'qa'; i.onchange = e => void __vbApp.bkRestore(e); document.documentElement.append(i); window.confirm = () => true; window.__old = 1; }")
