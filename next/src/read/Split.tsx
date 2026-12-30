@@ -139,7 +139,7 @@ export default function Split(p: PaneProps) {
     navigator.vibrate?.(8); setView({ tuck: false, h: best })
   }
 
-  const say = v ? `Verse ${v} · ` : '', size = tuck ? 'tucked away' : h < .42 ? 'one third' : h > .58 ? 'two thirds' : 'half screen'
+  const both = link ? v ? `Both at verse ${v}` : 'Panes scroll together' : 'Each pane scrolls on its own', say = v ? `Verse ${v} · ` : '', size = tuck ? 'tucked away' : h < .42 ? 'one third' : h > .58 ? 'two thirds' : 'half screen'
   const shut = <button type="button" className="icb" aria-label="Close split view" onClick={close}><Icon n="close" /></button>
   return (
     <div data-split={wide ? 'side' : tuck ? 'tucked' : 'open'} className={`absolute inset-x-0 top-[calc(57px+env(safe-area-inset-top))] bottom-0 leading-[normal] ${wide ? 'grid grid-rows-[auto_minmax(0,1fr)]' : 'flex flex-col'}`} style={wide ? { gridTemplateColumns: `${w * 100}% minmax(0,1fr)` } : undefined}>
@@ -153,13 +153,13 @@ export default function Split(p: PaneProps) {
         className={`group relative z-2 flex-none bg-surface select-none ${wide ? 'col-start-2 row-start-1 min-w-0 pt-[4px] shadow-[-1px_0_0_var(--line)]' : 'touch-none rounded-t-[22px] shadow-[0_-6px_24px_rgba(0,0,0,.12)] data-drag:shadow-[0_-10px_34px_rgba(0,0,0,.2)]'}`}>
         {!wide && <button type="button" aria-label={`Resize the lower pane, now ${size}`} onClick={step} className="flex h-[20px] w-full cursor-grab items-center justify-center"><span aria-hidden="true" className="h-[5px] w-[40px] rounded-[3px] bg-line group-data-drag:w-[48px] group-data-drag:bg-ink2" /></button>}
         {tuck && <div className="flex items-center gap-[6px] pr-[4px] pb-[6px] pl-[14px]">
-          <button type="button" aria-label={`Open ${x.title}`} onClick={() => setView({ tuck: false })} className="flex min-h-[48px] min-w-0 flex-1 px-[6px] py-px flex-col items-start justify-center"><span className="text-[1rem] font-bold">{x.title}</span><span className="text-[max(11px,.78125rem)] text-muted">{say}Tap or drag up to open</span></button>
+          <button type="button" aria-label={`Open ${x.title}, ${say}Tap or drag up to open`} onClick={() => setView({ tuck: false })} className="flex min-h-[48px] min-w-0 flex-1 px-[6px] py-px flex-col items-start justify-center"><span className="text-[1rem] font-bold">{x.title}</span>{' '}<span className="text-[max(11px,.78125rem)] text-muted">{say}Tap or drag up to open</span></button>
           <span className="rotate-180 text-muted"><Down size={20} /></span>{shut}
         </div>}
         <div className="flex items-center gap-[6px] pr-[4px] pb-[6px] pl-[14px]">
-          <button type="button" aria-label={`Choose what shows below: ${x.title}`} onClick={() => setSheet(true)} className="flex min-h-[44px] min-w-0 flex-1 flex-col px-[6px] py-px items-start justify-center">
-            <span className="flex max-w-full items-center gap-[2px] text-[1.0625rem] font-bold"><span className="truncate">{x.title}</span><Down size={16} /></span>
-            <span className="text-[.8125rem] text-muted">{link ? v ? `Both at verse ${v}` : 'Panes scroll together' : 'Each pane scrolls on its own'}</span>
+          <button type="button" aria-label={`Choose what shows below: ${x.title}, ${both}`} onClick={() => setSheet(true)} className="flex min-h-[44px] min-w-0 flex-1 flex-col px-[6px] py-px items-start justify-center">
+            <span className="flex max-w-full items-center gap-[2px] text-[1.0625rem] font-bold"><span className="truncate">{x.title}</span><Down size={16} /></span>{' '}
+            <span className="text-[.8125rem] text-muted">{both}</span>
           </button>
           <button type="button" role="switch" aria-checked={link} aria-label="Link the panes so they scroll together" onClick={() => { if (par) return toast('A parallel account scrolls on its own'); setView({ link: !link }); toast(link ? 'Panes unlinked: each scrolls on its own' : 'Panes linked: they scroll together') }}
             className={`flex min-h-[36px] items-center gap-[5px] rounded-[18px] border px-[12px] text-[.84375rem] ${link ? 'border-[color-mix(in_srgb,var(--primary)_40%,transparent)] bg-[color-mix(in_srgb,var(--primary)_12%,var(--surface))] font-semibold text-primary' : 'border-line bg-surface font-medium text-ink2'}`}>
