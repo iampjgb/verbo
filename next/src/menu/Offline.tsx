@@ -123,14 +123,14 @@ export default function Offline() {
         {al.can && <Big t={`Unlock with ${lock.bio}${al.on ? ' is on' : ''}`} d="Ask when Verbo opens, and after 5 minutes away" a={al.on ? 'Turn off' : 'Turn on'} go={() => void alTap()} />}
       </div>
     </section>
-    <section className="flex-none"><Lbl className="mb-[8px]">Start over</Lbl><button type="button" onClick={() => menu('offline/erase')} className={`${CARD} flex min-h-[56px] w-full items-center gap-[12px] px-[16px] py-[14px] active:opacity-70`}><span className="min-w-0 flex-1"><b className="block text-[.9375rem] font-semibold">Erase Verbo from this phone</b><span className="block text-[.8125rem] text-muted">Your notes, books, settings and saved Bibles</span></span><Ic n="next" size={18} className="text-muted" /></button></section>
+    <section className="flex-none"><Lbl className="mb-[8px]">Start over</Lbl><button type="button" onClick={() => menu('offline/erase')} className={`${CARD} flex min-h-[56px] w-full items-center gap-[12px] px-[16px] py-[14px] active:opacity-70`}><span className="min-w-0 flex-1"><b className="block text-[.9375rem] font-semibold">Erase Verbo from this phone</b><span className="block text-[.8125rem] leading-[1.45] text-muted">Your notes, books, settings and saved Bibles</span></span><Ic n="next" size={18} className="text-muted" /></button></section>
   </Page>
 }
 
 // ---------- the drawers
 const IN = 'mt-[4px] mb-[12px] box-border min-h-[48px] w-full rounded-[12px] border border-control bg-surface px-[14px] text-[max(16px,1rem)]', TEXTBTN = 'block min-h-[44px] w-full text-center text-[.875rem] leading-[44px] font-semibold text-primary active:opacity-70', BODY = 'px-[20px] pb-[calc(24px+env(safe-area-inset-bottom))]'
 const typed = { type: 'text', autoComplete: 'off', autoCapitalize: 'off', autoCorrect: 'off', spellCheck: false } as const
-const Tickbox = ({ on, children }: { on: (v: boolean) => void; children: ReactNode }) => <label className="mb-[8px] flex min-h-[48px] items-center gap-[10px]"><input type="checkbox" onChange={e => on(e.target.checked)} className="h-[22px] w-[22px]" />{children}</label>
+const Tickbox = ({ on, children }: { on: (v: boolean) => void; children: ReactNode }) => <label className="mb-[8px] flex min-h-[48px] items-center gap-[10px]"><input type="checkbox" onChange={e => on(e.target.checked)} className="mt-[3px] mr-[3px] mb-[3px] ml-[4px] h-[22px] w-[22px] flex-none" />{children}</label>
 const Field = ({ id, t, children }: { id: string; t: string; children: ReactNode }) => <div><label htmlFor={id} className="text-[.875rem] font-semibold text-muted">{t}</label>{children}</div>
 const Err = ({ t }: { t: string }) => t ? <p role="alert" className="mt-[10px] text-[.875rem] text-danger">{t}</p> : null
 const Head = ({ children }: { children: ReactNode }) => <p className="mb-[12px] leading-[1.45] text-muted">{children}</p>

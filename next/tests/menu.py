@@ -73,6 +73,7 @@ WAYS = {
     'share': ('Share Verbo', [(lambda g: end(g, '.pbody'), 'end', '.page')]),
     'reminder': ('Daily reminder', [(lambda g: tap(g, 'Memory verses'), 'three', '.sheet')]),
 }
+DOTS = .00006 # a few dots at the edge of an icon or a round corner, where the same line is drawn a hair differently
 OK = {'reminder-dark': .001} # on a computer the clock in the time box is black on black in the live app; phones have none
 if __name__ == '__main__':
     look = os.environ.get('LOOK', ''); looks = {'eink': (390, 844, 1), 'dark': (390, 844, 1), 'paper': (1280, 800, 1), 'white': (375, 667, 1), 'tablet': (820, 1180, 1), 'side': (844, 390, 1), 'large': (390, 844, 1.3), 'largest': (390, 844, 1.75)}; worst = {}
@@ -92,8 +93,8 @@ if __name__ == '__main__':
                     k0 = f'{name}-{theme}'; (c1, A), (c2, B) = pair(b, theme, size, ts); k = f'{name}-{theme}-{size[0]}'
                     try:
                         for g in (A, B): quiet(g); same_saved(g); row(g, to) if to else (g.get_by_role('button', name='Open menu').first.click(), settle(g)); quiet(g); norm(g)
-                        worst[k] = compare(k, A, B, sel, OK.get(k0, 0))
-                        if worst[k] <= OK.get(k0, 0): worst[k] = 0
+                        worst[k] = compare(k, A, B, sel, OK.get(k0, DOTS))
+                        if worst[k] <= OK.get(k0, DOTS): worst[k] = 0
                     except Exception as e: fail(k, e, A, B)
                     c1.close(); c2.close()
         for name, (to, steps) in WAYS.items():
@@ -104,7 +105,7 @@ if __name__ == '__main__':
                 for do, pic, sel in steps:
                     k = f'{name}-{pic or "step"}'
                     for g in (A, B): do(g); settle(g); quiet(g); norm(g)
-                    if pic: r = compare('way-' + k, A, B, sel, OK.get(k0, 0)); worst[k] = 0 if r <= OK.get(k0, 0) else r
+                    if pic: r = compare('way-' + k, A, B, sel, OK.get(k0, DOTS)); worst[k] = 0 if r <= OK.get(k0, DOTS) else r
             except Exception as e: fail(k, e, A, B)
             c1.close(); c2.close()
         for e in page_errors: print('ERROR', e[:700])

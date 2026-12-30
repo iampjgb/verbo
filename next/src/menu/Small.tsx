@@ -53,7 +53,7 @@ const TOUR = [['Tap any verse', 'You get highlight colors, notes, tags and a Stu
 export function Tour({ close }: On) {
   const i = Math.min(TOUR.length - 1, (+useMenu().split('/')[2] || 1) - 1), [t, d] = TOUR[i]
   return <><div className="pointer-events-auto absolute inset-0 z-80 bg-[rgba(0,0,0,.5)] ls:fixed" />
-    <div role="dialog" aria-modal="true" aria-label="Quick tour" className="pointer-events-auto absolute inset-x-[16px] bottom-[90px] z-81 flex animate-[lift_.16s_ease-out] flex-col gap-[10px] rounded-[18px] bg-surface p-[20px] shadow-[0_12px_40px_rgba(0,0,0,.3)]">
+    <div role="dialog" aria-modal="true" aria-label="Quick tour" className="pointer-events-auto absolute inset-x-[16px] bottom-[90px] z-81 ls:left-[calc(84px+env(safe-area-inset-left))] flex animate-[lift_.16s_ease-out] flex-col gap-[10px] rounded-[18px] bg-surface p-[20px] shadow-[0_12px_40px_rgba(0,0,0,.3)]">
       <Lbl>Step {i + 1} of {TOUR.length}</Lbl><p className="font-serif text-[calc(22px*var(--tb))] font-semibold">{t}</p><p className="text-[.9375rem] leading-[1.55] text-ink2">{d}</p>
       <div className="mt-[6px] flex justify-between"><button type="button" onClick={close} className="min-h-[44px] rounded-full px-[18px] text-[.9375rem] font-semibold shadow-[0_1px_2px_rgba(0,0,0,.04)] active:opacity-70">Skip</button><Pill pri go={() => i < TOUR.length - 1 ? menu(`tour/${i + 2}`) : close()}>{i < TOUR.length - 1 ? 'Next' : 'Done'}</Pill></div>
     </div></>

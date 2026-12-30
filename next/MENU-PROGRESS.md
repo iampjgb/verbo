@@ -2,7 +2,7 @@
 
 Branch `side-menu`, made from `next` at e0c6f5f4. The owner asked on December 30, 2026: build the left side menu and the update notice into the trial, 100% identical to the live app in look, feel and function. **Nothing goes to `next` or the live trial without the owner's yes; pictures first.** Commit after every working step.
 
-**Changed at 8:56 PM (the owner, after the comment on pull request 430): write the menu and its pages as React components with Tailwind.** The copied version worked at commit f6c9b26; its code lies in `tools/reference/` only to look things up, and goes away before the branch is joined.
+**Changed at 8:56 PM (the owner, after the comment on pull request 430): write the menu and its pages as React components with Tailwind.** The copied version worked at commit f6c9b26; its code was taken out again and is only in that commit.
 
 Read `next/CLAUDE.md` first: the guide for the whole rebuild.
 
@@ -25,4 +25,4 @@ Same as the live app to the last pixel (Paper, Dark, wide Cream): the menu, Sett
 What works, checked by `menudo.py`: a plan, details, a backup from the live app into the trial and back, locked backups both ways, erasing. Still to do: `settings`, `basic`, `back`, `update` steps green; Safari's engine; other sizes; pictures for the owner; then ask before joining `next`.
 
 ## Before joining
-Take out `tools/reference/`, `tools/menu.mjs` and `.github/workflows/menu-quick.yml`; add `menu` and `menudo` to the parts in `trial.yml`; merge the newest `next`.
+Take out `.github/workflows/menu-quick.yml` and `side-menu` from the branches in `trial.yml`; merge the newest `next`. The copied code is out, and `menu` and `menudo` are in `trial.yml`.
