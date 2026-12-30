@@ -168,6 +168,16 @@ with sync_playwright() as pw:
         B(g, 'Read aloud').click(); loud(g); h = T('h', 42, 3); assert abs(now(g) - h[15] / 10) < 3 and g.evaluate('__a.src') == 'https://openbible.com' + HU and not asked, asked
         B(g, 'Next verse').click(); says(g, 'John 3:17'); print('ok offline'); before = len(page_errors); c.close(); del page_errors[before:]
 
+    if PART in ('', '5'):
+        # --- a memory verse from Hays' recording: begun inside the tap, heard from its first word to its last, again for as often as chosen, and read by the phone when the recording can't be had
+        V = lambda i, bk, ch, v: {'id': f'm{i}', 'b': bk, 'c': ch, 'v': v, 'v2': v, 'ver': 'BSB', 'tx': f'words of {bk}', 'at': i, 's': 0, 'due': '2026-01-01', 'last': '', 'up': 1}
+        MEM = "if (location.protocol !== 'about:' && !localStorage['vnext-mem']) localStorage['vnext-mem'] = JSON.stringify({ list: %s })" % json.dumps([V(0, 'John', 3, 16), V(1, 'Psalms', 23, 1)])
+        c, g = visit(b, vox=[('Samantha', 'en-US')], init=MEM); B(g, 'Read aloud').click(); loud(g); g.evaluate("window.__bible = __a; location.hash = 'memorize'"); B(g, re.compile(r'^John 3:16')).click(); g.get_by_text('Hays, recorded Bible').wait_for()
+        n = g.evaluate('__plays.length'); B(g, 'Play once, change').click(); B(g, 'Listen to John 3:16').click(); g.wait_for_function('window.__a !== window.__bible && !__a.muted && !__a.paused'); st, en = T('h', 42, 3)[15] / 10, T('h', 42, 3)[16] / 10; t = g.evaluate('__a.currentTime')
+        assert g.evaluate(f'__plays[{n}]'), 'the sound begins inside the tap'; assert st - .3 <= t <= st + 1.5, (st, t); assert g.evaluate('__bible.paused'), 'the Bible player pauses'; assert asked[-1].endswith('BSB_43_Jhn_003_H.mp3?n=1'), asked[-3:]
+        for k in (2, 3): g.evaluate(f'__a.currentTime = {en - .4}'); g.get_by_text(f'Time {k} of 3').first.wait_for(); g.wait_for_function(f'!__a.muted && __a.currentTime < {st + 2}')
+        g.evaluate(f'__a.currentTime = {en - .4}'); g.wait_for_function('__a.paused'); assert not g.evaluate('__said.length')
+        B(g, 'Back').click(); B(g, re.compile('^Psalms 23:1')).click(); bad.add('Psa_023'); B(g, 'Listen to Psalms 23:1').click(); g.wait_for_function('__said.length > 0'); assert g.evaluate('__said[0][0]') == 'words of Psalms'; bad.clear(); c.close(); print('ok memory verses from the recording')
     if PART in ('', '4'):
         # --- accessibility, at large letters too, and the wide screen
         AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
