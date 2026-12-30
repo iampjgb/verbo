@@ -109,7 +109,8 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 | Maps, journeys, the Atlas | works |
 | Bible audio and Memorize | works; not heard on a real iPhone |
 | Your own books | works |
-| Tabs, Margin Bible, bookmarks and tags, Noah's ark in 3D, harmony, money and measures | missing |
+| The menu of a picked verse: bookmark, 13 colors with names, tags, quick note, share, More | works, the same as v3 (`tests/versebar.py`). The list of notes and marks in the Library, and Study beside the text on wide screens, are missing |
+| Tabs, Margin Bible, Noah's ark in 3D, harmony, money and measures | missing |
 | Side menu, Settings, plans, calendar, offline and backup, about, updates | works, the same as v3 dot by dot (`tests/menu.py`) |
 | People, places, events, things, genealogy, media, concordance, charts, letters, Hebrew calendar, food, trivia | being built on `study-pages` |
 
