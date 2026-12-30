@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { peek } from '../lib/nav'
 import { Icon } from '../ui/Icon'
 import { bare, counter, refOf, retryEnts, span, undelta, useEnts, useFile, year, type Ent, type Ents } from './data'
@@ -8,6 +8,7 @@ import { Body, Chip, Clock, Credit, EntLine, Fail, H, Head, Line, More, Msg, Par
 import { eventPic } from './Study'
 import { parse, paras, setCounts, type Near } from './text'
 
+const PlaceMap = lazy(() => import('../maps/Place'))
 type Tab = 'about' | 'family' | 'life' | 'events' | 'people' | 'places' | 'verses'
 const verses = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'verse' : 'verses'}`
 
@@ -68,12 +69,12 @@ function Facts({ E, f }: { E: Ents; f: Ent }) {
     if (p.b != null && p.d != null && p.d - p.b > 0 && p.d - p.b < 1000) L.push({ l: 'Age', v: `about ${p.d - p.b - (p.b < 0 && p.d > 0 ? 1 : 0)} years` })
     if (p.bp != null) ent('Born', 'fl' + p.bp); if (p.dp != null) ent('Died', 'fl' + p.dp)
   } else if (f.kind === 'event') { const e = P.ev[f.n] ?? {}; if (e.y != null) L.push({ l: 'When', v: `about ${year(e.y)}` }); if (e.pl?.length) ent('Where', 'fl' + e.pl[0]) }
-  const td = f.kind === 'place' ? N?.m[f.n] : undefined, g = f.at, co = g && `${Math.abs(g[0]).toFixed(4)}° ${g[0] < 0 ? 'S' : 'N'}, ${Math.abs(g[1]).toFixed(4)}° ${g[1] < 0 ? 'W' : 'E'}`
+  const td = f.kind === 'place' ? N?.m[f.n] : undefined, wi = f.kind === 'event' ? P.ev[f.n]?.pl?.[0] : P.p[f.n]?.bp, w = f.kind === 'place' ? f : wi != null ? E.get('fl' + wi) : undefined // whose place the map shows
   if (td) L.push({ l: 'Today', v: td[0] + (td[1] ? `, near ${td[1]}` : '') })
   return <>
     {tags.length > 0 && <p className="mb-3 text-[.875rem] text-muted">{tags.join(' · ')}</p>}
     {L.length > 0 && <div className="mb-3 grid grid-cols-2 gap-2">{L.map(x => { const c = <><span className="block text-[.75rem] text-muted">{x.l}</span><span className="block text-[.9375rem] font-semibold">{x.v}</span></>; return x.id ? <button key={x.l} type="button" onClick={() => peek({ kind: x.id![1] === 'l' ? 'place' : 'person', id: x.id! })} className="flex items-center justify-between rounded-2xl bg-chip px-3.5 py-2.5"><span className="min-w-0">{c}</span><Icon n="next" size={16} /></button> : <div key={x.l} className="rounded-2xl bg-chip px-3.5 py-2.5">{c}</div> })}</div>}
-    {g && <a className="mb-3 flex min-h-14 items-center justify-between rounded-2xl bg-chip px-3.5 py-2.5" href={`https://www.google.com/maps/search/?api=1&query=${g[0].toFixed(5)},${g[1].toFixed(5)}`} target="_blank" rel="noopener noreferrer"><span><span className="block text-[.9375rem] font-semibold">{co}</span><span className="block text-[.8125rem] text-muted">{f.near ? 'Possible location · ' : ''}Tap to open in Google Maps</span></span><Icon n="share" size={18} /></a>}
+    {w?.at && <Suspense><PlaceMap key={w.id} f={w} k={f.kind} y={f.kind === 'event' ? P.ev[f.n]?.y : f.kind === 'person' ? P.p[f.n]?.b ?? P.p[f.n]?.d : null} /></Suspense>}
   </>
 }
 
