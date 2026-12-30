@@ -1,0 +1,37 @@
+# Only while the Margin Bible is built on its own branch: its checks, and those it touches. Taken out before it joins next.
+name: Margin Bible, quick
+on:
+  push:
+    branches: [margin-bible]
+permissions:
+  contents: read
+jobs:
+  margin:
+    name: ${{ matrix.part }} in ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        part: [margin bible, carry over, reader single, reader]
+        include:
+          - { part: margin bible, run: node next/tests/margin_same.mjs && python3 -u next/tests/margin.py }
+          - { part: carry over, run: python3 -u next/tests/carry.py }
+          - { part: reader single, run: ONLY=functions python3 -u next/tests/reader_single.py }
+          - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+        working-directory: next
+      - run: python3 -m pip install -r tools/ci/requirements.txt && { ok=; for i in 1 2 3; do timeout -k 10 240 python3 -m playwright install --with-deps ${{ matrix.engine }} && ok=1 && break; done; test -n "$ok"; }
+      - if: startsWith(matrix.part, 'reader')
+        run: python3 -m pip install pillow reportlab python-docx
+      - run: ${{ matrix.run }}
+        env:
+          VERBO_TEST_ENGINE: ${{ matrix.engine }}
