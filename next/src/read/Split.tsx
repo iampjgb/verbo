@@ -20,7 +20,7 @@ const STEPS = [1 / 3, 1 / 2, 2 / 3], WIDE = matchMedia('(min-width: 1000px) and 
 const useWide = () => useSyncExternalStore(f => { WIDE.addEventListener('change', f); return () => WIDE.removeEventListener('change', f) }, () => WIDE.matches)
 const flexOf = (h: number, tuck: boolean) => tuck ? '1 1 auto' : `0 0 ${Math.round((1 - h) * 1000) / 10}%`
 const within = (pane: HTMLElement, e: Element) => e.getBoundingClientRect().top - pane.getBoundingClientRect().top
-// the verse at the top of a pane; a heading counts as the verse after it
+// the verse at the top of the text below; above, a heading counts as the verse after it
 function verseAt(pane: HTMLElement, marks: [Element, number][]): number | null {
   let v: number | null = null
   for (const [e, n] of marks) { if (within(pane, e) <= 12) v = n; else { v ??= n; break } }
@@ -33,6 +33,10 @@ function marksAbove(pane: HTMLElement, at: number): [Element, number][] {
     if (m) { for (const h of heads.splice(0)) out.push([h, +m[1]]); out.push([e, +m[1]]) } else if (e.tagName === 'H3') heads.push(e)
   }
   return out
+}
+// the first verse of the page above: what has less than a line left at the top was on the page before
+function pageVerse(pane: HTMLElement, at: number): number | null {
+  const top = pane.getBoundingClientRect().top, L = marksAbove(pane, at); return (L.find(([e]) => e.getBoundingClientRect().bottom > top + 12) ?? L.at(-1))?.[1] ?? null
 }
 const marksBelow = (pane: HTMLElement) => [...pane.querySelectorAll<HTMLElement>('[data-v]')].map((e): [Element, number] => [e, +e.dataset.v!])
 
@@ -63,7 +67,7 @@ export default function Split(p: PaneProps) {
     lock.current = { el: pane, t: performance.now() }
     pane.scrollTop = Math.max(0, pane.scrollTop + within(pane, best) - 8); put.current.set(pane, pane.scrollTop)
   }, [show, up])
-  const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = verseAt(a, marksAbove(a, live.current.at)) ?? 1; bring(z, v); setV(v) }, [bring, setV, up])
+  const together = useCallback(() => { const a = up.current, z = bot.current; if (!a || !z || !live.current.on) return; const v = pageVerse(a, live.current.at) ?? 1; bring(z, v); setV(v) }, [bring, setV, up])
   // other text below, or another size, moves the text there by itself: that isn't the person, so it turns no page above, and the text goes back to the verse
   const shape = useRef(''), soon = useRef(0), later = useCallback(() => { fresh.current = true; clearTimeout(soon.current); soon.current = window.setTimeout(() => { fresh.current = false; const z = bot.current; if (z) shape.current = `${z.clientWidth} ${z.scrollHeight}`; together() }, 80) }, [together])
   useEffect(() => { const z = bot.current; if (!z) return; const o = new ResizeObserver(later); o.observe(z); return () => { o.disconnect(); clearTimeout(soon.current) } }, [later])
@@ -84,7 +88,7 @@ export default function Split(p: PaneProps) {
       if (lock.current?.el === from && performance.now() - lock.current.t < 250) return
       const own = put.current.get(from); if (own !== undefined && Math.abs(own - from.scrollTop) < 1) return
       put.current.delete(from)
-      const v = verseAt(from, from === a ? marksAbove(from, live.current.at) : marksBelow(from)); if (v == null) return
+      const v = from === a ? pageVerse(a, live.current.at) : verseAt(from, marksBelow(from)); if (v == null) return
       if (from === a && v === said.current) return // still the same verse: the text below stays where the person left it
       if (live.current.on) bring(to, v)
       if (from === a || !view().res.startsWith('par:')) setV(v)
@@ -94,7 +98,7 @@ export default function Split(p: PaneProps) {
     const f = () => {
       if (!a.parentElement!.querySelector(':scope > [data-leaf]')) { if (!wait) link(); return }
       if (wait) return
-      from = said.current ?? 0; wait = window.setInterval(() => { if (a.parentElement?.querySelector(':scope > [data-leaf]')) return; clearInterval(wait); wait = 0; if (verseAt(a, marksAbove(a, live.current.at)) !== from) link() }, 40)
+      from = said.current ?? 0; wait = window.setInterval(() => { if (a.parentElement?.querySelector(':scope > [data-leaf]')) return; clearInterval(wait); wait = 0; if (pageVerse(a, live.current.at) !== from) link() }, 40)
     }, g = scrolled(z, a)
     a.addEventListener('scroll', f, { passive: true }); z.addEventListener('scroll', g, { passive: true })
     return () => { clearInterval(wait); a.removeEventListener('scroll', f); z.removeEventListener('scroll', g) }
@@ -139,7 +143,7 @@ export default function Split(p: PaneProps) {
     navigator.vibrate?.(8); setView({ tuck: false, h: best })
   }
 
-  const say = v ? `Verse ${v} · ` : '', size = tuck ? 'tucked away' : h < .42 ? 'one third' : h > .58 ? 'two thirds' : 'half screen'
+  const both = link ? v ? `Both at verse ${v}` : 'Panes scroll together' : 'Each pane scrolls on its own', say = v ? `Verse ${v} · ` : '', size = tuck ? 'tucked away' : h < .42 ? 'one third' : h > .58 ? 'two thirds' : 'half screen'
   const shut = <button type="button" className="icb" aria-label="Close split view" onClick={close}><Icon n="close" /></button>
   return (
     <div data-split={wide ? 'side' : tuck ? 'tucked' : 'open'} className={`absolute inset-x-0 top-[calc(57px+env(safe-area-inset-top))] bottom-0 leading-[normal] ${wide ? 'grid grid-rows-[auto_minmax(0,1fr)]' : 'flex flex-col'}`} style={wide ? { gridTemplateColumns: `${w * 100}% minmax(0,1fr)` } : undefined}>
@@ -153,13 +157,13 @@ export default function Split(p: PaneProps) {
         className={`group relative z-2 flex-none bg-surface select-none ${wide ? 'col-start-2 row-start-1 min-w-0 pt-[4px] shadow-[-1px_0_0_var(--line)]' : 'touch-none rounded-t-[22px] shadow-[0_-6px_24px_rgba(0,0,0,.12)] data-drag:shadow-[0_-10px_34px_rgba(0,0,0,.2)]'}`}>
         {!wide && <button type="button" aria-label={`Resize the lower pane, now ${size}`} onClick={step} className="flex h-[20px] w-full cursor-grab items-center justify-center"><span aria-hidden="true" className="h-[5px] w-[40px] rounded-[3px] bg-line group-data-drag:w-[48px] group-data-drag:bg-ink2" /></button>}
         {tuck && <div className="flex items-center gap-[6px] pr-[4px] pb-[6px] pl-[14px]">
-          <button type="button" aria-label={`Open ${x.title}`} onClick={() => setView({ tuck: false })} className="flex min-h-[48px] min-w-0 flex-1 px-[6px] py-px flex-col items-start justify-center"><span className="text-[1rem] font-bold">{x.title}</span><span className="text-[max(11px,.78125rem)] text-muted">{say}Tap or drag up to open</span></button>
+          <button type="button" aria-label={`Open ${x.title}, ${say}Tap or drag up to open`} onClick={() => setView({ tuck: false })} className="flex min-h-[48px] min-w-0 flex-1 px-[6px] py-px flex-col items-start justify-center"><span className="text-[1rem] font-bold">{x.title}</span>{' '}<span className="text-[max(11px,.78125rem)] text-muted">{say}Tap or drag up to open</span></button>
           <span className="rotate-180 text-muted"><Down size={20} /></span>{shut}
         </div>}
         <div className="flex items-center gap-[6px] pr-[4px] pb-[6px] pl-[14px]">
-          <button type="button" aria-label={`Choose what shows below: ${x.title}`} onClick={() => setSheet(true)} className="flex min-h-[44px] min-w-0 flex-1 flex-col px-[6px] py-px items-start justify-center">
-            <span className="flex max-w-full items-center gap-[2px] text-[1.0625rem] font-bold"><span className="truncate">{x.title}</span><Down size={16} /></span>
-            <span className="text-[.8125rem] text-muted">{link ? v ? `Both at verse ${v}` : 'Panes scroll together' : 'Each pane scrolls on its own'}</span>
+          <button type="button" aria-label={`Choose what shows below: ${x.title}, ${both}`} onClick={() => setSheet(true)} className="flex min-h-[44px] min-w-0 flex-1 flex-col px-[6px] py-px items-start justify-center">
+            <span className="flex max-w-full items-center gap-[2px] text-[1.0625rem] font-bold"><span className="truncate">{x.title}</span><Down size={16} /></span>{' '}
+            <span className="text-[.8125rem] text-muted">{both}</span>
           </button>
           <button type="button" role="switch" aria-checked={link} aria-label="Link the panes so they scroll together" onClick={() => { if (par) return toast('A parallel account scrolls on its own'); setView({ link: !link }); toast(link ? 'Panes unlinked: each scrolls on its own' : 'Panes linked: they scroll together') }}
             className={`flex min-h-[36px] items-center gap-[5px] rounded-[18px] border px-[12px] text-[.84375rem] ${link ? 'border-[color-mix(in_srgb,var(--primary)_40%,transparent)] bg-[color-mix(in_srgb,var(--primary)_12%,var(--surface))] font-semibold text-primary' : 'border-line bg-surface font-medium text-ink2'}`}>

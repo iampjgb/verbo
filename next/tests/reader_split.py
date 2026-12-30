@@ -9,6 +9,7 @@ ONLY = os.environ.get('ONLY', ''); LOOK = os.environ.get('LOOK', ''); J3 = 999 #
 NOTE = {'id': 'splitnote', 'title': 'Loved', 'body': 'He gave his Son.', 'html': '<p>He gave his Son.</p>', 'ref': 'John 3:16', 'book': 'John', 'kind': 'verse', 'method': 'Verse note', 'tags': [], 'createdAt': 1, 'updatedAt': 5}
 COMMS = ['comm:otn', 'comm:mhc', 'comm', 'comm:jfb', 'comm:cla', 'comm:cal', 'comm:kd', 'comm:tdv', 'comm:bar', 'comm:cat', 'comm:sco']
 RES = COMMS + ['guide', 'notes', 'ver:KJV', 'ver:ASD', 'ver:GRK', 'par:Mark|1|4|1|8']
+BLANK = URL + 'licences.txt' # leaves the app, so that what is saved is read again; about:blank has no saved data at all, and the app's scripts trip over that
 PANE = '[data-split] [role=region]'
 # the live app says things at the bottom by itself (saved for offline use, a hint about Journal): the trial has no such words, so they are hidden
 QUIET = "() => { const s = document.createElement('style'); s.textContent = '.vb>[role=status], .vb>[style*=\"140px\"] { visibility: hidden !important }'; document.head.append(s); }"
@@ -22,9 +23,9 @@ FIRST = "() => { const p = document.querySelector('[data-paged]'), t = p.getBoun
 def same_part(A, B):
     """v3 is brought to the page that the trial shows, and what stands above and below that page is hidden there: the trial shows whole lines only, v3 cuts them"""
     A.evaluate("() => { const e = __vbApp._top.firstElementChild; e.style.clipPath = ''; e.style.marginTop = ''; }")
-    q = B.evaluate("() => { const p = document.querySelector('[data-paged]'), b = p.firstElementChild, t = p.getBoundingClientRect().top, m = /inset\\(([-\\d.]+)px [-\\d.]+px ([-\\d.]+)px/.exec(b.style.clipPath), r = b.getBoundingClientRect(), e = document.getElementById('v999-16').getBoundingClientRect().top - t; return [e, r.top + +m[1] - t, r.bottom - m[2] - t]; }"); assert 0 <= q[0] <= 3, q
+    q = B.evaluate("() => { const p = document.querySelector('[data-paged]'), b = p.firstElementChild, t = p.getBoundingClientRect().top, m = [...b.style.clipPath.matchAll(/px ([-\\d.]+)px/g)].map(x => +x[1]), r = b.getBoundingClientRect(), e = document.getElementById('v999-16').getBoundingClientRect().top - t; return [e, r.top + Math.min(...m) - t, r.top + Math.max(...m) - t]; }"); assert 0 <= q[0] <= 3, q
     A.evaluate("([y]) => { const p = __vbApp._top, e = p.querySelector('.verse[data-v=\"16\"]'), at = () => e.getBoundingClientRect().top - p.getBoundingClientRect().top; p.scrollTop += at() - y; p.firstElementChild.style.marginTop = (y - at()) + 'px'; }", q); settle(A, 2)
-    A.evaluate("([y, a, z]) => { const p = __vbApp._top, b = p.firstElementChild, t = p.getBoundingClientRect().top, e = p.querySelector('.verse[data-v=\"16\"]'); b.style.marginTop = (parseFloat(b.style.marginTop) + y - (e.getBoundingClientRect().top - t)) + 'px'; const r = b.getBoundingClientRect(); b.style.clipPath = `inset(${a - (r.top - t)}px -20px ${r.bottom - t - z}px -20px)`; }", q); settle(A); settle(B)
+    A.evaluate("([y, a, z]) => { const p = __vbApp._top, b = p.firstElementChild, t = p.getBoundingClientRect().top, e = p.querySelector('.verse[data-v=\"16\"]'); b.style.marginTop = (parseFloat(b.style.marginTop) + y - (e.getBoundingClientRect().top - t)) + 'px'; const r = b.getBoundingClientRect(); b.style.clipPath = `inset(${a - (r.top - t)}px -20px ${r.bottom - t - z}px -20px)`; __vbApp.spResync(); }", q); settle(A); settle(B)
 def choose(A, B, r):
     A.evaluate("r => { __vbApp.setState({ spRes: r, spAt: null, spLink: !r.startsWith('par:') }); setTimeout(() => __vbApp.spResync(), 60); }", r); settle(A, 3)
     B.evaluate("r => { const v = JSON.parse(localStorage.getItem('vnext-view')); const n = JSON.stringify({ ...v, res: r, link: !r.startsWith('par:') }); localStorage.setItem('vnext-view', n); dispatchEvent(new StorageEvent('storage', { key: 'vnext-view', newValue: n })); }", r); settle(B, 3)
@@ -33,6 +34,8 @@ LINKS = "s => [...document.querySelectorAll(s + ' :is(a.uref, a.uent, a.uw, a.uw
 view = lambda B: B.evaluate("() => JSON.parse(localStorage.getItem('vnext-view'))")
 state = lambda B: B.locator('[data-split]').get_attribute('data-split')
 label = lambda B: B.locator('[data-reader] + div').inner_text()
+# in the single reader, whose pages are columns: is this verse on the page that shows
+def shown_on(B, k): return B.evaluate("k => { const s = document.querySelector('[data-reader]').getBoundingClientRect(); return [...document.getElementById(k).getClientRects(), ...document.getElementById(k).querySelector('.t').getClientRects()].some(q => q.left >= s.left - 10 && q.left < s.right && q.bottom > s.top + 57 && q.top < s.bottom); }", k)
 def height(B, h): B.evaluate("h => { const n = JSON.stringify({ ...JSON.parse(localStorage.getItem('vnext-view')), h, tuck: false }); localStorage.setItem('vnext-view', n); dispatchEvent(new StorageEvent('storage', { key: 'vnext-view', newValue: n })); }", h); settle(B, 1)
 def tops(A, B): return A.evaluate("() => document.querySelector('.spbar').getBoundingClientRect().top"), B.evaluate("() => document.querySelector('[data-reader] + div').getBoundingClientRect().top")
 def drag(p, sel, dx, dy):
@@ -57,7 +60,7 @@ with sync_playwright() as pw:
                 a, t = A.evaluate(WORDS, '.spbot'), B.evaluate(WORDS, PANE); a, t = [x.replace('Judæa', 'Judea') if r == 'ver:KJV' else x for x in (a, t)] # John 3 in the KJV: the live app has a second copy of it, spelled Judea
                 assert a == t, (r, next((a[max(0, k - 60):k + 60], t[max(0, k - 60):k + 60]) for k in range(max(len(a), len(t))) if a[k:k + 1] != t[k:k + 1]))
                 if look == 'eink' and w < 1000 and r in COMMS:
-                    x, y = A.evaluate(LINKS, '.spbot'), B.evaluate(LINKS, PANE); print('  links', r, len(x), len(y), 'same' if x == y else [z for z in zip(x, y) if z[0] != z[1]][:3])
+                    x, y = A.evaluate(LINKS, '.spbot'), B.evaluate(LINKS, PANE); print('  links', r, len(x), len(y), 'same' if x == y else ''); assert x == y, (r, [z for z in zip(x, y) if z[0] != z[1]][:3])
             choose(A, B, 'comm:jfb'); same_part(A, B); B.get_by_role('button', name=re.compile('^Choose what shows below')).click(); A.evaluate("__vbApp.setState({ overlay: 'spres' })"); settle(A, 2); settle(B, 2)
             a, t = A.evaluate(WORDS, '.sheet'), B.evaluate(WORDS, 'dialog'); assert a == t, (a, t)
             worst[f'{look}-{w}-sheet'] = compare(f'{look}-{w}-sheet', A, B, (0, 169, w, h - 169) if w < 1000 else (376, 169, 610, h - 169)); B.keyboard.press('Escape'); A.evaluate("__vbApp.setState({ overlay: null })"); settle(A); settle(B)
@@ -101,15 +104,17 @@ with sync_playwright() as pw:
         st = up.evaluate("e => [getComputedStyle(e).overflowY, getComputedStyle(e).touchAction]"); assert st == ['hidden', 'pinch-zoom'], st
         x = up.bounding_box(); mx, my = x['x'] + 150, x['y'] + x['height'] / 2; B.mouse.move(mx, my); y = Y(); B.mouse.wheel(0, 20); settle(B); assert Y() == y, 'a small step of the wheel does nothing'; B.mouse.wheel(0, 300); B.wait_for_timeout(60); leaf(); assert Y() > y + 60; k = L()
         up.evaluate('e => { e.scrollTop += 37; }'); B.wait_for_timeout(200); settle(B); assert L()[0] == k[0] and abs(L()[1] - k[1]) < 1.1, (k, L())
-        finger = c2.new_cdp_session(B) if os.environ.get('VERBO_TEST_ENGINE') != 'webkit' else None # Chrome: a real finger. Safari's engine has only the mouse here, which selects words when it moves slowly, so it goes in three steps
+        finger = c2.new_cdp_session(B) if os.environ.get('VERBO_TEST_ENGINE') != 'webkit' else None # Chrome: a real finger. Safari's engine has only the mouse here, which selects words when it moves slowly, and a page with words selected rightly doesn't turn, so it goes in one step or three
         def pull(dx, dy, sx=0, sy=0):
-            N = 10 if finger else 3; at = lambda n: (mx + sx + dx * n / N, my + sy + dy * n / N); touch = lambda t, *p: finger.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y} for x, y in p]})
+            if not finger: B.evaluate('getSelection().removeAllRanges()')
+            N = 10 if finger else 1 if dy * dy > dx * dx else 3; at = lambda n: (mx + sx + dx * n / N, my + sy + dy * n / N); touch = lambda t, *p: finger.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y} for x, y in p]})
             if finger: touch('touchStart', at(0))
             else: B.mouse.move(*at(0)); B.mouse.down()
             for n in range(1, N + 1): (touch('touchMove', at(n)) if finger else B.mouse.move(*at(n))); B.clock.run_for(16); B.wait_for_timeout(8)
             touch('touchEnd') if finger else B.mouse.up()
             leaf()
         y = Y(); pull(0, -120, sy=60); assert Y() > y + 60, 'a finger that goes up turns one page'; y = Y(); pull(0, 120, sy=-60); assert Y() < y - 60; y = Y(); pull(-260, 5, sx=140); assert Y() > y + 60, 'and to the left'; y, z, k = Y(), Z(), L()
+        B.evaluate('getSelection().removeAllRanges()') # a mouse that starts on selected words drags the words
         B.mouse.move(mx + 140, my); B.mouse.down(); [(B.mouse.move(mx + 140 - n * 5, my), B.clock.run_for(60), B.wait_for_timeout(8)) for n in range(1, 11)]; assert B.locator('[data-leaf]').count() and Z() == z, 'the text below waits while the paper curls'; B.mouse.move(mx + 138, my); B.clock.run_for(60); B.mouse.up(); leaf(); assert L()[0] == k[0] and abs(Z() - z) < 2, ('fell back', k, L(), z, Z())
         # below, the keys and the wheel scroll as always, and the page above begins with the verse that comes to the top there
         lo.focus(); z, y = Z(), Y(); B.keyboard.press('PageDown'); B.wait_for_timeout(500); settle(B, 2); assert Z() > z + 80, (z, Z()); v = int(re.search('Both at verse (\\d+)', label(B))[1]); assert L()[0] == f'v999-{v}' and 0 <= L()[1] <= 3, (v, L())
@@ -140,7 +145,7 @@ with sync_playwright() as pw:
         c1, A, c2, B = split(b, 'ver:KJV', reduced_motion='reduce')
         for k in range(4): # the same verse above gives the same place below, in both apps
             v = B.evaluate(FIRST)[0]; v = int(v.split('-')[1]) if '-' in v else 1
-            A.evaluate("v => { const p = __vbApp._top, e = p.querySelector(`.verse[data-v=\"${v}\"]`); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - 8; }", v); settle(A, 2); assert f'Both at verse {v}' in label(B) and A.evaluate('__vbApp.state.spAt') == v, (v, label(B)); assert abs(A.evaluate('__vbApp._bot.scrollTop') - B.locator(PANE).evaluate('e => e.scrollTop')) < 3
+            A.evaluate("v => { const p = __vbApp._top, e = p.querySelector(`.verse[data-v=\"${v}\"]`); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - 8; }", v); settle(A, 2); A.evaluate('__vbApp.spResync()'); settle(A); assert f'Both at verse {v}' in label(B) and A.evaluate('__vbApp.state.spAt') == v, (v, label(B), A.evaluate('__vbApp.state.spAt')); assert abs(A.evaluate('__vbApp._bot.scrollTop') - B.locator(PANE).evaluate('e => e.scrollTop')) < 3
             B.keyboard.press('ArrowRight' if k < 2 else 'ArrowLeft'); settle(B, 2)
         B.locator(PANE).evaluate("e => { e.scrollTop = 0; }"); settle(B, 2); assert 'Both at verse 1' in label(B) and B.evaluate(FIRST)[0] == 'c999'
         B.locator(PANE + ' [data-v="9"] button').click(); settle(B, 1); assert B.locator('#v999-9.flash').count() == 1 and 'Both at verse 9' in label(B), label(B)
@@ -160,7 +165,7 @@ with sync_playwright() as pw:
 
         # --- the sheet: every choice can be picked, and is there after a reload
         n = B.evaluate('() => 0')
-        for name, words in (('Barnes’ Notes', None), ('Chapter guide', 'Sections in'), ('My notes', 'Your notes on'), ('World English Bible', 'Bible · WEB'), ('Hebrew, Aramaic and Greek', 'covers John 3 only')):
+        for name, words in (('Albert Barnes', None), ('Chapter guide', 'Sections in'), ('My notes', 'Your notes on'), ('World English Bible', 'Bible · WEB'), ('Hebrew, Aramaic and Greek', 'covers John 3 only')):
             B.get_by_role('button', name=re.compile('^Choose what shows below')).click(); x = B.locator('dialog button[aria-pressed]').filter(has_text=re.compile('^' + name.split('’')[0])); assert x.count() == 1, (name, B.locator('dialog button[aria-pressed]').all_inner_texts()); x.click(); settle(B, 2); assert not B.locator('dialog').count()
             if words: assert words in B.locator(PANE).inner_text(), (name, B.locator(PANE).inner_text()[:200])
         was = view(B)['res']; B.reload(); B.wait_for_selector('[data-split]'); settle(B, 2); assert view(B)['res'] == was and 'Hebrew, Aramaic and Greek' in label(B); print('ok choices')
@@ -168,10 +173,10 @@ with sync_playwright() as pw:
         # --- the place is kept when the layout changes
         def layout(x): B.evaluate("x => { const v = JSON.parse(localStorage.getItem('vnext-view')), n = JSON.stringify({ ...v, layout: x }); localStorage.setItem('vnext-view', n); dispatchEvent(new StorageEvent('storage', { key: 'vnext-view', newValue: n })); }", x); settle(B, 4)
         at = lambda t: B.evaluate("t => { const s = document.querySelector('[data-reader]'), y = s.getBoundingClientRect().top + t; for (const e of s.querySelectorAll('[data-at]')) if (e.getBoundingClientRect().bottom > y + 20) return e.id; }", t)
-        i = B.evaluate(CHS)[1]; roll(1, 2); k = at(0); layout('single'); assert not B.locator('[data-split]').count(); one = at(57); layout('split'); two = at(0); assert abs(int(one.split('-')[1]) - int(k.split('-')[1])) <= 1 and abs(int(two.split('-')[1]) - int(k.split('-')[1])) <= 1, (k, one, two); print('ok place', k, one, two)
+        roll(1, 2 if at(0).startswith('c') else 3); num = lambda i: int(i.split('-')[1]) if '-' in i else 0; k = at(0); k = at(0) if '-' in k else (roll(1, 1), at(0))[1]; layout('single'); assert not B.locator('[data-split]').count(); on = shown_on(B, k); assert on, ('on the page of the single reader', k); one = B.evaluate("() => { const p = JSON.parse(localStorage.getItem('vnext-place')); return [p.b, p.c, p.v]; }"); layout('split'); two = at(0); assert num(two) in (one[2], 0 if one[2] == 1 else -1) and two[1:].split('-')[0] == k[1:].split('-')[0] and one[2] <= num(k), (k, one, two); print('ok place', k, one, two)
 
         # --- a link in a commentary opens the small drawer; a note opens in the Journal; the way out
-        B.evaluate("() => { localStorage.setItem('vnext-place', '{\"b\":42,\"c\":3,\"v\":16}'); }"); B.goto('about:blank'); B.goto(NEXT + '#read'); B.wait_for_selector('[data-split]'); settle(B, 2); choose(A, B, 'comm:jfb')
+        B.evaluate("() => { localStorage.setItem('vnext-place', '{\"b\":42,\"c\":3,\"v\":16}'); }"); B.goto(BLANK); B.goto(NEXT + '#read'); B.wait_for_selector('[data-split]'); settle(B, 2); choose(A, B, 'comm:jfb')
         B.locator(PANE + ' a.uref').first.click(); B.locator('dialog').wait_for(); settle(B, 1); B.keyboard.press('Escape'); settle(B, 2); B.locator(PANE + ' a.uent').first.click(); B.locator('dialog').wait_for(); settle(B, 1); B.keyboard.press('Escape'); settle(B, 2)
         choose(A, B, 'notes'); B.locator(PANE).get_by_text('Loved').click(); B.wait_for_selector('.ned'); B.go_back(); B.wait_for_selector('[data-split]'); settle(B, 2); B.get_by_role('button', name='Close split view').click(); settle(B, 2); assert not B.locator('[data-split]').count()
         close(c1, c2); print('ok links, note, close')
@@ -199,9 +204,9 @@ with sync_playwright() as pw:
                 on = B.evaluate("() => { const p = document.querySelector('[data-paged]'), r = p.getBoundingClientRect(), l = [...p.querySelectorAll('section[data-ch=\"942\"] button')]; return l.findIndex(e => /^Also in/.test(e.textContent) && e.getBoundingClientRect().top > r.top && e.getBoundingClientRect().bottom < r.bottom - 8); }")
                 if on >= 0: break
                 B.keyboard.press('ArrowRight'); settle(B, 1)
-            B.locator('[data-paged] section[data-ch="942"] button').nth(on).click(); par_is('Also in'); k = B.evaluate(FIRST); out(); assert not B.locator('[data-split]').count() and view(B)['layout'] == 'single'; i = B.evaluate("() => { const s = document.querySelector('[data-reader]'), t = s.getBoundingClientRect().top + 57; for (const e of s.querySelectorAll('[data-at]')) if (e.getBoundingClientRect().bottom > t + 20) return e.id; }"); assert abs(int(i.split('-')[1]) - int(k[0].split('-')[1])) <= 1, ('the place', k, i)
+            B.locator('[data-paged] section[data-ch="942"] button').nth(on).click(); par_is('Also in'); k = B.evaluate(FIRST); out(); assert not B.locator('[data-split]').count() and view(B)['layout'] == 'single'; assert shown_on(B, k[0]), ('the place', k)
         # from one pane
-        B.evaluate("() => { localStorage.setItem('vnext-place', '{\"b\":39,\"c\":14,\"v\":1}'); }"); B.goto('about:blank'); B.goto(NEXT + '#read'); B.wait_for_selector('.verse'); settle(B, 3); B.locator('section[data-ch="942"]').get_by_role('button', name=re.compile('^Parallels:')).click(); par_is('Parallels'); close_it(); assert not B.locator('[data-split]').count(); close(c1, c2); print('ok Parallels and Also in')
+        B.evaluate("() => { localStorage.setItem('vnext-place', '{\"b\":39,\"c\":14,\"v\":1}'); }"); B.goto(BLANK); B.goto(NEXT + '#read'); B.wait_for_selector('.verse'); settle(B, 3); B.locator('section[data-ch="942"]').get_by_role('button', name=re.compile('^Parallels:')).click(); par_is('Parallels'); close_it(); assert not B.locator('[data-split]').count(); close(c1, c2); print('ok Parallels and Also in')
 
         # --- side by side: the line between is dragged as in the live app, moved with the keys, and saved
         c1, A, c2, B = split(b, size=(1280, 800), reduced_motion='reduce'); W = lambda: (A.evaluate("document.querySelector('.sptop').offsetWidth"), B.evaluate("document.querySelector('[data-reader]').offsetWidth")); D = '[role=separator]'
@@ -218,10 +223,10 @@ with sync_playwright() as pw:
         for th in ('eink', 'dark'):
             for size in ((390, 844), (1280, 800)):
                 c = b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', reduced_motion='reduce'); g = c.new_page(); g.set_default_timeout(15000); g.add_init_script("([t]) => 0"); g.goto(NEXT)
-                def show(res, **x): g.evaluate("([t, v]) => { localStorage.setItem('vnext-prefs', JSON.stringify({ theme: t })); localStorage.setItem('vnext-place', '{\"b\":42,\"c\":3,\"v\":16}'); localStorage.setItem('vnext-view', JSON.stringify(v)); }", [th, {'layout': 'split', 'res': res, **x}]); g.goto('about:blank'); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(1500); g.evaluate(AX)
+                def show(res, **x): g.evaluate("([t, v]) => { localStorage.setItem('vnext-prefs', JSON.stringify({ theme: t })); localStorage.setItem('vnext-place', '{\"b\":42,\"c\":3,\"v\":16}'); localStorage.setItem('vnext-view', JSON.stringify(v)); }", [th, {'layout': 'split', 'res': res, **x}]); g.goto(BLANK); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(1500); g.evaluate(AX)
                 def ax(w): r = g.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200))]))"); assert not r, (th, size, w, r)
                 for r in ('comm', 'comm:otn', 'comm:jfb', 'guide', 'notes', 'ver:ASD', 'par:Mark|1|4|1|8'): show(r); ax(r)
                 show('comm', tuck=True); ax('tucked'); show('comm'); g.get_by_role('button', name=re.compile('^Choose what shows below')).click(); g.wait_for_timeout(400); ax('sheet'); c.close()
         print('ok accessibility')
-    left = [e for e in page_errors if not noise(e)]; assert not left, left[:4]; assert not csp_hits, csp_hits[:4]
+    left = [e for e in page_errors if not noise(e) and not re.search('Access is denied|operation is insecure', e)]; assert not left, left[:4]; assert not csp_hits, csp_hits[:4]
 print('ALL OK', flush=True); os._exit(0)

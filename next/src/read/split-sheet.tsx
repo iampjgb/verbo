@@ -9,7 +9,7 @@ export function BelowSheet({ b, c, now, pick, onClose }: { b: number; c: number;
   useLayoutEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close() }, []) // closing it gives the focus back to what opened it
   return (
     <dialog ref={ref} aria-label="Show below the Bible text" onCancel={e => { e.preventDefault(); close() }} onClick={e => { if (e.target === ref.current) close() }}
-      className="sheet h-[80%] max-w-none! rounded-t-[24px]! bg-surface! leading-[normal] backdrop:bg-[rgba(0,0,0,.42)]! sm:max-w-[640px]! lg:left-[92px]!">
+      className="sheet h-[80%] max-w-none! rounded-t-[24px]! bg-surface! leading-[normal] backdrop:bg-black/42! sm:max-w-[640px]! lg:left-[92px]!">
       <div aria-hidden="true" className="mx-auto mt-[9px] mb-[2px] h-[5px] w-[44px] flex-none rounded-[3px] bg-muted opacity-40" />
       <header className="flex min-h-[48px] flex-none items-center pr-[8px] pl-[20px]">
         <h2 className="min-w-0 flex-1 font-serif text-[1.25rem] font-semibold">Show below</h2>

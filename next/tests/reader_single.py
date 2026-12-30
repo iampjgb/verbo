@@ -10,12 +10,14 @@ HIDE = '.tabsq, .vb > div[role=status] { display: none !important }'
 DROP = """() => { const E = document.querySelector('.sheet .sbody'); E.querySelectorAll('.dsbr').forEach(e => { const s = e.closest('.dsec'); (s && s.querySelector('.dsth') ? e : s || e).remove(); }); E.querySelectorAll('.dsrow').forEach(e => e.remove());
  for (const r of E.querySelectorAll('.row')) if (/^(Light tap feedback|Dot on Journal|Two pages side by side)/.test(r.textContent.trim())) { r.style.display = 'none'; if (/^Light/.test(r.textContent.trim()) && r.nextElementSibling?.tagName === 'P') r.nextElementSibling.style.display = 'none'; } for (const s of E.querySelectorAll('section')) if (/^Greek in word study/.test(s.textContent.trim())) s.style.display = 'none'; }"""
 def calm(A, B):
-    A.add_style_tag(content=HIDE); A.evaluate("() => __vbApp.setState({ toast: null })")
+    A.add_style_tag(content=HIDE); A.evaluate("() => __vbApp.setState({ toast: null })"); B.add_style_tag(content='[role=status] { visibility: hidden !important }') # the trial's own message about the offline copy, at its own moment
 def at(A, B, name, ch, v, text):
     """opened by typing, in the trial; the same door of v3"""
     A.evaluate("([b, c, v]) => __vbApp.openPassage(b, c, v || undefined)", [name, ch, v if ':' in text else 0])
     B.locator('[data-bars] button').first.click(); B.get_by_label('Book, chapter or verse').fill(text); B.keyboard.press('Enter'); B.wait_for_selector('dialog', state='detached')
     for g in (A, B): settle(g, 4)
+    A.evaluate("() => document.body.removeAttribute('data-bars-off')"); settle(A) # v3's bar slides away on a phone when it moves to the place; here it always stays (the owner's decision)
+    B.evaluate('() => document.activeElement.blur()') # the ring around the button that opened the drawer: v3's passage was opened without the keyboard
     A.evaluate("() => __vbApp.setState({ toast: null })"); settle(A)
 def bible(A, ver):
     if ver != 'BSB': A.evaluate("v => __vbApp.setState({ ver: v })", ver); settle(A, 4)
@@ -31,7 +33,7 @@ def same(name, A, B, clip=None, limit=LIMIT):
     if part > limit: bad.append((name, round(part, 5)))
 # The owner decided on December 30, 2026 that the reader turns pages and never scrolls. So only the first page of a chapter can be compared with v3, down to the
 # last line on it: v3 goes on where the page ends
-END = "() => { const B = document.querySelector('[data-pages]'), C = B.parentElement.getBoundingClientRect(); let y = 0; for (const e of B.querySelectorAll('.verse')) for (const q of e.getClientRects()) if (q.right > C.left + 1 && q.left < C.right - 1) y = Math.max(y, q.bottom); return Math.floor(y) - 4; }"
+END = "() => { const B = document.querySelector('[data-pages]'), C = B.parentElement.getBoundingClientRect(); let y = 0; for (const e of B.querySelectorAll('.t')) for (const q of e.getClientRects()) if (q.right > C.left + 1 && q.left < C.right - 1) y = Math.max(y, q.bottom); return Math.floor(y); }"
 def view(size, B): return (0, 0, size[0], B.evaluate(END)) if size[0] < 1000 else (93, 0, size[0] - 93, B.evaluate(END))
 
 def pictures(b):
@@ -46,7 +48,7 @@ def pictures(b):
                 c1.close(); c2.close()
     # the verse that is picked: fill only, no ring. v3's own bar of a verse lies at the bottom, so only the verse is compared
     (c1, A), (c2, B) = pair(b, 'white', place=('John', 42, 1, 1), reduced_motion='reduce'); calm(A, B); at(A, B, 'John', 3, 1, 'John 3')
-    A.locator('.verse[data-v="2"] .xrverse-action').first.click(position={'x': 40, 'y': 14}); B.locator('#v999-2 .t').click(position={'x': 40, 'y': 14}); settle(A); settle(B)
+    A.locator('.verse[data-v="2"] .xrverse-action').first.click(position={'x': 40, 'y': 14}); B.locator('#v999-2 .t').click(position={'x': 40, 'y': 14}); settle(A); settle(B); level(A, B)
     same('picked', A, B, (0, 57, 390, 500)); c1.close(); c2.close()
 
 def sheets(b):
@@ -108,6 +110,8 @@ def pages(b):
     for d, w in ((120, there[1]), (120, there[2]), (-120, there[1]), (-120, there[0])): g.mouse.move(200, 400); g.mouse.wheel(0, d); g.wait_for_timeout(750); turned(g); assert at(g) == w, (d, at(g), w)
     for t, w in (((200, 600, 205, 300), there[1]), ((330, 400, 60, 410), there[2]), ((60, 400, 330, 410), there[1]), ((200, 300, 205, 600), there[0])): g.evaluate(TOUCH, list(t)); g.wait_for_timeout(60); turned(g); g.wait_for_timeout(500); assert at(g) == w, (t, at(g), w)
     g.evaluate("() => { const s = document.querySelector('[data-reader]'); s.scrollTo(0, 500); s.scrollBy(300, 300); document.getElementById('v999-30').scrollIntoView(); }"); g.wait_for_timeout(400); assert not g.evaluate(STILL), ('something scrolled', g.evaluate(STILL)); assert g.evaluate("document.querySelector('[data-bars]').dataset.bars") == 'on'
+    # back into a chapter whose last page is only the end of a verse: the page stays, also after the numbers were looked at again
+    g.evaluate("() => { localStorage['vnext-place'] = '{\"b\":42,\"c\":6,\"v\":1}'; }"); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1500); key(g, 'ArrowLeft'); x = at(g); assert x[0] == 'John 5' and x[1].split(' of ')[0] == x[1].split(' of ')[1], x; g.wait_for_timeout(1700); assert at(g) == x, (x, at(g))
     # while the menu lies over the reader (then it is inert) keys and the wheel turn nothing; two fingers make the page larger instead of turning it
     was = at(g); g.evaluate("() => document.querySelector('main').inert = true"); g.keyboard.press('ArrowRight'); g.keyboard.press('Space'); g.evaluate("() => document.querySelector('[data-reader]').dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true }))"); g.wait_for_timeout(500); assert at(g) == was; g.evaluate("() => document.querySelector('main').inert = false")
     g.evaluate("() => { const s = document.querySelector('.verse'), o = (t, x, id) => s.dispatchEvent(new PointerEvent(t, { bubbles: true, isPrimary: id === 1, pointerId: id, pointerType: 'touch', clientX: x, clientY: 400 })); o('pointerdown', 250, 1); o('pointerdown', 150, 2); for (let k = 1; k < 9; k++) { o('pointermove', 250 - k * 20, 1); o('pointermove', 150 + k * 5, 2); } o('pointerup', 90, 1); }"); g.wait_for_timeout(500); assert at(g) == was and g.evaluate("getComputedStyle(document.querySelector('[data-reader]')).touchAction") == 'pinch-zoom'
