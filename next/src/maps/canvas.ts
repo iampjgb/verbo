@@ -4,13 +4,13 @@ import type { Ready, View } from './atlas'
 // The full map. It is drawn a little larger than the screen; while a finger, the wheel or a key moves it, only that
 // picture slides, and it is drawn again when the movement ends or its edge comes near. React has no part in it.
 export type Scene = Omit<Op, 'W' | 'H' | 'uid' | 'lat' | 'lon' | 'span'> & { rings?: { km: number; label: string }[] | null }
-export type Board = { draw: () => void; look: () => View; set: (v: View) => void; zoom: (by: number) => void; slide: (x: number, y: number) => void; middle: () => number | null; size: () => { W: number; H: number; vis: number }; end: () => void; draws: () => number }
+export type Board = { draw: () => void; look: () => View; set: (v: View) => void; zoom: (by: number) => void; slide: (x: number, y: number) => void; middle: () => number | null; size: () => { W: number; H: number; vis: number }; end: () => void }
 const PAD = 130, clamp = (x: number, a: number, z: number) => Math.max(a, Math.min(z, x)), cos = (lat: number) => Math.cos(lat * Math.PI / 180)
 
 export function board(el: HTMLElement, first: View, scene: (v: View, H: number) => Scene | null, get: () => Ready | null, tap: (k: number) => void, rest: (v: View) => void): Board {
   const wrap = el.parentElement!, layer = document.createElement('div'), ruler = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   layer.className = 'mp-l'; ruler.setAttribute('class', 'mp-s'); ruler.setAttribute('width', '260'); ruler.setAttribute('height', '24'); ruler.setAttribute('aria-hidden', 'true'); el.append(layer, ruler)
-  let v = first, was: (View & { at: number }) | null = null, off = 0, html = '', raf = 0, calm = 0, sum = '', n = 0
+  let v = first, was: (View & { at: number }) | null = null, off = 0, html = '', raf = 0, calm = 0, sum = ''
   const H = () => el.clientHeight || 600, sheet = () => wrap.querySelector<HTMLElement>('[data-sheet]'), under = () => { const s = sheet(); return s && s.offsetWidth >= wrap.clientWidth - 2 ? s.offsetHeight : 0 }
 
   function draw() {
@@ -22,7 +22,7 @@ export function board(el: HTMLElement, first: View, scene: (v: View, H: number) 
     block.push([PAD + 6, PAD + h - sh - 30, 165, 26])
     const op: Op = { ...sc, W: W + PAD * 2, H: h + PAD * 2, vh: h, lat: v.lat - off / (h / v.span), lon: v.lon, span: v.span * (h + PAD * 2) / h, uid: 'mf', block, scale: false, view: [PAD, PAD, W, h] }
     const k = JSON.stringify({ ...op, at: op.at?.id, areas: op.areas?.map(a => a.n) }) + !!R.D.anc + !!R.D.terr + !!R.D.now
-    if (k !== sum) { const svg = make(op, R.D, R.P); n++; if (svg !== html) layer.innerHTML = html = svg; sum = k }
+    if (k !== sum) { const svg = make(op, R.D, R.P); if (svg !== html) layer.innerHTML = html = svg; sum = k }
     layer.style.cssText = `left:${-PAD}px;top:${-PAD}px;width:${W + PAD * 2}px;height:${h + PAD * 2}px;transform-origin:${PAD + W / 2}px ${PAD + h / 2 - off}px`
     was = { ...v, at: Date.now() }
     ruler.style.bottom = `${sh + 6}px`; ruler.innerHTML = `<g transform="translate(2,15)">${scale(h / v.span, !!sc.now)}</g>`
@@ -70,7 +70,7 @@ export function board(el: HTMLElement, first: View, scene: (v: View, H: number) 
   }
   const seen = new ResizeObserver(() => { if (!start || !pts.size) draw() }), s = sheet(); seen.observe(el); if (s) seen.observe(s)
   return {
-    draw, look: () => v, set: x => { v = x; draw(); rest(v) }, middle: () => near([0, 0], 1e4), draws: () => n,
+    draw, look: () => v, set: x => { v = x; draw(); rest(v) }, middle: () => near([0, 0], 1e4),
     zoom: by => { v = { ...v, span: clamp(v.span * by, .01, 60) }; done() }, slide: (x, y) => { aim(v, v.span, [x, y], [0, 0]); soon(); stop() },
     size: () => { const h = H(); return { W: el.clientWidth || 390, H: h, vis: clamp((h - under()) / h, .3, 1) } },
     end: () => { clearTimeout(calm); cancelAnimationFrame(raf); seen.disconnect(); el.replaceChildren() },

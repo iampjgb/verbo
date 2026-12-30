@@ -23,7 +23,7 @@ export function Geo({ g, near }: { g: [number, number]; near?: boolean }) {
   const t = useRef(0), held = useRef(false), q = `${g[0].toFixed(5)},${g[1].toFixed(5)}`, up = () => clearTimeout(t.current)
   const say = `${Math.abs(g[0]).toFixed(4)}° ${g[0] < 0 ? 'S' : 'N'}, ${Math.abs(g[1]).toFixed(4)}° ${g[1] < 0 ? 'W' : 'E'}`
   return (
-    <a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener noreferrer" draggable={false} aria-label={`${say}. ${near ? 'Possible location. ' : ''}Open in Google Maps. Hold to copy.`}
+    <a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener noreferrer" draggable={false}
       onPointerDown={() => { held.current = false; up(); t.current = window.setTimeout(() => { held.current = true; void copy(q, 'Coordinates copied') }, 500) }} onPointerUp={up} onPointerLeave={up} onPointerCancel={up}
       onClick={e => { if (held.current) { e.preventDefault(); held.current = false } }} onContextMenu={e => e.preventDefault()} className="flex min-h-14 items-center gap-3 rounded-2xl bg-chip px-3.5 py-2.5 select-none [-webkit-touch-callout:none]">
       <Sign n="aim" /><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold tabular-nums">{say}</span><span className="block text-[.8125rem] text-muted">{near ? 'Possible location · ' : ''}Open in Google Maps · hold to copy</span></span><Sign n="out" size={18} />

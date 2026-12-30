@@ -88,7 +88,7 @@ export function Full({ id, step, main, back }: { id: string; step: number | null
   )
 }
 const now0 = (k: string): Seen => seen.get(k) ?? { now: false, era: 'nt', tool: '', to: null }
-const Big = ({ t, s }: { t: string; s?: string }) => <div className="pt-1"><h2 className="font-serif text-[1.25rem] leading-snug font-semibold">{t}</h2>{s && <p className="text-[.875rem] text-muted">{s}</p>}</div>
+const Big = ({ t, s }: { t: string; s?: string }) => <div className="flex flex-wrap items-baseline gap-x-2 pt-1"><h2 className="font-serif text-[1.25rem] leading-snug font-semibold">{t}</h2>{s && <p className="text-[.8125rem] text-muted">{s}</p>}</div>
 const Small2 = ({ children }: { children: ReactNode }) => <h3 className="mt-4 mb-0.5 font-serif text-[1.125rem] font-bold">{children}</h3>
 const Row = ({ go, children }: { go: () => void; children: ReactNode }) => <button type="button" onClick={go} className="flex min-h-12 w-full items-center gap-3 py-1.5">{children}</button>
 
