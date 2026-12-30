@@ -17,6 +17,7 @@ def png(w, h):
     return b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b'')
 PNG = png(40, 30)
 (tmp / 'mine.png').write_bytes(PNG)
+(tmp / 'one.json').write_text(json.dumps({'app': 'verbo', 'kind': 'backup', 'v': 1, 'meta': {'notes': [{'id': 'one', 'title': 'One note', 'body': 'Grace', 'html': '<p>Grace</p>', 'kind': 'note', 'book': 'Other', 'method': 'Blank', 'tags': [], 'createdAt': 1790000000000, 'updatedAt': 1790000000005}]}, 'local': {}}))
 LS = "k => JSON.parse(localStorage.getItem(k) || 'null')"
 FILE = "id => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction('files'), x = t.objectStore('files').get(id); t.oncomplete = () => { q.result.close(); r(x.result ? (x.result.size ?? x.result.buf?.byteLength ?? 1) : 0); }; }; })"
 # no sharing sheet in these browsers: the picture is downloaded, as on a computer
@@ -124,7 +125,8 @@ with sync_playwright() as pw:
 
     # --- 5. a backup from the trial: the live app takes the widgets, the background and the picture
     def journal_sheet(h): h.get_by_role('button', name='Bring in or save notes').click()
-    g.goto(NEXT + '#journal'); g.get_by_role('heading', name='Journal').wait_for(); journal_sheet(g)
+    g.goto(NEXT + '#journal'); g.get_by_role('heading', name='Journal').wait_for(); journal_sheet(g) # a note first: the trial saves a file only with notes in it
+    g.locator('dialog input[type=file]').set_input_files(str(tmp / 'one.json')); g.get_by_text('1 note added').wait_for(timeout=30000); shut(g); journal_sheet(g)
     with g.expect_download() as dl: g.get_by_role('button', name=re.compile('^Save the trial')).click()
     dl.value.save_as(tmp / 'back.json'); shut(g); j = json.loads((tmp / 'back.json').read_text())
     assert json.loads(j['local']['verbo-widgets'])[0] == {'id': 'votd', 'size': 'w'} and j['local']['verbo-votdbg'] == 'p:' + pid and json.loads(j['local']['verbo-votdpics'])[0]['id'] == pid, j['local']
