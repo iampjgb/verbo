@@ -20,7 +20,7 @@ let lib: Promise<Lib> | null = null
 export class NoReader extends Error {} // pdf.js itself couldn't be fetched
 const reader = () => lib ??= (import(/* @vite-ignore */ DIR + 'pdf.min.mjs') as Promise<Lib>).then(m => { m.GlobalWorkerOptions.workerSrc = DIR + 'pdf.worker.min.mjs'; return m }, () => { lib = null; throw new NoReader('no PDF reader') })
 export async function openPdf(b: Blob): Promise<Doc> {
-  const m = await reader(), t = m.getDocument({ data: new Uint8Array(await b.arrayBuffer()), cMapUrl: DIR + 'cmaps/', cMapPacked: true, standardFontDataUrl: DIR + 'fonts/', wasmUrl: DIR + 'wasm/', useSystemFonts: false, enableXfa: false, isEvalSupported: false }); let locked = false
+  const m = await reader(), t = m.getDocument({ data: new Uint8Array(await b.arrayBuffer()), cMapUrl: DIR + 'cmaps/', cMapPacked: true, standardFontDataUrl: DIR + 'fonts/', wasmUrl: DIR + 'wasm/', useWorkerFetch: false, useSystemFonts: false, enableXfa: false, isEvalSupported: false }); let locked = false
   t.onPassword = () => { locked = true; void t.destroy() }
   try { return await t.promise } catch (e) {
     const n = (e as Error)?.name
