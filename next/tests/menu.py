@@ -1,7 +1,7 @@
 """The side menu and the update notice of the trial beside the live app: the same pages, picture against picture.  ONLY=name,name runs some of the pages. OUT=folder keeps the pictures."""
 import base64, io, json, os, re, sys, time
 from pathlib import Path
-R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
+R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci')); os.environ['VERBO_TEST_ARGS'] = '--disable-lcd-text' # coloured letter edges only exist on some computers' screens, and only on some layers
 from testsite import *
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageChops, ImageDraw

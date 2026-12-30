@@ -82,7 +82,7 @@ export function Page({ title, children, more }: { title: string; children: React
   const ref = useRef<HTMLDivElement>(null); useEffect(() => { ref.current?.focus({ preventScroll: true }) }, [])
   return (
     <div ref={ref} data-page tabIndex={-1} role="region" aria-label={title} className="pointer-events-auto absolute inset-0 z-40 mx-auto flex flex-col bg-bg outline-none wm:max-w-[820px] wm:shadow-[0_0_0_100vmax_var(--bg)] wl:max-w-[820px] wl:shadow-[0_0_0_100vmax_var(--bg)] ls:px-[max(env(safe-area-inset-left),calc((100vw-760px)/2))]">
-      <div className="flex min-h-[52px] flex-none items-center gap-[2px] bg-bg px-[6px] py-[4px]">
+      <div className="flex min-h-[52px] flex-none items-center gap-[2px] bg-bg px-[6px] py-[8px]">
         <button type="button" aria-label="Back" onClick={() => menuBack()} className={IB}><Ic n="back" /></button>
         <h2 className="flex-1 font-serif text-[calc(19px*min(var(--ts),1.45))] font-semibold txl:leading-[1.2]">{title}</h2>
         <button type="button" aria-label="Tabs, 1 open" onClick={() => toast('Tabs aren’t part of this trial yet.')} className="flex h-[44px] w-[44px] flex-none items-center justify-center select-none active:opacity-70"><span className="h-[22px] min-w-[22px] rounded-[6px] border-2 border-current px-[4px] text-center text-[max(11px,calc(12px*min(var(--ts),1.12)))] leading-[18px] font-bold">1</span></button>

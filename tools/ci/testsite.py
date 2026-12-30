@@ -61,7 +61,7 @@ class Safari:
  def close(self): [d.cleanup() for d in self.dirs]
 def launch(pw):
  if WEBKIT: return Safari(pw)
- b=pw.chromium.launch(executable_path=os.environ.get('VERBO_TEST_CHROMIUM') or None)
+ b=pw.chromium.launch(executable_path=os.environ.get('VERBO_TEST_CHROMIUM') or None,args=os.environ.get('VERBO_TEST_ARGS','').split())
  # Every page in this run reports anything the content security policy stops: the app's own work must never be stopped.
  _ctx=b.new_context
  def _new_context(*a,**k):

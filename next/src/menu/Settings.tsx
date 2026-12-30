@@ -19,7 +19,7 @@ export function Themes({ low }: { low?: boolean }) {
 const A = 'relative after:absolute after:-inset-[6px] after:content-[""] active:opacity-70'
 const Reset = ({ name, go }: { name: string; go: () => void }) => <button type="button" aria-label={name} onClick={go} className={`min-h-[32px] px-[2px] text-[.875rem] font-semibold text-primary ${A}`}>Reset</button>
 const Head = ({ t, now, name, go }: { t: string; now: ReactNode; name: string; go: () => void }) => <div className="flex items-center justify-between"><Lbl>{t}</Lbl><span className="flex items-center gap-[6px]"><span className="text-[.875rem] font-semibold text-muted">{now}</span><Reset name={name} go={go} /></span></div>
-const Big = ({ name, go, big, app }: { name: string; go: () => void; big?: boolean; app?: boolean }) => <button type="button" aria-label={name} onClick={go} className={`min-h-[44px] min-w-[32px] text-center font-serif font-semibold ${A} ${app ? big ? 'text-[26px]' : 'text-[14px]' : big ? 'text-[calc(26px*var(--tb))]' : 'text-[.875rem]'}`}>A</button>
+const Big = ({ name, go, big, app }: { name: string; go: () => void; big?: boolean; app?: boolean }) => <button type="button" aria-label={name} onClick={go} className={`min-h-[44px] min-w-[32px] text-center font-semibold ${A} ${app ? `font-sans` : `font-serif`} ${app ? big ? 'text-[26px]' : 'text-[14px]' : big ? 'text-[calc(26px*var(--tb))]' : 'text-[.875rem]'}`}>A</button>
 
 export function Settings({ close, sub }: On) {
   const p = useStore('prefs'), d = useStore('disp'), stx = useStore('stx'), ph = !!d.tsPh && canPhone(), phone = d.by === 'phone', day = dayTheme(), i = SIZES.reduce((a, x, k) => Math.abs(x - p.ts) < Math.abs(SIZES[a] - p.ts) ? k : a, 0)
