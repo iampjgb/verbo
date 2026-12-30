@@ -8,3 +8,10 @@ Branch `reader-layouts`, made from `next` at e0c6f5f4. The owner asked for it on
 - `tests/pair.py`: v3 and the trial with the same data, compared dot by dot.
 
 Not in this round: two pages side by side, because it changes `App.tsx` and `lib/nav.ts`, which belong to the branch `side-menu`.
+
+## December 31, 2026
+
+- Pages only: see Reader in `README.md`. The parts are joined and have their own rows in `trial.yml` (reader single, compare, split, columns, and the same beside v3 in pictures).
+- Font, spacing, names, pictures and parallels are in `prefs`; `vnext-view` keeps the layout. Backups carry two columns, the word-by-word lines and the width of Split; the chosen layout and second Bible are not in them.
+- Told to the owner: in v3 too, the number of a picked verse (and red words in Cream) is a little too faint for the accessibility check.
+- Not tried on a real iPhone: the page turn beside the browser's own swipe from the edge, and turning while the voice reads.

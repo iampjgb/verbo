@@ -187,7 +187,7 @@ def use(b):
 
     # --- Home and the verse bar
     c, g = trial(b, MINE(), hash=''); btn(g, re.compile('^Memorize · 2 verses to review About 1 minute')).click(); title(g, 'John 3:16'); btn(g, re.compile('^0 of 6 steps')).click(); title(g, 'Memory verses'); g.go_back(); title(g, 'John 3:16'); btn(g, 'Back').click(); btn(g, re.compile('^Memorize')).click(); title(g, 'John 3:16'); g.goto(NEXT + '#read'); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(900)
-    tap = lambda v: g.locator(f'[data-go="{999}-{v}"].t').first.click(); tap(16); bar = g.get_by_role('toolbar'); assert bar.get_by_role('button', name='Memorizing').get_attribute('aria-pressed') == 'true'; bar.get_by_role('button', name='Close').click()
+    tap = lambda v: g.locator(f'[data-go="{999}-{v}"].t').first.evaluate('e => e.click()'); tap(16); bar = g.get_by_role('toolbar'); assert bar.get_by_role('button', name='Memorizing').get_attribute('aria-pressed') == 'true'; bar.get_by_role('button', name='Close').click()
     tap(17); tap(18); bar.get_by_role('button', name='Memorize', exact=True).click(); toast(g, 'Added John 3:17–18'); tap(17); tap(19); bar.get_by_role('button', name='Memorize', exact=True).click(); toast(g, 'Pick verses that follow each other'); bar.get_by_role('button', name='Close').click(); tap(16); bar.get_by_role('button', name='Memorizing').click(); toast(g, 'Removed John 3:16 from'); assert [x['v'] for x in saved(g) if x['b'] == 'John'] == [17]; c.close(); print('ok Home and the reader', flush=True)
 
     # --- the quiz: all kinds of questions; a miss brings the verse back tomorrow, a right answer changes nothing

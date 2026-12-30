@@ -106,6 +106,7 @@ export function useTurn(pages: Pages): (dir: Dir) => void {
     let g: Drag | null = null, m: Paper | null = null, at: Pt = [0, 0], up = false
     const point = (e: PointerEvent) => { if (!g) return; const W = sc.offsetWidth, x = e.clientX - g.r.left; g.px = g.dir < 0 ? 2 * x - W : x - (g.x0 - W) * (x / g.x0); g.py = e.clientY - g.r.top }
     const start = (e: PointerEvent) => {
+      if (!e.isPrimary && g && !g.dir) { g = null; return } // a second finger: the page is being made larger, not turned
       if (g || busy.current || !e.isPrimary || e.button > 0 || !P.current.still() || (e.target as HTMLElement).closest('input,textarea,select,[contenteditable="true"]')) return
       for (let t = e.target as HTMLElement | null; t && t !== sc; t = t.parentElement) if (t.scrollWidth > t.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(t).overflowX)) return // it moves sideways by itself
       const c = calm(); if (c && (e.pointerType === 'mouse' || e.clientX < 24 || e.clientX > innerWidth - 24)) return

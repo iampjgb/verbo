@@ -51,9 +51,9 @@ const Two = memo(function Two({ i, a, b2, sel, flash, par }: { i: number; a: str
           {own ? (Ha.s[n] || Hb.s[n]) && <div data-join className={`${PAIR} mt-[4px] mb-[8px] px-[4px] ${SUB}`}><p>{Ha.s[n]}</p><p>{Hb.s[n]}</p></div>
             : Ha.s[n] && <p className={`mt-[4px] mb-[8px] ${SUB}`}>{Ha.s[n]}</p>}
           {r.L ? (
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[4px]"><div lang={LANG[a] ?? 'en'}>{r.L.map((q, k) => piece(q, q.n - n || k, true))}</div><div lang={LANG[b2] ?? 'en'}>{r.R!.map((q, k) => piece(q, q.n - n || k, false))}</div></div>
+            <div data-cols className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[4px]"><div lang={LANG[a] ?? 'en'}>{r.L.map((q, k) => piece(q, q.n - n || k, true))}</div><div lang={LANG[b2] ?? 'en'}>{r.R!.map((q, k) => piece(q, q.n - n || k, false))}</div></div>
           ) : (
-            <div id={`v${i}-${n}`} data-at data-go={`${i}-${n}`} className={`${PAIR} ${lit(n, m.bg)} px-[4px] py-[8px]`} style={{ background: m.bg }}>
+            <div id={`v${i}-${n}`} data-at data-cols data-go={`${i}-${n}`} className={`${PAIR} ${lit(n, m.bg)} px-[4px] py-[8px]`} style={{ background: m.bg }}>
               <span lang={LANG[a] ?? 'en'} style={{ color: m.color }}><Verse i={i} n={n} on={m.on} num={num(n)} letter={r.a ? let_[n] : undefined} quiet={m.quiet} name={name}>{r.a}{gap(r.ga)}</Verse></span>
               <span lang={LANG[b2] ?? 'en'} className="text-ink2">{p.nums && <Num n={n} />}{r.b}{gap(r.gb)}</span>
             </div>)}
