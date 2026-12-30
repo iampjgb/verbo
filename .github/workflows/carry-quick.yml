@@ -1,0 +1,22 @@
+# Repeats the notes transfer with large files, on its own branch only. It publishes nothing. Goes away before the branch is joined.
+name: Notes transfer, many times
+on:
+  push:
+    branches: [carry-big-files]
+permissions:
+  contents: read
+concurrency: { group: carry-quick, cancel-in-progress: true }
+jobs:
+  many:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { engine: [chromium, webkit] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm ci && npx tsc --noEmit && npx vite build --minify false
+        working-directory: next
+      - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
+      - run: VERBO_TEST_ENGINE=${{ matrix.engine }} python3 -u next/tests/carry.py

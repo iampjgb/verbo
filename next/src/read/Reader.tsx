@@ -8,6 +8,7 @@ import { Icon } from '../ui/Icon'
 import type { Anchor, Jump } from './endless'
 import type { PaneProps, Sel } from './pane'
 import { DisplaySheet, LayoutSheet, LinksSheet, PassageSheet, VersionSheet, VerseBar } from './sheets'
+import { Safe } from './safe'
 import Single from './Single'
 import { useView } from './view'
 
@@ -31,7 +32,7 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
         <Listen at={cur} top={mark} />
         <button type="button" className="icb active:opacity-70" aria-label="Reading options" aria-expanded={sheet === 'options'} onClick={() => { setSel(null); setSheet('options') }}><Icon n="options" /></button>
       </div>
-      <Suspense fallback={<p role="status" className="p-6 pt-20 text-muted">Opening…</p>}><Pane {...pane} /></Suspense>
+      <Safe key={`${layout}${col2}`}><Suspense fallback={<p role="status" className="p-6 pt-20 text-muted">Opening…</p>}><Pane {...pane} /></Suspense></Safe>
       {sel && <VerseBar sel={sel} note={note} onClose={() => setSel(null)} />}
       {sheet === 'passage' && <PassageSheet at={{ b, c }} go={go} onClose={() => setSheet(null)} />}
       {sheet === 'version' && <VersionSheet onClose={() => setSheet(null)} />}

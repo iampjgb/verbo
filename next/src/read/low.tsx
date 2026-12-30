@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Icon } from '../ui/Icon'
 
 // The reader's drawer from the bottom, as in the live app. The <dialog> fills the window, so the paper grain can lie over the drawer and the darker page alike;
@@ -13,7 +13,7 @@ export function Low({ name, sub, max = 88, body = 'pb-[24px]', onClose, children
     if (calm()) return onClose()
     low.current!.style.transition = `transform .24s ${EASE}`; low.current!.style.transform = 'translateY(100%)'; box.current!.classList.add('gone'); setTimeout(onClose, 230)
   }, [onClose])
-  useEffect(() => { const e = box.current; if (e && !e.open) e.showModal() }, [])
+  useLayoutEffect(() => { const e = box.current!; if (!e.open) e.showModal(); return () => e.close() }, []) // closing it gives the focus back to what opened it
   useEffect(() => { // a page can't be pulled along with the drawer, and only a listener that isn't passive can say so
     const e = low.current!, still = (x: TouchEvent) => { if (d.current && x.cancelable) x.preventDefault() }
     e.addEventListener('touchmove', still, { passive: false }); return () => e.removeEventListener('touchmove', still)

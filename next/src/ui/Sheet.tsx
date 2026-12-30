@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
 // A drawer from the bottom. The browser's own <dialog> keeps the focus inside, makes the page behind it still, and closes on Escape.
@@ -10,7 +10,7 @@ export function Sheet({ title, onClose, children, pin }: { title: string; onClos
     ref.current?.classList.add('out')
     setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 230)
   }, [onClose])
-  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal() }, [])
+  useLayoutEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close() }, []) // closing it gives the focus back to what opened it
   return (
     <dialog ref={ref} className="sheet" aria-label={title} onCancel={e => { e.preventDefault(); close() }} onClick={e => { if (e.target === ref.current) close() }}>
       <header className="flex flex-none items-center justify-between pt-2 pr-2 pl-5">
