@@ -14,9 +14,10 @@ export type Now = {
   alt: '' | 'H' | 'tts' // for this chapter only: another reader or the phone's voice, because the recording didn't load
   have: 0 | 1 | 2; getting: boolean // the saved copy of this chapter: 1 plays from its start only, 2 can jump
   novoice: boolean
+  turn: number // goes up when the person picks a verse: the reader goes there
   n: number // goes up when a voice or the settings change
 }
-export const S: Now = { on: false, playing: false, load: false, b: 0, c: 1, v: 1, ver: 'BSB', pos: 0, dur: 0, rate: 1, rep: 'off', sleep: 0, alt: '', have: 0, getting: false, novoice: false, n: 0 }
+export const S: Now = { on: false, playing: false, load: false, b: 0, c: 1, v: 1, ver: 'BSB', pos: 0, dur: 0, rate: 1, rep: 'off', sleep: 0, alt: '', have: 0, getting: false, novoice: false, turn: 0, n: 0 }
 const subs = new Set<() => void>()
 export function set(x: Partial<Now>) { Object.assign(S, x); subs.forEach(f => f()) }
 const sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }

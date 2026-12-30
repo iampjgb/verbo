@@ -129,7 +129,7 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
         <button type="button" aria-label={`${bookName(b, prefs.ver)} ${c}, go to a chapter`} onClick={() => setSheet('passage')} className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-chip px-3 font-serif text-[1rem] lg:mx-auto lg:max-w-140 font-semibold"><span className="truncate">{bookName(b, prefs.ver)}</span>{' '}<span>{c}</span></button>
         <button type="button" aria-label={`${prefs.ver}, change Bible version`} onClick={() => setSheet('version')} className="mx-0.5 h-11 flex-none rounded-full border border-line bg-surface px-3 text-[.8125rem] font-bold">{prefs.ver}</button>
         <button type="button" className="icb" aria-label="Study this chapter" onClick={() => openPeek({ kind: 'study', b, c })}><Icon n="study" /></button>
-        <Listen at={cur} top={() => { const a = mark(), m = a && a.y < -24 && /^(v\d+-)(\d+)$/.exec(a.id); return m ? m[1] + (+m[2] + 1) : a?.id }} />
+        <Listen at={cur} top={mark} />
         <button type="button" className="icb" aria-label="Reading options" onClick={() => setSheet('options')}><Icon n="options" /></button>
       </div>
       <div ref={sc} className="absolute inset-0 touch-pan-y overflow-x-hidden overflow-y-auto [overflow-anchor:none]" data-reader tabIndex={-1} onClick={act} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).dataset.go) { e.preventDefault(); act(e) } }}>

@@ -128,7 +128,7 @@ export function toggle() {
   meta()
 }
 export function to(v: number) {
-  const was = S.playing; loop = 0; set({ v, playing: true }); follow()
+  const was = S.playing; loop = 0; set({ v, playing: true, turn: S.turn + 1 }); follow()
   if (!loaded) { set({ playing: false }); return toggle() }
   if (!rec()) { speak(); return meta() }
   const a = el(); if (!was) void go()

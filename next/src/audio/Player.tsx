@@ -20,7 +20,7 @@ export default function Player({ back }: { go: Go; back: () => void }) {
   const b = useAudio(s => s.b), c = useAudio(s => s.c), ver = useAudio(s => s.ver), [pick, setPick] = useState(false), dark = saved().focus
   return (
     <section aria-label="Player" className={`aup ${dark ? 'dim' : ''} fixed inset-0 z-40 flex flex-col bg-bg text-ink lg:left-23`}>
-      <header className="flex flex-none items-center gap-1.5 px-2 pt-[calc(6px+env(safe-area-inset-top))] pb-1">
+      <header className="mx-auto flex w-full flex-none items-center gap-1.5 px-2 lg:max-w-205 pt-[calc(6px+env(safe-area-inset-top))] pb-1">
         <button type="button" className="icb" aria-label="Close the player" onClick={back}><Svg d="m6 9 6 6 6-6" /></button>
         <div className="min-w-0 flex-1 text-center"><h1 className="truncate text-[1.0625rem] font-bold">{bookName(b, ver)} {c} <span className="ml-0.5 text-[.8125rem] font-semibold text-muted">{ver}</span></h1><p className="truncate text-[.8125rem] text-muted">{line()}</p></div>
         <span className="w-11" />
@@ -43,7 +43,7 @@ function Verses({ b, c, ver }: { b: number; c: number; ver: string }) {
   const hold = () => { setAway(true); clearTimeout(t.current); t.current = window.setTimeout(() => setAway(false), 4000) }
   useEffect(() => () => clearTimeout(t.current), [])
   return <>
-    <div ref={box} lang={LANG[ver] ?? 'en'} onTouchMove={hold} onWheel={hold} onKeyDown={e => { if (/^(Arrow|Page|Home|End)/.test(e.key)) hold() }} className="aut min-h-0 flex-1 overflow-y-auto overscroll-contain px-6.5 pt-[24vh] lg:px-[max(26px,calc(50%-340px))]" style={{ fontSize: fs }}>
+    <div ref={box} lang={LANG[ver] ?? 'en'} onTouchMove={hold} onWheel={hold} onKeyDown={e => { if (/^(Arrow|Page|Home|End)/.test(e.key)) hold() }} className="aut min-h-0 flex-1 overflow-y-auto overscroll-contain px-6.5 pt-[24vh] lg:px-[max(26px,calc(50%-383px))]" style={{ fontSize: fs }}>
       {!A && (isBad(f) ? <div className="font-sans text-[.9375rem]"><p>This chapter’s text couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => retry(f)}>Try again</button></div> : <p role="status" className="font-sans text-[.9375rem] text-muted">Loading…</p>)}
       {A?.map((x, i) => {
         if (joined(ver, A, i)) return null
@@ -65,8 +65,8 @@ function Controls({ voice: choose }: { voice: () => void }) {
   const r = rec(), focus = saved().focus, vo = r ? null : voice(), who = r ? narName(nar()) : vo ? vName(vo.name) : 'Phone', title = `${bookName(b, ver)} ${c}`
   const REP = { off: 'Loop off', chapter: 'Loop chapter', verse: 'Loop verse' }[rep]
   return (
-    <div className="auc flex-none">
-      <div className="mx-auto max-w-170">
+    <div className="auc mx-auto w-full flex-none lg:max-w-205">
+      <div>
         <input type="range" min={r ? 0 : 1} max={r ? Math.max(1, Math.round(dur)) : n} value={r ? Math.round(pos) : v} onChange={e => { const x = +e.target.value; if (S.on) seek(x) }} aria-label={r ? 'Position in the chapter' : 'Verse'} aria-valuetext={r ? `${clock(pos)} / ${dur ? clock(dur) : '–:––'}` : `Verse ${v} of ${n}`} />
         <div className="flex justify-between text-[.75rem] tabular-nums opacity-80"><span>{r ? clock(pos) : `Verse ${v}`}</span><span role="status">{load && playing ? 'Loading…' : ''}</span><span>{r ? dur ? clock(dur) : '' : `of ${n}`}</span></div>
         <div className="my-1 flex items-center justify-between">

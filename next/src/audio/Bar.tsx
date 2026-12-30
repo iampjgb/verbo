@@ -12,7 +12,7 @@ export default function Bar() {
   useAudio(s => [s.n, s.alt, s.b, s.c, s.v, s.ver].join())
   useEffect(() => version(ver), [ver])
   const id = `v${chapterAt(S.b, S.c)}-${S.v}`
-  useKeepInView(id, playing)
+  useKeepInView(id, playing, useAudio(s => s.turn))
   // the verse being read, unless it has a highlight of its own (that is written on the verse itself)
   const mark = playing && <style>{`#${id}{background-color:var(--tint)}`}</style>
   if (path === 'player') return <>{mark}</>
@@ -32,9 +32,9 @@ export default function Bar() {
   )
 }
 
-// The reader goes along with the voice, as long as the person doesn't scroll somewhere else. Then it waits until the verse being read is on the screen again
-function useKeepInView(id: string, playing: boolean) {
-  const own = useRef(0), was = useRef(''), left = useRef(false)
+// The reader goes along with the voice, as long as the person doesn't scroll somewhere else. Then it waits until the verse being read is on the screen again, or a verse is picked
+function useKeepInView(id: string, playing: boolean, turn: number) {
+  const own = useRef(0), was = useRef(''), left = useRef(false), at = useRef(turn)
   useEffect(() => {
     const f = (e: Event) => { if (e.isTrusted && (e.target as Element | null)?.closest?.('[data-reader]')) { own.current = Date.now(); left.current = true } }
     for (const k of ['touchmove', 'wheel', 'keydown'] as const) addEventListener(k, f, { passive: true, capture: true })
@@ -42,6 +42,7 @@ function useKeepInView(id: string, playing: boolean) {
   }, [])
   useEffect(() => {
     const s = document.querySelector<HTMLElement>('[data-reader]'), before = was.current; was.current = id
+    if (at.current !== turn) { at.current = turn; left.current = false }
     if (!playing || !s) return
     const box = s.getBoundingClientRect(), seen = (i: string) => { const r = document.getElementById(i)?.getBoundingClientRect(); return !!r && r.bottom > box.top + 57 && r.top < box.bottom - 20 }
     if (left.current) { if (Date.now() - own.current < 4000 || !(seen(before) || seen(id))) return; left.current = false }
@@ -49,5 +50,5 @@ function useKeepInView(id: string, playing: boolean) {
     const r = e.getBoundingClientRect(); if (r.top >= box.top + 66 && r.bottom <= box.top + box.height * .72) return
     s.dispatchEvent(new WheelEvent('wheel')) // the place the reader was opened at is let go
     s.scrollBy({ top: r.top - box.top - box.height * .28, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }, [id, playing])
+  }, [id, playing, turn])
 }
