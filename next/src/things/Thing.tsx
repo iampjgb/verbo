@@ -4,8 +4,9 @@ import { back, peek, push } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { Credit, Page, Steps } from '../library/parts'
 import { useFile } from '../study/data'
-import { Body, H, Head, Msg, Segs, Tabs, VerseLine, Wait } from '../study/parts'
-import { setCounts } from '../study/text'
+import { Body, H, Head, Msg, Tabs, VerseLine, Wait } from '../study/parts'
+import '../study/study.css' // the look of links in running text
+import { setCounts, type Seg } from '../study/text'
 import { num, refs } from '../study/words'
 import { Icon } from '../ui/Icon'
 import { FILE, credit, line, refsOf, useThings, type Thing } from './data'
@@ -43,6 +44,11 @@ export function ThingPage({ id }: { id: string }) {
   const T = useThings(), x = T?.find(t => t.key === id), up = () => back('library/things')
   return x ? <Full key={id} x={x} back={up} /> : <Page id="thing" title="Things" back={up}>{T ? <p role="status" className="py-6 text-muted">Verbo has no page for this.</p> : <Wait f={FILE} what="Things" />}</Page>
 }
+// a comma or bracket after a link stays on its line
+function Linked({ l }: { l: Seg[] }) {
+  const end = (s?: Seg) => s && !s.to ? /^[,;.)]+/.exec(s.t)?.[0] ?? '' : ''
+  return l.map((s, i) => s.to ? <span key={i} className="whitespace-nowrap"><button type="button" className="lk lr" onClick={() => peek(s.to!)}>{s.t}</button>{end(l[i + 1])}</span> : <span key={i}>{l[i - 1]?.to ? s.t.slice(end(s).length) : s.t}</span>)
+}
 const LANG = { H: ['Hebrew', 'he'], A: ['Aramaic', 'arc'], G: ['Greek', 'el'] } as const
 function Full({ x, back }: { x: Thing; back: () => void }) {
   const [st, setSt] = useState(() => kept.get(x.key) ?? { tab: 'about' as Tab, more: {} }), put = (y: Partial<typeof st>) => { const n = { ...st, ...y }; kept.set(x.key, n); setSt(n) }
@@ -55,7 +61,7 @@ function Full({ x, back }: { x: Thing; back: () => void }) {
         {x.p[0] && <Figure p={x.p[0]} name={x.t} />}
         {x.l && <p className="text-[1.0625rem] leading-normal">{x.l}</p>}
         {x.q.length > 0 && <section aria-label="Key verses" className="card mt-4 px-4 pt-3.5 pb-1.5 [&_.line-clamp-3]:line-clamp-none"><h2 className="text-[.875rem] font-semibold text-muted">Key verses</h2>{keys(x).map(r => <VerseLine key={r.join()} r={r} />)}</section>}
-        {secs.map(s => <section key={s.k} aria-label={s.h} className="card mt-4 p-4"><h2 className="text-[.875rem] font-semibold text-muted">{s.h}</h2><div className="text-[.9375rem] leading-[1.6]">{s.ps.map((t, i) => <p key={i} className="mt-2"><Segs l={refs(t)} /></p>)}</div>{s.more && <button type="button" className="btn mt-3 bg-chip" onClick={() => put({ more: { ...st.more, [s.k]: true } })}>Read more<span className="sr-only"> about {s.h.toLowerCase()}</span></button>}</section>)}
+        {secs.map(s => <section key={s.k} aria-label={s.h} className="card mt-4 p-4"><h2 className="text-[.875rem] font-semibold text-muted">{s.h}</h2><div className="text-[.9375rem] leading-[1.6]">{s.ps.map((t, i) => <p key={i} className="mt-2"><Linked l={refs(t)} /></p>)}</div>{s.more && <button type="button" className="btn mt-3 bg-chip" onClick={() => put({ more: { ...st.more, [s.k]: true } })}>Read more<span className="sr-only"> about {s.h.toLowerCase()}</span></button>}</section>)}
         <div className="mt-4">{x.p.slice(1).map(p => <Figure key={p[0]} p={p} name={x.t} />)}</div>
       </>}
       {tab === 'verses' && <Steps id={`thing:${x.key}`} list={all} row={(r, i) => <li key={r.join()}>{all[i - 1]?.[0] !== r[0] && <h2 className={`mb-1 text-[1.0625rem] font-semibold ${i ? 'mt-5' : 'mt-1'}`}>{BOOKS[r[0]][0]}</h2>}<VerseLine r={r} /></li>} />}
