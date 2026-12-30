@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Bar, useWide } from '../ink/Bar'
 import type { Stroke } from '../ink/Drawing'
 import { Hand } from '../ink/hand'
+import { inkStyles } from '../ink/pal'
 import { clean } from './plain'
 import type { Command } from 'prosemirror-state'
 import { bookName, readRef } from '../lib/bible'
@@ -25,6 +26,7 @@ import { all, esc, has, strip, unwritten } from './tpl'
 
 type Ed = ReturnType<typeof start>
 const Drawing = lazy(() => import('../ink/Drawing'))
+inkStyles() // the colors of handwriting and drawings, in every look
 const newId = () => 'nf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, '0')
 // a drawing as the live app writes it into the note (nedDrawSave)
 const drawFig = (id: string, svg: string) => `<figure class="ndraw" contenteditable="false" data-file="${id}">${svg}<button type="button" class="natt-x" data-act="fdel" aria-label="Remove this drawing">\u00D7</button></figure>`

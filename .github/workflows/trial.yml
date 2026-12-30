@@ -4,11 +4,17 @@ on:
   push:
     branches: [next]
   workflow_dispatch:
+    inputs:
+      part:
+        description: 'Only these parts, by name, with commas (empty: all of them)'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
   trial:
     name: ${{ matrix.part }} in ${{ matrix.engine }}
+    if: ${{ !inputs.part || contains(format(',{0},', inputs.part), format(',{0},', matrix.part)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
