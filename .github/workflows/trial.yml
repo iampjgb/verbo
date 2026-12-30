@@ -27,8 +27,4 @@ jobs:
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
       - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pictures-${{ matrix.engine }}
-          path: /tmp/out
-          retention-days: 3
+        run: python3 -m pip install -q pillow && python3 next/tests/sheets.py /tmp/out
