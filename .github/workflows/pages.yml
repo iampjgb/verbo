@@ -11,6 +11,7 @@ on:
 permissions:
   contents: read
   pages: read
+  actions: read # to see whether the trial's checks passed
 concurrency:
   group: pages
   # Finish the active Pages release; GitHub may coalesce pending runs.
@@ -30,6 +31,34 @@ jobs:
       v3_index_hash: ${{ steps.v3-release.outputs.index_hash }}
       v3_sw_hash: ${{ steps.v3-release.outputs.sw_hash }}
     steps:
+      # The trial (branch next, folder next/) goes to /next/. It must never hold back the app: every step here may fail, has a
+      # time limit, and works outside the site folder. It is left out unless its own checks passed on exactly this commit.
+      - name: Get the trial
+        id: trial-get
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf "$RUNNER_TEMP/trial" && mkdir "$RUNNER_TEMP/trial" && cd "$RUNNER_TEMP/trial"
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/next" --jq .object.sha)"
+          ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trial.yml/runs?head_sha=$sha&status=success" --jq .total_count)"
+          test "$ok" -gt 0 || { echo "::warning::The trial's checks have not passed on $sha; publishing without it."; exit 1; }
+          git init -q . && git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git sparse-checkout set next && git fetch -q --depth 1 --filter=blob:none origin "$sha" && git checkout -q FETCH_HEAD
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Build the trial
+        id: trial-build
+        if: steps.trial-get.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          cd "$RUNNER_TEMP/trial/next"
+          npm ci && npm run build
+          test -s dist/trial.html && test -s dist/sw.js
+          # an index.html here would be saved by the first Verbo's offline worker as its own page
+          test ! -e dist/index.html
+          test "$(du -sm dist | cut -f1)" -lt 20
       # A download normally takes seconds. One that hangs is stopped after 3 minutes and tried once more.
       - uses: actions/checkout@v4
         id: get-main
@@ -102,6 +131,11 @@ jobs:
           echo "index_hash=$(sha256sum site/v3/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "sw_hash=$(sha256sum site/v3/sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - run: rm -rf site/.git site/.github site/v3/.git site/v3/.github site/v3/tools/ci
+      - name: Add the trial
+        if: steps.trial-build.outcome == 'success'
+        run: |
+          rm -rf site/next
+          cp -r "$RUNNER_TEMP/trial/next/dist" site/next || { rm -rf site/next; echo "::warning::The trial could not be added; publishing without it."; }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
