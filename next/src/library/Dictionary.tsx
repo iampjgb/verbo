@@ -123,7 +123,7 @@ export function Article({ kind, i, back }: { kind: Kind; i: number; back: () => 
   return (
     <Page id={`art:${kind}:${i}`} title={a?.n ?? all[at]?.n ?? 'Bible dictionary'} back={back}>
       {!a ? <Wait files={need} what="This article" /> : <>
-        {twins.length > 1 && <div role="group" aria-label="Dictionary" className="mb-4 flex rounded-[14px] bg-chip p-1">{twins.map(([k, n, j]) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => { if (k !== kind) swap(`library/dict/${k}/${j}`) }} className={`min-h-11 flex-1 rounded-[11px] text-center text-[.875rem] font-semibold ${k === kind ? 'bg-surface shadow-1' : 'text-ink2'}`}>{n}</button>)}</div>}
+        {twins.length > 1 && <div data-slide role="group" aria-label="Dictionary" className="mb-4 flex rounded-[14px] bg-chip p-1">{twins.map(([k, n, j]) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => { if (k !== kind) swap(`library/dict/${k}/${j}`) }} className={`min-h-11 flex-1 rounded-[11px] text-center text-[.875rem] font-semibold ${k === kind ? 'bg-surface shadow-1' : 'text-ink2'}`}>{n}</button>)}</div>}
         {a.m && <p className="mb-3 text-[.9375rem] text-ink2">Meaning: {a.m}</p>}
         <Rich ps={a.ps} article={n => push(`library/dict/ty/${follow('ty', n, T)}`)} />
         {kind === 'ea' && <button type="button" className="btn mt-2 bg-chip" onClick={() => peek({ kind: i >= PLACES ? 'place' : 'person', id: easId(i) })}>About this {i >= PLACES ? 'place' : 'person'}</button>}

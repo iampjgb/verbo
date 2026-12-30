@@ -55,7 +55,7 @@ export function Shelf({ go }: { go: Go }) {
         <div className="sticky top-0 z-5 -mx-5 bg-bg px-5 pt-1 pb-2">
           <Find q={q} set={setQ} hint="Search your library" />
           <div className="mt-2 flex items-center gap-2"><div className="min-w-0 flex-1 overflow-hidden px-5 [margin-inline:-20px_0]"><Chips name="Kind" list={FILTERS.filter(x => !HEAD[x] || x === f || mine?.some(b => b.kind === x)).map(x => [x, HEAD[x] ?? x])} now={f} on={setF} /></div>
-            <div role="group" aria-label="View" className="flex flex-none rounded-[14px] bg-chip p-0.5">{([[false, 'grid', 'Cover view'], [true, 'list', 'List view']] as const).map(([v, g, n]) => <button key={g} type="button" aria-label={n} aria-pressed={shelf.list === v} onClick={() => keep({ list: v })} className={`flex h-11 w-11 items-center justify-center rounded-xl ${shelf.list === v ? 'bg-surface shadow-1' : ''}`}><Glyph n={g} size={20} /></button>)}</div></div>
+            <div data-slide role="group" aria-label="View" className="flex flex-none rounded-[14px] bg-chip p-0.5">{([[false, 'grid', 'Cover view'], [true, 'list', 'List view']] as const).map(([v, g, n]) => <button key={g} type="button" aria-label={n} aria-pressed={shelf.list === v} onClick={() => keep({ list: v })} className={`flex h-11 w-11 items-center justify-center rounded-xl ${shelf.list === v ? 'bg-surface shadow-1' : ''}`}><Glyph n={g} size={20} /></button>)}</div></div>
         </div>
         <Adding again={() => setAdding(true)} />
         {failed && <p role="alert" className="card mt-3 p-4 text-[.9375rem]">Your own books couldn’t be opened. Close the trial and open it again.</p>}

@@ -63,7 +63,7 @@ export const Find = ({ q, set, hint }: { q: string; set: (q: string) => void; hi
 export function Chips<T extends string>({ name, list, now, on }: { name: string; list: [T, string][]; now: T; on: (x: T) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { const r = ref.current, c = r?.querySelector<HTMLElement>('[aria-pressed=true]'); if (r && c) r.scrollLeft = c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2 }, [now])
-  return <div ref={ref} role="group" aria-label={name} className="row0 relative -mx-5 flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-1 lg:flex-wrap">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] whitespace-nowrap ${k === now ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-line bg-surface font-medium text-ink2'}`}>{t}</button>)}</div>
+  return <div ref={ref} data-slide="chips" role="group" aria-label={name} className="row0 relative -mx-5 flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-1 lg:flex-wrap">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] whitespace-nowrap ${k === now ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-line bg-surface font-medium text-ink2'}`}>{t}</button>)}</div>
 }
 const AZ = 'abcdefghijklmnopqrstuvwxyz'.split('')
 // the strip of letters at the right edge: tap one, slide along it, or use the arrow keys

@@ -2,19 +2,21 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import type { Go } from '../App'
 import { BOOKS, LANG, bookName, gap, textFile, type Text } from '../lib/bible'
 import { isBad, useData } from '../lib/data'
-import { peek, peekBack, peekClose, usePeek, type At } from '../lib/nav'
+import { peek, peekBack, peekClose, shuts, usePeek, type At } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { doc } from '../notes/plain'
 import type { Note } from '../notes/db'
 import { Icon } from '../ui/Icon'
+import { Low } from '../ui/Low'
+import { calm } from '../ui/move'
 import { ART_FILES, artOf, failed, licence, retry, useFile, type Art, type Ent, type Ents } from './data'
 import { link, parse, type Para, type Seg } from './text'
 
 export type Do = { go: Go; note: (x: Partial<Note>) => void }
 export const Acts = createContext<Do>({ go: () => {}, note: () => {} })
 // open the Bible at a passage: the drawer goes first
-export function useGo() { const { go } = useContext(Acts); return useCallback((b: number, c: number, v = 1) => { peekClose(); go({ b, c, v }, true) }, [go]) }
-export function useNote() { const { note } = useContext(Acts); return useCallback((b: number, c: number, v?: number | string) => { peekClose(); note({ ref: `${BOOKS[b][0]} ${c}${v ? `:${v}` : ''}`, book: BOOKS[b][0], kind: 'verse', method: 'Verse note' }) }, [note]) }
+export function useGo() { const { go } = useContext(Acts); return useCallback((b: number, c: number, v = 1) => { peekClose(true); go({ b, c, v }, true) }, [go]) }
+export function useNote() { const { note } = useContext(Acts); return useCallback((b: number, c: number, v?: number | string) => { peekClose(true); note({ ref: `${BOOKS[b][0]} ${c}${v ? `:${v}` : ''}`, book: BOOKS[b][0], kind: 'verse', method: 'Verse note' }) }, [note]) }
 
 // What a drawer remembers while another one stands on top of it: its tab, what was opened, where it was scrolled to
 const kept = new WeakMap<At, Record<string, unknown>>()
@@ -27,22 +29,16 @@ export function useKept<T>(k: string, first: T): [T, (x: T) => void] {
 
 // ---------- the drawer. Opening another thing slides it in from the right, Back slides the one before in from the left; only the first one rises
 let up = 0, trail: At[] = []
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const Grip = ({ shut, children }: { shut: () => void; children: ReactNode }) => { useEffect(() => shuts(shut), [shut]); return <Shut value={shut}>{children}</Shut> }
+const gone = () => peekClose()
 export function Drawer({ at, name, children }: { at: At; name: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null), gone = useRef(false)
+  const ref = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null)
   const [dir] = useState(() => { if (!up) { trail = [at]; return 0 } const i = trail.indexOf(at); if (i >= 0) { trail.length = i + 1; return -1 } trail.push(at); return 1 })
-  const close = useCallback(() => { if (gone.current) return; gone.current = true; ref.current!.classList.add('out'); setTimeout(peekClose, calm() ? 0 : 230) }, [])
-  useLayoutEffect(() => {
-    const d = ref.current!; up++
-    if (!d.open) d.showModal()
-    if (dir && !calm()) d.firstElementChild!.animate([{ transform: `translateX(${dir * 40}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.32,.72,0,1)' })
-    return () => { up-- }
-  }, [dir])
+  // counted as long as it stands: the one that follows it slides in, only the first rises
+  useLayoutEffect(() => { up++; if (dir && !calm()) body.current!.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); return () => { up-- } }, [dir])
   return (
     <Here value={at}>
-      <dialog ref={ref} className={`sheet ${dir ? 'backdrop:animate-none' : ''}`} style={{ height: '88dvh', animation: dir ? 'none' : undefined }} aria-label={name} onCancel={e => { e.preventDefault(); if (trail.length > 1) peekBack(); else close() }} onClick={e => { if (e.target === ref.current) close() }}>
-        <div className="flex min-h-0 flex-1 flex-col"><Shut value={close}>{children}</Shut></div>
-      </dialog>
+      <Low name={name} box={ref} tall still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
     </Here>
   )
 }
@@ -50,7 +46,7 @@ const Shut = createContext(() => {})
 export function Head({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   const deep = usePeek()?.deep, close = useContext(Shut)
   return (
-    <header className={`flex flex-none items-start pt-2 pr-2 ${deep ? 'pl-1.5' : 'pl-5'}`}>
+    <header className={`flex flex-none touch-none items-start pt-0.5 pr-2 select-none ${deep ? 'pl-1.5' : 'pl-5'}`}>
       {deep && <button type="button" className="icb" aria-label="Back" onClick={peekBack}><Icon n="back" /></button>}
       <div className="min-w-0 flex-1 pt-2 pb-2"><h2 className="font-serif text-[1.25rem] leading-snug font-semibold [overflow-wrap:anywhere]">{title}</h2>{sub && <p className="mt-0.5 text-[.875rem] text-muted">{sub}</p>}</div>
       {children}<button type="button" className="icb" aria-label="Close" onClick={close}><Icon n="close" /></button>
@@ -73,10 +69,10 @@ export function Tabs<T extends string>({ list, now, on, name }: { list: [T, stri
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => { const r = ref.current, b = r?.querySelector<HTMLElement>('[aria-pressed=true]'); if (!r || !b) return; const x = b.offsetLeft - r.offsetLeft; if (x < r.scrollLeft + 24 || x + b.offsetWidth > r.scrollLeft + r.clientWidth - 24) r.scrollLeft = x - (r.clientWidth - b.offsetWidth) / 2 }, [now, list.length])
   if (list.length < 2) return null
-  return <div ref={ref} role="group" aria-label={name} className="flex flex-none gap-1 overflow-x-auto overflow-y-hidden px-3 pb-2 [scrollbar-width:none]">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`min-h-11 flex-none rounded-full px-3.5 text-[.875rem] whitespace-nowrap ${k === now ? 'bg-tint font-semibold text-primary' : 'font-medium text-muted'}`}>{t}</button>)}</div>
+  return <div ref={ref} data-slide role="group" aria-label={name} className="flex flex-none gap-1 overflow-x-auto overflow-y-hidden px-3 pb-2 [scrollbar-width:none]">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`min-h-11 flex-none rounded-full px-3.5 text-[.875rem] whitespace-nowrap ${k === now ? 'bg-tint font-semibold text-primary' : 'font-medium text-muted'}`}>{t}</button>)}</div>
 }
 export function Seg2<T extends string>({ list, now, on, name }: { list: [T, string][]; now: T; on: (k: T) => void; name: string }) {
-  return <div role="group" aria-label={name} className="inline-flex max-w-full flex-wrap rounded-[26px] bg-chip p-1">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={now === k} onClick={() => on(k)} className={`min-h-11 rounded-full px-4 text-center text-[.875rem] font-semibold ${now === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
+  return <div data-slide role="group" aria-label={name} className="inline-flex max-w-full flex-wrap rounded-[26px] bg-chip p-1">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={now === k} onClick={() => on(k)} className={`min-h-11 rounded-full px-4 text-center text-[.875rem] font-semibold ${now === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
 }
 export const Chip = ({ on, go, children, label }: { on?: boolean; go: () => void; children: ReactNode; label?: string }) => <button type="button" aria-label={label} aria-pressed={on} onClick={go} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] font-semibold ${on ? 'border-ink bg-ink text-bg' : 'border-control bg-surface'}`}>{children}</button>
 export const H = ({ children }: { children: ReactNode }) => <h3 className="mt-5 mb-1.5 text-[.875rem] font-semibold text-muted first:mt-2">{children}</h3>
