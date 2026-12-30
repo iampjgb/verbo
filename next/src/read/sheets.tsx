@@ -74,8 +74,8 @@ function Themes() {
   const { theme } = useStore('prefs')
   return (
     <div role="group" aria-label="Theme" className="flex gap-[8px]">{THEMES.map(([k, t, back, ink]) => (
-      <button key={k} type="button" aria-label={t} aria-pressed={theme === k} onClick={() => set({ theme: k })} className="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-[max(11px,min(.78125rem,17.5px))] font-semibold active:opacity-70">
-        <i aria-hidden="true" style={{ background: back, color: ink }} className={`flex h-[52px] w-full items-center justify-center rounded-[14px] font-serif text-[min(1.25rem,28px)] not-italic ${theme === k ? 'border-3 border-primary' : 'border border-control'}`}>Aa</i><span>{theme === k && '✓\u00a0'}{t}</span>
+      <button key={k} type="button" aria-pressed={theme === k} onClick={() => set({ theme: k })} className="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-[max(11px,min(.78125rem,17.5px))] font-semibold active:opacity-70">
+        <i aria-hidden="true" style={{ background: back, color: ink }} className={`flex h-[52px] w-full items-center justify-center rounded-[14px] font-serif text-[min(1.25rem,28px)] not-italic ${theme === k ? 'border-3 border-primary' : 'border border-control'}`}>Aa</i><span>{theme === k && <i aria-hidden="true" className="not-italic">✓{'\u00a0'}</i>}{t}</span>
       </button>))}</div>
   )
 }
