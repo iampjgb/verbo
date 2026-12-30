@@ -1,13 +1,13 @@
 """Two columns and the page turn, beside v3. Run after npm run build:  python3 next/tests/reader_columns.py   OUT=folder keeps the pictures, ONLY=pictures or ONLY=functions runs a part.
-Between the top bar and the bottom menu everything must be the same dot by dot. Name links and parallel passages are off in v3: another part of the reader draws them."""
+Between the top bar and the bottom menu everything must be the same dot by dot, name links and parallel passages too."""
 from pair import *
 import re, time
-ONLY = os.environ.get('ONLY'); OFF = {'nmLk': False, 'parLk': False}; bad = []
+ONLY = os.environ.get('ONLY'); bad = []
 def same(name, A, B, clip, allow=0):
     d = compare(name, A, B, clip)
     if d > allow: bad.append((name, d))
 def two(b, **k):
-    cs = pair(b, live={**OFF, **k.pop('live', {})}, view={'col2': True, **k.pop('view', {})}, **k); A = cs[0][1]
+    cs = pair(b, live=k.pop('live', {}), view={'col2': True, **k.pop('view', {})}, **k); A = cs[0][1]
     # v3 opens at the asked verse, and its tips at the bottom (offline copy, hold Journal) are hidden
     name, _, ch, v = k['place']; A.add_style_tag(content='.vb [role=status], .xbchip, .updbar { visibility: hidden !important }')
     A.evaluate("([b, c, v]) => { __vbApp._rdJump = { key: b + c, v }; }", [name, ch, v]); A.evaluate("() => { __vbApp.c2Set({ col2: true, layout: 'single' }); __vbApp.toast = () => {}; __vbApp.setState({ toast: null }); }"); settle(A, 3); A.evaluate(LABEL)
@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     if ONLY != 'functions':
         PHONE, WIDE = (0, 60, 390, 714), (93, 60, 1187, 740)
         for th in ('eink', 'dark'):
-            for name, place, size, clip in (('john', ('John', 42, 3, 16), (390, 844), PHONE), ('psalm', ('Psalms', 18, 119, 100), (390, 844), PHONE), ('wide', ('John', 42, 3, 1), (1280, 800), WIDE), ('widepsalm', ('Psalms', 18, 119, 60), (1280, 800), WIDE)):
+            for name, place, size, clip in [x for x in (('john', ('John', 42, 3, 16), (390, 844), PHONE), ('matthew', ('Matthew', 39, 14, 1), (390, 844), PHONE), ('genesis', ('Genesis', 0, 20, 1), (390, 844), PHONE), ('psalm', ('Psalms', 18, 119, 100), (390, 844), PHONE), ('wide', ('John', 42, 3, 1), (1280, 800), WIDE), ('widepsalm', ('Psalms', 18, 119, 60), (1280, 800), WIDE)) if os.environ.get('PLACE', x[0]) == x[0]]:
                 (c1, A), (c2, B) = two(b, theme=th, place=place, size=size); same(f'{th}-{name}', A, B, clip)
                 if size[0] == 390: # the pages before and after, without the movement
                     for k, d in (('next', 1), ('back', -1), ('back2', -1)):
@@ -92,6 +92,8 @@ with sync_playwright() as pw:
         assert g.locator('.flash').count() == 0, 'an old jump is not made again'; g.wait_for_timeout(600); v = g.evaluate(PLACE)['v']; layout(g, col2=True); assert g.evaluate(RECT, v), (v, g.evaluate(RANGE)); print('ok place kept')
         # --- a picked verse is above its menu, on every page; a tap beside puts it back; keys rest meanwhile
         jump(g, 'john 3:1'); layout(g, c2fs=15, c2font='Narrow')
+        # names off for this part: a tap on a name opens its drawer and picks no verse, as in v3. The names have a part of their own below
+        prefs = lambda **x: (g.evaluate("x => { localStorage['vnext-prefs'] = JSON.stringify({ ...JSON.parse(localStorage['vnext-prefs']), ...x }); dispatchEvent(new StorageEvent('storage', { key: 'vnext-prefs' })); }", x), g.wait_for_timeout(300)); prefs(names=False)
         for n in range(1, 37):
             q = [x for x in g.evaluate(RECT, n)]
             if not q: key(g, 'ArrowRight'); q = g.evaluate(RECT, n)
@@ -99,6 +101,16 @@ with sync_playwright() as pw:
             g.mouse.click(q[0][0] + 12, (q[0][1] + q[0][3]) / 2); g.wait_for_timeout(420); bar = g.locator('[role="toolbar"]').bounding_box(); q = g.evaluate(RECT, n); lo = min(x[1] for x in q); assert max(x[3] for x in q) <= bar['y'] + 1 or lo <= 67, (n, q, bar); assert lo >= 60, (n, q) # a verse from the foot of one column to the head of the next can't be shown whole: v3 too keeps its end in sight
             was = g.evaluate(RANGE); g.keyboard.press('ArrowRight'); g.wait_for_timeout(100); assert g.evaluate(RANGE) == was; g.locator('[role="toolbar"] [aria-label="Close"]').click(); g.wait_for_timeout(320); assert g.evaluate("getComputedStyle(document.querySelector('[data-columns]')).translate") in ('none', '0px')
         print('ok picked verse'); assert g.evaluate("document.querySelector('[data-reader]').scrollLeft") == 0; c.close()
+        # --- the same names as v3, and the same "Also in" lines; a tap on either does its work and picks no verse. No pictures, letters, "Parallels:" line or row about the book
+        for name, bk, ch, ver in (('Genesis', 0, 4, 'BSB'), ('Matthew', 39, 14, 'BSB'), ('Matthew', 39, 1, 'ASD')):
+            (c1, A), (c2, B) = two(b, place=(name, bk, ch, 1), live={'ver': ver}, prefs={'ver': ver}, reduced_motion='reduce')
+            if A.evaluate('__vbApp.state.ver') != ver: A.evaluate("v => __vbApp.setState({ ver: v })", ver)
+            for g in (A, B): settle(g, 5)
+            a = A.evaluate("() => __vbApp._bl.map(x => [x.range.startContainer.parentElement.closest('[data-v]')?.dataset.v, String(x.range)].join(' '))"); z = B.evaluate("() => ['vnext-ent', 'vnext-entx'].flatMap(k => [...CSS.highlights.get(k)]).map(r => r.startContainer.parentElement.closest('[data-v]').dataset.v + ' ' + r)")
+            assert len(a) > 20 and sorted(a) == sorted(z), (name, len(a), len(z), set(a) ^ set(z)); t = [g.evaluate("q => [...document.querySelectorAll(q)].filter(e => /^Also in/.test(e.textContent)).map(e => e.textContent)", q) for g, q in ((A, '.tcb .tcpar button'), (B, '[data-columns] button'))]; assert t[0] == t[1] and (name != 'Matthew' or ch != 14 or t[0]), t
+            assert not B.locator('[data-columns] .pic, [data-columns] [data-x]').count() and not B.get_by_role('button', name=re.compile('^(Parallels|About )')).count(); print('  names', name, ch, ver, len(a), 'also in', len(t[0])); c1.close(); c2.close()
+        c, g = one(b, (0, 4, 1)); g.wait_for_function("CSS.highlights.get('vnext-ent')?.size > 20"); key(g, 'ArrowRight'); q = g.evaluate("() => { for (const r of CSS.highlights.get('vnext-ent')) { const q = r.getBoundingClientRect(); if (q.left > 0 && q.right < innerWidth && r.getClientRects().length === 1) return [String(r), q.left + q.width / 2, q.top + q.height / 2]; } }"); g.mouse.click(q[1], q[2]); g.locator('dialog h2', has_text=q[0]).wait_for(); assert not g.locator('[role=toolbar]').count(); c.close()
+        c, g = one(b, (39, 14, 1)); g.get_by_role('button', name=re.compile('^Also in')).first.click(); g.wait_for_timeout(400); v = g.evaluate("JSON.parse(localStorage['vnext-view'])"); assert v['layout'] == 'split' and v['res'].startswith('par:'), v; c.close(); print('ok names, also in')
         # --- Reduce Motion: the page changes at once, nothing curls
         c, g = one(b, (42, 3, 1), reduced_motion='reduce', has_touch=True); r = g.evaluate(RANGE); g.evaluate("() => { window.leafs = 0; new MutationObserver(m => { for (const x of m) for (const n of x.addedNodes) if (n.dataset && 'leaf' in n.dataset) leafs++; }).observe(document.body, { childList: true, subtree: true }); }"); g.keyboard.press('ArrowRight'); g.wait_for_timeout(60); r2 = g.evaluate(RANGE); assert r2 != r
         finger(g, 100, 500, 300, 500); assert g.evaluate(RANGE) == r; finger(g, 300, 500, 100, 500); assert g.evaluate(RANGE) == r2 and g.evaluate('leafs') == 0; c.close(); print('ok less motion')
