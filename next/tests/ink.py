@@ -72,7 +72,8 @@ with sync_playwright() as pw:
     P = '.ned.inking figure.nink'; n0 = h.locator(P).first.evaluate(STROKES)
     stroke(h, P, [(.05, .2), (.3, .5), (.6, .3)]); assert h.locator(P).first.evaluate(STROKES) == n0 + 1, 'a finger or a mouse writes'
     bar.get_by_role('button', name='Undo stroke').click(); assert h.locator(P).first.evaluate(STROKES) == n0
-    bar.get_by_role('button', name='Redo stroke').click(); assert h.locator(P).first.evaluate(STROKES) == n0 + 1
+    assert not bar.get_by_role('button', name='Redo stroke').is_visible(), 'on a phone the live app has no Redo in the bar'
+    stroke(h, P, [(.05, .2), (.3, .5), (.6, .3)]); assert h.locator(P).first.evaluate(STROKES) == n0 + 1
     paths = h.locator(P).first.evaluate("f => f.querySelectorAll('path:not(pattern path)').length")
     bar.get_by_role('button', name='Eraser').click(); stroke(h, P, [(.16, .05), (.16, .95)])
     assert h.locator(P).first.evaluate("f => f.querySelectorAll('path:not(pattern path)').length") != paths, 'the eraser cuts what it rubs'
@@ -114,6 +115,9 @@ with sync_playwright() as pw:
     # --- a tablet: Write starts handwriting from the tool bar, and Drawing is under +
     t, h = trial(b, 820, 1180); bring(h, tmp / 'live.json', re.compile('1 note added')); at(h, 'ink1')
     h.get_by_role('button', name='Write by hand on the page').click(); h.wait_for_selector('.ned.inking')
+    W = h.get_by_role('toolbar', name='Writing tools'); P = '.ned.inking figure.nink'; n0 = h.locator(P).first.evaluate(STROKES); stroke(h, P, [(.05, .2), (.3, .5)])
+    W.get_by_role('button', name='Undo stroke').click(); assert h.locator(P).first.evaluate(STROKES) == n0
+    W.get_by_role('button', name='Redo stroke').click(); assert h.locator(P).first.evaluate(STROKES) == n0 + 1
     h.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Back to typing').click(); h.wait_for_selector('.ned.inking', state='detached')
     h.get_by_role('button', name='Add a photo or file').click(); h.locator('dialog').get_by_role('button', name='Drawing').click(); h.get_by_role('dialog', name='Drawing').get_by_role('button', name='Close without saving').click()
     print('tablet', flush=True); t.close()
