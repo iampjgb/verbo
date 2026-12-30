@@ -165,7 +165,7 @@ function Plain({ l, b, c, v }: { l: { a: number; z: number; html: string; part: 
   const Row = ({ t, w, go }: { t: string; w: string; go: { r: string; t: string; h: string } | null }) => { const x = <><span className="min-w-0 flex-1"><b className="block font-serif text-[1rem] leading-[1.45] font-medium">{t}</b>{w && <span className="mt-[3px] block text-[.875rem] leading-[1.45] text-muted">{w}</span>}</span>{go && <Arrow size={16} />}</>, k = 'flex min-h-[44px] w-full items-center gap-[10px] py-[13px]'; return go ? <button type="button" className={k} onClick={() => peek(tellNext({ kind: 'more', id: 'pn' }, { pn: go }))}>{x}</button> : <div className={k}>{x}</div> }
   return <div className="flex flex-col gap-[10px]">
     {rows.length > 0 && <section className="card px-[16px] py-[4px]">{rows.map((r, i) => <Row key={i} {...r} />)}</section>}
-    {about.length > 0 && <section className="card px-[16px] py-[4px]"><h4 className="mt-[12px] text-[.875rem] font-semibold">About this passage</h4>{about.map((x, i) => <Row key={i} t={x.part} w={span(x)} go={{ r: span(x), t: x.part, h: x.html }} />)}</section>}
+    {about.length > 0 && <section className="card px-[16px] py-[4px]"><h3 className="mt-[12px] text-[.875rem] font-semibold">About this passage</h3>{about.map((x, i) => <Row key={i} t={x.part} w={span(x)} go={{ r: span(x), t: x.part, h: x.html }} />)}</section>}
     <Small className="mx-[4px]">Adapted from the Open Translator’s Notes, © 2024 SIL International, CC BY-SA 4.0. Advice for translators is left out.</Small>
   </div>
 }
