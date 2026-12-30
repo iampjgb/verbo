@@ -10,6 +10,7 @@ import { useBooks, type Book } from '../books/db'
 import { PRE } from './Classic'
 import { Source } from './Commentary'
 import gen from './gen.json'
+import { MORE } from './more'
 import { Chips, Cover, Find, Glyph, Row, useKept, useScroll } from './parts'
 
 type Lib = { id: string; title: string; type: string; sub: string; desc: string; cv?: string; kw?: string; init?: string; own?: Book }
@@ -19,9 +20,10 @@ const ALL: Lib[] = [...(gen.lib as Lib[]).filter(l => BIBLE.has(l.id) || COMM.ha
 const TOOLS: [string, string, string, string, string][] = [
   ['Bible dictionary', 'Three dictionaries, A to Z', 'dict', 'library/dict/ty', 'tyndale easton smith people places words'], ['Greek and Hebrew', 'Every word, with its meaning', 'aa', 'library/words', 'strongs strong’s lexicon dictionary aramaic'],
   ['Topics', 'Nave’s, A to Z', 'tag', 'library/topics', 'naves topical people places'], ['Maps and journeys', '23 maps, 66 journeys', 'map', 'library/maps', 'atlas places routes paul exodus abraham'], ['About the books', 'Author, date and message', 'intro', 'library/intro', 'introduction introductions bible books'],
+  ...Object.entries(MORE).map(([k, m]): [string, string, string, string, string] => [m.t, m.s, m.icon, `library/${k}`, m.kw]),
 ]
 // what the real Verbo has and the trial doesn't, so nobody looks for it in vain
-const NOT = [...(gen.lib as Lib[]).filter(l => !ALL.some(x => x.id === l.id)).map(l => l.title), 'People and places', 'Events', 'Things', 'Genealogy', 'Media', 'Concordance', 'Most used words', 'Study charts', 'Hebrew and Greek letters', 'Hebrew calendar', 'Food in the Bible', 'Bible trivia']
+const NOT = [...(gen.lib as Lib[]).filter(l => !ALL.some(x => x.id === l.id)).map(l => l.title)]
 const KINDS = ['Bibles', 'Commentaries', 'Dictionaries', 'Classics', 'Books', 'Documents'] as const, HEAD: Record<string, string> = { Books: 'Your books', Documents: 'Your documents' }
 type Filter = 'All' | 'Study tools' | typeof KINDS[number]
 const FILTERS: Filter[] = ['All', 'Study tools', ...KINDS]

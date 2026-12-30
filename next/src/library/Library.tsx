@@ -4,6 +4,7 @@ import { Classic, PRE } from './Classic'
 import { COMMS, Commentary } from './Commentary'
 import { Article, DICTS, Dictionary, type Kind } from './Dictionary'
 import { Intro, Intros } from './Intro'
+import { MORE } from './more'
 import { Shelf } from './Shelf'
 import { Topics } from './Topics'
 import { Words } from './Words'
@@ -16,5 +17,6 @@ export default function Library({ path, go, back }: { path: string; go: Go; back
   if (a === 'words') return <Words back={up} />
   if (a === 'topics') return <Topics back={up} />
   if (a === 'intro') return n(b) && +b < BOOKS.length ? <Intro i={+b} go={go} back={up} /> : <Intros back={up} />
+  if (Object.hasOwn(MORE, a)) { const { page: Page } = MORE[a]; return <Page key={a} path={path.slice(a.length + 1)} go={go} back={up} /> }
   return <Shelf go={go} />
 }
