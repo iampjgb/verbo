@@ -1,5 +1,21 @@
 import type { Go } from '../App'
-import { peekClose, type At } from '../lib/nav'
+import type { At } from '../lib/nav'
 import type { Note } from '../notes/db'
-import { Sheet } from '../ui/Sheet'
-export default function Peek({ at: _, go: _g, note: _n }: { at: At; go: Go; note: (x: Partial<Note>) => void }) { return <Sheet title="Study" onClose={peekClose}><p>Not part of this trial yet.</p></Sheet> }
+import Entity from './Entity'
+import { Acts, Drawer } from './parts'
+import Study from './Study'
+import './study.css'
+import Topic from './Topic'
+import Verse from './Verse'
+import Word from './Word'
+
+const NAME: Record<At['kind'], string> = { study: 'Study', verse: 'Verse', person: 'Person', place: 'Place', event: 'Event', word: 'Word study', topic: 'Topic' }
+export default function Peek({ at, go, note }: { at: At; go: Go; note: (x: Partial<Note>) => void }) {
+  return (
+    <Acts value={{ go, note }}>
+      <Drawer at={at} name={NAME[at.kind]}>
+        {at.kind === 'study' ? <Study at={at} /> : at.kind === 'verse' ? <Verse at={at} /> : at.kind === 'word' ? <Word id={at.id} /> : at.kind === 'topic' ? <Topic id={at.id} /> : <Entity id={at.id} />}
+      </Drawer>
+    </Acts>
+  )
+}

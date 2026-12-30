@@ -65,3 +65,5 @@ export async function eraseTrial() {
 // The Library: how its page is shown, and the place in each book. s: section, k: paragraph of it, f: how far into the paragraph, at: when, n: the section's name
 export type Spot = { s: number; k: number; f: number; at: number; n: string; p?: number }
 type LibraryShape = { shelf: { places: Record<string, Spot>; list: boolean; title: boolean } }
+// one small choice of an area, kept as plain text under the trial's prefix: small('comm') reads it, small('comm', 'mh') saves it
+export function small(k: string, v?: string): string | null { try { if (v !== undefined) localStorage.setItem(PRE + k, v); return localStorage.getItem(PRE + k) } catch { return v ?? null } }

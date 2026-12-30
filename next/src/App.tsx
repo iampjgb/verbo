@@ -19,7 +19,8 @@ const noteId = () => /^#note-([\w-]+)$/.exec(location.hash)?.[1] ?? null
 export function App({ dress }: { dress: () => void }) {
   const prefs = useStore('prefs'), [tab, setTab] = useState(page), [id, setId] = useState(noteId), [made, setMade] = useState<Note | null>(null), [about, setAbout] = useState(false), [jump, setJump] = useState<{ p: Place; flash: boolean; n: number } | null>(null)
   useLayoutEffect(dress, [prefs, dress])
-  useEffect(() => { const f = () => { setTab(page()); setId(noteId()) }; addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
+  // made is cleared too: a note opened again comes from the saved ones, not from the empty one it began as
+  useEffect(() => { const f = () => { setTab(page()); setId(noteId()); setMade(null) }; addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
   const open = useCallback((i: number) => {
     if (i !== page() || noteId()) push(['', 'read', 'library', 'search', 'journal'][i], true)
     setTab(i); setId(null)
