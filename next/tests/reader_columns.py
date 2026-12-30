@@ -11,6 +11,7 @@ def two(b, **k):
     # v3 opens at the asked verse, and its tips at the bottom (offline copy, hold Journal) are hidden
     name, _, ch, v = k['place']; A.add_style_tag(content='.vb [role=status], .xbchip, .updbar { visibility: hidden !important }')
     A.evaluate("([b, c, v]) => { __vbApp._rdJump = { key: b + c, v }; }", [name, ch, v]); A.evaluate("() => { __vbApp.c2Set({ col2: true, layout: 'single' }); __vbApp.toast = () => {}; __vbApp.setState({ toast: null }); }"); settle(A, 3); A.evaluate(LABEL)
+    cs[1][1].add_style_tag(content='[role=status] { visibility: hidden !important }') # the same message about the offline copy, at its own moment
     settle(cs[1][1]); return cs
 LABEL = "() => { const s = __vbApp.tcEl(); __vbApp.tcSet(s, s._p); }" # v3 may have written the verses in the running head before its font was there, and leaves them so
 RANGE = "document.querySelector('[data-range]').textContent"; HEAD = "document.querySelector('[data-bars] button').getAttribute('aria-label').replace(', go to a chapter', '')"
