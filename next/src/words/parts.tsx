@@ -33,13 +33,11 @@ export function Rows<T>({ list, row, id, size = 40, after, className }: { classN
 
 export const Go = () => <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none text-muted opacity-60"><path d="m9 18 6-6-6-6" /></svg>
 export type PillOf = { k: string; t: string; n?: string; on: boolean; go: () => void }
-const OUT = '-mx-[20px] px-[20px]'
 // filters in a row that goes sideways, with how many each one holds
-export function Pills({ name, list, children, flat }: { name: string; list: PillOf[]; children?: ReactNode; flat?: boolean }) {
-  return flat ? <div role="group" aria-label={name} className={`row0 flex flex-none gap-[8px] overflow-x-auto overflow-y-hidden ${OUT}`}>{list.map(p => <Pill key={p.k} p={p} />)}{children}</div>
-    : <Strip name={name} now={list.find(p => p.on)?.k} className={`${OUT} pt-[2px] pb-[2px]`}>{list.map(p => <Pill key={p.k} p={p} />)}{children}</Strip>
+export function Pills({ name, list, children }: { name: string; list: PillOf[]; children?: ReactNode }) {
+  return <Strip plain name={name} now={list.find(p => p.on)?.k} className="-mx-[20px] px-[20px] py-[2px]">{list.map(p => <Pill key={p.k} p={p} />)}{children}</Strip>
 }
-export const Pill = ({ p, pad }: { p: PillOf; pad?: string }) => <Pick on={p.on} go={p.go} className={pad}>{p.t}{p.n && <> <span className={p.on ? 'font-medium' : 'font-medium opacity-70'}>{p.n}</span></>}</Pick>
+export const Pill = ({ p }: { p: PillOf }) => <Pick on={p.on} go={p.go}>{p.t}{p.n && <> <span className={p.on ? 'font-medium' : 'font-medium opacity-70'}>{p.n}</span></>}</Pick>
 export const Hit = ({ children }: { children: ReactNode }) => <mark className="-mx-[2px] rounded-[4px] bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] px-[2px] font-bold text-current">{children}</mark>
 
 // the text of a verse with the word marked, and people and places as links; a name that is itself the word is both

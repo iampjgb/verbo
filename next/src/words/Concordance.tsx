@@ -90,7 +90,7 @@ function Card({ k, n, L, on, go }: { k: string; n: number; L: Lexes | null; on?:
   return (
     <button type="button" aria-pressed={on} onClick={go} className={`flex w-[156px] flex-none flex-col items-start gap-[2px] rounded-[14px] bg-surface active:opacity-70 ${on ? 'border-2 border-primary px-[11px] py-[9px]' : 'border border-line px-[12px] py-[10px]'}`}>
       {k && <span className="flex w-full items-baseline justify-between gap-[6px]"><span lang={x.he ? 'he' : 'el'} dir={x.he ? 'rtl' : 'ltr'} className="truncate font-serif text-[1.25rem] text-word">{x.lem}</span><span className="flex-none text-[max(11px,.75rem)] font-semibold text-muted">{k}</span></span>}
-      <span className="max-w-full truncate text-[.84375rem] font-semibold">{k ? x.t : 'No Greek or Hebrew word matched'}</span>{n > 0 && <span className="text-[max(11px,.78125rem)] text-muted">{count(n, 'verse')}</span>}</button>
+      <span className={`max-w-full truncate text-[.84375rem] font-semibold ${k ? '' : 'mt-[2px]'}`}>{k ? x.t : 'No Greek or Hebrew word matched'}</span>{n > 0 && <span className="text-[max(11px,.78125rem)] text-muted">{count(n, 'verse')}</span>}</button>
   )
 }
 const SENSES = 'row0 -mx-[20px] flex gap-[8px] overflow-x-auto overflow-y-hidden px-[20px] pt-[2px] pb-[4px]'
@@ -125,7 +125,7 @@ function WordPage({ w, back }: { w: string; back: () => void }) {
   const set = (x: Partial<Filter>) => { setF({ ...f, ...x }); setBooks(false) }, S = useMemo(() => U ? senses(U) : [], [U]), none = U?.filter(u => !u.k).length ?? 0
   const V = useMemo(() => U && filtered(U, f), [U, f]), fam = I ? family(forms(I), w) : [], num = (x: number) => x.toLocaleString('en-US')
   const items = useMemo(() => { const c = new Map(V?.books); return (V?.show ?? []).map((u, i, a) => ({ u, head: i && a[i - 1].b === u.b ? '' : count(c.get(u.b) ?? 0, 'verse') })) }, [V])
-  const row = useCallback(({ u, head }: typeof items[number], i: number) => [head && <li key={`h${u.b}`} className={`mb-[12px] ${i ? 'mt-[24px]' : 'mt-[8px]'}`}><h3 className="flex items-center justify-between gap-[8px] rounded-[12px] bg-chip px-[12px] py-[8px] text-[.8125rem] text-muted"><b>{BOOKS[u.b][0]}</b><span>{head}</span></h3></li>, <Verse key={i} on={!head} u={u} w={w} E={E} L={L} />], [w, E, L])
+  const row = useCallback(({ u, head }: typeof items[number], i: number) => [head && <li key={`h${u.b}`} className={`mb-[12px] ${i ? 'mt-[24px]' : 'mt-[8px]'}`}><h3 className="flex items-center justify-between gap-[8px] rounded-[12px] bg-chip px-[12px] py-[8px] text-[.8125rem] text-muted"><b className="text-[.9375rem]"><span className="text-[.8125rem]">{BOOKS[u.b][0]}</span></b><span>{head}</span></h3></li>, <Verse key={i} on={!head} u={u} w={w} E={E} L={L} />], [w, E, L])
   const id = `cw:${w}:${f.visit}:${f.k}:${f.t}:${f.b}`
   return (
     <Page id={id} title="Concordance" back={back} gap="gap-[16px]">

@@ -26,7 +26,7 @@ function List({ up }: { up: () => void }) {
   return (
     <Page id={`food:${v}`} title="Food in the Bible" back={up} gap="gap-[16px]">
       <Seg plain name="View" list={[['m', 'Meals'], ['f', 'Foods'], ['k', 'Did you know?']]} now={v} on={setV} />
-      {v === 'm' && MEALS.map(m => <Tile key={m.id} t={m.t} s={dash(m.r)} tag={m.c ? 'Recipe' : undefined} go={() => push(`library/food/${m.id}`)} />)}
+      {v === 'm' && <ul className="flex flex-col gap-[16px]">{MEALS.map(m => <li key={m.id}><Tile t={m.t} s={dash(m.r)} tag={m.c ? 'Recipe' : undefined} go={() => push(`library/food/${m.id}`)} /></li>)}</ul>}
       {v === 'f' && (T ? list.groups.map(g => <section key={g[0] as string} aria-label={g[0] as string}><Lab className="mt-[8px] pb-[9px]">{g[0]}</Lab><Foods T={T} l={g[1] as string[]} /></section>) : <Wait files={[FILE]} what="The foods" />)}
       {v === 'k' && <ul>{list.facts.map(([t, r]) => <Said key={r} t={t} r={r} go={() => read(r)} />)}</ul>}
       <Credit>{say}</Credit>
@@ -53,7 +53,7 @@ function One({ m }: { m: Meal }) {
         <h3>You need</h3><ul className="list-disc">{C.i.map(x => <li key={x}>{x}</li>)}</ul>
         <h3>What to do</h3><ol className="list-decimal">{C.s.map(x => <li key={x}>{x}</li>)}</ol>
         <p className="mt-[14px] text-[.90625rem] leading-[1.5]"><b>Before you cook:</b> {C.w}</p>
-        <p className="mt-[10px] mb-[14px] text-[.875rem] leading-[1.45] text-muted">A home recipe using foods of that time and place. It is not a recipe from the Bible, and we have not kitchen-tested it.</p>
+        <p className="mt-[10px] mb-[14px] text-[.8125rem] leading-[1.45] text-muted">A home recipe using foods of that time and place. It is not a recipe from the Bible, and we have not kitchen-tested it.</p>
         <Pill go={() => void keep()}>Save as a note</Pill>
       </section>}
       {!T ? <Wait files={[FILE]} what="The foods in this meal" /> : some && <section aria-label="Foods in this meal"><Lab className="mt-[8px] pb-[9px]">Foods in this meal</Lab><Foods T={T} l={m.f} /></section>}

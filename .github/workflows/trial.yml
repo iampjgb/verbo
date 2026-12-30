@@ -15,10 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: look who, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py people,places,person,family,life,verses,place,event' }
-          - { part: look things, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media' }
-          - { part: look words, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py conc,concgreek,word,used,letters,numbers,letter' }
-          - { part: look charts, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,hcal,feasts,year,trivia,trivfacts,score' }
+          - { part: look who, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
+          - { part: look things, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
+          - { part: look words, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
+          - { part: look charts, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
     steps:
       - uses: actions/checkout@v4
         with:

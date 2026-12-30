@@ -4,7 +4,7 @@ import { isBad, useFile } from '../lib/files'
 import { back as home, peek, push } from '../lib/nav'
 import type { PageProps } from '../library/more'
 import { Choose, Credit, Find, Note, Page, Pick, Seg, Wait, useKept } from '../library/parts'
-import { Pill, Sw } from '../menu/frame'
+import { Pill } from '../menu/frame'
 import { Sheet } from '../ui/Sheet'
 import { arranged, count, counts, ranked, readCounts, versesOf, word, type Counted, type Order, type Ranked, type Scope, type WordFile, type Words } from './data'
 import { Bar, LEXF, Rows, useLex, useMade } from './parts'
@@ -39,7 +39,7 @@ function List({ back }: { back: () => void }) {
   const few = !full && rows.length > 10, top = all[0]?.n ?? 1, rw = `${.25 + .55 * String((few ? rows.slice(0, 10) : rows).reduce((a, y) => Math.max(a, y.r), 1)).length}rem`, id = `tw:${l}:${s}:${s === 'book' ? b : ''}:${o}:${small}:${dq.trim()}`
   const row = useCallback((y: Ranked) => { const w = L && word(L, y.x.w); return <li key={y.x.w}><Line r={y.r} rw={rw} t={w ? w.lem : y.x.w} s={w ? `${w.tr}, ${w.gl}` : undefined} lang={w ? y.x.w[0] === 'H' ? 'he' : 'el' : undefined} n={y.n} part={y.n / top} go={() => setOpen(y.x.w)} /></li> }, [L, top, rw])
   // under the first ten, as in the live app; above the full list, whose end is 14,000 rows away
-  const sw = <div className="mx-[2px] mt-[6px] mb-[8px] flex items-center justify-between text-[.90625rem] font-medium"><span>Show small words like {l === 'or' ? '“to” and “in”' : '“the” and “and”'}</span><span className="flex min-h-[44px] items-center"><Sw name="Show small words" on={small} flip={() => setSmall(!small)} /></span></div>
+  const sw = <div className="mx-[2px] mt-[6px] mb-[8px] flex items-center justify-between text-[.90625rem] font-medium"><span>Show small words like {l === 'or' ? '“to” and “in”' : '“the” and “and”'}</span><button type="button" role="switch" aria-label="Show small words" aria-checked={small} onClick={() => setSmall(!small)} className={`relative h-[44px] w-[48px] flex-none before:absolute before:top-[9px] before:left-[3px] before:h-[26px] before:w-[42px] before:rounded-full before:border before:content-[''] ${small ? 'before:border-primary before:bg-primary' : 'before:border-line before:bg-chip'}`}><i className={`absolute top-[12px] h-[20px] w-[20px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.35)] ${small ? 'left-[22px]' : 'left-[6px]'}`} /></button></div>
   return (
     <Page id={id} title="Most used words" back={back} gap="gap-[16px]">
       <Seg plain name="Which part of the Bible" list={[['all', 'All'], ['old', 'Old'], ['new', 'New'], ['book', 'One book']]} now={s} on={x => { setS(x); setFull(false) }} />
@@ -90,5 +90,5 @@ function Verses({ l, w, b }: { l: Lang; w: string; b: number }) {
   if (!V) return bad.length ? <Wait files={bad} what="The verses" /> : <Note>Loading…</Note>
   return <>
     <ul>{V.slice(0, n).map(v => <li key={`${v.c}:${v.v}`}><button type="button" onClick={() => peek({ kind: 'verse', b, c: v.c, v: v.v })} className="block w-full pt-[8px] pr-[4px] pb-[8px] pl-[32px] font-serif text-[.96875rem] leading-[1.5] active:opacity-70"><b className="block text-[.8125rem] leading-[normal] font-semibold text-ref font-sans">{BOOKS[b][0]} {v.c}:{v.v}</b>{v.p.map((p, i) => p.m ? <mark key={i} className="rounded-[4px] bg-chip px-[2px] font-semibold text-current">{p.t}</mark> : <span key={i}>{p.t}</span>)}</button></li>)}</ul>
-    {V.length > n && <button type="button" className="min-h-[36px] pt-[8px] pl-[32px] text-[.84375rem] font-semibold active:opacity-70" onClick={() => setN(n + 40)}>Show more verses<span className="sr-only"> ({V.length - n} left)</span></button>}</>
+    {V.length > n && <button type="button" className="relative min-h-[36px] pt-[8px] pl-[32px] after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-[''] text-[.84375rem] font-semibold active:opacity-70" onClick={() => setN(n + 40)}>Show more verses<span className="sr-only"> ({V.length - n} left)</span></button>}</>
 }
