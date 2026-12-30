@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     t['list'][0].update(place={'b': 0, 'c': 3, 'v': 15}, ver='KJV', layout='compare'); g.evaluate("t => localStorage.setItem('vnext-tabs', JSON.stringify(t))", t); g.reload(); g.wait_for_selector('[data-tabsq]')
     switcher(g); g.locator('[data-ptid]').first.locator('button[data-open]').click(); g.get_by_role('button', name='Genesis 3, go to a chapter').wait_for()
     g.get_by_role('button', name='KJV, change Bible version').wait_for(); assert g.evaluate("JSON.parse(localStorage.getItem('vnext-view')).layout") == 'compare'
-    g.evaluate("() => localStorage.setItem('vnext-view', JSON.stringify({ layout: 'single' }))")
+    g.evaluate("() => localStorage.setItem('vnext-view', JSON.stringify({ layout: 'single' }))"); g.reload(); g.wait_for_selector('.verse') # the rest reads one Bible
     print('ok each tab its own page')
 
     # --- pin by holding a card, Close all keeps it, Undo
@@ -129,7 +129,7 @@ with sync_playwright() as pw:
     try: g.wait_for_selector('.verse')
     except Exception: print('NOT OPENED', g.evaluate("() => [location.hash, document.querySelector('[data-tabsq]')?.textContent, (document.querySelector('main')?.innerText || '').slice(0, 300), localStorage.getItem('vnext-tabs')]"), page_errors[-3:], flush=True); raise
     assert count(g) == 2 and g.evaluate('location.hash') == '#read'
-    switcher(g); assert [x[0] for x in cards(g)] == ['Home', 'John 1'] and cards(g)[1][2], cards(g); done(g)
+    switcher(g); assert [x[0] for x in cards(g)] == ['Home', 'Genesis 3'] and cards(g)[1][2], cards(g); done(g)
     hold(g, g.get_by_role('button', name='Library', exact=True)); g.get_by_role('button', name='Open in new tab and pin').click(); toast(g, 'Opened in a new pinned tab')
     g.get_by_role('heading', name='Library').wait_for(); switcher(g); assert cards(g)[2] == ['Library', True, True], cards(g); done(g)
     hold(g, g.get_by_role('button', name='Search', exact=True)); g.get_by_role('button', name='Open here').click(); g.get_by_role('searchbox', name='Search').wait_for(); assert count(g) == 3
@@ -138,7 +138,7 @@ with sync_playwright() as pw:
 
     # --- kept after the app is closed, under the trial's own name only
     before = saved(g); g.reload(); g.wait_for_selector('[data-tabsq]'); assert count(g) == 3 and saved(g)['cur'] == before['cur']
-    switcher(g); assert [x[0] for x in cards(g)] == ['Home', 'John 1', 'Search'], cards(g) # after a restart a card shows its words
+    switcher(g); assert [x[0] for x in cards(g)] == ['Home', 'Genesis 3', 'Search'], cards(g) # after a restart a card shows its words
     assert g.evaluate(LIVE_NAMES) == [], g.evaluate(LIVE_NAMES)
     for th in ('dark',):
         g.evaluate("t => { const p = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...p, theme: t })) }", th); g.reload(); g.wait_for_selector('[data-tabsq]'); switcher(g); axe(g, 'switcher ' + th); done(g)

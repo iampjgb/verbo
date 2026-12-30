@@ -64,7 +64,10 @@ export function snap(): Partial<Tab> {
     Object.assign(o, { place: pl, ver, layout: v.layout, col2: v.col2, kind: 'Bible', ic: 'read', title: `${bookName(pl.b, ver)} ${pl.c}` })
     const vs = m?.querySelectorAll('.verse'), one = [...(vs ?? [])].find(e => new RegExp(`(^|\\D)${pl.v}(\\D|$)`).test(e.id)) ?? vs?.[0]
     o.prev = words(one); o.chip = ver + (LAY[v.layout] ? ' · ' + LAY[v.layout] : '')
-  } else if (!p) { Object.assign(o, { kind: 'Home', title: 'Home', ic: 'home', prev: after(h1) }) }
+  } else if (!p) { // the verse of the day, as the live app's card shows it
+    const vd = [...(m?.querySelectorAll('p') ?? [])].find(e => e.textContent === 'Verse of the day')?.nextElementSibling
+    Object.assign(o, { kind: 'Home', title: 'Home', ic: 'home', prev: vd ? words(vd) : '', chip: vd ? words(vd.nextElementSibling?.querySelector('span')) : '' })
+  }
   else if (p === 'library') Object.assign(o, { kind: 'Library', title: 'Library', ic: 'library', prev: 'Books, commentaries and study tools' })
   else if (p.startsWith('search')) { const q = (m?.querySelector('input[type=search]') as HTMLInputElement | null)?.value.trim() ?? ''; Object.assign(o, { kind: 'Search', title: q || 'Search', ic: 'search', prev: q ? `Results for “${q}”` : 'The Bible, study tools and your notes' }) }
   else if (p === 'journal') Object.assign(o, { kind: 'Journal', title: 'Journal', ic: 'journal', prev: 'Your devotions and notes' })
