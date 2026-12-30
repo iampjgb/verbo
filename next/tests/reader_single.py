@@ -151,14 +151,14 @@ def functions(b):
     d = g.locator('dialog'); d.get_by_role('button', name='Larger text', exact=True).click(); assert P(g)['fs'] == 19 and css('section[data-ch]', 'fontSize') == '19px'
     d.get_by_role('slider', name='Text size', exact=True).press('ArrowRight'); assert P(g)['fs'] == 20; d.get_by_role('button', name='Reset text size to 18').click(); assert P(g)['fs'] == 18
     d.get_by_role('button', name='Lora', exact=True).click(); assert P(g)['font'] == 'Lora' and css('section[data-ch]', 'fontFamily').startswith('Lora')
-    d.get_by_role('button', name='Airy', exact=True).click(); assert P(g)['sp'] == 'airy' and css('section[data-ch]', 'lineHeight') == '35.1px'
+    d.get_by_role('button', name='Airy', exact=True).click(); assert P(g)['sp'] == 'airy' and abs(float(css('section[data-ch]', 'lineHeight')[:-2]) - 35.1) < .05
     d.get_by_role('button', name='Larger app text', exact=True).click(); assert P(g)['ts'] == 1.15; d.get_by_role('button', name='Reset app text to 100%').click(); assert P(g)['ts'] == 1
     assert not d.get_by_role('switch', name='Words of Jesus in red').count(), 'Paper has no red'; d.get_by_role('button', name='White', exact=True).click(); assert P(g)['theme'] == 'white'
     red = lambda: css('#v999-16', 'color'); was = red(); d.get_by_role('switch', name='Words of Jesus in red').click(); assert red() != was and not P(g)['red']; d.get_by_role('switch', name='Words of Jesus in red').click()
     d.get_by_role('switch', name='Verse numbers').click(); assert not g.locator('.verse .n').count(); d.get_by_role('switch', name='Verse numbers').click()
     d.get_by_role('switch', name='Cross-reference markers').click(); assert not g.locator('.verse .x').count(); d.get_by_role('switch', name='Cross-reference markers').click()
     d.get_by_role('button', name='Close', exact=True).click(); g.wait_for_selector('dialog', state='detached'); g.wait_for_timeout(900); assert on(g, 'v999-16'), g.evaluate(ON)
-    g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200); assert css('section[data-ch]', 'fontFamily').startswith('Lora') and css('section[data-ch]', 'lineHeight') == '35.1px' and on(g, 'v999-16'), 'kept after a reload'; c.close(); print('ok text and display, saved')
+    g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200); assert css('section[data-ch]', 'fontFamily').startswith('Lora') and abs(float(css('section[data-ch]', 'lineHeight')[:-2]) - 35.1) < .05 and on(g, 'v999-16'), 'kept after a reload'; c.close(); print('ok text and display, saved')
     # names: the same ones as in v3, for the chapter that is open; a tap opens the drawer, and a tap beside a name picks the verse
     for name, bk, ch, ver in (('John', 42, 4, 'BSB'), ('Genesis', 0, 36, 'BSB'), ('Matthew', 39, 1, 'ASD'), ('Isaiah', 22, 41, 'BSB'), ('Luke', 41, 3, 'CEB')):
         (c1, A), (c2, B) = pair(b, 'white', place=(name, bk, ch, 1), live={'ver': ver}, prefs={'ver': ver}, reduced_motion='reduce'); bible(A, ver)

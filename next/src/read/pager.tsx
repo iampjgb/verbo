@@ -43,8 +43,8 @@ export function usePager(how: Pages) {
   const verses = () => [...body.current!.querySelectorAll<HTMLElement>('[data-v]')]
   const pageOf = useCallback((v: number) => { const r = body.current!.querySelector(`[data-v="${v}"]`)?.getClientRects()[0]; return r ? measure().of(r) : -1 }, [measure])
 
-  // shows a page at once, says which verses are on it and saves the place: the first verse that begins on it
-  const show = useCallback((to: number, sig?: string) => {
+  // shows a page at once, says which verses are on it and saves the place: the verse that was opened, while its page shows, or else the first verse that begins on it
+  const show = useCallback((to: number, sig?: string, own = 0) => {
     const B = body.current!, m = measure(), q = page.current = Math.max(0, Math.min(m.n - 1, to)); let a = 0, z = 0, first = 0
     for (const e of verses()) {
       const r = e.getClientRects(); if (!r.length) continue
@@ -55,7 +55,7 @@ export function usePager(how: Pages) {
     }
     B.style.transform = q ? `translateX(${-q * m.w}px)` : ''
     H.current.shown({ from: a, to: z, page: q + 1, pages: m.n })
-    const v = first || a || 1; held.current = { i: at, v, p: q, sig: sig ?? held.current?.sig ?? '' }; put('place', { ...CHAPTERS[at], v })
+    const v = own || first || a || 1; held.current = { i: at, v, p: q, sig: sig ?? held.current?.sig ?? '' }; put('place', { ...CHAPTERS[at], v })
   }, [at, measure])
 
   // after every redraw: the height of a page, and the page that holds the place
@@ -67,7 +67,7 @@ export function usePager(how: Pages) {
     const sig = [at, ver, high, B.clientWidth, B.scrollWidth, look].join(), was = held.current?.i === at ? held.current : null, to = aim.current?.i === at ? aim.current.v : 0
     if (to) aim.current = null // an aim at another chapter waits until that one is drawn
     const v = to || (was ? was.sig !== sig ? was.v : 0 : 1)
-    if (v) { const q = v === 'end' ? 1e6 : v === 1 ? 0 : pageOf(v); show(q < 0 ? 0 : q, sig); if (v !== 'end' && q >= 0) held.current!.v = v } // verse 1 opens the chapter at its title
+    if (v) { const q = v === 'end' ? 1e6 : v === 1 ? 0 : pageOf(v); show(q < 0 ? 0 : q, sig, v !== 'end' && q >= 0 ? v : 0) } // verse 1 opens the chapter at its title
     const f = drawn.current; drawn.current = null; if (f) requestAnimationFrame(f)
   }, [A, at, ver, look, pageOf, show])
 
