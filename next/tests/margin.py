@@ -113,7 +113,7 @@ with sync_playwright() as pw:
     tool(g, 'Select'); g.mouse.move(X + W * .74, Y + 130); g.mouse.down()
     for px, py in ((.96, 130), (.96, 250), (.74, 250), (.74, 132)): g.mouse.move(X + W * px, Y + py, steps=6)
     g.mouse.up(); ch = g.get_by_role('toolbar', name='Change it'); ch.wait_for(); assert ch.get_by_text('1 mark chosen').count() == 1
-    b0 = [x for x in ink() if x.get('k') == 'box'][0]; ch.get_by_role('button', name='Turn').click(); b1 = [x for x in ink() if x.get('k') == 'box'][0]; assert b1['p'] != b0['p'], (b0, b1)
+    b0 = [x for x in ink() if x.get('k') == 'box'][0]; ch.get_by_role('button', name='Turn').click(); b1 = [x for x in ink() if x.get('k') == 'box'][0]; assert b1.get('a') == 15 and b0.get('a') is None, (b0, b1) # a shape keeps its corners and turns by its angle, as in the live app
     drag(g, X + W * .85, Y + 190, X + W * .85, Y + 300); b2 = [x for x in ink() if x.get('k') == 'box'][0]; assert b2['p'][1] > b1['p'][1] + 60, (b1, b2)
     ch.get_by_role('button', name='Done').click()
     # a picture, kept as a file the live app reads
