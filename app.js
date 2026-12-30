@@ -2,7 +2,7 @@
 // Both files must come from the same version: index.html asks for app.js?v=<version number>.
 // APP_V is that number. When the page asked for another one, the page is an older copy: it is fetched and loaded again, twice at most.
 // If that doesn't help, Verbo doesn't start with two versions mixed: it says so and stops here, so nothing is read or written
-(function () { const APP_V = '364', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
+(function () { const APP_V = '365', e = document.currentScript, v = e && (/[?&]v=(\d+)/.exec(e.src) || [])[1]; if (!v || v === APP_V) return;
   // the saved copy of the app is of no use when it is mixed: with internet (sw.js always comes from the network) it is thrown away, so the page and its code are fetched again. Notes and books are kept elsewhere
   const mend = async () => { const r = await fetch('./sw.js', { cache: 'no-store' }); if (!r.ok) return; try { const w = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (w && w.waiting) w.waiting.postMessage('skipWaiting'); else if (w) w.update().catch(() => {}); } catch (x) {}
     if (window.caches) for (const k of await caches.keys()) if (k.indexOf('verbo-v3-shell-') === 0) await caches.delete(k); await fetch(location.pathname, { cache: 'reload' }); };
@@ -3525,7 +3525,7 @@ class Component extends DCLogic {
     document.addEventListener('touchend', e => { if (!st) return; const p = e.changedTouches[0], dx = p.clientX - st.x, dy = p.clientY - st.y, dt = Date.now() - st.t, sc = st.sc; st = null; if (dt <= 700 && sc.classList.contains('tcsc') && Math.abs(dy) > 50 && Math.abs(dy) > 1.5 * Math.abs(dx)) { this.tcTurn(dy < 0 ? 1 : -1); return; } if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return; try { if (String(window.getSelection() || '').trim()) return; } catch (x) {} this.rdTurn(dx < 0 ? 1 : -1, sc); }, { passive: true });
   }
   // Every way from one screen to another goes through setState: a jump keeps a way back (xBack), and the screens slide
-  setState(u, cb){ const a = this.state; let up = typeof u === 'function' ? u(a) : u; if (up && a && 'overlay' in up) up = this.stPut(a, up); if (up && this._gsG && a && a.overlay === 'lk' && 'overlay' in up && up.overlay !== 'lk') { if (!up.overlay && !('tab' in up && up.tab !== 'search') && !(up.stack && up.stack.length)) { try { this.srShrink(); } catch (e) {} } this._gsG = null; }
+  setState(u, cb){ const a = this.state; let up = typeof u === 'function' ? u(a) : u; if (up && a && a.auAt && ('book' in up || 'ch' in up) && !('auAt' in up)) up = Object.assign({}, up, { auAt: null }); /* another chapter was opened: the sound goes there too */ if (up && a && 'overlay' in up) up = this.stPut(a, up); if (up && this._gsG && a && a.overlay === 'lk' && 'overlay' in up && up.overlay !== 'lk') { if (!up.overlay && !('tab' in up && up.tab !== 'search') && !(up.stack && up.stack.length)) { try { this.srShrink(); } catch (e) {} } this._gsG = null; }
     if (up && Array.isArray(up.stack) && up.stack[up.stack.length - 1] === 'plan') { const st = up.stack.slice(0, -1), id = up.planId || a.planId; if (st[st.length - 1] !== 'plans') st.push('plans'); up = Object.assign({}, up, { stack: st, planDr: id, planDrN: 6, pdRem: { on: true, time: '07:00' } }); } // the old plan page is gone: its drawer opens instead
     const N = this._navS, live = N && Date.now() - N.at < 4000;
     if (up && a && a.stack && !this._navOff && (live || this._navDir) && ('tab' in up || 'stack' in up || 'libMarks' in up || 'dvHistory' in up)) { const n = Object.assign({}, a, up), key = s => s.tab + JSON.stringify(s.stack) + (s.tab === 'library' && s.libMarks ? 1 : 0) + (s.tab === 'notes' && s.dvHistory ? 1 : 0), cut = n.tab === a.tab && n.stack.length < a.stack.length;
@@ -4481,7 +4481,9 @@ class Component extends DCLogic {
     this.infSwitch(b, c, a, n && !noSel ? { sel: n, selR: null, overlay: 'verse', studyScope: 'verse', studyV: n, vmore: false } : null, then); }
   infSwitch(b, c, anchor, extra, then){ const s = this.state; this._nbAsk = null; this._infKeep = anchor || { ck: b + ' ' + c, v: 0, y: 0 }; this._barHold = Date.now() + 900; this._infBars = true; this._chTop = null; this._scrollFlash = null; this._land = null;
     const tabs = s.tabs.map((x, i) => i === 0 && x.book === s.book && x.ch === s.ch ? { book: b, ch: c } : x).filter((x, i, ar) => ar.findIndex(y => y.book === x.book && y.ch === x.ch) === i);
-    this.setState(Object.assign({ book: b, ch: c, sel: null, flash: null, studyV: 1, playV: 1, tabs: tabs, nbX: null }, extra || {}), then);
+    // listening goes on where it was (auS), and joins the page again when the reader is back in that chapter
+    const on = s.playing || !!s.auAt, at = !on ? null : s.auAt ? (s.auAt.book === b && s.auAt.ch === c ? null : s.auAt) : { book: s.book, ch: s.ch };
+    this.setState(Object.assign({ book: b, ch: c, sel: null, flash: null, studyV: 1, playV: on ? s.playV : 1, auAt: at, tabs: tabs, nbX: null }, extra || {}), then);
     try { localStorage.setItem('verbo-last', JSON.stringify({ book: b, ch: c, v: 1 })); } catch (e) {} }
   // the first heading or verse at the top of a reader, with its chapter and where it sits
   infAnchor(sc){ const s = this.state, top = sc.getBoundingClientRect().top + 1, open = s.book + ' ' + s.ch;
@@ -4523,7 +4525,7 @@ class Component extends DCLogic {
       if (Q.length) { const cur = -(new DOMMatrix(getComputedStyle(B).translate === 'none' ? '' : 'translate(' + (getComputedStyle(B).translate + ' 0px').split(' ').slice(0, 2).join(',') + ')').m42), bot = Math.max(...Q.map(q => q.bottom)) / z + cur, top = Math.min(...Q.map(q => q.top)) / z + cur, lim = (S.bottom - bar.offsetHeight * z - 14) / z; dy = Math.max(0, Math.min(Math.round(bot - lim + 6), Math.round(top - S.top / z - 64))); } }
     if ((sc._dy || 0) !== dy) { sc._dy = dy; B.style.translate = dy ? '0px ' + -dy + 'px' : ''; sc.classList.toggle('up', !!dy); } }
   // listening: the page turns when the voice reaches the next one, unless you turned to another page yourself
-  tcFollow(sc){ const s = this.state; if (!s.playing) { this._tcPV = null; return; } if (this._tcPV === s.playV || this._turning) return; const was = this._tcPV; this._tcPV = s.playV; const p = this.tcPage(sc, s.playV); if (was == null) { if (p >= 0 && p !== sc._p) this.tcSet(sc, p); return; } if (this.tcPage(sc, was) !== sc._p) return; if (p < 0 || p === sc._p) return; if (p === sc._p + 1) this.tcTurn(1); else this.tcSet(sc, p); }
+  tcFollow(sc){ const s = this.state; if (!s.playing || s.auAt) { this._tcPV = null; return; } if (this._tcPV === s.playV || this._turning) return; const was = this._tcPV; this._tcPV = s.playV; const p = this.tcPage(sc, s.playV); if (was == null) { if (p >= 0 && p !== sc._p) this.tcSet(sc, p); return; } if (this.tcPage(sc, was) !== sc._p) return; if (p < 0 || p === sc._p) return; if (p === sc._p + 1) this.tcTurn(1); else this.tcSet(sc, p); }
   tcTurn(dir){ const sc = this.tcEl(), s = this.state; if (!sc || this._turning) return; const p = (sc._p || 0) + dir; if (sc.querySelector('.verse') && p >= 0 && p < this.tcM(sc).n) { this._curl(sc, dir, cb => { this.tcSet(sc, p); cb(); }); return; }
     const t = this.nbCh(s.book, s.ch, dir); if (!t) return; this._curl(sc, dir, cb => { this._tcEnd = dir < 0 ? t[0] + '|' + t[1] : null; this._rdJump = null; this.infSwitch(t[0], t[1], null, null, () => { this.tcSync(); requestAnimationFrame(() => cb()); }); }); }
   tcInit(){ const go = () => { clearTimeout(this._tcRz); this._tcRz = setTimeout(() => this.tcSync(), 60); }; window.addEventListener('resize', go); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', go);
@@ -5634,11 +5636,15 @@ class Component extends DCLogic {
     return this.extraDev(R);
   }
   // ---------- focus mode audio ----------
+  // the chapter being read aloud. It is the open one, until the reader scrolls on to another chapter while listening: then state.auAt keeps the place of the sound
+  auS(){ const s = this.state, a = s.auAt; return a ? Object.assign({}, s, { book: a.book, ch: a.ch }) : s; }
+  // the verse before (-1) or after (1) that is really read: not one that is joined with another, or left out by the BSB (Matthew 17:21)
+  auBeside(d){ const vs = this.auVerses(), n = vs.length || 1, c = this.state.playV || 1, rec = this.auMode() === 'rec' && !!this._auT; let v = c + d; while (v > 0 && v <= n && (vs[v - 1] === '' || (rec && (d < 0 ? this.auVT(v) >= this.auVT(c) : this.auVT(v) <= this.auVT(c))))) v += d; return v < 1 || v > n ? c : v; }
   auHasRec(){ return this.state.ver === 'BSB'; }
   auPref(p){ AU_PREF = Object.assign({}, AU_PREF, p); try { localStorage.setItem('verbo-audio', JSON.stringify(AU_PREF)); } catch (e) {} this.setState({ auPrefV: (this.state.auPrefV || 0) + 1 }); if (p.nar) this.auSaved(); }
   auVoices(all, ver){ try { const tl = ver ? !!TL_VERS[ver] : !!TL_VERS[this.state.ver]; const vs = speechSynthesis.getVoices().filter(v => tl ? PH_VOX.test(v.lang) : /^en/i.test(v.lang)); const seen = {}; const rank = v => (/(premium|enhanced|natural|neural)/i.test(v.name) ? 0 : /google|microsoft|siri/i.test(v.name) ? 1 : 2) + (v.localService ? 0 : 0.5) + (/en-(US|GB)|fil|tl/i.test(v.lang) ? 0 : 0.2); const u = vs.filter(v => seen[v.name] ? false : (seen[v.name] = 1)); return (all ? u : u.filter(v => !AU_ODD.test(v.name.replace(/\s*\(.*\)$/, '')))).sort((a, b) => all ? (b.localService - a.localService) || a.name.localeCompare(b.name) : (rank(a) - rank(b)) || a.name.localeCompare(b.name)); } catch (e) { return []; } }
   auMode(){ return this.auHasRec() && this.state.auSrc !== 'tts' ? 'rec' : 'tts'; }
-  auVerses(){ const s = this.state; CUR = s.ver; return hasText(s.book, s.ch) ? src()[s.book][String(s.ch)] : []; }
+  auVerses(){ const s = this.auS(); CUR = s.ver; return hasText(s.book, s.ch) ? src()[s.book][String(s.ch)] : []; }
   auEl(){
     if (this._au) return this._au;
     const a = this._au = new Audio(); a.preload = 'auto';
@@ -5659,7 +5665,7 @@ class Component extends DCLogic {
   }
   // keeps the audio in step with the state: what is open, the verse, play or pause, speed
   auSync(){
-    const s = this.state, mode = this.auMode(), key = [s.book, s.ch, s.ver, mode, AU_PREF.nar, AU_PREF.tts].join('|');
+    const s = this.auS(), mode = this.auMode(), key = [s.book, s.ch, s.ver, mode, AU_PREF.nar, AU_PREF.tts].join('|');
     if (!s.playing) { if (this._auOn) { this._auOn = false; this._auBusy = true; try { if (this._au) this._au.pause(); } catch (e) {} this._auBusy = false; try { speechSynthesis.cancel(); } catch (e) {} this.auMeta(); } return; }
     if (!this.auVerses().length) { need(s.ver, s.book); return; }
     const rate = s.speed || 1;
@@ -5670,7 +5676,7 @@ class Component extends DCLogic {
     else if (mode === 'tts' && this._auRate !== rate) this.auSpeak(this._auV);
   }
   async auLoad(v){
-    const s = this.state, mode = this.auMode();
+    const s = this.auS(), mode = this.auMode();
     try { speechSynthesis.cancel(); } catch (e) {}
     if (mode === 'tts') { if (this._au) { this._auBusy = true; this._au.pause(); this._auBusy = false; } this.setState({ auDur: 0, auPos: 0, auLoad: false }); this.auSaved(); return this.auSpeak(v); }
     // play() runs at once, inside the tap, or iPhones refuse to start the sound
@@ -5695,7 +5701,7 @@ class Component extends DCLogic {
     const a = this.auEl(), t = this.auVT(v); try { a.currentTime = t; } catch (e) {} if (a.paused) a.play().catch(() => {}); this.auLand(t);
   }
   // offline, a plain saved copy may not be able to jump (iPhones play it from the start): say so instead of leaving the wrong verse without a word
-  auLand(t){ const a = this._au, k = this._auK, u = auUrl(this.state.book, this.state.ch); if (navigator.onLine !== false || this._auTold === u) return; clearTimeout(this._auLandT); this._auLandT = setTimeout(() => { if (this._auK !== k || !this.state.playing || Math.abs(a.currentTime - t) < 6) return; this._auTold = u; if (!(this._auPlain || {})[u]) { this.auHeld(u, t); return; } this.toast(auMir(this.state.book, this.state.ch) ? 'This saved chapter can only play from the start. Play it once with internet to fix that.' : 'Without internet, Gilbert\u2019s chapters can only play from the start. Hays and Souer can jump to a verse.'); }, 3000); }
+  auLand(t){ const a = this._au, k = this._auK, at = this.auS(), u = auUrl(at.book, at.ch); if (navigator.onLine !== false || this._auTold === u) return; clearTimeout(this._auLandT); this._auLandT = setTimeout(() => { if (this._auK !== k || !this.state.playing || Math.abs(a.currentTime - t) < 6) return; this._auTold = u; if (!(this._auPlain || {})[u]) { this.auHeld(u, t); return; } this.toast(auMir(at.book, at.ch) ? 'This saved chapter can only play from the start. Play it once with internet to fix that.' : 'Without internet, Gilbert\u2019s chapters can only play from the start. Hays and Souer can jump to a verse.'); }, 3000); }
   auTick(){
     const a = this._au, s = this.state; if (!a || this.auMode() !== 'rec') return; const t = a.currentTime;
     if (Math.abs(t - (s.auPos || 0)) >= 0.5) this.setState({ auPos: t });
@@ -5704,23 +5710,24 @@ class Component extends DCLogic {
     const v = this.auVAt(t); if (v !== this._auV) { this._auV = v; this.setState({ playV: v }); this.auMeta(v); } else if (!this._auPs || Date.now() - this._auPs > 5000) this.auMeta(v);
   }
   auEnd(){
-    const s = this.state;
+    const s = this.auS();
     if (this._auSleepCh) { this._auSleepCh = false; this.setState({ playing: false, auSleep: 0 }); return; }
     if (s.repeat === 'chapter') { if (this.auMode() === 'rec') { const a = this.auEl(); a.currentTime = 0; a.play().catch(() => {}); } else this.auSpeak(1); this._auV = 1; this.setState({ playV: 1 }); return; }
     const t = this.nbCh(s.book, s.ch, 1); if (!t) { this.setState({ playing: false }); return; }
+    if (s.auAt) { const o = this.state; this.setState({ auAt: o.book === t[0] && o.ch === t[1] ? null : { book: t[0], ch: t[1] }, playV: 1 }); return; } // the page stays where the reader is
     const tabs = (s.tabs || []).map((x, i) => i === 0 && x.book === s.book && x.ch === s.ch ? { book: t[0], ch: t[1] } : x);
     this._chTop = true; this.setState({ book: t[0], ch: t[1], playV: 1, studyV: 1, sel: null, flash: null, tabs: tabs });
   }
   auSpeak(v){
     const ss = window.speechSynthesis, vs = this.auVerses(); if (!ss || !vs.length) { this.setState({ playing: false }); this.toast('This phone has no voice for reading aloud'); return; }
-    const s = this.state, n = vs.length; v = Math.min(Math.max(1, v), n); this._auV = v; this._auRate = s.speed || 1; const id = this._auSay = (this._auSay || 0) + 1;
+    const s = this.state, n = vs.length; v = Math.min(Math.max(1, v), n); while (v < n && !vs[v - 1]) v++; this._auV = v; this._auRate = s.speed || 1; const id = this._auSay = (this._auSay || 0) + 1;
     ss.cancel(); const u = new SpeechSynthesisUtterance(vs[v - 1]); const vo = this.auVoice(); if (vo) { u.voice = vo; u.lang = vo.lang; } u.rate = Math.min(2, Math.max(0.5, this._auRate));
     u.onend = () => { if (id !== this._auSay || !this.state.playing) return; const st = this.state; if (st.repeat === 'verse') return this.auSpeak(v); if (v < n) { this._auV = v + 1; this.setState({ playV: v + 1 }); this.auSpeak(v + 1); } else this.auEnd(); };
     if (s.playV !== v) this.setState({ playV: v }); this.auMeta(v); try { ss.speak(u); } catch (e) {}
   }
   auMeta(v){
     try {
-      if (!('mediaSession' in navigator)) return; const s = this.state, ms = navigator.mediaSession;
+      if (!('mediaSession' in navigator)) return; const s = this.auS(), ms = navigator.mediaSession;
       // the lock screen cover is a copy of the player's verse area (auArt), redrawn when the verse, Focus, text size or reader changes
       // v comes from the caller, because the state may not have changed yet
       const vv = v || this._auV || s.playV || 1, rec = this.auMode() === 'rec', foc = this.auFoc(), fs = Math.min(34, Math.max(17, (s.fs || 18) + 5));
@@ -5748,7 +5755,7 @@ class Component extends DCLogic {
     // the recording moves by seconds; a phone voice has no clock, so it moves by a verse
     const a = this._au;
     if (a && this.auMode() === 'rec' && a.duration && isFinite(a.duration)) { a.currentTime = Math.min(Math.max(0, a.currentTime + sec), Math.max(0, a.duration - 0.25)); this.auMeta(); return; }
-    const n = this.auVerses().length || 1, v = this.state.playV || 1; this.setState({ playV: Math.min(n, Math.max(1, v + (sec < 0 ? -1 : 1))) });
+    this.setState({ playV: this.auBeside(sec < 0 ? -1 : 1) });
   }
   async auArt(v, foc, fs){
     // draws the player's verse area as the square lock screen cover: same font, size, colours and fading as page player (.fpage, .fly .fv)
@@ -5779,10 +5786,10 @@ class Component extends DCLogic {
     g.globalCompositeOperation = 'destination-over'; g.fillStyle = bg; g.fillRect(0, 0, W, W);
     try { return { src: c.toDataURL('image/png'), n: n }; } catch (e) { return null; }
   }
-  async auSaved(){ const s = this.state, k = s.book + '|' + s.ch; let on = false; try { const c = await caches.open(AU_CACHE); if (!this._auOld) { this._auOld = 1; for (const r of await c.keys()) if (/\/souer\/.*_S\.mp3/.test(r.url)) await c.delete(r); } // saved under a name the site never had, so they hold no sound
+  async auSaved(){ const s = this.auS(), k = s.book + '|' + s.ch; let on = false; try { const c = await caches.open(AU_CACHE); if (!this._auOld) { this._auOld = 1; for (const r of await c.keys()) if (/\/souer\/.*_S\.mp3/.test(r.url)) await c.delete(r); } // saved under a name the site never had, so they hold no sound
     const u = auUrl(s.book, s.ch), q = await c.match(u); on = !!q; this._auPlain = Object.assign({}, this._auPlain, { [u]: on && q.type === 'opaque' }); if (on && q.type === 'opaque') auFresh(s.book, s.ch).then(ok => { if (ok) this._auPlain[u] = false; }); } catch (e) {} this.setState({ auHave: Object.assign({}, this.state.auHave || {}, { [k]: on }) }); }
   async auDownload(){
-    const s = this.state, k = s.book + '|' + s.ch, url = auUrl(s.book, s.ch);
+    const s = this.auS(), k = s.book + '|' + s.ch, url = auUrl(s.book, s.ch);
     if ((s.auHave || {})[k]) { try { const c = await caches.open(AU_CACHE); await c.delete(url); } catch (e) {} this.setState({ auHave: Object.assign({}, s.auHave, { [k]: false }) }); this.toast('Removed ' + s.book + ' ' + s.ch + ' audio from this phone'); return; }
     if (navigator.onLine === false) { this.toast('You\u2019re offline. Connect to download.'); return; }
     this.setState({ auGet: k });
@@ -5797,7 +5804,7 @@ class Component extends DCLogic {
   }
   extraAu(R){
     this.fbVals(R);
-    const s = this.state, top = (() => { const t0 = s.stack.length ? s.stack[s.stack.length - 1] : null; return t0 && typeof t0 === 'object' ? t0.page : t0; })();
+    const s = this.auS(), top = (() => { const t0 = s.stack.length ? s.stack[s.stack.length - 1] : null; return t0 && typeof t0 === 'object' ? t0.page : t0; })();
     const vs = this.auVerses(), n = vs.length || 1, rec = this.auMode() === 'rec', k = s.book + '|' + s.ch, have = !!(s.auHave || {})[k], getting = s.auGet === k;
     R.fTitle = bkName(s.book, s.ver) + ' ' + s.ch; R.fVer = (VERS[s.ver] || VERS.BSB).ab; R.fVerName = (VERS[s.ver] || VERS.BSB).name;
     const tlV = !!TL_VERS[s.ver], voV = rec ? null : this.auVoice(), voLbl = rec ? '' : (voV ? (tlV ? 'Filipino voice' : 'Phone voice') : (tlV ? 'No Filipino voice on this phone' : 'Phone voice'));
@@ -5825,7 +5832,7 @@ class Component extends DCLogic {
     const fs = Math.min(34, Math.max(17, (s.fs || 18) + 5)), foc = !!fp.focus, setFp = o => { this._fPref = Object.assign({}, this._fPref, o); try { localStorage.setItem('verbo-focus', JSON.stringify(this._fPref)); } catch (e) {} this.setState({ _fp: (s._fp || 0) + 1 }); };
     R.fFs = String(fs); R.fPageCls = 'page fpage' + (foc ? ' fdark' : ''); R.fFocCls = 'fpill' + (foc ? ' on' : ''); R.fFocP = foc ? 'true' : 'false'; R.fFocGo = () => { setFp({ focus: !foc }); setTimeout(() => this.auMeta(), 0); };
     R.fPlayA = s.playing ? 'Pause' : 'Play'; R.fPlaying = !!s.playing; R.fPaused = !s.playing; R.fToggle = () => this.setState({ playing: !s.playing });
-    R.fPrev = () => this.setState({ playing: true, playV: Math.max(1, (s.playV || 1) - 1) }); R.fNext = () => this.setState({ playing: true, playV: Math.min(n, (s.playV || 1) + 1) });
+    R.fPrev = () => this.setState({ playing: true, playV: this.auBeside(-1) }); R.fNext = () => this.setState({ playing: true, playV: this.auBeside(1) });
     const rp = s.repeat || 'off'; R.fRep = rp !== 'off'; R.fRepLbl = { off: 'Loop off', chapter: 'Loop chapter', verse: 'Loop verse' }[rp]; R.fRepCls = rp !== 'off' ? 'fctl on' : 'fctl'; R.fRepGo = () => { this._auLoop = null; this.setState({ repeat: { off: 'chapter', chapter: 'verse', verse: 'off' }[rp] }); };
     const sp = s.speed || 1; R.fSpd = (sp === 1 ? '1' : String(sp)) + '\u00D7'; R.fSpdA = 'Speed ' + sp + ' times'; R.fSpdGo = () => { const o = [0.75, 1, 1.25, 1.5, 2], nx = o[(o.indexOf(sp) + 1) % o.length]; this.setState({ speed: nx }); };
     const sl = s.auSleep || 0; R.fSleepLbl = sl === 0 ? 'Sleep' : sl === -1 ? 'Chapter end' : sl + ' min'; R.fSleepA = sl === 0 ? 'Sleep timer, off' : sl === -1 ? 'Sleep timer: stops at the end of the chapter' : 'Sleep timer: ' + sl + ' minutes'; R.fSleepCls = sl ? 'fpill on' : 'fpill'; R.fSleepGo = () => this.auSleepNext();
@@ -5840,13 +5847,13 @@ class Component extends DCLogic {
     // mini player text
     R.playTitle = (s.playing ? '' : 'Paused \u00B7 ') + bkName(s.book, s.ver) + ' ' + s.ch + ':' + (s.playV || 1); R.playSub = (rec ? 'Recording \u00B7 ' + narN : (R.fNoVoice ? 'No Filipino voice' : voLbl)) + ' \u00B7 ' + R.fSpd;
     R.playPct = (rec && dur ? Math.round(pos / dur * 100) : Math.round((s.playV || 1) / n * 100)) + '%';
-    R.playing = !!(s.playing || this._auK); R.stopPlay = () => { this._auK = null; this.setState({ playing: false }); try { if (this._au) { this._auBusy = true; this._au.pause(); this._au.removeAttribute('src'); this._au.load(); this._auBusy = false; } } catch (e) {} };
+    R.playing = !!(s.playing || this._auK); R.stopPlay = () => { this._auK = null; this.setState({ playing: false, auAt: null }); try { if (this._au) { this._auBusy = true; this._au.pause(); this._au.removeAttribute('src'); this._au.load(); this._auBusy = false; } } catch (e) {} };
     R.togglePlay = () => this.setState({ playing: !s.playing }); R.isPlaying = !!s.playing; R.isPaused = !s.playing;
     return this.extraPt(R);
   }
   rdListen(){ const s = this.state; if (s.playing || this._auK) { this.push('player'); return; }
     const sc = document.querySelector('.rinf'); if (sc) this.vwTrack(sc); const v = this._vTop && this._vTop.key === s.book + '|' + s.ch ? this._vTop.v : 1;
-    this.setState({ playing: true, playV: v, sel: null, overlay: null }); }
+    this.setState({ auAt: null, playing: true, playV: v, sel: null, overlay: null }); }
   auScroll(force){
     const el = this._fEl; if (!el || !el.isConnected) return; if (!force && this._fHold && this._fHold > Date.now()) return;
     const c = el.querySelector('.fv.on'); if (!c) return; const r = c.getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -10782,7 +10789,7 @@ class Component extends DCLogic {
     const rngB = (s.selR && s.sel != null && s.selR.a === s.sel && s.selR.b > s.sel) ? s.selR.b : null;
     const verses = vs.map((t, i) => {
       const n = i + 1; const ref = key + ':' + n; const h = s.hl[ref];
-      const isSel = s.sel != null && n >= s.sel && n <= (rngB || s.sel); const isPlay = s.playing && s.playV === n; const isFlash = s.flash === n, isMk = !!s.vm && this.vmHas(s.book, s.ch, n);
+      const isSel = s.sel != null && n >= s.sel && n <= (rngB || s.sel); const isPlay = s.playing && !s.auAt && s.playV === n; const isFlash = s.flash === n, isMk = !!s.vm && this.vmHas(s.book, s.ch, n);
       return { n:n, t:t, nl: vLab(s.ver, vs, i), gap: !t, gapT: t ? '' : gapText(s.ver, vs, i), showNum: s.vnums, head: headMap[n] || '', hasHead: !!headMap[n], hdTag: headMap[n] ? hdTagOf(s.ver) : '', sub: subMap[n] || '', hasSub: !!subMap[n],
         bg: h ? hlSet[h] : (isPlay ? 'var(--tint)' : (isSel && (s.overlay === 'verse' || (s.overlay === 'study' && this.wdDock())) ? 'color-mix(in srgb,var(--primary) 16%,transparent)' : 'transparent')),
         color: (s.red && reds.indexOf(n) >= 0) ? (h ? 'var(--redhl)' : 'var(--red)') : 'var(--ink)',
@@ -11305,7 +11312,7 @@ class Component extends DCLogic {
       noteSel: () => this.qnVerse(selRef, s.book, selNs.map(r => verseText(s.book, s.ch, +String(r).split(':').pop())).join(' ')), 
       devSel: () => { if (!selRef) return; const at = String(selRef); this.setState({ sel: null, overlay: null }); this.dvToday(0, at.replace(/[-\u2013].*$/, '')); if (/[-\u2013]/.test(at) && this.mmRefs) { const f = this.mmRefs(at).refs[0]; if (f && f.v2 && f.v2 - f.v <= 9) setTimeout(() => this.dvVerseSet({ b: f.book, c: f.ch, v: f.v, v2: f.v2 }), 420); } },
       studySel: () => this.setState({ovFrom:'verse', overlay:'study', studyScope:'verse', studyTab:this.stxOn('v')[0], studyV:s.sel}),
-      listenSel: () => this.setState({playing:true, playV:selN, overlay:null, sel:null}),
+      listenSel: () => this.setState({auAt:null, playing:true, playV:selN, overlay:null, sel:null}),
       copySel: () => { if (!selN) return; const text = vs.slice(selN - 1, selEnd).filter(Boolean).join(' '); if (!text) { this.toast('No verse text to copy'); return; } this.copyText(text + '\n— ' + selRef + ' (' + s.ver + ')', 'Copied ' + selRef); this.setState({overlay:null, sel:null, selR:null}); },
       shareSel: () => this.setState({ovFrom:'verse', overlay:'share', shPage:'main', shBg: (this.state.shBg === 'p' && !this._shPhoto) ? 's:sea' : this.state.shBg, shareRef:selRef, shareText: (() => { const ps = []; for (let q = selN; q <= selEnd; q++) ps.push(selEnd > selN ? '\u27e6' + q + '\u27e7 ' + verseText(s.book, s.ch, q) : verseText(s.book, s.ch, q)); return ps.join(' '); })(), shareB:s.book, shareC:s.ch, shareV1:selN, shareV2:selEnd, shareKey:key, shareNoVer:false}),
       clearSel: () => this.setState({overlay:null, sel:null}),
@@ -11354,7 +11361,7 @@ class Component extends DCLogic {
           stGroups: ST ? ST.groups : [], stNoNotes: !!ST && !ST.notesN, stNewLabel: ST ? 'New note on ' + (ST.isV ? sRef : ST.chRef) : '', stNew: () => this.push('note', {edit:{id:'n' + Date.now().toString(36), title:'', body:'', html:'', ref: ST && ST.isV ? sRef : key, book:s.book, kind:'note', method:'Blank', tags:[], when:'Just now', tplAuto: this.ntbPrefs().defBible, ...(this.state.noteGroup === 'fold' && this.state.libMarks && this.nfGet(this.state.nfAt) ? { fold: this.state.nfAt } : {})}}),
           stPeople: ST ? ST.people : [], stPlaces: ST ? ST.places : [], stEvents: ST ? ST.events : [], stHasMap: !!ST && ST.pins.length > 0, stPins: ST ? ST.pins : [], stKm: this._stKm || '', ...this.stMapVals(ST, cur === 'places', sv),
           stListenLabel: ST && ST.isV ? sRef + ' \u00B7 ' + (s.ver || 'BSB') : key + ' \u00B7 ' + (s.ver || 'BSB'), stListenSub: ST && ST.isV ? 'Read aloud' : 'Read aloud \u00B7 ' + (vs.length || '') + ' verses',
-          stListen: () => { const sc = document.querySelector('.sheet[aria-label="Study"] .sbody'); this.setState({ playing: true, playV: ST && ST.isV ? sv : 1, overlay: null, xBack: { book: s.book, ch: s.ch, v: s.studyV || 1, tab: s.studyTab, scope: s.studyScope, ct: s.chapTab, top: sc ? sc.scrollTop : 0, prev: s.xBack } }); },
+          stListen: () => { const sc = document.querySelector('.sheet[aria-label="Study"] .sbody'); this.setState({ auAt: null, playing: true, playV: ST && ST.isV ? sv : 1, overlay: null, xBack: { book: s.book, ch: s.ch, v: s.studyV || 1, tab: s.studyTab, scope: s.studyScope, ct: s.chapTab, top: sc ? sc.scrollTop : 0, prev: s.xBack } }); },
           ...(() => { const l = ST && cur === 'media' ? this.vdFor(s.book, s.ch, ST.isV ? sv : 0).map(v => this.vdRow(v)) : []; return { stVids: l, stHasVid: l.length > 0 }; })(), stMedia: ST ? ST.media.map(m => ({ name: m.name, sub: ({ img: 'Photo', vid: 'Video', aud: 'Voice note', file: 'File', draw: 'Drawing' })[m.kind] + ' \u00B7 in \u201C' + (m.note.title || 'Untitled note') + '\u201D' + (ST.isV ? '' : ' \u00B7 v. ' + m.at), ic: ({ img: '#i-n-photo', vid: '#i-n-vid', aud: '#i-n-mic', file: '#i-n-file', draw: '#i-n-pen' })[m.kind] || '#i-n-file', open: () => this.stOpen({ k: 'note', id: m.note.id }) })) : [], stHasMedia: !!ST && ST.media.length > 0, stNoMedia: !ST || !ST.media.length,
           stMediaNone: 'Photos, voice notes, drawings and files in your notes on ' + (ST && ST.isV ? 'this verse' : 'this chapter') + ' show here.' }; })(),
       cOutline: s.chapTab === 'outline', cBackground: s.chapTab === 'background', cPeople: s.chapTab === 'people', cMedia: s.chapTab === 'media',
@@ -11363,7 +11370,7 @@ class Component extends DCLogic {
         const px = s.pics && !inJohn3 ? scCh(s.book, s.ch) : null, ol = src.map(o => ({ r:o.r, t:o.t, hasTh: !!(px && px[0][o.v]), th: px && px[0][o.v] ? 'background-image:url(data/scene/t/' + px[0][o.v] + '.webp)' : '', open: () => { this._scrollFlash = { v:o.v, until: Date.now() + 4000 }; const f = this.navFrom(true); if (f) { f.label = 'Outline'; f.snap.v = this._rdKey === s.book + s.ch ? this._rdV || 1 : 1; } this.setState(Object.assign({overlay:null, flash:o.v, vm:{ b:s.book, c:s.ch, a:o.v, z:o.v, t:null }, studyV:o.v}, f ? {xBack:f} : {})); } }));
         return { outline: ol, outlineNote: inJohn3 || s.ver === 'BSB' || (hOwn && HD_OWN[s.ver] && s.ver !== 'ADB') ? 'Tap a section to jump to it.' : hOwn && s.ver === 'ADB' ? 'Section headings from Ang Salita ng Diyos. Tap one to jump to it.' : 'Section headings from the BSB. ' + (eng ? '' : 'This Bible has none of its own here. ') + 'Tap one to jump to it.', hasOutline: ol.length > 0, noOutline: !ol.length, noOutlineText: !inJohn3 && !HD && !xdFail(hdFile(s.ver)) ? 'Loading\u2026' : 'This chapter has no section headings.' }; })(),
       chapFacts: inJohn3 ? chapFacts : [],
-      listenChapter: () => this.setState({playing:true, playV:1, overlay:null}),
+      listenChapter: () => this.setState({auAt:null, playing:true, playV:1, overlay:null}),
       exploreChapter: () => this.push('explore', {exploreTab:'Place'}),
       // passage
       pIsBooks: s.pStep === 'books', pIsChapters: s.pStep === 'chapters', pQuery: s.pQuery,

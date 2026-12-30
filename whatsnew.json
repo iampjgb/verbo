@@ -2,6 +2,15 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-365-listen",
+  "date": "2026-12-30",
+  "title": "Read on while you listen",
+  "items": [
+   "Scrolling to another chapter while listening no longer makes the sound jump there",
+   "Previous verse no longer gets stuck where the Bible leaves a verse out, such as Matthew 17:21"
+  ]
+ },
+ {
   "v": "v3-proto-364-tagalog",
   "date": "2026-12-30",
   "title": "Cleaner Ang Salita ng Diyos",
