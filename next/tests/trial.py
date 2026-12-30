@@ -83,14 +83,14 @@ with sync_playwright() as pw:
     reader(g, {'b': 18, 'c': 119, 'v': 100}); top = g.evaluate(TOPV); assert re.search(r'-(99|100)$', top[0]), top
     g.get_by_role('button', name=re.compile('change Bible version')).click(); g.get_by_role('button', name=re.compile('^ASD')).click(); g.wait_for_timeout(2500)
     now = g.evaluate(TOPV); assert re.search(r'-(99|100|98|97)$', now[0]), now; assert g.locator('[aria-label^="Mga Salmo 119"], [aria-label^="Salmo 119"]').count(), g.evaluate("document.querySelector('[data-bars] button').ariaLabel")
-    g.get_by_role('button', name='Reading options', exact=True).click(); [g.get_by_role('button', name='Larger text', exact=True).click() for _ in range(6)]; g.get_by_role('button', name='Close', exact=True).click(); g.wait_for_timeout(700)
+    g.get_by_role('button', name='Reading options', exact=True).click(); g.locator('dialog button', has_text='Text and display').click(); [g.get_by_role('button', name='Larger text', exact=True).click() for _ in range(6)]; g.get_by_role('button', name='Close', exact=True).click(); g.wait_for_timeout(700)
     now = g.evaluate(TOPV); assert re.search(r'-(99|100|98|97)$', now[0]), now; g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1500); now = g.evaluate(TOPV); assert re.search(r'-(99|100|98|97)$', now[0]), now; print('ok place kept')
 
     # --- go to a passage by typing, cross-references, highlight and copy, Home and Back
     reader(g, {'b': 42, 'c': 3, 'v': 1}); g.locator('[data-bars] button').first.click(); g.get_by_label('Book, chapter or verse').fill('1 cor 13:4'); g.keyboard.press('Enter'); g.wait_for_timeout(1500)
     assert g.locator('.verse.flash').count() == 1 and '1 Corinthians 13' in g.locator('[data-bars] button').first.get_attribute('aria-label'); g.locator('.verse .x').first.wait_for()
     g.evaluate("document.querySelector('.verse.flash .x').click()"); g.locator('dialog .card').first.click(); g.wait_for_timeout(1200); assert '1 Corinthians 13' not in g.locator('[data-bars] button').first.get_attribute('aria-label')
-    g.evaluate("document.querySelector('.verse.flash .t').click()"); id = g.evaluate("document.querySelector('.verse.flash').id"); g.get_by_role('button', name='Highlight blue', exact=True).click(); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200)
+    id = g.evaluate("document.querySelector('.verse.flash').id"); g.evaluate("document.querySelector('.verse.flash .t').click()"); g.wait_for_timeout(200); assert not g.locator('.verse.flash').count(), 'as in v3, a tap takes the mark away'; g.get_by_role('button', name='Highlight blue', exact=True).click(); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200)
     assert g.evaluate("i => getComputedStyle(document.getElementById(i)).backgroundColor", id) not in ('rgba(0, 0, 0, 0)', 'transparent'); g.get_by_role('button', name='Home', exact=True).click(); g.get_by_text('Continue reading').wait_for(); g.go_back(); g.wait_for_selector('.verse'); print('ok passage, links, highlight, back'); c.close()
 
     # --- when a chapter can't be loaded it says so, and Try again works
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
         def ax(w):
             g.wait_for_timeout(350); r = g.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 160))]))"); assert not r, (th, w, r)
         ax('read')
-        for n, w in ((0, 'passage'), (1, 'version'), (2, 'options')): g.locator('[data-bars] button').nth(n).click(); ax(w); g.get_by_role('button', name='Close', exact=True).click(); g.wait_for_selector('dialog', state='detached')
+        for n, w in ((0, 'passage'), (1, 'version'), (3, 'options')): g.locator('[data-bars] button').nth(n).click(); ax(w); g.get_by_role('button', name='Close', exact=True).click(); g.wait_for_selector('dialog', state='detached')
         g.locator('[data-go="999-16"].t').evaluate('e => e.click()'); ax('verse bar'); g.get_by_role('button', name='Home', exact=True).click(); g.wait_for_timeout(500); ax('home'); c.close()
     print('ok accessibility')
 

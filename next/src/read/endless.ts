@@ -17,7 +17,7 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
   const [at0] = useState(() => { const p = jump && jump.n !== done ? jump.p : get('place'); return chapterAt(p.b, p.c) })
   const [win, setWin] = useState<[number, number]>([at0, Math.min(at0 + 1, CHAPTERS.length - 1)]), [cur, setCur] = useState(at0), [flash, setFlash] = useState(''), [glow, setGlow] = useState('')
   const sc = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), anchor = useRef<Anchor>(null), aim = useRef<string | null>(null)
-  const touch = useRef(false), last = useRef(0), idle = useRef(0), sync = useRef(0), aimed = useRef(0), deep = useRef(false), since = useRef(0)
+  const touch = useRef(false), last = useRef(0), idle = useRef(0), sync = useRef(0), aimed = useRef(0), deep = useRef(false), since = useRef(0), mine = useRef(-1)
   const top0 = useRef(top), need = useRef(files), said = useRef({ bars, opened }), low = useRef(land), key = files(CHAPTERS[win[0]].b).join() + files(CHAPTERS[win[1]].b).join()
   top0.current = top; need.current = files; said.current = { bars, opened }; low.current = land
   useLayoutEffect(() => { tell?.(cur) }, [cur, tell])
@@ -43,11 +43,11 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
       const y = e.getBoundingClientRect().top - top, h = document.getElementById(aim.current.replace(/^v(\d+)-.*/, 'c$1')), title = h ? h.getBoundingClientRect().top - top - 14 : y - 14
       // an opened verse lands a part of the way down, but never so low that the end of the chapter before shows
       const d = e === h ? title : deep.current ? Math.max(title, y + top0.current - low.current * s.clientHeight) : y - (low.current ? 12 : 14)
-      if (Math.abs(d) > .5) s.scrollTop += d
+      if (Math.abs(d) > .5) { s.scrollTop += d; mine.current = s.scrollTop }
       anchor.current = mark(); return
     } }
     const a = anchor.current, e = a && document.getElementById(a.id)
-    if (a && e) { const d = e.getBoundingClientRect().top - top - a.y; if (Math.abs(d) > .5) s.scrollTop += d }
+    if (a && e) { const d = e.getBoundingClientRect().top - top - a.y; if (Math.abs(d) > .5) { s.scrollTop += d; mine.current = s.scrollTop } }
   }, [mark])
 
   // which chapter is being read: the last one that starts above a line a quarter down the page
@@ -98,15 +98,16 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
     const free = () => { aim.current = null }, unmark = () => { if (performance.now() - since.current > 350) setTimeout(() => { setFlash(''); setGlow('') }) } // a tap takes the mark of an opened verse away
     const rest = () => { clearTimeout(idle.current); idle.current = window.setTimeout(() => {
       if (touch.current) return
-      anchor.current = mark(); fill(true)
+      hold(); anchor.current = mark(); fill(true)
       const k = where(), a = anchor.current, m = a && /^v(\d+)-(\d+)$/.exec(a.id)
       if (k !== undefined && k >= 0) { const v = m && +m[1] === k ? +m[2] + (a!.y < -24 ? 1 : 0) : 1; put('place', { ...CHAPTERS[k], v }) }
     }, 160) }
     const on = () => {
       last.current = performance.now()
-      if (!aim.current) anchor.current = mark()
-      const y = s.scrollTop, d = y - prev
-      if (!aim.current && Math.abs(d) > 6 && y > 0) { said.current.bars(d < 0 || y < 40); prev = y } else if (aim.current) prev = y
+      // the page was moved here to hold its place: what it holds stays the same, even when more has arrived since, and the bars stay as they are
+      const y = s.scrollTop, own = Math.abs(y - mine.current) < 1, d = y - prev
+      if (!own) { mine.current = -1; if (!aim.current) anchor.current = mark() }
+      if (own) prev = y; else if (!aim.current && Math.abs(d) > 6 && y > 0) { said.current.bars(d < 0 || y < 40); prev = y } else if (aim.current) prev = y
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; where(); fill(false) })
       rest()
     }
@@ -115,7 +116,7 @@ export function useEndless({ jump, files, top, bars, opened, cur: tell, land = 0
     s.addEventListener('touchstart', down, { passive: true }); s.addEventListener('touchend', up); s.addEventListener('touchcancel', up)
     sync.current = window.setTimeout(rest, 400)
     return () => { clearTimeout(sync.current); clearTimeout(idle.current); cancelAnimationFrame(raf); s.removeEventListener('scroll', on); s.removeEventListener('wheel', free); s.removeEventListener('pointerdown', free); s.removeEventListener('keydown', free); s.removeEventListener('focusin', free); s.removeEventListener('click', unmark, true); clearTimeout(aimed.current); s.removeEventListener('touchstart', down); s.removeEventListener('touchend', up); s.removeEventListener('touchcancel', up) }
-  }, [fill, mark, where])
+  }, [fill, mark, hold, where])
   const list = Array.from({ length: win[1] - win[0] + 1 }, (_, k) => win[0] + k)
   const of = (k: string, i: number) => k.startsWith(i + '-') ? +k.split('-')[1] : 0
   // flash: the verse that was opened, marked until the next tap. glow: the verse where reading goes on, lit for a moment

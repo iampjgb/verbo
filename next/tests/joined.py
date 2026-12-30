@@ -22,8 +22,8 @@ with sync_playwright() as pw:
         for k in ('Person of the day', 'Word of the day'): g.locator('main button', has_text=k).click(); dr().locator('h2').wait_for(); g.wait_for_timeout(500); assert not dr().locator('text=/no such|isn’t in/').count(); shut()
         g.locator('main button', has_text='Devotion · ').click(); g.locator('.ProseMirror').wait_for(); g.locator('.ProseMirror').click(); g.keyboard.type('Thankful'); pic('devotion'); g.wait_for_timeout(1200); g.go_back(); g.wait_for_timeout(500)
         g.locator('nav button', has_text='Home').click(); g.locator('main button', has_text='Devotion · ').click(); g.locator('.ProseMirror', has_text='Thankful').wait_for(); g.go_back(); g.wait_for_timeout(500)
-        # Read: Study of the chapter from the top bar
-        g.locator('nav button', has_text='Read').click(); pic('read'); g.locator('[aria-label="Study this chapter"]').click(); dr().locator('h2', has_text=re.compile('^John 3$')).wait_for(); pic('chapter'); shut()
+        # Read: Study of the chapter, by a verse as in v3: the top bar has no Study
+        g.locator('nav button', has_text='Read').click(); pic('read'); g.locator('#v999-16 .n').click(); g.locator('[role=toolbar] button', has_text='Study').click(); dr().locator('button', has_text='Whole chapter').click(); dr().locator('h2', has_text=re.compile('^John 3$')).wait_for(); pic('chapter'); shut()
         def ask(q): g.locator('nav button', has_text='Search').click(); g.locator('input[type=search], main input').first.fill(q); g.wait_for_timeout(1500); g.keyboard.press('Enter'); g.locator('#sr-sug').wait_for(state='detached')
         # a person, a word with a sense letter, a topic, from Search
         ask('Melchizedek'); pic('search'); g.locator('main button', has_text='Open profile').click(); dr().locator('h2', has_text='Melchi').wait_for(); pic('person'); shut()

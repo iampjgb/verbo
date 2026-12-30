@@ -21,11 +21,11 @@ def bible(A, ver):
     if ver != 'BSB': A.evaluate("v => __vbApp.setState({ ver: v })", ver); settle(A, 4)
 def level(A, B):
     """v3 keeps five chapters above the open one and the trial fewer, so the same line can stand a part of a dot higher or lower. That part, always less than one dot
-    and a half, is measured here and taken out, because it turns up or down for every line of the picture"""
+    and a half, is measured here and taken out, because it turns up or down for every line of the picture. An eighth more, so no line stands exactly on half a dot"""
     Y = "q => { const s = document.querySelector(q), t = s.getBoundingClientRect().top + 57; for (const e of s.querySelectorAll('.verse')) { const r = e.getBoundingClientRect(); if (r.bottom > t + 8) return [e.innerText.slice(0, 12), r.top]; } }"
     a, z = A.evaluate(Y, '.rscroll'), B.evaluate(Y, '[data-reader]'); d = z[1] - a[1]
     if abs(d) > 1.5 or a[0] != z[0]: print('  not level', a, z); bad.append(('level', a, z)); return
-    for g, q, y in ((A, '.rscroll', a[1]), (B, '[data-reader]', z[1])): g.evaluate("([q, d]) => { const e = document.querySelector(q).firstElementChild; e.style.position = 'relative'; e.style.top = d + 'px'; }", [q, round(a[1]) - y])
+    for g, q, y in ((A, '.rscroll', a[1]), (B, '[data-reader]', z[1])): g.evaluate("([q, d]) => { const e = document.querySelector(q).firstElementChild; e.style.position = 'relative'; e.style.top = d + 'px'; }", [q, round(a[1]) + .125 - y])
 def same(name, A, B, clip=None, limit=LIMIT):
     part = compare(name, A, B, clip)
     if part > limit: bad.append((name, round(part, 5)))

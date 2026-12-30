@@ -42,11 +42,11 @@ const below = (res: string) => void import('./below').then(m => m.openBelow(res)
 // "Also in Mark and Luke" above a verse
 export const Also = ({ x }: { x: NonNullable<Extra['par']> }) => (
   <p className="mt-[2px] mb-[6px] flex flex-wrap items-center gap-x-[10px] font-sans text-[13px] leading-[1.3] font-medium text-muted">
-    <button type="button" onClick={e => { e.stopPropagation(); below(x.res) }} className="min-h-[44px] rounded-[22px] bg-chip px-[15px] text-left font-sans text-[14px] leading-[normal] font-semibold text-ref active:opacity-70">{x.text}</button>
+    <button type="button" onClick={e => { e.stopPropagation(); below(x.res) }} className="min-h-[44px] rounded-[22px] bg-chip px-[15px] text-left font-sans text-[14px] leading-[normal] font-semibold active:opacity-70">{x.text}</button>
   </p>
 )
 // "Parallels: Matthew 14 · Mark 6" under the name of the chapter
-export const Parallels = ({ x }: { x: NonNullable<Extras['line']> }) => <button type="button" onClick={e => { e.stopPropagation(); below(x.res) }} className="relative mb-[10px] flex min-h-[36px] w-fit items-center rounded-full bg-chip px-[12px] py-[6px] text-left font-sans text-[13px] leading-[1.3] font-semibold text-ref after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-[''] active:opacity-70">{x.text}</button>
+export const Parallels = ({ x }: { x: NonNullable<Extras['line']> }) => <button type="button" onClick={e => { e.stopPropagation(); below(x.res) }} className="relative mb-[10px] flex min-h-[36px] w-fit items-center rounded-full bg-chip px-[12px] py-[6px] text-left font-sans text-[13px] leading-[1.3] font-semibold text-ink after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-[''] active:opacity-70">{x.text}</button>
 // the small picture beside a heading; the text runs around it
 export const Pic = ({ x, small, open }: { x: NonNullable<Extra['pic']>; small: boolean; open: (x: NonNullable<Extra['pic']>) => void }) => <button type="button" aria-label={`Picture: ${x.name}`} onClick={e => { e.stopPropagation(); open(x) }} style={{ backgroundImage: `url("${x.src}")` }} className={`pic float-right ml-[12px] rounded-[14px] bg-chip bg-cover bg-center bg-no-repeat active:opacity-70 ${small ? 'mt-[8px] h-[52px] w-[52px]' : 'mt-[14px] mb-[4px] h-[68px] w-[68px]'}`} />
 // the row above the first chapter of a book
