@@ -4,7 +4,7 @@ from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
 from testsite import *
 from playwright.sync_api import sync_playwright
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw
 DIST = R / 'next/dist'; (Path(site.name) / 'next').symlink_to(DIST, target_is_directory=True)
 NEXT = URL.replace('/v3/', '/next/trial.html'); OUT = Path(os.environ.get('OUT') or '/tmp/menu'); OUT.mkdir(parents=True, exist_ok=True); ONLY = [x for x in os.environ.get('ONLY', '').split(',') if x]
 NOW = datetime(2026, 12, 30, 4, 30, tzinfo=timezone.utc)
@@ -34,6 +34,8 @@ def shot(g, sel): return Image.open(io.BytesIO((g.locator(sel).last if sel else 
 def compare(name, A, B, sel, most=.0):
     a, b_ = shot(A, sel), shot(B, sel); w, h = max(a.width, b_.width), max(a.height, b_.height); n = Image.new('RGB', (w * 2 + 10, h), 'red'); n.paste(a, (0, 0)); n.paste(b_, (w + 10, 0)); n.save(OUT / (name + '.png'))
     if a.size != b_.size: print('DIFF', name, 'size', a.size, b_.size); return 1.
+    if sel and sel != '.page': # behind the round corners and above a drawer is the trial's own page
+        for im in (a, b_): d = ImageDraw.Draw(im); [d.rectangle(r, fill='red') for r in ((0, 0, w, 1), (0, 0, 24, 24), (w - 25, 0, w, 24), (0, h - 25, 24, h), (w - 25, h - 25, w, h))]
     d = ImageChops.difference(a, b_).convert('L').point(lambda v: 255 if v > 24 else 0); part = sum(1 for v in d.getdata() if v) / (w * h); box = d.getbbox(); print('same' if part <= most else 'DIFF', name, f'{part:.5f}', box or ''); return part
 
 # What is right to differ: the version, what the last version brought, and how much this phone has saved
@@ -43,7 +45,7 @@ def quiet(g): # the first word about offline use comes and goes
         if i > 3 and not g.locator('[role=status]').filter(has_text='offline.').locator('visible=true').count(): break
         g.clock.run_for(1500); g.wait_for_timeout(120)
 def tap(g, name, n=-1, exact=False):
-    l = g.locator('.drawer, .sheet, .page, .updbar, [role=dialog]').get_by_role('button', name=name if exact else re.compile(name), exact=exact).locator('visible=true'); l.nth(n if n >= 0 else l.count() - 1).click(); settle(g)
+    l = g.locator('.drawer, .sheet, .page, .updbar, [role=dialog]').locator('visible=true').get_by_role('button', name=name if exact else re.compile(name), exact=exact).locator('visible=true'); l.nth(n if n >= 0 else l.count() - 1).click(); settle(g)
 def end(g, sel='.sbody'): g.locator(sel).last.evaluate('e => { e.scrollTop = 1e6; }'); settle(g)
 def up(g, sel, y): g.locator(sel).last.evaluate('(e, y) => { e.scrollTop = y; }', y); settle(g)
 
@@ -52,10 +54,10 @@ PAGES = [ # name, how to get there from Home, what is looked at
 ]
 # Longer ways through the pages: from the menu's row, then (what is done, the picture's name, what is looked at)
 WAYS = {
-    'settings': ('Settings', [(lambda g: tap(g, 'Change theme by itself|^Change theme'), None, None), (lambda g: g.locator('.sheet [role=switch]').first.click(), 'auto', '.sheet'), (lambda g: g.locator('.sheet [role=switch]').first.click(), None, None), (lambda g: up(g, '.sbody', 420), 'middle', '.sheet'), (lambda g: end(g), 'end', '.sheet'),
+    'settings': ('Settings', [(lambda g: g.locator('.sheet [role=switch]').first.click(), 'auto', '.sheet'), (lambda g: g.locator('.sheet [role=switch]').first.click(), None, None), (lambda g: up(g, '.sbody', 420), 'middle', '.sheet'), (lambda g: end(g), 'end', '.sheet'),
         (lambda g: (up(g, '.sbody', 0), tap(g, '^Basic or Pro')), 'study', '.sheet'), (lambda g: tap(g, '^Basic'), 'basic', '.sheet'), (lambda g: tap(g, '^Whole chapter'), 'chapter', '.sheet'), (lambda g: end(g), 'studyend', '.sheet'), (lambda g: (up(g, '.sbody', 0), tap(g, '^This verse'), tap(g, 'Choose commentaries')), 'comms', '.sheet')]),
-    'plans': ('Reading plans', [(lambda g: g.locator('.page .rpl-row').nth(1).click(), 'ready', '.sheet, .rpl-sheet'), (lambda g: tap(g, '^Start today'), 'started', '.page'), (lambda g: tap(g, 'Mark read'), 'read', '.page'), (lambda g: tap(g, 'Change$'), 'remind', '.sheet'), (lambda g: tap(g, 'Close', exact=True), None, None),
-        (lambda g: g.locator('.rpl-top').first.click(), 'open', '.sheet'), (lambda g: end(g), 'openend', '.sheet')]),
+    'plans': ('Reading plans', [(lambda g: g.locator('.page .rpl-row').nth(1).click(), 'ready', '[role=dialog]'), (lambda g: tap(g, '^Start today'), 'started', '.page'), (lambda g: tap(g, 'Mark read'), 'read', '.page'), (lambda g: tap(g, 'Change$'), 'remind', '[role=dialog]'), (lambda g: tap(g, 'Close', exact=True), None, None),
+        (lambda g: g.locator('.rpl-top').first.click(), 'open', '[role=dialog]'), (lambda g: tap(g, 'Show all'), 'all', '[role=dialog]'), (lambda g: g.locator('[role=dialog]').last.get_by_role('button', name=re.compile('Edit or delete')).first.click(), 'edit', '[role=dialog]')]),
     'own': ('Reading plans', [(lambda g: tap(g, 'Make your own'), 'form', '.sheet'), (lambda g: (g.locator('.plb input').first.fill('Morning psalms'), settle(g)), None, None), (lambda g: g.locator('.plb button.plo').first.click(), 'books', '.sheet')]),
     'calendar': ('Calendar', [(lambda g: tap(g, 'Month before'), 'november', '.page')]),
     'offline': ('Offline and backup', [(lambda g: end(g, '.pbody'), 'end', '.page'), (lambda g: tap(g, 'Erase Verbo'), 'erase', '.sheet'), (lambda g: tap(g, 'without a new backup|Go on'), 'erase2', '.sheet'), (lambda g: tap(g, 'Cancel', exact=True), None, None), (lambda g: g.locator('.pbody').get_by_text(re.compile('passphrase|Protect your backups|Lock', re.I)).first.click(), 'lock', '.sheet')]),

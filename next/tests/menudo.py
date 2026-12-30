@@ -22,6 +22,8 @@ def trial(b, clock=True, **k):
     else: # only the waiting runs as usual
         g.wait = 1
     g.add_init_script(GUARD); g.goto(NEXT); g.wait_for_selector('#menu .vhtml', state='attached'); g.wait_for_timeout(500); return c, g
+def look(g, w):
+    print('LOOK', w, g.evaluate('''() => { const r = document.getElementById('root'), v = document.querySelector('#menu').shadowRoot.querySelector('.vb'), b = r.getBoundingClientRect(); return JSON.stringify({ root: [b.x, b.y, b.width, b.height, getComputedStyle(r).transform, r.innerText.slice(0, 80)], anim: document.getAnimations().map(a => [a.effect?.target?.className || a.effect?.target?.id, a.playState]).slice(0, 8), kids: [...v.children].map(e => [e.tagName, String(e.className.baseVal ?? e.className), getComputedStyle(e).backgroundColor, e.offsetHeight]), el: String(document.elementFromPoint(190, 300)?.className).slice(0, 80), scroll: [scrollX, scrollY, document.body.scrollLeft, document.documentElement.scrollLeft, r.scrollLeft] }); }'''))
 def ls(g, k): return json.loads(g.evaluate("k => localStorage.getItem(k)", k) or 'null')
 def row2(g, name):
     g.get_by_role('button', name='Open menu').first.click(); g.wait_for_selector('.drawer'); g.wait_for_timeout(450); g.locator('.drawer button').filter(has_text=re.compile('^\\s*' + name)).first.click(); g.wait_for_timeout(500)
@@ -41,7 +43,7 @@ def settings(b):
 def basic(b):
     c, g = trial(b); row(g, 'Settings'); tap(g, '^Basic or Pro'); tap(g, '^Basic'); assert ls(g, 'vnext-study')['v'][:3] == ['comm', 'refs', 'words'], ls(g, 'vnext-study')
     tap(g, '^Done'); g.go_back(); settle(g); g.go_back(); settle(g)
-    g.evaluate("localStorage.setItem('vnext-place', JSON.stringify({ b: 42, c: 3, v: 16 }))"); g.goto('about:blank'); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(800)
+    g.evaluate("localStorage.setItem('vnext-place', JSON.stringify({ b: 42, c: 3, v: 16 }))"); g.goto('about:blank'); g.wait_for_timeout(200); g.goto(NEXT + '#read'); g.wait_for_selector('.verse'); g.wait_for_timeout(800)
     g.locator('[data-go$="-16"].t').first.click(); g.wait_for_timeout(300); g.get_by_role('button', name=re.compile('^Study')).first.click(); g.wait_for_selector('dialog [role=tab], dialog [aria-label="Study sections"] button'); g.wait_for_timeout(1500)
     t = g.locator('dialog [aria-label="Study sections"] button').all_inner_texts(); assert t[0].startswith('Commentary') and not any(x.startswith(('People', 'Topics')) for x in t), t; c.close()
 @step
@@ -68,9 +70,10 @@ def update(b):
     PLACE[0] = None; c, g = trial(b, clock=False); g.wait_for_function("navigator.serviceWorker.controller"); g.wait_for_timeout(1500)
     row2(g, 'About and sources'); g.get_by_text(re.compile('Version 6')).first.wait_for(); g.get_by_role('button', name='Check for updates').click(); g.get_by_text('You are up to date').wait_for()
     PLACE[0] = 'trial-99-test'; g.wait_for_timeout(300); g.get_by_role('button', name='Check for updates').click(); g.get_by_text('A new version is ready.').first.wait_for()
-    g.locator('.page').get_by_role('button', name='Back').click(); g.wait_for_timeout(600); g.keyboard.press('Escape'); g.wait_for_timeout(600); bar = g.locator('.updbar'); bar.wait_for(); assert 'A test version' in bar.inner_text(), bar.inner_text(); g.screenshot(path=str(OUT / 'do-notice.png'))
+    g.locator('.page').get_by_role('button', name='Back').click(); g.wait_for_timeout(600); g.keyboard.press('Escape'); g.wait_for_timeout(600); bar = g.locator('.updbar'); bar.wait_for(); look(g, 'after closing'); assert 'A test version' in bar.inner_text(), bar.inner_text(); g.screenshot(path=str(OUT / 'do-notice.png'))
     bar.get_by_role('button', name='Later').click(); g.wait_for_timeout(300); assert not g.locator('.updbar').count(); row2(g, 'About and sources')
     with g.expect_navigation(): g.locator('.page').get_by_role('button', name=re.compile('^Update')).first.click()
+    print('LOOK version', g.evaluate("new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = e => r(e.data.version); setTimeout(() => r('none'), 3000); navigator.serviceWorker.controller ? navigator.serviceWorker.controller.postMessage({ type: 'version' }, [m.port2]) : r('no controller'); })"), g.evaluate("navigator.serviceWorker.getRegistration().then(r => [!!r?.waiting, !!r?.installing, r?.active?.state])"))
     g.get_by_text('Updated. You are back where you were.').wait_for(timeout=20000); g.get_by_text(re.compile('Version 99')).first.wait_for(); g.screenshot(path=str(OUT / 'do-updated.png')); g.get_by_role('button', name='What’s new').last.click(); PLACE[0] = None; c.close()
 @step
 def backup(b):
@@ -81,7 +84,7 @@ def backup(b):
     save = lambda g: (row2(g, 'Offline and backup'), g.locator('.page').get_by_role('button', name=re.compile('^Save a backup')).last.click())
     with g.expect_download(timeout=30000) as d: save(g)
     f = OUT / ('live-' + d.value.suggested_filename); d.value.save_as(str(f)); c.close()
-    c, g = trial(b, clock=False); row2(g, 'Offline and backup'); g.locator('#vb-in-restore').set_input_files(str(f)); g.wait_for_timeout(1500); g.screenshot(path=str(OUT / 'do-restore.png'))
+    c, g = trial(b, clock=False); row2(g, 'Offline and backup'); g.locator('#vb-in-restore').set_input_files(str(f)); g.wait_for_timeout(700); print('LOOK restore', g.locator('.vb').evaluate("e => [...e.querySelectorAll('.sheet, [role=status]')].map(x => x.innerText)")); g.wait_for_timeout(1500); g.screenshot(path=str(OUT / 'do-restore.png'))
     for _ in range(3): # asks before it changes anything
         q = g.locator('.sheet, .page').get_by_role('button', name=re.compile('^(Add|Restore|Bring|Put|Continue|Done|OK)')).locator('visible=true')
         if q.count() and ls(g, 'vnext-hl') != {'John 3:16': 'gold'}: q.last.click(); g.wait_for_timeout(2500)
@@ -96,7 +99,7 @@ def backup(b):
     assert g.evaluate("[__vbApp.state.notes.map(n => n.title), __vbApp.state.hl['John 3:16'], __vbApp.state.fs]") == [['Keep me'], 'gold', 21]; c.close()
 @step
 def lock(b):
-    c, g = trial(b, clock=False); row2(g, 'Offline and backup'); g.locator('.pbody').get_by_text(re.compile('Protect|passphrase|Lock backups', re.I)).first.click(); g.locator('#vb-enc-1').fill('four quiet river stones'); g.locator('#vb-enc-2').fill('four quiet river stones'); g.locator('.sheet').last.get_by_role('button', name=re.compile('^(Next|Go on|Continue)')).click(); g.get_by_role('checkbox').last.check(); g.locator('.sheet').last.get_by_role('button', name='Turn on protection').click(); g.wait_for_timeout(2500)
+    c, g = trial(b, clock=False); row2(g, 'Offline and backup'); g.locator('.pbody').get_by_text('Lock them').click(); g.locator('#vb-enc-1').fill('four quiet river stones'); g.locator('#vb-enc-2').fill('four quiet river stones'); g.locator('.sheet').last.get_by_role('button', name=re.compile('^(Next|Go on|Continue)')).click(); g.get_by_role('checkbox').last.check(); g.locator('.sheet').last.get_by_role('button', name='Turn on protection').click(); g.wait_for_timeout(2500)
     with g.expect_download(timeout=30000) as d: g.locator('.page').get_by_role('button', name=re.compile('^Save a backup')).last.click()
     t = Path(d.value.path()).read_bytes(); assert b'John' not in t, 'the file is locked'; c.close()
 @step
