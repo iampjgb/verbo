@@ -19,7 +19,7 @@ const HEAD = 100, GAP = 20 // above and below the text together, and between the
 export default function Columns(p: PaneProps) {
   const { ver, sp, nums, red, names } = useStore('prefs'), { fs, font, L } = columnText(useView(), sp), hl = useStore('hl'), range = useRef<HTMLSpanElement>(null)
   const { at, A, heads, extras, body, pane, sel, mark, said, lift } = usePager({
-    p, gap: GAP, slack: 2, art: false, look: `${fs} ${font}`,
+    p, gap: GAP, art: false, look: `${fs} ${font}`,
     high: useCallback((room: number) => Math.max(2, Math.floor((room - HEAD) / L)) * L, [L]),
     shown: useCallback((x: Shown | null) => { range.current!.textContent = !x?.from ? '' : x.from === x.to ? String(x.from) : `${x.from} to ${x.to}` }, []),
   })
