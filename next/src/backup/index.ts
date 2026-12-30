@@ -5,6 +5,7 @@ import { get, put, saveFailed, small, type Disp, type Me, type Plan, type Prefs,
 import type { Verse } from '../mem/core'
 import { allRows, bring, fids, file, load, readLib, step, type Note, type Row, type Stored } from '../notes/db'
 import { crc, gather, look, type Back, type Found } from '../notes/backup'
+import { setView, view } from '../read/view'
 import { newId, readSeal, sealPart, sealText, type Seal } from './seal'
 
 // A whole backup: notes, highlights, settings, plans, memory verses, books and their files, in the live app's own shape. One saved here opens in the live app, and the other way round.
@@ -31,6 +32,7 @@ function settings(from: Aside): Record<string, string> {
   o[L('theme')] = p.theme; const set = (n: string, x: unknown, has: boolean) => { if (has) o[L(n)] = JSON.stringify(x) }
   set('me', get('me'), !!Object.keys(get('me')).length); set('remind', get('remind'), !!get('remind').time); set('reading-plans', get('plans').list, !!get('plans').list.length); set('mem', get('mem').list, !!get('mem').list.length); set('days', get('days').list, !!get('days').list.length)
   set('disp', { ...get('disp'), ts: p.ts }, true); set('stx', get('stx'), true); for (const k of SMALL) { const t = small(k); if (t !== null) o[L(k)] = t }
+  if (small('view') !== null) { const { col2: on, c2fs: fs, c2font: font, il, w } = view(); set('col2', { on, fs, font }, true); set('ilx', { t: il.tr, m: il.me, g: il.gr, side: il.side }, true); set('spx', Math.round(w * 1000) / 10, true) }
   return o
 }
 type Part = { n: string; b: Blob; crc: number }
@@ -141,6 +143,13 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   const Q = parse(local[L('days')]); if (Array.isArray(Q) && !get('days').list.length) set('days', { list: Q.filter((q): q is string => typeof q === 'string') })
   const V = parse(local[L('mem')]); if (Array.isArray(V)) { const o = new Map(get('mem').list.map(q => [q.id, q])); for (const q of V as (Verse & { up?: number })[]) if (obj(q) && q.id && (!o.has(q.id) || (q.up ?? 0) > ((o.get(q.id) as { up?: number }).up ?? 0))) o.set(q.id, q); set('mem', { list: [...o.values()] }) }
   for (const k of SMALL) if (local[L(k)] !== undefined && fresh(k)) small(k, local[L(k)])
+  // two columns, the lines of word by word, and the width of the split view
+  if (fresh('view')) {
+    const c = parse(local[L('col2')]), i = parse(local[L('ilx')]), w = +(local[L('spx')] ?? NaN)
+    if (obj(c)) setView({ col2: c.on === true, ...(typeof c.fs === 'number' ? { c2fs: c.fs } : {}), ...(typeof c.font === 'string' ? { c2font: c.font } : {}) })
+    if (obj(i)) setView({ il: { tr: i.t !== false, me: i.m !== false, gr: i.g === true, side: i.side === true } })
+    if (w >= 28 && w <= 72) setView({ w: w / 100 })
+  }
   // what came of it, in words
   const rows: RowT[] = [], got = [r.added ? `${r.added} new ${r.added === 1 ? 'note' : 'notes'}` : '', r.newer ? `${r.newer} newer ${r.newer === 1 ? 'copy of a note' : 'copies of notes'}` : ''].filter(Boolean).join(' and ')
   rows.push({ k: 'ok', t: got ? `Added ${got}` : 'Added what this phone didn’t have', s: 'Nothing on this phone was removed.' })
