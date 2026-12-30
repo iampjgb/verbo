@@ -75,7 +75,7 @@ function Themes() {
   )
 }
 const Sun = ({ size }: { size: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></svg>
-const Bright = () => <div className="flex min-h-[44px] items-center gap-[12px] pt-[4px]"><Sun size={18} /><Slide name="Brightness" min={30} max={100} step={5} now={useStore('disp').b} on={b => setDisp({ b })} /><Sun size={23} /></div>
+const Bright = () => <div className="flex min-h-[44px] items-center gap-[12px]"><Sun size={18} /><Slide name="Brightness" min={30} max={100} step={5} now={useStore('disp').b} on={b => setDisp({ b })} /><Sun size={23} /></div>
 const LAYOUTS: [Layout | 'margins', string, ReactNode][] = [
   ['single', 'One pane', <><rect x="6" y="3.5" width="12" height="17" rx="2" /><path d="M9 8h6M9 11.5h6M9 15h4" /></>],
   ['compare', 'Compare', <><rect x="2.5" y="4" width="8.5" height="16" rx="1.8" /><rect x="13" y="4" width="8.5" height="16" rx="1.8" /><path d="M5 8.5h3.5M5 12h3.5M15.5 8.5h3.5M15.5 12h3.5" /></>],
@@ -84,7 +84,7 @@ const LAYOUTS: [Layout | 'margins', string, ReactNode][] = [
 ]
 const Svg = ({ children, w = 2 }: { children: ReactNode; w?: number }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 const Way = ({ icon, name, note, go }: { icon: ReactNode; name: string; note: string; go: () => void }) => (
-  <button type="button" onClick={go} className="flex min-h-[60px] w-full items-center gap-[12px] line-t [--lc:color-mix(in_srgb,var(--ink)_8%,transparent)] px-[20px] py-[8px] text-left active:opacity-70">
+  <button type="button" onClick={go} className="flex min-h-[60px] w-full items-center gap-[12px] line-t [--lc:color-mix(in_srgb,var(--ink)_8%,transparent)] px-[20px] pt-[9px] pb-[8px] text-left active:opacity-70">
     <span className="flex w-[28px] justify-center font-serif text-[1.0625rem] font-semibold">{icon}</span>
     <span className="flex flex-1 flex-col"><span className="text-[.9375rem] font-semibold">{name}</span><span className="text-[max(11px,.78125rem)] text-muted">{note}</span></span>
   </button>
