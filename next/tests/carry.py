@@ -18,7 +18,10 @@ ALL = """async () => { const o = { ls: {}, db: {}, ca: {} };
  if ('caches' in window) for (const k of await caches.keys()) if (!k.startsWith('vnext-')) o.ca[k] = (await (await caches.open(k)).keys()).map(r => r.url).sort();
  return o; }"""
 ROWS = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction(['notes', 'meta']), a = t.objectStore('notes').getAll(), m = t.objectStore('meta').get('lib'); t.oncomplete = () => { q.result.close(); r([a.result, m.result || null]); }; }; })"
-FILES = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const s = q.result.transaction('files').objectStore('files'), k = s.getAllKeys(), v = s.getAll(); v.onsuccess = async () => { const o = {}; for (let i = 0; i < k.result.length; i++) { const b = v.result[i]; o[k.result[i]] = b instanceof Blob ? [b.name, b.type, b.size, [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].slice(0, 8).join()] : JSON.stringify(b.strokes ?? 'raw'); } q.result.close(); r(o); }; }; })"
+FILES = """async () => { const d = await new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => r(q.result); }), ask = q => new Promise(r => { q.onsuccess = () => r(q.result); });
+ const s = () => d.transaction('files').objectStore('files'), keys = await ask(s().getAllKeys()), o = {};
+ for (const k of keys) { const b = await ask(s().get(k)); o[k] = b instanceof Blob ? [b.name, b.type, b.size, [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].slice(0, 8).join()] : JSON.stringify(b.strokes ?? 'raw'); }
+ d.close(); return o; }"""
 LS = "k => JSON.parse(localStorage.getItem(k) || 'null')"
 
 SEED = """async ([png, big]) => {

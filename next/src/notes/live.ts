@@ -97,7 +97,7 @@ export type Carried = { brought: Brought; settled: Settled; audio: number; lost:
 export async function carry(): Promise<Carried | null> {
   const x = await read(); if (!x) return null
   const kept = await keep(x) // when this fails, nothing has changed yet
-  const brought = await bring(x), settled = settle(x)
+  const brought = await bring(x), settled = settle(x, { place: true })
   let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
   return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }
 }

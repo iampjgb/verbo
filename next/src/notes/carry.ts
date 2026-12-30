@@ -18,7 +18,8 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export type Settled = { prefs: number; place: boolean; hl: number; mem: number; search: number; plan: boolean; left: string[] }
 const some = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
-export function settle(x: Opened): Settled {
+// place: whether the place in the Bible comes too (on bringing things over, not from a backup)
+export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
   const L = x.local, rd = parse(L['verbo-read']), where = parse(L['verbo-where']), disp = parse(L['verbo-disp'])
   const R = obj(rd) ? rd : {}, W = obj(where) && obj(where.rd) ? where.rd : {}, out: Settled = { prefs: 0, place: false, hl: 0, mem: 0, search: 0, plan: false, left: [] }
   let last: Record<string, unknown> = {}; { const t = parse(small(LAST) ?? undefined); if (obj(t)) last = t }
@@ -39,7 +40,7 @@ export function settle(x: Opened): Settled {
 
   // the place in the Bible
   const b = typeof R.book === 'string' ? BOOKS.findIndex(q => q[0] === R.book) : -1, c = +(R.ch as number), v = +(R.v as number) || 1
-  if (b >= 0 && c >= 1 && c <= BOOKS[b][1] && v >= 1 && v <= 200) {
+  if (o.place && b >= 0 && c >= 1 && c <= BOOKS[b][1] && v >= 1 && v <= 200) {
     const pl: Place = { b, c, v }, now = get('place')
     if (!same(now, pl) && free('place', now, { b: 42, c: 1, v: 1 })) { put('place', pl); set.place = pl; out.place = true }
   }
