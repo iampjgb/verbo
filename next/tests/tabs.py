@@ -159,8 +159,8 @@ with sync_playwright() as pw:
     g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000)
     said = g.locator('dialog [role=status]').inner_text(); assert '3 open tabs came over.' in said, said
     g.get_by_role('button', name='Close', exact=True).last.click(); g.wait_for_selector('dialog', state='detached')
-    assert count(g) == 3 and g.evaluate("() => localStorage.getItem('verbo-ptabs')") == live, 'the live app\'s tabs are only read'
-    switcher(g); assert cards(g) == [['Home', True, False], ['Romans 8', False, True], ['Library', False, False]], cards(g)
+    assert count(g) == 4 and g.evaluate("() => localStorage.getItem('verbo-ptabs')") == live, 'the live app\'s tabs are only read'
+    switcher(g); assert cards(g) == [['Home', True, False], ['Romans 8', False, False], ['Library', False, False], ['Journal', False, True]], cards(g) # the page open now stays the open tab
     g.locator('[data-ptid]').nth(1).locator('button[data-open]').click(); g.get_by_role('button', name='Romans 8, go to a chapter').wait_for(); g.get_by_role('button', name='KJV, change Bible version').wait_for()
     switcher(g); g.locator('[data-ptid]').nth(2).locator('button[data-open]').click(); g.get_by_role('heading', name='Library').wait_for()
     c.close(); print('ok carried over')

@@ -79,7 +79,7 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
   const pt = parse(L['verbo-ptabs']), mineT = parse(small('tabs') ?? undefined)
   if (obj(pt) && Array.isArray(pt.list) && pt.list.length && !('tabs' in last) && !(obj(mineT) && Array.isArray(mineT.list) && mineT.list.length > 1)) {
     const AREA: Record<string, string> = { home: '', read: 'read', library: 'library', search: 'search', notes: 'journal' }, LAYS = ['single', 'compare', 'split']
-    const tabs = pt.list.filter(obj).slice(0, 8).flatMap((t, i) => {
+    const tabs = pt.list.filter(obj).slice(0, 7).flatMap((t, i) => {
       const sn = obj(t.snap) ? t.snap : {}, st = Array.isArray(sn.stack) ? sn.stack : [], top = st.length ? st[st.length - 1] : null, pg = obj(top) ? top.page : top
       const area = typeof sn.tab === 'string' && sn.tab in AREA ? AREA[sn.tab] : '', path = pg === 'player' ? 'player' : area
       const exact = !pg || pg === 'player', o: Record<string, unknown> = { id: 'c' + i + Date.now().toString(36), at: typeof t.at === 'number' ? t.at : 0, pin: !!t.pin, path }
@@ -92,7 +92,8 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
       else Object.assign(o, { kind: { '': 'Home', read: 'Bible', library: 'Library', search: 'Search', journal: 'Journal' }[path] ?? 'Home', title: { '': 'Home', read: 'Bible', library: 'Library', search: 'Search', journal: 'Journal' }[path] ?? 'Home', prev: '', chip: '', ic })
       return [o]
     })
-    if (tabs.length) { const ci = pt.list.findIndex(t => obj(t) && t.id === pt.cur); small('tabs', JSON.stringify({ cur: tabs[Math.max(0, Math.min(ci, tabs.length - 1))].id, list: tabs })); set.tabs = true; out.tabs = tabs.length; dispatchEvent(new StorageEvent('storage', { key: 'vnext-tabs' })) }
+    // the page open now stays the open tab, after the ones that came over
+    if (tabs.length) { const here = { id: 'h' + Date.now().toString(36), at: Date.now(), pin: false }; small('tabs', JSON.stringify({ cur: here.id, list: [...tabs, here] })); set.tabs = true; out.tabs = tabs.length; dispatchEvent(new StorageEvent('storage', { key: 'vnext-tabs' })) }
   }
   small(LAST, JSON.stringify(set))
 
