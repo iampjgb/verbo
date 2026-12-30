@@ -3,6 +3,7 @@ import app from '../gen/app.json'
 import { BOOKS, LANG, bookName, gap, headFile, quote, refKey, textFile, xrefFile, type Heads, type Text, type Xref } from '../lib/bible'
 import { isBad, retry as again, useData } from '../lib/data'
 import { peek, push, type At } from '../lib/nav'
+import { shown, useStudyList } from '../lib/stx'
 import { get, put, saveFailed, small, useStore } from '../lib/store'
 import { useNotes, type Note } from '../notes/db'
 import { clean } from '../notes/plain'
@@ -33,7 +34,7 @@ export function notesFor(notes: Note[], book: string, c: number, v: number): { n
 
 export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const { b, c } = at, [v, setV] = useKept('v', at.v ?? 1), [scope, setScope] = useKept<'v' | 'c'>('scope', at.v ? 'v' : 'c'), one = scope === 'v'
-  const [vt, setVt] = useKept<VT>('vt', (get('study').v[0] ?? 'words') as VT), [ct, setCt] = useKept<CT>('ct', (get('study').c[0] ?? 'outline') as CT), { ver } = useStore('prefs'), hl = useStore('hl'), note = useNote(), study = useStore('study')
+  const [vt, setVt] = useKept<VT>('vt', (shown('v')[0] ?? 'words') as VT), [ct, setCt] = useKept<CT>('ct', (shown('c')[0] ?? 'outline') as CT), { ver } = useStore('prefs'), hl = useStore('hl'), note = useNote(), study = useStudyList()
   const A = useData<Text>(textFile(ver, b))?.[c], ref = `${bookName(b, ver)} ${c}${one ? `:${v}` : ''}`, key = refKey(b, c, v), [long, setLong] = useState(false)
   const V = useVix(), { E, bad } = useEnts(), X = useData<Xref>(xrefFile(b)), { rows } = useNotes(), TV = useFile<Record<string, number[]>>(`topics/v/${b}.json`), I = useFile<Index>('topics/index.json')
   const dv = useDeferredValue(v), vv = one ? dv : 0
@@ -104,7 +105,7 @@ function Refs({ l, f, ready }: { l: number[][]; f: string; ready: boolean }) {
 }
 
 function Commentary({ b, c, v, E }: { b: number; c: number; v: number; E: Ents | null }) {
-  const every = commsFor(b, c), { cm } = useStore('study'), mine = cm.flatMap(k => every.filter(x => x.id === k)), all = mine.length ? mine : every, [id, setId] = useState(() => small('comm') ?? cm[0] ?? 'otn')
+  const every = commsFor(b, c), { cm } = useStudyList(), mine = cm.flatMap(k => every.filter(x => x.id === k)), all = mine.length ? mine : every, [id, setId] = useState(() => small('comm') ?? cm[0] ?? 'otn')
   const C = all.find(x => x.id === id) ?? all.find(x => x.id === (id === 'otn' ? 'mh' : 'otn')) ?? all[0], f = commFile(C.id, b), R = useFile<unknown>(f)
   const L = useMemo(() => onVerse(C.id, entries(C.id, R, c), v), [C, R, c, v]), pick = (k: string) => { setId(k); small('comm', k) }
   return <>
