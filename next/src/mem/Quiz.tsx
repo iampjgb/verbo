@@ -38,14 +38,14 @@ export function Quiz({ back }: { back: () => void }) {
   return (
     <div className="absolute inset-0 flex flex-col">
       <h1 className="sr-only">Verse quiz</h1>
-      <header className="mx-auto flex h-14 w-full max-w-170 flex-none items-center gap-2 pr-5 pl-2 mt-[env(safe-area-inset-top)]"><button type="button" className="icb" aria-label="Close the quiz" onClick={back}><Icon n="close" /></button><span aria-hidden="true" className="h-[7px] flex-1 overflow-hidden rounded bg-chip"><i className="block h-full rounded bg-primary transition-[width] duration-320" style={{ width: `${Math.round(Math.min(n, z.res.length) / n * 100)}%` }} /></span><span className="min-w-11 text-right text-[.875rem] font-semibold text-muted">{q ? `${z.i + 1} of ${n}` : ''}</span></header>
-      <div ref={body} className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-170 px-5 pt-2.5 pb-5">{q ? <Ask key={z.i} z={z} q={q} done={done} right={right} /> : <Result z={z} l={l} />}</div></div>
+      <header className="mx-auto flex h-14 w-full max-w-195 flex-none items-center gap-2 pr-5 pl-2 mt-[env(safe-area-inset-top)]"><button type="button" className="icb" aria-label="Close the quiz" onClick={back}><Icon n="close" /></button><span aria-hidden="true" className="h-[7px] flex-1 overflow-hidden rounded bg-chip"><i className="block h-full rounded bg-primary transition-[width] duration-320" style={{ width: `${Math.round(Math.min(n, z.res.length) / n * 100)}%` }} /></span><span className="min-w-11 text-right text-[.875rem] font-semibold text-muted">{q ? `${z.i + 1} of ${n}` : ''}</span></header>
+      <div ref={body} className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-195 px-5 pt-2.5 pb-5">{q ? <Ask key={z.i} z={z} q={q} done={done} right={right} /> : <Result z={z} l={l} />}</div></div>
       {q ? done && <footer className={foot}><button ref={next} type="button" className="btn min-h-13! flex-1 bg-primary text-on-primary shadow-p" onClick={() => quiz.set({ ...z, i: z.i + 1, pick: null, seq: [] })}>{z.i === n - 1 ? 'See how you did' : 'Next'}</button></footer>
         : <footer className={foot}><Again z={z} l={l} busy={busy} more={async () => { setBusy(true); await build(list()); setBusy(false) }} /><button type="button" className="btn min-h-13! flex-1 bg-primary text-on-primary shadow-p" onClick={back}>Done</button></footer>}
     </div>
   )
 }
-const foot = 'mx-auto flex w-full max-w-170 flex-none gap-2.5 px-5 pt-2.5 pb-[calc(16px+env(safe-area-inset-bottom))]'
+const foot = 'mx-auto flex w-full max-w-195 flex-none gap-2.5 px-5 pt-2.5 pb-[calc(16px+env(safe-area-inset-bottom))]'
 const piece = 'min-h-11 rounded-xl bg-surface px-3 py-2 font-serif leading-snug'
 
 function Ask({ z, q, done, right }: { z: State; q: Q; done: boolean; right: boolean }) {

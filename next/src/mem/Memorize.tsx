@@ -6,7 +6,7 @@ import { iso } from '../lib/today'
 import { Icon } from '../ui/Icon'
 import { toast } from '../ui/toast'
 import { AddSheet } from './AddSheet'
-import { add, dueToday, inDays, list, minutes, name, soonest, spanName, stepText, steps, useVerses, when, type Span, type Verse } from './core'
+import { add, dueToday, inDays, list, minutes, name, soonest, spanName, steps, useVerses, when, type Span, type Verse } from './core'
 import { Glyph, Label, Page, Steps, pill } from './parts'
 import { Practice } from './Practice'
 import { Quiz, openQuiz } from './Quiz'
@@ -52,9 +52,9 @@ function Group({ title, list, word }: { title: string; list: Verse[]; word: (x: 
   if (!list.length) return null
   return (
     <section><Label>{title} · {list.length}</Label><ul className="card py-1.5">{list.slice(0, more).map(x => { const w = word(x); return (
-      <li key={x.id}><button type="button" aria-label={`${name(x)}${x.ver !== 'BSB' ? ' ' + x.ver : ''}. ${w ? w + '. ' : ''}${stepText(x)}`} className="flex min-h-14 w-full items-center gap-3 px-4 py-2" onClick={() => practice([x.id], true)}>
+      <li key={x.id}><button type="button" className="flex min-h-14 w-full items-center gap-3 px-4 py-2" onClick={() => practice([x.id], true)}>
         <span className="min-w-0 flex-1"><b className="block text-[.96875rem] leading-snug font-semibold">{name(x)}{x.ver !== 'BSB' && ` · ${x.ver}`}</b><span className="block truncate text-[.8125rem] leading-snug text-muted">{x.tx}</span></span>
-        <span className="flex flex-none flex-col items-end gap-1.5">{w && <span className="text-[.8125rem] font-medium text-muted">{w}</span>}<Steps x={x} /></span><Icon n="next" size={18} w={2} /></button></li>) })}</ul>
+        <span className="flex flex-none flex-col items-end gap-1.5">{w && <span className="text-[.8125rem] font-medium text-muted">{w}</span>}<Steps x={x} label /></span><Icon n="next" size={18} w={2} /></button></li>) })}</ul>
       {list.length > more && <button type="button" className="btn mt-2 w-full bg-chip" onClick={() => setMore(more + 200)}>Show more ({list.length - more} left)</button>}</section>
   )
 }
