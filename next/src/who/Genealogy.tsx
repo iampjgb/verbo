@@ -56,7 +56,7 @@ function Hits({ E, q, go }: { E: Ents; q: string; go: (n: number) => void }) {
 }
 
 // ---------- the list: chains from father to son, the tribes by mother, kings and priests in order
-const Box = ({ x }: { x: Name }) => <button type="button" aria-label={`${x[1]}, ${x[2]}. Open family`} onClick={() => family(x[0])} className="card flex min-h-13 w-full max-w-59 items-center gap-2.5 border border-line px-3 py-2"><Face n={x[0]} /><span className="min-w-0"><b className="block text-[.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]">{x[1]}</b><span className="block text-[.78rem] leading-snug text-muted">{x[3] ? `${x[3]} · ` : ''}{x[2]}</span></span></button>
+const Box = ({ x }: { x: Name }) => <button type="button" onClick={() => family(x[0])} className="card flex min-h-13 w-full max-w-59 items-center gap-2.5 border border-line px-3 py-2"><Face n={x[0]} /><span className="min-w-0"><b className="block text-[.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]">{x[1]}</b><span className="block text-[.78rem] leading-snug text-muted">{x[3] ? `${x[3]} · ` : ''}{x[2]}</span></span></button>
 const Chain = ({ l }: { l: Name[] }) => <ol className="flex flex-col items-center">{l.map((x, i) => <li key={i} className="flex w-full flex-col items-center">{i > 0 && <span aria-hidden="true" className="h-3 w-0.5 bg-control opacity-60" />}<Box x={x} /></li>)}</ol>
 const Note = ({ children }: { children: string }) => <p className="mb-3 text-[.875rem] leading-normal text-muted">{children}</p>
 function ListView({ L }: { L: Lines }) {
