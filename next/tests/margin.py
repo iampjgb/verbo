@@ -1,0 +1,105 @@
+"""The Margin Bible in the trial, beside the real live app.  VERBO_TEST_ENGINE=webkit for Safari's engine.
+A new page is laid out letter for letter as the live app lays it out, writing and rubbing out save the live app's own record, the live app reads that record,
+undo and redo, the Clean view, the next chapter, a reload, the center margin, an axe check in the Paper and Dark looks, no coloured edges, and the live app's data left alone."""
+import json, re, sys
+from pathlib import Path
+R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
+from testsite import *
+from playwright.sync_api import sync_playwright
+(Path(site.name) / 'next').symlink_to(R / 'next/dist', target_is_directory=True)
+NEXT = URL.replace('/v3/', '/next/trial.html')
+OPT = dict(viewport={'width': 390, 'height': 844}, service_workers='block')
+REC = "k => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains('meta')) { d.close(); return r(null) } const g = d.transaction('meta').objectStore('meta').get(k); g.onsuccess = () => { d.close(); r(g.result ?? null) } } })"
+KEYS = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const d = q.result; const g = d.transaction('meta').objectStore('meta').getAllKeys(IDBKeyRange.bound('mb/', 'mb0')); g.onsuccess = () => { d.close(); r(g.result) } } })"
+LIVE = "async () => ({ ls: Object.keys(localStorage).filter(k => !k.startsWith('vnext-')).sort(), db: indexedDB.databases ? (await indexedDB.databases()).map(d => d.name).filter(n => !n.startsWith('vnext-')).sort() : [] })"
+ONE = re.compile(r'(?<![\w-])border-(?:[ltrbsexy]|block|inline)(?:-[\w\[\].%/-]+)?(?![\w-])')
+
+def live_page(b, mb, book, ch): # the live app's own Margin Bible: its record for this chapter, and the size of its page
+    c = b.new_context(**OPT); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
+    g.add_init_script("if (!localStorage.getItem('verbo-welcomed')) localStorage.setItem('verbo-welcomed', '1')")
+    g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady')
+    g.evaluate("m => localStorage.setItem('verbo-mb', JSON.stringify(m))", mb); g.evaluate("([b, c]) => __vbApp.openPassage(b, c)", [book, ch]); g.wait_for_timeout(900)
+    g.evaluate("__vbApp.mbOpen()"); g.wait_for_function("__vbApp._mb && __vbApp._mb.rkey && __vbApp._mb.rec && __vbApp._mb.rec.lines.length")
+    return c, g, g.evaluate("() => { const m = __vbApp._mb; return { key: m.rkey, lines: m.rec.lines, W: m.W, x0: m.x0 } }")
+
+def trial(b, place, mb=None, theme='eink'):
+    c = b.new_context(**OPT); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
+    g.goto(NEXT); g.evaluate("([p, mb, th]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); const q = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...q, theme: th, ver: 'BSB' })); if (mb) localStorage.setItem('vnext-mb', JSON.stringify(mb)); }", [place, mb, theme])
+    g.goto(NEXT + '#read'); g.wait_for_selector('.verse')
+    g.get_by_role('button', name=re.compile('Reading options')).first.click(); g.get_by_role('radio', name='Margins').click()
+    g.get_by_role('dialog', name='Margin Bible').wait_for(); g.locator('section[data-page]').first.wait_for()
+    return c, g
+
+def drag(g, x, y, x2, y2): g.mouse.move(x, y); g.mouse.down(); g.mouse.move((x + x2) / 2, (y + y2) / 2, steps=5); g.mouse.move(x2, y2, steps=5); g.mouse.up(); g.wait_for_timeout(120)
+def tool(g, n): g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name=re.compile('^' + n)).click()
+def saved(g, k):
+    g.wait_for_timeout(700); return g.evaluate(REC, k)
+
+with sync_playwright() as pw:
+    b = launch(pw)
+    # --- in the code: no one-sided borders, no colours written into classes
+    for p in sorted((R / 'next/src/margin').rglob('*.tsx')):
+        t = p.read_text(); assert not ONE.search(t), p; assert not re.search(r'(?:bg|text|border|fill|stroke|ring)-\[(?:#|rgb|hsl)', t), p
+    # --- a new page: the same lines, the same page width and the same name as the live app's, for a chapter with headings, in each size, and with the center margin
+    for book, ch, bi, mb, tk in (('John', 3, 42, {'side': 'right', 'mw': 128, 'size': 'm', 'set': 1}, 'm'), ('Psalms', 23, 18, {'side': 'left', 'mw': 150, 'size': 'l', 'set': 1}, 'l'), ('Romans', 8, 44, {'side': 'both', 'mw': 100, 'size': 's', 'set': 1}, 's'), ('Genesis', 1, 0, {'side': 'mid', 'sw': 'mid', 'size': 'm', 'set': 1}, 'cm')):
+        lc, lg, L = live_page(b, mb, book, ch); lc.close()
+        tc, tg = trial(b, {'b': bi, 'c': ch, 'v': 1}, {k: v for k, v in mb.items() if k in ('side', 'mw', 'size')})
+        s = tg.locator('section[data-page]').first; w, x0 = float(s.get_attribute('data-w')), float(s.get_attribute('data-x0'))
+        k = f'mb/BSB/{tk}/{bi}/{ch}'; assert L['key'] == k, (L['key'], k)
+        bx = s.bounding_box(); drag(tg, bx['x'] + bx['width'] * .4, bx['y'] + bx['height'] * .3, bx['x'] + bx['width'] * .7, bx['y'] + bx['height'] * .32)
+        r = saved(tg, k); assert r, ('nothing saved', k, tg.evaluate(KEYS))
+        assert r['lines'] == L['lines'], (book, ch, 'lines differ', json.dumps(r['lines'])[:600], json.dumps(L['lines'])[:600])
+        assert (w, x0) == (L['W'], L['x0']), (book, ch, w, x0, L['W'], L['x0'])
+        assert tg.locator('section[data-page]').count() == len(L['lines'])
+        print('ok same page', book, ch, tk, len(L['lines']), 'pages', flush=True); tc.close()
+
+    # --- writing, rubbing out, undo and redo, saved in the live app's own shape
+    c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); before = g.evaluate(LIVE); K = 'mb/BSB/m/42/3'
+    s = g.locator('section[data-page]').first; bx = s.bounding_box(); X, Y, W = bx['x'], bx['y'], bx['width']
+    tool(g, 'Pen'); drag(g, X + W * .2, Y + 120, X + W * .6, Y + 124); r = saved(g, K)
+    pen = r['ink'][0]; assert len(pen) == 1 and pen[0]['t'] == 'pen' and pen[0]['c'] == 'blue' and pen[0]['w'] == 2.1 and len(pen[0]['p']) >= 4, pen
+    tool(g, 'Highlighter'); g.get_by_role('group', name='Color and thickness').get_by_role('button', name='Green').click(); drag(g, X + W * .2, Y + 180, X + W * .7, Y + 180); r = saved(g, K)
+    hl = [x for x in r['ink'][0] if x['t'] == 'hl']; assert len(hl) == 1 and hl[0]['c'] == 'green' and hl[0]['w'] == 14 and hl[0].get('b') == 1, hl
+    tool(g, 'Underline'); g.get_by_role('group', name='Color and thickness').get_by_role('button', name='Bold').click(); drag(g, X + W * .25, Y + 240, X + W * .5, Y + 240); r = saved(g, K)
+    ul = [x for x in r['ink'][0] if x['t'] == 'ul']; assert len(ul) == 1 and ul[0]['c'] == 'red' and ul[0]['w'] == 2.8, ul
+    pid = pen[0]['i']; tool(g, 'Eraser'); drag(g, X + W * .4, Y + 105, X + W * .4, Y + 140); r = saved(g, K)
+    pens = [x for x in r['ink'][0] if x['t'] == 'pen']; assert len(pens) == 2 and pid in r['gone'] and all(x['i'] != pid for x in pens), (pens, r['gone'])
+    tool(g, 'Undo'); r = saved(g, K); assert [x['i'] for x in r['ink'][0] if x['t'] == 'pen'] == [pid] and pid not in r['gone'], r['ink'][0]
+    tool(g, 'Redo'); r = saved(g, K); assert len([x for x in r['ink'][0] if x['t'] == 'pen']) == 2 and pid in r['gone']
+    tool(g, 'Undo'); r = saved(g, K); n = len(r['ink'][0]); assert n == 3, r['ink'][0]
+    # the Move the page tool scrolls and writes nothing
+    tool(g, 'Move the page'); drag(g, X + W * .5, Y + 300, X + W * .5, Y + 200); r = saved(g, K); assert len(r['ink'][0]) == n
+    # Clean hides the marks, Marked shows them again
+    assert g.locator('section[data-page] svg path').count() == 3
+    g.get_by_role('button', name='Clean', exact=True).click(); assert g.locator('section[data-page] svg path').count() == 0
+    g.get_by_role('button', name='Marked', exact=True).click(); assert g.locator('section[data-page] svg path').count() == 3
+    # the live app takes the record as it is
+    lc, lg, _ = live_page(b, {'side': 'right', 'set': 1}, 'John', 4)
+    ok = lg.evaluate("r => { const c = mbCheck(r); return !!c && JSON.stringify(c.ink) === JSON.stringify(r.ink) && JSON.stringify(c.lines) === JSON.stringify(r.lines) && mbMarks(c) === 3 }", r); assert ok, 'the live app reads the record differently'
+    lc.close()
+    # the next chapter, then back: the marks are where they were. A reload keeps them
+    g.get_by_role('button', name='Next: John 4').click(); g.wait_for_function("() => /John 4/.test(document.querySelector('section[data-page]')?.getAttribute('aria-label') || '')")
+    assert g.locator('section[data-page] svg path').count() == 0
+    g.get_by_role('button', name='Back to John 3').click(); g.wait_for_function("() => document.querySelectorAll('section[data-page] svg path').length === 3")
+    g.reload(); g.locator('section[data-page]').first.wait_for(); g.wait_for_function("() => document.querySelectorAll('section[data-page] svg path').length === 3")
+    # a chapter with writing keeps its margin and its size
+    g.get_by_role('button', name=re.compile('Page and margins')).click(); g.get_by_text('You wrote in this chapter').wait_for(); assert g.get_by_role('button', name='Center').count() == 0 and g.get_by_role('group', name='Size of the words').count() == 0
+    g.get_by_role('button', name='Close', exact=True).click(); g.wait_for_timeout(400)
+    # Close goes back to the reader
+    g.get_by_role('button', name='Close Margin Bible').click(); g.wait_for_selector('.verse'); assert g.get_by_role('dialog', name='Margin Bible').count() == 0
+    assert g.evaluate(KEYS) == [K], g.evaluate(KEYS)
+    assert g.evaluate(LIVE) == before, ('the live app\'s data changed', before, g.evaluate(LIVE))
+    print('ok write, rub, undo, clean, next chapter, reload', flush=True); c.close()
+
+    # --- everyone: axe in the Paper and Dark looks, and no coloured edge on the page as the browser draws it
+    AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
+    EDGE = """() => { const out = []; for (const e of document.querySelectorAll('[role=dialog] *')) { const s = getComputedStyle(e); const w = ['Top', 'Right', 'Bottom', 'Left'].map(k => s['border' + k + 'Style'] === 'none' ? 0 : parseFloat(s['border' + k + 'Width']) || 0); const n = w.filter(x => x > 0).length; if (n && n < 4) out.push(e.tagName + ' ' + w.join(' ')); } return out; }"""
+    for th in ('eink', 'dark'):
+        c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'both', 'paper': 'lines'}, th); g.evaluate(AX); g.wait_for_timeout(400)
+        for step in ('page', 'options'):
+            if step == 'options': g.get_by_role('button', name=re.compile('Page and margins')).click(); g.wait_for_timeout(500)
+            v = g.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200) + (n.any[0]?.message ?? ''))]))"); assert not v, (th, step, v)
+            e = g.evaluate(EDGE); assert not e, (th, step, e)
+        print('ok axe and edges', th, flush=True); c.close()
+    finish(b)
+print('ok margin')
