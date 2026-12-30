@@ -14,6 +14,6 @@ export async function share(t: string) {
 }
 export function Toast() {
   const k = useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, () => n)
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => { msg = ''; n++; tell() }, act ? 6000 : 2600); return () => clearTimeout(t) }, [k])
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => { msg = ''; n++; tell() }, act ? 6000 : Math.max(2600, msg.length * 60)); return () => clearTimeout(t) }, [k])
   return <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+env(safe-area-inset-bottom))] z-80 flex justify-center px-4">{msg && <p className="rounded-full bg-bar px-5 py-3 text-[.9375rem] font-medium text-on-bar shadow-2">{msg}{act && <button type="button" className="pointer-events-auto relative ml-3 font-bold underline after:absolute after:-inset-3 after:content-['']" onClick={() => { act?.go(); msg = ''; n++; tell() }}>{act.label}</button>}</p>}</div>
 }

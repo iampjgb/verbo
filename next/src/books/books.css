@@ -1,0 +1,10 @@
+/* only in your own books: formulas, drawings and pages of a PDF. The rest of the look is library.css */
+.book img.udraw { background: #fff }
+.book img.uico { display: inline; height: 1.2em; width: auto; margin: 0; border-radius: 0; vertical-align: -.2em }
+.book td img { max-width: 220px }
+.book math { font-size: 1.1em }
+.book math[display=block] { display: block; overflow-x: auto; overflow-y: hidden; margin: 1em 0 }
+.book .gone { color: var(--muted) }
+.pdfp { position: relative; margin: 0 0 10px; background: #fff; overflow: hidden; box-shadow: 0 1px 5px rgba(0, 0, 0, .16) }
+.pdfp canvas { display: block; width: 100%; height: 100% }
+html[data-theme=eink] .pdfp canvas { filter: grayscale(1) contrast(.94) }

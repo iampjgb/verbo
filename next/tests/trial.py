@@ -17,7 +17,7 @@ QuietHandler.do_GET = _slow # text that arrives late
 mine = re.search(r"function vbMineKey\(k\) \{ return (/.*?/)\.test", (R / 'erase.js').read_text()).group(1)
 assert mine == '/^(verbo-|vb-|vb2-|vblock-)/', 'the live app has a new kind of name: check that the trial still stays clear of it'
 src = '\n'.join(p.read_text() for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js'))
-assert [p.name for p in (R / 'next/src').rglob('*.ts*') if re.search('indexedDB|sessionStorage', p.read_text())] == ['db.ts'] and re.findall(r"DB = '([^']+)'", src) == ['vnext-lib'], 'only its own database'
+assert [p.name for p in (R / 'next/src').rglob('*.ts*') if re.search('indexedDB|sessionStorage', p.read_text())] == ['db.ts'] * 2 and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases'
 assert [p.name for p in (R / 'next/src').rglob('*.ts*') if 'localStorage' in p.read_text()] in (['store.ts', 'db.ts'], ['db.ts', 'store.ts']), 'only these two may save'
 assert set(re.findall(r"'(vnext-[a-z]*)", src)) and "'verbo-" not in src and "'vb-" not in src
 assert not (DIST / 'index.html').exists(), 'an index.html here would be saved by the first Verbo\'s offline worker as its own page'

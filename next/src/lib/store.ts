@@ -58,6 +58,7 @@ addEventListener('storage', e => {
 
 export async function eraseTrial() {
   await wipe()
+  await (await import('../books/db')).wipe() // your own books: vnext-books
   for (const k of Object.keys(localStorage)) if (k.startsWith(PRE)) localStorage.removeItem(k)
   if ('caches' in window) for (const k of await caches.keys()) if (k.startsWith(PRE)) await caches.delete(k)
   const here = new URL('./', location.href).href
