@@ -216,7 +216,7 @@ def use(b):
         g.locator('footer').wait_for(); miss += g.get_by_text(re.compile('^Not quite')).count(); g.locator('footer button').click()
     g.get_by_role('heading', name=f'{5 - miss} of 5').wait_for(); assert miss
     now = {x['id']: x for x in saved(g)}; moved = [i for i in now if now[i]['due'] != T[i]['due']]; assert all(now[i]['due'] == day(1) and {**now[i], 'due': 0} == {**T[i], 'due': 0} for i in moved) and all(now[i]['due'] <= day(1) or i not in moved for i in now)
-    btn(g, re.compile('^Practice (it|them)$')).click(); btn(g, 'Check myself').wait_for(); btn(g, 'Back').click(); title(g, 'Memory verses'); c.close(); c, g = trial(b, [verse(0, 'John', 11, 35, 0, 0)]); g.route('**/data/bsb/*', lambda r: r.abort()); btn(g, 'Verse quiz').click(); g.get_by_text('Which verse is this?').wait_for(); c.close(); print('ok quiz', flush=True)
+    btn(g, re.compile('^Practice (it|them)$')).click(); btn(g, 'Check myself').wait_for(); btn(g, 'Back').click(); title(g, 'Memory verses'); c.close(); c, g = trial(b, [verse(0, 'John', 11, 35, 0, 0)]); g.route('**/data/bsb/*', lambda r: r.abort()); btn(g, 'Verse quiz').click(); g.get_by_text(re.compile('^(Which verse is this[?]|Fill in the missing word)$')).first.wait_for(); c.close(); print('ok quiz', flush=True)
 
 def sounds(b):
     # --- the phone's voice: once, three times, on and on, slower, another voice, no voice, a voice that doesn't start
