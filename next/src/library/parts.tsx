@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { IB, Ic } from '../menu/frame'
+import { toast } from '../ui/toast'
 import { Icon } from '../ui/Icon'
 import gen from './gen.json'
 import { isBad, retry } from './files'
@@ -23,29 +25,39 @@ function paint(id: string, title: string): CSSProperties {
 }
 export const Cover = ({ id, title, short }: { id: string; title: string; short?: string }) => <span aria-hidden="true" className="cov pic" style={paint(id, title)}><i className="s" /><span className="l">{COV[id]?.label ?? 'Classic'}</span><span className="t">{short ?? title}</span></span>
 
-// ---- pages of the Library ----
+// ---- pages of the Library: the live app's page. Boxes in px, letters in rem, as in the menu (../menu/frame) ----
 const tops = new Map<string, number>()
-export function Page({ title, back, children, pin, id, tool, side }: { side?: ReactNode; title: string; back: () => void; children: ReactNode; pin?: ReactNode; id: string; tool?: ReactNode }) {
+export const Head = ({ title, back, tool }: { title: ReactNode; back: () => void; tool?: ReactNode }) => (
+  <header className="z-6 flex min-h-[52px] flex-none items-center gap-[2px] bg-bg px-[6px] pt-[calc(8px+env(safe-area-inset-top))] pb-[8px] leading-[normal]">
+    <button type="button" className={IB} aria-label="Back" onClick={back}><Ic n="back" /></button><h1 className="min-w-0 flex-1 font-serif text-[calc(19px*min(var(--ts),1.45))] font-semibold txl:leading-[1.2]">{title}</h1>{tool}
+    <button type="button" aria-label="Tabs, 1 open" onClick={() => toast('Tabs aren’t part of this trial yet.')} className="flex h-[44px] w-[44px] flex-none items-center justify-center select-none active:opacity-70"><span className="h-[22px] min-w-[22px] rounded-[6px] border-2 border-current px-[4px] text-center text-[max(11px,calc(12px*min(var(--ts),1.12)))] leading-[18px] font-bold">1</span></button>
+  </header>
+)
+export const PAGE = 'absolute inset-0 mx-auto flex max-w-[540px] flex-col bg-bg leading-[normal] wm:max-w-[820px] wl:max-w-[820px] ls:max-w-none ls:px-[max(env(safe-area-inset-left),calc((100vw-760px)/2))]'
+// top: stays above what scrolls. side: the strip of letters. gap: between the parts, 12 or 16 px
+// pin: stays under the header while the rest goes by
+export function Page({ title, back, children, top, pin, id, tool, side, gap = 'gap-[12px]', body = 'pt-[16px]' }: { side?: ReactNode; pin?: ReactNode; body?: string; title: ReactNode; back: () => void; children: ReactNode; top?: ReactNode; id: string; tool?: ReactNode; gap?: string }) {
   const ref = useScroll(id)
   return (
-    <div className="absolute inset-0 flex flex-col">
-      <header className="z-6 flex flex-none items-center gap-1 px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><h1 className="min-w-0 flex-1 truncate font-serif text-[1.25rem] font-semibold">{title}</h1>{tool}</header>
-      {pin && <div className="flex-none"><div className="mx-auto max-w-170 px-5 pb-2">{pin}</div></div>}
-      <div className="relative min-h-0 flex-1"><div ref={ref} className="absolute inset-0 overflow-x-hidden overflow-y-auto"><div className={`mx-auto max-w-170 pl-5 ${side ? 'pr-11' : 'pr-5'} pt-2 pb-[calc(40px+env(safe-area-inset-bottom))]`}>{children}</div></div>{side}</div>
+    <div className={PAGE}>
+      <Head title={title} back={back} tool={tool} />{top}
+      <div ref={ref} data-body className={`relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto pl-[20px] ${side ? 'pr-[40px]' : 'pr-[20px]'} pb-[calc(32px+env(safe-area-inset-bottom))] *:flex-none ${gap} ${body}`}>{pin && <Pin>{pin}</Pin>}{children}</div>{side}
     </div>
   )
 }
+export const Pin = ({ children }: { children: ReactNode }) => <div className="sticky -top-[16px] z-3 -mx-[20px] -mt-[16px] flex flex-col gap-[10px] bg-bg px-[20px] pt-[12px] pb-[8px]">{children}</div>
 // a page keeps its scroll place until the app is closed. key: a page that shows something else starts at its top
 export function useScroll(key: string) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const e = ref.current!, want = tops.get(key) ?? 0
     e.scrollTop = want
-    let t = 0
-    if (want && e.scrollTop < want - 2) { const o = new ResizeObserver(() => { e.scrollTop = want; if (e.scrollTop >= want - 2) o.disconnect() }); if (e.firstElementChild) o.observe(e.firstElementChild); t = window.setTimeout(() => o.disconnect(), 2500); const stop = () => o.disconnect(); e.addEventListener('pointerdown', stop, { once: true }); e.addEventListener('wheel', stop, { once: true }) }
-    const on = () => tops.set(key, e.scrollTop)
+    // what the page shows can still be loading: try again until the place is there, or a finger takes over
+    let t = 0, n = 0; const stop = () => clearInterval(t)
+    if (want && e.scrollTop < want - 2) { t = window.setInterval(() => { e.scrollTop = want; if (e.scrollTop >= want - 2 || ++n > 60) stop() }, 40); e.addEventListener('pointerdown', stop, { once: true }); e.addEventListener('wheel', stop, { once: true }) }
+    const on = () => tops.set(key, t && n <= 60 && e.scrollTop < want - 2 ? want : e.scrollTop)
     e.addEventListener('scroll', on, { passive: true })
-    return () => { e.removeEventListener('scroll', on); clearTimeout(t) }
+    return () => { e.removeEventListener('scroll', on); stop() }
   }, [key])
   return ref
 }
@@ -59,38 +71,75 @@ export function Steps<T>({ list, row, id, first = 40 }: { list: T[]; row: (x: T,
   useEffect(() => { if (!more || !end.current) return; const o = new IntersectionObserver(x => { if (x.some(y => y.isIntersecting)) setN(n + 80) }, { rootMargin: '900px' }); o.observe(end.current); return () => o.disconnect() }, [more, n])
   return <ul>{list.slice(0, n).map(row)}{more && <li ref={end} aria-hidden="true" className="h-10" />}</ul>
 }
-export const Find = ({ q, set, hint }: { q: string; set: (q: string) => void; hint: string }) => <input type="search" value={q} onChange={e => set(e.target.value)} aria-label={hint} placeholder={hint} autoComplete="off" autoCorrect="off" className="h-12 w-full rounded-[14px] border border-control bg-chip px-4 text-[max(16px,1rem)] placeholder:text-muted" />
-export function Chips<T extends string>({ name, list, now, on }: { name: string; list: [T, string][]; now: T; on: (x: T) => void }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { const r = ref.current, c = r?.querySelector<HTMLElement>('[aria-pressed=true]'); if (r && c) r.scrollLeft = c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2 }, [now])
-  return <div ref={ref} role="group" aria-label={name} className="row0 relative -mx-5 flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-1 lg:flex-wrap">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] whitespace-nowrap ${k === now ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-line bg-surface font-medium text-ink2'}`}>{t}</button>)}</div>
+// the box to type in, with its magnifier and a cross that empties it
+export const Find = ({ q, set, hint, className = 'min-h-[48px] rounded-[14px]' }: { q: string; set: (q: string) => void; hint: string; className?: string }) => (
+  <div className={`flex flex-none items-center gap-[8px] border border-control bg-chip px-[12px] text-muted has-[input:focus-visible]:shadow-[0_0_0_2px_var(--primary)] ${className}`}>
+    <Magnifier size={18} />
+    <input type="search" value={q} onChange={e => set(e.target.value)} aria-label={hint} placeholder={hint} autoComplete="off" autoCorrect="off" className="min-h-[44px] w-0 min-w-0 flex-1 bg-transparent px-[2px] py-px text-[max(16px,1rem)] text-ink outline-none placeholder:text-[#757575] placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden" />
+    {q && <button type="button" aria-label="Clear" onClick={() => set('')} className="-mr-[10px] flex h-[44px] w-[44px] flex-none items-center justify-center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></button>}
+  </div>
+)
+export const Magnifier = ({ size = 18 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none tl:[zoom:1.15] txl:[zoom:1.3]"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+// a row that goes sideways: it fades and shows a round arrow where there is more
+export function Strip({ name, children, now, className = '', role = 'group' }: { name: string; children: ReactNode; now?: unknown; className?: string; role?: string }) {
+  const ref = useRef<HTMLDivElement>(null), [at, setAt] = useState(''), [l, r] = [at.includes('l'), at.includes('r')]
+  const see = () => { const e = ref.current; if (e) setAt((e.scrollLeft > 4 ? 'l' : '') + (e.scrollLeft + e.clientWidth < e.scrollWidth - 4 ? 'r' : '')) }
+  useEffect(() => { const e = ref.current!, o = new ResizeObserver(see); o.observe(e); see(); return () => o.disconnect() }, [])
+  useEffect(() => { const e = ref.current!, c = e.querySelector<HTMLElement>('[aria-pressed=true]'); if (c) { const p = e.getBoundingClientRect(), q = c.getBoundingClientRect(); e.scrollLeft += q.left - p.left - (e.clientWidth - c.offsetWidth) / 2 } see() }, [now])
+  const step = (d: number) => { const e = ref.current!; e.scrollBy({ left: d * Math.max(140, e.clientWidth * .65), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }
+  const side = (on: boolean, d: number) => on && <button type="button" tabIndex={-1} aria-label={d < 0 ? 'Earlier filters' : 'More filters'} onClick={() => step(d)} className={`absolute top-1/2 z-2 flex h-[36px] w-[36px] -translate-y-1/2 items-center justify-center rounded-[18px] border border-line bg-surface text-ink shadow-[0_2px_6px_rgba(0,0,0,.12)] after:absolute after:-inset-[4px] after:content-[''] ${d < 0 ? 'left-[4px]' : 'right-[4px]'}`}><Ic n={d < 0 ? 'back' : 'next'} size={18} zoom /></button>
+  const mask = l && r ? 'linear-gradient(90deg,transparent 18px,#000 66px,#000 calc(100% - 66px),transparent calc(100% - 18px))' : l ? 'linear-gradient(90deg,transparent 18px,#000 66px)' : r ? 'linear-gradient(270deg,transparent 18px,#000 66px)' : undefined
+  return <div className="relative min-w-0 flex-none">{side(l, -1)}<div ref={ref} role={role} aria-label={name} onScroll={see} style={{ maskImage: mask, WebkitMaskImage: mask }} className={`row0 flex gap-[8px] overflow-x-auto overflow-y-hidden ${className}`}>{children}</div>{side(r, 1)}</div>
 }
+export function Chips<T extends string>({ name, list, now, on, className = '-mx-[20px] px-[20px]' }: { name: string; list: [T, string][]; now: T; on: (x: T) => void; className?: string }) {
+  return <Strip name={name} now={now} className={className}>{list.map(([k, t]) => <Pick key={k} on={k === now} go={() => on(k)}>{t}</Pick>)}</Strip>
+}
+export const Pick = ({ on, go, children, className = '' }: { on: boolean; go: () => void; children: ReactNode; className?: string }) => <button type="button" aria-pressed={on} onClick={go} className={`min-h-[44px] flex-none rounded-full border px-[16px] text-center text-[.875rem] whitespace-nowrap active:opacity-70 ${on ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium'} ${className}`}>{children}</button>
+// equal parts in one bar, as wide as the page. plain: the open one on the colour of a card
+export const Seg = <T extends string>({ name, list, now, on, plain }: { name: string; list: [T, string][]; now: T; on: (k: T) => void; plain?: boolean }) => <div role="group" aria-label={name} className="flex flex-none gap-[4px] rounded-full bg-chip p-[4px] tm:overflow-x-auto tl:overflow-x-auto txl:overflow-x-auto">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`relative min-h-[40px] flex-1 rounded-full px-[6px] text-center text-[.875rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-[''] active:opacity-70 tm:flex-[1_0_auto] tm:whitespace-nowrap tl:flex-[1_0_auto] tl:whitespace-nowrap txl:flex-[1_0_auto] txl:whitespace-nowrap ${k === now ? `${plain ? 'bg-surface' : 'bg-raised'} text-ink shadow-1` : plain ? 'text-ink2' : 'text-muted'}`}>{t}</button>)}</div>
+// the parts of a long page, the open one underlined; c: how many there are
+export const Tabs = <T extends string>({ list, now, on }: { list: [T, string, number][]; now: T; on: (k: T) => void }) => <div role="group" aria-label="Sections" className="flex flex-wrap overflow-hidden pb-px line-b select-none">{list.map(([k, t, n]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`relative min-h-[44px] min-w-auto flex-[1_1_0] py-[8px] text-center text-[.9375rem] whitespace-nowrap active:opacity-70 ${k === now ? 'font-semibold' : 'font-medium'}`}><span className="block min-w-[58px] px-[3px]">{t}</span><small className="block text-[max(11px,.6875rem)] leading-[14px] font-medium opacity-80">{n > 1 ? n.toLocaleString('en-US') : '\u00A0'}</small>{k === now && <i aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-primary" />}</button>)}</div>
+// a small heading with room around it
+export const Lab = ({ children, className = 'mt-[8px]' }: { children: ReactNode; className?: string }) => <h2 className={`mx-[4px] flex items-center text-[.875rem] font-semibold text-muted ${className}`}>{children}</h2>
+// rows in a card: a name, a line about it and an arrow
+export const Rows = ({ children, className = '' }: { children: ReactNode; className?: string }) => <ul className={`card py-[4px] ${className}`}>{children}</ul>
+export const CardRow = ({ lead, t, s, go, label }: { lead?: ReactNode; t: ReactNode; s?: ReactNode; go: () => void; label?: string }) => <li><button type="button" aria-label={label} onClick={go} className="flex min-h-[54px] w-full items-center gap-[12px] px-[16px] py-[8px] active:opacity-70">{lead}<span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><b className="block text-[.96875rem] leading-[1.3] font-semibold">{t}</b>{s && <small className="text-[.8125rem] leading-[1.4] text-muted">{s}</small>}</span><Ic n="next" size={18} zoom /></button></li>
+// two or three choices in one box with square corners
+export const Square = <T extends string>({ name, list, now, on }: { name: string; list: [T, string][]; now: T; on: (k: T) => void }) => <div role="group" aria-label={name} className="flex flex-none rounded-[12px] bg-chip p-[3px]">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`relative min-h-[38px] flex-1 rounded-[9px] text-center text-[.875rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] ${k === now ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,.12)]' : 'text-muted'}`}>{t}</button>)}</div>
 const AZ = 'abcdefghijklmnopqrstuvwxyz'.split('')
 // the strip of letters at the right edge: tap one, slide along it, or use the arrow keys
-export function Letters({ now, on }: { now: string; on: (l: string) => void }) {
-  const ref = useRef<HTMLDivElement>(null), [drag, setDrag] = useState(false), at = (e: React.PointerEvent) => { const r = ref.current!.getBoundingClientRect(), l = AZ[Math.max(0, Math.min(25, Math.floor((e.clientY - r.top) / r.height * 26)))]; if (l !== now) on(l) }
-  const step = (d: number) => { const l = AZ[AZ.indexOf(now) + d]; if (l) on(l) }
-  return (
-    <div ref={ref} role="slider" tabIndex={0} aria-label="Jump to letter" aria-orientation="vertical" aria-valuemin={1} aria-valuemax={26} aria-valuenow={AZ.indexOf(now) + 1} aria-valuetext={now.toUpperCase()}
+export function Letters({ now, on, list = AZ, top = 'top-[150px]' }: { now: string; on: (l: string) => void; list?: string[]; top?: string }) {
+  const n = list.length, ref = useRef<HTMLDivElement>(null), [drag, setDrag] = useState(false), at = (e: React.PointerEvent) => { const r = ref.current!.getBoundingClientRect(), l = list[Math.max(0, Math.min(n - 1, Math.floor((e.clientY - r.top) / r.height * n)))]; if (l !== now) on(l) }
+  const step = (d: number) => { const l = list[list.indexOf(now) + d]; if (l) on(l) }
+  return <>
+    <div ref={ref} role="slider" tabIndex={0} aria-label="Jump to letter" aria-orientation="vertical" aria-valuemin={1} aria-valuemax={n} aria-valuenow={list.indexOf(now) + 1} aria-valuetext={now.toUpperCase()}
       onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(true); at(e) }} onPointerMove={e => { if (drag) at(e) }} onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)}
       onKeyDown={e => { const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); step(d) } }}
-      className="absolute top-2 right-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-5 flex max-h-160 w-9 cursor-pointer touch-none flex-col items-center justify-between select-none">
-      {AZ.map(l => <span key={l} aria-hidden="true" className={`flex h-[1.05rem] w-6.5 items-center justify-center rounded-full text-[11px] font-semibold ${l === now ? 'bg-primary text-on-primary' : 'text-ink2'}`}>{l.toUpperCase()}</span>)}
-      {drag && <b aria-hidden="true" className="absolute top-1/3 right-14 flex h-16 w-16 items-center justify-center rounded-full bg-bar font-serif text-[1.75rem] text-on-bar shadow-2">{now.toUpperCase()}</b>}
+      className={`absolute right-[2px] bottom-[calc(24px+env(safe-area-inset-bottom))] z-5 flex w-[30px] cursor-pointer touch-none flex-col items-center justify-between select-none before:absolute before:inset-y-0 before:-right-[2px] before:-left-[13px] before:content-[''] ${top}`}>
+      {list.map(l => <span key={l} aria-hidden="true" className={`flex h-[18px] min-w-[22px] items-center justify-center rounded-[9px] px-[2px] text-[max(11px,.6875rem)] font-semibold ${l === now ? 'bg-primary text-on-primary' : 'text-primary'}`}>{l.toUpperCase()}</span>)}
     </div>
-  )
+    {drag && <b aria-hidden="true" className="pointer-events-none absolute top-[42%] right-[60px] z-4 flex h-[76px] w-[76px] items-center justify-center rounded-full bg-bar text-[calc(36px*var(--tb))] font-semibold text-on-bar opacity-92">{now.toUpperCase()}</b>}
+  </>
 }
+// the name of what follows, which stays at the top while its rows go by; and the way to the next letter
+export const Sec = ({ children }: { children: ReactNode }) => <h2 className="sticky -top-px z-2 bg-bg py-[6px] text-[.8125rem] font-semibold tracking-[.06em] text-muted">{children}</h2>
+export const Next = ({ l, go }: { l: string; go: () => void }) => <button type="button" onClick={go} className="min-h-[44px] self-stretch text-left text-[.9375rem] font-semibold active:opacity-70">Next: {l.toUpperCase()} ›</button>
 export const nextLetter = (l: string) => AZ[AZ.indexOf(l) + 1]
+// a small picture that is cut to its place; one that can't be loaded leaves the colour of the place
+export const Thumb = ({ src, className = '' }: { src?: string | null; className?: string }) => <span aria-hidden="true" className={`pic block flex-none bg-cover bg-no-repeat ${className}`} style={src ? { backgroundImage: `url("${src}")` } : undefined} />
+export const Arrow = () => <Icon n="next" size={16} />
 export const Row = ({ t, s, tag, onClick, lead }: { t: ReactNode; s?: ReactNode; tag?: string; onClick: () => void; lead?: ReactNode }) => (
-  <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 rounded-xl py-2.5">{lead}<span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{t}</span>{s && <span className="block text-[.8125rem] leading-snug text-muted">{s}</span>}</span>{tag && <span className="flex-none rounded-full bg-chip px-2.5 py-1 text-[.75rem] font-semibold">{tag}</span>}<span className="text-muted"><Icon n="next" size={18} /></span></button>
+  <button type="button" onClick={onClick} className="flex min-h-[48px] w-full items-center gap-[12px] py-[10px] active:opacity-70">{lead}<span className="flex min-w-0 flex-1 flex-col gap-[2px]"><span className="text-[.9375rem] font-semibold">{t}</span>{s && <span className="truncate text-[.8125rem] text-muted tl:whitespace-normal txl:whitespace-normal">{s}</span>}</span>{tag && <Tag>{tag}</Tag>}<span className="flex-none text-muted"><Arrow /></span></button>
 )
+export const Tag = ({ children }: { children: ReactNode }) => <span className="flex-none rounded-full bg-tint px-[9px] py-[4px] text-[.75rem] font-semibold text-primary">{children}</span>
 // while a file loads, or when it couldn't
 export function Wait({ files, what }: { files: string[]; what: string }) {
   const bad = files.filter(isBad)
   return bad.length
     ? <div className="card my-4 p-4 text-[.9375rem]" role="alert"><p>{what} couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => bad.forEach(retry)}>Try again</button></div>
-    : <p role="status" className="py-6 text-muted">Loading…</p>
+    : <Note>Loading…</Note>
 }
-export const Credit = ({ children }: { children: ReactNode }) => <p className="mt-6 text-[.78rem] leading-relaxed text-muted">{children}</p>
+export const Credit = ({ children }: { children: ReactNode }) => <p className="mt-[8px] text-[max(11px,.75rem)] leading-[1.45] text-muted">{children}</p>
+export const Note = ({ children }: { children: ReactNode }) => <p role="status" className="text-[.875rem] leading-[1.45] text-muted">{children}</p>
 // signs of the study pages
 Object.assign(G, { who: 'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM2 20c.8-3.700 3.400-5.500 7-5.500s6.200 1.800 7 5.500M16 4.300a4 4 0 0 1 0 7.400M18.500 15c2 .8 3.200 2.500 3.500 5', when: 'M4 12h16M7 12V8M12 12v5M17 12V8M7 5h.01M12 20h.01M17 5h.01', tree: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4' })

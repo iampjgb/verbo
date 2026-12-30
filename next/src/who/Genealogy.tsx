@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { peek, push, type At } from '../lib/nav'
 import { small } from '../lib/store'
 import type { PageProps } from '../library/more'
-import { Chips, Credit, Page, Row, Wait, useKept } from '../library/parts'
+import { CardRow, Chips, Credit, Find, Page, Pick, Rows, Thumb, Wait, useKept } from '../library/parts'
 import { personArt, retryEnts, useEnts, type Ents } from '../study/data'
-import { Fail, Img, tellNext, useArt } from '../study/parts'
+import { Fail, tellNext, useArt } from '../study/parts'
 import { ADAM, lineOf, type Line, type Lines, type Name, type Section } from './line'
 import { findKin, kinLine } from './lists'
 import { meanOf, useNames } from './names'
-import { Card, CountSheet, Frame, LINES, Pill, Search, useLines } from './parts'
+import { Card, CountSheet, Frame, LINES, useLines } from './parts'
 import { genTree, type Trail, type Tree } from './tree'
 
 // Genealogy: library/gen. A person to stand at in the tree is handed over here, by a profile or by a count
@@ -21,11 +21,11 @@ export default function Genealogy({ back }: PageProps) {
   const { E, bad } = useEnts(), L = useLines(), [v0, setV] = useKept<View>('gen:view', small('who-gen') === 'list' ? 'list' : 'tree'), [q, setQ] = useKept('gen:q', ''), G = E && L ? lineOf(E, L) : null, dq = q.trim().toLowerCase(), v = goal ? 'tree' : v0
   useEffect(() => { if (goal && v0 !== 'tree') setV('tree') })
   const pick = (x: View) => { small('who-gen', x); setV(x); setQ('') }
-  const tools = <div className="flex items-center gap-2"><Pill on={v === 'tree'} go={() => pick('tree')}>Tree</Pill><Pill on={v === 'list'} go={() => pick('list')}>List</Pill><Search q={q} set={setQ} hint="Find a person" /></div>
+  const tools = <div className="flex flex-none items-center gap-[8px] px-[20px] pt-[4px] pb-[10px]"><Pick on={v === 'tree'} go={() => pick('tree')}>Tree</Pick><Pick on={v === 'list'} go={() => pick('list')}>List</Pick><Find q={q} set={setQ} hint="Find a person" className="min-h-[46px] min-w-0 grow basis-0 rounded-[22px]" /></div>
   const wait = bad ? <Fail what="People and places" go={retryEnts} /> : <Wait files={[LINES]} what="The family lines" />
-  if (v === 'tree' && !dq) return <Frame title="Genealogy" back={back} tools={tools}>{G && E ? <TreeView E={E} G={G} /> : <div className="px-5">{wait}</div>}</Frame>
+  if (v === 'tree' && !dq) return <Frame title="Genealogy" back={back} tools={tools}>{G && E ? <TreeView E={E} G={G} /> : <div className="px-[20px]">{wait}</div>}</Frame>
   return (
-    <Page id={dq ? 'gen:find' : 'gen:list'} title="Genealogy" back={back} pin={tools}>
+    <Page id={dq ? 'gen:find' : 'gen:list'} title="Genealogy" back={back} top={tools}>
       {!G || !E || !L ? wait : dq ? <Hits E={E} q={dq} go={n => { if (v === 'tree' && G.has(n)) { goal = { id: n }; (document.activeElement as HTMLElement | null)?.blur(); setQ('') } else family(n) }} /> : <ListView L={L} />}
     </Page>
   )
@@ -48,27 +48,27 @@ function TreeView({ E, G }: { E: Ents; G: Line }) {
   </>
 }
 
-const Face = ({ n, size = 'h-9 w-9' }: { n: number; size?: string }) => { const a = personArt(n)?.face; return a ? <span className={`${size} flex-none overflow-hidden rounded-full bg-chip`}><Img src={a} alt="" className="h-full w-full object-cover object-[center_15%]" /></span> : null }
+const Face = ({ n }: { n: number }) => { const a = personArt(n)?.face; return a ? <Thumb src={a} className="h-[36px] w-[36px] rounded-[18px] bg-chip bg-center" /> : null }
 function Hits({ E, q, go }: { E: Ents; q: string; go: (n: number) => void }) {
   useArt(); const l = findKin(E, q)
-  return <><ul className="card px-4 py-1 empty:hidden">{l.slice(0, 40).map(f => <li key={f.id}><Row lead={<Face n={f.n} />} t={f.name} s={kinLine(E, f)} onClick={() => go(f.n)} /></li>)}</ul>
-    <p role="status" className="mt-4 text-[.9375rem] text-muted">{!l.length ? 'No one by that name. Try another spelling.' : l.length > 40 ? `Showing 40 of ${l.length.toLocaleString('en-US')}. Type more of the name.` : ''}</p></>
+  return <><Rows className="mt-[10px]">{l.slice(0, 40).map(f => <CardRow key={f.id} lead={<Face n={f.n} />} t={f.name} s={kinLine(E, f)} go={() => go(f.n)} />)}</Rows>
+    <p role="status" className="mx-[4px] my-[16px] text-muted empty:hidden">{!l.length ? 'No one by that name. Try another spelling.' : l.length > 40 ? `Showing 40 of ${l.length.toLocaleString('en-US')}. Type more of the name.` : ''}</p></>
 }
 
 // ---------- the list: chains from father to son, the tribes by mother, kings and priests in order
-const Box = ({ x }: { x: Name }) => <button type="button" onClick={() => family(x[0])} className="card flex min-h-13 w-full max-w-59 items-center gap-2.5 border border-line px-3 py-2"><Face n={x[0]} /><span className="min-w-0"><b className="block text-[.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]">{x[1]}</b><span className="block text-[.78rem] leading-snug text-muted">{x[3] ? `${x[3]} · ` : ''}{x[2]}</span></span></button>
-const Chain = ({ l }: { l: Name[] }) => <ol className="flex flex-col items-center">{l.map((x, i) => <li key={i} className="flex w-full flex-col items-center">{i > 0 && <span aria-hidden="true" className="h-3 w-0.5 bg-control opacity-60" />}<Box x={x} /></li>)}</ol>
-const Note = ({ children }: { children: string }) => <p className="mb-3 text-[.875rem] leading-normal text-muted">{children}</p>
+const Box = ({ x }: { x: Name }) => <button type="button" onClick={() => family(x[0])} className="flex min-h-[52px] w-full max-w-[236px] items-center gap-[10px] rounded-[16px] border border-line bg-surface px-[12px] py-[8px] shadow-1 active:opacity-70"><Face n={x[0]} /><span className="min-w-0"><b className="block text-[.9375rem] leading-[1.3] font-semibold [overflow-wrap:anywhere]">{x[1]}</b><small className="block text-[max(11px,.78125rem)] leading-[1.35] text-muted">{x[3] ? `${x[3]} · ` : ''}{x[2]}</small></span></button>
+const Chain = ({ l }: { l: Name[] }) => <ol className="flex flex-col items-center">{l.map((x, i) => <li key={i} className="flex w-full flex-col items-center">{i > 0 && <span aria-hidden="true" className="h-[12px] w-[2px] bg-control opacity-60" />}<Box x={x} /></li>)}</ol>
+const Note = ({ children, className = 'mb-[12px] text-[.875rem]' }: { children: string; className?: string }) => <p className={`leading-[1.5] text-muted ${className}`}>{children}</p>
 function ListView({ L }: { L: Lines }) {
   useArt(); const [k, setK] = useKept('gen:k', 'adam'), l = L.find(x => x.k === k) ?? L[0]
-  const body = (g: Section) => g.two ? <div className="grid grid-cols-2 items-start gap-3">{g.two.map(t => <div key={t.t}><h3 className="mb-2 text-center text-[.875rem] leading-snug font-semibold">{t.t}</h3><Chain l={t.p} />{t.n && <div className="mt-3"><Note>{t.n}</Note></div>}</div>)}</div>
-    : k === 'tribes' ? <div className="grid grid-cols-2 gap-2 *:max-w-none">{g.p!.map(x => <Box key={x[0]} x={x} />)}</div>
-    : k === 'kings' ? <ol className="card px-4 py-1">{g.p!.map((x, i) => <li key={i}><Row lead={<span aria-hidden="true" className="w-6 flex-none text-center text-[.875rem] text-muted">{i + 1}</span>} t={x[1]} s={`${x[3] ? `${x[3]} · ` : ''}${x[2]}`} onClick={() => family(x[0])} /></li>)}</ol>
+  const body = (g: Section) => g.two ? <><div aria-hidden="true" className="relative mx-[25%] h-[16px] overflow-hidden opacity-60 before:absolute before:inset-x-0 before:top-0 before:h-[40px] before:rounded-[10px] before:border-2 before:border-control before:content-['']" /><div className="grid grid-cols-2 items-start gap-[12px]">{g.two.map(t => <div key={t.t}><h3 className="mb-[8px] text-center text-[.875rem] leading-[1.35] font-semibold">{t.t}</h3><Chain l={t.p} />{t.n && <Note className="my-[12px] text-[.8125rem]">{t.n}</Note>}</div>)}</div></>
+    : k === 'tribes' ? <div className="grid grid-cols-2 gap-[8px] *:max-w-none">{g.p!.map(x => <Box key={x[0]} x={x} />)}</div>
+    : k === 'kings' ? <Rows>{g.p!.map((x, i) => <CardRow key={i} lead={<span aria-hidden="true" className="w-[24px] flex-none text-center text-[.8125rem] font-medium text-muted">{i + 1}</span>} t={x[1]} s={`${x[3] ? `${x[3]} · ` : ''}${x[2]}`} go={() => family(x[0])} />)}</Rows>
     : <Chain l={g.p!} />
   return <>
-    <Chips name="Family line" list={L.map(x => [x.k, x.t])} now={l.k} on={setK} />
-    <p className="mt-3 text-[.875rem] text-muted">{l.s}</p>
-    {l.sec.map(g => <section key={g.t} className="mt-6"><h2 className="mb-2.5 text-[1rem] font-semibold">{g.t}</h2>{g.n && <Note>{g.n}</Note>}{body(g)}</section>)}
-    <Credit>Lines follow the verses shown under each name. Family records: Theographic Bible Metadata, CC BY-SA 4.0. Pictures are credited on each person’s page.</Credit>
+    <Chips name="Family line" list={L.map(x => [x.k, x.t])} now={l.k} on={setK} className="-mx-[20px] mt-[12px] mb-[6px] px-[20px] py-[2px]" />
+    <Note className="mt-[6px] mb-[16px] text-[.875rem]">{l.s}</Note>
+    {l.sec.map(g => <section key={g.t} className="mb-[22px]"><h2 className="mb-[10px] text-[1rem] leading-[1.35] font-semibold">{g.t}</h2>{g.n && <Note>{g.n}</Note>}{body(g)}</section>)}
+    <Credit>Lines follow the verses shown under each name. Family records: Theographic Bible Metadata, CC BY-SA 4.0.</Credit>
   </>
 }
