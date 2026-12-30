@@ -8,6 +8,10 @@ One area, one owner, one folder. Only change files in your own folder, plus the 
 | Search | `src/search/` | `tests/search.py` |
 | Library, book reader, commentaries, dictionaries | `src/library/` | `tests/library.py` |
 | Notes | `src/notes/` | `tests/notes.py` |
+| Maps, the Atlas and journeys | `src/maps/` (`Maps.tsx` is the entry) | `tests/maps.py` |
+| Bible audio and the player | `src/audio/` (`Player.tsx`, `Mini.tsx`) | `tests/audio.py` |
+| Memorize | `src/mem/` (`Memorize.tsx`) | `tests/mem.py` |
+| Your own books | `src/books/` (`Own.tsx`) | `tests/books.py` |
 | Shared: `App.tsx`, `lib/`, `ui/`, `read/Reader.tsx`, `styles.css` | the lead | `tests/trial.py` |
 
 ## Rules
