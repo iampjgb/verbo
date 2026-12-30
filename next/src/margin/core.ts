@@ -258,3 +258,23 @@ export function shown(c: string, hl: boolean, theme: string): string {
   seen.set(k, o); return o
 }
 export const color = (s: Pick<Mark, 't' | 'c'>, theme: string) => /^#[0-9a-f]{6}$/i.test(s.c) ? shown(s.c, s.t === 'hl', theme) : tone(s)
+
+// move, turn and size a mark: m maps a point, a is the added angle, k the scale (the live app's mbXf)
+export function xf(s: Mark, T: { m: (x: number, y: number) => number[]; a?: number; k?: number }): Mark {
+  const f = (v: number) => Math.round(v * 100) / 100, n: Mark = { ...s, p: s.p.slice() }, k = T.k || 1, a = T.a || 0
+  const ang = () => { const z = deg((s.a || 0) + a); if (z) n.a = z; else delete n.a }
+  if (s.t === 'tx' || s.t === 'md') {
+    n.p = T.m(s.p[0], s.p[1]).map(f); ang()
+    if (k !== 1) { n.u = Math.max(20, f(s.u! * k)); if (s.t === 'tx') n.w = Math.max(6, Math.min(40, f(s.w * k))); else n.h = Math.max(1, f(s.h! * k)) }
+    return n
+  }
+  if (s.k === 'box' || s.k === 'circle' || s.k === 'brack') { const x = (s.p[0] + s.p[2]) / 2, y = (s.p[1] + s.p[3]) / 2, c = T.m(x, y), w = (s.p[2] - s.p[0]) / 2 * k, h = (s.p[3] - s.p[1]) / 2 * k; n.p = [c[0] - w, c[1] - h, c[0] + w, c[1] + h].map(f); ang() }
+  else { const st = s.k ? 2 : step(s); for (let i = 0; i < n.p.length; i += st) { const q = T.m(s.p[i], s.p[i + 1]); n.p[i] = f(q[0]); n.p[i + 1] = f(q[1]) } if (a) delete n.b }
+  if (k !== 1) n.w = Math.max(.4, f(s.w * k))
+  return n
+}
+// is a point on a note, picture or file, as it lies
+export const inside = (s: Mark, x: number, y: number, pad = 0) => { const q = rot(x - s.p[0], y - s.p[1], -(s.a || 0)), w = wh(s); return q[0] > -pad && q[0] < w[0] + pad && q[1] > -pad && q[1] < w[1] + pad }
+// a file of the Margin Bible: its name in the file store
+export const fileId = () => 'mbf' + newId()
+export const EMOJI = '\u{1F64F} \u2764\uFE0F \u271D\uFE0F \u{1F4D6} \u{1F4A1} \u2753 \u2B50 \u{1F525} \u{1F54A}\uFE0F \u{1F451} \u{1F331} \u{1F4A7} \u{1F35E} \u{1F411} \u2693 \u{1F3B5} \u{1F64C} \u2705'.split(' ')

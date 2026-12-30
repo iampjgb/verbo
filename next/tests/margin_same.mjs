@@ -20,7 +20,7 @@ const WANT = [
   'const MB_CW = ', 'const mbNew = ', 'const MB_WT = ', 'const mbMeas = ', 'const MB_FN = ', '{ const C = Array.from(', 'const mbTk = ', 'const mbTok = ', 'const mbKey = ',
   'function mbLay(', 'function mbShift(', 'const mbStep = ', 'const MB_PP = ', 'const MB_SH = ', 'const mbRot = ', 'function mbSegs(', 'const mbWH = ', 'const mbPts = ',
   'function mbSegs0(', 'const MB_FID = ', 'const mbTxH = ', 'function mbBox(', 'function mbRub(', 'function mbPath(', 'const MB_KR = ', 'function mbCheck(', 'function mbJoin(',
-  'const mbMarks = ', 'const mbHex = ', 'const mbHsl = ', 'const mbLum = ', 'const mbTone = {}; function mbDark(', 'function mbPaper(',
+  'const mbMarks = ', 'function mbXf(', 'const mbIn = ', 'const mbHex = ', 'const mbHsl = ', 'const mbLum = ', 'const mbTone = {}; function mbDark(', 'function mbPaper(',
 ]
 const code = WANT.map(w => {
   const i = app.findIndex(l => l.startsWith(w)); if (i < 0) throw new Error('Not found in app.js: ' + w)
@@ -30,7 +30,7 @@ const code = WANT.map(w => {
 const ctx = vm.createContext({ console })
 vm.runInContext(code + `
 Date.now = () => 1767000000000
-globalThis.V = { mbLay, mbShift, mbSegs, mbBox, mbRub, mbPath, mbCheck, mbJoin, mbMarks, mbMeas, mbTk, mbTok, mbKey, mbDeg, mbRot, mbTxH, mbDark, mbPaper, MB_WT, MB_KR, MB_FID, MB_FN, MB_BL, MB_LS, MB_FS, MB_CW, MB_CH, MB_TW, MB_PH, MB_GAP, MB_PP, MB_SH }`, ctx, { filename: 'app.js (main)' })
+globalThis.V = { mbXf, mbIn, mbLay, mbShift, mbSegs, mbBox, mbRub, mbPath, mbCheck, mbJoin, mbMarks, mbMeas, mbTk, mbTok, mbKey, mbDeg, mbRot, mbTxH, mbDark, mbPaper, MB_WT, MB_KR, MB_FID, MB_FN, MB_BL, MB_LS, MB_FS, MB_CW, MB_CH, MB_TW, MB_PH, MB_GAP, MB_PP, MB_SH }`, ctx, { filename: 'app.js (main)' })
 const V = ctx.V
 
 // ---- the trial's functions
@@ -184,6 +184,12 @@ JOINS.forEach(([a, b], n) => { const [x, y] = both(C.join, live(V.mbJoin), a, b)
 // shift by itself, and rubbing inside a center-margin record
 for (const m of [60, 96, 140, 260]) { const r = rec(PC, i => [M(i), { ...M(i + 3), p: M(i + 3).p.map((v, j) => j % 2 ? v : v + 280) }, { ...TX[i], i: 'sx' + i, p: [400, 30] }], { m: 96 }); const [x, y] = both(C.shift, live(V.mbShift), r, m); same('shift ' + m, x, y) }
 
+// moving, turning and sizing marks (the live app's mbXf), and whether a point is on a note or a picture (mbIn)
+{ const T = [{ d: [12, -7], a: 0, k: 1 }, { d: [0, 0], a: 30, k: 1 }, { d: [-3.3, 9], a: -45, k: 1.5 }, { d: [5, 5], a: 0, k: .6 }, { d: [0, 0], a: 179.9, k: 2.25 }]
+  const L = [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(M), ...TX.slice(0, 4).map((s, i) => ({ ...s, i: 'xt' + i })), ...MD.slice(0, 4).map((s, i) => ({ ...s, i: 'xm' + i }))]
+  for (const s of L) for (const t of T) { const m = (x, y) => { const z = C.rot(x - 100, y - 50, t.a); return [100 + z[0] + t.d[0], 50 + z[1] + t.d[1]] }, mv = (x, y) => { const z = V.mbRot(x - 100, y - 50, t.a); return [100 + z[0] + t.d[0], 50 + z[1] + t.d[1]] }
+    same(`xf ${s.i} ${JSON.stringify(t)}`, C.xf(JSON.parse(JSON.stringify(s)), { m, a: t.a, k: t.k }), V.mbXf(JSON.parse(JSON.stringify(s)), { m: mv, a: t.a, k: t.k })) }
+  for (const s of [...TX.slice(0, 4), ...MD.slice(0, 4)]) for (const q of [[s.p[0] + 3, s.p[1] + 3], [s.p[0] - 5, s.p[1]], [s.p[0] + 50, s.p[1] + 20], [s.p[0] + 400, s.p[1]]]) for (const pad of [0, 6]) same(`inside ${s.t} ${q} ${pad}`, C.inside(s, q[0], q[1], pad), V.mbIn(s, q[0], q[1], pad)) }
 // ---- 7. other small ones
 for (const a of [0, 30, -30, 180, -180, 359.96, 540, -721.25, 179.95, -179.95, 1e-9, 0.04, 400.5]) { const [x, y] = both(C.deg, live(V.mbDeg), a); same('deg ' + a, x, y) }
 for (const a of [0, 45, -90, 13.7]) { const [x, y] = both(C.rot, live(V.mbRot), 3.5, -7.25, a); same('rot ' + a, x, y) }

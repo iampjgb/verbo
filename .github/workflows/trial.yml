@@ -31,7 +31,7 @@ jobs:
           - { part: ink, run: python3 -u next/tests/ink.py }
           - { part: carry over, run: python3 -u next/tests/carry.py }
           - { part: stripes, run: python3 -u next/tests/stripes.py }
-          - { part: margin bible, run: node next/tests/margin_same.mjs && python3 -u next/tests/margin.py }
+          - { part: margin bible, run: node next/tests/margin_same.mjs && node next/tests/margin_sum.mjs && python3 -u next/tests/margin.py && python3 -u next/tests/margin_read.py }
           - { part: library, run: python3 -u next/tests/library.py }
           - { part: search, run: 'PART=refs,page,look,fast python3 -u next/tests/search.py' }
           - { part: search same, run: PART=same python3 -u next/tests/search.py }

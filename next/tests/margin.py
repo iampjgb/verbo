@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     tool(g, 'Pen'); drag(g, X + W * .2, Y + 120, X + W * .6, Y + 124); r = saved(g, K)
     pen = r['ink'][0]; assert len(pen) == 1 and pen[0]['t'] == 'pen' and pen[0]['c'] == 'blue' and pen[0]['w'] == 2.1 and len(pen[0]['p']) >= 4, pen
     tool(g, 'Highlighter'); g.get_by_role('group', name='Color and thickness').get_by_role('button', name='Green').click(); drag(g, X + W * .2, Y + 180, X + W * .7, Y + 180); r = saved(g, K)
-    hl = [x for x in r['ink'][0] if x['t'] == 'hl']; assert len(hl) == 1 and hl[0]['c'] == 'green' and hl[0]['w'] == 14 and hl[0].get('b') == 1, hl
+    hl = [x for x in r['ink'][0] if x['t'] == 'hl']; assert len(hl) == 1 and hl[0]['c'] == 'green' and hl[0].get('b') == 1 and hl[0]['p'][1] == hl[0]['p'][3] and len(hl[0]['p']) == 4, hl # on whole words, as the live app's span()
     tool(g, 'Underline'); g.get_by_role('group', name='Color and thickness').get_by_role('button', name='Bold').click(); drag(g, X + W * .25, Y + 240, X + W * .5, Y + 240); r = saved(g, K)
     ul = [x for x in r['ink'][0] if x['t'] == 'ul']; assert len(ul) == 1 and ul[0]['c'] == 'red' and ul[0]['w'] == 2.8, ul
     pid = pen[0]['i']; tool(g, 'Eraser'); drag(g, X + W * .4, Y + 105, X + W * .4, Y + 140); r = saved(g, K)
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
     g.get_by_role('button', name='Back to John 3').click(); g.wait_for_function("() => document.querySelectorAll('section[data-page] svg path').length === 3")
     g.reload(); g.locator('section[data-page]').first.wait_for(); g.wait_for_function("() => document.querySelectorAll('section[data-page] svg path').length === 3")
     # a chapter with writing keeps its margin and its size
-    g.get_by_role('button', name=re.compile('Page and margins')).click(); g.get_by_text('You wrote in this chapter').wait_for(); assert g.get_by_role('button', name='Center').count() == 0 and g.get_by_role('group', name='Size of the words').count() == 0
+    g.get_by_role('button', name=re.compile('Page and margins')).click(); g.get_by_text('You wrote in this chapter').wait_for(); assert g.get_by_role('button', name='Center').count() == 0 and g.get_by_role('slider', name='Size of the words').count() == 0 and g.get_by_role('combobox', name='Font of the words').count() == 0
     g.get_by_role('button', name='Close', exact=True).click(); g.wait_for_timeout(400)
     # Close goes back to the reader
     g.get_by_role('button', name='Close Margin Bible').click(); g.wait_for_selector('.verse'); assert g.get_by_role('dialog', name='Margin Bible').count() == 0
@@ -91,13 +91,68 @@ with sync_playwright() as pw:
     assert g.evaluate(LIVE) == before, ('the live app\'s data changed', before, g.evaluate(LIVE))
     print('ok write, rub, undo, clean, next chapter, reload', flush=True); c.close()
 
+    # --- shapes, a typed note, an emoji, a picture, choosing marks and changing them, a blank page, in a record the live app reads
+    c, g = trial(b, {'b': 42, 'c': 5, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); K = 'mb/BSB/m/42/5'
+    s = g.locator('section[data-page]').first; bx = s.bounding_box(); X, Y, W = bx['x'], bx['y'], bx['width']
+    def ink(): return saved(g, K)['ink'][0]
+    g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Shapes', exact=True).click(); g.get_by_role('dialog', name='Shapes').get_by_role('button', name='Box').click()
+    assert g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Shapes, now Box').count() == 1
+    drag(g, X + W * .78, Y + 150, X + W * .92, Y + 230); L1 = ink(); assert len(L1) == 1 and L1[0]['t'] == 'pen' and L1[0]['k'] == 'box' and len(L1[0]['p']) == 4, L1
+    tool(g, 'Pen') # the pen again writes freely
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Typed note')).click()
+    d = g.get_by_role('dialog', name='New typed note'); d.get_by_role('textbox', name='Words').fill('Born of the Spirit'); d.get_by_role('button', name='Done').click()
+    L2 = ink(); tx = [x for x in L2 if x['t'] == 'tx']; assert len(tx) == 1 and tx[0]['m'] == 'Born of the Spirit' and tx[0]['w'] == 14 and tx[0]['p'][0] >= 310, tx
+    ch = g.get_by_role('toolbar', name='Change it'); ch.wait_for(); u0 = tx[0]['u']
+    ch.get_by_role('button', name='Bigger').click(); t2 = [x for x in ink() if x['t'] == 'tx'][0]; assert t2['u'] > u0 and t2['w'] > 14, t2
+    ch.get_by_role('button', name='Remove').click(); assert not [x for x in ink() if x['t'] == 'tx']
+    tool(g, 'Undo'); assert [x for x in ink() if x['t'] == 'tx'][0]['m'] == 'Born of the Spirit'
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Emoji')).click(); g.get_by_role('group', name='Emoji').get_by_role('button').first.click()
+    em = [x for x in ink() if x.get('e') == 1]; assert len(em) == 1 and em[0]['t'] == 'tx' and em[0]['w'] == 30, em
+    g.get_by_role('toolbar', name='Change it').get_by_role('button', name='Done').click()
+    # choose the box by drawing around it, turn it and move it
+    tool(g, 'Select'); g.mouse.move(X + W * .74, Y + 130); g.mouse.down()
+    for px, py in ((.96, 130), (.96, 250), (.74, 250), (.74, 132)): g.mouse.move(X + W * px, Y + py, steps=6)
+    g.mouse.up(); ch = g.get_by_role('toolbar', name='Change it'); ch.wait_for(); assert ch.get_by_text('1 mark chosen').count() == 1
+    b0 = [x for x in ink() if x.get('k') == 'box'][0]; ch.get_by_role('button', name='Turn').click(); b1 = [x for x in ink() if x.get('k') == 'box'][0]; assert b1['p'] != b0['p'], (b0, b1)
+    drag(g, X + W * .85, Y + 190, X + W * .85, Y + 300); b2 = [x for x in ink() if x.get('k') == 'box'][0]; assert b2['p'][1] > b1['p'][1] + 60, (b1, b2)
+    ch.get_by_role('button', name='Done').click()
+    # a picture, kept as a file the live app reads
+    PNG = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000002000000010806000000f478d4fa0000000d49444154789c63f8cfc0f01f0005000201a0b3e8b40000000049454e44ae426082')
+    g.get_by_role('button', name='Add, and page options').click(); g.locator('input[aria-label="Choose a picture"]').set_input_files({'name': 'dove.png', 'mimeType': 'image/png', 'buffer': PNG})
+    md = [x for x in ink() if x['t'] == 'md']; assert len(md) == 1 and md[0]['d'] == 'img' and md[0]['f'].startswith('mbf') and md[0]['m'] == 'dove.png', md
+    has = g.evaluate("f => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const g = q.result.transaction('files').objectStore('files').get(f); g.onsuccess = () => { q.result.close(); r(!!g.result) } } })", md[0]['f']); assert has, 'the picture was not kept'
+    g.locator('section[data-page] img').first.wait_for(); g.get_by_role('toolbar', name='Change it').get_by_role('button', name='Done').click()
+    # a blank page after the first, then taken away again
+    n0 = g.locator('section[data-page]').count(); g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Blank page')).click()
+    g.wait_for_function(f"() => document.querySelectorAll('section[data-page]').length === {n0 + 1}"); r = saved(g, K); assert r['lines'][1] == [] and r['bl'][1] and r['bl'][1]['p'] == 'lines', r['bl']
+    tool(g, 'Pen'); bs = g.locator('section[data-page]').nth(1).bounding_box(); drag(g, bs['x'] + 60, bs['y'] + 200, bs['x'] + 200, bs['y'] + 210); r = saved(g, K); assert len(r['ink'][1]) == 1
+    rec = r # the live app takes this record: shapes, a typed note, an emoji, a picture and a blank page
+    lc, lg, _ = live_page(b, {'side': 'right', 'set': 1}, 'John', 4)
+    ok = lg.evaluate("r => { const c = __vbApp._mb.fns().check(r); return !!c && JSON.stringify(c.ink) === JSON.stringify(r.ink) && JSON.stringify(c.bl) === JSON.stringify(r.bl) }", rec); assert ok, 'the live app reads the record differently'
+    lc.close()
+    g.get_by_role('button', name='Remove this blank page').click(); g.wait_for_function(f"() => document.querySelectorAll('section[data-page]').length === {n0}")
+    r = saved(g, K); assert len(r['lines']) == n0 and not any(r['bl']), r['bl']
+    tool(g, 'Undo'); g.wait_for_function(f"() => document.querySelectorAll('section[data-page]').length === {n0 + 1}"); assert len(saved(g, K)['ink'][1]) == 1
+    # a fresh chapter takes the font and size chosen; its record says so in its name
+    g.get_by_role('button', name='Next: John 6').click(); g.wait_for_function("() => /John 6/.test(document.querySelector('section[data-page]')?.getAttribute('aria-label') || '')")
+    g.get_by_role('button', name=re.compile('Page and margins')).click(); g.get_by_role('combobox', name='Font of the words').select_option(index=2); g.get_by_role('slider', name='Size of the words').fill('22')
+    g.get_by_role('button', name='Close', exact=True).click(); g.wait_for_timeout(600)
+    s = g.locator('section[data-page]').first; bx = s.bounding_box(); tool(g, 'Pen'); drag(g, bx['x'] + bx['width'] * .2, bx['y'] + 150, bx['x'] + bx['width'] * .5, bx['y'] + 160)
+    g.wait_for_timeout(700); ks = g.evaluate(KEYS); assert 'mb/BSB/f2-22-162/42/6' in ks, ks
+    # opened at a record and a place, as the pencils in Read, the Journal and Search open it
+    g.evaluate("() => { location.hash = '#margin/' + encodeURIComponent('mb/BSB/m/42/5') + '@0,200' }")
+    g.wait_for_function("() => /John 5, page 1/.test(document.querySelector('section[data-page]')?.getAttribute('aria-label') || '')")
+    g.wait_for_function("() => document.querySelectorAll('section[data-page] img').length === 1")
+    print('ok shapes, notes, emoji, picture, choose and change, blank pages, fonts, opened at a place', flush=True); c.close()
+
     # --- everyone: axe in the Paper and Dark looks, and no coloured edge on the page as the browser draws it
     AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
     EDGE = """() => { const out = []; for (const e of document.querySelectorAll('[role=dialog] *')) { const s = getComputedStyle(e); const w = ['Top', 'Right', 'Bottom', 'Left'].map(k => s['border' + k + 'Style'] === 'none' ? 0 : parseFloat(s['border' + k + 'Width']) || 0); const n = w.filter(x => x > 0).length; if (n && n < 4) out.push(e.tagName + ' ' + w.join(' ')); } return out; }"""
     for th in ('eink', 'dark'):
         c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'both', 'paper': 'lines'}, th); g.evaluate(AX); g.wait_for_timeout(400)
-        for step in ('page', 'options'):
+        for step in ('page', 'options', 'add'):
             if step == 'options': g.get_by_role('button', name=re.compile('Page and margins')).click(); g.wait_for_timeout(500)
+            if step == 'add': g.get_by_role('button', name='Close', exact=True).click(); g.get_by_role('button', name='Add, and page options').click(); g.wait_for_timeout(500)
             v = g.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200) + (n.any[0]?.message ?? ''))]))"); assert not v, (th, step, v)
             e = g.evaluate(EDGE); assert not e, (th, step, e)
         print('ok axe and edges', th, flush=True); c.close()

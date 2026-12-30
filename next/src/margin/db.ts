@@ -62,9 +62,10 @@ export async function unsnapMb(was: Record<string, Rec>) {
 }
 
 // the reader's choices for the Margin Bible (vnext-mb), in the live app's names where it has them
-export type Pens = { tool: 'pen' | 'hl' | 'ul' | 'er' | 'hand'; col: { pen: string; hl: string; ul: string }; wi: { pen: number; hl: number; ul: number } }
-export type MbPrefs = Pens & { side: 'left' | 'right' | 'both' | 'mid'; mw: number; ml?: number; mr?: number; paper: 'plain' | 'lines' | 'dots'; size: 's' | 'm' | 'l'; ver?: string }
-export const FIRST: MbPrefs = { side: 'right', mw: 128, paper: 'plain', size: 'm', tool: 'pen', col: { pen: 'blue', hl: 'yellow', ul: 'red' }, wi: { pen: 1, hl: 1, ul: 1 } }
+export type Pens = { tool: 'pen' | 'hl' | 'ul' | 'er' | 'hand' | 'sel'; col: { pen: string; hl: string; ul: string }; wi: { pen: number; hl: number; ul: number } }
+// f, fs, ls: the font, size and line spacing of a new page (the live app's names). shape: the pen draws this shape. wavy: underlines are wavy. bp: the paper of a new blank page
+export type MbPrefs = Pens & { side: 'left' | 'right' | 'both' | 'mid'; mw: number; ml?: number; mr?: number; paper: 'plain' | 'lines' | 'dots'; size: 's' | 'm' | 'l'; ver?: string; f: number; fs: number; ls: number; shape: string; wavy: 0 | 1; bp: 'plain' | 'lines' | 'dots' }
+export const FIRST: MbPrefs = { side: 'right', mw: 128, paper: 'plain', size: 'm', f: 0, fs: 17, ls: 162, shape: '', wavy: 0, bp: 'lines', tool: 'pen', col: { pen: 'blue', hl: 'yellow', ul: 'red' }, wi: { pen: 1, hl: 1, ul: 1 } }
 export function prefs(): MbPrefs {
   try { const o = JSON.parse(small('mb') ?? 'null'); if (o && typeof o === 'object') return tidy(o) } catch { /* the first values */ }
   return FIRST
@@ -76,10 +77,18 @@ export function tidy(o: Record<string, unknown>): MbPrefs {
   if (typeof o.side === 'string' && /^(left|right|both|mid)$/.test(o.side)) P.side = o.side as MbPrefs['side']
   for (const k of ['mw', 'ml', 'mr'] as const) if (typeof o[k] === 'number' && isFinite(o[k] as number)) P[k] = Math.round(Math.max(60, Math.min(330, o[k] as number)))
   if (typeof o.paper === 'string' && /^(plain|lines|dots)$/.test(o.paper)) P.paper = o.paper as MbPrefs['paper']
-  if (typeof o.size === 'string' && /^[sml]$/.test(o.size)) P.size = o.size as MbPrefs['size']
-  if (typeof o.tool === 'string' && /^(pen|hl|ul|er|hand)$/.test(o.tool)) P.tool = o.tool as Pens['tool']
+  if (typeof o.size === 'string' && /^[sml]$/.test(o.size)) { P.size = o.size as MbPrefs['size']; P.fs = ({ s: 15, m: 17, l: 20 })[P.size] }
+  if (typeof o.f === 'number' && o.f >= 0 && o.f <= 9) P.f = Math.round(o.f)
+  if (typeof o.fs === 'number' && o.fs >= 12 && o.fs <= 30) P.fs = Math.round(o.fs)
+  if (typeof o.ls === 'number' && o.ls >= 120 && o.ls <= 260) P.ls = Math.round(o.ls)
+  if (typeof o.shape === 'string' && /^(line|arrow|box|circle|brack|dbl|tri)$/.test(o.shape)) P.shape = o.shape
+  if (o.wavy) P.wavy = 1
+  if (typeof o.bp === 'string' && /^(plain|lines|dots)$/.test(o.bp)) P.bp = o.bp as MbPrefs['bp']
+  if (typeof o.tool === 'string' && /^(pen|hl|ul|er|hand|sel)$/.test(o.tool)) P.tool = o.tool as Pens['tool']
   const c = o.col as Record<string, unknown> | undefined, w = o.wi as Record<string, unknown> | undefined
   for (const t of ['pen', 'hl', 'ul'] as const) { if (c && typeof c[t] === 'string' && (c[t] as string).length < 12) P.col[t] = c[t] as string; if (w && (w[t] === 0 || w[t] === 1 || w[t] === 2)) P.wi[t] = w[t] as number }
   if (typeof o.ver === 'string' && /^[A-Z]{3}$/.test(o.ver)) P.ver = o.ver
   return P
 }
+// a picture, voice note or file shown on a page: its bytes in the trial's own file store
+export const putFile = (id: string, b: Blob) => step<void>('readwrite', t => { t.objectStore('files').put(b, id) })
