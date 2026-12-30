@@ -107,7 +107,7 @@ with sync_playwright() as pw:
     prev = bg.get_by_role('img', name=re.compile('Your picture behind the verse')); prev.focus(); g.keyboard.press('ArrowRight'); g.keyboard.press('ArrowDown'); g.wait_for_timeout(300)
     p = g.evaluate(LS, 'vnext-votd')['pics'][0]; assert (p['x'], p['y']) == (55, 55), p
     bg.get_by_role('button', name='Remove').click(); toast(g, 'Picture removed'); assert g.evaluate(LS, 'vnext-votd')['pics'] == [] and g.evaluate(LS, 'vnext-votd')['bg'] == 's:sea'
-    g.locator('[role=status] button', has_text='Undo').click(); g.wait_for_timeout(300); V = g.evaluate(LS, 'vnext-votd'); assert [x['id'] for x in V['pics']] == [pid] and V['bg'] == 'p:' + pid, V
+    bg.get_by_role('button', name='Undo').click(); g.wait_for_timeout(300); V = g.evaluate(LS, 'vnext-votd'); assert [x['id'] for x in V['pics']] == [pid] and V['bg'] == 'p:' + pid, V
     shut(g); assert 'blob:' in card.evaluate('e => getComputedStyle(e).backgroundImage') or 'data:image' in card.evaluate('e => getComputedStyle(e).backgroundImage')
     g.reload(); g.get_by_role('heading', name='Explore').wait_for(); g.wait_for_timeout(800); assert 'url(' in card.evaluate('e => getComputedStyle(e).backgroundImage'), 'the picture after a reload'
     card.get_by_role('button', name='More for the verse of the day').click(); g.locator('dialog').last.get_by_role('button', name=re.compile('^Use as a widget')).click(); w = dlg(g, 'Use as a widget')
