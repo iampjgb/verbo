@@ -174,7 +174,7 @@ export function start(host: HTMLElement, from: string, label: string, on: Act & 
     nodeViews: { raw: (n, v, at) => new Raw(n, 'div', v, at, on), chip: (n, v, at) => new Raw(n, 'span', v, at, on) },
     transformCopied: s => { stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); return copied = s }, 
 clipboardSerializer: clip,
-    handlePaste: v => { const mine = whole && copied; whole = false; if (!mine) return false; v.dispatch(v.state.tr.replaceSelection(mine).scrollIntoView().setMeta('paste', true)); return true },
+    handlePaste: v => { const mine = whole && copied; whole = false; if (!mine) return false; v.dispatch(v.state.tr.replaceSelection(mine).scrollIntoView().setMeta('paste', true).setMeta(LINK, 'made')); return true },
     handleDOMEvents: {
       mousedown: (v, e) => { const li = (e.target as Element).closest?.('ul.chk > li'); if (li && e.clientX - li.getBoundingClientRect().left < 32) { e.preventDefault(); flip(v, li); return true } return false },
       blur: v => { flush(v) },

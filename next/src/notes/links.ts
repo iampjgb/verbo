@@ -48,7 +48,8 @@ export const links = (busyNow: () => boolean) => new Plugin<Range[]>({
     const l = tr.docChanged ? v.map(([a, b]): Range => [tr.mapping.map(a, -1), tr.mapping.map(b, 1)]) : v
     if (!tr.docChanged || tr.getMeta(LINK) || isHistoryTransaction(tr)) return l
     const add: Range[] = []; tr.mapping.maps.forEach((m, i) => m.forEach((_a, _b, a, b) => { const on = tr.mapping.slice(i + 1); add.push([on.map(a, -1), on.map(b, 1)]) }))
-    return [...l, ...add].slice(-20)
+    const out: Range[] = []; for (const r of [...l, ...add].sort((x, y) => x[0] - y[0])) { const p = out[out.length - 1]; if (p && r[0] <= p[1]) p[1] = Math.max(p[1], r[1]); else out.push([...r]) } // typing on makes one range longer
+    return out.slice(-200)
   } },
   appendTransaction: (trs, _old, s) => busyNow() || !trs.some(t => t.docChanged || t.selectionSet) || trs.some(t => isHistoryTransaction(t) || t.getMeta(LINK)) ? null : link(s, false),
 })
