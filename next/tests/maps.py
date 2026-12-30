@@ -71,7 +71,7 @@ with sync_playwright() as pw:
         c, g = trial(b, f'#library/map/fl{JER}', has_touch=True); g.locator(M).wait_for(); assert 'Jerusalem' in names(g); g.evaluate(REC); box = g.locator('.mp-c').bounding_box(); X, Y = box['x'] + 190, box['y'] + 230
         g.mouse.move(X, Y); g.mouse.down()
         for i in range(12): g.mouse.move(X - 8 * i, Y - 6 * i); g.wait_for_timeout(16)
-        g.wait_for_timeout(120); assert g.evaluate('__n') == 0 and '-88' in g.locator('.mp-l').evaluate('e => e.style.transform'), (g.evaluate('__n'), g.locator('.mp-l').evaluate('e => e.style.transform')) # the picture slides
+        g.wait_for_function("document.querySelector('.mp-l').style.transform.includes('-88')", timeout=5000); n = g.evaluate('__n'); assert n == 0, n # the picture slides; a slow computer needs more than 120 ms for the next one
         was = where(g.locator('.mp-l text', has_text=re.compile('^Jerusalem$'))); g.mouse.up(); g.wait_for_timeout(100); now = where(g.locator('.mp-l text', has_text=re.compile('^Jerusalem$')))
         assert g.evaluate('__n') == 1 and abs(was['x'] - now['x']) < 3 and abs(was['y'] - now['y']) < 3, (was, now); assert not g.locator(D).count(), 'a drag is no tap'
         g.evaluate('__n = 0'); at = lambda: where(g.locator('.mp-l text', has_text=re.compile('^Jerusalem$'))); p = at(); g.mouse.move(p['x'], p['y'] + 6)
