@@ -15,3 +15,5 @@ Not in this round: two pages side by side, because it changes `App.tsx` and `lib
 - Font, spacing, names, pictures and parallels are in `prefs`; `vnext-view` keeps the layout. Backups carry two columns, the word-by-word lines and the width of Split; the chosen layout and second Bible are not in them.
 - Told to the owner: in v3 too, the number of a picked verse (and red words in Cream) is a little too faint for the accessibility check.
 - Not tried on a real iPhone: the page turn beside the browser's own swipe from the edge, and turning while the voice reads.
+- KJV John 3:22 in v3's built-in chapter says Judea, the file `data/kjv/42.json` Judæa. Told to the owner.
+- Different from v3, on purpose: "Parallels:" and "Also in" open the account in the lower pane of Split, because the page with the accounts side by side (harmony) is not in the trial yet.

@@ -108,6 +108,9 @@ with sync_playwright() as pw:
             (c1, A), (c2, B) = two(b, place=(name, bk, ch, 1), live={'ver': ver}, prefs={'ver': ver}, reduced_motion='reduce')
             if A.evaluate('__vbApp.state.ver') != ver: A.evaluate("v => __vbApp.setState({ ver: v })", ver)
             for g in (A, B): settle(g, 5)
+            for _ in range(20): # the names come after the text, and need large files
+                if B.evaluate("() => CSS.highlights.get('vnext-ent')?.size || 0") > 10: break
+                settle(B)
             a = A.evaluate("() => __vbApp._bl.map(x => [x.range.startContainer.parentElement.closest('[data-v]')?.dataset.v, String(x.range)].join(' '))"); z = B.evaluate("() => ['vnext-ent', 'vnext-entx'].flatMap(k => [...CSS.highlights.get(k)]).map(r => r.startContainer.parentElement.closest('[data-v]').dataset.v + ' ' + r)")
             assert len(a) > 20 and sorted(a) == sorted(z), (name, len(a), len(z), set(a) ^ set(z)); t = [g.evaluate("q => [...document.querySelectorAll(q)].filter(e => /^Also in/.test(e.textContent)).map(e => e.textContent)", q) for g, q in ((A, '.tcb .tcpar button'), (B, '[data-columns] button'))]; assert t[0] == t[1] and (name != 'Matthew' or ch != 14 or t[0]), t
             assert not B.locator('[data-columns] .pic, [data-columns] [data-x]').count() and not B.get_by_role('button', name=re.compile('^(Parallels|About )')).count(); print('  names', name, ch, ver, len(a), 'also in', len(t[0])); c1.close(); c2.close()
