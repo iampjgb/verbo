@@ -90,11 +90,11 @@ def grammar(b):
     c.close(); assert r['codes'] > 1000 and r['verses'] > 30000 and not r['n'], r; print('ok grammar', r['codes'], 'codes,', r['verses'], 'verses')
 
 # what is on the page now: every line of text of chapter i, by its place in the text, that shows whole (seen) or is cut by an edge of the page, and what of other chapters shows
-PAGE = """i => { const s = document.querySelector('[data-reader]'), b = s.firstElementChild, m = /inset\\(([-\\d.]+)px [-\\d.]+px ([-\\d.]+)px/.exec(b.style.clipPath) || /inset\\(([-\\d.]+)px [-\\d.]+px ([-\\d.]+)px/.exec(b.style.clipPath + ' '), r = b.getBoundingClientRect();
- const bar = Math.max(...[...s.parentElement.children].filter(e => e !== s && getComputedStyle(e).position === 'absolute' && e.getBoundingClientRect().top < 200 && !e.matches('[role=toolbar]')).map(e => e.getBoundingClientRect().bottom)), top = Math.max(bar, r.top + +m[1]), end = Math.min(r.bottom - +m[2], s.getBoundingClientRect().bottom);
+PAGE = """i => { const s = document.querySelector('[data-reader]'), b = s.firstElementChild, P = b.style.clipPath.match(/-?[\\d.]+px/g).map(parseFloat), r = b.getBoundingClientRect();
+ const bar = Math.max(...[...s.parentElement.children].filter(e => e !== s && getComputedStyle(e).position === 'absolute' && e.getBoundingClientRect().top < 200 && !e.matches('[role=toolbar]')).map(e => e.getBoundingClientRect().bottom)), edge = q => q.left < r.left + P[2] ? [Math.max(bar, r.top + P[1]), r.top + P[15]] : [Math.max(bar, r.top + P[7]), r.top + P[9]], top = Math.min(r.top + P[1], r.top + P[7]), end = Math.max(r.top + P[15], r.top + P[9]); // each column has its own edges
  const seen = [], all = [], cut = []; let other = 0, n = 0;
  for (const c of b.children) { const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), g = document.createRange(), mine = +c.dataset.ch === i; if (!mine) { const q = c.getBoundingClientRect(); if (q.bottom < top - 200 || q.top > end + 200) continue; }
-  while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; g.selectNodeContents(w.currentNode); if (mine) n++; let k = 0; for (const q of g.getClientRects()) { if (!q.width || !q.height) continue; k++; const ink = q.height * .18, id = n + '.' + k; if (mine) all.push(id);
+  while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; g.selectNodeContents(w.currentNode); if (mine) n++; let k = 0; for (const q of g.getClientRects()) { if (!q.width || !q.height) continue; k++; const [top, end] = edge(q), ink = q.height * .18, id = n + '.' + k; if (mine) all.push(id);
     if (q.bottom - ink <= top || q.top + ink >= end) continue; if (q.top + ink >= top - 1 && q.bottom - ink <= end + 1) { if (mine) seen.push(id); else other++; } else cut.push(w.currentNode.nodeValue.slice(0, 40) + ' ' + [q.top, q.bottom, top, end].map(Math.round)); } } }
  const h = document.getElementById('c' + i).getBoundingClientRect(); return { seen, all, cut, other, y: s.scrollTop, title: h.top >= top && h.bottom <= end, room: end - top }; }"""
 def pages(b):
@@ -129,7 +129,9 @@ def pages(b):
         drag(330, 500, 40, 480); y.append(Y()); assert y[1] > y[0] + 200, y; drag(60, 500, 350, 480); y.append(Y()); drag(200, 650, 205, 300); y.append(Y()); assert y[3] > y[2] + 200, y
         drag(200, 300, 205, 650); y.append(Y()); g.mouse.move(200, 500); g.mouse.wheel(0, 30); g.wait_for_timeout(400); assert Y() == y[-1], 'a small wheel step moves nothing'; g.mouse.wheel(0, 300); g.wait_for_timeout(80); rest(); assert Y() > y[-1] + 200; assert g.locator('[data-bars=on]').count()
         y = Y(); g.evaluate("() => { document.querySelector('[data-reader]').scrollTop += 77; }"); g.wait_for_timeout(300); assert Y() == y, 'whatever moves it, the page goes back to its place'
-        g.keyboard.press('ArrowRight'); g.wait_for_timeout(80); rest(); n = g.evaluate("() => [...document.querySelectorAll('[data-reader] [data-at]')].filter(e => e.getBoundingClientRect().top > 170 && e.getBoundingClientRect().bottom < 760).map(e => e.id).pop()")
+        for _ in range(6): # to a page with a verse that begins low on it
+            g.keyboard.press('ArrowRight'); g.wait_for_timeout(80); rest(); n = g.evaluate("() => { const s = document.querySelector('[data-reader]').firstElementChild, z = s.getBoundingClientRect().top + parseFloat(s.style.clipPath.match(/-?[\\d.]+px/g)[15]); return [...s.querySelectorAll('[data-at]')].filter(e => e.getBoundingClientRect().top > 400 && e.getBoundingClientRect().bottom <= z + 1).map(e => e.id).pop(); }")
+            if n: break
         g.locator('#' + n + ' [role=button]').first.click(); g.get_by_role('toolbar').wait_for(); g.wait_for_timeout(500); u = g.evaluate("n => [document.getElementById(n).getBoundingClientRect().bottom, document.querySelector('[role=toolbar]').getBoundingClientRect().top]", n); assert u[0] <= u[1], ('the menu covers the verse', u)
         g.keyboard.press('ArrowRight'); y = Y(); g.wait_for_timeout(300); assert Y() == y; g.get_by_role('toolbar').get_by_role('button', name='Close').click(); g.wait_for_timeout(400); assert g.evaluate("document.querySelector('[data-reader]').getBoundingClientRect().top") == 0; c.close(); print('ok turning', b2)
 
@@ -192,7 +194,7 @@ def functions(b):
     print('ok place kept')
 
     # --- the introduction and the chapters that tell the same
-    c, g = start(('Luke', 1, 1)); btn(g, re.compile('^Parallels: Matthew 1')).click(); g.locator('dialog').wait_for(); g.keyboard.press('Escape'); g.wait_for_timeout(500); btn(g, re.compile('^About Luke')).click(); g.wait_for_timeout(700); assert g.evaluate('location.hash') == '#library/intro/41'; g.go_back(); g.wait_for_selector('[data-cmpver]'); c.close(); print('ok ways out')
+    c, g = start(('Luke', 1, 1)); btn(g, re.compile('^Parallels: Matthew 1')).click(); g.wait_for_function("() => { const v = JSON.parse(localStorage.getItem('vnext-view')); return v.layout === 'split' && v.res.startsWith('par:'); }"); c.close(); c, g = start(('Luke', 1, 1)); btn(g, re.compile('^About Luke')).click(); g.wait_for_timeout(700); assert g.evaluate('location.hash') == '#library/intro/41'; g.go_back(); g.wait_for_selector('[data-cmpver]'); c.close(); print('ok ways out')
 
     # --- files that can't be loaded
     c, g = start(('John', 3, 16)); g.route('**/data/ilx/*', lambda r: r.abort()); g.route('**/data/web/*', lambda r: r.abort())
