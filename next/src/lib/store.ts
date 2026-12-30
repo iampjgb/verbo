@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { wipe } from '../notes/db'
 import type { Open } from '../search/types'
+import type { Verse as MemVerse, Opts as MemOpts } from '../mem/core'
 
 // The trial shares its web address with the live app, so nothing here may use a name of the live app
 // (verbo-, vb-, vb2-, vblock-). Every read and write goes through this file; tests/isolation.py watches the rest.
@@ -12,7 +13,7 @@ export type Place = { b: number; c: number; v: number }
 export type Plan = { id: string; start: string; read: Record<string, string> } | null
 // a search that was sent or that opened something: t and o are what it opened
 export type Recent = { q: string; pin?: true; t?: string; o?: Open }
-type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plan: Plan; search: { list: Recent[] } } & LibraryShape
+type Shape = { prefs: Prefs; place: Place; hl: Record<string, string>; plan: Plan; search: { list: Recent[] } } & LibraryShape & MemShape
 
 const first: Shape = {
   prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1 },
@@ -21,6 +22,7 @@ const first: Shape = {
   plan: null,
   shelf: { places: {}, list: false, title: false }, // the Library: see LibraryShape
   search: { list: [] },
+  mem: { list: [] }, memset: { au: { n: 1, r: 1 }, lr: { q: 1, n: 1, r: 1 }, vo: {} }, // Memorize: see src/mem/core.ts
 }
 const cache: Partial<Shape> = {}
 const subs = new Set<() => void>()
@@ -67,3 +69,5 @@ export type Spot = { s: number; k: number; f: number; at: number; n: string; p?:
 type LibraryShape = { shelf: { places: Record<string, Spot>; list: boolean; title: boolean } }
 // one small choice of an area, kept as plain text under the trial's prefix: small('comm') reads it, small('comm', 'mh') saves it
 export function small(k: string, v?: string): string | null { try { if (v !== undefined) localStorage.setItem(PRE + k, v); return localStorage.getItem(PRE + k) } catch { return v ?? null } }
+// Memorize: the verses, in the same shape as the live app's own list, and how they are played
+type MemShape = { mem: { list: MemVerse[] }; memset: MemOpts }

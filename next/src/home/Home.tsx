@@ -6,8 +6,9 @@ import { put, useStore } from '../lib/store'
 import { PLANS, dateLine, greeting, iso, personOfDay, planKey, planToday, verseOfDay, wordOfDay } from '../lib/today'
 import { Icon, type IconName } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
-import { peek } from '../lib/nav'
-import { copy, share, soon, toast } from '../ui/toast'
+import { peek, push } from '../lib/nav'
+import { dueToday, minutes, name, useVerses } from '../mem/core'
+import { copy, share, toast } from '../ui/toast'
 
 export function Home({ go, read, write, about }: { go: Go; read: () => void; write: () => void; about: () => void }) {
   return (
@@ -62,7 +63,7 @@ function Today({ go, write }: { go: Go; write: () => void }) {
       </div>
       <div className="card flex flex-col py-1.5">
         <Row icon="devotion" title={`Devotion · ${V.ref}`} text="Write about today’s verse" onClick={write} />
-        <Row icon="bulb" title="Memorize" text="Not in this trial yet" onClick={() => soon('Memorize')} />
+        <Memorize />
         <Row icon="plan" title={P ? P.def.name : 'Reading plan'} text={P ? `${Object.keys(plan!.read).length} of ${P.def.days.flat().length} chapters read` : 'Choose a plan'} onClick={() => setPick(true)} />
       </div>
       {pick && <Plans onClose={() => setPick(false)} />}
@@ -70,6 +71,11 @@ function Today({ go, write }: { go: Go; write: () => void }) {
   )
 }
 
+// with something to review it goes straight to the practice, as in the live app
+function Memorize() {
+  const l = useVerses(), d = dueToday(l), n = d.length
+  return <Row icon="bulb" title={`Memorize · ${n === 1 ? name(d[0]) : n ? `${n} verses to review` : l.length ? 'All done today' : 'Learn a verse by heart'}`} text={n ? minutes(n) : l.length ? `${l.length} ${l.length === 1 ? 'verse' : 'verses'}` : 'Choose your first verse'} onClick={() => push(n ? 'memorize/review' : 'memorize')} />
+}
 function Row({ icon, title, text, onClick }: { icon: IconName; title: string; text: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 px-4 py-2">
