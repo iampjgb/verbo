@@ -35,6 +35,17 @@ with sync_playwright() as pw:
         t = dr().locator('h2').inner_text(); dr().locator('button', has_text='Open chapter').click(); g.locator(D).first.wait_for(state='detached'); g.wait_for_timeout(1500); assert t.split(':')[0] in g.locator('[data-bars] button').first.get_attribute('aria-label'), t
         # a note with a typed reference
         g.locator('nav button', has_text='Journal').click(); pic('journal'); c.close(); print('ok', th)
+    # the newer parts: from Home, the Library and the verse bar, and the small player with every page
+    for th in ('eink', 'dark'):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block'); c.route('https://openbible.com/**', lambda r: r.abort()); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: errs.append(str(e)))
+        g.add_init_script("if(!localStorage.getItem('vnext-place')){localStorage.setItem('vnext-prefs','" + json.dumps({'theme': th}) + "');localStorage.setItem('vnext-place','" + json.dumps(dict(b=42, c=3, v=16)) + "')}")
+        def pic(k):
+            g.wait_for_timeout(1200)
+            if OUT: g.screenshot(path=str(OUT / f'{th}-{k}.png'))
+        g.goto(NEXT + '#read'); g.locator('.verse').first.wait_for(); pic('bar'); g.locator('nav button', has_text='Library').click(); g.locator('main button', has_text='Maps and journeys').click(); pic('atlas')
+        g.go_back(); g.get_by_role('heading', name='Library', exact=True).wait_for(); pic('shelf')
+        g.goto(NEXT + '#library/map'); g.reload(); pic('map'); g.goto(NEXT + '#memorize'); g.reload(); pic('memorize'); assert g.get_by_role('button', name='Back').first.is_visible()
+        g.goto(NEXT + '#player'); g.reload(); pic('player'); c.close(); print('ok newer parts', th)
     # links corrected by data/cm/fix1.json: the right verse, or plain words
     c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: errs.append(str(e)))
     g.goto(NEXT + '#library/cm/bar/41/15/25'); g.locator('section a', has_text='Jud 11:34').first.click(); g.locator(D + ' h2', has_text='Judges 11:34').wait_for()

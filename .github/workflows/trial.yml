@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, library, search, search same, study]
+        part: [reader, notes, notes files, library, search, search same, study, maps, audio, memorize, books]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
@@ -24,6 +24,10 @@ jobs:
           - { part: search, run: 'PART=refs,page,look,fast python3 -u next/tests/search.py' }
           - { part: search same, run: PART=same python3 -u next/tests/search.py }
           - { part: study, run: python3 -u next/tests/study.py }
+          - { part: maps, run: python3 -u next/tests/maps.py }
+          - { part: audio, run: python3 -u next/tests/audio.py }
+          - { part: memorize, run: python3 -u next/tests/mem.py }
+          - { part: books, run: python3 -u next/tests/books.py }
     steps:
       - uses: actions/checkout@v4
         with:
