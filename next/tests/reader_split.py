@@ -104,15 +104,17 @@ with sync_playwright() as pw:
         st = up.evaluate("e => [getComputedStyle(e).overflowY, getComputedStyle(e).touchAction]"); assert st == ['hidden', 'pinch-zoom'], st
         x = up.bounding_box(); mx, my = x['x'] + 150, x['y'] + x['height'] / 2; B.mouse.move(mx, my); y = Y(); B.mouse.wheel(0, 20); settle(B); assert Y() == y, 'a small step of the wheel does nothing'; B.mouse.wheel(0, 300); B.wait_for_timeout(60); leaf(); assert Y() > y + 60; k = L()
         up.evaluate('e => { e.scrollTop += 37; }'); B.wait_for_timeout(200); settle(B); assert L()[0] == k[0] and abs(L()[1] - k[1]) < 1.1, (k, L())
-        finger = c2.new_cdp_session(B) if os.environ.get('VERBO_TEST_ENGINE') != 'webkit' else None # Chrome: a real finger. Safari's engine has only the mouse here, which selects words when it moves slowly, so it goes in three steps
+        finger = c2.new_cdp_session(B) if os.environ.get('VERBO_TEST_ENGINE') != 'webkit' else None # Chrome: a real finger. Safari's engine has only the mouse here, which selects words when it moves slowly, and a page with words selected rightly doesn't turn, so it goes in one step or three
         def pull(dx, dy, sx=0, sy=0):
-            N = 10 if finger else 3; at = lambda n: (mx + sx + dx * n / N, my + sy + dy * n / N); touch = lambda t, *p: finger.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y} for x, y in p]})
+            if not finger: B.evaluate('getSelection().removeAllRanges()')
+            N = 10 if finger else 1 if dy * dy > dx * dx else 3; at = lambda n: (mx + sx + dx * n / N, my + sy + dy * n / N); touch = lambda t, *p: finger.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y} for x, y in p]})
             if finger: touch('touchStart', at(0))
             else: B.mouse.move(*at(0)); B.mouse.down()
             for n in range(1, N + 1): (touch('touchMove', at(n)) if finger else B.mouse.move(*at(n))); B.clock.run_for(16); B.wait_for_timeout(8)
             touch('touchEnd') if finger else B.mouse.up()
             leaf()
         y = Y(); pull(0, -120, sy=60); assert Y() > y + 60, 'a finger that goes up turns one page'; y = Y(); pull(0, 120, sy=-60); assert Y() < y - 60; y = Y(); pull(-260, 5, sx=140); assert Y() > y + 60, 'and to the left'; y, z, k = Y(), Z(), L()
+        B.evaluate('getSelection().removeAllRanges()') # a mouse that starts on selected words drags the words
         B.mouse.move(mx + 140, my); B.mouse.down(); [(B.mouse.move(mx + 140 - n * 5, my), B.clock.run_for(60), B.wait_for_timeout(8)) for n in range(1, 11)]; assert B.locator('[data-leaf]').count() and Z() == z, 'the text below waits while the paper curls'; B.mouse.move(mx + 138, my); B.clock.run_for(60); B.mouse.up(); leaf(); assert L()[0] == k[0] and abs(Z() - z) < 2, ('fell back', k, L(), z, Z())
         # below, the keys and the wheel scroll as always, and the page above begins with the verse that comes to the top there
         lo.focus(); z, y = Z(), Y(); B.keyboard.press('PageDown'); B.wait_for_timeout(500); settle(B, 2); assert Z() > z + 80, (z, Z()); v = int(re.search('Both at verse (\\d+)', label(B))[1]); assert L()[0] == f'v999-{v}' and 0 <= L()[1] <= 3, (v, L())
