@@ -49,7 +49,7 @@ def refs(b):
     bad = [(x, y, z) for x, y, z in zip(q, L, M) if y != z]; assert not bad, (len(bad), bad[:8]); print(f'ok references: {len(q)} inputs read the same, {sum(1 for x in L if x["refs"])} are passages, {sum(1 for x in L if x["err"])} give a reason', flush=True)
 
 def same(b):
-    W = '/next/assets/' + next(p.name for p in (R / 'next/dist/assets').glob('worker-*.js')); c, g = live(b); t, h = trial(b); n = verses = 0; only = os.environ.get('Q')
+    W = '/next/assets/' + next(p.name for p in (R / 'next/dist/assets').glob('worker-*.js')); c, g = live(b); t, h = trial(b); n = verses = other = 0; only = os.environ.get('Q')
     def pair(ver, q, x):
         lx = {'sScope': 'bible', 'sSort': x.get('sort', 'best'), 'sRange': x.get('range', 'all'), **({'sVer': x['sv'], 'sVerQ': q} if 'sv' in x else {})} if x else None
         return g.evaluate(LIVE, [q, ver, lx]), h.evaluate(MINE, [q, ver, x or None, W, URL])
@@ -60,14 +60,14 @@ def same(b):
         if M['names']: bad.append(M['names'])
         for k in ('Timeline', 'Bible', 'People', 'Places', 'Events', 'Topics', 'Original words', 'Headings', 'Notes'):
             if L['n'].get(k, 0) != M['n'].get(k, 0) and not (x and k != 'Bible'): bad.append((k, L['n'].get(k, 0), M['n'].get(k, 0)))
-        if L['n'].get('Reference') and not L['fixed'] and M['fixed'] and not any(v for k, v in L['n'].items() if k != 'Reference'): n += 1; print('  a dictionary entry in the live app, a spelling fix here:', q, '->', M['fixed']); continue # the trial has no Reference group
+        if L['n'].get('Reference') and not L['fixed'] and M['fixed'] and not any(v for k, v in L['n'].items() if k != 'Reference'): n += 1; other += 1; print('  a dictionary entry in the live app, a spelling fix here:', q, '->', M['fixed']); continue # the trial has no Reference group
         # the live app also counts in Bibles that were read earlier, so only those the trial searched are compared
         if not L['fixed'] and {k: L['vb'].get(k, 0) for k in M['vb']} != M['vb']: bad.append(('versions', L['vb'], M['vb']))
         for k in ('sv', 'fixed', 'best', 'aka', 'bible', 'marks', 'br') + (() if x else ('heads', 'people', 'places', 'topics', 'ow', 'tl')):
             if L[k] != M[k] and not (k == 'best' and L['fixed']): bad.append((k, L[k][:4] if isinstance(L[k], list) else L[k], M[k][:4] if isinstance(M[k], list) else M[k]))
         n += 1; verses += L['n'].get('Bible', 0)
         if bad: FAIL.append((ver, q, x, bad)); print('  not the same:', ver, repr(q), x, bad, flush=True)
-    c.close(); t.close(); print(f'{"ok" if not FAIL else "NOT ok"} {n} searches compared, {n - len(FAIL)} the same, {verses} verses found', flush=True)
+    c.close(); t.close(); print(f'{"ok" if not FAIL else "NOT ok"} {n} searches compared, {n - len(FAIL) - other} the same, {other} explained above, {verses} verses found', flush=True)
 
 AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text(); SHOTS = os.environ.get('SHOTS')
 def ready(h, q): h.wait_for_function("q => document.querySelector('input[type=search]').value === q && /result|Go to|No results/.test(document.querySelector('header [role=status]').textContent)", arg=q, timeout=60000)
