@@ -110,7 +110,7 @@ export function LayoutSheet({ display, onClose }: { display: () => void; onClose
 }
 
 const SIZES = [.92, 1, 1.15, 1.3, 1.5, 1.75, 2] // of the app's text
-const AB = 'relative min-h-[44px] min-w-[32px] text-center font-serif font-semibold active:opacity-70'
+const AB = 'relative min-h-[44px] min-w-[32px] text-center font-semibold active:opacity-70'
 const Slide = ({ name, min, max, now, on, text }: { name: string; min: number; max: number; now: number; on: (n: number) => void; text?: string }) => <input type="range" aria-label={name} aria-valuetext={text} min={min} max={max} step={1} value={now} onChange={e => on(+e.target.value)} className="slide min-w-0 flex-1" style={{ '--p': `${Math.round((now - min) / (max - min) * 100)}%` } as CSSProperties} />
 const Top = ({ name, now, reset, label }: { name: string; now: string | number; reset: () => void; label: string }) => <div className="flex items-center justify-between"><Lbl>{name}</Lbl><span className="flex items-center gap-[6px]"><output className="text-[.875rem] font-semibold text-muted">{now}</output><button type="button" aria-label={label} onClick={reset} className="relative min-h-[32px] px-[2px] text-center text-[.875rem] font-semibold text-primary after:absolute after:-inset-[6px] after:content-[''] active:opacity-70">Reset</button></span></div>
 // the books of the Library open it from their own Reading options, without the choices that are only for the Bible
@@ -130,7 +130,7 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
       <section className="flex flex-col gap-[10px] px-[20px] pt-[16px]">
         <Top name="Bible text" now={p.fs} reset={() => fs(18)} label="Reset text size to 18" />
         <div className="rounded-[14px] bg-chip px-[14px] py-[12px] leading-[1.55]" style={{ fontFamily: FONTS[p.font] ?? FONTS.Literata, fontSize: p.fs }}>In the beginning was the Word, and the Word was with God.</div>
-        <div className="flex items-center gap-[12px]"><button type="button" aria-label="Smaller text" onClick={() => fs(p.fs - 1)} className={`${AB} text-[.875rem]`}>A</button><Slide name="Text size" min={14} max={28} now={p.fs} on={fs} /><button type="button" aria-label="Larger text" onClick={() => fs(p.fs + 1)} className={`${AB} text-[calc(13px+.8125rem)]`}>A</button></div>
+        <div className="flex items-center gap-[12px]"><button type="button" aria-label="Smaller text" onClick={() => fs(p.fs - 1)} className={`${AB} font-serif text-[.875rem]`}>A</button><Slide name="Text size" min={14} max={28} now={p.fs} on={fs} /><button type="button" aria-label="Larger text" onClick={() => fs(p.fs + 1)} className={`${AB} font-serif text-[calc(13px+.8125rem)]`}>A</button></div>
       </section>
       <section className="px-[20px] pt-[14px]"><Lbl className="mb-[8px]">Font</Lbl>
         <div role="group" aria-label="Font" className="grid grid-cols-4 gap-[8px]">{Object.keys(FONTS).map(f => <button key={f} type="button" aria-pressed={p.font === f} onClick={() => set({ font: f })} className={`flex min-w-0 flex-col items-center gap-[3px] rounded-[14px] px-[2px] py-[8px] text-[max(11px,min(.71875rem,16.1px))] font-semibold active:opacity-70 ${p.font === f ? 'bg-primary text-on-primary' : 'bg-chip'}`}><em aria-hidden="true" className="text-[23px] leading-[30px] font-normal not-italic" style={{ fontFamily: FONTS[f] }}>Ag</em><span>{f}</span></button>)}</div>

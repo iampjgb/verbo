@@ -39,7 +39,7 @@ export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = f
   })
   return (
     <section ref={box} data-ch={i} lang={LANG[p.ver] ?? 'en'} className="pb-[60px] last:pb-0" style={{ fontFamily: FONTS[p.font] ?? FONTS.Literata, fontSize: p.fs, lineHeight: SPACE[look.sp ?? 'comfortable'] ?? 1.75 }}>
-      <h2 id={`c${i}`} data-at className="mb-[6px] font-serif text-[30px] leading-[1.2] font-semibold">{bookName(b, p.ver)} {c}</h2>
+      <h2 id={`c${i}`} data-at className="mb-[6px] font-serif text-[30px] leading-[1.2] font-semibold">{`${bookName(b, p.ver)} ${c}`}</h2>
       {c === 1 && <About b={b} />}
       {E.line && <Parallels x={E.line} />}
       {rows ?? (isBad(file)

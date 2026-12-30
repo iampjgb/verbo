@@ -54,7 +54,7 @@ export function About({ b }: { b: number }) {
   const { ver } = useStore('prefs')
   return (
     <button type="button" onClick={e => { e.stopPropagation(); push(`library/intro/${b}`) }} className="mt-[2px] mb-[14px] flex min-h-[52px] w-full items-center gap-[12px] rounded-[14px] bg-surface px-[14px] py-[10px] text-left font-sans text-ink active:opacity-70">
-      <span className="min-w-0 flex-1"><b className="block text-[15.5px] leading-[1.35] font-semibold">About {bookName(b, ver)}</b><small className="block text-[13.5px] leading-[1.4] text-muted">Author, date and message</small></span>
+      <span className="min-w-0 flex-1"><b className="block text-[15.5px] leading-[1.35] font-semibold">{`About ${bookName(b, ver)}`}</b><small className="block text-[13.5px] leading-[1.4] text-muted">Author, date and message</small></span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
     </button>
   )

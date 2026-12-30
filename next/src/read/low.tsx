@@ -43,10 +43,10 @@ export function Low({ name, sub, max = 88, body = 'pb-[24px]', onClose, children
     el.style.transition = calm() ? 'none' : `transform .32s ${EASE},height .32s ${EASE}`; el.style.height = to + 'px'; el.style.transform = 'none'
   }
   return (
-    <dialog ref={box} aria-label={name} onCancel={e => { e.preventDefault(); shut() }} className="low group fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-[1rem] leading-[normal] text-ink">
-      <div onClick={shut} className="absolute inset-0 animate-[fade_.24s_ease-out] bg-[rgba(0,0,0,.42)] transition-opacity duration-240 group-[.gone]:opacity-0" />
-      <div ref={low} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ maxHeight: max + '%' }} className="absolute inset-x-0 bottom-0 mx-auto flex animate-[up_.32s_cubic-bezier(.32,.72,0,1)] flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 [@media(min-width:560px)_and_(max-height:559.98px)]:max-w-[600px] [@media(min-width:640px)_and_(min-height:760px)]:max-w-[640px] [@media(min-width:1000px)_and_(min-height:560px)]:max-w-[640px]">
-        <div className={`mx-auto mt-[9px] h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40 ${sub ? 'mb-[8px]' : 'mb-[2px]'}`} />
+    <dialog ref={box} aria-label={name} onCancel={e => { e.preventDefault(); shut() }} onClick={e => { if (e.target === box.current) shut() }} className="low group fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 font-sans text-[1rem] leading-[normal] text-ink">
+      <div onClick={shut} className="absolute inset-0 lg:left-[92px] animate-[fade_.24s_ease-out] bg-[rgba(0,0,0,.42)] transition-opacity duration-240 group-[.gone]:opacity-0" />
+      <div ref={low} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ maxHeight: max + '%' }} className="absolute inset-x-0 bottom-0 mx-auto flex lg:left-[92px] animate-[up_.32s_cubic-bezier(.32,.72,0,1)] flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 [@media(min-width:560px)_and_(max-height:559.98px)]:max-w-[600px] [@media(min-width:640px)_and_(min-height:760px)]:max-w-[640px] [@media(min-width:1000px)_and_(min-height:560px)]:max-w-[640px]">
+        <div className={`mx-auto h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40 ${sub ? 'mt-[12px] mb-[5px]' : 'mt-[9px] mb-[2px]'}`} />
         <div className="flex min-h-[48px] flex-none touch-none items-center pr-[8px] pl-[20px] select-none">
           <div className="min-w-0 flex-1"><h2 className="font-serif text-[min(1.25rem,29px)] font-semibold">{name}</h2>{sub && <p className="mt-[1px] truncate text-[.84375rem] text-muted">{sub}</p>}</div>
           <button type="button" className="icb active:opacity-70" aria-label="Close" onClick={shut}><Icon n="close" /></button>
