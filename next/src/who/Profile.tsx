@@ -68,7 +68,7 @@ function Top({ E, f, all }: { E: Ents; f: Ent; all: number[][] }) {
       {art && <Hero a={art} f={f} s={S[0]} />}
       <div className="flex flex-wrap gap-[6px]"><span className={`${tag} font-semibold ${f.kind === 'person' ? 'bg-tint text-primary' : 'bg-chip text-word'}`}>{f.kind === 'person' ? 'Person' : 'Event'}</span>{tags.map(t => <span key={t} className={`${tag} bg-chip font-medium text-ink2`}>{t}</span>)}</div>
       {f.who && <Who f={f} className="mt-[10px] mb-[2px]" />}
-      <div className="mt-[12px] grid grid-cols-2 gap-[8px]">{facts.map(x => <FactBox key={x.l} x={x} />)}</div>
+      <div className="mt-[12px] grid grid-cols-[1fr_1fr] gap-[8px]">{facts.map(x => <FactBox key={x.l} x={x} />)}</div>
     </Box>
   )
 }

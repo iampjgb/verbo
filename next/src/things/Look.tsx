@@ -50,7 +50,7 @@ function Stage({ list, k, step }: { list: Item[]; k: number; step: (d: number) =
   const size = useCallback((i: number, w: number, h: number) => { if (w && h) setR(r => ({ ...r, [i]: w / h })) }, []), form = r[list[k].i] ?? had.current
   useEffect(() => { had.current = form }, [form])
   return (
-    <div ref={box} style={{ height: `min(58dvh, 40rem / ${form}, (100vw - 40px) / ${form})` }} className="relative touch-pan-y overflow-hidden rounded-[18px] bg-chip transition-[height] duration-240 ease-out select-none"
+    <div ref={box} style={{ height: `min(58dvh, 640px / ${form}, (100vw - 40px) / ${form})` }} className="relative min-h-0 flex-[0_1_auto]! touch-pan-y overflow-hidden rounded-[18px] bg-chip transition-[height] duration-240 ease-out select-none"
       onPointerDown={e => { if (e.isPrimary && e.button === 0) at.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, t: performance.now() } }}
       onPointerMove={e => { const a = at.current; if (!a || a.id !== e.pointerId) return; const d = e.clientX - a.x; if (!a.on) { if (Math.abs(d) < 8 || Math.abs(d) < Math.abs(e.clientY - a.y)) return; a.on = true; e.currentTarget.setPointerCapture(e.pointerId) } setDx(list[k + (d < 0 ? 1 : -1)] ? d : d / 4) }}
       onPointerUp={end} onPointerCancel={end}>
@@ -61,5 +61,5 @@ function Stage({ list, k, step }: { list: Item[]; k: number; step: (d: number) =
 function Shot({ x, on, size, style }: { x: Item; on: boolean; size: (i: number, w: number, h: number) => void; style: React.CSSProperties }) {
   const [bad, setBad] = useState(false)
   useEffect(() => { const f = () => setBad(false); addEventListener('online', f); return () => removeEventListener('online', f) }, [])
-  return <div aria-hidden={!on} className="absolute inset-0 flex items-center justify-center" style={style}>{bad ? <p className="p-6 text-center text-[.9375rem] text-muted">This picture needs internet.</p> : <img src={x.src} alt={x.t} draggable={false} decoding="async" onLoad={e => size(x.i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} onError={() => setBad(true)} className="pic h-full w-full object-contain" />}</div>
+  return <div aria-hidden={!on} className="absolute inset-0 flex items-center justify-center" style={style}>{bad ? <p className="p-6 text-center text-[.9375rem] text-muted">This picture needs internet.</p> : <img src={x.src} alt={x.t} draggable={false} decoding="async" onLoad={e => size(x.i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} onError={() => setBad(true)} className="pic h-full w-auto max-w-full object-contain" />}</div>
 }

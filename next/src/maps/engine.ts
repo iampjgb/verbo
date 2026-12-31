@@ -65,7 +65,7 @@ function terrain(T: Tile[] | undefined, P: Proj, sx: number, lon0: number, lon1:
 // the scale: one line, with kilometres and miles. sx is how many pixels a degree of latitude takes
 export function scale(sx: number, now: boolean): string {
   const C = pal(now), km = sx / 111, L = [.05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(n => n * km > 44) || 1000, mi = L * .621371, x = (L * km).toFixed(1)
-  return `<path d="M0 -4V0H${x}V-4" fill="none" stroke="${C.halo}" stroke-width="4" stroke-linejoin="round"/><path d="M0 -4V0H${x}V-4" fill="none" stroke="${C.ink}" stroke-width="1.4"/><text x="${(L * km + 7).toFixed(1)}" y="2" style="font:500 max(11px,.6875rem) Inter,sans-serif;fill:${C.ink};paint-order:stroke;stroke:${C.halo};stroke-width:3px;stroke-linejoin:round">${L < 1 ? L * 1000 + ' m' : L + ' km'} · ${mi < .3 ? Math.round(mi * 5280 / 10) * 10 + ' ft' : mi < 10 ? Math.round(mi * 10) / 10 + ' mi' : Math.round(mi) + ' mi'}</text>`
+  return `<path d="M0 -4V0H${x}V-4" fill="none" stroke="${C.halo}" stroke-width="4" stroke-linejoin="round"/><path d="M0 -4V0H${x}V-4" fill="none" stroke="${C.ink}" stroke-width="1.4"/><text x="${(L * km + 7).toFixed(1)}" y="2" style="font:500 11px Inter,sans-serif;fill:${C.ink};paint-order:stroke;stroke:${C.halo};stroke-width:3px;stroke-linejoin:round">${L < 1 ? L * 1000 + ' m' : L + ' km'} · ${mi < .3 ? Math.round(mi * 5280 / 10) * 10 + ' ft' : mi < 10 ? Math.round(mi * 10) / 10 + ' mi' : Math.round(mi) + ' mi'}</text>`
 }
 
 // op: W, H, lat, lon, span (degrees of latitude); era; now (today's map); main (a place), keep (places to mark), at (an Atlas map), areas, roads, relief, rings, line, block (boxes labels stay out of)

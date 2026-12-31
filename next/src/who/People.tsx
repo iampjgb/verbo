@@ -43,5 +43,5 @@ function List({ back }: { back: () => void }) {
 }
 function Known({ E }: { E: Ents }) {
   const l = known(E); if (!l.length) return null
-  return <><h2 className="mt-[2px] text-[.9375rem] font-semibold">Well known</h2><div className="row0 -ml-[20px] flex gap-[14px] overflow-x-auto overflow-y-hidden pt-[2px] pb-[6px] pl-[20px]">{l.map(f => <button key={f.id} type="button" onClick={() => open(f)} className="flex w-[68px] flex-none flex-col items-center gap-[6px] active:opacity-70"><Face f={f} big /><span className="text-center text-[max(11px,.78125rem)] font-medium">{f.name.replace(/\s*\(.*$/, '').replace('Jesus Christ', 'Jesus').replace('Simon Peter', 'Peter')}</span></button>)}</div></>
+  return <><h2 className="mt-[2px] text-[.9375rem] font-semibold">Well known</h2><div className="row0 -ml-[20px] flex gap-[14px] overflow-x-auto overflow-y-hidden pt-[2px] pb-[6px] pl-[20px]">{l.map(f => <button key={f.id} type="button" onClick={() => open(f)} className="flex flex-[0_0_68px] flex-col items-center gap-[6px] active:opacity-70"><Face f={f} big /><span className="text-center text-[max(11px,.78125rem)] font-medium">{f.name.replace(/\s*\(.*$/, '').replace('Jesus Christ', 'Jesus').replace('Simon Peter', 'Peter')}</span></button>)}</div></>
 }

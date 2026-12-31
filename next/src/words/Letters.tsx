@@ -55,7 +55,7 @@ function Numbers() {
 }
 function Known({ r, t }: { r: string; t: string }) {
   const p = at(r), { t: text, ver } = useVerse(p.b, p.c, p.v)
-  return <button type="button" onClick={() => peek({ kind: 'verse', ...p })} className="flex min-h-[52px] w-full flex-col gap-[2px] px-[4px] pb-[10px] active:opacity-70"><b className="text-[1rem] leading-[1.4] font-semibold text-muted">{r}, {t}</b><span lang={LANG[ver] ?? 'en'} className="font-serif text-[1rem] leading-[1.55]">{text ?? 'Getting the verse…'}</span></button>
+  return <button type="button" onClick={() => peek({ kind: 'verse', ...p })} className="flex min-h-[52px] w-full flex-col gap-[2px] px-[4px] pb-[10px] active:opacity-70"><b className="text-[1rem] leading-[1.5] font-semibold text-muted">{r}, {t}</b><span lang={LANG[ver] ?? 'en'} className="font-serif text-[1rem] leading-[1.55]">{text ?? 'Getting the verse…'}</span></button>
 }
 
 // ---------- one letter
@@ -84,7 +84,7 @@ function Letter({ he, i, back }: { he: boolean; i: number; back: () => void }) {
       <Pad c={x[0]} name={x[1]} he={he} />
       <Lab>Common words that begin with it</Lab>
       {!W ? <Wait files={[...LEXF, ROOTS]} what="The word list" /> : <ul>{W.map(w => <li key={w.k}><button type="button" onClick={() => peek({ kind: 'word', id: w.k })} className="flex min-h-[52px] w-full items-center gap-[14px] px-[4px] pt-[9px] pb-[8px] text-[.96875rem] leading-[1.4] line-t active:opacity-70"><Rtl he={he} className="w-[96px] flex-none text-center text-[calc(21px*var(--tb))] leading-[1.4]">{w.lem}</Rtl><span className="min-w-0 flex-1"><b className="font-semibold">{w.tr}</b> {w.gl}<small className="mt-px block text-[.8125rem] text-muted">{w.pos} · {count(w.n, 'time')}</small></span></button></li>)}</ul>}
-      {B.length > 0 && <><Lab>In the Bible</Lab><ul>{B.map(([r, t, to]) => <li key={r}><button type="button" onClick={() => peek({ kind: 'verse', ...to })} className="flex min-h-[52px] w-full flex-col gap-[2px] px-[4px] pt-[11px] pb-[10px] line-t active:opacity-70"><b className="text-[1rem] leading-[1.4] font-semibold text-muted">{r}</b><span className="text-[1rem] leading-[1.55]">{t}</span></button></li>)}</ul></>}
+      {B.length > 0 && <><Lab>In the Bible</Lab><ul>{B.map(([r, t, to]) => <li key={r}><button type="button" onClick={() => peek({ kind: 'verse', ...to })} className="flex min-h-[52px] w-full flex-col gap-[2px] px-[4px] pt-[11px] pb-[10px] line-t active:opacity-70"><b className="text-[1rem] leading-[1.5] font-semibold text-muted">{r}</b><span className="text-[1rem] leading-[1.5]">{t}</span></button></li>)}</ul></>}
       <Credit>{he ? 'Listen uses your phone’s Hebrew voice.' : 'Listen uses your phone’s Greek voice, which speaks today’s Greek, so it may differ from the sound shown here.'}</Credit>
     </Page>
   )

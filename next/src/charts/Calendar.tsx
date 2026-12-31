@@ -84,7 +84,7 @@ function Feast({ id, td }: { id: string; td: number }) {
       <p className="mx-[4px] text-[.96875rem] leading-[1.5] font-semibold">{F.w}</p>
       <p className={TXT}>{F.a}</p>
       <Shown r={F.r} go={() => see(F.r)}><Words at={F.r} /></Shown>
-      {F.groups.map(g => <section key={g.h} aria-label={g.h}><Lab className="mt-[8px] pb-[9px]">{g.h}</Lab><ul>{g.l.map(r => <li key={r}><button type="button" className={`${LINE} flex-col gap-[2px] pt-[11px] pb-[10px] active:opacity-70`} onClick={() => see(r)}><b className="text-[1rem] leading-[1.4] font-semibold text-muted">{r}</b><span className="font-serif text-[1rem] leading-[1.55]"><Words at={r} /></span></button></li>)}</ul></section>)}
+      {F.groups.map(g => <section key={g.h} aria-label={g.h}><Lab className="mt-[8px] pb-[9px]">{g.h}</Lab><ul>{g.l.map(r => <li key={r}><button type="button" className={`${LINE} flex-col gap-[2px] pt-[11px] pb-[10px] active:opacity-70`} onClick={() => see(r)}><b className="text-[1rem] leading-[1.5] font-semibold text-muted">{r}</b><span className="font-serif text-[1rem] leading-[1.55]"><Words at={r} /></span></button></li>)}</ul></section>)}
       {F.x && <Note>{F.x}</Note>}
       {F.years && <><Lab>In the years ahead</Lab><p className={`-mt-[4px] ${TXT}`}>{F.years}</p></>}
       {F.dates.length > 0 && <><Lab>Coming dates</Lab><ul>{F.dates.map(x => <li key={x.k + x.t} className="mx-[4px] mb-[12px] flex flex-col gap-[2px] leading-[1.4]"><b className="font-semibold">{x.t}</b><span className="text-[.90625rem] text-ink2">{x.s}</span></li>)}</ul></>}
