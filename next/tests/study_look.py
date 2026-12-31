@@ -59,7 +59,7 @@ def compare(a, b, big=False): # big: with large text the same letters may round 
         for op, i, j, k, l in difflib.SequenceMatcher(None, [key(i) for i in x], [key(i) for i in y], False).get_opcodes():
             if op == 'equal':
                 for m, n in zip(x[i:j], y[k:l]):
-                    if m[0] == 't' and re.search('[\u0590-\u05ff]', m[1]) and m[6] == n[6] and all(abs(m[q] - n[q]) <= 2 for q in (2, 3, 4, 5)): continue # the trial says which words are Hebrew, so a computer without a Hebrew typeface may take another one
+                    if m[0] == 't' and re.search('[\u0590-\u05ff]', m[1]) and m[6] == n[6] and all(abs(m[q] - n[q]) <= (4 if big else 2) for q in (2, 3, 4, 5)): continue # the trial says which words are Hebrew, so a computer without a Hebrew typeface may take another one
                     if any(abs(m[q] - n[q]) > (1 if m[0] in ('line', 'icon') or m[0] == 't' and big else .5) for q in (2, 3, 4, 5)) or m[6] != n[6]: out.append((m[3], m, n))
             else: out += [(m[3], m, None) for m in x[i:j]] + [(n[3], None, n) for n in y[k:l]]
     return sorted(out, key=lambda o: o[0]), len(a)
