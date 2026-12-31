@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         def shut(): g.keyboard.press('Escape'); g.locator(D).first.wait_for(state='detached')
         g.goto(NEXT); pic('home')
         # Home: the person and the word of the day, today's devotion begun and then continued, not begun twice
-        for k in ('Person of the day', 'Word of the day'): g.locator('main button', has_text=k).click(); dr().locator('h2').wait_for(); g.wait_for_timeout(500); assert not dr().locator('text=/no such|isn’t in/').count(); shut()
+        for k in ('Person of the day', 'Word of the day'): g.locator(f'main button[aria-label^="{k}"]').click(); dr().locator('h2').wait_for(); g.wait_for_timeout(500); assert not dr().locator('text=/no such|isn’t in/').count(); shut()
         g.locator('main button', has_text='Devotion · ').click(); g.locator('.ProseMirror').wait_for(); g.locator('.ProseMirror').click(); g.keyboard.type('Thankful'); pic('devotion'); g.wait_for_timeout(1200); g.go_back(); g.wait_for_timeout(500)
         g.locator('nav button', has_text='Home').click(); g.locator('main button', has_text='Devotion · ').click(); g.locator('.ProseMirror', has_text='Thankful').wait_for(); g.go_back(); g.wait_for_timeout(500)
         # Read: Study of the chapter, by a verse as in v3: the top bar has no Study
