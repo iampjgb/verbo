@@ -1,0 +1,2 @@
+// the small sign after a verse that has a bookmark
+export const Marked = ({ size, className = '' }: { size: number; className?: string }) => <span role="img" aria-label="Bookmarked" className={`text-accent ${className}`}><svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="inline align-baseline"><path d="M6 3h12v18l-6-4-6 4z" /></svg></span>

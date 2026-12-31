@@ -2,6 +2,86 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-15-home-library",
+   "date": "2026-12-31",
+   "title": "Home, Library and Go to passage as in Verbo",
+   "items": [
+    "Home shows Recent, the people, places and topics of your chapter, the question of the day, and the book you read last",
+    "A first start shows Start reading, Choose a plan and Getting started",
+    "The round New button on Home and in the Library makes a memory verse, a reading plan, a note or a devotion",
+    "Tap the verse of the day to see it with the verses around it. Your place in the Bible stays where it was",
+    "Go to passage has the two testaments, ten groups of books, the number of chapters, and each book's Hebrew or Greek title, which you can hear",
+    "Reading options has brightness. Text and display can change the theme by itself and dim the screen at night",
+    "The Library has My study, picture tiles, marks for what is saved, and Save to this phone. It remembers your filter",
+    "Search puts people first when you type the start of a name, and the best match opens the family, the map or all verses"
+   ]
+  },
+  {
+   "v": "trial-14-study",
+   "date": "2026-12-31",
+   "title": "Study as in Verbo",
+   "items": [
+    "Tap a word for its own drawer: this verse, meaning, word family, how often it is used, and every verse that has it. You can also hear it",
+    "Study has the missing tabs: Trivia, Parallels, Things, Media, Background and Library",
+    "Topics start with the Dictionary of Bible Themes, in Study and in the Library, with a page for each theme",
+    "Cross-references show a picture of where they lead in the Bible",
+    "Step through cross-references, events and search results with the arrows or a swipe",
+    "Search results mark the word you looked for, and can open in a new tab",
+    "Bookmark, Memorize and Share are in Study too",
+    "See Noah’s ark in 3D, from Study"
+   ]
+  },
+  {
+   "v": "trial-13-verse-menu",
+   "date": "2026-12-31",
+   "title": "The menu of a verse, whole again",
+   "items": [
+    "Tap a verse and you get the same menu as in Verbo: bookmark, colors, Study, Note, Tags, Copy, Share and More",
+    "All 13 highlight colors. Give a color a name of your own, and choose which five show in the menu",
+    "Tags on verses, with or without a color",
+    "Note opens a quick note that is saved as you type. Full note opens the editor",
+    "Share a verse as a picture, with a scene, a color or your own photo behind it",
+    "More has Extend, Cross refs, Compare, Devotion and Memorize",
+    "Tap a second verse to pick every verse between the two",
+    "Search finds your bookmarks and tags, and backups keep them, to Verbo and back"
+   ]
+  },
+  {
+   "v": "trial-12-home-share",
+   "date": "2026-12-31",
+   "title": "Edit Home, and share a verse as a picture",
+   "items": [
+    "Edit Home, at the bottom of Home: move the parts of Home, switch off what you don’t need, and choose the cards in Today",
+    "A widget that is already a card in Today isn’t shown twice",
+    "Share the verse of the day as a picture: a scene, a colour or your own photo, square, portrait or story, light or dark words",
+    "Add or take away verses, save the picture, copy the words or share them",
+    "The Lock Screen picture opens the same designer, tall",
+    "Your Home layout and sharing choices come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
+   "v": "trial-11-widgets",
+   "date": "2026-12-31",
+   "title": "Widgets on Home",
+   "items": [
+    "Choose the widgets in Explore: Edit shows, hides and moves them, and Add a widget picks several at once",
+    "Eight widgets, as in the everyday Verbo: verse of the day, reading plan, Memorize, person and word of the day, people in your chapter, cross-references and your latest note",
+    "The verse of the day can sit on a scene, a colour or a picture of your own, and you can look back at earlier days",
+    "Save the verse as a tall picture for your Lock Screen, or keep it in Explore",
+    "Your widgets and verse pictures come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
+   "v": "trial-10-lock",
+   "date": "2026-12-31",
+   "title": "Your lock comes with you",
+   "items": [
+    "When you bring your things over from Verbo, your app lock and your backup lock come too, so the trial stays locked",
+    "The same Face ID or fingerprint, passphrase and recovery key open both",
+    "The lock screen looks just as it does in Verbo"
+   ]
+  },
+  {
    "v": "trial-9-handwriting",
    "date": "2026-12-31",
    "title": "Write by hand and draw in your notes",

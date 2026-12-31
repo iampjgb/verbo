@@ -1,5 +1,6 @@
 """Go to passage, the versions, Reading options and Text and display beside v3: pictures compared dot by dot, and what they do.  OUT=folder  ONLY=pictures|functions  VERBO_TEST_ENGINE=webkit"""
 import re
+import os; os.environ.setdefault('VERBO_TEST_ARGS', '--disable-lcd-text')
 from pair import *
 ONLY = os.environ.get('ONLY', ''); bad = []
 def btn(g, n, exact=True): return g.get_by_role('button', name=n, exact=exact)
@@ -14,7 +15,7 @@ SH = 'dialog.low > :nth-child(2)'
 def pictures(b):
     for th in ('eink', 'dark'):
         for ver in ('BSB', 'ASD'):
-            (c1, A), (c2, B) = pair(b, th, live={'ver': ver, 'mbPen': False}, prefs={'ver': ver}, reduced_motion='reduce')
+            (c1, A), (c2, B) = pair(b, th, live={'ver': ver, 'mbPen': False}, prefs={'ver': ver, 'pen': False}, reduced_motion='reduce')
             if ver != 'BSB': A.evaluate("v => __vbApp.setState({ ver: v })", ver); settle(A, 3)
             for g in (A, B): g.add_style_tag(content=HIDE + '[role=status]:not(dialog *):not(.sheet *) { visibility: hidden !important }')
             A.locator('.rpass').first.click(); B.locator('[data-bars] button').first.click(); settle(A, 2); settle(B, 2)

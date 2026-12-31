@@ -4,11 +4,15 @@
   --color-*: initial;
   --color-bg: var(--bg); --color-surface: var(--surface); --color-ink: var(--ink); --color-ink2: var(--ink2); --color-muted: var(--muted);
   --color-line: var(--line); --color-control: var(--control); --color-chip: var(--chip); --color-primary: var(--primary); --color-on-primary: var(--on-primary);
-  --color-accent: var(--accent); --color-tint: var(--tint); --color-ok: var(--ok); --color-ok-tint: var(--ok-tint); --color-ref: var(--ref); --color-link: var(--link); --color-raised: var(--raised); --color-warn: var(--warn); --color-danger: var(--danger); --color-ent: var(--ent); --color-red: var(--red);
+  --color-accent: var(--accent); --color-tint: var(--tint); --color-ok: var(--ok); --color-ok-tint: var(--ok-tint); --color-ref: var(--ref); --color-link: var(--link); --color-raised: var(--raised); --color-warn: var(--warn); --color-danger: var(--danger); --color-ent: var(--ent); --color-word: var(--word); --color-red: var(--red);
   --color-bar: var(--bar); --color-on-bar: var(--on-bar); --color-white: #fff; --color-transparent: transparent; --color-current: currentColor;
   /* fixed colours of pictures, the same in every look: the verse card's sea, the word's paper, the player's rose, the map's ink, the ink on a highlight dot */
-  --color-sea: #1d5a74; --color-paper: #fffdf8; --color-paper-ink: #2b2a33; --color-rose-ink: #7a1d38; --color-map-ink: #2E2618; --color-dot-ink: #222;
+  --color-sea: #1d5a74; --color-paper: #fffdf8; --color-paper-ink: #2b2a33; --color-rose-ink: #7a1d38; --color-map-ink: #2E2618; --color-dot-ink: #222; --color-place: rgba(40,110,160,.12);
+  /* the red of Remove on the dark menu of a verse, the same in every look */
+  --color-remove: #FF8FA0;
   /* black for dimming and scrims (used with an opacity, as bg-black/32), the grey of a hint in a box, the red behind a note swiped away */
+  /* the app lock's screen, in the live app's own fixed colours for each look (below), and the grey edge of its box */
+  --color-lock-bg: var(--lock-bg); --color-lock-ink: var(--lock-ink); --color-lock-acc: var(--lock-acc); --color-lock-on: var(--lock-on); --color-lock-edge: #888;
   --color-black: #000; --color-hint: #757575; --color-swipe-red: #B3261E; --color-swipe-red-far: #8C1D18;
   /* the round things of the New button and what darkens the page behind them; the marks on the covers of books: saved, being saved, not saved */
   --color-disc: #F2F3EC; --color-disc-ink: #1C1D1A; --color-night: #0C0D0B; --color-kept: #2E7D4F; --color-keeping: #444; --color-keep: #1f1d1a;
@@ -122,3 +126,13 @@ dialog.sheet.out::backdrop { opacity: 0; transition: opacity .24s }
 /* Brightness (Settings): the layer that darkens the page lies under the browser's own drawers, so these darken themselves */
 html[data-dim] dialog { filter: brightness(var(--vdim, 1)) }
 .secret-type { -webkit-text-security: disc }
+
+/* Margin Bible: the named ink and highlighter colors, as the live app shows them in each look */
+:root { --mb-pen-ink: #1f1f22; --mb-pen-blue: #2358a8; --mb-pen-red: #c22e4c; --mb-pen-green: #2e7d4f; --mb-pen-purple: #7443a8; --mb-pen-orange: #b8590b; --mb-hl-yellow: #ffe58a; --mb-hl-green: #bfe8c8; --mb-hl-blue: #c5dcfa; --mb-hl-pink: #fbc9d6; --mb-hl-orange: #ffd3a8 }
+html[data-theme=dark] { --mb-pen-ink: #f1f1f3; --mb-pen-blue: #8ab4f8; --mb-pen-red: #ff8fa3; --mb-pen-green: #7ed3a0; --mb-pen-purple: #c9a2f2; --mb-pen-orange: #f5a55e; --mb-hl-yellow: #6b5a12; --mb-hl-green: #1f5a35; --mb-hl-blue: #254a78; --mb-hl-pink: #702a42; --mb-hl-orange: #70441a }
+html[data-theme=eink] { --mb-pen-ink: #202021; --mb-pen-blue: #4a6081; --mb-pen-red: #874f5b; --mb-pen-green: #456653; --mb-pen-purple: #6b587e; --mb-pen-orange: #865e3d; --mb-hl-yellow: #bfb8a3; --mb-hl-green: #b5c8b9; --mb-hl-blue: #bac3cf; --mb-hl-pink: #cfbabf; --mb-hl-orange: #cabeb3 }
+/* The app lock is drawn before anything else, in the colours the live app gives it (index.html, VLOCK), which are not quite the looks' own */
+:root { --lock-bg: #FFFBF7; --lock-ink: #222; --lock-acc: #C93458; --lock-on: #fff }
+:root[data-vbt=white] { --lock-bg: #fff }
+:root[data-vbt=eink] { --lock-bg: #D3D4CF; --lock-acc: #262823 }
+:root[data-vbt=dark] { --lock-bg: #121212; --lock-ink: #F2F2F2; --lock-acc: #FF8FAB; --lock-on: #121212 }

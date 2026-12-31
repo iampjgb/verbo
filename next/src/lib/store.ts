@@ -24,17 +24,26 @@ export type Stx = { t: 'basic' | 'pro'; basic: Tier; pro: Tier }
 // Your details and the daily reminder (the menu), in the live app's own shape
 export type Me = { name?: string; verse?: string; ver?: string; [k: string]: unknown }
 export type Remind = { time?: string; read?: boolean; dev?: boolean; mem?: boolean; [k: string]: unknown }
-type Shape = { stx: Stx; disp: Disp; days: { list: string[] }; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape
+// what a person put on verses besides a highlight (hl), by the same keys ("John 3:16"). bm: bookmarks. tags: "t:journeys" is a tag, "c:gold" a color that has a name.
+// list: the tags without a color, as they were typed. names: the names of colors. fav: the colors in the verse menu, null while they are the usual five
+export type Marks = { bm: Record<string, true>; tags: Record<string, string[]>; list: string[]; names: Record<string, string>; fav: string[] | null }
+// Share verse: the background (s:sea is a scene, c:rose a color), the shape, the color of the words, the small mark in the corner
+export type ShareSet = ShareCfg
+type Shape = { marks: Marks; stx: Stx; disp: Disp; days: { list: string[] }; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape & HomeShape
 
 const first: Shape = {
   stx: { t: 'pro', basic: {}, pro: {} }, disp: { auto: false, day: '', night: 'dark', from: '18:00', to: '06:00', b: 100, dim: false }, days: { list: [] }, me: {}, remind: {},
   prefs: { theme: 'eink', fs: 18, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1, sp: 'comfortable', pics: true, pen: true, names: true, par: true, orig: 'both' },
   place: { b: 42, c: 1, v: 1 },
   hl: {},
+  marks: { bm: {}, tags: {}, list: [], names: {}, fav: null },
   plans: { list: [] },
   shelf: { places: {}, list: false, title: false }, // the Library: see LibraryShape
   search: { list: [] },
   mem: { list: [] }, memset: { au: { n: 1, r: 1 }, lr: { q: 1, n: 1, r: 1 }, vo: {} }, // Memorize: see src/mem/core.ts
+  widgets: { list: [{ id: 'person', size: 's' }, { id: 'word', size: 's' }] }, votd: { bg: 's:sea', pics: [] }, // Home: see HomeShape
+  home: { order: ['cont', 'today', 'widgets', 'recent', 'chap'], off: {}, today: ['votd', 'dev', 'mem', 'triv'] }, // Edit Home: see src/home/layout.ts
+  share: { bg: 's:sea', shape: '1:1', txt: 'auto', mark: true }, // the share designer: see src/share/draw.ts
 }
 // until December 30 there was one plan at a time, under a name of its own
 try { const was = localStorage.getItem(PRE + 'plan'); if (was) { const p = JSON.parse(was); if (p?.id && !localStorage.getItem(PRE + 'plans')) localStorage.setItem(PRE + 'plans', JSON.stringify({ list: [{ ...p, remind: { on: false, time: '07:00' } }] })); localStorage.removeItem(PRE + 'plan') } } catch { /* it stays where it is */ }
@@ -59,6 +68,10 @@ export function put<K extends keyof Shape>(k: K, v: Shape[K]) {
   try { localStorage.setItem(PRE + k, JSON.stringify(v)); failed = false } catch { failed = true }
   subs.forEach(f => f())
 }
+// what is really saved under a name, without the first values filled in: null when nothing is
+export function saved(k: keyof Shape): unknown { try { return JSON.parse(localStorage.getItem(PRE + k) || 'null') } catch { return null } }
+// a name taken away again, so its first values count (Reset Home)
+export function unsave(k: keyof Shape) { delete cache[k]; try { localStorage.removeItem(PRE + k) } catch { /* nothing kept */ } subs.forEach(f => f()) }
 export const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const saveFailed = () => failed
 export function useStore<K extends keyof Shape>(k: K): Shape[K] {
@@ -87,3 +100,12 @@ type LibraryShape = { shelf: { places: Record<string, Spot>; list: boolean; titl
 export function small(k: string, v?: string): string | null { try { if (v !== undefined) localStorage.setItem(PRE + k, v); return localStorage.getItem(PRE + k) } catch { return v ?? null } }
 // Memorize: the verses, in the same shape as the live app's own list, and how they are played
 type MemShape = { mem: { list: MemVerse[] }; memset: MemOpts }
+// Home: the widgets in Explore, in the live app's own shape (its verbo-widgets), and the verse of the day's background (verbo-votdbg:
+// s:scene, c:colour or p:picture id) with the person's own pictures (verbo-votdpics; each picture itself is in the files store of vnext-lib)
+export type Widget = { id: string; size: 's' | 'w' }
+export type VotdPic = { id: string; w: number; h: number; x: number; y: number; sh: number; th: string }
+// Edit Home, in the live app's own shape (its verbo-home): the order of Home's parts, the parts switched off, and the cards of Today
+export type HomeCfg = { order: string[]; off: Record<string, 1>; today: string[]; v?: number }
+// the share designer's last choices (the live app's verbo-share): background, shape, colour of the words, the Verbo mark
+export type ShareCfg = { bg: string; shape: '1:1' | '4:5' | '9:16'; txt: 'auto' | 'light' | 'dark'; mark: boolean }
+type HomeShape = { widgets: { list: Widget[] }; votd: { bg: string; pics: VotdPic[] }; home: HomeCfg; share: ShareCfg }

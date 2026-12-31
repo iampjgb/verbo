@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         g.mouse.move(200, 400); g.mouse.wheel(0, 60); g.wait_for_timeout(700); turned(g); assert g.evaluate(RANGE) == seen[-2]
         # a small pull falls back
         swipe(g, 60, 250, wait=False); swipe_at = g.evaluate("!!document.querySelector('[data-leaf]')"); assert swipe_at, 'the page follows the finger'; g.mouse.move(81, 480, steps=12); g.wait_for_timeout(200); g.mouse.move(80, 480); g.mouse.up(); g.wait_for_timeout(60); turned(g); assert g.evaluate(RANGE) == seen[-2], g.evaluate(RANGE); g.wait_for_timeout(450)
-        assert g.locator('[aria-label="Highlight gold"]').count() == 0, 'a swipe picks no verse'; print('ok pages', seen)
+        assert g.locator('[aria-label="Highlight Gold"]').count() == 0, 'a swipe picks no verse'; print('ok pages', seen)
         # --- the ends of the Bible
         jump(g, 'gen 1'); key(g, 'ArrowLeft'); assert g.evaluate(HEAD) == 'Genesis 1' and g.evaluate(RANGE).startswith('1 '); jump(g, 'rev 22:21'); key(g, 'ArrowRight'); assert g.evaluate(HEAD) == 'Revelation 22' and g.evaluate(RANGE).endswith('21'); print('ok ends')
         # --- a jump opens the page with the verse and marks it, and it stays there after a reload, another size, and in the other layout
@@ -101,7 +101,7 @@ with sync_playwright() as pw:
             if not q: key(g, 'ArrowRight'); q = g.evaluate(RECT, n)
             if q[-1][3] < 560 and n % 5: continue
             g.mouse.click(q[0][0] + 12, (q[0][1] + q[0][3]) / 2); g.wait_for_timeout(420); bar = g.locator('[role="toolbar"]').bounding_box(); q = g.evaluate(RECT, n); lo = min(x[1] for x in q); assert max(x[3] for x in q) <= bar['y'] + 1 or lo <= 67, (n, q, bar); assert lo >= 60, (n, q) # a verse from the foot of one column to the head of the next can't be shown whole: v3 too keeps its end in sight
-            was = g.evaluate(RANGE); g.keyboard.press('ArrowRight'); g.wait_for_timeout(100); assert g.evaluate(RANGE) == was; g.locator('[role="toolbar"] [aria-label="Close"]').click(); g.wait_for_timeout(320); assert g.evaluate("getComputedStyle(document.querySelector('[data-columns]')).translate") in ('none', '0px')
+            was = g.evaluate(RANGE); g.keyboard.press('ArrowRight'); g.wait_for_timeout(100); assert g.evaluate(RANGE) == was; g.locator('[role="toolbar"] [aria-label="Close verse tools"]').click(); g.wait_for_timeout(320); assert g.evaluate("getComputedStyle(document.querySelector('[data-columns]')).translate") in ('none', '0px')
         print('ok picked verse'); assert g.evaluate("document.querySelector('[data-reader]').scrollLeft") == 0; c.close()
         # --- the same names as v3, and the same "Also in" lines; a tap on either does its work and picks no verse. No pictures, letters, "Parallels:" line or row about the book
         for name, bk, ch, ver in (('Genesis', 0, 4, 'BSB'), ('Matthew', 39, 14, 'BSB'), ('Matthew', 39, 1, 'ASD')):

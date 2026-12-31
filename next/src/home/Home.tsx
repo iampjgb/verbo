@@ -1,49 +1,62 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import type { Go } from '../App'
 import { BOOKS, quote, readRef, textFile, type Text } from '../lib/bible'
-import { V3, useData } from '../lib/data'
+import { useData } from '../lib/data'
 import { useStore } from '../lib/store'
-import { dateLine, greeting, personOfDay, planNow, verseOfDay, wordOfDay } from '../lib/today'
+import { dateLine, greeting, planNow } from '../lib/today'
 import { MenuButton } from '../menu/Button'
 import { Safe } from '../read/safe'
 import { Icon } from '../ui/Icon'
 import { peek } from '../lib/nav'
-import { copy, share } from '../ui/toast'
+import { copy } from '../ui/toast'
 import { Title } from './bits'
 import { Continue } from './Continue'
 import { New } from './New'
 import { useSome } from './some'
 import { Start, TodayRows } from './Today'
+import { Explore, WidgetSheets } from './widgets/Tiles'
+import { at, on, useHome } from './layout'
+import { openShare } from '../share/open'
+import { votdAt, whenLabel } from './widgets/defs'
+import { WIcon } from './widgets/icons'
+import { useTile } from './votd/tile'
+import { VotdSheets } from './votd/More'
+import { TabsSq } from '../tabs/Square'
+import { WIcon as GridIcon } from './widgets/icons'
+
+// Recent and In this chapter need files that nobody waits for: they come once the first page is up
+const EditHome = lazy(() => import('./EditHome')), Recent = lazy(() => import('./Recent')), InChapter = lazy(() => import('./InChapter'))
 
 export function Home({ go, read, write, about }: { go: Go; read: () => void; write: () => void; about: () => void }) {
+  const H = useHome(), [edit, setEdit] = useState(false), o = (k: Parameters<typeof at>[1]): CSSProperties => ({ order: at(H, k) })
+  const [late, setLate] = useState(false), some = useSome(); useEffect(() => { const t = setTimeout(() => setLate(true), 400); return () => clearTimeout(t) }, [])
   return (
     <>
     <div className="absolute inset-0 overflow-y-auto">
       <div className="mx-auto flex max-w-135 flex-col gap-[16px] px-[20px] pt-[calc(6px+env(safe-area-inset-top))] pb-[84px] lg:max-w-260">
         <header>
-          <div className="-mx-2.5 flex items-center justify-between"><MenuButton /><button type="button" onClick={about} className="min-h-11 rounded-full px-1"><span className="rounded-full border border-control px-3 py-1.5 text-[.8125rem] font-semibold">Trial</span></button></div>
+          <div className="-mx-2.5 flex items-center justify-between"><MenuButton /><span className="flex items-center"><button type="button" onClick={about} className="min-h-11 rounded-full px-1"><span className="rounded-full border border-control px-3 py-1.5 text-[.8125rem] font-semibold">Trial</span></button><TabsSq /></span></div>
           <p className="mb-[4px] text-[.84375rem] leading-[normal] font-semibold text-muted">{dateLine()}</p>
           <h1 className="font-serif text-[calc(23px*var(--tb))] leading-[1.2] font-semibold [overflow-wrap:anywhere]">{greeting()}<Name /></h1>
           <Life go={go} />
         </header>
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-          <div className="flex flex-col gap-4"><Continue read={read} go={go} /><Start /><Today write={write} /></div>
-          <div className="flex flex-col gap-4">
-            <Explore />
-            <Later />
-          </div>
+        {/* the parts in the order chosen in Edit Home; on a wide screen Explore stands at the side */}
+        <div className="flex flex-col gap-4 lg:grid lg:grid-flow-dense lg:grid-cols-2 lg:items-start lg:gap-6">
+          {on(H, 'cont') && <div className="lg:col-start-1" style={o('cont')}><Continue read={read} go={go} /></div>}
+          <div className="empty:hidden lg:col-start-1" style={{ order: on(H, 'cont') ? at(H, 'cont') : 0 }}><Start /></div>
+          {on(H, 'today') && <div className="lg:col-start-1" style={o('today')}><Today go={go} write={write} picks={H.today} /></div>}
+          {on(H, 'widgets') && <div className="empty:hidden lg:col-start-2 lg:row-span-6 lg:row-start-1" style={o('widgets')}><Explore go={go} /></div>}
+          {late && on(H, 'recent') && some && <div className="lg:col-start-1" style={o('recent')}><Safe quiet><Suspense><Recent dev={on(H, 'today') && H.today.includes('dev')} /></Suspense></Safe></div>}
+          {late && on(H, 'chap') && <div className="empty:hidden lg:col-start-1" style={o('chap')}><Safe quiet><Suspense><InChapter /></Suspense></Safe></div>}
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 self-center justify-self-center rounded-full bg-chip px-[18px] text-[.8125rem] font-semibold text-ink lg:col-span-2" style={{ order: 99 }} onClick={() => setEdit(true)}><GridIcon n="grid" size={18} />Edit Home</button>
         </div>
       </div>
+      <WidgetSheets />
+      {edit && <Suspense><EditHome close={() => setEdit(false)} /></Suspense>}
     </div>
     <New />
     </>
   )
-}
-// Recent and In this chapter need files that nobody waits for: they come once the first page is up
-const Recent = lazy(() => import('./Recent')), InChapter = lazy(() => import('./InChapter'))
-function Later() {
-  const [on, set] = useState(false), some = useSome(); useEffect(() => { const t = setTimeout(() => set(true), 400); return () => clearTimeout(t) }, [])
-  return on ? <Safe quiet><Suspense>{some && <Recent />}<InChapter /></Suspense></Safe> : null
 }
 
 // from Your details in the menu: the name after the greeting, and the life verse under it
@@ -54,49 +67,37 @@ function Life({ go }: { go: Go }) {
   const x = t?.[r.c]?.[r.v - 1]
   return <button type="button" className="mt-2 min-h-11 rounded-xl bg-chip px-3 py-2 font-serif text-[.875rem] leading-[1.45] text-ink2" onClick={() => go({ b: r.b, c: r.c, v: r.v || 1 }, true)}>{x ? quote(x) + ' ' : ''}{BOOKS[r.b][0]} {r.c}:{r.v}</button>
 }
-function Today({ write }: { write: () => void }) {
-  const V = verseOfDay(), t = useData<Text>(textFile('BSB', V.b))?.[V.c]?.[V.v - 1], P = planNow(useStore('plans').list)
-  const full = t ? `${quote(t)}\n${V.ref} (BSB)` : ''
+// the cards chosen in Edit Home, in its order; the plan only while one is going, as in the live app
+function Today({ go, write, picks }: { go: Go; write: () => void; picks: string[] }) {
+  const P = planNow(useStore('plans').list)
+  const some = picks.some(k => k !== 'votd'), rows = some && <TodayRows write={write} picks={picks} />
+  if (!picks.includes('votd') && !some) return null
   return (
     <section className="flex flex-col gap-2">
       <Title more={P && <span className="text-[max(11px,.75rem)] text-muted">{P.def.name} · day {P.i + 1}</span>}>Today</Title>
-      <div className="pic relative isolate flex flex-col gap-1 overflow-hidden rounded-2xl bg-sea pt-3 pr-3 pb-2 pl-4 text-white shadow-1">
-        <svg viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full"><defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#7CC4D4" /><stop offset="1" stopColor="#12344A" /></linearGradient></defs><path d="M0 0h120v120H0z" fill="url(#sea)" /><path d="M0 70Q15 64 30 70T60 70 90 70 120 70V120H0Z" fill="#1d5a74" opacity=".8" /><path d="M0 90Q15 84 30 90T60 90 90 90 120 90V120H0Z" fill="#0f3a52" /><path d="M0 0h120v120H0z" opacity=".6" /></svg>
-        <p className="text-[max(11px,.75rem)] leading-[normal] font-semibold">Verse of the day</p>
-        <button type="button" className="mt-[2px] min-h-11 font-serif text-[.875rem] leading-[1.45]" onClick={() => peek({ kind: 'verse', b: V.b, c: V.c, v: V.v })}>{t ? quote(t) : '…'}</button>
-        <div className="flex min-h-11 items-center justify-between text-[.8125rem] font-semibold"><span>{V.ref}</span><span className="flex"><button type="button" className="icb" aria-label="Copy the verse" disabled={!t} onClick={() => copy(full)}><Icon n="copy" size={18} /></button><button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => share(full)}><Icon n="share" size={18} /></button></span></div>
-      </div>
-      <TodayRows write={write} />
+      {picks.includes('votd') && <VotdCard go={go} />}
+      {rows}
     </section>
   )
 }
 
-const HILLS = <><circle cx="20" cy="42" r="10" fill="#fff" opacity=".55" /></>
-function Explore() {
-  const p = personOfDay(), w = wordOfDay()
+// the verse of the day on the background the person chose (scene, colour or their own picture), with Copy, Share and More
+function VotdCard({ go }: { go: Go }) {
+  const [off, setOff] = useState(0), [sheet, setSheet] = useState(false), V = votdAt(off), t = useData<Text>(textFile('BSB', V.b))?.[V.c]?.[V.v - 1]
+  const { bg } = useStore('votd'), T = useTile(bg), full = t ? `${quote(t)}\n${V.ref} (BSB)` : '', open = () => go({ b: V.b, c: V.c, v: V.v }, true) // from its menu; a tap on the verse opens the drawer
+  const shareIt = (shape?: '9:16') => openShare({ ref: V.ref, text: t ?? '', b: V.b, c: V.c, v1: V.v, ver: 'BSB', bg, shape })
   return (
-    <section className="flex flex-col gap-2">
-      <Title>Explore</Title>
-      <Feature kind="Person of the day" title={p.name} text={p.who} foot={`${p.count} verses`} onClick={() => peek({ kind: 'person', id: p.id })} sky="linear-gradient(160deg,#4f7fae,#b9d0dd)" hills={['#6f9677', '#33573f']}
-        mark={p.face ? <img src={V3 + p.face} alt="" className="h-19 w-19 rounded-full object-cover shadow-[0_0_0_3px_var(--surface)]" /> : <b className="flex h-19 w-19 items-center justify-center rounded-full bg-surface font-serif text-[1.75rem]">{p.name[0]}</b>} />
-      <Feature kind="Word of the day" title={`${w.say} · ${w.means}`} text={w.text} foot={w.lang} onClick={() => peek({ kind: 'word', id: w.id })} sky="linear-gradient(160deg,#6d4f8f,#e3c9d6)" hills={['#a9788f', '#5d3550']}
-        mark={<b lang={w.lang === 'Hebrew' ? 'he' : 'el'} className="flex h-14.5 min-w-14.5 items-center justify-center rounded-full bg-paper px-1.5 font-serif text-[1.0625rem] text-paper-ink shadow-2">{w.word}</b>} />
-    </section>
-  )
-}
-function Feature({ kind, title, text, foot, mark, sky, hills, onClick }: { kind: string; title: string; text: string; foot: string; mark: React.ReactNode; sky: string; hills: [string, string] | string[]; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="card flex w-full overflow-hidden">
-      <span aria-hidden="true" className="pic relative flex min-h-41 w-24 flex-none items-center justify-center self-stretch" style={{ background: sky }}>
-        <svg viewBox="0 0 104 180" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">{HILLS}<path fill={hills[0]} d="M0 130Q30 100 62 128T104 112V180H0Z" /><path fill={hills[1]} d="M0 152Q40 128 70 152T104 148V180H0Z" /></svg>
-        <span className="relative">{mark}</span>
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-[3px] px-3.5 pt-3 pb-2">
-        <span className="text-[.8125rem] font-semibold text-primary">{kind}</span>
-        <span className="flex items-center gap-2 font-serif text-[1.125rem] leading-tight font-bold"><span className="min-w-0 flex-1">{title}</span><Icon n="next" size={18} w={2} /></span>
-        <span className="line-clamp-3 text-[.8125rem] leading-[1.45] text-ink2">{text}</span>
-        <span className="mt-auto flex min-h-9 items-center text-[.8125rem] font-semibold text-primary">{foot}</span>
-      </span>
-    </button>
+    <>
+      <div data-votd className={`pic relative isolate flex flex-col gap-1 overflow-hidden rounded-2xl bg-sea bg-cover pt-3 pr-3 pb-2 pl-4 shadow-1 ${T.light ? 'bg-paper text-paper-ink' : 'text-white'}`} style={{ backgroundImage: T.url ? T.overlay + `url(${T.url})` : undefined, backgroundPosition: T.pos }}>
+        <p className="text-[max(11px,.75rem)] leading-[normal] font-semibold">Verse of the day{off > 0 ? ` · ${whenLabel(off, V.day)}` : ''}</p>
+        <button type="button" className="mt-[2px] min-h-11 font-serif text-[.875rem] leading-[1.45]" onClick={() => peek({ kind: 'verse', b: V.b, c: V.c, v: V.v })}>{t ? quote(t) : '…'}</button>
+        <div className="flex min-h-11 items-center justify-between text-[.8125rem] font-semibold"><span>{V.ref}</span><span className="flex">
+          <button type="button" className="icb" aria-label="Copy the verse" disabled={!t} onClick={() => copy(full, 'Copied ' + V.ref)}><Icon n="copy" size={18} /></button>
+          <button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => shareIt()}><Icon n="share" size={18} /></button>
+          <button type="button" className="icb" aria-label="More for the verse of the day" onClick={() => setSheet(true)}><WIcon n="more" size={18} /></button>
+        </span></div>
+      </div>
+      {sheet && <VotdSheets start="more" v={{ ref: V.ref, text: t ?? '', quote: t ? quote(t) : '…', open, lock: () => shareIt('9:16') }} off={off} setOff={setOff} close={() => setSheet(false)} />}
+    </>
   )
 }

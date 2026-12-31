@@ -288,8 +288,8 @@ with sync_playwright() as pw:
             if th == 'eink':
                 for name, data, want in (('a.json', '{"app":"verbo","kind":"backup-locked","v":1}', 'is locked'), ('b.json', 'hello', 'isn’t a Verbo backup'), ('c.zip', 'PK\x03\x04 broken', 'is damaged')): (tmp / name).write_text(data); bring(h, tmp / name, re.compile(want))
                 assert len(rows(h)) == n
-                h.get_by_role('button', name='Read', exact=True).click(); h.wait_for_selector('.verse'); h.wait_for_timeout(4000); h.locator('[data-go="997-4"].t').click(); h.get_by_role('button', name='Write a note').click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); h.keyboard.type('Light'); h.get_by_text('Saved', exact=True).wait_for(); assert any(r['n']['ref'] == 'John 1:4' and r['n']['kind'] == 'verse' for r in rows(h).values())
-                h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('.verse')
+                h.get_by_role('button', name='Read', exact=True).click(); h.wait_for_selector('.verse'); h.wait_for_timeout(4000); h.locator('[data-go="997-4"].t').click(); h.get_by_role('toolbar').get_by_role('button', name='Note', exact=True).click(); h.get_by_label('Your note').fill('Light'); h.get_by_text('Saved', exact=True).wait_for(); assert any(r['n']['ref'] == 'John 1:4' and r['n']['kind'] == 'verse' for r in rows(h).values())
+                h.get_by_role('button', name='Full note').click(); h.wait_for_selector('.ned'); assert 'Light' in h.locator('.ned').inner_text(); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('.verse')
             t.close()
     if PART in ('', '2'): two(b)
     if PART in ('', '3'): three(b)

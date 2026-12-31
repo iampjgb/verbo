@@ -1,5 +1,6 @@
 """Home, the first page of the Library and the round New button beside v3: pictures side by side, and what each part does.  OUT=folder  ONLY=pictures|library|functions  VERBO_TEST_ENGINE=webkit"""
 import re
+import os; os.environ.setdefault('VERBO_TEST_ARGS', '--disable-lcd-text')
 from pair import *
 ONLY = os.environ.get('ONLY', '')
 def btn(g, n, exact=True): return g.get_by_role('button', name=n, exact=exact)

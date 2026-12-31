@@ -4,6 +4,7 @@ import { BOOKS, VERSIONS, bookName, joined, textFile, type Text } from '../lib/b
 import { useData } from '../lib/data'
 import { peek, push } from '../lib/nav'
 import { useStore } from '../lib/store'
+import { useAll, where } from '../margin/pins'
 import { isDev, load as readNotes, useNotes } from '../notes/db'
 import { Safe } from '../read/safe'
 import { Icon } from '../ui/Icon'
@@ -16,13 +17,14 @@ import * as hist from './recent'
 import { hebBook, readRefs, refLabel, type Ref } from './refs'
 import { num, yearOf } from './text'
 import type { Answer, Open, Scope, Sug } from './types'
+import { TabsSq } from '../tabs/Square'
 
 const BestMore = lazy(() => import('./BestMore'))
 type OpenIt = (o: Open, tag: string) => void
 type Menu = 'ver' | 'range' | 'sort' | null
 const TRY = [['jn 3:16', 'jn 3:16', 'Verse'], ['G26', 'G26', 'Strong’s'], ['“my shepherd”', '"my shepherd"', 'Exact words']]
 const PARTS = (lists.groups as [string, string, number, number][]).map(g => [g[0], g[0] === 'acts' ? 'History (Acts)' : g[0] === 'rev' ? 'Prophecy (Revelation)' : g[1], g[2], g[3]] as const)
-const SHOW: Partial<Record<Scope, number>> = { tl: 8, bible: 5, events: 3, notes: 3, hls: 3 }
+const SHOW: Partial<Record<Scope, number>> = { tl: 8, bible: 5, events: 3, notes: 3, hls: 3, marks: 3 }
 
 // a reference in the box is read here, at once
 function refOf(q: string, counts?: number[][]) {
@@ -35,11 +37,12 @@ function refOf(q: string, counts?: number[][]) {
 
 export default function Search({ go }: { go: Go }) {
   const [q, setQ] = useState(mem.q), [scope, setScope] = useState(mem.scope), [range, setRange] = useState(mem.range), [sort, setSort] = useState(mem.sort), [sv, setSv] = useState(mem.sv), [sug, setSug] = useState(false), [menu, setMenu] = useState<Menu>(null)
-  const { ver } = useStore('prefs'), place = useStore('place'), hl = useStore('hl'), { rows, failed } = useNotes(), { A, from, dead } = useSearch(), box = useRef<HTMLInputElement>(null), page = useRef<HTMLDivElement>(null), wait = useRef(0), held = useRef(0)
+  const { ver } = useStore('prefs'), place = useStore('place'), hl = useStore('hl'), marks = useStore('marks'), { rows, failed } = useNotes(), { A, from, dead } = useSearch(), box = useRef<HTMLInputElement>(null), page = useRef<HTMLDivElement>(null), wait = useRef(0), held = useRef(0)
   const counts = useData<number[][]>('conc/vmap.json'), R = useMemo(() => refOf(q, counts), [q, counts]), has = !!q.trim()
   Object.assign(mem, { q, scope, range, sort, sv })
 
-  useEffect(() => { mine((rows ?? []).filter(r => !r.gone).map(({ n }) => ({ id: n.id, title: n.title, ref: n.ref && n.ref !== 'No passage' ? n.ref : '', text: `${n.title || ''} ${n.body || ''} ${n.quote || ''}`, html: n.html?.includes('data-say="') ? n.html : '', dev: isDev(n) })), hl) }, [rows, hl])
+  const MB = useAll(true) // words typed in the Margin Bible are found too, under the notes
+  useEffect(() => { mine([...(rows ?? []).filter(r => !r.gone).map(({ n }) => ({ id: n.id, title: n.title, ref: n.ref && n.ref !== 'No passage' ? n.ref : '', text: `${n.title || ''} ${n.body || ''} ${n.quote || ''}`, html: n.html?.includes('data-say="') ? n.html : '', dev: isDev(n) })), ...(MB ? MB.sum.items(MB.L, b => bookName(b, ver)).filter(x => x.mb.tx).map(x => ({ id: x.id, title: x.title, ref: '', text: x.mb.tx, html: '', dev: false, mb: where(x.id, x.mb.top) })) : [])], hl, marks) }, [rows, hl, marks, MB, ver])
   useEffect(() => { ideas(place.b, place.c, ver) }, [place.b, place.c, ver])
   // typing waits for a short rest; everything else is asked at once
   const typed = useRef(q)
@@ -59,8 +62,9 @@ export default function Search({ go }: { go: Go }) {
   const reset = () => { setScope('all'); setRange('all'); setSort('best'); setSv(null); setSug(false); setMenu(null) }
   const search = useCallback((t: string) => { mem.top = 0; setQ(t); setScope('all'); setRange('all'); setSv(null); setSug(false) }, [])
   const open: OpenIt = useCallback((o, tag) => {
-    hist.keep(mem.q, tag, o); setSug(false); box.current?.blur()
-    if (o.at) peek(o.at); else if (o.go) go(o.go, true); else if (o.note) push('note-' + o.note)
+    hist.keep(mem.q, tag, o.at?.kind === 'verse' && o.at.walk ? { at: { ...o.at, walk: undefined } } : o); // the list itself is not kept
+    setSug(false); box.current?.blur()
+    if (o.at) peek(o.at); else if (o.go) go(o.go, true); else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
   }, [go])
   const to = useCallback((k: Scope) => { mem.top = 0; setScope(k); setSug(false); if (page.current) page.current.scrollTop = 0 }, [])
   const send = () => { hist.keep(q); setSug(false); box.current?.blur() }
@@ -75,14 +79,15 @@ export default function Search({ go }: { go: Go }) {
   return (
     <div className="absolute inset-0 flex flex-col bg-bg">
       <header className="z-10 flex-none pt-[env(safe-area-inset-top)]">
-        <form role="search" onSubmit={e => { e.preventDefault(); send() }} className="mx-auto max-w-182 px-4 pt-2.5 pb-2.5">
-          <div className="flex min-h-12 items-center gap-2.5 rounded-full bg-chip pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
+        <form role="search" onSubmit={e => { e.preventDefault(); send() }} className="mx-auto flex max-w-182 items-center gap-1 pt-2.5 pr-1.5 pb-2.5 pl-4">
+          <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-chip pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
             <span className="text-muted"><Icon n="search" size={20} /></span>
             <input ref={box} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label="Search" placeholder="Search verses, words, topics" value={q} onChange={e => type(e.target.value)} onKeyDown={down}
               onBlur={() => { clearTimeout(wait.current); wait.current = window.setTimeout(() => { if (Date.now() - held.current > 700 && !document.activeElement?.closest('#sr-sug')) setSug(false) }, 250) }}
               className="min-h-11 min-w-0 flex-1 bg-transparent text-[max(16px,1rem)] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" />
             {q && <button type="button" className="icb" aria-label="Clear search" onPointerDown={e => e.preventDefault()} onClick={() => { mem.top = 0; setQ(''); reset(); box.current?.focus() }}><Icon n="close" /></button>}
           </div>
+          <TabsSq />
         </form>
         <p role="status" className="sr-only">{status}</p>
         {chips && <Scopes A={S!} scope={scope} to={to} />}
@@ -119,7 +124,7 @@ function useSlow(on: boolean) {
 const Bad = ({ text, go = retry }: { text: string; go?: () => void }) => <div className="mx-4 flex items-center gap-3 rounded-xl bg-chip px-3.5 py-3 text-[.875rem] leading-snug text-ink2"><span className="flex-1">{text}</span><button type="button" className="btn border border-control bg-surface" onClick={go}>Try again</button></div>
 
 const Scopes = memo(function Scopes({ A, scope, to }: { A: Answer; scope: Scope; to: (k: Scope) => void }) {
-  const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls')
+  const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls' || g.k === 'marks')
   useEffect(() => { const b = bar.current, c = b?.querySelector<HTMLElement>('[aria-pressed=true]'); if (b && c) b.scrollTo({ left: c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [scope])
   return (
     <div ref={bar} role="group" aria-label="Search in" className="relative mx-auto flex max-w-182 gap-2 overflow-x-auto overflow-y-hidden px-4 pt-1 pb-2.5 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">
@@ -178,7 +183,7 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
           {g.note && <p className="mb-1.5 text-[.875rem] text-muted">{g.note}</p>}
           {l.map(r => g.k === 'topics'
             ? <button key={r.id} type="button" onClick={() => open(r, 'Topic')} className="flex min-h-13 w-full items-center gap-3 py-2"><Dot k={r.ic} /><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{r.name}</span><span className="block text-[.8125rem] text-muted">{r.sub}</span></span><span className="text-muted"><Icon n="next" size={18} /></span></button>
-            : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className={`hlc-${r.ic.slice(2)} mr-2 inline-block h-3 w-3 rounded-full border border-control`} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span></OpenRow>)}
+            : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full border border-control" style={{ background: `var(--hl-${r.ic.slice(2)})` }} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span>{r.say && <span className="text-[.8125rem] text-muted">{r.say}</span>}</OpenRow>)}
           {!all && (g.plus ? <p className="mt-1 text-[.8125rem] text-muted">There are more words like these. Type more letters to narrow it.</p> : g.n > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(g.n)}. Add a word to narrow it.</p>)}
         </Section>
       )
@@ -193,9 +198,9 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
 })
 
 function Bible({ A, n, all, max, more, sort, open, search, menu }: { A: Answer; n: string; all: boolean; max: number; more?: () => void; sort: string; open: OpenIt; search: (t: string) => void; menu: (m: Menu) => void }) {
-  const l = all ? A.verses.slice(0, max) : A.verses, nm = rangeName(A.range, A.sv)
-  const rows = l.map(v => (
-    <button key={`${v.b}.${v.c}.${v.v}`} type="button" onClick={() => open({ at: { kind: 'verse', b: v.b, c: v.c, v: v.v } }, v.ref.replace(/ · .*/, ''))} className="flex w-full flex-col gap-0.5 py-2.5">
+  const l = all ? A.verses.slice(0, max) : A.verses, nm = rangeName(A.range, A.sv), walk = A.walk.map(([b, c, v]) => ({ b, c, v })) // the arrows of the drawer go through the results
+  const rows = l.map((v, i) => (
+    <button key={`${v.b}.${v.c}.${v.v}`} type="button" onClick={() => open({ at: { kind: 'verse', b: v.b, c: v.c, v: v.v, ...(walk[i] ? { walk: { l: walk, i, kind: 'result', n: A.shown, ver: A.sv, terms: A.terms, whole: !!A.fixed } } : {}) } }, v.ref.replace(/ · .*/, ''))} className="flex w-full flex-col gap-0.5 py-2.5">
       <span className="text-[.84375rem] font-semibold text-ref">{v.ref}</span><span className="font-serif text-[.9375rem] leading-normal"><Marked seg={v.seg} /></span>
       {v.en && <span className="mt-1.5 rounded-[10px] bg-chip px-3 py-2 font-serif text-[.9375rem] leading-[1.45] text-ink2"><b className="block font-sans text-[max(11px,.71875rem)] font-bold">{v.enRef}</b><span className="line-clamp-2">{v.en}</span></span>}
     </button>
@@ -245,7 +250,7 @@ const Suggest = memo(function Suggest({ list, open, to, search, send, hold, up }
     <div id="sr-sug" role="group" aria-label="Suggestions" onPointerDown={hold} onKeyDown={keys} className="absolute inset-x-2.5 top-0.5 z-7 mx-auto max-h-[calc(100%-18px)] max-w-190 overflow-y-auto overscroll-contain rounded-[20px] bg-surface shadow-2">
       {list.map((g, i) => g.t === 'head' ? <div key={i} className="flex items-center gap-2 px-4 pt-3 pb-1"><Tile k={HEAD[g.k]} small /><span className="text-[.9375rem] font-bold">{g.name}</span><Count>{g.n}</Count></div>
         : g.t === 'chips' ? <div key={i} role="group" aria-label={g.label} className="flex flex-wrap items-center gap-1.5 px-4 pt-1.5 pb-2.5"><span className="w-full text-[.875rem] font-medium">{g.label}</span>{g.list.map(([w, n]) => <Chip key={w} go={() => search(w)}>{w} · {n}</Chip>)}</div>
-          : <button key={i} type="button" onClick={() => g.scope ? to(g.scope) : g.at || g.go || g.note ? open(g, g.verse ? g.sub.replace(/ · .*/, '') : g.go ? g.sub.replace(/^.* · /, '') : TAG[g.ic] ?? '') : send()} className={`flex min-h-15 w-full items-center gap-3 px-4 py-2 ${g.ic === 's' ? 'bg-chip' : ''}`}>
+          : <button key={i} type="button" onClick={() => g.scope ? to(g.scope) : g.at || g.go || g.note || g.mb ? open(g, g.verse ? g.sub.replace(/ · .*/, '') : g.go ? g.sub.replace(/^.* · /, '') : TAG[g.ic] ?? '') : send()} className={`flex min-h-15 w-full items-center gap-3 px-4 py-2 ${g.ic === 's' ? 'bg-chip' : ''}`}>
             <Dot k={g.ic} /><span className="min-w-0 flex-1"><span className={`block leading-snug ${g.verse ? 'line-clamp-2 font-serif' : 'font-medium'}`}><Bold seg={g.seg} /></span><span className={`block text-[.84375rem] ${g.ic === 's' ? 'text-ink2' : 'text-muted'}`}>{g.sub}</span></span></button>)}
     </div>
   )

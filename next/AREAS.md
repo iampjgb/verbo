@@ -4,7 +4,8 @@ One area, one owner, one folder. Only change files in your own folder, plus the 
 
 | Area | Folder | Test file |
 |---|---|---|
-| Study and small drawers | `src/study/` (`Peek.tsx` is the entry), and the Study button in `VerseBar` (`src/read/sheets.tsx`) | `tests/study.py` |
+| Study and small drawers | `src/study/` (`Peek.tsx` is the entry), and the Study button in `src/read/VerseBar.tsx` | `tests/study.py` |
+| The menu of a picked verse | `src/read/VerseBar.tsx`, `VerseTools.tsx` (colors, tags, quick note), `Share.tsx`, `marks.ts` (what is saved) | `tests/versebar.py` |
 | Search | `src/search/` | `tests/search.py` |
 | Library, book reader, commentaries, dictionaries | `src/library/` | `tests/library.py` |
 | Notes | `src/notes/` | `tests/notes.py` |
@@ -12,6 +13,7 @@ One area, one owner, one folder. Only change files in your own folder, plus the 
 | Bible audio and the player | `src/audio/` (`Player.tsx`, `Mini.tsx`) | `tests/audio.py` |
 | Memorize | `src/mem/` (`Memorize.tsx`) | `tests/mem.py` |
 | Your own books | `src/books/` (`Own.tsx`) | `tests/books.py` |
+| Home's widgets, Edit widgets, Add a widget, the verse of the day's background and pictures | `src/home/widgets/`, `src/home/votd/`, `src/home/carry.ts` | `tests/widgets.py` |
 | Shared: `App.tsx`, `lib/`, `ui/`, `read/Reader.tsx`, `styles.css` | the lead | `tests/trial.py` |
 
 ## Rules

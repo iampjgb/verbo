@@ -4,6 +4,7 @@ import { useStore } from '../lib/store'
 import { planToday } from '../lib/today'
 import { dueToday, useVerses } from '../mem/core'
 import { isDev, says, useLib, useNotes, when, type Note } from '../notes/db'
+import { allTags } from '../read/marks'
 import { soon } from '../ui/toast'
 import { LRow } from './Tiles'
 
@@ -19,11 +20,11 @@ const at = (n: Note) => n.updatedAt || n.date || n.createdAt || 0, open = (n: No
 export const studyHas = (q: string, w: string) => !q || `my study ${w}`.includes(q)
 export function MyStudy({ q, list }: { q: string; list: boolean }) {
   const { rows } = useNotes(), { folders } = useLib(), hl = Object.keys(useStore('hl')).length, l = useVerses(), due = dueToday(l).length, plans = useStore('plans').list
-  const all = (rows ?? []).filter(r => !r.gone).map(r => r.n), dv = all.filter(isDev), nt = all.length - dv.length, last = [...all].sort((a, b) => at(b) - at(a))[0], tags = new Set(all.flatMap(n => n.tags ?? [])).size, plan = plans.map(p => planToday(p)).find(p => p && !p.whole), drafts = dv.filter(n => !n.completedAt).length
+  const all = (rows ?? []).filter(r => !r.gone).map(r => r.n), dv = all.filter(isDev), nt = all.length - dv.length, last = [...all].sort((a, b) => at(b) - at(a))[0], marks = useStore('marks'), bms = Object.keys(marks.bm).length, tags = allTags(marks, rows).length, plan = plans.map(p => planToday(p)).find(p => p && !p.whole), drafts = dv.filter(n => !n.completedAt).length
   const has = (w: string) => studyHas(q, w), J = () => push('journal'), name = last?.title || 'Untitled'
   type T = { k: keyof typeof D; t: string; short?: string; words: string; c: string; s: string; go: () => void }
   const L: T[] = [
-    { k: 'hl', t: 'Highlights', words: 'highlights highlight marks colors colours', c: String(hl), s: hl ? hl.toLocaleString('en-US') : 'None yet', go: () => soon('The list of highlights') }, { k: 'bm', t: 'Bookmarks', words: 'bookmarks bookmark marks', c: '0', s: 'None yet', go: () => soon('Bookmarks') },
+    { k: 'hl', t: 'Highlights', words: 'highlights highlight marks colors colours', c: String(hl), s: hl ? hl.toLocaleString('en-US') : 'None yet', go: () => soon('The list of highlights') }, { k: 'bm', t: 'Bookmarks', words: 'bookmarks bookmark marks', c: String(bms), s: bms ? bms.toLocaleString('en-US') : 'None yet', go: () => soon('The list of bookmarks') },
     { k: 'tg', t: 'Tags', words: 'tags tag', c: String(tags), s: tags ? String(tags) : 'None yet', go: () => soon('The list of tags') }, { k: 'mm', t: 'Memory verses', short: 'Memory', words: 'memory verses memorize memorise by heart', c: l.length ? due ? `${due} due` : String(l.length) : 'Start', s: l.length ? n0(l.length, 'verse') + (due ? ` · ${due} to review today` : '') : 'None yet', go: () => push('memorize') },
     { k: 'pl', t: 'Reading plan', short: 'Plan', words: 'reading plan plans', c: plan ? `Day ${plan.i + 1}` : 'Start', s: plan ? `Day ${plan.i + 1} of ${plan.def.days.length}` : 'Start one', go: () => menu('plans') },
   ], see = L.filter(x => has(x.words)), dvOn = has('devotions devotion journal prayer'), ntOn = has('notes note folders folder')
