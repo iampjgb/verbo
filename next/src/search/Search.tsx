@@ -1,15 +1,15 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as PE, type ReactNode } from 'react'
 import type { Go } from '../App'
 import { BOOKS, VERSIONS, bookName, joined, textFile, type Text } from '../lib/bible'
 import { useData } from '../lib/data'
 import { peek, push } from '../lib/nav'
-import { useStore } from '../lib/store'
+import { get, put, useStore, type Recent } from '../lib/store'
 import { allRows, load as readNotes } from '../notes/db'
 import { Pic } from '../notes/Words'
 import { Safe } from '../read/safe'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
-import { copy } from '../ui/toast'
+import { copy, toast } from '../ui/toast'
 import { ask, forget, ideas, mem, retry, useSearch } from './client'
 import { useMine } from './mine'
 import lists from './lists.json'
@@ -258,14 +258,28 @@ const Suggest = memo(function Suggest({ list, open, to, search, send, hold, up }
   )
 })
 
+// a recent search swiped left is removed, with Undo; swiped right it is pinned, or unpinned (xRecSwipe in the live app)
+let swiped = 0
+function swipe(ev: PE, r: Recent) {
+  const el = ev.currentTarget as HTMLElement, x0 = ev.clientX, y0 = ev.clientY; let dx = 0, on = false
+  const mv = (e: PointerEvent) => { dx = e.clientX - x0; if (!on && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - y0)) on = true; if (on) el.style.transform = `translateX(${Math.max(-120, Math.min(120, dx))}px)` }
+  const up = () => {
+    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
+    el.style.transition = 'transform .18s'; el.style.transform = ''; setTimeout(() => { el.style.transition = '' }, 200)
+    if (!on) return; swiped = Date.now()
+    if (dx < -70) { const was = get('search'); hist.drop(r.q); toast(`Removed “${r.q}”`, { label: 'Undo', go: () => put('search', was) }) }
+    else if (dx > 70) { hist.pin(r); toast(r.pin ? 'Unpinned' : 'Pinned to the top') }
+  }
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up)
+}
 const Empty = memo(function Empty({ from, at, search, open }: { from: string[]; at: string; search: (t: string) => void; open: OpenIt }) {
   const { list } = useStore('search'), [edit, setEdit] = useState(false), [every, setEvery] = useState(false), l = hist.shown(list), some = every || edit ? l : l.slice(0, 4)
   const row = 'flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-[5px] -my-[5px] [scrollbar-width:none]', h = 'px-5 text-[.875rem] leading-[normal] font-semibold text-muted'
   return <>
     {!!l.length && <section aria-label="Recent searches">
       <div className="flex items-center justify-between px-5"><h2 className="text-[.875rem] font-semibold text-muted">Recent</h2><span className="flex gap-4">{edit && <button type="button" className="min-h-11 text-[.875rem] font-semibold text-primary" onClick={hist.clear}>Clear all</button>}<button type="button" className="min-h-11 text-[.875rem] font-semibold text-primary" onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Edit'}</button></span></div>
-      {some.map(r => <div key={r.q} className="flex items-center pr-2 pl-5">
-        <button type="button" onClick={() => { if (r.o) { mem.q = r.q; open(r.o, r.t ?? ''); mem.q = '' } else search(r.q) }} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-[.96875rem]">
+      {some.map(r => <div key={r.q} className="flex items-center bg-bg pr-2 pl-5" onPointerDown={e => { if (!edit) swipe(e, r) }}>
+        <button type="button" onClick={() => { if (Date.now() - swiped < 400) return; if (r.o) { mem.q = r.q; open(r.o, r.t ?? ''); mem.q = '' } else search(r.q) }} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-[.96875rem]">
           <span className="text-muted"><Ic k="d" size={18} /></span><span className="min-w-0 flex-1 truncate">{r.q}</span>{r.t && <span className="max-w-[42%] flex-none truncate text-[.8125rem] text-muted">{r.t}</span>}{r.pin && !edit && <span className="text-muted"><Ic k="pin" size={16} /><span className="sr-only">Pinned</span></span>}</button>
         {edit && <><button type="button" className={`icb ${r.pin ? 'text-primary' : 'text-muted'}`} aria-label={`${r.pin ? 'Unpin' : 'Pin'} ${r.q}`} onClick={() => hist.pin(r)}><Ic k="pin" /></button><button type="button" className="icb" aria-label={`Remove ${r.q}`} onClick={() => hist.drop(r.q)}><Icon n="close" size={20} /></button></>}
       </div>)}

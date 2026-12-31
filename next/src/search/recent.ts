@@ -14,7 +14,7 @@ export const drop = (q: string) => save(get('search').list.filter(x => x.q !== q
 export const clear = () => save(get('search').list.filter(x => x.pin))
 export function pin(r: Recent) {
   const rest = get('search').list.filter(x => x.q !== r.q), { pin: was, ...x } = r, pins = rest.filter(x => x.pin), others = rest.filter(x => !x.pin)
-  save(was ? [...pins, x, ...others] : [{ ...x, pin: true as const }, ...pins, ...others].slice(0, 36))
+  save(was ? [...pins, x, ...others] : [{ ...x, pin: true as const }, ...pins.slice(0, 5), ...others].slice(0, 36)) // six pins at most, as in the live app
 }
 // pinned ones first; searches that opened the same thing show once
 export function shown(list: Recent[]): Recent[] {
