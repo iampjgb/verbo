@@ -9,9 +9,11 @@ import type { Anchor, Jump } from './endless'
 import type { PaneProps, Sel } from './pane'
 import { DisplaySheet, LayoutSheet, LinksSheet, PassageSheet, VersionSheet } from './sheets'
 import { VerseBar } from './VerseBar'
+import { PinHost } from '../margin/Pin'
 import { Safe } from './safe'
 import Single from './Single'
 import { useView } from './view'
+import { TabsSq } from '../tabs/Square'
 
 const Compare = lazy(() => import('./Compare')), Split = lazy(() => import('./Split')), Columns = lazy(() => import('./Columns'))
 
@@ -26,12 +28,13 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
   return (
     <div className="absolute inset-0 overflow-hidden">
       <h1 className="sr-only">Read the Bible</h1>
-      {/* the letters of the bar grow with the app's text, but only to 112%. The live app has the square of the tabs as the last item; tabs aren't in the trial yet */}
+      {/* the letters of the bar grow with the app's text, but only to 112%. the square of the tabs is the last item, as in the live app */}
       <div data-bars={bars ? 'on' : 'off'} className={`@container absolute inset-x-0 top-0 z-6 flex items-center gap-[2px] bg-bg px-[6px] pt-[calc(6px+env(safe-area-inset-top))] pb-[6px] leading-[normal] shadow-[0_1px_0_color-mix(in_srgb,var(--ink)_11%,transparent)] transition-transform duration-240 ease-[ease] [@media(min-width:640px)_and_(min-height:760px)]:px-[12px] [@media(min-width:1000px)_and_(min-height:560px)]:px-[12px] ${bars ? '' : '-translate-y-full'}`}>
         <button type="button" aria-label={`${bookName(b, prefs.ver)} ${c}, go to a chapter`} onClick={() => setSheet('passage')} className="flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-[22px] bg-chip px-[12px] active:opacity-70 [@media(min-width:640px)_and_(min-height:760px)]:mx-auto [@media(min-width:640px)_and_(min-height:760px)]:flex-[0_1_300px] [@media(min-width:1000px)_and_(min-height:560px)]:mx-auto [@media(min-width:1000px)_and_(min-height:560px)]:flex-[0_1_300px]"><span className="flex min-w-0 items-baseline gap-[5px] font-serif text-[min(1rem,17.92px)] font-semibold whitespace-nowrap"><span className="min-w-0 truncate">{bookName(b, prefs.ver)}</span>{' '}<span className="flex-none">{c}</span></span></button>
         <button type="button" aria-label={`${prefs.ver}, change Bible version`} onClick={() => setSheet('version')} className="relative mx-[2px] flex h-[40px] flex-none items-center rounded-[20px] border border-line bg-surface px-[11px] text-[min(.8125rem,14.56px)] font-bold whitespace-nowrap after:absolute after:-inset-y-[3px] after:inset-x-0 after:content-[''] active:opacity-70 @max-[345px]:mx-0 @max-[345px]:px-[9px]">{prefs.ver}</button>
         <Listen at={cur} top={mark} />
         <button type="button" className="icb active:opacity-70" aria-label="Reading options" aria-expanded={sheet === 'options'} onClick={() => { setSel(null); setSheet('options') }}><Icon n="options" /></button>
+        <TabsSq />
       </div>
       <Safe key={`${layout}${col2}`}><Suspense fallback={<p role="status" className="p-6 pt-20 text-muted">Opening…</p>}><Pane {...pane} /></Suspense></Safe>
       {sel && <VerseBar key={sel[0]} sel={sel} setSel={setSel} note={note} covered={setCovered} />}
@@ -39,6 +42,7 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
       {sheet === 'version' && <VersionSheet onClose={() => setSheet(null)} />}
       {sheet === 'options' && <LayoutSheet display={() => setSheet('display')} onClose={() => setSheet(null)} />}
       {sheet === 'display' && <DisplaySheet onClose={() => setSheet(null)} />}
+      <PinHost />
       {sheet && typeof sheet === 'object' && <LinksSheet at={sheet.at} v={sheet.v} go={go} onClose={() => setSheet(null)} />}
     </div>
   )

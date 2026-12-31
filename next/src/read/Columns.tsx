@@ -2,6 +2,8 @@ import { memo, Suspense, useCallback, useMemo, useRef } from 'react'
 import app from '../gen/app.json'
 import { BOOKS, CHAPTERS, LANG, RED, bookName, gap, label, refKey, textFile } from '../lib/bible'
 import { isBad, retry } from '../lib/data'
+import { Pin } from '../margin/Pin'
+import { usePins } from '../margin/pins'
 import { useStore } from '../lib/store'
 import { COLUMN_FONTS, columnText } from './ColumnOptions'
 import './columns.css'
@@ -18,9 +20,9 @@ const HEAD = 100, GAP = 20 // above and below the text together, and between the
 
 
 export default function Columns(p: PaneProps) {
-  const { ver, sp, nums, red, names } = useStore('prefs'), { fs, font, L } = columnText(useView(), sp), hl = useStore('hl'), range = useRef<HTMLSpanElement>(null)
+  const { ver, sp, nums, red, names, pen } = useStore('prefs'), here = useStore('place'), pins = usePins(here.b, here.c, pen), { fs, font, L } = columnText(useView(), sp), hl = useStore('hl'), range = useRef<HTMLSpanElement>(null)
   const { at, A, heads, extras, body, pane, sel, mark, said, lift } = usePager({
-    p, gap: GAP, art: false, look: `${fs} ${font}`,
+    p, gap: GAP, art: false, look: `${fs} ${font} ${[...pins].join(' ')}`, // the pencils move the words too
     high: useCallback((room: number) => Math.max(2, Math.floor((room - HEAD) / L)) * L, [L]),
     shown: useCallback((x: Shown | null) => { range.current!.textContent = !x?.from ? '' : x.from === x.to ? String(x.from) : `${x.from} to ${x.to}` }, []),
   })
@@ -43,7 +45,7 @@ export default function Columns(p: PaneProps) {
 }
 
 const Page = memo(function Page({ i, A, L, heads, extras, reds, sel, mark, said }: { i: number; A: string[]; L: number; heads: Record<number, Head>; extras: Extras['v']; reds: number[]; sel: number[] | null; mark: Mark | null; said: number }) {
-  const { b, c } = CHAPTERS[i], { ver, nums, theme } = useStore('prefs'), hl = useStore('hl'), { bm } = useStore('marks'), po = POETRY.includes(b)
+  const { b, c } = CHAPTERS[i], { ver, nums, theme, pen } = useStore('prefs'), hl = useStore('hl'), { bm } = useStore('marks'), po = POETRY.includes(b), pins = usePins(b, c, pen)
   const pal = app.hl[theme === 'dark' ? 'dark' : 'light'] as Record<string, string>
   return A.map((t, k) => {
     const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], { h: title, s: under } = heads[n] ?? {}, par = extras[n]?.par, quiet = !!h || said === n || on || reds.includes(n), opened = mark?.v === n && !on
@@ -59,6 +61,7 @@ const Page = memo(function Page({ i, A, L, heads, extras, reds, sel, mark, said 
           {nums && n > 1 && <span className="mr-[.18em] align-[.45em] font-sans text-[.6em] leading-[0] font-semibold text-muted">{label(ver, A, k)}</span>}<span data-words className={t ? '' : 'font-sans text-[.8em] text-muted'}>{t || gap(ver, A, k)}</span>
         </span>
         {bm[refKey(b, c, n)] && <Marked size={12} className="ml-[2px]" />}
+        {pins.has(n) && <Pin b={b} c={c} v={n} small />}
       </div>,
     ]
   })
