@@ -23,7 +23,7 @@ type OpenIt = (o: Open, tag: string) => void
 type Menu = 'ver' | 'range' | 'sort' | null
 const TRY = [['jn 3:16', 'jn 3:16', 'Verse'], ['G26', 'G26', 'Strong’s'], ['“my shepherd”', '"my shepherd"', 'Exact words']]
 const PARTS = (lists.groups as [string, string, number, number][]).map(g => [g[0], g[0] === 'acts' ? 'History (Acts)' : g[0] === 'rev' ? 'Prophecy (Revelation)' : g[1], g[2], g[3]] as const)
-const SHOW: Partial<Record<Scope, number>> = { tl: 8, bible: 5, events: 3, notes: 3, hls: 3 }
+const SHOW: Partial<Record<Scope, number>> = { tl: 8, bible: 5, events: 3, notes: 3, hls: 3, marks: 3 }
 
 // a reference in the box is read here, at once
 function refOf(q: string, counts?: number[][]) {
@@ -36,12 +36,12 @@ function refOf(q: string, counts?: number[][]) {
 
 export default function Search({ go }: { go: Go }) {
   const [q, setQ] = useState(mem.q), [scope, setScope] = useState(mem.scope), [range, setRange] = useState(mem.range), [sort, setSort] = useState(mem.sort), [sv, setSv] = useState(mem.sv), [sug, setSug] = useState(false), [menu, setMenu] = useState<Menu>(null)
-  const { ver } = useStore('prefs'), place = useStore('place'), hl = useStore('hl'), { rows, failed } = useNotes(), { A, from, dead } = useSearch(), box = useRef<HTMLInputElement>(null), page = useRef<HTMLDivElement>(null), wait = useRef(0), held = useRef(0)
+  const { ver } = useStore('prefs'), place = useStore('place'), hl = useStore('hl'), marks = useStore('marks'), { rows, failed } = useNotes(), { A, from, dead } = useSearch(), box = useRef<HTMLInputElement>(null), page = useRef<HTMLDivElement>(null), wait = useRef(0), held = useRef(0)
   const counts = useData<number[][]>('conc/vmap.json'), R = useMemo(() => refOf(q, counts), [q, counts]), has = !!q.trim()
   Object.assign(mem, { q, scope, range, sort, sv })
 
   const MB = useAll(true) // words typed in the Margin Bible are found too, under the notes
-  useEffect(() => { mine([...(rows ?? []).filter(r => !r.gone).map(({ n }) => ({ id: n.id, title: n.title, ref: n.ref && n.ref !== 'No passage' ? n.ref : '', text: `${n.title || ''} ${n.body || ''} ${n.quote || ''}`, html: n.html?.includes('data-say="') ? n.html : '', dev: isDev(n) })), ...(MB ? MB.sum.items(MB.L, b => bookName(b, ver)).filter(x => x.mb.tx).map(x => ({ id: x.id, title: x.title, ref: '', text: x.mb.tx, html: '', dev: false, mb: where(x.id, x.mb.top) })) : [])], hl) }, [rows, hl, MB, ver])
+  useEffect(() => { mine([...(rows ?? []).filter(r => !r.gone).map(({ n }) => ({ id: n.id, title: n.title, ref: n.ref && n.ref !== 'No passage' ? n.ref : '', text: `${n.title || ''} ${n.body || ''} ${n.quote || ''}`, html: n.html?.includes('data-say="') ? n.html : '', dev: isDev(n) })), ...(MB ? MB.sum.items(MB.L, b => bookName(b, ver)).filter(x => x.mb.tx).map(x => ({ id: x.id, title: x.title, ref: '', text: x.mb.tx, html: '', dev: false, mb: where(x.id, x.mb.top) })) : [])], hl, marks) }, [rows, hl, marks, MB, ver])
   useEffect(() => { ideas(place.b, place.c, ver) }, [place.b, place.c, ver])
   // typing waits for a short rest; everything else is asked at once
   const typed = useRef(q)
@@ -122,7 +122,7 @@ function useSlow(on: boolean) {
 const Bad = ({ text, go = retry }: { text: string; go?: () => void }) => <div className="mx-4 flex items-center gap-3 rounded-xl bg-chip px-3.5 py-3 text-[.875rem] leading-snug text-ink2"><span className="flex-1">{text}</span><button type="button" className="btn border border-control bg-surface" onClick={go}>Try again</button></div>
 
 const Scopes = memo(function Scopes({ A, scope, to }: { A: Answer; scope: Scope; to: (k: Scope) => void }) {
-  const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls')
+  const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls' || g.k === 'marks')
   useEffect(() => { const b = bar.current, c = b?.querySelector<HTMLElement>('[aria-pressed=true]'); if (b && c) b.scrollTo({ left: c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [scope])
   return (
     <div ref={bar} role="group" aria-label="Search in" className="relative mx-auto flex max-w-182 gap-2 overflow-x-auto overflow-y-hidden px-4 pt-1 pb-2.5 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">
@@ -182,7 +182,7 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
           {g.note && <p className="mb-1.5 text-[.875rem] text-muted">{g.note}</p>}
           {l.map(r => g.k === 'topics'
             ? <button key={r.id} type="button" onClick={() => open(r, 'Topic')} className="flex min-h-13 w-full items-center gap-3 py-2"><Dot k={r.ic} /><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{r.name}</span><span className="block text-[.8125rem] text-muted">{r.sub}</span></span><span className="text-muted"><Icon n="next" size={18} /></span></button>
-            : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className={`hlc-${r.ic.slice(2)} mr-2 inline-block h-3 w-3 rounded-full border border-control`} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span>{r.say && <span className="text-[.8125rem] text-muted">{r.say}</span>}{r.hw && r.note && <HwPic id={r.note} say={r.hw} />}</OpenRow>)}
+            : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full border border-control" style={{ background: `var(--hl-${r.ic.slice(2)})` }} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span>{r.say && <span className="text-[.8125rem] text-muted">{r.say}</span>}{r.hw && r.note && <HwPic id={r.note} say={r.hw} />}</OpenRow>)}
           {!all && (g.plus ? <p className="mt-1 text-[.8125rem] text-muted">There are more words like these. Type more letters to narrow it.</p> : g.n > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(g.n)}. Add a word to narrow it.</p>)}
         </Section>
       )

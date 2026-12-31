@@ -123,7 +123,7 @@ def pages(b):
         while f'v999-{n}' not in g.evaluate(ON): key(g, 'ArrowRight')
         R4 = "i => { const C = document.querySelector('[data-pages]').parentElement.getBoundingClientRect(); return [...document.querySelectorAll(`#${i} .t`)].flatMap(e => [...e.getClientRects()]).filter(q => q.right > C.left + 1 && q.left < C.right - 1).map(q => [q.left, q.top, q.right, q.bottom]); }"
         q = g.evaluate(R4, f'v999-{n}'); was = at(g); g.evaluate("i => document.querySelector(`#${i} .t`).click()", f'v999-{n}'); g.wait_for_timeout(420); y = g.locator('[role=toolbar]').bounding_box()['y']; q = g.evaluate(R4, f'v999-{n}'); assert max(x[3] for x in q) <= y + 1 and min(x[1] for x in q) >= 57, (n, q, y)
-        g.keyboard.press('ArrowRight'); g.wait_for_timeout(100); assert at(g) == was; g.locator('[role=toolbar] [aria-label=Close]').click(); g.wait_for_timeout(320)
+        g.keyboard.press('ArrowRight'); g.wait_for_timeout(100); assert at(g) == was; g.locator('[role=toolbar] [aria-label="Close verse tools"]').click(); g.wait_for_timeout(320)
     # another size of the window keeps the verse, and so does the phone on its side
     g.evaluate("() => { localStorage['vnext-place'] = '{\"b\":42,\"c\":3,\"v\":24}'; }"); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200)
     for size in ((844, 390), (390, 844), (1280, 800), (320, 640)): g.set_viewport_size({'width': size[0], 'height': size[1]}); g.wait_for_timeout(500); assert 'v999-24' in g.evaluate(ON), (size, g.evaluate(ON))

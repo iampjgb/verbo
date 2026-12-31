@@ -2,7 +2,7 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "trial-13-notebook",
+   "v": "trial-14-notebook",
    "date": "2026-12-31",
    "title": "Your notes as a notebook, and words for handwriting",
    "items": [
@@ -12,6 +12,21 @@
     "Add words to your handwriting or a drawing: tap More, then Words for handwriting. Search then finds it, with a picture of the writing",
     "I write with my left hand is in the Margin Bible's Page and margins: the writing tools turn around in notes and Drawing too",
     "Your notebook covers, papers and words come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
+   "v": "trial-13-verse-menu",
+   "date": "2026-12-31",
+   "title": "The menu of a verse, whole again",
+   "items": [
+    "Tap a verse and you get the same menu as in Verbo: bookmark, colors, Study, Note, Tags, Copy, Share and More",
+    "All 13 highlight colors. Give a color a name of your own, and choose which five show in the menu",
+    "Tags on verses, with or without a color",
+    "Note opens a quick note that is saved as you type. Full note opens the editor",
+    "Share a verse as a picture, with a scene, a color or your own photo behind it",
+    "More has Extend, Cross refs, Compare, Devotion and Memorize",
+    "Tap a second verse to pick every verse between the two",
+    "Search finds your bookmarks and tags, and backups keep them, to Verbo and back"
    ]
   },
   {

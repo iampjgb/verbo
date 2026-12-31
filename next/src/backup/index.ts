@@ -1,17 +1,18 @@
 import { add } from '../books/add'
 import { all as books, file as bookFile } from '../books/db'
 import { BOOKS } from '../lib/bible'
-import { get, put, saveFailed, small, type Disp, type Me, type Plan, type Prefs, type Remind, type Stx, type Theme } from '../lib/store'
+import { get, put, saveFailed, small, type Disp, type Me, type Plan, type Prefs, type Remind, type ShareSet, type Stx, type Theme } from '../lib/store'
 import type { Verse } from '../mem/core'
 import { allRows, bring, fids, file, load, readLib, step, type Note, type Row, type Stored } from '../notes/db'
 import { crc, gather, look, type Back, type Found } from '../notes/backup'
+import { adopt, INWARD, inward, outward } from '../read/marks'
 import { setView, view } from '../read/view'
 import { newId, readSeal, sealPart, sealText, type Seal } from './seal'
 import { check, FID, files as mbFiles, join, KEY, type Rec } from '../margin/core'
 import { bringIn, out as mbOut } from '../margin/db'
 
 // A whole backup: notes, highlights, settings, plans, memory verses, books and their files, in the live app's own shape. One saved here opens in the live app, and the other way round.
-// The Margin Bible comes into the trial's own store, with its pictures and files. What the trial has no place for yet (bookmarks, videos and so on)
+// The Margin Bible comes into the trial's own store, with its pictures and files. What the trial has no place for yet (bookmarks in books, videos and so on)
 // is kept aside when it comes in, and goes out again with every backup. Margin Bible chapters kept aside by an older trial go out joined with the ones here.
 type Json = Record<string, unknown>
 type Aside = { local: Record<string, string>; meta: Json; mb: Json; works: Json; files: string[] }
@@ -31,10 +32,10 @@ export class TooBig extends Error {}
 // ---------- out
 function settings(from: Aside): Record<string, string> {
   const o = { ...from.local }, p = get('prefs'), { b, c, v } = get('place'), more = parse(o[L('read')])
-  o[L('read')] = JSON.stringify({ ...(obj(more) ? more : {}), ...Object.fromEntries(Object.entries(SAME).map(([a, k]) => [a, p[k]])), ver: p.ver, hl: get('hl'), book: BOOKS[b][0], ch: c, v })
+  o[L('read')] = JSON.stringify({ ...(obj(more) ? more : {}), ...Object.fromEntries(Object.entries(SAME).map(([a, k]) => [a, p[k]])), ver: p.ver, hl: get('hl'), ...outward(), book: BOOKS[b][0], ch: c, v })
   o[L('theme')] = p.theme; const set = (n: string, x: unknown, has: boolean) => { if (has) o[L(n)] = JSON.stringify(x) }
   set('me', get('me'), !!Object.keys(get('me')).length); set('remind', get('remind'), !!get('remind').time); set('reading-plans', get('plans').list, !!get('plans').list.length); set('mem', get('mem').list, !!get('mem').list.length); set('days', get('days').list, !!get('days').list.length)
-  set('disp', { ...get('disp'), ts: p.ts }, true); set('stx', get('stx'), true); for (const k of SMALL) { const t = small(k); if (t !== null) o[L(k)] = t }
+  set('disp', { ...get('disp'), ts: p.ts }, true); set('share', get('share'), true); set('stx', get('stx'), true); for (const k of SMALL) { const t = small(k); if (t !== null) o[L(k)] = t }
   if (small('view') !== null) { const { col2: on, c2fs: fs, c2font: font, il, w } = view(); set('col2', { on, fs, font }, true); set('ilx', { t: il.tr, m: il.me, g: il.gr, side: il.side }, true); set('spx', Math.round(w * 1000) / 10, true) }
   return o
 }
@@ -57,7 +58,7 @@ const newer = (r: Row): Note => r.mv && r.mv > (r.n.updatedAt ?? 0) ? { ...r.n, 
 
 export type Saved = { file: File; at: string; what: string; locked: boolean; miss: string[]; note: string | null; ids: string[] }
 export async function save(busy: () => void): Promise<Saved> {
-  const seal: Seal | null = await readSeal(), at = new Date().toISOString(), X = await aside(), lib = await readLib(); await load()
+  const seal: Seal | null = await readSeal(), at = new Date().toISOString(), X = await aside(), lib = await readLib(); await load(); await adopt()
   const notes = allRows().filter(r => !r.gone).map(newer), trash = allRows().filter(r => r.gone).map(r => ({ ...r.n, deletedAt: r.gone })), own = await books(), miss: string[] = []
   // every file, with the words for it when it can't be read
   const want = new Map<string, [say: string, get: () => Promise<Stored | undefined>, note?: string]>()
@@ -127,6 +128,7 @@ export async function plan({ j }: Found): Promise<Plan2> {
   rows.push({ k: 'keep', t: `Notes only leaves ${lots ? 'these' : 'this'} out`, s: `You can add ${lots ? 'them' : 'it'} later from the same backup, so keep the file. Nothing on this phone is removed.` })
   return { rows, low, left, ask }
 }
+const shareOf = (o: Json): ShareSet => ({ bg: typeof o.bg === 'string' ? o.bg : 's:sea', shape: o.shape === '4:5' || o.shape === '9:16' ? o.shape : '1:1', txt: o.txt === 'light' || o.txt === 'dark' ? o.txt : 'auto', mark: o.mark !== false })
 const fresh = (k: string) => small(k) === null // nothing of this was saved here yet
 export async function restore(f: Found, light: boolean): Promise<{ title: string; rows: RowT[] }> {
   const x = await gather(f, true, light), j = f.j, m = (j.meta ?? {}) as Json, local = Object.fromEntries(Object.entries(obj(j.local) ? j.local : {}).filter((e): e is [string, string] => typeof e[1] === 'string')), left = words(count(j)), bad = [...x.lostN]
@@ -144,8 +146,8 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   const inNotes = new Set([...x.notes, ...x.bin].flatMap(n => fids(n.html))), more = [...x.files].filter(([id]) => !inNotes.has(id) && !mbIds.has(id) && !mine.some(b => b.id === id)), rest = shelf.filter(b => W[b.id as string])
   const merge = (a: unknown, b: unknown) => Array.isArray(a) && Array.isArray(b) ? [...a, ...b.filter(q => !a.some(z => obj(z) && obj(q) && z.id === q.id))] : a ?? b, keep: Aside = { local: { ...X.local }, meta: { ...X.meta }, mb: { ...X.mb }, works: { ...W, ...X.works }, files: [...new Set([...X.files, ...more.map(e => e[0])])] }
   for (const k of ['hls', 'bms', 'wnotes']) if (m[k] !== undefined) keep.meta[k] = merge(X.meta[k], m[k]); keep.meta.libUser = merge(X.meta.libUser ?? [], rest)
-  const OURS = new Set(['read', 'theme', 'me', 'remind', 'reading-plans', 'mem', 'days', 'disp', 'stx', 'folders', 'lastbackup', 'lastbackup-part', 'bkfiles', 'offready', ...SMALL].map(L)); for (const [k, v] of Object.entries(local)) if (!OURS.has(k)) keep.local[k] ??= v
-  const rd = parse(local[L('read')]), R = obj(rd) ? rd : {}, was = parse(X.local[L('read')]); const { hl: _h, book, ch, v, ver, ...extra } = R; for (const k of Object.keys(SAME)) delete extra[k]; keep.local[L('read')] = JSON.stringify({ ...extra, ...(obj(was) ? was : {}) })
+  const OURS = new Set(['read', 'theme', 'me', 'remind', 'reading-plans', 'mem', 'days', 'disp', 'stx', 'share', 'folders', 'lastbackup', 'lastbackup-part', 'bkfiles', 'offready', ...SMALL].map(L)); for (const [k, v] of Object.entries(local)) if (!OURS.has(k)) keep.local[k] ??= v
+  const rd = parse(local[L('read')]), R = obj(rd) ? rd : {}, was = parse(X.local[L('read')]); const { hl: _h, book, ch, v, ver, ...extra } = R; for (const k of [...Object.keys(SAME), ...INWARD]) delete extra[k]; keep.local[L('read')] = JSON.stringify({ ...extra, ...(obj(was) ? was : {}) })
   await step<void>('readwrite', t => { t.objectStore('meta').put(keep, 'aside'); for (const [id, b] of more) t.objectStore('files').put(b, id) })
   // its files first, where none is here under that name yet (a chapter that is already the same here still gets the file it was missing), then the chapters
   if (mbHas.size) await step<void>('readwrite', t => { const s = t.objectStore('files'); for (const [id, b] of mbHas) { const q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(b, id) } } })
@@ -155,7 +157,8 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   const pr = { ...get('prefs') } as Json, d0 = get('disp'); for (const [a, k] of Object.entries(SAME)) if (typeof R[a] === typeof pr[k] && pr[k] === DEF[k]) pr[k] = R[a]
   const th = local[L('theme')] as Theme; if (['eink', 'paper', 'white', 'dark'].includes(th) && (newPhone || pr.theme === 'eink')) pr.theme = th; if (typeof ver === 'string' && pr.ver === 'BSB') pr.ver = ver
   const D = parse(local[L('disp')]), D1 = obj(D) ? D as Partial<Disp> & { ts?: number } : null; if (D1 && fresh('disp')) { const { ts, ...y } = D1; set('disp', { ...d0, ...y }); if (ts && pr.ts === 1) pr.ts = ts }
-  set('prefs', pr as Prefs); set('hl', { ...x.hl, ...get('hl') })
+  set('prefs', pr as Prefs); set('hl', { ...x.hl, ...get('hl') }); if (!inward(R).ok) room = false
+  const sh = parse(local[L('share')]); if (obj(sh) && fresh('share')) set('share', shareOf(sh))
   const P = get('place'), bi = BOOKS.findIndex(b => b[0] === book); if (P.b === 42 && (P.c === 1 || P.c === 3) && bi >= 0 && +(ch as number) >= 1 && +(ch as number) <= BOOKS[bi][1]) set('place', { b: bi, c: +(ch as number), v: +(v as number) || 1 })
   const M = parse(local[L('me')]); if (obj(M) && !get('me').name && !get('me').verse) set('me', M as Me); const Z = parse(local[L('remind')]); if (obj(Z) && !get('remind').time) set('remind', Z as Remind)
   const S = parse(local[L('stx')]); if (obj(S) && fresh('stx')) set('stx', { ...get('stx'), ...S } as Stx); const G = parse(local[L('reading-plans')]); if (Array.isArray(G) && !get('plans').list.length) set('plans', { list: (G as Plan[]).filter(q => obj(q) && typeof q.id === 'string' && /^\d{4}-\d\d-\d\d$/.test(q.start) && obj(q.read)) })
