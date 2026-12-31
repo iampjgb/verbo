@@ -1,0 +1,3 @@
+chromium|python3 -u next/tests/stripes.py
+webkit|python3 -u next/tests/books.py
+webkit|python3 -u next/tests/tabs.py
