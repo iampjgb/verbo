@@ -1,7 +1,7 @@
 // Home's things from the live app, by bringing things over or from a backup, and back into a backup for the live app:
 // the widgets of Explore (verbo-widgets), the verse of the day's background (verbo-votdbg) and the person's own pictures (verbo-votdpics, each in the files store),
 // Edit Home's layout (verbo-home) and the share designer's choices (verbo-share)
-import { get, put, type ShareCfg, type VotdPic } from '../lib/store'
+import { get, put, saved, type ShareCfg, type VotdPic } from '../lib/store'
 import { cleanHome } from './layout'
 import { SHAPES, validShareBg } from '../share/draw'
 import { step, type Stored } from '../notes/db'
@@ -48,7 +48,7 @@ export function homeIn(x: { local: Record<string, string>; files: Map<string, St
   return out
 }
 const FIRST_SHARE: ShareCfg = { bg: 's:sea', shape: '1:1', txt: 'auto', mark: true }
-function rawHome(): unknown { try { return JSON.parse(localStorage.getItem('vnext-home') || 'null') } catch { return null } }
+const rawHome = (): Record<string, unknown> | null => { const r = saved('home'); return r && typeof r === 'object' ? r as Record<string, unknown> : null }
 // the live app's verbo-share as it reads it: an unknown background is the sea, an unknown shape square, an unknown colour Auto
 function shareCfg(v: unknown): ShareCfg | null {
   if (!v || typeof v !== 'object') return null
@@ -72,7 +72,7 @@ export function homeOut(): Record<string, string> {
   if (validBg(V.bg)) o['verbo-votdbg'] = V.bg
   if (V.pics?.length) o['verbo-votdpics'] = JSON.stringify(V.pics)
   const h = rawHome(); if (h) o['verbo-home'] = JSON.stringify({ ...cleanHome({ ...h, v: 3 }), v: 3 })
-  try { if (localStorage.getItem('vnext-share')) o['verbo-share'] = JSON.stringify(get('share')) } catch { /* not kept */ }
+  if (saved('share')) o['verbo-share'] = JSON.stringify(get('share'))
   return o
 }
 // the ids of the pictures behind the verse of the day, in the live app's own list (backup.ts reads and writes their files)

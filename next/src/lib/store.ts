@@ -62,6 +62,10 @@ export function put<K extends keyof Shape>(k: K, v: Shape[K]) {
   try { localStorage.setItem(PRE + k, JSON.stringify(v)); failed = false } catch { failed = true }
   subs.forEach(f => f())
 }
+// what is really saved under a name, without the first values filled in: null when nothing is
+export function saved(k: keyof Shape): unknown { try { return JSON.parse(localStorage.getItem(PRE + k) || 'null') } catch { return null } }
+// a name taken away again, so its first values count (Reset Home)
+export function unsave(k: keyof Shape) { delete cache[k]; try { localStorage.removeItem(PRE + k) } catch { /* nothing kept */ } subs.forEach(f => f()) }
 export const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const saveFailed = () => failed
 export function useStore<K extends keyof Shape>(k: K): Shape[K] {

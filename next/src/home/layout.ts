@@ -1,6 +1,6 @@
 // Edit Home: the order of Home's parts, the parts switched off, and the cards in Today, as the live app keeps them (app.js hmCfg, hmSave, hmMove).
 // Saved as vnext-home in the live app's own shape, so it goes into a backup as verbo-home and comes back from one.
-import { put, saveFailed, useStore, type HomeCfg } from '../lib/store'
+import { put, saved, saveFailed, unsave, useStore, type HomeCfg } from '../lib/store'
 import { toast } from '../ui/toast'
 import type { Kind } from './widgets/defs'
 import type { WIconName } from './widgets/icons'
@@ -42,15 +42,14 @@ export function cleanHome(c: unknown): HomeCfg {
   return { order, off, today }
 }
 
-// the raw saved value: the store fills in its first values, so read what is really there
-function raw(): unknown { try { return JSON.parse(localStorage.getItem('vnext-home') || 'null') } catch { return null } }
-export const home = (): HomeCfg => { const r = raw(); return r ? cleanHome({ ...r, v: 3 }) : cleanHome(null) }
+// what is really saved: the store fills in its first values, and the live app's reading of an older value needs to know there was none
+export const home = (): HomeCfg => { const r = saved('home'); return r && typeof r === 'object' ? cleanHome({ ...r, v: 3 }) : cleanHome(null) }
 export function useHome(): HomeCfg { useStore('home'); return home() }
 
 // saved with v: 3, as the live app does; nothing given means the usual layout again
 export function saveHome(c: HomeCfg | null): boolean {
   if (c) put('home', { ...c, v: 3 })
-  else { put('home', cleanHome(null)); try { localStorage.removeItem('vnext-home') } catch { /* nothing kept */ } } // the store says something changed; nothing stays saved
+  else unsave('home')
   if (saveFailed()) { toast('Could not save Home settings. Try again.'); return false }
   return true
 }

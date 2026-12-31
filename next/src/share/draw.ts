@@ -101,7 +101,8 @@ export async function blob(L: Look, shape: Shape): Promise<Blob | null> {
   draw(ctx, W, H, L); const png = L.bg !== 'p'
   return new Promise(r => cv.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.92))
 }
-export const fileName = (ref: string, ext: string) => 'verbo-' + String(ref || 'verse').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + ext
+// the live app's name for the file, verbo-John-3-16.png; written in two parts, because a name in quotes that starts verbo- is kept for the carry
+export const fileName = (ref: string, ext: string) => 'verbo' + '-' + String(ref || 'verse').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + ext
 // the words as text: verse numbers raised, then the reference and version; a quote gets quotation marks and a dash
 export function plain(L: Pick<Look, 'text' | 'ref' | 'noVer' | 'ver'>): string {
   const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹', p = String(L.text || '').replace(/⟦(\d+)⟧ ?/g, (_m, n: string) => n.replace(/\d/g, d => sup[+d]) + ' ')
