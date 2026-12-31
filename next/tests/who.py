@@ -9,6 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 NEXT = URL.replace('/v3/', '/next/trial.html'); ONLY = sys.argv[1] if len(sys.argv) > 1 else ''
 seed = int(os.environ.get('SEED') or random.randrange(10 ** 6)); rnd = random.Random(seed); print('seed', seed)
 FACT = json.loads((R / 'data/fact.json').read_text()); NP, NL, NE = 3136, 1296, len(FACT['ev'])
+# every fault is gathered, so one run shows all of them
+BAD = []
 def part(k): return not ONLY or ONLY == k
 
 def lib():  # what works the lists and trees out, on its own, so thousands of answers can be compared
@@ -132,14 +134,20 @@ with sync_playwright() as pw:
     btn = lambda g, n, **k: g.get_by_role('button', name=n, **k).first; D = 'dialog[open]'; h1 = lambda g, t: g.locator('header h1', has_text=t).last.wait_for()
     if part('pages'): # --- the pages themselves: lists open the drawer, its button the profile, and Back returns to the same place
         # the pictures are there without a tap, and the button at the foot of the tree is one line high
-        c, g = trial(b, '#library/people'); g.locator('li', has_text=re.compile('^Aaron')).locator('.pic').wait_for(); g.wait_for_function("async () => { const l = [...document.querySelectorAll('main li .pic')].filter(i => i.getBoundingClientRect().top < innerHeight && getComputedStyle(i).backgroundImage.startsWith('url')); return l.length > 3 && (await Promise.all(l.map(e => new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = getComputedStyle(e).backgroundImage.slice(5, -2) })))).every(Boolean) }")
+        c, g = trial(b, '#library/people'); g.locator('li', has_text=re.compile('^Aaron')).locator('.pic').wait_for()
+        SEEN = "async () => { const l = [...document.querySelectorAll('main .pic')].filter(i => i.getBoundingClientRect().top < innerHeight && getComputedStyle(i).backgroundImage.startsWith('url')); return Promise.all(l.map(e => new Promise(ok => { const i = new Image(), s = getComputedStyle(e).backgroundImage.slice(5, -2); i.onload = () => ok(i.naturalWidth > 0 ? '' : 'empty ' + s); i.onerror = () => ok('failed ' + s); setTimeout(() => ok('slow ' + s), 5000); i.src = s }))) }"
+        for _ in range(8): # Safari's engine fetches the pictures one after the other, so on a busy computer the first look can be too early
+            r = g.evaluate(SEEN)
+            if len(r) > 3 and not any(r): break
+            g.wait_for_timeout(500)
+        assert len(r) > 3 and not any(r), r
         g.goto(NEXT + '#library/gen'); g.locator('.gtf .go').wait_for(); r = g.evaluate("[document.querySelector('.gtf .go').offsetHeight, ...[...document.querySelectorAll('.gtf button')].map(b => b.getBoundingClientRect().right)]"); assert r[0] <= 46 and r[1] < r[2] - 60 and r[3] <= 375, r; c.close()
         c, g = trial(b, '#library'); btn(g, re.compile('^People and places')).click(); h1(g, 'People and places'); btn(g, 'David').click(); g.locator(D + ' h2', has_text='David').first.wait_for(); btn(g, 'Open profile').click(); g.locator('h1', has_text='David').wait_for(); assert g.url.endswith('#library/people/fp671') and not g.locator(D).count()
         g.locator('figcaption', has_text='Open Bible Images').first.wait_for(); btn(g, re.compile('^Family')).click(); g.locator('.ftw .gtn.t', has_text='David').wait_for(); assert g.url.endswith('/family'); btn(g, 'Name meanings').count(); g.get_by_role('switch', name='Name meanings').click(); g.locator('.ftw .gtn.t small', has_text=re.compile('beloved', re.I)).wait_for()
         n = g.locator('.ftw .gtp').count(); g.locator('.ftw .gtb', has_text='↑').first.click(); g.wait_for_timeout(500); assert g.locator('.ftw .gtp').count() > n; g.locator('.ftw .gtn', has_text='Jesse').first.click(); g.locator(D + ' h2', has_text='Jesse').wait_for(); g.keyboard.press('Escape'); g.locator(D).wait_for(state='detached')
         btn(g, 'Count generations').click(); g.locator(D + ' [role=status]', has_text='32').wait_for(); btn(g, re.compile('^David to Jesus, in Matthew')).click(); g.locator(D + ' [role=status]', has_text='27').wait_for(); btn(g, re.compile('^Show')).click(); h1(g, 'Genealogy'); g.locator('.gtc.ph').wait_for(state='attached'); assert g.locator('.gtn.pt').count() > 28
         g.go_back(); g.locator('.ftw .gtn.t', has_text='David').wait_for(); btn(g, re.compile('^Verses')).click(); btn(g, 'By topic').click(); g.get_by_role('heading', name='Reign').wait_for(); btn(g, re.compile('^A shepherd')).click(); g.locator(D, has_text='1 Samuel 16:11').wait_for(); g.keyboard.press('Escape'); g.locator(D).wait_for(state='detached')
-        g.go_back(); h1(g, 'People and places'); btn(g, 'Places').click(); g.get_by_role('slider', name='Jump to letter').focus(); g.keyboard.press('ArrowDown'); btn(g, re.compile('^Baal')).wait_for(); g.fill('input[type=search]', 'jericho'); btn(g, re.compile('^Jericho')).click(); btn(g, 'Open profile').click(); h1(g, 'Jericho'); g.locator('section[aria-label=Map] svg').first.wait_for(); g.go_back(); h1(g, 'People and places'); assert g.input_value('input[type=search]') == 'jericho'
+        g.go_back(); h1(g, 'People and places'); btn(g, 'Places').click(); g.get_by_role('slider', name='Jump to letter').focus(); g.keyboard.press('ArrowDown'); btn(g, re.compile('^Baal')).wait_for(); g.fill('input[type=search]', 'jericho'); btn(g, re.compile('^Jericho')).click(); btn(g, 'Open profile').click(); h1(g, 'Jericho'); g.locator('[aria-label^="Map of Jericho"] svg').first.wait_for(); g.go_back(); h1(g, 'People and places'); assert g.input_value('input[type=search]') == 'jericho'
         g.goto(NEXT + '#library/events'); btn(g, 'Patriarchs').click(); btn(g, re.compile('Birth of Isaac|Covenant')).click(); g.locator(D).wait_for(); btn(g, 'Open profile').click(); g.locator('section', has_text='Summary').first.wait_for(); g.go_back(); h1(g, 'Events'); assert btn(g, 'Patriarchs').get_attribute('aria-pressed') == 'true'; c.close()
         c, g = trial(b, '#library/people/fp99999'); g.get_by_text('Verbo has no page for this.').wait_for(); c.close(); print('ok the pages')
 
@@ -162,17 +170,17 @@ with sync_playwright() as pw:
 
     if part('axe'): # --- accessibility and room, in two themes, on a phone and a tablet, and with the largest text
         AXE = (R / 'next/node_modules/axe-core/axe.min.js').read_text(); K = "async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 200) + (n.any[0]?.message || ''))])"
-        def check(g, w): g.wait_for_timeout(500); g.evaluate(AXE); v = g.evaluate(K); assert not v, (w, v); assert g.evaluate("document.documentElement.scrollWidth <= innerWidth"), w
+        def check(g, w): g.wait_for_timeout(500); g.evaluate(AXE); v = g.evaluate(K); BAD.append((w, v)) if v else None; None if g.evaluate("document.documentElement.scrollWidth <= innerWidth") else BAD.append((w, 'too wide'))
         small = "(() => { const tapOf = e => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after'), on = a.content !== 'none' && a.position === 'absolute'; return [Math.max(r.width, on ? parseFloat(a.width) || 0 : 0), Math.max(r.height, on ? parseFloat(a.height) || 0 : 0)] }; return [...document.querySelectorAll('main button, main a, main input')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.top < innerHeight && tapOf(e)[1] < 43.5 && !e.closest('.gtv,.ftw,.tlv,figcaption') && !e.matches('.inline') && getComputedStyle(e).display !== 'inline' }).map(e => e.outerHTML.slice(0, 160)) })()"
         for th in ('eink', 'dark'):
             for vp in ((390, 844), (1366, 1024)):
-                for h, w, do in (('people', 'ul button', None), ('events', 'ul button', None), ('events', 'ul button', 'Lives'), ('gen', '.gtn', None), ('gen', '.gtn', 'List'), ('people/fp671', 'figure', None), ('people/fp671/family', '.ftw .gtn', None), ('people/fp671/verses', 'main .font-serif', 'By topic'), ('people/fl637', 'section[aria-label=Map] svg', None), ('people/fe100', 'main section', None)):
+                for h, w, do in (('people', 'ul button', None), ('events', 'ul button', None), ('events', 'ul button', 'Lives'), ('gen', '.gtn', None), ('gen', '.gtn', 'List'), ('people/fp671', 'figure', None), ('people/fp671/family', '.ftw .gtn', None), ('people/fp671/verses', 'main .font-serif', 'By topic'), ('people/fl637', '[aria-label^="Map of"] svg', None), ('people/fe100', 'main section', None)):
                     c, g = trial(b, '#library/' + h, prefs=dict(theme=th), viewport=dict(width=vp[0], height=vp[1])); g.locator(w).first.wait_for()
                     if do: btn(g, do).click(); g.wait_for_timeout(500)
-                    check(g, (th, vp, h, do)); s = g.evaluate(small); assert not s, (h, do, s); c.close()
+                    check(g, (th, vp, h, do)); s = g.evaluate(small); BAD.append((th, vp, h, do, s)) if s else None; c.close()
             c, g = trial(b, '#library/gen', prefs=dict(theme=th)); g.locator('.gtn[data-id="79"]').click(); g.locator(D, has_text='Open profile').wait_for(); check(g, 'card'); g.keyboard.press('Escape'); g.locator(D).wait_for(state='detached'); btn(g, 'Count generations').click(); g.locator(D).wait_for(); check(g, 'count'); btn(g, re.compile('^To')).click(); check(g, 'choose'); c.close()
         for h, w in (('people', 'ul button'), ('events', 'ul button'), ('people/fp671/family', '.ftw .gtn'), ('gen', '.gtn')): c, g = trial(b, '#library/' + h, prefs=dict(ts=2), viewport=dict(width=340, height=700)); g.locator(w).first.wait_for(); check(g, ('large', h)); c.close()
-        print('ok axe')
+        assert not BAD, '\n'.join(str(x)[:900] for x in BAD); print('ok axe')
     if part('data'): # --- only names of the trial are used
         c, g = trial(b, '#library/gen'); g.locator('.gtn').first.wait_for(); g.get_by_role('button', name='Meanings').click(); btn(g, 'List').click(); g.goto(NEXT + '#library/events'); btn(g, 'Lives').click(); btn(g, 'World').click(); k = g.evaluate("Object.keys(localStorage)"); assert all(x.startswith('vnext-') for x in k) and {'vnext-names', 'vnext-gnview', 'vnext-evview', 'vnext-tlworld'} <= set(k), k; c.close(); print('ok saved names')
     b.close()

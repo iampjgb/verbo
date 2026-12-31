@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     print('shows as the live app', flush=True)
 
     # --- writing by hand: a stroke, undo, redo, the eraser, a shape, clearing a piece, and back to typing
-    h.get_by_role('button', name='Add photo, video, voice note or file').click(); h.locator('dialog').get_by_role('button', name='Write on the page').click()
+    h.get_by_role('button', name='Add a photo or file').click(); h.locator('dialog').get_by_role('button', name='Write on the page').click()
     h.wait_for_selector('.ned.inking'); bar = h.get_by_role('toolbar', name='Writing tools'); bar.wait_for()
     P = '.ned.inking figure.nink'; n0 = h.locator(P).first.evaluate(STROKES)
     stroke(h, P, [(.05, .2), (.3, .5), (.6, .3)]); assert h.locator(P).first.evaluate(STROKES) == n0 + 1, 'a finger or a mouse writes'
@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     W.get_by_role('button', name='Undo stroke').click(); assert h.locator(P).first.evaluate(STROKES) == n0
     W.get_by_role('button', name='Redo stroke').click(); assert h.locator(P).first.evaluate(STROKES) == n0 + 1
     h.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Back to typing').click(); h.wait_for_selector('.ned.inking', state='detached')
-    h.get_by_role('button', name='Add photo, video, voice note or file').click(); h.locator('dialog').get_by_role('button', name='Drawing').click(); h.get_by_role('dialog', name='Drawing').get_by_role('button', name='Close without saving').click()
+    h.get_by_role('button', name='Add a photo or file').click(); h.locator('dialog').get_by_role('button', name='Drawing').click(); h.get_by_role('dialog', name='Drawing').get_by_role('button', name='Close without saving').click()
     print('tablet', flush=True); t.close()
 
     left = [e for e in page_errors if not noise(e)]; assert not left, left
