@@ -89,7 +89,7 @@ jobs:
       - if: env.ON == 'true'
         run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, and menu.py compares pictures
-      - if: env.ON == 'true' && (matrix.part == 'books' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu'))
+      - if: env.ON == 'true' && (matrix.part == 'books' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu') || matrix.part == 'home' || matrix.part == 'sheets' || matrix.part == 'home and share' || matrix.part == 'study more')
         run: python3 -m pip install pillow reportlab python-docx
       - if: env.ON == 'true'
         run: ${{ matrix.run }}

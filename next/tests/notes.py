@@ -25,7 +25,7 @@ PART = os.environ.get('PART', '')
 # --- parts 2 and 3
 def pick(g, path, want):
     g.get_by_role('button', name='Bring in or save notes').click(); g.locator('dialog input[type=file]').set_input_files(str(path)); g.get_by_text(want).wait_for(timeout=60000)
-def shut(g): g.get_by_role('button', name='Close', exact=True).last.click(); g.wait_for_selector('dialog', state='detached')
+def shut(g): g.locator('dialog[open]').last.get_by_role('button', name='Close', exact=True).click(); g.wait_for_selector('dialog', state='detached')
 def dump(g): return g.evaluate("async () => { const o = [JSON.stringify(Object.entries(localStorage))]; const d = await new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => r(q.result); }); for (const s of d.objectStoreNames) o.push(JSON.stringify(await new Promise(r => { const q = d.transaction(s).objectStore(s).getAll(); q.onsuccess = () => r(q.result); }))); d.close(); return o.join('\\n'); }")
 FILES = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const s = q.result.transaction('files').objectStore('files'), k = s.getAllKeys(), v = s.getAll(); v.onsuccess = async () => { const o = {}; for (let i = 0; i < k.result.length; i++) { const b = v.result[i]; o[k.result[i]] = b instanceof Blob ? [b.name, b.type, [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].slice(0, 8).join()] : JSON.stringify(b.strokes ?? 'raw'); } q.result.close(); r(o); }; }; })"
 LFILES = FILES.replace('vnext-lib', 'verbo-lib')

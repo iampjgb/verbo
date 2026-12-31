@@ -16,7 +16,7 @@ def trial(b, hash='', prefs=None, place=None, more='', **k):
 
 with sync_playwright() as pw:
     b = launch(pw)
-    if part('lists'):
+    if part('lists') and os.environ.get('VERBO_TEST_ENGINE') != 'webkit': # v3's own functions are read out of its code, which Safari's engine doesn't allow on a page with v3's security rule
         tmp = Path(tempfile.mkdtemp()); S = (R / 'next/src').as_posix()
         (tmp / 'all.ts').write_text(''.join(f"export * as {k} from '{S}/study/{f}'\n" for k, f in (('data', 'data'), ('trivia', 'Trivia'), ('tabs', 'Tabs2'), ('themes', 'themes'), ('topics', 'topics'), ('roots', 'roots'), ('words', 'words'))) + f"export {{ default as john3 }} from '{S}/study/john3.json'\nexport {{ refBook }} from '{S}/search/refs'\n")
         subprocess.run(['node', '--input-type=module', '-e', "import { build } from 'vite'; await build({ configFile: false, logLevel: 'error', define: { 'process.env.NODE_ENV': '\"production\"' }, build: { lib: { entry: '%s', formats: ['iife'], name: 'S', fileName: () => 's.js' }, outDir: '%s' } })" % (tmp / 'all.ts', tmp / 'out')], cwd=R / 'next', check=True)
