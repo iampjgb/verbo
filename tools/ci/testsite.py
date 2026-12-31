@@ -46,6 +46,19 @@ def _wait_for_function(self,expression,*,arg=None,timeout=None,polling=None):
   if time.monotonic()>end:raise TimeoutError(f'Page.wait_for_function: Timeout exceeded: {expression[:200]}')
   self.wait_for_timeout(40)
 Page.wait_for_function=_wait_for_function
+# The trial slides a page, a drawer or the part under a row of choices after a tap (html[data-mv] while it moves). A test goes on
+# once that is done, as a finger would: what was there before is still on the page while it moves. feel.py measures the movement
+# itself and sets VERBO_TEST_MOTION=1. The live app never sets data-mv, so its tests don't wait.
+if not os.environ.get('VERBO_TEST_MOTION'):
+ from playwright.sync_api import Locator
+ _click=Locator.click
+ def _calm_click(self,*a,**k):
+  r=_click(self,*a,**k)
+  try:
+   if self.page.evaluate('!!document.documentElement.dataset.mv'): self.page.wait_for_function('!document.documentElement.dataset.mv',timeout=3000)
+  except Exception: pass
+  return r
+ Locator.click=_calm_click
 # VERBO_TEST_ENGINE=webkit runs the same tests in Safari's engine. Each test gets a browser of its own with a real profile, because a private window there can't keep files
 WEBKIT=os.environ.get('VERBO_TEST_ENGINE')=='webkit'
 # what that engine reports when a page closes while something is still being read: it says nothing about the app
