@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
 import type { Go } from '../App'
 import { BOOKS, bookName, headFile, quote, readRef, textFile, verName, type Heads, type Text } from '../lib/bible'
 import { useData } from '../lib/data'
@@ -9,15 +9,21 @@ import { Icon, type IconName } from '../ui/Icon'
 import { menu, push } from '../lib/nav'
 import { dueToday, minutes, name, useVerses } from '../mem/core'
 import { isDev, useNotes, when } from '../notes/db'
-import { copy, share } from '../ui/toast'
-import { Explore } from './widgets/Tiles'
+import { copy, soon } from '../ui/toast'
+import { Explore, WidgetSheets } from './widgets/Tiles'
+import { at, on, useHome } from './layout'
+import { openShare } from '../share/open'
 import { votdAt, whenLabel } from './widgets/defs'
 import { WIcon } from './widgets/icons'
 import { useTile } from './votd/tile'
 import { VotdSheets } from './votd/More'
 import { TabsSq } from '../tabs/Square'
+import { WIcon as GridIcon } from './widgets/icons'
+
+const EditHome = lazy(() => import('./EditHome'))
 
 export function Home({ go, read, write, about }: { go: Go; read: () => void; write: () => void; about: () => void }) {
+  const H = useHome(), [edit, setEdit] = useState(false), o = (k: Parameters<typeof at>[1]): CSSProperties => ({ order: at(H, k) })
   return (
     <div className="absolute inset-0 overflow-y-auto">
       <div className="mx-auto flex max-w-135 flex-col gap-4 px-5 pt-[calc(6px+env(safe-area-inset-top))] pb-6 lg:max-w-260">
@@ -26,11 +32,16 @@ export function Home({ go, read, write, about }: { go: Go; read: () => void; wri
           <h1 className="mt-1 font-serif text-[1.625rem] leading-tight font-semibold">{greeting()}<Name /></h1>
           <Life go={go} />
         </header>
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-          <div className="flex flex-col gap-4"><Continue read={read} go={go} /><Today go={go} write={write} /></div>
-          <Explore go={go} />
+        {/* the parts in the order chosen in Edit Home; on a wide screen Explore stands at the side */}
+        <div className="flex flex-col gap-4 lg:grid lg:grid-flow-dense lg:grid-cols-2 lg:items-start lg:gap-6">
+          {on(H, 'cont') && <div className="lg:col-start-1" style={o('cont')}><Continue read={read} go={go} /></div>}
+          {on(H, 'today') && <div className="lg:col-start-1" style={o('today')}><Today go={go} write={write} picks={H.today} /></div>}
+          {on(H, 'widgets') && <div className="empty:hidden lg:col-start-2 lg:row-span-6 lg:row-start-1" style={o('widgets')}><Explore go={go} /></div>}
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 self-center justify-self-center rounded-full bg-chip px-[18px] text-[.9375rem] font-semibold text-ink lg:col-span-2" style={{ order: 99 }} onClick={() => setEdit(true)}><GridIcon n="grid" size={18} />Edit Home</button>
         </div>
       </div>
+      <WidgetSheets />
+      {edit && <Suspense><EditHome close={() => setEdit(false)} /></Suspense>}
     </div>
   )
 }
@@ -69,19 +80,24 @@ function Continue({ read, go }: { read: () => void; go: Go }) {
   )
 }
 
-function Today({ go, write }: { go: Go; write: () => void }) {
+// the cards chosen in Edit Home, in its order; the plan only while one is going, as in the live app
+function Today({ go, write, picks }: { go: Go; write: () => void; picks: string[] }) {
   const P = planNow(useStore('plans').list)
   const { rows } = useNotes(), wrote = !!rows?.some(r => !r.gone && isDev(r.n) && !!r.n.completedAt && new Date(when(r.n)).toDateString() === new Date().toDateString())
   const atDev = useAt('dev', !!rows && !wrote), atRead = useAt('read', !!P && !P.done), V0 = votdAt(0)
+  const row = (k: string) => k === 'dev' ? <Row key={k} icon="devotion" title={`Devotion · ${V0.ref}`} text={(atDev ? 'Waiting for you' : 'Write about today’s verse') + atDev} onClick={write} />
+    : k === 'mem' ? <Memorize key={k} />
+    : k === 'plan' && P ? <Row key={k} icon="plan" title={P.def.name} text={`${P.had} of ${P.def.days.flat().length} chapters read${atRead}`} onClick={() => menu('plans')} />
+    : k === 'triv' ? <Row key={k} icon="bulb" title="Question of the day" text="Not part of this trial yet" onClick={() => soon('The question of the day')} />
+    : k === 'spg' ? <Row key={k} icon="read" title="Morning and Evening" text="Not part of this trial yet" onClick={() => soon('Morning and Evening')} />
+    : null
+  const rowsOn = picks.filter(k => k !== 'votd').map(row).filter(Boolean)
+  if (!picks.includes('votd') && !rowsOn.length) return null
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2"><h2 className="font-serif text-[1.1875rem] font-semibold">Today</h2>{P && <span className="text-[.8125rem] text-muted">{P.def.name} · day {P.i + 1}</span>}</div>
-      <VotdCard go={go} />
-      <div className="card flex flex-col py-1.5">
-        <Row icon="devotion" title={`Devotion · ${V0.ref}`} text={(atDev ? 'Waiting for you' : 'Write about today’s verse') + atDev} onClick={write} />
-        <Memorize />
-        <Row icon="plan" title={P ? P.def.name : 'Reading plan'} text={P ? `${P.had} of ${P.def.days.flat().length} chapters read${atRead}` : 'Choose a plan'} onClick={() => menu('plans')} />
-      </div>
+      {picks.includes('votd') && <VotdCard go={go} />}
+      {rowsOn.length > 0 && <div className="card flex flex-col py-1.5">{rowsOn}</div>}
     </section>
   )
 }
@@ -90,6 +106,7 @@ function Today({ go, write }: { go: Go; write: () => void }) {
 function VotdCard({ go }: { go: Go }) {
   const [off, setOff] = useState(0), [sheet, setSheet] = useState(false), V = votdAt(off), t = useData<Text>(textFile('BSB', V.b))?.[V.c]?.[V.v - 1]
   const { bg } = useStore('votd'), T = useTile(bg), full = t ? `${quote(t)}\n${V.ref} (BSB)` : '', open = () => go({ b: V.b, c: V.c, v: V.v }, true)
+  const shareIt = (shape?: '9:16') => openShare({ ref: V.ref, text: t ?? '', b: V.b, c: V.c, v1: V.v, ver: 'BSB', bg, shape })
   return (
     <>
       <div data-votd className={`pic relative isolate flex flex-col gap-1 overflow-hidden rounded-2xl bg-sea bg-cover pt-3 pr-3 pb-2 pl-4 shadow-1 ${T.light ? 'bg-paper text-paper-ink' : 'text-white'}`} style={{ backgroundImage: T.url ? T.overlay + `url(${T.url})` : undefined, backgroundPosition: T.pos }}>
@@ -97,11 +114,11 @@ function VotdCard({ go }: { go: Go }) {
         <button type="button" className="min-h-11 font-serif text-[.9375rem] leading-[1.45]" onClick={open}>{t ? quote(t) : '…'}</button>
         <div className="flex min-h-11 items-center justify-between text-[.875rem] font-semibold"><span>{V.ref}</span><span className="flex">
           <button type="button" className="icb" aria-label="Copy the verse" disabled={!t} onClick={() => copy(full, 'Copied ' + V.ref)}><Icon n="copy" size={20} /></button>
-          <button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => share(full)}><Icon n="share" size={20} /></button>
+          <button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => shareIt()}><Icon n="share" size={20} /></button>
           <button type="button" className="icb" aria-label="More for the verse of the day" onClick={() => setSheet(true)}><WIcon n="more" size={20} /></button>
         </span></div>
       </div>
-      {sheet && <VotdSheets start="more" v={{ ref: V.ref, text: t ?? '', quote: t ? quote(t) : '…', open }} off={off} setOff={setOff} close={() => setSheet(false)} />}
+      {sheet && <VotdSheets start="more" v={{ ref: V.ref, text: t ?? '', quote: t ? quote(t) : '…', open, lock: () => shareIt('9:16') }} off={off} setOff={setOff} close={() => setSheet(false)} />}
     </>
   )
 }

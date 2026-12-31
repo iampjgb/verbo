@@ -13,6 +13,7 @@ import { Reader } from './read/Reader'
 import { TrialSheet } from './ui/TrialSheet'
 import { Icon, type IconName } from './ui/Icon'
 import { Toast } from './ui/toast'
+import { ShareHost } from './share/Host'
 import { TabsLayer } from './tabs/Layer'
 
 // Each area loads when it's first opened, so the start stays fast
@@ -59,6 +60,7 @@ export function App({ dress }: { dress: () => void }) {
     {/* outside the part that rests while the menu is open: its pages can open these too */}
       {peek && <Suspense><Peek key={peek.n} at={peek.at} go={go} note={noteOn} /></Suspense>}
       {about && <TrialSheet onClose={() => setAbout(false)} />}
+      <ShareHost />
       <UpdateBar covered={shown || bare} />
       <Toast />
       <i aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2147483001] bg-black opacity-[calc(1-var(--vdim,1))] transition-opacity duration-160" />
