@@ -1,0 +1,5 @@
+chromium|REPORT=1 SIZES=phone,small TS=1,2 python3 -u next/tests/fit.py
+chromium|REPORT=1 SIZES=tablet,wide,side TS=1,2 python3 -u next/tests/fit.py
+chromium|python3 -u next/tests/layout.py
+chromium|SIZE=820x1180 python3 -u next/tests/layout.py
+chromium|python3 -u next/tests/trial.py && python3 -u next/tests/joined.py
