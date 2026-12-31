@@ -36,8 +36,9 @@ export async function look(): Promise<Found | null> {
 }
 
 // use: what is done with the live app's things. Its database stays open until that is over: Chrome can lose the files of a database that was closed
-export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Blob | null>) => Promise<T>): Promise<T | null> {
-  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? use(await sort({}, L, async () => null), async () => null) : null }
+// seal: the live app's backup lock, read only when the app lock comes over (lock/carry.ts)
+export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Blob | null>, seal: () => Promise<unknown>) => Promise<T>): Promise<T | null> {
+  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? use(await sort({}, L, async () => null), async () => null, async () => null) : null }
   try {
     const keys = (await ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys())).map(String), meta: Record<string, unknown> = {}
     for (const k of WANT) if (keys.includes(k)) { try { meta[k] = await ask<unknown>(d, 'meta', o => o.get(k)) } catch { /* a damaged record: left out, and said */ } }
@@ -57,17 +58,19 @@ export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Bl
       if (b && typeof b === 'object' && (b as Raw).buf instanceof ArrayBuffer) { const x = b as Raw; return new File([x.buf], x.name || 'file', { type: x.type || '' }) }
       return null
     }
-    return await use(await sort(meta, liveLocal(), one), async id => { const b = await one(id); return b instanceof Blob ? b : null })
+    return await use(await sort(meta, liveLocal(), one), async id => { const b = await one(id); return b instanceof Blob ? b : null }, async () => keys.includes('bkLock') ? ask<unknown>(d, 'meta', o => o.get('bkLock')) : null)
   } finally { d.close() }
 }
 
 // --- the copy kept before a carry
 // mb: the trial's Margin Bible as it was. Copies kept before the Margin Bible came over have none: undo leaves the Margin Bible alone then
-type Kept = { at: number; trial: Awaited<ReturnType<typeof snap>> & { local: Record<string, string> }; mb?: Record<string, Rec>; live: { meta: Record<string, unknown>; local: Record<string, string> } }
+// seal: whether the trial had a backup lock of its own before (a carried one is taken away again on undo)
+type Kept = { at: number; trial: Awaited<ReturnType<typeof snap>> & { local: Record<string, string> }; mb?: Record<string, Rec>; live: { meta: Record<string, unknown>; local: Record<string, string> }; seal?: boolean }
 const keepDb = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open(KEEP, 1); r.onupgradeneeded = () => { r.result.createObjectStore('runs', { keyPath: 'at' }) }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
 const trialLocal = () => { const o: Record<string, string> = {}; for (const k of Object.keys(localStorage)) if (k.startsWith('vnext-')) { const v = localStorage.getItem(k); if (v !== null) o[k] = v } return o }
 async function keep(x: Opened): Promise<number> {
-  const at = Date.now(), k: Kept = { at, trial: { ...await snap(), local: trialLocal() }, mb: await snapMb(), live: { meta: Object.fromEntries(Object.entries(x.meta).filter(([q]) => !q.startsWith('mb/'))), local: x.local } }, kd = await keepDb()
+  const S = await import('../backup/seal'), seal = !!await S.readSeal().catch(() => true) // unreadable: counted as there, so undo never takes it away
+  const at = Date.now(), k: Kept = { at, trial: { ...await snap(), local: trialLocal() }, mb: await snapMb(), live: { meta: Object.fromEntries(Object.entries(x.meta).filter(([q]) => !q.startsWith('mb/'))), local: x.local }, seal }, kd = await keepDb()
   try {
     await new Promise<void>((ok, no) => { const t = kd.transaction('runs', 'readwrite'), s = t.objectStore('runs'); s.put(k); const q = s.getAllKeys(); q.onsuccess = () => { const l = (q.result as number[]).sort((a, b) => a - b); for (const old of l.slice(0, Math.max(0, l.length - KEEPS))) s.delete(old) }; t.oncomplete = () => ok(); t.onabort = t.onerror = () => no(t.error) })
   } finally { kd.close() }
@@ -84,6 +87,7 @@ export async function undo(): Promise<boolean> {
     if (!k) return false
     await unsnap(k.trial)
     if (k.mb) await unsnapMb(k.mb)
+    if (k.seal === false) await (await import('../backup/seal')).keepSeal(null) // a backup lock that came over with that carry
     const was = Object.keys(localStorage).filter(q => q.startsWith('vnext-'))
     for (const q of was) if (q.startsWith('vnext-') && !(q in k.trial.local)) localStorage.removeItem(q)
     for (const [q, v] of Object.entries(k.trial.local)) localStorage.setItem(q, v)
@@ -120,12 +124,14 @@ async function margins(x: Opened, again: (id: string) => Promise<Blob | null>): 
   return { n, lost }
 }
 export async function carry(): Promise<Carried | null> {
-  return read(async (x, again) => {
+  return read(async (x, again, seal) => {
     const kept = await keep(x) // when this fails, nothing has changed yet
     for (const [id, b] of [...x.files]) if (b instanceof Blob) { const c = await adopt(id, () => again(id)); if (c) x.files.set(id, c); else { x.files.delete(id); x.lost++ } } // files first, one at a time, as fresh bytes: bring() then works with the copy here
     const brought = await bring(x)
     let mg = { n: 0, lost: 0 }; try { mg = await margins(x, again) } catch (e) { console.error('margins', e); mg = { n: -1, lost: 0 } } // the notes are in: say so, and that this part didn't come
     const settled = settle(x, { place: true })
+    let app: string | null = null; try { app = localStorage.getItem('vblock-app') } catch { /* no app lock to read */ } // the live app's app lock: the id of its passkey
+    try { settled.lock = await (await import('../lock/carry')).carryLock(seal, app) } catch { /* the locks can be set up again in Offline and backup */ }
     let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
     return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept, margins: mg.n, mbLost: mg.lost }
   })

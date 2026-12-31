@@ -4,6 +4,8 @@ import { PLANS } from '../lib/today'
 import type { Verse } from '../mem/core'
 import { check, KEY } from '../margin/core'
 import type { Opened } from './backup'
+import { homeIn, homeOut, type HomeIn } from '../home/carry'
+import { lockSaid, type LockCarried } from '../lock/carry'
 
 // Everything besides the notes, in both directions: the live app's settings (its own names, as a backup holds them) into the trial,
 // and the trial's into a backup that the live app restores. A setting changes here only while it is still the trial's own first value,
@@ -16,7 +18,7 @@ const FIRST: Prefs = { theme: 'eink', fs: 18, font: 'Literata', nums: true, lett
 const FONTS = /^[A-Za-z][A-Za-z0-9 ]{1,40}$/
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-export type Settled = { prefs: number; place: boolean; hl: number; mem: number; search: number; plan: boolean; left: string[] }
+export type Settled = { prefs: number; place: boolean; hl: number; mem: number; search: number; plan: boolean; tabs?: number; left: string[]; lock?: LockCarried; home?: HomeIn }
 const some = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
 // place: whether the place in the Bible comes too (on bringing things over, not from a backup)
@@ -76,13 +78,34 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
   if (known.length && !get('plans').list.length && !('plan' in last)) {
     put('plans', { list: known.map(p => ({ ...p, read: Object.fromEntries(Object.entries(p.read).filter((e): e is [string, string] => typeof e[1] === 'string' && /^[1-3]?[A-Za-z ]+\.\d+$/.test(e[0]))) })) }); set.plan = known[0].id; out.plan = true
   }
+  out.home = homeIn(x, free, set) // Home's widgets, the verse of the day's background and pictures (home/carry.ts)
+  // open tabs: the live app's, while the trial has none of its own yet. A page the trial doesn't have opens its area instead
+  const pt = parse(L['verbo-ptabs']), mineT = parse(small('tabs') ?? undefined)
+  if (obj(pt) && Array.isArray(pt.list) && pt.list.length && !('tabs' in last) && !(obj(mineT) && Array.isArray(mineT.list) && mineT.list.length > 1)) {
+    const AREA: Record<string, string> = { home: '', read: 'read', library: 'library', search: 'search', notes: 'journal' }, LAYS = ['single', 'compare', 'split']
+    const tabs = pt.list.filter(obj).slice(0, 7).flatMap((t, i) => {
+      const sn = obj(t.snap) ? t.snap : {}, st = Array.isArray(sn.stack) ? sn.stack : [], top = st.length ? st[st.length - 1] : null, pg = obj(top) ? top.page : top
+      const area = typeof sn.tab === 'string' && sn.tab in AREA ? AREA[sn.tab] : '', path = pg === 'player' ? 'player' : area
+      const exact = !pg || pg === 'player', o: Record<string, unknown> = { id: 'c' + i + Date.now().toString(36), at: typeof t.at === 'number' ? t.at : 0, pin: !!t.pin, path }
+      const bi = typeof sn.book === 'string' ? BOOKS.findIndex(q => q[0] === sn.book) : -1, ch = +(sn.ch as number), vv = Math.max(1, +(sn.studyV as number) || 1)
+      if ((path === 'read' || path === 'player') && bi >= 0 && ch >= 1 && ch <= BOOKS[bi][1]) { o.place = { b: bi, c: ch, v: vv <= 200 ? vv : 1 }; if (typeof sn.ver === 'string' && /^[A-Z]{3}$/.test(sn.ver)) o.ver = sn.ver; if (typeof sn.layout === 'string' && LAYS.includes(sn.layout)) o.layout = sn.layout }
+      else if (path === 'read') o.path = 'read'
+      const str = (k: string, n: number) => typeof t[k] === 'string' ? (t[k] as string).slice(0, n) : ''
+      const ic = { '': 'home', read: 'read', library: 'library', search: 'search', journal: 'journal', player: 'player' }[path] ?? 'home'
+      if (exact) Object.assign(o, { kind: str('kind', 40), title: str('title', 120), prev: str('prev', 180), chip: str('chip', 60), ic })
+      else Object.assign(o, { kind: { '': 'Home', read: 'Bible', library: 'Library', search: 'Search', journal: 'Journal' }[path] ?? 'Home', title: { '': 'Home', read: 'Bible', library: 'Library', search: 'Search', journal: 'Journal' }[path] ?? 'Home', prev: '', chip: '', ic })
+      return [o]
+    })
+    // the page open now stays the open tab, after the ones that came over
+    if (tabs.length) { const here = { id: 'h' + Date.now().toString(36), at: Date.now(), pin: false }; small('tabs', JSON.stringify({ cur: here.id, list: [...tabs, here] })); set.tabs = true; out.tabs = tabs.length; dispatchEvent(new StorageEvent('storage', { key: 'vnext-tabs' })) }
+  }
   small(LAST, JSON.stringify(set))
 
   // what the trial has no place for yet: it stays in the live app, as it is. The Margin Bible comes over (live.ts), but a damaged chapter stays
   const broken = (v: unknown) => { try { return !check(v) } catch { return true } }
   const M = x.meta, n = (v: unknown) => Array.isArray(v) ? v.length : obj(v) ? Object.keys(v).length : 0
   const bms = n(M.bms), wn = n(M.wnotes), lh = n(M.hls), own = Array.isArray(M.libUser) ? M.libUser.filter(u => obj(u) && u.user && !String(u.id).startsWith('pre-')).length : 0, mb = Object.keys(M).filter(k => KEY.test(k) && broken(M[k])).length
-  const tags = n(R.vtags), marks = n(R.marks), vids = n(parse(L['verbo-videos'])), pics = n(parse(L['verbo-votdpics'])), here = new Set(get('plans').list.map(q => q.id)), others = Array.isArray(pls) ? pls.filter(q => !(obj(q) && here.has(q.id as string))).length : 0
+  const tags = n(R.vtags), marks = n(R.marks), vids = n(parse(L['verbo-videos'])), pics = out.home?.left ?? 0, here = new Set(get('plans').list.map(q => q.id)), others = Array.isArray(pls) ? pls.filter(q => !(obj(q) && here.has(q.id as string))).length : 0
   if (bms) out.left.push(some(bms, 'bookmark'))
   if (wn) out.left.push(some(wn, 'note in a library book', 'notes in library books'))
   if (lh) out.left.push(some(lh, 'highlight in a library book', 'highlights in library books'))
@@ -105,11 +128,12 @@ export function outward(): Record<string, string> {
   o['verbo-memau'] = JSON.stringify(ms.au); o['verbo-memlr'] = JSON.stringify(ms.lr); if (Object.keys(ms.vo).length) o['verbo-memvo'] = JSON.stringify(ms.vo)
   if (s.length) o['verbo-search'] = JSON.stringify({ recent: s.filter(r => !r.pin).map(r => r.q), pins: s.filter(r => r.pin).map(r => r.q) })
   if (plans.length) o['verbo-reading-plans'] = JSON.stringify(plans)
-  return o
+  return { ...o, ...homeOut() }
 }
 
 export const said = (r: Settled) => [
   r.prefs ? `${some(r.prefs, 'reading setting')} taken over.` : '', r.place ? 'Your place in the Bible came over.' : '',
   r.hl > 0 ? `${some(r.hl, 'highlight')} added.` : r.hl < 0 ? 'The highlights couldn’t be saved. This device has no room left.' : '',
-  r.mem ? `${some(r.mem, 'memory verse')} added or updated.` : '', r.search ? `${some(r.search, 'search', 'searches')} added.` : '', r.plan ? 'Your reading plan came over.' : '',
+  r.mem ? `${some(r.mem, 'memory verse')} added or updated.` : '', r.search ? `${some(r.search, 'search', 'searches')} added.` : '', r.plan ? 'Your reading plan came over.' : '', r.tabs ? `${some(r.tabs, 'open tab')} came over.` : '', ...lockSaid(r.lock),
+  r.home?.widgets ? 'Your widgets on Home came over.' : '', r.home?.pics ? `${some(r.home.pics, 'picture')} for the verse of the day added.` : r.home?.bg ? 'The verse of the day’s background came over.' : '',
 ].filter(Boolean)

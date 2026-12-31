@@ -16,6 +16,7 @@ import * as hist from './recent'
 import { hebBook, readRefs, refLabel, type Ref } from './refs'
 import { num, yearOf } from './text'
 import type { Answer, Open, Scope, Sug } from './types'
+import { TabsSq } from '../tabs/Square'
 
 type OpenIt = (o: Open, tag: string) => void
 type Menu = 'ver' | 'range' | 'sort' | null
@@ -75,14 +76,15 @@ export default function Search({ go }: { go: Go }) {
   return (
     <div className="absolute inset-0 flex flex-col bg-bg">
       <header className="z-10 flex-none pt-[env(safe-area-inset-top)]">
-        <form role="search" onSubmit={e => { e.preventDefault(); send() }} className="mx-auto max-w-182 px-4 pt-2.5 pb-2.5">
-          <div className="flex min-h-12 items-center gap-2.5 rounded-full bg-chip pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
+        <form role="search" onSubmit={e => { e.preventDefault(); send() }} className="mx-auto flex max-w-182 items-center gap-1 pt-2.5 pr-1.5 pb-2.5 pl-4">
+          <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-chip pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
             <span className="text-muted"><Icon n="search" size={20} /></span>
             <input ref={box} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label="Search" placeholder="Search verses, words, topics" value={q} onChange={e => type(e.target.value)} onKeyDown={down}
               onBlur={() => { clearTimeout(wait.current); wait.current = window.setTimeout(() => { if (Date.now() - held.current > 700 && !document.activeElement?.closest('#sr-sug')) setSug(false) }, 250) }}
               className="min-h-11 min-w-0 flex-1 bg-transparent text-[max(16px,1rem)] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" />
             {q && <button type="button" className="icb" aria-label="Clear search" onPointerDown={e => e.preventDefault()} onClick={() => { mem.top = 0; setQ(''); reset(); box.current?.focus() }}><Icon n="close" /></button>}
           </div>
+          <TabsSq />
         </form>
         <p role="status" className="sr-only">{status}</p>
         {chips && <Scopes A={S!} scope={scope} to={to} />}
