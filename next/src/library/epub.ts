@@ -139,7 +139,7 @@ async function convert(buf: ArrayBuffer): Promise<Made> {
     if (/<style/i.test(raw.slice(0, 20000))) for (const s of d.getElementsByTagNameNS('*', 'style')) looks(s.textContent ?? '', c.css)
     await blocks(body, c, out)
     const html = out.join(''), hd = body.querySelector('h1,h2,h3'), words = line(body.textContent)
-    secs.push({ t: line(hd?.textContent ?? ''), html: words || /<img/.test(html) ? () => html : null })
+    secs.push({ t: line(hd?.textContent ?? ''), html: words || /<img/.test(html) ? () => html : null, txt: words })
     if (performance.now() - pause > 40) { await new Promise(r => setTimeout(r, 0)); pause = performance.now() }
   }
   if (!secs.some(s => s.html)) throw new Error('empty')

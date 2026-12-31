@@ -12,7 +12,7 @@ import { TabsSq } from '../tabs/Square'
 import { paint } from '../marks/inbook'
 
 // A book: its sections stand one after the other, and reading goes on without an end, in both directions, by the rules of the Bible reader (read/Reader.tsx).
-export type Section = { t: string; html: (() => string) | null; b?: number; c?: number } // b, c: the Bible chapter a commentary's section is about
+export type Section = { t: string; html: (() => string) | null; b?: number; c?: number; txt?: string } // b, c: the Bible chapter a commentary's section is about; txt: the chapter's own words, as the live app keeps them for page numbers
 export type Work = { id: string; title: string; secs: Section[]; toc: { t: string; sec: number; id: string; lvl: number }[]; credit: ReactNode; safe?: (html: string) => HTMLElement } // safe: how a person's own book is made safe (books/safe.ts)
 export type Aim = { sec: number; id?: string }
 const TOP = 8, AHEAD = 1600, KEEP = 7
