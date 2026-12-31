@@ -53,7 +53,7 @@ SEED = """async ([png, big]) => {
     m.put([{ id: 'h1', work: 'pre-confessions', sec: 3, s: 0, e: 22, q: 'Great art thou, O Lord', c: 'gold', nid: null }], 'hls');
     // the person's own books: one with its file, and one kept only as converted text, which stays behind
     m.put([{ id: 'u1', user: true, file: true, fname: 'psalm.txt', fsize: 26, title: 'My psalm', type: 'Books' }, { id: 'u2', user: true, work: true, title: 'Old one', type: 'Books' }, { id: 'pre-wars', user: true, work: true, pre: true, title: 'Wars' }], 'libUser');
-    f.put(new File(['The Lord is my shepherd.\n'.padEnd(26, ' ')], 'psalm.txt', { type: 'text/plain' }), 'u1');
+    f.put(new File(['The Lord is my shepherd.\\n'.padEnd(26, ' ')], 'psalm.txt', { type: 'text/plain' }), 'u1');
     // a video kept on the phone
     f.put(new File([bin], 'clip.mp4', { type: 'video/mp4' }), 'vfile1');
     // the Margin Bible: one chapter with a pen stroke, a highlight and a picture in the margin, and one that is damaged

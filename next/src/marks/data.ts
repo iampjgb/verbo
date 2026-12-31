@@ -8,6 +8,7 @@ type Json = Record<string, unknown>
 const obj = (v: unknown): v is Json => !!v && typeof v === 'object' && !Array.isArray(v)
 const parse = (t: string | null | undefined): unknown => { try { return JSON.parse(t ?? 'null') } catch { return null } }
 const str = (v: unknown, n: number) => typeof v === 'string' ? v.slice(0, n) : ''
+const VID = `verbo-videos` // the live app's list of videos, as a backup names it
 
 // the live app's highlight colours (HL_PAL and HL_NAMES)
 export const PAL: [string, string[]][] = [['Soft', ['gold', 'green', 'blue', 'pink', 'purple']], ['Bold', ['amber', 'teal', 'coral', 'violet']], ['Earth', ['sand', 'sage', 'clay', 'slate']]]
@@ -98,7 +99,7 @@ export const readOut = (): Json => {
   if (Object.keys(m).length) o.marks = m; if (Object.keys(vt).length) o.vtags = vt; if (tl.length) o.tagList = tl; if (Object.keys(nm).length) o.hlNames = nm; if (fav.length) o.hlFav = fav
   return o
 }
-export const videosOut = (): Record<string, string> => { const l = get('videos').list; return l.length ? { 'verbo-videos': JSON.stringify(l) } : {} }
+export const videosOut = (): Record<string, string> => { const l = get('videos').list; return l.length ? { [VID]: JSON.stringify(l) } : {} }
 // hls and bms of a backup: the ones here, with any kept aside by an older trial that aren't here
 export function metaOut(aside: Json = {}): Json {
   const h = byId(get('bookhl').list, cleanBookHl(aside.hls)).list, b = byId(get('bookbm').list, cleanBookBm(aside.bms)).list
@@ -106,4 +107,4 @@ export function metaOut(aside: Json = {}): Json {
 }
 export const videoFileIds = (): string[] => get('videos').list.filter(v => v.k === 'file').map(v => v.id)
 // a backup's verbo-videos, read from its local settings
-export const videosOf = (local: Record<string, string>) => cleanVideos(parse(local['verbo-videos']))
+export const videosOf = (local: Record<string, string>) => cleanVideos(parse(local[VID]))
