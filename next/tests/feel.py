@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         tab(g, 'Library'); btn(g, re.compile('^Read'), 'nav').click(); still(g); btn(g, 'Reading options').click(); g.wait_for_selector(D); btn(g, 'Close', D).click(); shut(g); bk(g); assert g.evaluate(HASH) == '#library', g.evaluate(HASH)
         # a drawer of the Journal, and a page opened after a drawer was closed
         tab(g, 'Journal'); btn(g, re.compile('^New')).first.click(); g.locator('.ProseMirror').wait_for(); g.locator('.ProseMirror').click(); g.keyboard.type('A thought'); g.wait_for_timeout(900)
-        h = g.evaluate(HASH); assert h.startswith('#note-'); btn(g, re.compile('^Add tags')).click(); g.wait_for_selector(D); g.wait_for_timeout(300); bk(g); shut(g); assert g.evaluate(HASH) == h and g.locator('.ProseMirror', has_text='A thought').count(), 'the note stays open'
+        h = g.evaluate(HASH); assert h.startswith('#note-'); btn(g, re.compile('^Note date')).click(); g.wait_for_selector(D); g.wait_for_timeout(300); bk(g); shut(g); assert g.evaluate(HASH) == h and g.locator('.ProseMirror', has_text='A thought').count(), 'the note stays open'
         btn(g, re.compile('^Note date')).click(); g.wait_for_selector(D); g.keyboard.press('Escape'); shut(g); bk(g); g.get_by_role('heading', name='Journal', exact=True).wait_for(); assert g.evaluate(HASH) == '#journal', g.evaluate(HASH)
         c.close(); print('ok back')
     if on('way'):
