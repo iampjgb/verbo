@@ -1,0 +1,4 @@
+webkit|python3 -u next/tests/diag_turn.py
+chromium|python3 -u next/tests/diag_turn.py
+webkit|ONLY=functions python3 -u next/tests/reader_compare.py
+webkit|python3 -u next/tests/menudo.py
