@@ -1,0 +1,2 @@
+webkit|ONLY=functions python3 -u next/tests/reader_single.py
+webkit|ONLY=functions python3 -u next/tests/reader_single.py
