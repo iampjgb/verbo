@@ -50,7 +50,7 @@ def both(L, M, page):
     L.bring_to_front(); L.goto('about:blank'); L.goto(URL); L.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); L.wait_for_timeout(500); L.evaluate("([p, s]) => __vbApp.setState({ tab: 'library' }, () => __vbApp.push(p, s))", [p, st]); L.wait_for_timeout(2300); [(f(L), L.wait_for_timeout(1300)) for f in do]
     M.bring_to_front(); M.goto('about:blank'); M.goto(NEXT + '#library/' + to); M.wait_for_timeout(2300); [(f(M), M.wait_for_timeout(1300)) for f in do]
 KNOWN = {'Show the full list, 13,366 words': 'Show the full list, 13,364 words'} # the live app also counts two numbers that have no word
-def compare(a, b): # pairs the same words and boxes by their order down the page
+def compare(a, b, big=False): # big: with large text the same letters may round to a pixel more. It pairs the same words and boxes by their order down the page
     a, b = [sorted(l, key=lambda x: (x[0] != 't', x[3] // 4, x[2])) for l in (a, b)]; out = []
     a = [[i[0], KNOWN.get(i[1], i[1]), *i[2:]] for i in a]
     for kind in ('t', 'rest'):
@@ -60,7 +60,7 @@ def compare(a, b): # pairs the same words and boxes by their order down the page
             if op == 'equal':
                 for m, n in zip(x[i:j], y[k:l]):
                     if m[0] == 't' and re.search('[\u0590-\u05ff]', m[1]) and m[6] == n[6] and all(abs(m[q] - n[q]) <= 2 for q in (2, 3, 4, 5)): continue # the trial says which words are Hebrew, so a computer without a Hebrew typeface may take another one
-                    if any(abs(m[q] - n[q]) > (1 if m[0] == 'line' or m[0] == 'icon' else .5) for q in (2, 3, 4, 5)) or m[6] != n[6]: out.append((m[3], m, n))
+                    if any(abs(m[q] - n[q]) > (1 if m[0] in ('line', 'icon') or m[0] == 't' and big else .5) for q in (2, 3, 4, 5)) or m[6] != n[6]: out.append((m[3], m, n))
             else: out += [(m[3], m, None) for m in x[i:j]] + [(n[3], None, n) for n in y[k:l]]
     return sorted(out, key=lambda o: o[0]), len(a)
 def line(o):
@@ -82,7 +82,7 @@ with sync_playwright() as pw:
             if ONLY and n not in ONLY: continue
             try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type') + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = M.evaluate(READ, '#root')
             except Exception as e: print('FAIL', th, n, [(w, g.url[-40:], g.evaluate("[...document.querySelectorAll('button')].filter(b => b.offsetParent).slice(0, 12).map(b => b.textContent.slice(0, 20))")) for w, g in (('live', L), ('trial', M))], str(e)[:300].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; continue
-            d, of = compare(x, y); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
+            d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
             if os.environ.get('PICS'):
                 for w, g in (('live', L), ('trial', M)): g.bring_to_front(); print(f'PIC {th}-{n}-{w} ' + base64.b64encode(g.screenshot(type='jpeg', quality=60, animations='disabled')).decode())
