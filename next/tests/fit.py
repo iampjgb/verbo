@@ -19,6 +19,9 @@ FIT = r"""() => {
     // a part that scrolls up and down, and can be pushed sideways too
     if (/auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 2 && r.height > 120) out.push(['scroll', name(e).slice(0, 24) + ' @ ' + where(e), e.scrollWidth - e.clientWidth])
     if (e.children.length && !/^(BUTTON|A|INPUT|IMG|svg|H\d|P|LABEL|SELECT|TEXTAREA|SPAN|B|SMALL|LI)$/.test(e.tagName)) continue
+    // drawn shapes inside a picture, pages of the reader that are turned away (clip-path), and small copies of a page (scaled, as in Tabs) are cut on purpose
+    if (e.closest('svg') && e.tagName !== 'svg' || e.closest('[data-reader], [aria-hidden=true], [inert]')) continue
+    let y = e.parentElement, odd = false; for (; y && y !== document.body; y = y.parentElement) { const q = getComputedStyle(y); if (q.clipPath !== 'none' || (q.transform !== 'none' && !/^matrix\(1, 0, 0, 1,/.test(q.transform))) { odd = true; break } } if (odd) continue
     // inside a row that scrolls sideways on purpose, or a box that cuts what is wider: that is fine
     let x = e.parentElement, kept = false, cut = null
     while (x && x !== document.body) { const o = getComputedStyle(x).overflowX; if (o !== 'visible') { if (/auto|scroll/.test(o) && x.scrollWidth > x.clientWidth + 1) { kept = true; break } if (o === 'hidden' || o === 'clip') { cut = x; break } } x = x.parentElement }
