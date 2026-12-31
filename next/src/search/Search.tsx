@@ -261,7 +261,7 @@ const Suggest = memo(function Suggest({ list, open, to, search, send, hold, up }
 
 const Empty = memo(function Empty({ from, at, search, open }: { from: string[]; at: string; search: (t: string) => void; open: OpenIt }) {
   const { list } = useStore('search'), [edit, setEdit] = useState(false), [every, setEvery] = useState(false), l = hist.shown(list), some = every || edit ? l : l.slice(0, 4)
-  const row = 'flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-[5px] [scrollbar-width:none]', h = 'px-5 text-[.875rem] font-semibold text-muted'
+  const row = 'flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-[5px] -my-[5px] [scrollbar-width:none]', h = 'px-5 text-[.875rem] leading-[normal] font-semibold text-muted'
   return <>
     {!!l.length && <section aria-label="Recent searches">
       <div className="flex items-center justify-between px-5"><h2 className="text-[.875rem] font-semibold text-muted">Recent</h2><span className="flex gap-4">{edit && <button type="button" className="min-h-11 text-[.875rem] font-semibold text-primary" onClick={hist.clear}>Clear all</button>}<button type="button" className="min-h-11 text-[.875rem] font-semibold text-primary" onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Edit'}</button></span></div>
@@ -272,7 +272,7 @@ const Empty = memo(function Empty({ from, at, search, open }: { from: string[]; 
       </div>)}
       {!every && !edit && l.length > 4 && <button type="button" className="mx-5 min-h-11 text-[.875rem] font-semibold text-primary" onClick={() => setEvery(true)}>See all {l.length}</button>}
     </section>}
-    {!!from.length && <section className="flex flex-col gap-1.5"><h2 className={h}>From {at}</h2><div className={row}>{from.map(t => <Idea key={t} go={() => search(t)}>{t}</Idea>)}</div></section>}
-    <section className="flex flex-col gap-1.5"><h2 className={h}>Try</h2><div className={row}>{TRY.map(([t, s, k]) => <Idea key={k} go={() => search(s)}>{t}<span className="text-[.8125rem] text-ink2">{k}</span></Idea>)}</div></section>
+    {!!from.length && <section className="flex flex-col gap-[10px]"><h2 className={h}>From {at}</h2><div className={row}>{from.map(t => <Idea key={t} go={() => search(t)}>{t}</Idea>)}</div></section>}
+    <section className="flex flex-col gap-[10px]"><h2 className={h}>Try</h2><div className={row}>{TRY.map(([t, s, k]) => <Idea key={k} go={() => search(s)}>{t}<span>{k}</span></Idea>)}</div></section>
   </>
 })
