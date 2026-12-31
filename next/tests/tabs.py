@@ -19,6 +19,7 @@ def switcher(g): SQ(g).click(); d = g.get_by_role('dialog', name='Tabs'); d.wait
 def cards(g): return g.locator('[data-ptid]').evaluate_all("l => l.map(c => [c.querySelector('.truncate').textContent, !!c.querySelector('[title=Pinned]'), c.querySelector('[data-open]').getAttribute('aria-current') === 'true'])")
 def done(g): g.get_by_role('button', name='Done', exact=True).click(); g.get_by_role('dialog', name='Tabs').wait_for(state='detached')
 def hold(g, loc, ms=700):
+    g.wait_for_timeout(60); g.wait_for_function('!document.documentElement.dataset.mv') # while a page slides, a finger reaches nothing
     b = loc.bounding_box(); g.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); g.mouse.down(); g.wait_for_timeout(ms); g.mouse.up(); g.wait_for_timeout(150)
 def toast(g, t): g.locator('[role=status]').filter(has_text=t).first.wait_for()
 def undo(g): g.locator('button[data-act]').click(); g.wait_for_timeout(200)
@@ -51,7 +52,7 @@ with sync_playwright() as pw:
           return [...q.parentElement.children].every(e => e === q || !e.offsetParent || e.getBoundingClientRect().right <= r.left + 1) }""")
         assert last, ('not last', h)
     g.goto(NEXT + '#menu/share'); g.get_by_role('region', name='Share Verbo').wait_for(); assert g.get_by_role('region', name='Share Verbo').locator('[data-tabsq]').count() == 1
-    g.goto(NEXT); g.wait_for_selector('[data-tabsq]'); print('ok square on every page')
+    g.goto(NEXT); g.wait_for_selector('[data-tabsq]'); g.wait_for_selector('#boot', state='detached'); print('ok square on every page')
 
     # --- the switcher: words, one card, Done and Escape
     d = switcher(g); here = [d.locator('h2').first.inner_text(), d.get_by_role('button', name='Close all').inner_text(), d.get_by_role('button', name='New tab').inner_text().strip(), d.get_by_role('button', name='Done').inner_text()]
@@ -120,7 +121,7 @@ with sync_playwright() as pw:
     print('ok square menu')
 
     # --- touch and hold a button: Open here, Open in new tab, Open in new tab and pin
-    g.goto(NEXT); g.wait_for_selector('[data-tabsq]'); go = g.get_by_role('button', name=re.compile('^(Continue|Start reading)$'))
+    g.goto(NEXT); g.wait_for_selector('[data-tabsq]'); g.wait_for_selector('#boot', state='detached'); go = g.get_by_role('button', name=re.compile('^(Continue|Start reading)$'))
     hold(g, go); o = g.get_by_role('dialog', name='Open options'); o.wait_for()
     assert [x.strip() for x in o.get_by_role('button').all_inner_texts()] == liveHold, (o.get_by_role('button').all_inner_texts(), liveHold)
     assert o.locator('p').inner_text() in ('Continue', 'Start reading'); axe(g, 'hold menu')

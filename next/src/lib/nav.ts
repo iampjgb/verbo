@@ -111,4 +111,5 @@ export function peekBack() { peeks = peeks.slice(0, -1); frees.pop()?.(); note()
 // go: something is opened from the drawer, so Back shows the drawer again
 export function peekClose(go = false) { const was = peeks.length > 0; drop(); if (go && was) lately = Date.now(); else if (was) note(); tell() }
 export const fromPeek = () => Date.now() - lately < 100
+export const opened = () => peeks // all of them, the first one lowest
 export const usePeek = () => useSyncExternalStore(sub, () => peeks.length ? cur : null)

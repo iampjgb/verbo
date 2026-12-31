@@ -1,4 +1,4 @@
-"""How the trial feels beside v3: the phone's Back, drawers, tabs, the way back, movement, taps that are felt, large text, the start picture.  ONLY=back,drawer,tabs,way,move,hap,large,boot"""
+"""How the trial feels beside v3: the phone's Back, drawers, tabs, the way back, movement, taps that are felt, large text, the start picture.  ONLY=back,drawer,drawers,tabs,way,move,hap,large,boot"""
 from pair import *
 import re
 ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None
@@ -11,6 +11,7 @@ def trial(b, hash='', place=(42, 3, 16), boot=False, ls=None, **k):
     g.goto(NEXT + hash)
     if not boot: g.wait_for_selector('#boot', state='detached'); g.wait_for_timeout(300)
     return c, g
+FITS = "() => { const W = innerWidth, bad = []; for (const e of document.querySelectorAll('button, h1, h2, input, p')) { const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight || !e.checkVisibility({ visibilityProperty: true })) continue; let s = e.parentElement, x = false; while (s) { const o = getComputedStyle(s).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip') { x = s.scrollWidth > s.clientWidth + 1 && o !== 'hidden'; if (x) break } s = s.parentElement } if (!x && (r.right > W + 1 || r.left < -1)) bad.push([(e.ariaLabel || e.textContent).slice(0, 30), Math.round(r.left), Math.round(r.right)]); } return [bad, document.scrollingElement.scrollWidth, document.querySelector('main').scrollWidth]; }"
 def still(g): g.wait_for_timeout(120); g.wait_for_function("!document.documentElement.dataset.mv"); g.wait_for_timeout(60)
 def btn(g, n, box='body', **k): return g.locator(box).get_by_role('button', name=n, **k)
 def tab(g, n): btn(g, re.compile('^' + n), 'nav[aria-label=Main]').click(); still(g)
@@ -84,7 +85,7 @@ with sync_playwright() as pw:
             c, g = trial(b, reduced_motion='reduce' if calm else 'no-preference'); g.evaluate(SEEN); g.wait_for_timeout(600)
             def did(): v = g.evaluate('__v.splice(0)'); a = g.evaluate('__a.splice(0)'); return v, a
             tab(g, 'Search'); a = did(); tab(g, 'Library'); z = did(); g.locator('main button', has_text='Nave’s, A to Z').first.click(); still(g); i = did(); bk(g); o = did()
-            g.locator('[aria-label="Filter library"] button, main [data-slide] button').nth(1).click(); still(g); t = did()
+            g.evaluate("document.querySelector('main .overflow-y-auto').scrollTop = 0"); g.wait_for_timeout(250); g.locator('[aria-label="Filter library"] button, main [data-slide] button').nth(1).click(); still(g); t = did()
             if calm: assert [x[0] for x in (a, z, i, o, t)] == [[]] * 5, 'nothing moves'
             elif g.evaluate("'startViewTransition' in document"):
                 assert (a[0], z[0], i[0], o[0], t[0]) == (['rise'], ['l'], ['in'], ['out'], ['tab']), (a[0], z[0], i[0], o[0], t[0])
@@ -95,8 +96,33 @@ with sync_playwright() as pw:
         c, g = trial(b, '#read'); g.evaluate("window.__h = []; Object.defineProperty(navigator, 'vibrate', { value: p => { __h.push(p); return true }, configurable: true })"); did = lambda: g.evaluate('__h.splice(0)')
         btn(g, 'Reading options').click(); assert did() == []; btn(g, re.compile('Dark$'), D).click(); assert did() == [10], 'a choice'; g.wait_for_timeout(100); g.get_by_role('switch', name='Two columns').click(); assert did() == [10], 'a switch'; g.wait_for_timeout(100)
         btn(g, 'Close', D).click(); shut(g); did(); tab(g, 'Library'); assert did() == [], 'not the row at the bottom, as in v3'; g.locator('main [data-slide] button').nth(1).click(); still(g); assert did() == [10], 'a chip, once'; c.close(); print('ok taps')
+    if on('drawers'):
+        # every other drawer and menu: Back closes it and the page stays; and at 200% text nothing sticks out
+        FIT = FITS
+        for w, ts in ((390, 1), (390, 2), (320, 2)):
+            c, g = trial(b, prefs={'ts': ts, 'theme': 'paper'}, viewport={'width': w, 'height': 720}, ls={'vnext-me': {'skip': 1}}); wide = []
+            def see(n, box, open, page='', clicks=1):
+                open(); g.locator(box).last.wait_for(); g.wait_for_timeout(500)
+                if ts == 2:
+                    g.screenshot(path=str(OUT / f'd-{w}-{n}.png')); bad = [x for x in g.evaluate(FIT)[0]]
+                    if bad: wide.append((n, bad[:4]))
+                n0 = g.locator(box).count(); bk(g); g.wait_for_timeout(300); assert g.locator(box).count() == n0 - 1, (n, 'Back leaves it open'); assert g.evaluate(HASH) == page, (n, g.evaluate(HASH))
+            hold = lambda l: (l.scroll_into_view_if_needed(), l.hover(), g.mouse.down(), g.wait_for_timeout(700), g.mouse.up())
+            SQ = g.locator('[data-tabsq]').first; N = lambda t: btn(g, t).last.click()
+            see('edit-home', D, lambda: btn(g, re.compile('^Edit Home')).click()); see('edit-widgets', D, lambda: btn(g, re.compile('^Edit( widgets)?$')).first.click())
+            see('new', '[role=menu]', lambda: btn(g, 'New').click()); see('tabs', '[data-tabs][role=dialog]', lambda: SQ.click()); see('square', '[data-tabs][role=menu]', lambda: hold(SQ)); see('hold', '[data-tabs][role=dialog]', lambda: hold(btn(g, re.compile('^Continue$')).first))
+            see('verse-of-day', D, lambda: btn(g, re.compile('^More')).first.click()); see('votd-share', D, lambda: btn(g, re.compile('^Share')).first.click())
+            tab(g, 'Read'); g.locator('.verse').first.wait_for(); g.wait_for_timeout(500); R = '#read'; V = '[data-go="999-16"].t'; T = '[role=toolbar][aria-label="Verse tools"] >> '
+            g.locator(V).click(); g.locator('[role=toolbar]').wait_for(); g.wait_for_timeout(250); g.screenshot(path=str(OUT / f'd-{w}-{ts}-verse.png'))
+            for n in ('Study', 'Note', 'Tags', 'Share'): see('verse-' + n, D, lambda: btn(g, n, '[role=toolbar]').click(), R); assert g.locator('[role=toolbar]').count() == (1 if n != 'Note' else g.locator('[role=toolbar]').count()), n; g.locator('[role=toolbar]').count() or g.locator(V).click()
+            see('verse-colors', D, lambda: btn(g, 'More highlight colors').click(), R); bk(g); see('passage', D, lambda: btn(g, re.compile('go to a chapter')).click(), R); see('options', D, lambda: btn(g, 'Reading options').click(), R)
+            g.evaluate("location.hash = '#margin'"); g.locator('section[data-page]').first.wait_for(); g.wait_for_timeout(500); g.screenshot(path=str(OUT / f'd-{w}-{ts}-margin.png')); M = g.get_by_role('dialog', name='Margin Bible')
+            for n in ('Add, and', 'Shapes'):
+                q = M.get_by_role('button', name=re.compile('^(' + n + ')')); assert q.count(), [x.get_attribute('aria-label') for x in M.get_by_role('button').all()]; see('margin-' + n[:4], D, lambda: q.first.click(), '#margin')
+            c.close(); print('WIDE' if wide else 'fits', w, ts, wide, flush=True); assert not wide
+        print('ok every drawer closes with Back')
     if on('large'):
-        FIT = "() => { const W = innerWidth, bad = []; for (const e of document.querySelectorAll('button, h1, h2, input, p')) { const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight || !e.checkVisibility({ visibilityProperty: true })) continue; let s = e.parentElement, x = false; while (s) { const o = getComputedStyle(s).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip') { x = s.scrollWidth > s.clientWidth + 1 && o !== 'hidden'; if (x) break } s = s.parentElement } if (!x && (r.right > W + 1 || r.left < -1)) bad.push([(e.ariaLabel || e.textContent).slice(0, 30), Math.round(r.left), Math.round(r.right)]); } return [bad, document.scrollingElement.scrollWidth, document.querySelector('main').scrollWidth]; }"
+        FIT = FITS
         for w in (390, 320):
             c, g = trial(b, prefs={'ts': 2, 'theme': 'paper'}, viewport={'width': w, 'height': 700})
             def fit(n): g.wait_for_timeout(300); g.screenshot(path=str(OUT / f'large-{w}-{n}.png')); bad, s, m = g.evaluate(FIT); print('fits' if not bad and max(s, m) <= w else 'WIDE', w, n, bad[:5], s, m, flush=True); return bad or max(s, m) > w

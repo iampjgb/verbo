@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import type { Go } from '../App'
 import { BOOKS, LANG, bookName, gap, textFile, type Text } from '../lib/bible'
 import { isBad, useData } from '../lib/data'
-import { peek, peekBack, peekClose, shuts, usePeek, type At } from '../lib/nav'
+import { opened, peek, peekBack, peekClose, shuts, usePeek, type At } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { doc } from '../notes/plain'
 import type { Note } from '../notes/db'
@@ -33,7 +33,7 @@ const Grip = ({ shut, children }: { shut: () => void; children: ReactNode }) => 
 const gone = () => peekClose()
 export function Drawer({ at, name, children }: { at: At; name: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null)
-  const [dir] = useState(() => { if (!up) { trail = [at]; return 0 } const i = trail.indexOf(at); if (i >= 0) { trail.length = i + 1; return -1 } trail.push(at); return 1 })
+  const [dir] = useState(() => { if (!up) { trail = [...opened()]; return 0 } const i = trail.indexOf(at); if (i >= 0) { trail.length = i + 1; return -1 } trail.push(at); return 1 })
   // counted as long as it stands: the one that follows it slides in, only the first rises
   useLayoutEffect(() => { up++; if (dir && !calm()) body.current!.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); return () => { up-- } }, [dir])
   return (

@@ -5,7 +5,7 @@ from pair import *
 ONLY = os.environ.get('ONLY', ''); bad = []
 def btn(g, n, exact=True): return g.get_by_role('button', name=n, exact=exact)
 def lsv(g, k): return json.loads(g.evaluate('k => localStorage.getItem(k)', k) or 'null')
-HIDE = '.tabsq, .vb > div[role=status] { display: none !important }'
+HIDE = '.tabsq, .vb > div[role=status], dialog > [role=status].fixed { display: none !important }'
 def same(k, A, B, sel, lim=.002):
     settle(A); settle(B); a, z = [g.evaluate("q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) }", q) for g, q in ((A, '.sheet'), (B, sel))]
     if a != z: print('  not the same box', k, a, z)
