@@ -55,7 +55,7 @@ function Pictures({ c, q: q0 }: { c: Cat | 'all'; q: string }) {
 
 // ---------- sound, and what is in the person's own notes
 const openNote = (x: Own) => push('note-' + x.n.id)
-const Row = ({ t, s, on, a }: { t: string; s: string; on: () => void; a?: string }) => <CardRow label={a} t={t} s={s} go={on} />
+const Row = ({ t, s, on, a }: { t: string; s: string; on: () => void; a?: string }) => <CardRow dark label={a} t={t} s={s} go={on} />
 const Rows = ({ t, l, d }: { t: string; l: Own[]; d: string }) => l.length ? <section aria-label={t} className={PART}><H2>{t}</H2><Card>{l.map((x, i) => <Row key={x.id + i} t={nameOf(x, d)} s={[`In “${x.t}”`, day(x.n)].filter(Boolean).join(' · ')} on={() => openNote(x)} />)}</Card></section> : null
 function Own({ tab }: { tab: Tab }) {
   const { M, failed } = useMine(), [film, setFilm] = useState<Own | null>(null), [n, setN] = useKept('md:own', 120)

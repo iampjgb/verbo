@@ -72,7 +72,7 @@ function Original({ id, L, by, q, next, head }: Group & { L: 'H' | 'G'; by: stri
 // the strip at the right edge for the numbers, in groups of 500
 function Numbers({ now, max, on }: { now: string; max: number; on: (n: string) => void }) {
   const l = Array.from({ length: Math.ceil(max / 500) }, (_, i) => String(i * 500 + 1))
-  return <div role="group" aria-label="Jump to number" className="row0 absolute top-[150px] right-0 bottom-[calc(24px+env(safe-area-inset-bottom))] z-5 flex w-[34px] flex-col justify-between overflow-y-auto">{l.map(n => <button key={n} type="button" aria-pressed={n === now} onClick={() => on(n)} className="flex min-h-[24px] w-full flex-1 items-center justify-center"><span className={`rounded-[9px] px-[2px] text-[max(11px,.6875rem)] leading-[18px] font-semibold ${n === now ? 'bg-primary text-on-primary' : 'text-primary'}`}>{n}</span></button>)}</div>
+  return <Letters name="Jump to number" now={now} on={on} list={l} />
 }
 
 // ---------- one English word: a drawer with the first verses, then the page

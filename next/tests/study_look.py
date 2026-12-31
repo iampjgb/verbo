@@ -1,5 +1,5 @@
 """The study pages of the trial beside the live app, box against box: every word, picture and filled or outlined box must stand at the same place, in the same size and colour.
-python3 next/tests/study_look.py [name,name]   LOOK=eink,dark   SIZE=390x844   LINES=how many differences to print for a page   PICS=1 prints small pictures into the log"""
+python3 next/tests/study_look.py [name,name]   LOOK=eink,dark,large   LINES=how many differences to print for a page   PICS=1 prints small pictures into the log"""
 import base64, difflib, io, json, os, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci')); os.environ.setdefault('VERBO_TEST_ARGS', '--disable-lcd-text')
@@ -7,7 +7,8 @@ from testsite import *
 from playwright.sync_api import sync_playwright
 (Path(site.name) / 'next').symlink_to(R / 'next/dist', target_is_directory=True)
 NEXT = URL.replace('/v3/', '/next/trial.html'); ONLY = [x for x in (sys.argv[1] if len(sys.argv) > 1 else '').split(',') if x]; LINES = int(os.environ.get('LINES') or 40)
-W_, H_ = map(int, (os.environ.get('SIZE') or '390x1500').split('x'))
+# look: theme, width, height, size of the app's text. Phones are drawn long, so more of a page is compared
+LOOKS = {'eink': ('eink', 390, 1500, 1), 'dark': ('dark', 390, 1500, 1), 'white': ('white', 375, 1400, 1), 'paper': ('paper', 1280, 1000, 1), 'tablet': ('paper', 820, 1180, 1), 'side': ('eink', 844, 390, 1), 'large': ('white', 390, 1500, 1.3), 'largest': ('dark', 390, 1500, 1.75)}
 # the page on top, not what a page covers
 tap = lambda n: lambda g: g.locator('.vb > .page:last-of-type button:not([aria-hidden=true]), #root button:not([aria-hidden=true]), dialog button', has_text=re.compile(r'^\s*' + n)).locator('visible=true').first.click()
 prof = lambda i, t='about': dict(profId=i, pgTab=t)
@@ -48,14 +49,17 @@ def both(L, M, page):
     name, p, st, to, do = page
     L.bring_to_front(); L.goto('about:blank'); L.goto(URL); L.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); L.wait_for_timeout(500); L.evaluate("([p, s]) => __vbApp.setState({ tab: 'library' }, () => __vbApp.push(p, s))", [p, st]); L.wait_for_timeout(2300); [(f(L), L.wait_for_timeout(1300)) for f in do]
     M.bring_to_front(); M.goto('about:blank'); M.goto(NEXT + '#library/' + to); M.wait_for_timeout(2300); [(f(M), M.wait_for_timeout(1300)) for f in do]
+KNOWN = {'Show the full list, 13,366 words': 'Show the full list, 13,364 words'} # the live app also counts two numbers that have no word
 def compare(a, b): # pairs the same words and boxes by their order down the page
     a, b = [sorted(l, key=lambda x: (x[0] != 't', x[3] // 4, x[2])) for l in (a, b)]; out = []
+    a = [[i[0], KNOWN.get(i[1], i[1]), *i[2:]] for i in a]
     for kind in ('t', 'rest'):
         x = [i for i in a if (i[0] == 't') == (kind == 't')]; y = [i for i in b if (i[0] == 't') == (kind == 't')]
         key = (lambda i: i[1]) if kind == 't' else (lambda i: (i[0], round(i[4] / 8), round(i[5] / 8)))
         for op, i, j, k, l in difflib.SequenceMatcher(None, [key(i) for i in x], [key(i) for i in y], False).get_opcodes():
             if op == 'equal':
                 for m, n in zip(x[i:j], y[k:l]):
+                    if m[0] == 't' and re.search('[\u0590-\u05ff]', m[1]) and m[6] == n[6] and all(abs(m[q] - n[q]) <= 2 for q in (2, 3, 4, 5)): continue # the trial says which words are Hebrew, so a computer without a Hebrew typeface may take another one
                     if any(abs(m[q] - n[q]) > (1 if m[0] == 'line' or m[0] == 'icon' else .5) for q in (2, 3, 4, 5)) or m[6] != n[6]: out.append((m[3], m, n))
             else: out += [(m[3], m, None) for m in x[i:j]] + [(n[3], None, n) for n in y[k:l]]
     return sorted(out, key=lambda o: o[0]), len(a)
@@ -68,10 +72,11 @@ bad = {}
 with sync_playwright() as pw:
     b = launch(pw)
     for th in (os.environ.get('LOOK') or 'eink').split(','):
+        THEME, W_, H_, TS = LOOKS[th]
         c = b.new_context(viewport={'width': W_, 'height': H_}, service_workers='block', bypass_csp=True, timezone_id='Asia/Manila'); L = c.new_page(); M = c.new_page()
         for g in (L, M): g.set_default_timeout(15000); g.add_init_script('Math.random = () => .3'); g.clock.set_fixed_time(FIXED_DATE); g.on('pageerror', lambda e: page_errors.append(str(e)))
-        L.add_init_script("if(location.protocol!=='about:'&&!localStorage.getItem('verbo-read')){const S=(k,v)=>localStorage.setItem(k,typeof v=='string'?v:JSON.stringify(v));S('verbo-eink','1');S('verbo-theme','%s');S('verbo-welcomed','1');S('verbo-me',{skip:1});S('verbo-offready','1');S('verbo-read',{book:'John',ch:3,v:16,hl:{}})}" % th)
-        M.add_init_script("if(location.protocol!=='about:'&&!localStorage.getItem('vnext-prefs')){localStorage.setItem('vnext-prefs',JSON.stringify({theme:'%s'}));localStorage.setItem('vnext-offready','1');localStorage.setItem('vnext-place',JSON.stringify({b:42,c:3,v:16}))}" % th)
+        L.add_init_script("if(location.protocol!=='about:'&&!localStorage.getItem('verbo-read')){const S=(k,v)=>localStorage.setItem(k,typeof v=='string'?v:JSON.stringify(v));S('verbo-eink','1');S('verbo-theme','%s');S('verbo-disp',{ts:%s});S('verbo-welcomed','1');S('verbo-me',{skip:1});S('verbo-offready','1');S('verbo-read',{book:'John',ch:3,v:16,hl:{}})}" % (THEME, TS))
+        M.add_init_script("if(location.protocol!=='about:'&&!localStorage.getItem('vnext-prefs')){localStorage.setItem('vnext-prefs',JSON.stringify({theme:'%s',ts:%s}));localStorage.setItem('vnext-offready','1');localStorage.setItem('vnext-place',JSON.stringify({b:42,c:3,v:16}))}" % (THEME, TS))
         for page in PAGES:
             n = page[0]
             if ONLY and n not in ONLY: continue
