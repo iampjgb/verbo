@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     B = h.locator('.ned span.blink[data-kind=book]'); assert re.match(r'The Pilgrim’s Progress\s*· p\. \d+$', B.inner_text().strip()), B.inner_text(); assert said.startswith(B.get_attribute('data-q')[:60]), (said[:80], B.get_attribute('data-q'))
     h.wait_for_function("t => [...document.querySelectorAll('.nc-card')].some(c => c.textContent.includes(t) && c.textContent.includes('John Bunyan'))", arg=said[:50]); print('ok a paragraph of a book')
     # by its words: the paragraph found is chosen already
-    open_(h); ask(h, 'slough of despond', MINE); h.get_by_role('button', name=re.compile('^Link a paragraph from The Pilgrim')).first.click(); d = h.get_by_role('dialog', name='Pick a paragraph'); d.wait_for(); sel = re.sub(r'\s+', ' ', d.locator('[role=radio][aria-checked=true]').inner_text()); assert 'slough of despond' in sel.lower(), sel
+    open_(h); ask(h, 'slough of despond', MINE); h.get_by_role('button', name=re.compile('^Link a paragraph from The Pilgrim')).filter(has_text=re.compile('slough of despond', re.I)).first.click(); d = h.get_by_role('dialog', name='Pick a paragraph'); d.wait_for(); sel = re.sub(r'\s+', ' ', d.locator('[role=radio][aria-checked=true]').inner_text()); assert 'slough of despond' in sel.lower(), sel
     d.get_by_role('button', name='Back to results').click(); d.wait_for(state='detached'); assert h.get_by_label(FIELD).input_value() == 'slough of despond'; h.get_by_role('dialog', name='Add a link').get_by_role('button', name='Close').click(); h.get_by_label(FIELD).wait_for(state='detached')
     # ---------- the drawers of a map, a note and a book, and Unlink
     DR = {'map': 'Open full map', 'note': 'Open note', 'book': 'Open in book'}
