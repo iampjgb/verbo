@@ -45,12 +45,12 @@ export function Look({ i, go }: { i: number; go: Go }) {
 }
 // the picture with its neighbours beside it, so a swipe shows the next one at once
 function Stage({ list, k, step }: { list: Item[]; k: number; step: (d: number) => void }) {
-  const [dx, setDx] = useState<number | null>(null), [r, setR] = useState<Record<number, [w: number, h: number]>>({}), had = useRef<[number, number]>([640, 533]), at = useRef<{ x: number; y: number; id: number; on: boolean; t: number } | null>(null), box = useRef<HTMLDivElement>(null)
+  const [dx, setDx] = useState<number | null>(null), [r, setR] = useState<Record<number, number>>({}), had = useRef(1.2), at = useRef<{ x: number; y: number; id: number; on: boolean; t: number } | null>(null), box = useRef<HTMLDivElement>(null)
   const end = (e: React.PointerEvent) => { const a = at.current; at.current = null; setDx(null); if (!a?.on || e.type === 'pointercancel') return; const d = e.clientX - a.x, w = box.current!.clientWidth; if (Math.abs(d) > w * .28 || (Math.abs(d) > 30 && Math.abs(d) / (performance.now() - a.t) > .35)) step(d < 0 ? 1 : -1) }
-  const size = useCallback((i: number, w: number, h: number) => { if (w && h) setR(r => ({ ...r, [i]: [w, h] })) }, []), form = r[list[k].i] ?? had.current // the picture's own size: it is never made larger than it is
+  const size = useCallback((i: number, w: number, h: number) => { if (w && h) setR(r => ({ ...r, [i]: w / h })) }, []), form = r[list[k].i] ?? had.current
   useEffect(() => { had.current = form }, [form])
   return (
-    <div ref={box} style={{ height: `min(58dvh, ${form[1]}px, (100vw - 40px) * ${form[1] / form[0]})` }} className="relative min-h-0 flex-[0_1_auto]! touch-pan-y overflow-hidden rounded-[18px] bg-chip transition-[height] duration-240 ease-out select-none"
+    <div ref={box} style={{ height: `min(58dvh, 640px / ${form}, (100vw - 40px) / ${form})` }} className="relative min-h-0 flex-[0_1_auto]! touch-pan-y overflow-hidden rounded-[18px] bg-chip transition-[height] duration-240 ease-out select-none"
       onPointerDown={e => { if (e.isPrimary && e.button === 0) at.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, t: performance.now() } }}
       onPointerMove={e => { const a = at.current; if (!a || a.id !== e.pointerId) return; const d = e.clientX - a.x; if (!a.on) { if (Math.abs(d) < 8 || Math.abs(d) < Math.abs(e.clientY - a.y)) return; a.on = true; e.currentTarget.setPointerCapture(e.pointerId) } setDx(list[k + (d < 0 ? 1 : -1)] ? d : d / 4) }}
       onPointerUp={end} onPointerCancel={end}>
@@ -61,5 +61,5 @@ function Stage({ list, k, step }: { list: Item[]; k: number; step: (d: number) =
 function Shot({ x, on, size, style }: { x: Item; on: boolean; size: (i: number, w: number, h: number) => void; style: React.CSSProperties }) {
   const [bad, setBad] = useState(false)
   useEffect(() => { const f = () => setBad(false); addEventListener('online', f); return () => removeEventListener('online', f) }, [])
-  return <div aria-hidden={!on} className="absolute inset-0 flex items-center justify-center" style={style}>{bad ? <p className="p-6 text-center text-[.9375rem] text-muted">This picture needs internet.</p> : <img src={x.src} alt={x.t} draggable={false} decoding="async" onLoad={e => size(x.i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} onError={() => setBad(true)} className="pic max-h-full max-w-full object-contain" />}</div>
+  return <div aria-hidden={!on} className="absolute inset-0 flex items-center justify-center" style={style}>{bad ? <p className="p-6 text-center text-[.9375rem] text-muted">This picture needs internet.</p> : <img src={x.src} alt={x.t} draggable={false} decoding="async" onLoad={e => size(x.i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} onError={() => setBad(true)} className="pic h-full w-auto max-w-full object-contain" />}</div>
 }
