@@ -1,0 +1,1 @@
+chromium|LOOK=white,large,largest python3 -u next/tests/study_look.py food,recipe,foods,facts,things,thing
