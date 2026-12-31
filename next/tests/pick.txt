@@ -1,0 +1,5 @@
+chromium|ONLY=videos python3 -u next/tests/things.py
+webkit|ONLY=videos python3 -u next/tests/things.py
+chromium|ONLY=own python3 -u next/tests/things.py
+chromium|python3 -u next/tests/library.py
+webkit|python3 -u next/tests/library.py

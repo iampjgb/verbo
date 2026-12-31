@@ -1,0 +1,47 @@
+# Only on scratch branches try/**: runs the trial checks listed in next/tests/pick.txt (one per line: engine|command), nothing else.
+name: Trial picked checks
+on:
+  push:
+    branches: ['try/**']
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.m.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: next/tests/pick.txt
+      - id: m
+        run: python3 -c "import json;l=[x.split('|',1) for x in open('next/tests/pick.txt').read().splitlines() if '|' in x and not x.startswith('#')];print('m='+json.dumps({'include':[{'engine':e.strip(),'run':r.strip(),'n':i} for i,(e,r) in enumerate(l)]}))" >> "$GITHUB_OUTPUT"
+  check:
+    needs: list
+    name: ${{ matrix.n }} ${{ matrix.engine }} ${{ matrix.run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.list.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+        working-directory: next
+      - run: python3 -m pip install -r tools/ci/requirements.txt pillow reportlab python-docx && bash next/tests/engine.sh ${{ matrix.engine }}
+      - run: ${{ matrix.run }}
+        env:
+          VERBO_TEST_ENGINE: ${{ matrix.engine }}
+          OUT: /tmp/out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.n }}-${{ matrix.engine }}
+          path: /tmp/out
+          if-no-files-found: ignore
