@@ -16,7 +16,7 @@ import { dateChip } from './tpl'
 
 const N = schema.nodes, M = schema.marks
 export type ListKind = 'ul' | 'ol' | 'chk'
-export type Now = { block: string; list: ListKind | null; quote: boolean; b: boolean; i: boolean; u: boolean; s: boolean; hl: string; undo: boolean; redo: boolean }
+export type Now = { block: string; list: ListKind | null; quote: boolean; b: boolean; i: boolean; u: boolean; s: boolean; hl: string; al: string; undo: boolean; redo: boolean }
 const kindOf = (l: PM): ListKind => l.attrs.t === 'ol' ? 'ol' : /\bchk\b/.test(l.attrs.a.class ?? '') ? 'chk' : 'ul'
 const listOf = (k: ListKind) => ({ t: k === 'ol' ? 'ol' : 'ul', a: k === 'chk' ? { class: 'chk' } : {} })
 const itemA = (k: ListKind) => ({ a: k === 'chk' ? { 'data-done': '0' } : {} })
@@ -71,6 +71,28 @@ export const paint = (c: string): Command => (s, go) => {
 }
 export const rule: Command = (s, go) => { const { $from } = s.selection, d = $from.depth; if (!d || !$from.node(d - 1).canReplaceWith($from.index(d - 1), $from.index(d - 1), N.rule)) return false; if (go) { const at = $from.after(d), tr = s.tr.insert(at, [N.rule.create(), N.para.create()]); go(tr.setSelection(TextSelection.create(tr.doc, at + 2)).scrollIntoView()) } return true }
 
+// left, center or right, and further in or out. In a list an item goes under the one before it, or back out; a line of its own moves 40 px
+const lines = (s: EditorState, f: (css: CSSStyleDeclaration) => void): Transaction | null => {
+  const tr = s.tr; s.doc.nodesBetween(s.selection.from, s.selection.to, (n, p) => { if (n.type !== N.para && n.type !== N.head && n.type !== N.item && n.type !== N.quote) return true; if (n.type === N.quote && n.firstChild?.type !== N.bare) return true
+    const e = document.createElement('i'), a = { ...n.attrs.a }; e.style.cssText = a.style ?? ''; f(e.style); if (e.style.cssText) a.style = e.style.cssText; else delete a.style; tr.setNodeMarkup(p, null, { ...n.attrs, a }, n.marks); return false }); return tr.docChanged ? tr : null }
+export const align = (v: string): Command => (s, go) => { const t = lines(s, c => { c.textAlign = v }); if (!t) return false; go?.(t); return true }
+export const indent = (d: 1 | -1): Command => (s, go) => {
+  const { $from, $to } = s.selection; let k = $from.depth; while (k > 0 && $from.node(k).type !== N.item) k--
+  if (!k) { const t = lines(s, c => { const x = Math.max(0, Math.min(200, (parseFloat(c.marginLeft) || 0) + d * 40)); c.marginLeft = x ? x + 'px' : '' }); if (!t) return false; go?.(t); return true }
+  const l = $from.node(k - 1), at = $from.before(k - 1), i = $from.index(k - 1), j = $to.depth >= k && $to.before(k - 1) === at ? $to.index(k - 1) : i, L: PM[] = []; l.forEach(x => L.push(x))
+  if (d > 0) { // under the item before it, in the list that is already there
+    if (!i) return false; const up = L[i - 1], tail = up.lastChild!, move = L.slice(i, j + 1), into = tail.type === N.list && kindOf(tail) === kindOf(l) ? [...up.children.slice(0, -1), N.list.create(tail.attrs, [...tail.children, ...move])] : [...up.children, N.list.create(l.attrs, move)]
+    go?.(rebuild(s, at, at + l.nodeSize, [N.list.create(l.attrs, [...L.slice(0, i - 1), N.item.create(up.attrs, into), ...L.slice(j + 1)])])); return true
+  }
+  const out = k >= 3 && $from.node(k - 2).type === N.item ? $from.node(k - 2) : null; if (!out) return list(kindOf(l))(s, go)
+  // out of the item it stood under. What came after it in the inner list goes with it
+  const top = $from.node(k - 3), ta = $from.before(k - 3), n = $from.index(k - 3), after = $from.index(k - 2), T: PM[] = []; top.forEach(x => T.push(x))
+  const rest = L.slice(j + 1), move = L.slice(i, j + 1).map(x => kindOf(top) === kindOf(l) ? x : N.item.create(itemA(kindOf(top)), x.content)), end = [...(rest.length ? [N.list.create(l.attrs, rest)] : []), ...out.children.slice(after + 1)]
+  if (end.length) { const q = move[move.length - 1]; move[move.length - 1] = N.item.create(q.attrs, [...q.children, ...end]) }
+  const keep = [...out.children.slice(0, after), ...(i ? [N.list.create(l.attrs, L.slice(0, i))] : [])]; if (!keep.length) return false
+  go?.(rebuild(s, ta, ta + top.nodeSize, [N.list.create(top.attrs, [...T.slice(0, n), N.item.create(out.attrs, keep), ...move, ...T.slice(n + 1)])])); return true
+}
+
 // Enter in a list: a new item. In an empty one: out of the list. The new line never takes over a hint or a tick
 const enter: Command = (s, go) => {
   const { $from, $to, empty } = s.selection, d = $from.depth
@@ -94,8 +116,8 @@ const back: Command = (s, go) => { const { $from, empty } = s.selection, d = $fr
 const soft: Command = (s, go) => { go?.(s.tr.replaceSelectionWith(N.br.create()).scrollIntoView()); return true }
 
 export function now(s: EditorState): Now {
-  const { $from, from, to, empty } = s.selection, r: Now = { block: 'p', list: null, quote: false, b: false, i: false, u: false, s: false, hl: '', undo: undoDepth(s) > 0, redo: redoDepth(s) > 0 }
-  for (let d = $from.depth; d > 0; d--) { const n = $from.node(d); if (n.type === N.head) r.block = 'h' + n.attrs.l; if (n.type === N.para && /\bsm\b/.test(n.attrs.a.class ?? '')) r.block = 'sm'; if (n.type === N.list && !r.list) r.list = kindOf(n); if (n.type === N.quote) r.quote = true }
+  const { $from, from, to, empty } = s.selection, r: Now = { block: 'p', list: null, quote: false, b: false, i: false, u: false, s: false, hl: '', al: '', undo: undoDepth(s) > 0, redo: redoDepth(s) > 0 }
+  for (let d = $from.depth; d > 0; d--) { const n = $from.node(d); if (n.type === N.head) r.block = 'h' + n.attrs.l; if (n.type === N.para && /\bsm\b/.test(n.attrs.a.class ?? '')) r.block = 'sm'; if (n.type === N.list && !r.list) r.list = kindOf(n); if (n.type === N.quote) r.quote = true; if (!r.al) r.al = /text-align:\s*(center|right)/.exec(n.attrs.a?.style ?? '')?.[1] ?? '' }
   const ms = empty ? s.storedMarks ?? $from.marks() : []
   for (const k of ['b', 'i', 'u', 's'] as const) r[k] = empty ? ms.some(m => m.type === M[k]) : s.doc.rangeHasMark(from, to, M[k])
   if (!empty) s.doc.nodesBetween(from, to, n => { for (const m of n.marks) if (m.type === M.wrap && m.attrs.t === 'mark') r.hl = (/h-(\w+)/.exec(m.attrs.a.class ?? '') ?? ['', 'x'])[1] })

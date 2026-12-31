@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     # ---------- the drawer: the same tiles in the same places
     def opened(q):
         if q is g: q.evaluate("() => { __vbApp.setState({ nedAtt: true, nedAa: false, nedPx: null }); __vbApp.nedStoreLine() }")
-        else: q.get_by_role('button', name='Add a photo or file').click()
+        else: q.get_by_role('button', name='Add photo, video, voice note or file').click()
         q.get_by_role('dialog', name='Add to note').wait_for(); q.wait_for_timeout(600)
     TILES = "() => { const d = [...document.querySelectorAll('[role=dialog][aria-label=\"Add to note\"], dialog[aria-label=\"Add to note\"]')].pop(), top = d.getBoundingClientRect().top; return [...d.querySelectorAll('button')].filter(b => b.innerText.trim().length > 3 && b.innerText.trim() !== 'Keep them safe').map(b => { const r = b.getBoundingClientRect(), s = b.querySelector('svg').getBoundingClientRect(); return [b.innerText.trim(), Math.round(r.x), Math.round(r.width), Math.round(r.height), Math.round(s.x), Math.round(s.width), getComputedStyle(b).backgroundColor, getComputedStyle(b).fontSize] }) }"
     out = []
