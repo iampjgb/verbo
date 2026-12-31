@@ -1,0 +1,16 @@
+webkit|node next/tests/margin_same.mjs && node next/tests/margin_sum.mjs && python3 -u next/tests/margin.py && python3 -u next/tests/margin_read.py
+webkit|python3 -u next/tests/menu.py
+webkit|python3 -u next/tests/library.py
+webkit|python3 -u next/tests/reader_compare.py
+webkit|python3 -u next/tests/books.py
+webkit|python3 -u next/tests/mem.py
+chromium|ONLY=functions python3 -u next/tests/sheets.py
+webkit|ONLY=functions python3 -u next/tests/sheets.py
+chromium|ONLY=library,functions python3 -u next/tests/home.py
+chromium|python3 -u next/tests/trial.py && python3 -u next/tests/joined.py
+chromium|PART=refs,page,look,fast python3 -u next/tests/search.py
+chromium|python3 -u next/tests/library.py
+chromium|python3 -u next/tests/layout.py
+chromium|SIZE=820x1180 python3 -u next/tests/layout.py
+chromium|python3 -u next/tests/widgets.py
+chromium|python3 -u next/tests/study.py
