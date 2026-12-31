@@ -82,7 +82,7 @@ export default function Passage({ at, go, onClose }: { at: { b: number; c: numbe
           return (
             <button key={i} type="button" data-book aria-expanded={op} onClick={() => n === 1 ? open(i, 1) : setBook(op ? -1 : i)}
               className={`flex min-w-0 items-center gap-[6px] rounded-[12px] border py-[6px] pr-[12px] pl-[13px] text-[.9375rem] ${groups ? 'min-h-[58px]' : 'min-h-[46px]'} ${op ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_10%,var(--surface))] font-bold text-[color-mix(in_srgb,var(--primary)_86%,var(--ink))]' : cur ? 'border-primary bg-surface font-bold text-primary' : 'border-line bg-surface font-medium'}`}>
-              <span className="flex min-w-0 flex-1 flex-col gap-[3px]"><span className="leading-[1.25] [overflow-wrap:anywhere]">{t}<span className="sr-only">, {n === 1 ? '1 chapter' : `${n} chapters`}{groups ? `, ${name(g)}` : ''}</span></span>
+              <span className="flex min-w-0 flex-1 flex-col gap-[3px]"><span className="leading-[1.25] [overflow-wrap:anywhere]"><span aria-hidden="true">{t}</span><span className="sr-only">{`${t}, ${n === 1 ? '1 chapter' : `${n} chapters`}${groups ? `, ${name(g)}` : ''}`}</span></span>
                 {groups && <span aria-hidden="true" className={`flex items-start gap-[5px] text-[max(11px,.75rem)] leading-[1.3] font-medium ${cur && !op ? '' : 'text-muted'}`}><Dot c={g[6]} className="mt-[4px] h-[7px] w-[7px]" />{name(g)}</span>}</span>
               <small aria-hidden="true" className={`text-[max(11px,.75rem)] font-medium ${cur && !op ? '' : 'text-muted'}`}>{n}</small>
             </button>)

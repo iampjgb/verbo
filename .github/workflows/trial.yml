@@ -23,11 +23,13 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, ink, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, menu, reader single, reader compare, reader split, reader columns]
+        part: [reader, notes, notes files, home, sheets, ink, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, menu, reader single, reader compare, reader split, reader columns]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
           - { part: notes files, run: PART=2 python3 -u next/tests/notes.py && PART=3 python3 -u next/tests/notes.py }
+          - { part: home, run: 'ONLY=library,functions python3 -u next/tests/home.py' }
+          - { part: sheets, run: ONLY=functions python3 -u next/tests/sheets.py }
           - { part: ink, run: python3 -u next/tests/ink.py }
           - { part: carry over, run: python3 -u next/tests/carry.py }
           - { part: stripes, run: python3 -u next/tests/stripes.py }
