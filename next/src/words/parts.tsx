@@ -43,7 +43,7 @@ export const Hit = ({ children }: { children: ReactNode }) => <mark className="-
 // the text of a verse with the word marked, and people and places as links; a name that is itself the word is both
 export function Marked({ t, w, E }: { t: string; w: string; E: Ents | null }) {
   const rx = hitOf(w), cut = (x: string) => { const o: ReactNode[] = []; let m: RegExpExecArray | null, i = 0; while (x && (m = rx.exec(x))) { if (m.index) o.push(<span key={i++}>{x.slice(0, m.index)}</span>); o.push(<Hit key={i++}>{m[0]}</Hit>); x = x.slice(m.index + m[0].length) } if (x) o.push(<span key={i}>{x}</span>); return o }
-  return <>{(E ? link(E, [t])[0] : [{ t }]).map((s, i) => s.to ? <button key={i} type="button" className="inline text-ent underline decoration-dashed decoration-[1.5px] underline-offset-[3px]" onClick={e => { e.stopPropagation(); peek(s.to!) }}>{cut(s.t)}</button> : <span key={i}>{cut(s.t)}</span>)}</>
+  return <>{(E ? link(E, [t])[0] : [{ t }]).map((s, i) => s.to ? <button key={i} type="button" className="inline underline decoration-ent decoration-dashed decoration-[1.5px] underline-offset-[3px]" onClick={e => { e.stopPropagation(); peek(s.to!) }}>{cut(s.t)}</button> : <span key={i}>{cut(s.t)}</span>)}</>
 }
 // how often, as a bar beside the number
 export const Bar = ({ part }: { part: number }) => <span aria-hidden="true" className="h-[10px] min-w-0 flex-1 overflow-hidden rounded-[5px] bg-chip"><i className="block h-[10px] rounded-[5px] bg-primary" style={{ width: `${Math.max(1.5, part * 100).toFixed(1)}%` }} /></span>
