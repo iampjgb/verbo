@@ -32,8 +32,10 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
   const path = usePath(), [spot, setSpot] = useState('journal'), at = path.startsWith('journal') ? path : spot; useEffect(() => { if (path.startsWith('journal')) setSpot(path) }, [path]) // the list stays where it was while a note is open
   const [, view = '', fold = ''] = at.split('/')
   const all = useMemo(() => (rows ?? []).filter(r => !r.gone).sort((a, b) => when(b.n) - when(a.n)), [rows]), gone = useMemo(() => (rows ?? []).filter(r => r.gone).sort((a, b) => b.gone! - a.gone!), [rows])
+  // the Margin Bible is read once the notes are in, and a moment later when a note is open, so words typed just before a reload are saved first
+  const [late, setLate] = useState(false); useEffect(() => { if (!rows || late) return; const t = setTimeout(() => setLate(true), id ? 1500 : 0); return () => clearTimeout(t) }, [rows, id, late])
   // what was written in the Margin Bible, a card for each chapter in a version, as the live app's mbGroups
-  const { ver: rv } = useStore('prefs'), M = useAll(seg === 'all' || seg === 'mg'), [mf, setMf] = useState({ v: '', b: '', c: '' })
+  const { ver: rv } = useStore('prefs'), M = useAll((seg === 'all' || seg === 'mg') && late), [mf, setMf] = useState({ v: '', b: '', c: '' })
   const mg = useMemo(() => M ? M.sum.groups(M.sum.items(M.L, b => bookName(b, rv))) : [], [M, rv])
   const list = useMemo(() => {
     const w = dq.toLowerCase().split(/\s+/).filter(Boolean), has = (t: string) => w.every(x => t.includes(x))
