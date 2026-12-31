@@ -23,8 +23,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: things3 safari, engine: webkit, run: 'python3 -u next/tests/things.py' }
-          - { part: things3, engine: chromium, run: 'python3 -u next/tests/things.py' }
+          - { part: tidy, engine: chromium, run: 'python3 -u next/tests/tidy.py' }
+          - { part: spelling, engine: chromium, run: 'python3 -u next/tests/spell.py' }
+          - { part: links, engine: chromium, run: 'python3 -u next/tests/autolinks.py' }
+          - { part: voice safari, engine: webkit, run: 'python3 -u next/tests/voice.py' }
+          - { part: notes1, engine: chromium, run: 'PART=1 python3 -u next/tests/notes.py' }
+          - { part: notes3, engine: chromium, run: 'PART=3 python3 -u next/tests/notes.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
