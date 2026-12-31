@@ -23,6 +23,8 @@ import { loadEnts, useEnts, type Ents } from '../study/data'
 import { AddSheet, RecordSheet, Recorder } from './Add'
 import { AaPanel, EmojiPanel, Gl, lastPage, NoteBar, pageCls, pageOfNote, PagePanel, still, type Glyph, type Page, type Panel } from './tools'
 import { markdown } from './md'
+import { TidySheet } from './Tidy'
+import { tidy } from './tidy'
 import { figure, insertFigure, list, mark, paint, quote, rule, start, style, type Now } from './editor'
 import { foldOf, path } from './folders'
 import { locked } from './html'
@@ -115,7 +117,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       method.current = m1
       if (!isDev(n0) && (!title.current.trim() || title.current.trim() === m0)) { title.current = m1 === 'Blank' ? '' : m1; if (ttl.current) ttl.current.value = title.current } // the template's name is the title, until there is another one
       draw(k => k + 1)
-    }, gone: (what, back) => { void keep(); toast(what, { label: 'Undo', go: () => { back(); void keep() } }) }, tap: t => {
+    }, pasted: plain => toast('Pasted and tidied', { label: 'Keep plain', go: () => { if (!plain()) toast('You changed the note since. Use Undo instead.') } }), gone: (what, back) => { void keep(); toast(what, { label: 'Undo', go: () => { back(); void keep() } }) }, tap: t => {
       const d = t.dataset, c = t.classList, id = d.id ?? ''
       if (c.contains('ndt')) return setSheet('date')
       if (c.contains('natt-file')) return void show(t.closest<HTMLElement>('figure')!)
@@ -283,6 +285,10 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     try { const f = new File([md], name, { type: 'text/markdown' }); if (navigator.canShare?.({ files: [f] })) return void navigator.share({ files: [f], title: t || 'Note' }).catch(() => {}) } catch { /* saved as a file instead */ }
     const u = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Saved ' + name)
   }
+  // Tidy: shown first, then put in the note as one step that Undo takes back
+  const [td, setTd] = useState<Exclude<ReturnType<typeof tidy>, '' | null> | null>(null)
+  const tidyUp = () => { const h = ed.current?.html() ?? ''; if (!doc(h).textContent?.trim()) return toast('Write something first, then tidy it'); const x = tidy(h); if (!x) return toast(x === '' ? 'Nothing to tidy. This note already has its shape.' : 'This note could not be tidied safely, so nothing changed'); hideKb(); setTd(x) }
+  const tidied = (h: string | null) => { setTd(null); const e = ed.current; if (!e) return; if (!h) return toast('This note could not be tidied safely, so nothing changed'); e.put(h, method.current ?? n.method ?? 'Blank'); const now = e.view.state.doc; toast('Note tidied', { label: 'Undo', go: () => { if (ed.current === e && e.view.state.doc.eq(now)) e.run(e.undo); else toast('You wrote more since then. Use Undo in the tool bar.') } }) }
   const toggle = () => { const v = !nbk; stopInk(); setOn(v); setNb(v); setMenu(''); setBp(pageOf(cur.current.id)) }
   const setCover = (k: Cover) => { if (coverOf(book) === k) return; if (book) void setFolders(l => l.map(f => f.id === book.id ? { ...f, cv: k } : f)); else { lastCover(k); resized(x => x + 1) } }
   const setPaper = (k: Paper) => { if (paperOf(cur.current) === k) return; meta({ bp: k }); if (book) void setFolders(l => l.map(f => f.id === book.id ? { ...f, bp: k } : f)); else lastPaper(k) }
@@ -422,7 +428,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       {inking && <Bar undo={() => hand.current?.undo(-1)} redo={() => hand.current?.undo(1)} can={hand.current?.can() ?? [false, false]} done={stopInk} hand={nbk} dk={g ? dockOf(two, lh) : undefined} setDk={nbk ? e => { setDock(e); resized(k => k + 1) } : undefined} />}
       {drawing && <Suspense fallback={null}><Drawing strokes={drawing.strokes} onCancel={() => setDrawing(null)} onDone={drawDone} /></Suspense>}
       {!nbk && !inking && <>
-        <NoteBar st={st} col={col} wide={wide} dev={dev} panel={panel} set={showPanel} run={run} undo={() => run(ed.current!.undo)} redo={() => run(ed.current!.redo)} add={() => setSheet('add')} ink={() => wide ? startInk(null) : void openDraw(document.createElement('figure'))} done={!col && (typing || panel === 'aa') ? hideKb : undefined} />
+        <NoteBar st={st} col={col} wide={wide} dev={dev} panel={panel} set={showPanel} run={run} undo={() => run(ed.current!.undo)} redo={() => run(ed.current!.redo)} add={() => setSheet('add')} tidy={tidyUp} ink={() => wide ? startInk(null) : void openDraw(document.createElement('figure'))} done={!col && (typing || panel === 'aa') ? hideKb : undefined} />
         {panel === 'aa' && st && <AaPanel st={st} col={col} phone={!wide} pg={pg} run={run} spacing={() => showPanel('pg')} />}
         {panel === 'pg' && <PagePanel col={col} pg={pg} set={setPg} inked={!!D && /\bnink\b(?![^"]*nink-s)/.test(ed.current?.html() ?? '')} />}
         {panel === 'emo' && <EmojiPanel col={col} pick={typed} close={() => showPanel('')} />}
@@ -475,6 +481,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       <input ref={pick} type="file" multiple hidden aria-hidden="true" onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; void add(l) }} />
       {sheet === 'ask' && <Sheet title="Delete this note?" onClose={() => setSheet(null)}><div className="flex flex-col gap-3 text-[.9375rem]"><p>{SWITCHED ? 'It goes to Recently deleted, for 30 days.' : 'It goes to Recently deleted in the trial, for 30 days. The note in the real Verbo stays.'}</p><button type="button" className="btn bg-primary text-on-primary" onClick={async () => { gone.current = true; dirty.current = false; await chain.current; if (had.current) { const id = cur.current.id; await bin(id, Date.now()); toast('Note deleted', { label: 'Undo', go: () => void bin(id, undefined) }) } close() }}>Delete note</button></div></Sheet>}
       {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} wide={wide} voice={() => void record()} draw={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }} pick={(a, cam, many) => { const i = pick.current!; i.accept = a; i.multiple = many; if (cam) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click() }} />}
+      {td && <TidySheet x={td} onClose={() => setTd(null)} use={tidied} />}
       {rec && <RecordSheet r={rec} end={k => void endRec(k)} />}
       {sheet === 'tplm' && <Sheet title={method.current ?? n.method ?? 'Template'} onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" className="flex min-h-13 items-center rounded-[14px] bg-chip px-4 font-semibold" onClick={f}>{t}</button>)}</div></Sheet>}
       {sheet === 'tpl' && <TemplateSheet note={{ ...n, method: method.current ?? n.method }} onClose={() => setSheet(null)} use={template} />}

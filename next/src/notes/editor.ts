@@ -12,6 +12,8 @@ import { file } from './db'
 import { read, schema, write } from './html'
 import { link, links, LINK } from './links'
 import { clean, doc } from './plain'
+import { pasted, plan, build as shape, safe } from './tidy'
+import { small } from '../lib/store'
 import { dateChip } from './tpl'
 
 const N = schema.nodes, M = schema.marks
@@ -183,11 +185,20 @@ let copied: Slice | null = null, stamp = '', whole = false
 const out = DOMSerializer.fromSchema(schema)
 const clip = { serializeFragment: (f: Fragment, o?: object) => { const d = out.serializeFragment(f, o) as DocumentFragment; if (d.firstChild?.nodeType === 1) (d.firstChild as Element).setAttribute('data-vn', stamp); return d } } as unknown as DOMSerializer
 
-export function start(host: HTMLElement, from: string, label: string, on: Act & Links & { change: () => void; state: (n: Now, m: string | null) => void }) {
+export const tidyOn = () => small('tidy') !== '0'
+export function start(host: HTMLElement, from: string, label: string, on: Act & Links & { change: () => void; pasted: (plain: () => boolean) => void; state: (n: Now, m: string | null) => void }) {
   const flip = (v: EditorView, li: Element) => { const p = v.posAtDOM(li, 0), $p = v.state.doc.resolve(p); for (let d = $p.depth; d > 0; d--) if ($p.node(d).type === N.item) { const n = $p.node(d); v.dispatch(v.state.tr.setNodeMarkup($p.before(d), null, { a: { ...n.attrs.a, 'data-done': n.attrs.a['data-done'] === '1' ? '0' : '1' } })); return } }
   const tick: Command = (s, go) => { const { $from } = s.selection; for (let d = $from.depth; d > 1; d--) if ($from.node(d).type === N.item && kindOf($from.node(d - 1)) === 'chk') { const n = $from.node(d); go?.(s.tr.setNodeMarkup($from.before(d), null, { a: { ...n.attrs.a, 'data-done': n.attrs.a['data-done'] === '1' ? '0' : '1' } })); return true } return false }
-  const starts = (rx: RegExp, c: Command) => new InputRule(rx, (s, _m, a, b) => { let out: Transaction | null = null; const cut = s.tr.delete(a, b), t = s.apply(cut); c(t, x => { x.steps.forEach(z => cut.step(z)); out = cut.setSelection(Selection.near(cut.doc.resolve(x.selection.from))) }); return out })
-  const plain = (s: EditorState) => s.selection.$from.parent.type === N.para
+  // "- ", "1. ", "[] " and "# " at the start of a line, the moment the space is typed. A line right under its list goes on in that list
+  const shapes = new InputRule(/^(?:([-*\u2022])|(\d{1,3})[.)]|(a)[.)]|(\[ ?\]|\[[xX]\])|(#{1,3})) $/, (s, m, _a, z) => {
+    const $z = s.doc.resolve(z), d = $z.depth, p = $z.parent, up = d > 0 ? $z.node(d - 1) : null; if (!tidyOn() || !up || p.type !== N.para || p.attrs.a.style || (up.type !== N.doc && up.type !== N.sect)) return null
+    const rest = p.content.cut($z.parentOffset), at = $z.before(d), i = $z.index(d - 1), tr = s.tr, into = (n: number) => tr.setSelection(TextSelection.create(tr.doc, n))
+    if (m[5]) { tr.replaceWith(at, at + p.nodeSize, N.head.create({ l: m[5].length === 1 ? 2 : 3, a: {} }, rest)); return into(at + 1) }
+    const k: ListKind = m[4] ? 'chk' : m[2] || m[3] ? 'ol' : 'ul', n = m[2] ? +m[2] : 1, item = N.item.create({ a: k === 'chk' ? { 'data-done': /x/i.test(m[4]) ? '1' : '0' } : {} }, N.bare.create(null, rest))
+    const b = i ? up.child(i - 1) : null, on = !!b && b.type === N.list && kindOf(b) === k && (b.attrs.a.type ?? '1') === (m[3] ? 'a' : '1') && (k !== 'ol' || (n > 1 && +(b.attrs.a.start ?? 1) + b.childCount === n))
+    if (on) { tr.delete(at, at + p.nodeSize).insert(at - 1, item); return into(at + 1) }
+    const l = listOf(k); tr.replaceWith(at, at + p.nodeSize, N.list.create({ t: l.t, a: { ...l.a, ...(m[3] ? { type: 'a' } : {}), ...(k === 'ol' && n !== 1 ? { start: String(n) } : {}) } }, item)); return into(at + 3)
+  })
   let view: EditorView | null = null as EditorView | null
   const names = auto({ E: on.E, said: on.said, busy: () => view?.composing ?? false, cards: on.cards })
   // a touch or a click on a link, or a hair above or below it: the menu, before the cursor can move
@@ -198,10 +209,21 @@ export function start(host: HTMLElement, from: string, label: string, on: Act & 
   }
   let down: { x: number; y: number; t: number } | null = null, hold = 0, held = 0
   const drop = () => { clearTimeout(hold); hold = 0 }
+  // pasted text gets its shape as it lands; "Keep plain" puts it back as it was copied
+  const paste = (v: EditorView, c: DataTransfer | null): boolean => {
+    const t = c?.getData('text/plain') ?? '', h = c?.getData('text/html') ?? ''; if (!tidyOn() || !t) return false
+    if (h) { const rows = t.split(/\r?\n/).filter(x => x.trim()).length, ends = (h.match(/<\/(p|div)>|<br/gi) ?? []).length; if (!(rows > 1 && !/<(li|h[1-6]|table|img)\b/i.test(h) && (/<pre\b/i.test(h) || ends < rows - 1))) return false }
+    const { $from, $to } = v.state.selection, own = (p: typeof $from) => p.depth && (p.parent.type === N.para || p.parent.type === N.head) && (p.node(p.depth - 1).type === N.doc || p.node(p.depth - 1).type === N.sect); if (!own($from) || !own($to)) return false
+    const x = pasted(t, !v.state.doc.textContent.trim() && v.state.doc.childCount < 2); if (!x) return false
+    const put = (html: string) => { const tr = v.state.tr.deleteSelection(), $a = tr.selection.$from, P = $a.parent, d = $a.depth, at = $a.before(d), head = P.cut(0, $a.parentOffset), tail = P.cut($a.parentOffset), nodes = read(html).content.content; const l = [...(head.content.size || head.type === N.head ? [head] : []), ...nodes, ...(tail.content.size ? [tail] : [])], size = Fragment.from(nodes).size, a0 = at + (l[0] === head ? head.nodeSize : 0); tr.replaceWith(at, at + P.nodeSize, l); tr.setSelection(Selection.near(tr.doc.resolve(tail.content.size ? a0 + size + 1 : a0 + size), tail.content.size ? 1 : -1)); return { tr, from: a0, size } }
+    const { tr, from, size } = put(x.html); v.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta(LINK, 'made'))
+    if (x.plain) { const now = v.state.doc.textContent; on.pasted(() => { if (v.isDestroyed) return true; if (v.state.doc.textContent !== now) return false; v.dispatch(v.state.tr.replaceWith(from, from + size, read(x.plain).content)); return true }) }
+    return true
+  }
   const v = view = new EditorView(host, {
     state: EditorState.create({ doc: read(from), plugins: [
       history(), links(() => view?.composing ?? false), names.plugin,
-      inputRules({ rules: [starts(/^[-*] $/, (s, g) => plain(s) && list('ul')(s, g)), starts(/^1[.)] $/, (s, g) => plain(s) && list('ol')(s, g)), starts(/^\[ ?\] $/, (s, g) => plain(s) && list('chk')(s, g))] }),
+      inputRules({ rules: [shapes] }),
       keymap({ 'Mod-z': undo, 'Shift-Mod-z': redo, 'Mod-y': redo, 'Mod-b': mark('b'), 'Mod-i': mark('i'), 'Mod-u': mark('u'), 'Mod-Enter': tick, 'Shift-Enter': soft, Enter: chainCommands(enter, splitPlain), Backspace: back }),
       keymap(baseKeymap),
     ] }),
@@ -209,7 +231,7 @@ export function start(host: HTMLElement, from: string, label: string, on: Act & 
     nodeViews: { raw: (n, v, at) => new Raw(n, 'div', v, at, on), chip: (n, v, at) => new Raw(n, 'span', v, at, on) },
     transformCopied: s => { stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); return copied = s }, 
 clipboardSerializer: clip,
-    handlePaste: v => { const mine = whole && copied; whole = false; if (!mine) return false; v.dispatch(v.state.tr.replaceSelection(mine).scrollIntoView().setMeta('paste', true).setMeta(LINK, 'made')); return true },
+    handlePaste: (v, e) => { const mine = whole && copied; whole = false; if (!mine) return paste(v, e.clipboardData); v.dispatch(v.state.tr.replaceSelection(mine).scrollIntoView().setMeta('paste', true).setMeta(LINK, 'made')); return true },
     handleDOMEvents: {
       mousedown: (v, e) => { const li = (e.target as Element).closest?.('ul.chk > li'); if (li && e.clientX - li.getBoundingClientRect().left < 32) { e.preventDefault(); flip(v, li); return true } if (e.button === 0 && linkAt(v, e.clientX, e.clientY)) { e.preventDefault(); return true } return false },
       // a finger: the menu opens when it goes up, and the keyboard stays as it was. Held for half a second: the other menu
@@ -223,7 +245,7 @@ clipboardSerializer: clip,
     },
     handleClick: (_v, _p, e) => { const t = (e.target as Element).closest?.<HTMLElement>('span.blink,span.ndt'); if (t) { on.tap(t); return true } return false },
     // pasted text keeps its words, lists and simple formatting, and nothing of the page it came from
-    transformPastedHTML: h => { whole = !!stamp && h.includes(`data-vn="${stamp}"`); const b = doc(clean(h)); b.querySelectorAll('svg,img,figure,video,audio,table').forEach(x => x.replaceWith(...x.tagName === 'TABLE' ? [x.textContent ?? ''] : [])); b.querySelectorAll('*').forEach(x => { for (const a of [...x.attributes]) if (!/^data-pm/.test(a.name)) x.removeAttribute(a.name) }); b.querySelectorAll('span,font').forEach(x => { if (!x.attributes.length) x.replaceWith(...x.childNodes) }); return b.innerHTML },
+    transformPastedHTML: h => { whole = !!stamp && h.includes(`data-vn="${stamp}"`); const b = doc(clean(h)); b.querySelectorAll('svg,img,figure,video,audio,table').forEach(x => x.replaceWith(...x.tagName === 'TABLE' ? [x.textContent ?? ''] : [])); b.querySelectorAll('*').forEach(x => { for (const a of [...x.attributes]) if (!/^data-pm/.test(a.name)) x.removeAttribute(a.name) }); b.querySelectorAll('span,font').forEach(x => { if (!x.attributes.length) x.replaceWith(...x.childNodes) }); const q = b.innerHTML; if (tidyOn() && q.length < 400000 && !whole) try { const L = plan(q, true), d = shape(L); if (L.some(x => x.pre) && safe(L, q, d)) return d.innerHTML } catch { /* as it came */ } return q },
     clipboardParser: { parseSlice: (d: Node) => Slice.maxOpen(read((d as HTMLElement).innerHTML ?? '').content) } as never,
     dispatchTransaction(tr) { v.updateState(v.state.apply(tr)); on.state(now(v.state), v.state.doc.attrs.m); if (tr.docChanged) on.change() },
   })
