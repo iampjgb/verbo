@@ -62,3 +62,6 @@ html[data-theme=eink] .book img { filter: grayscale(1) contrast(.94) }
 .cov .s { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .4), rgba(255, 255, 255, .18) 3px, rgba(0, 0, 0, 0) 7px), linear-gradient(105deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 18%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .2)) }
 .shelf .cov .t { font-size: 11px } .shelf .cov .l { font-size: 0 }
 .row0 { scrollbar-width: none } .row0::-webkit-scrollbar { display: none }
+/* the person's own marks in a book (marks/inbook.ts): a highlight, and a bookmark at the start of the paragraph it was made at */
+.book mark.bhl { border-radius: 3px; padding: .05em 0 }
+.book .bbm { display: inline-flex; color: var(--red); margin-right: .4em; vertical-align: -.1em }

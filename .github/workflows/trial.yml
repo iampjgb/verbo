@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, feel, widgets, home and share, home, sheets, notes, notes files, ink, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, menu, tabs, reader single, reader compare, reader split, reader columns, lock]
+        part: [reader, feel, widgets, home and share, home, sheets, notes, notes files, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, menu, tabs, reader single, reader compare, reader split, reader columns, lock]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: feel, run: python3 -u next/tests/feel.py }
@@ -34,6 +34,7 @@ jobs:
           - { part: home, run: 'ONLY=library,functions python3 -u next/tests/home.py' }
           - { part: sheets, run: ONLY=functions python3 -u next/tests/sheets.py }
           - { part: ink, run: python3 -u next/tests/ink.py }
+          - { part: notebook, run: python3 -u next/tests/notebook.py }
           - { part: carry over, run: python3 -u next/tests/carry.py }
           - { part: lock, run: python3 -u next/tests/lock.py }
           - { part: stripes, run: python3 -u next/tests/stripes.py }
@@ -95,6 +96,13 @@ jobs:
         run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # the notebook's pictures, to look at when a check fails
+      - if: failure() && matrix.part == 'notebook'
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-pictures-${{ matrix.engine }}
+          path: /tmp/notebook
+          if-no-files-found: ignore
       # the lock's pictures, live app beside trial, to look at when they differ
       - if: failure() && matrix.part == 'lock'
         uses: actions/upload-artifact@v4

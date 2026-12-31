@@ -17,7 +17,7 @@ def pictures(b):
         for ver in ('BSB', 'ASD'):
             (c1, A), (c2, B) = pair(b, th, live={'ver': ver, 'mbPen': False}, prefs={'ver': ver, 'pen': False}, reduced_motion='reduce')
             if ver != 'BSB': A.evaluate("v => __vbApp.setState({ ver: v })", ver); settle(A, 3)
-            for g in (A, B): g.add_style_tag(content=HIDE + '[role=status]:not(dialog *):not(.sheet *) { visibility: hidden !important }')
+            for g in (A, B): g.add_style_tag(content=HIDE + 'p.bg-bar { visibility: hidden !important } [role=status]:not(dialog *):not(.sheet *) { visibility: hidden !important }')
             A.locator('.rpass').first.click(); B.locator('[data-bars] [aria-label$="go to a chapter"]').click(); settle(A, 2); settle(B, 2)
             if os.environ.get('M'): print([g.evaluate('q => [...document.querySelector(q).querySelectorAll(":scope,*")].map(e => [e.tagName, e.getBoundingClientRect().height, getComputedStyle(e).font])', q) for g, q in ((A, '.bgh'), (B, '[data-head]'))])
             k = f'{th}-{ver}'; same(k + '-passage', A, B, SH, .04) # one dot of the scroll place

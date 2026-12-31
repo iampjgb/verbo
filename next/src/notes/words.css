@@ -1,0 +1,4 @@
+/* the picture of a piece of handwriting, cut to what is written (Words for handwriting, and Search) */
+.hwp svg { display: block; width: 100%; height: auto; max-height: 150px }
+.hwp.s svg { height: 44px }
+.hwp:empty { display: none }

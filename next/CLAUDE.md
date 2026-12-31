@@ -105,7 +105,7 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 | Study drawer | works; Trivia, Things, Parallels, Background, Media and Library tabs are missing |
 | Search | works |
 | Library: commentaries, dictionaries, introductions, classics, topics, words | works |
-| Notes, devotions, templates, folders, locked backups | works; drawing, recording and links made by themselves while typing are missing |
+| Notes, devotions, templates, folders, locked backups | works; handwriting and Drawing (`src/ink/`, `tests/ink.py`), the notebook look with covers, paper, turning pages and Pages, Words for handwriting and the left hand (`src/notes/book/`, `src/notes/Words.tsx`, `tests/notebook.py`); missing: recording, links made by themselves while typing, the shelf of notebooks in Journal, a tall piece of handwriting split across pages, and the leaf's back showing the next page |
 | Maps, journeys, the Atlas | works |
 | Bible audio and Memorize | works; not heard on a real iPhone |
 | Your own books | works |

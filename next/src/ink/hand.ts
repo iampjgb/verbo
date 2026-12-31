@@ -12,7 +12,10 @@ type F = HTMLElement
 type Pen = { k: 'pen' | 'cil' | 'hl'; c: string; w: number }
 type Draw = { f: F; id: number; r: DOMRect; was: string; er: boolean; sh: string; z: Pen; n: number; p?: Pt[]; e?: Pt; g?: SVGGElement }
 type Step = { f: F; h: string }
-export type HandOpts = { scroller: () => HTMLElement | null; change: () => void; steps: () => void }
+// book: the notebook look (app.js: nbkInk, nbkHold). Pieces are 436 wide with lines 33 apart there, so they lie on the ruled lines; left() tells
+// how many lines are left on the page of a piece, and fill() makes room to write to the end of the page and on the empty pages in view
+export type Book = { left: (f: HTMLElement) => number; fill: () => void }
+export type HandOpts = { scroller: () => HTMLElement | null; change: () => void; steps: () => void; book?: Book }
 
 const bare = (x: Element | null): x is HTMLElement => !!x && x.nodeName === 'P' && !(x.textContent || '').trim() && !x.querySelector('img,figure')
 export const ink = (f: Element) => f.querySelector<SVGGElement>('svg>g:last-of-type')!
@@ -64,12 +67,12 @@ export function saved(el: HTMLElement): string {
 export class Hand {
   el: HTMLElement; o: HandOpts; U: Step[] = []; R: Step[] = []; A: Draw | null = null; S: { y: number; id: number } | null = null; penSeen = false; T = new Set<number>(); raf = 0; bx: HTMLStyleElement | null = null; off: (() => void)[] = []
   constructor(el: HTMLElement, o: HandOpts) {
-    this.el = el; this.o = o; inkStyles(); fresh(); el.classList.add('inking'); this.spread(); this.wire()
+    this.el = el; this.o = o; inkStyles(); fresh(); el.classList.add('inking'); this.spread(); o.book?.fill(); this.wire()
     if (matchMedia('(pointer:coarse)').matches && !small('nkt')) { small('nkt', '1'); toast('One finger writes. Two fingers scroll.') }
   }
   // a place to write under every heading that has none, and one more line under what is written
   spread() {
-    const el = this.el, W = Math.round(el.clientWidth), p = Math.round(parseFloat(getComputedStyle(el).lineHeight) * 2) || 50, hd = (x: Element) => /^H[123]$/.test(x.nodeName)
+    const el = this.el, W = this.o.book ? 436 : Math.round(el.clientWidth), p = this.o.book ? 33 : Math.round(parseFloat(getComputedStyle(el).lineHeight) * 2) || 50, hd = (x: Element) => /^H[123]$/.test(x.nodeName)
     el.querySelectorAll<F>('figure.nink').forEach(f => { if (f.classList.contains('nink-s')) return; size(f, rows(f) + 1); const x = f.nextElementSibling; if (bare(x) && x.hasAttribute('data-hint') && !x.classList.contains('nk-t')) f.before(x) })
     const H = [...el.querySelectorAll('h1,h2,h3')].filter(h => (h.parentNode === el || (h.parentNode as Element).matches('section.ntpl')) && !h.closest('.ntpl-h'))
     H.forEach(h => {
@@ -79,8 +82,10 @@ export class Hand {
     })
     if (!H.length && !el.querySelector('figure.nink')) { const l = el.lastElementChild, y = (l || el).getBoundingClientRect().bottom; el.append(piece(W, Math.max(6, Math.floor((innerHeight - y - 70) / p)), p)) }
   }
+  // the notebook: room to write again, after a page was turned
+  fill() { this.o.book?.fill() }
   done(f: F) {
-    const has = ink(f).children.length > 0, n = has ? rows(f) + 1 : 3
+    const has = ink(f).children.length > 0, B = this.o.book, n0 = has ? rows(f) + 1 : 3, n = B && f.dataset.w === '436' && f.dataset.p === '33' ? Math.min(n0, Math.max(+f.dataset.n!, B.left(f))) : n0 // in the notebook a piece never grows past its page
     f.classList.toggle('nink-t', !has); if (has) f.classList.remove('nink-s')
     if (n > +f.dataset.n!) size(f, n)
     this.o.change(); this.o.steps()
@@ -160,7 +165,8 @@ export class Hand {
     this.shOff(); this.off.forEach(f => f()); this.off = []; if (this.A?.g) this.A.g.remove(); this.A = this.S = null; this.bx?.remove(); fresh()
     const el = this.el; el.classList.remove('inking', 'pen')
     const F = [...el.querySelectorAll<F>('figure.nink')], last = F.map(x => ink(x).children.length > 0).lastIndexOf(true)
-    F.forEach((f, i) => { if (ink(f).children.length) { f.classList.remove('nink-t'); size(f, rows(f)) } else if (!f.classList.contains('nink-s') || i > last) f.remove() })
+    if (this.o.book) F.forEach((f, i) => { if (i < last && !ink(f).children.length && f.dataset.w === '436') f.classList.add('nink-s') }) // what is written keeps its place on the paper: the empty pieces above it stay, as room
+    F.forEach((f, i) => { if (ink(f).children.length) { f.classList.remove('nink-t'); size(f, rows(f)) } else if (!f.classList.contains('nink-s') || i > last) f.remove(); else f.classList.remove('nink-t') })
     el.querySelectorAll('figure.nink:not(.nink-s)').forEach(f => {
       const o = f.previousElementSibling; if (bare(o) && o.hasAttribute('data-hint') && !o.classList.contains('nk-t')) f.after(o)
       const x = f.nextElementSibling; if (x && /^(P|UL|OL|DIV|BLOCKQUOTE|FIGURE)$/.test(x.nodeName) && !x.matches('.ntpl-h')) return

@@ -14,23 +14,28 @@ KEYS = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsucc
 LIVE = "async () => ({ ls: Object.keys(localStorage).filter(k => !k.startsWith('vnext-')).sort(), db: indexedDB.databases ? (await indexedDB.databases()).map(d => d.name).filter(n => !n.startsWith('vnext-')).sort() : [] })"
 ONE = re.compile(r'(?<![\w-])border-(?:[ltrbsexy]|block|inline)(?:-[\w\[\].%/-]+)?(?![\w-])')
 
-def live_page(b, mb, book, ch): # the live app's own Margin Bible: its record for this chapter, and the size of its page
-    c = b.new_context(**OPT); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
+def live_page(b, mb, book, ch, vp=None): # the live app's own Margin Bible: its record for this chapter, and the size of its page
+    c = b.new_context(**{**OPT, **({'viewport': vp} if vp else {})}); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
     g.add_init_script("if (!localStorage.getItem('verbo-welcomed')) localStorage.setItem('verbo-welcomed', '1')")
     g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady')
     g.evaluate("m => localStorage.setItem('verbo-mb', JSON.stringify(m))", mb); g.evaluate("([b, c]) => __vbApp.openPassage(b, c)", [book, ch]); g.wait_for_timeout(900)
     g.evaluate("__vbApp.mbOpen()"); g.wait_for_function("__vbApp._mb && __vbApp._mb.rkey && __vbApp._mb.rec && __vbApp._mb.rec.lines.length")
     return c, g, g.evaluate("() => { const m = __vbApp._mb; return { key: m.rkey, lines: m.rec.lines, W: m.W, x0: m.x0 } }")
 
-def trial(b, place, mb=None, theme='eink'):
-    c = b.new_context(**OPT); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
+def trial(b, place, mb=None, theme='eink', vp=None):
+    c = b.new_context(**{**OPT, **({'viewport': vp} if vp else {})}); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
     g.goto(URL + 'licences.txt'); g.evaluate("([p, mb, th]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); const q = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...q, theme: th, ver: 'BSB' })); if (mb) localStorage.setItem('vnext-mb', JSON.stringify(mb)); }", [place, mb, theme])
     g.goto(NEXT + '#margin') # straight on the Margin Bible, with its settings set before the trial starts: the reader would move the place as it scrolls
     g.get_by_role('dialog', name='Margin Bible').wait_for(); g.locator('section[data-page]').first.wait_for(); g.wait_for_selector('#boot', state='detached')
     return c, g
 
 def drag(g, x, y, x2, y2): g.mouse.move(x, y); g.mouse.down(); g.mouse.move((x + x2) / 2, (y + y2) / 2, steps=5); g.mouse.move(x2, y2, steps=5); g.mouse.up(); g.wait_for_timeout(120)
-def tool(g, n): g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name=re.compile('^' + n)).click()
+def tool(g, n): g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name=re.compile('^' + n + '(,|$)')).first.click()
+def select(g): # the hand's panel: Select several (the live app's lasso)
+    T = g.get_by_role('toolbar', name='Writing tools')
+    if T.get_by_role('button', name='Selecting several. Tap to stop').count(): return
+    if T.get_by_role('button', name='Move the page').get_attribute('aria-pressed') != 'true': tool(g, 'Move the page')
+    tool(g, 'Move the page'); g.get_by_role('button', name='Select several').click()
 def saved(g, k):
     g.wait_for_timeout(700); return g.evaluate(REC, k)
 
@@ -57,15 +62,15 @@ with sync_playwright() as pw:
     assert re.match('John 3, page 1', g.locator('section[data-page]').first.get_attribute('aria-label')), g.locator('section[data-page]').first.get_attribute('aria-label')
     s = g.locator('section[data-page]').first; bx = s.bounding_box(); X, Y, W = bx['x'], bx['y'], bx['width']
     tool(g, 'Pen'); drag(g, X + W * .2, Y + 120, X + W * .6, Y + 124); r = saved(g, K)
-    pen = r['ink'][0]; assert len(pen) == 1 and pen[0]['t'] == 'pen' and pen[0]['c'] == 'blue' and pen[0]['w'] == 2.1 and len(pen[0]['p']) >= 4, pen
+    pen = r['ink'][0]; assert len(pen) == 1 and pen[0]['t'] == 'pen' and pen[0]['c'] == 'blue' and pen[0]['w'] == 1.2 and len(pen[0]['p']) >= 4 and 'g' not in pen[0], pen # the first of the five pens, as the live app makes it
     tool(g, 'Highlighter'); g.get_by_role('group', name='Color and thickness').get_by_role('button', name='Green').click(); drag(g, X + W * .2, Y + 180, X + W * .7, Y + 180); r = saved(g, K)
     hl = [x for x in r['ink'][0] if x['t'] == 'hl']; assert len(hl) == 1 and hl[0]['c'] == 'green' and hl[0].get('b') == 1 and hl[0]['p'][1] == hl[0]['p'][3] and len(hl[0]['p']) == 4, hl # on whole words, as the live app's span()
-    tool(g, 'Underline'); g.get_by_role('group', name='Color and thickness').get_by_role('button', name='Bold').click(); drag(g, X + W * .25, Y + 240, X + W * .5, Y + 240); r = saved(g, K)
+    tool(g, 'Underline'); g.get_by_role('group', name='Color and thickness').get_by_role('button', name='Thickness 0.7').click(); drag(g, X + W * .25, Y + 240, X + W * .5, Y + 240); r = saved(g, K)
     ul = [x for x in r['ink'][0] if x['t'] == 'ul']; assert len(ul) == 1 and ul[0]['c'] == 'red' and ul[0]['w'] == 2.8, ul
     pid = pen[0]['i']; tool(g, 'Eraser'); drag(g, X + W * .4, Y + 105, X + W * .4, Y + 140); r = saved(g, K)
     pens = [x for x in r['ink'][0] if x['t'] == 'pen']; assert len(pens) == 2 and pid in r['gone'] and all(x['i'] != pid for x in pens), (pens, r['gone'])
     tool(g, 'Undo'); r = saved(g, K); assert [x['i'] for x in r['ink'][0] if x['t'] == 'pen'] == [pid] and pid not in r['gone'], r['ink'][0]
-    tool(g, 'Redo'); r = saved(g, K); assert len([x for x in r['ink'][0] if x['t'] == 'pen']) == 2 and pid in r['gone']
+    g.get_by_role('button', name='Redo', exact=True).click(); r = saved(g, K); assert len([x for x in r['ink'][0] if x['t'] == 'pen']) == 2 and pid in r['gone'] # a phone offers Redo in the message, as the live app does
     tool(g, 'Undo'); r = saved(g, K); n = len(r['ink'][0]); assert n == 3, r['ink'][0]
     # the Move the page tool scrolls and writes nothing
     tool(g, 'Move the page'); drag(g, X + W * .5, Y + 300, X + W * .5, Y + 200); r = saved(g, K); assert len(r['ink'][0]) == n
@@ -91,11 +96,54 @@ with sync_playwright() as pw:
     assert g.evaluate(LIVE) == before, ('the live app\'s data changed', before, g.evaluate(LIVE))
     print('ok write, rub, undo, clean, next chapter, reload', flush=True); c.close()
 
+    # --- the writing bar: the same tools in the same order as the live app's, on a phone (what fits) and on a wide screen
+    SEEN = "() => [...document.querySelectorAll('%s button')].filter(b => b.offsetWidth && b.offsetHeight && getComputedStyle(b).visibility !== 'hidden').map(b => b.getAttribute('aria-label'))"
+    for vp in ({'width': 390, 'height': 844}, {'width': 1280, 'height': 800}):
+        lc, lg, _ = live_page(b, {'side': 'right', 'set': 1}, 'John', 3, vp); lg.wait_for_timeout(400); want = lg.evaluate(SEEN % '.mb-wb'); lc.close()
+        c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}, vp=vp); g.wait_for_timeout(400)
+        got = g.evaluate(SEEN % '[role=toolbar][aria-label="Writing tools"]'); assert got == want, (vp, got, want)
+        print('ok the same tools', vp['width'], got, flush=True); c.close()
+    # the pencil, the pen's panel (kind, thickness, pressure), all colors, docking and folding, on a wide screen
+    WIDE = {'width': 1280, 'height': 800}
+    c, g = trial(b, {'b': 42, 'c': 7, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}, vp=WIDE); K = 'mb/BSB/m/42/7'
+    MB = "() => JSON.parse(localStorage.getItem('vnext-mb'))"
+    s = g.locator('section[data-page]').first; bx = s.bounding_box(); X, Y, W = bx['x'], bx['y'], bx['width']
+    tool(g, 'Pencil'); drag(g, X + W * .2, Y + 160, X + W * .5, Y + 166); r = saved(g, K); cil = r['ink'][0][-1]; assert cil['t'] == 'pen' and cil.get('g') == 1 and cil['w'] == 2.4 and cil['c'] == 'ink', cil
+    assert g.locator('section[data-page] svg pattern').count() >= 1, 'the pencil line has no grain'
+    tool(g, 'Pencil') # the pencil in hand: its panel
+    k = g.get_by_role('group', name='Kind'); k.wait_for(); assert k.get_by_role('button', name='Pencil').get_attribute('aria-pressed') == 'true'
+    sw = g.get_by_role('switch', name='Press harder for a thicker line'); assert sw.get_attribute('aria-checked') == 'true'; sw.click(); assert sw.get_attribute('aria-checked') == 'false' and g.evaluate(MB)['even'] == 1
+    k.get_by_role('button', name='Highlighter').click(); m = g.evaluate(MB); assert m['pens'][3]['k'] == 'hl' and m['pens'][3]['w'] == 14 and m['tool'] == 'hl', m['pens']
+    k.get_by_role('button', name='Pen', exact=True).click(); m = g.evaluate(MB); assert m['pens'][3]['k'] == 'pen' and m['tool'] == 'pen', m['pens']
+    tool(g, 'Pen'); assert g.get_by_role('group', name='Kind').count() == 0 # another pen: the panel closes
+    # all colors: a new one takes a place among the six, and the pen in hand writes with it
+    row = g.get_by_role('group', name='Color and thickness'); cur = row.get_by_role('button', name=re.compile(', in use. More colors$')); cur.first.click()
+    al = g.get_by_role('group', name='All colors'); al.wait_for(); al.get_by_role('button').nth(20).click(); m = g.evaluate(MB); c0 = m['col']['pen']
+    assert re.match('^#[0-9a-f]{6}$', c0) and c0 in m['six']['pen'] and m['pens'][m['pn']]['c'] == c0, m
+    g.get_by_role('button', name='Done', exact=True).click(); drag(g, X + W * .2, Y + 260, X + W * .5, Y + 262); assert saved(g, K)['ink'][0][-1]['c'] == c0
+    # the dots move the bar to the next edge, and it stays there
+    T = g.get_by_role('toolbar', name='Writing tools'); assert T.get_attribute('aria-orientation') == 'horizontal'
+    T.get_by_role('button', name='Move the tools').click(); assert T.get_attribute('aria-orientation') == 'vertical' and g.evaluate(MB)['dk'] == 'l'
+    g.reload(); g.locator('section[data-page]').first.wait_for(); assert g.get_by_role('toolbar', name='Writing tools').get_attribute('aria-orientation') == 'vertical'
+    # folded, only the dots, the pen in hand and the button that brings the rest back
+    g.get_by_role('button', name='Fold the tools away').click(); seen = g.evaluate(SEEN % '[role=toolbar][aria-label="Writing tools"]')
+    assert seen[0] == 'Move the tools' and seen[-1] == 'Show all the tools' and len(seen) == 3, seen
+    g.get_by_role('button', name='Show all the tools').click(); assert len(g.evaluate(SEEN % '[role=toolbar][aria-label="Writing tools"]')) > 10
+    # the live app takes the pencil line and the new color
+    lc, lg, _ = live_page(b, {'side': 'right', 'set': 1}, 'John', 4)
+    ok = lg.evaluate("r => { const c = __vbApp._mb.fns().check(r); return !!c && JSON.stringify(c.ink) === JSON.stringify(r.ink) }", saved(g, K)); assert ok, 'the live app reads the pencil differently'; lc.close()
+    print('ok pencil, pen panel, colors, dock, fold', flush=True); c.close()
+    # the live app's own five pens come over as they were
+    c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'pens': [{'k': 'hl', 'c': 'pink', 'w': 20}, {'k': 'pen', 'c': '#2b3a4f', 'w': 3}, {'k': 'cil', 'c': 'red', 'w': 1}, {'k': 'cil', 'c': 'ink', 'w': 2.4}, {'k': 'pen', 'c': 'green', 'w': 8}], 'pn': 1, 'dk': 'r'}, vp=WIDE)
+    seen = g.evaluate(SEEN % '[role=toolbar][aria-label="Writing tools"]'); assert seen[2:7] == ['Highlighter, Pink, thickness 5.2', 'Pen, Dark blue, thickness 0.8', 'Pencil, Red, thickness 0.3', 'Pencil, Black, thickness 0.6', 'Pen, Green, thickness 2.1'], seen
+    assert g.get_by_role('toolbar', name='Writing tools').get_attribute('aria-orientation') == 'vertical'
+    print('ok the live app\'s pens', flush=True); c.close()
+
     # --- shapes, a typed note, an emoji, a picture, choosing marks and changing them, a blank page, in a record the live app reads
     c, g = trial(b, {'b': 42, 'c': 5, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); K = 'mb/BSB/m/42/5'
     s = g.locator('section[data-page]').first; bx = s.bounding_box(); X, Y, W = bx['x'], bx['y'], bx['width']
     def ink(): return saved(g, K)['ink'][0]
-    g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Shapes', exact=True).click(); g.get_by_role('dialog', name='Shapes').get_by_role('button', name='Box').click()
+    g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Shapes', exact=True).click(); g.get_by_role('group', name='Shapes').get_by_role('button', name='Box').click()
     assert g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Shapes, now Box').count() == 1
     drag(g, X + W * .78, Y + 150, X + W * .92, Y + 230); L1 = ink(); assert len(L1) == 1 and L1[0]['t'] == 'pen' and L1[0]['k'] == 'box' and len(L1[0]['p']) == 4, L1
     tool(g, 'Pen') # the pen again writes freely
@@ -110,7 +158,7 @@ with sync_playwright() as pw:
     em = [x for x in ink() if x.get('e') == 1]; assert len(em) == 1 and em[0]['t'] == 'tx' and em[0]['w'] == 30, em
     g.get_by_role('toolbar', name='Change it').get_by_role('button', name='Done').click()
     # choose the box by drawing around it, turn it and move it
-    tool(g, 'Select'); g.mouse.move(X + W * .74, Y + 130); g.mouse.down()
+    select(g); g.mouse.move(X + W * .74, Y + 130); g.mouse.down()
     for px, py in ((.96, 130), (.96, 250), (.74, 250), (.74, 132)): g.mouse.move(X + W * px, Y + py, steps=6)
     g.mouse.up(); ch = g.get_by_role('toolbar', name='Change it'); ch.wait_for(); assert ch.get_by_text('1 mark chosen').count() == 1
     b0 = [x for x in ink() if x.get('k') == 'box'][0]; ch.get_by_role('button', name='Turn').click(); b1 = [x for x in ink() if x.get('k') == 'box'][0]; assert b1.get('a') == 15 and b0.get('a') is None, (b0, b1) # a shape keeps its corners and turns by its angle, as in the live app

@@ -9,6 +9,7 @@ import { dress, openCode, safe } from './html'
 import { Glyph } from './parts'
 import './library.css'
 import { TabsSq } from '../tabs/Square'
+import { paint } from '../marks/inbook'
 
 // A book: its sections stand one after the other, and reading goes on without an end, in both directions, by the rules of the Bible reader (read/Reader.tsx).
 export type Section = { t: string; html: (() => string) | null; b?: number; c?: number } // b, c: the Bible chapter a commentary's section is about
@@ -18,15 +19,18 @@ const TOP = 8, AHEAD = 1600, KEEP = 7
 type Anchor = { e: Element; y: number; sec: number; k: number; f: number } | null
 
 const Part = memo(function Part({ work, i }: { work: Work; i: number }) {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLDivElement>(null), done = useRef(false), hl = useStore('bookhl'), bm = useStore('bookbm'), { theme } = useStore('prefs')
   // filled before the first paint, so its real height is known when it's added
   useLayoutEffect(() => {
     const s = work.secs[i], w = { b: s.b ?? -1, c: s.c ?? 0, at: -1e9, sure: s.b !== undefined }, all = (work.safe ?? safe)(s.html!()), box = ref.current!; let t = 0
-    if (!work.safe || all.textContent!.length < 6e4) { box.replaceChildren(...dress(all, w, `s${i}-`).childNodes); return }
+    done.current = false
+    if (!work.safe || all.textContent!.length < 6e4) { box.replaceChildren(...dress(all, w, `s${i}-`).childNodes); done.current = true; paint(box, work.id, i); return }
     // a person's own book can be one very long section: the start is there at once, the rest follows in steps, so the page doesn't freeze
-    const step = () => { const d = document.createElement('div'); let n = 0; while (all.firstChild && n < 6e4) { n += all.firstChild.textContent!.length; d.append(all.firstChild) } box.append(...dress(d, w, `s${i}-`).childNodes); w.at -= n; if (all.firstChild) t = window.setTimeout(step, 4) }
+    const step = () => { const d = document.createElement('div'); let n = 0; while (all.firstChild && n < 6e4) { n += all.firstChild.textContent!.length; d.append(all.firstChild) } box.append(...dress(d, w, `s${i}-`).childNodes); w.at -= n; if (all.firstChild) t = window.setTimeout(step, 4); else { done.current = true; paint(box, work.id, i) } }
     box.replaceChildren(); step(); return () => clearTimeout(t)
   }, [work, i])
+  // the person's highlights and bookmarks in this book (marks/inbook.ts), again whenever they change
+  useLayoutEffect(() => { if (done.current) paint(ref.current!, work.id, i) }, [hl, bm, theme, work, i])
   return <section data-sec={i} data-n={work.secs[i].t} className="pb-10"><div ref={ref} className="book" /></section>
 })
 

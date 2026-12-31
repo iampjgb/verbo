@@ -29,7 +29,7 @@ export type Remind = { time?: string; read?: boolean; dev?: boolean; mem?: boole
 export type Marks = { bm: Record<string, true>; tags: Record<string, string[]>; list: string[]; names: Record<string, string>; fav: string[] | null }
 // Share verse: the background (s:sea is a scene, c:rose a color), the shape, the color of the words, the small mark in the corner
 export type ShareSet = ShareCfg
-type Shape = { marks: Marks; stx: Stx; disp: Disp; days: { list: string[] }; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape & HomeShape
+type Shape = { marks: Marks; stx: Stx; disp: Disp; days: { list: string[] }; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape & HomeShape & BooksShape
 
 const first: Shape = {
   stx: { t: 'pro', basic: {}, pro: {} }, disp: { auto: false, day: '', night: 'dark', from: '18:00', to: '06:00', b: 100, dim: false }, days: { list: [] }, me: {}, remind: {},
@@ -44,6 +44,7 @@ const first: Shape = {
   widgets: { list: [{ id: 'person', size: 's' }, { id: 'word', size: 's' }] }, votd: { bg: 's:sea', pics: [] }, // Home: see HomeShape
   home: { order: ['cont', 'today', 'widgets', 'recent', 'chap'], off: {}, today: ['votd', 'dev', 'mem', 'triv'] }, // Edit Home: see src/home/layout.ts
   share: { bg: 's:sea', shape: '1:1', txt: 'auto', mark: true }, // the share designer: see src/share/draw.ts
+  bookhl: { list: [] }, bookbm: { list: [] }, videos: { list: [] }, // marks in library books and videos: see BooksShape
 }
 // until December 30 there was one plan at a time, under a name of its own
 try { const was = localStorage.getItem(PRE + 'plan'); if (was) { const p = JSON.parse(was); if (p?.id && !localStorage.getItem(PRE + 'plans')) localStorage.setItem(PRE + 'plans', JSON.stringify({ list: [{ ...p, remind: { on: false, time: '07:00' } }] })); localStorage.removeItem(PRE + 'plan') } } catch { /* it stays where it is */ }
@@ -109,3 +110,9 @@ export type HomeCfg = { order: string[]; off: Record<string, 1>; today: string[]
 // the share designer's last choices (the live app's verbo-share): background, shape, colour of the words, the Verbo mark
 export type ShareCfg = { bg: string; shape: '1:1' | '4:5' | '9:16'; txt: 'auto' | 'light' | 'dark'; mark: boolean }
 type HomeShape = { widgets: { list: Widget[] }; votd: { bg: string; pics: VotdPic[] }; home: HomeCfg; share: ShareCfg }
+// Highlights and bookmarks in library books (the live app's hls and bms), and videos (the live app's verbo-videos; a file is in vnext-lib's files store under the same id),
+// in the live app's own shapes: src/marks/data.ts reads and checks them
+export type BookHl = { id: string; work: string; sec: number; s?: number; e?: number; q: string; c: string; nid?: string | null }
+export type BookBm = { id: string; work: string; sec: number; q: string; label?: string; when?: string }
+export type Video = { id: string; k: 'yt' | 'url' | 'file'; t?: string; ref?: string; yt?: string; url?: string; st?: number; sz?: number; dur?: number; th?: string; at?: number; [k: string]: unknown }
+type BooksShape = { bookhl: { list: BookHl[] }; bookbm: { list: BookBm[] }; videos: { list: Video[] } }
