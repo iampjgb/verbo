@@ -1,3 +1,4 @@
+import { SWITCHED } from '../switch/where'
 import { useState } from 'react'
 import { back, push } from '../lib/nav'
 import { useGone, type GoneMargin } from '../margin/pins'
@@ -55,7 +56,7 @@ export function Deleted({ rows, close }: { rows: Kept[]; close: () => void }) {
   return (
     <>
       <Head t="Recently deleted" label="Back to Journal" close={close}>{n > 0 && <button type="button" className="btn border border-control bg-surface px-4!" onClick={() => setAsk({ r: rows, m: mg })}>Delete all</button>}</Head>
-      <p className="text-[.875rem] leading-relaxed text-ink2">Deleted notes stay here for {DAYS} days, then they are removed for good. This is only about the trial: the notes in the real Verbo stay.</p>
+      <p className="text-[.875rem] leading-relaxed text-ink2">Deleted notes stay here for {DAYS} days, then they are removed for good. {SWITCHED ? '' : 'This is only about the trial: the notes in the real Verbo stay.'}</p>
       {!n && <p className="py-6 text-center text-muted">Nothing here. Deleted notes show up here for {DAYS} days.</p>}
       {all.map(x => { const r = x.r, m = x.m; return r ? <article key={r.id} aria-label={r.n.title || 'Untitled note'} className="card flex flex-col gap-1 p-4"><h2 className="font-semibold [overflow-wrap:anywhere]">{r.n.title || 'Untitled note'}</h2><p className="text-[.8125rem] text-muted">{[r.n.ref && r.n.ref !== 'No passage' ? r.n.ref : '', left(r.gone!)].filter(Boolean).join(' · ')}</p><p className="line-clamp-2 text-[.875rem] text-ink2 [overflow-wrap:anywhere]">{r.n.body || r.n.quote}</p>
         <div className="mt-2 flex gap-2"><button type="button" className="btn flex-1 border border-control bg-surface" onClick={() => setAsk({ r: [r], m: [] })}>Delete forever</button><button type="button" className="btn flex-1 bg-primary text-on-primary" onClick={() => void bin(r.id, undefined).then(() => toast('Note restored'), () => toast('Not restored. Try again.'))}>Restore</button></div></article>

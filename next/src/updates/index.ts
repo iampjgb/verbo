@@ -38,7 +38,7 @@ export function apply() {
   try { sessionStorage.setItem(BACK, JSON.stringify({ t: Date.now(), top: document.querySelector('[data-page] [data-body]')?.scrollTop ?? 0 })) } catch { /* it opens at the top then */ }
   let gone = false; const go = () => { if (!gone) { gone = true; location.reload() } }
   // a worker that doesn't change over is taken off, but only when the site can be reached: without it nothing opens offline
-  const fresh = () => { if (gone) return; gone = true; void fetch('./trial.html', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false).then(ok => reg && ok ? reg.unregister() : null).catch(() => {}).then(() => location.reload()); setTimeout(() => location.reload(), 6000) }
+  const fresh = () => { if (gone) return; gone = true; void fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false).then(ok => reg && ok ? reg.unregister() : null).catch(() => {}).then(() => location.reload()); setTimeout(() => location.reload(), 6000) }
   navigator.serviceWorker.addEventListener('controllerchange', go)
   const skip = (w: ServiceWorker) => { w.postMessage('skipWaiting'); setTimeout(fresh, 3500) }
   if (reg?.waiting) skip(reg.waiting); else if (reg?.installing) { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed') skip(w); else if (w.state === 'redundant') go() }); setTimeout(fresh, 12000) } else go()

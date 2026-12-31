@@ -1,3 +1,4 @@
+import { NOTYET, REAL } from '../switch/where'
 // Your marks: bookmarked verses, verses with tags, highlights and bookmarks in library books, and videos, in one list (#library/marks).
 // A row opens the small drawer first: a verse opens its own, a mark in a book or a video opens one here. Removing says so, with Undo.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -40,7 +41,7 @@ export default function Marks({ back }: { go: Go; back: (to: string) => void }) 
   const tags = useMemo(() => allTags(M, null), [M]), of = (r: string) => tags.filter(t => hasTag(r, t, hl, M)) // tags of notes are in the Journal
   const tagged = useMemo(() => [...new Set([...Object.keys(M.tags), ...Object.keys(hl)])].filter(r => tags.some(t => hasTag(r, t, hl, M))).sort((a, b) => order(a) - order(b)), [M, hl, tags])
   const bms = useMemo(() => Object.keys(marks).filter(r => spot(r)).sort((a, b) => order(a) - order(b)), [marks])
-  const title = (w: string) => books?.find(b => b.id === w)?.title ?? LIB.get(w) ?? 'A book in the real Verbo'
+  const title = (w: string) => books?.find(b => b.id === w)?.title ?? LIB.get(w) ?? `A book in the ${REAL}`
   const inBooks = [...bhl.map(x => ({ x, hl: true as const })), ...bbm.map(x => ({ x, hl: false as const }))].sort((a, b) => title(a.x.work).localeCompare(title(b.x.work)) || a.x.sec - b.x.sec)
 
   // removing, with Undo: what is saved now is read again, so a change made meanwhile stays
@@ -61,7 +62,7 @@ export default function Marks({ back }: { go: Go; back: (to: string) => void }) 
 
   return (
     <Page id="marks" title="Your marks" back={() => back('library')} pin={<Chips name="Show" list={chips} now={show} on={setShow} />}>
-      {nothing && <div className="card mt-3 flex flex-col gap-2 p-5"><p className="font-serif text-[1.1875rem] font-semibold">No marks yet</p><p className="text-[.9375rem] leading-relaxed text-ink2">Bookmarks, tags, marks in library books and videos from the real Verbo show here once you bring your things over in Journal, or restore a backup.</p></div>}
+      {nothing && <div className="card mt-3 flex flex-col gap-2 p-5"><p className="font-serif text-[1.1875rem] font-semibold">No marks yet</p><p className="text-[.9375rem] leading-relaxed text-ink2">Bookmarks, tags, marks in library books and videos from the {REAL} show here once you bring your things over in Journal, or restore a backup.</p></div>}
       {(show === 'all' || show === 'bm') && !!bms.length && <section aria-label="Bookmarks"><H n={bms.length}>Bookmarks</H><ul>{bms.map(r => <Line key={r} lead={<Lead k="bm" />} t={r} s={of(r).map(t => t.name).join(', ') || undefined} open={() => verse(r)} off={[`Remove bookmark, ${r}`, () => unmark(r)]} />)}</ul></section>}
       {show === 'bm' && !bms.length && <p className="py-6 text-muted">No bookmarks yet.</p>}
       {(show === 'all' || one) && (() => {
@@ -86,7 +87,7 @@ function BookSheet({ x, title, own, close, remove }: { x: BookHl | BookBm; title
       <div className="flex flex-col gap-3 pt-1 text-[.9375rem] leading-relaxed">
         <p className="text-muted">{isHl ? `${colorName((x as BookHl).c)} highlight` : (x as BookBm).label || 'Bookmark'}</p>
         <p className={`rounded-[12px] p-3 font-serif ${isHl ? `hlc-${(x as BookHl).c}` : 'bg-chip'}`}>“{x.q}”</p>
-        {!to && <p className="text-ink2">This book isn’t in the trial yet. It opens in the real Verbo.</p>}
+        {!to && <p className="text-ink2">This book isn’t {NOTYET}. It opens in the {REAL}.</p>}
         <div className="flex flex-wrap gap-2">
           {to && <button type="button" className="btn bg-primary px-6 text-on-primary" onClick={() => { close(); push(to) }}><Icon n="read" size={20} />Open in the book</button>}
           <button type="button" className="btn bg-chip" onClick={remove}><Icon n="trash" size={20} />Remove</button>

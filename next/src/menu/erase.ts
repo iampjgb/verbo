@@ -1,4 +1,5 @@
-import { eraseTrial } from '../lib/store'
+import { eraseTrial, leftAfterErase } from '../lib/store'
+import { SWITCHED } from '../switch/where'
 
 // The last page after Erase Verbo, with the look and the words of the live app's erase.html. The app is taken off the screen first, so nothing is saved back
 export async function erase() {
@@ -11,7 +12,14 @@ export async function erase() {
   m.append(t, a, b, go); document.head.append(style); document.body.replaceChildren(m); history.replaceState(null, '', location.pathname)
   const run = async () => {
     say('Erasing Verbo', 'Keep this page open for a moment.')
-    let bad = false; try { await eraseTrial(); for (const k of Object.keys(sessionStorage)) if (k.startsWith('vnext-')) sessionStorage.removeItem(k); await new Promise(r => setTimeout(r, 700)); if (Object.keys(localStorage).some(k => k.startsWith('vnext-')) || (await caches.keys()).some(k => k.startsWith('vnext-'))) await eraseTrial(); bad = Object.keys(localStorage).some(k => k.startsWith('vnext-')) } catch { bad = true }
+    let bad = true
+    try {
+      // other open windows hear this, stop saving and leave (lib/gone.ts); at /v3/ the live app's old windows hear theirs (vb-gone)
+      localStorage.setItem('vnext-gone', String(Date.now())); if (SWITCHED) (await import('../switch/retire')).stopLive(); await new Promise(r => setTimeout(r, 700))
+      // a download that was on its way may still put a file down, so it looks again until nothing is there
+      for (let i = 0; i < 5 && bad; i++) { await eraseTrial(); for (const k of Object.keys(sessionStorage)) if (k.startsWith('vnext-')) sessionStorage.removeItem(k); await new Promise(r => setTimeout(r, i ? 900 : 500)); bad = (await leftAfterErase()) > 0 }
+      localStorage.removeItem('vnext-gone')
+    } catch { bad = true }
     if (bad) return say('Not everything was erased', 'Something is still saved on this phone. Close other Verbo windows, then try again.', '', 'Try again', () => void run())
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     say('Verbo is erased', `Your notes, books and settings are gone from ${ios ? 'this app' : 'this phone'}. Backup files you saved elsewhere are still there.${ios ? ' If you also used Verbo in Safari, or added it to your Home Screen, erase it there too.' : ''}`, 'To remove Verbo itself, delete its icon from your Home Screen. To use it again, start again here. That needs internet.', 'Start again', () => location.replace(location.pathname))
