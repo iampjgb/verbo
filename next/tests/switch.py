@@ -138,7 +138,7 @@ def offline(b):
     # the live app with its own offline worker first, as on a phone
     k = dict(OPT); k.pop('service_workers'); c = b.new_context(**k); phase(False)
     g = page(c, None); g.add_init_script("if (!localStorage.getItem('verbo-welcomed')) localStorage.setItem('verbo-welcomed', '1')")
-    g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.evaluate(T('navigator.serviceWorker.ready.then(() => 1)')); g.reload(); g.wait_for_function('!!navigator.serviceWorker.controller')
+    g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.evaluate(T('navigator.serviceWorker.ready.then(() => 1)', 180000)) # the live app registers its worker some time after it starts; g.reload(); g.wait_for_function('!!navigator.serviceWorker.controller')
     g.wait_for_function("caches.keys().then(k => k.some(n => n.startsWith('verbo-v3-shell-v3-')))", timeout=60000)
     print('offline: the live app\'s worker is ready', flush=True)
     # the new app is published; the live app finds it and the person taps Update (the live app posts skipWaiting)
