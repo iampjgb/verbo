@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react'
+import { check, keep } from '../audio/keep'
+import { BOOKS } from '../lib/bible'
+import { want } from '../lib/data'
+import { look } from './recording'
 import type { Go } from '../App'
 import { back as leave, push } from '../lib/nav'
 import { useStore } from '../lib/store'
@@ -43,9 +47,30 @@ function List({ back }: { back: () => void }) {
       </div>}
       {!l.length && <><Label>Good ones to start with</Label><div className="flex flex-wrap gap-2">{START.map((g, i) => <button key={i} type="button" className="btn border border-control bg-surface px-4! font-medium!" onClick={() => void add(g, ver)}>{spanName(g, ver)}</button>)}</div></>}
       <Group title="Today" list={due} word={x => x.last ? '' : 'New'} /><Group title="Coming up" list={coming} word={late} /><Group title="Known by heart" list={known} word={late} />
+      <Offline l={l} />
       {adding && <AddSheet onClose={() => setAdding(false)} />}
     </Page>
   )
+}
+// the recordings of the memory verses, saved for offline (mmOff in the live app): only chapters that aren't on this phone yet
+function Offline({ l }: { l: Verse[] }) {
+  const [left, setLeft] = useState<[number, number][]>([]), [g, setG] = useState(''), key = l.filter(x => x.ver === 'BSB').map(x => `${x.b}|${x.c}`).join()
+  const look2 = async () => {
+    const seen = new Set<string>(), all: [number, number][] = []
+    for (const x of l) { const b = BOOKS.findIndex(q => q[0] === x.b), k = `${b}|${x.c}`; if (x.ver !== 'BSB' || b < 0 || seen.has(k)) continue; seen.add(k); all.push([b, x.c]) }
+    const out: [number, number][] = []; for (const [b, c] of all) if (!await check(b, c, 'H')) out.push([b, c])
+    return out
+  }
+  useEffect(() => { let on = true; void look2().then(x => { if (on) setLeft(x) }); return () => { on = false } }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const go = async () => {
+    if (g) return
+    if (navigator.onLine === false) { toast('You’re offline. Connect to download.'); return }
+    let bad = 0; try { await navigator.storage?.persist?.() } catch { /* not known here */ }
+    for (let i = 0; i < left.length; i++) { const [b, c] = left[i]; setG(`${i + 1} of ${left.length}`); try { if (!await keep(b, c, 'H')) bad++; await want(`audio/h${b}.json`) } catch { bad++ } }
+    setG(''); look(); setLeft(await look2()); toast(bad ? 'Some audio didn’t download. Try again with internet.' : 'Your memory verses now play without internet')
+  }
+  if (!left.length && !g) return null
+  return <><button type="button" className={`${pill} mt-[22px] w-full`} disabled={!!g} onClick={() => void go()}>{g ? `Saving ${g}…` : 'Save the audio for offline'}</button><p className="mx-[4px] mt-[8px] text-[.8125rem] leading-[1.45] text-muted">The recording comes one chapter at a time. Without it, your phone’s voice reads the verse when you are offline.</p></>
 }
 function Group({ title, list, word }: { title: string; list: Verse[]; word: (x: Verse) => string }) {
   const [more, setMore] = useState(60)

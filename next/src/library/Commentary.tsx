@@ -49,7 +49,8 @@ export function Commentary({ id, at, go, back }: { id: string; at: string[]; go:
     if (at[1] === 'at') { const p = get('shelf').places[`cm-${id}-${at[0]}`]; return { b: +at[0], c: (p?.s ?? 0) + 1, v: 0, exact: now ?? p ?? null } }
     if (at.length) return { b: +at[0], c: +(at[1] || 1), v: +(at[2] || 0), exact: now }
     const last = Object.entries(get('shelf').places).filter(([k]) => k.startsWith(`cm-${id}-`)).sort((a, z) => z[1].at - a[1].at)[0], p = get('place')
-    if (last) return { b: +last[0].split('-')[2], c: last[1].s + 1, v: 0, exact: now ?? last[1] }
+    // opened where it was left; the chapter being read is a tap away (urGo in the live app)
+    if (last) { const lb = +last[0].split('-')[2]; return { b: lb, c: last[1].s + 1, v: 0, exact: now ?? last[1], here: !now && C.bk.includes(p.b) && (lb !== p.b || last[1].s !== p.c - 1) ? { b: p.b, c: p.c } : null } }
     return { b: p.b, c: p.c, v: p.v > 1 ? p.v : 0, exact: null }
   }, [id, at.join('/'), n])
   const miss = !C.bk.includes(to.b), b = miss ? C.bk[0] : to.b, file = commFile(C, b), M = useFile<Record<string, unknown>>(file), vm = useFile('conc/vmap.json')
@@ -61,6 +62,8 @@ export function Commentary({ id, at, go, back }: { id: string; at: string[]; go:
     const v = work.toc.filter(x => x.sec === sec && x.id).map(x => +x.id.slice(1)).filter(x => x <= to.v).pop() // the notes that hold this verse
     return { sec, id: to.v > 1 && v && !miss ? `v${v}` : undefined }
   }, [work, to, miss])
+  const [here, setHere] = useState<{ b: number; c: number } | null>(null)
+  useEffect(() => { setHere('here' in to ? to.here ?? null : null) }, [to])
   const sheet = (b1: number, c1: number) => pick && <Passage C={C} b={b1} c={c1} onClose={() => setPick(false)} go={(x, y) => { swap(`library/cm/${id}/${x}/${y}`); setN(n + 1) }} />
   if (!work || !(vm || isBad('conc/vmap.json'))) return <Page id="wait" title={C.name} back={back}><Wait files={[file]} what="This commentary" /></Page>
   return <>
@@ -68,6 +71,10 @@ export function Commentary({ id, at, go, back }: { id: string; at: string[]; go:
       pick={() => setPick(true)}
       foot={sec => <button type="button" className="-mr-2 flex min-h-11 items-center gap-1.5 rounded-full px-2 font-semibold" onClick={() => go({ b, c: sec + 1, v: 1 })}><Icon n="read" size={18} />Read {work.secs[sec].t}</button>} />
     {sheet(b, get('shelf').places[work.id]?.s + 1 || to.c)}
+    {here && <div role="group" aria-label="Your Bible passage" className="fixed bottom-[calc(74px+env(safe-area-inset-bottom))] left-1/2 z-5 flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center rounded-full bg-keep text-[.9375rem] leading-[normal] font-semibold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(0,0,0,.4)]">
+      <button type="button" className="flex min-h-[44px] min-w-0 items-center truncate pr-[6px] pl-[18px]" onClick={() => { const x = here; setHere(null); swap(`library/cm/${id}/${x.b}/${x.c}`); setN(n + 1) }}>Go to {BOOKS[here.b][0]} {here.c}</button>
+      <span aria-hidden="true" className="h-[22px] w-px flex-none bg-current opacity-30" />
+      <button type="button" aria-label="Dismiss" className="flex min-h-[44px] w-[44px] flex-none items-center justify-center" onClick={() => setHere(null)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>}
   </>
 }
 

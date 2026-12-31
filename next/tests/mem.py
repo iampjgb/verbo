@@ -165,6 +165,7 @@ def use(b):
     # --- the list, the review from start to end, and what each answer does
     c, g = trial(b, MINE()); g.get_by_text('2 verses to review today').wait_for(); g.get_by_text('About 1 minute').wait_for()
     for t in ('Today · 2', 'Coming up · 2', 'Known by heart · 1'): g.get_by_role('heading', name=t).wait_for()
+    btn(g, 'Save the audio for offline').wait_for(); g.get_by_text('The recording comes one chapter at a time.', exact=False).wait_for()
     btn(g, re.compile(r'^John 3:16\s.*New\s*0 of 6 steps')).wait_for(); btn(g, re.compile(r'^Romans 8:28\s.*In 9 days\s*4 of 6')).wait_for()
     btn(g, 'Start review').click(); title(g, 'John 3:16'); g.get_by_text('1 of 2').wait_for(); assert not g.locator('nav[aria-label=Main]').is_visible(); assert text(g).strip() == bsb('John', 3, 16)
     n = lambda: g.get_by_role('button', name='Hidden word, show it').count(); k = len(bsb('John', 3, 16).split()); btn(g, 'Hide some words').click(); H = [n()]; btn(g, 'Hide more').click(); H.append(n()); btn(g, 'Hide more').click(); H.append(n()); assert H == [round(k * .25 + 1e-9), round(k * .5 + 1e-9), round(k * .75 + 1e-9)], (H, k)

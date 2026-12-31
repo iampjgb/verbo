@@ -53,6 +53,10 @@ with sync_playwright() as pw:
     h.get_by_role('button', name='In depth', exact=True).wait_for(); q = h.get_by_label('Find a word, person or place'); q.fill('Aaron'); h.locator('main li button').first.click(); h.wait_for_selector('.art')
     assert h.url.endswith('/dict/is/2'), h.url; s = note(h); assert 'By Edward Mack' in s and 'Say it: ar’-un' not in s and "Say it: ar'-un" in s and 'Written by many authors' in s and '## ' not in s, s[:300]
     h.get_by_role('button', name='Tyndale', exact=True).wait_for(); print('ok the encyclopedia')
+    # --- a commentary opens where it was left, with the chapter being read a tap away
+    at(h, 'library/cm/mhc/42/3'); h.wait_for_selector('section[data-sec="2"]'); h.wait_for_timeout(800)
+    h.evaluate("() => localStorage.setItem('vnext-place', JSON.stringify({ b: 0, c: 1, v: 1 }))"); h.reload(); at(h, 'library/cm/mhc'); h.wait_for_selector('section[data-sec="2"]')
+    p = h.get_by_role('group', name='Your Bible passage'); p.get_by_role('button', name='Go to Genesis 1').click(); h.wait_for_selector('section[data-sec="0"]'); assert '/cm/mhc/0/1' in h.url, h.url; assert not p.count(); print('ok back to the chapter being read')
     at(h, 'library'); h.get_by_role('button', name='All', exact=True).click()
 
     # --- commentaries: the same words, and the same links to the same verses. The data has a few links to verses that don't exist (John 2:42 for the words "ch. ii. 24", Jude 4:4 for Jud 4:4, which is Judges)
