@@ -12,7 +12,8 @@ import gen from '../library/gen.json'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
-import { allTags, colorName, spot, tagsOf } from './data'
+import { colorName, spot } from './data'
+import { allTags, hasTag, setMarks } from '../read/marks'
 
 type Show = 'all' | 'bm' | 'books' | 'vid' | string // a tag's id
 const order = (r: string) => { const p = spot(r); return p ? (p.b * 200 + p.c) * 200 + p.v : 1e9 }
@@ -22,29 +23,30 @@ function Lead({ k, c }: { k: 'bm' | 'tag' | 'hl' | 'vid'; c?: string }) {
   const d = { bm: 'M7 4h10v16l-5-4-5 4z', tag: 'M3 12V4h8l10 10-8 8L3 12z M7.5 7.5h.01', hl: 'M4 20h16 M7 16l9-9 3 3-9 9H7v-3z', vid: 'M5 5h10v14H5z M15 10l5-3v10l-5-3' }[k]
   return <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] ${c ? `hlc-${c}` : 'bg-chip'}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
 }
-function Line({ lead, t, s, open, off }: { lead: ReactNode; t: string; s?: string; open: () => void; off: [string, () => void] }) {
+function Line({ lead, t, s, open, off }: { lead: ReactNode; t: string; s?: string; open: () => void; off?: [string, () => void] }) {
   return (
     <li className="flex items-center gap-1">
       <button type="button" onClick={open} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl py-2 text-left">{lead}<span className="min-w-0 flex-1"><span className="block truncate text-[.9375rem] font-semibold">{t}</span>{s && <span className="line-clamp-2 block text-[.8125rem] leading-snug text-muted">{s}</span>}</span></button>
-      <button type="button" className="icb flex-none text-muted" aria-label={off[0]} onClick={off[1]}><Icon n="trash" size={20} /></button>
+      {off && <button type="button" className="icb flex-none text-muted" aria-label={off[0]} onClick={off[1]}><Icon n="trash" size={20} /></button>}
     </li>
   )
 }
 const H = ({ children, n }: { children: string; n: number }) => <div className="mt-5 flex min-h-11 items-center gap-2"><h2 className="text-[1.0625rem] font-semibold">{children}</h2><span className="text-[.8125rem] text-muted">{n}</span></div>
 
 export default function Marks({ back }: { go: Go; back: (to: string) => void }) {
-  const marks = useStore('marks'), vtags = useStore('vtags'), names = useStore('hlNames'), { list: plain } = useStore('tagList'), hl = useStore('hl')
+  const M = useStore('marks'), hl = useStore('hl'), marks = M.bm
   const { list: bhl } = useStore('bookhl'), { list: bbm } = useStore('bookbm'), { list: vids } = useStore('videos'), { books } = useBooks()
   const [show, setShow] = useState<Show>('all'), [book, setBook] = useState<BookHl | BookBm | null>(null), [vid, setVid] = useState<Video | null>(null)
-  const tags = useMemo(() => allTags(names, plain), [names, plain]), known = useMemo(() => new Set(tags.map(t => t.id)), [tags]), tname = (id: string) => tags.find(t => t.id === id)?.name ?? ''
-  const tagged = useMemo(() => [...new Set([...Object.keys(vtags), ...Object.keys(hl)])].filter(r => tagsOf(r, hl, names, vtags, known).length).sort((a, b) => order(a) - order(b)), [vtags, hl, names, known])
+  const tags = useMemo(() => allTags(M, null), [M]), of = (r: string) => tags.filter(t => hasTag(r, t, hl, M)) // tags of notes are in the Journal
+  const tagged = useMemo(() => [...new Set([...Object.keys(M.tags), ...Object.keys(hl)])].filter(r => tags.some(t => hasTag(r, t, hl, M))).sort((a, b) => order(a) - order(b)), [M, hl, tags])
   const bms = useMemo(() => Object.keys(marks).filter(r => spot(r)).sort((a, b) => order(a) - order(b)), [marks])
   const title = (w: string) => books?.find(b => b.id === w)?.title ?? LIB.get(w) ?? 'A book in the real Verbo'
   const inBooks = [...bhl.map(x => ({ x, hl: true as const })), ...bbm.map(x => ({ x, hl: false as const }))].sort((a, b) => title(a.x.work).localeCompare(title(b.x.work)) || a.x.sec - b.x.sec)
 
   // removing, with Undo: what is saved now is read again, so a change made meanwhile stays
-  const unmark = (r: string) => { const { [r]: _, ...m } = get('marks'); put('marks', m); toast('Bookmark removed', { label: 'Undo', go: () => put('marks', { ...get('marks'), [r]: true }) }) }
-  const untag = (r: string) => { const was = get('vtags')[r], { [r]: _, ...v } = get('vtags'); put('vtags', v); toast(`Tags removed from ${r}`, { label: 'Undo', go: () => put('vtags', { ...get('vtags'), [r]: was }) }) }
+  const unmark = (r: string) => { const { [r]: _, ...bm } = get('marks').bm; setMarks({ bm }); toast('Bookmark removed', { label: 'Undo', go: () => setMarks({ bm: { ...get('marks').bm, [r]: true } }) }) }
+  // a tag that is a named highlight colour stays with the highlight, as in the live app: only the tags put on the verse go
+  const untag = (r: string) => { const was = get('marks').tags[r], { [r]: _, ...tg } = get('marks').tags; setMarks({ tags: tg }); toast(`Tags removed from ${r}`, { label: 'Undo', go: () => setMarks({ tags: { ...get('marks').tags, [r]: was } }) }) }
   const unbook = (x: BookHl | BookBm, isHl: boolean) => {
     const k = isHl ? 'bookhl' : 'bookbm', l = get(k).list as (BookHl | BookBm)[], i = l.findIndex(y => y.id === x.id); if (i < 0) return
     put(k, { list: l.filter(y => y.id !== x.id) as never }); setBook(null)
@@ -60,12 +62,12 @@ export default function Marks({ back }: { go: Go; back: (to: string) => void }) 
   return (
     <Page id="marks" title="Your marks" back={() => back('library')} pin={<Chips name="Show" list={chips} now={show} on={setShow} />}>
       {nothing && <div className="card mt-3 flex flex-col gap-2 p-5"><p className="font-serif text-[1.1875rem] font-semibold">No marks yet</p><p className="text-[.9375rem] leading-relaxed text-ink2">Bookmarks, tags, marks in library books and videos from the real Verbo show here once you bring your things over in Journal, or restore a backup.</p></div>}
-      {(show === 'all' || show === 'bm') && !!bms.length && <section aria-label="Bookmarks"><H n={bms.length}>Bookmarks</H><ul>{bms.map(r => <Line key={r} lead={<Lead k="bm" />} t={r} s={tagsOf(r, hl, names, vtags, known).map(tname).join(', ') || undefined} open={() => verse(r)} off={[`Remove bookmark, ${r}`, () => unmark(r)]} />)}</ul></section>}
+      {(show === 'all' || show === 'bm') && !!bms.length && <section aria-label="Bookmarks"><H n={bms.length}>Bookmarks</H><ul>{bms.map(r => <Line key={r} lead={<Lead k="bm" />} t={r} s={of(r).map(t => t.name).join(', ') || undefined} open={() => verse(r)} off={[`Remove bookmark, ${r}`, () => unmark(r)]} />)}</ul></section>}
       {show === 'bm' && !bms.length && <p className="py-6 text-muted">No bookmarks yet.</p>}
       {(show === 'all' || one) && (() => {
-        const l = one ? tagged.filter(r => tagsOf(r, hl, names, vtags, known).includes(one.id)) : tagged
+        const l = one ? tagged.filter(r => hasTag(r, one, hl, M)) : tagged
         if (!l.length) return one ? <p className="py-6 text-muted">No verses with “{one.name}” yet.</p> : null
-        return <section aria-label={one ? one.name : 'Tags'}><H n={l.length}>{one ? one.name : 'Tags'}</H><ul>{l.map(r => <Line key={r} lead={<Lead k="tag" c={hl[r] && names[hl[r]] ? hl[r] : undefined} />} t={r} s={tagsOf(r, hl, names, vtags, known).map(tname).join(', ')} open={() => verse(r)} off={[`Remove tags, ${r}`, () => untag(r)]} />)}</ul></section>
+        return <section aria-label={one ? one.name : 'Tags'}><H n={l.length}>{one ? one.name : 'Tags'}</H><ul>{l.map(r => <Line key={r} lead={<Lead k="tag" c={hl[r] && M.names[hl[r]] ? hl[r] : undefined} />} t={r} s={of(r).map(t => t.name).join(', ')} open={() => verse(r)} off={M.tags[r] ? [`Remove tags, ${r}`, () => untag(r)] : undefined} />)}</ul></section>
       })()}
       {(show === 'all' || show === 'books') && !!inBooks.length && <section aria-label="In books"><H n={inBooks.length}>In books</H><ul>{inBooks.map(({ x, hl: isHl }) => <Line key={x.id} lead={<Lead k={isHl ? 'hl' : 'bm'} c={isHl ? (x as BookHl).c : undefined} />} t={title(x.work)} s={isHl ? `“${x.q}”` : (x as BookBm).label || `“${x.q}”`} open={() => setBook(x)} off={[`Remove ${isHl ? 'highlight' : 'bookmark'} in ${title(x.work)}`, () => unbook(x, isHl)]} />)}</ul></section>}
       {show === 'books' && !inBooks.length && <p className="py-6 text-muted">No highlights or bookmarks in library books yet.</p>}

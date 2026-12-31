@@ -1,10 +1,11 @@
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
-import app from '../gen/app.json'
 import { BOOKS, LANG, bookName, gap, headFile, quote, refKey, textFile, xrefFile, type Heads, type Text, type Xref } from '../lib/bible'
 import { isBad, retry as again, useData } from '../lib/data'
 import { peek, push, type At } from '../lib/nav'
 import { shown, useStudyList } from '../lib/stx'
-import { get, put, saveFailed, small, useStore } from '../lib/store'
+import { small, useStore } from '../lib/store'
+import { called, dots, favs, paint, setMarks } from '../read/marks'
+import { Pic } from '../read/VerseBar'
 import { useNotes, type Note } from '../notes/db'
 import { clean } from '../notes/plain'
 import { Icon } from '../ui/Icon'
@@ -18,7 +19,6 @@ import { letters, num } from './words'
 const ChapterMap = lazy(() => import('../maps/Chapter'))
 type VT = 'words' | 'refs' | 'comm' | 'notes' | 'people' | 'places' | 'events' | 'topics'
 type CT = 'outline' | 'notes' | 'people' | 'places' | 'events' | 'topics'
-const HL = ['gold', 'green', 'blue', 'pink', 'purple']
 
 // notes on a verse, or on a chapter when v is 0: by their passage, by a range, or by a link in their text (stNotesFor)
 export function notesFor(notes: Note[], book: string, c: number, v: number): { n: Note; at: number; why: string }[] {
@@ -34,7 +34,7 @@ export function notesFor(notes: Note[], book: string, c: number, v: number): { n
 
 export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const { b, c } = at, [v, setV] = useKept('v', at.v ?? 1), [scope, setScope] = useKept<'v' | 'c'>('scope', at.v ? 'v' : 'c'), one = scope === 'v'
-  const [vt, setVt] = useKept<VT>('vt', (shown('v')[0] ?? 'words') as VT), [ct, setCt] = useKept<CT>('ct', (shown('c')[0] ?? 'outline') as CT), { ver } = useStore('prefs'), hl = useStore('hl'), note = useNote(), study = useStudyList()
+  const [vt, setVt] = useKept<VT>('vt', (at.tab ?? shown('v')[0] ?? 'words') as VT), [ct, setCt] = useKept<CT>('ct', (shown('c')[0] ?? 'outline') as CT), { ver, theme } = useStore('prefs'), hl = useStore('hl'), M = useStore('marks'), note = useNote(), study = useStudyList()
   const A = useData<Text>(textFile(ver, b))?.[c], ref = `${bookName(b, ver)} ${c}${one ? `:${v}` : ''}`, key = refKey(b, c, v), [long, setLong] = useState(false)
   const V = useVix(), { E, bad } = useEnts(), X = useData<Xref>(xrefFile(b)), { rows } = useNotes(), TV = useFile<Record<string, number[]>>(`topics/v/${b}.json`), I = useFile<Index>('topics/index.json')
   const dv = useDeferredValue(v), vv = one ? dv : 0
@@ -48,7 +48,7 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const want: string = one ? vt : ct, now = list.some(x => x[0] === want) ? want : list[0][0] // a tab that is empty here gives way to the first
   const here = useMemo(() => V && E ? namesIn(E, named(V, b, c).keys()) : undefined, [V, E, b, c])
   const step = (d: number) => { setLong(false); setV(v + d) }
-  const mark = (k: string) => { const h = { ...get('hl') }; if (h[key] === k) delete h[key]; else h[key] = k; put('hl', h); if (saveFailed()) toast('Not saved: this device has no room left.') }
+  const bookmark = () => { const bm = { ...M.bm }, had = !!bm[key]; if (had) delete bm[key]; else bm[key] = true; setMarks({ bm }); toast(had ? 'Bookmark removed' : `Bookmarked ${key}`) }
   const kn = now === 'people' ? 'p' : now === 'places' ? 'l' : 'e'
   return (
     <>
@@ -58,7 +58,8 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
       {one && <div className="flex-none px-5 pb-2.5"><p lang={LANG[ver] ?? 'en'} className={`font-serif text-[1.0625rem] leading-[1.6] ${long ? 'max-h-52 overflow-y-auto' : 'line-clamp-4'}`} tabIndex={long ? 0 : undefined}>{A ? A[v - 1] || gap(ver, A, v - 1) : isBad(textFile(ver, b)) ? 'This verse couldn’t be loaded.' : 'Loading…'}</p>{(A?.[v - 1]?.length ?? 0) > 185 && <button type="button" className="min-h-8 text-[.8125rem] font-semibold underline underline-offset-3" aria-expanded={long} onClick={() => setLong(!long)}>{long ? 'Show less' : 'Read more'}</button>}{isBad(textFile(ver, b)) && <button type="button" className="btn mt-2 bg-chip" onClick={() => again(textFile(ver, b))}>Try again</button>}</div>}
       <div className="flex-none px-4 pb-2.5"><Seg2 name="Study" list={[['v', 'This verse'], ['c', 'Whole chapter']]} now={scope} on={k => { if (k === 'c' && shared.some(x => x[0] === vt) || k === 'c' && vt === 'notes') setCt(vt as CT); if (k === 'v' && ct !== 'outline') setVt(ct); setScope(k) }} /></div>
       {one && <div role="toolbar" aria-label="Verse tools" className="flex flex-none flex-wrap items-center px-3 pb-2">
-        {HL.map(k => <button key={k} type="button" className="icb" aria-pressed={hl[key] === k} aria-label={hl[key] === k ? `Remove ${k} highlight` : `Highlight ${k}`} onClick={() => mark(k)}><i className="flex h-7 w-7 items-center justify-center rounded-full text-dot-ink" style={{ background: (app.dots as Record<string, string>)[k] }}>{hl[key] === k && <Icon n="check" size={16} w={2.6} />}</i></button>)}
+        {favs(M).map(k => { const on = hl[key] === k; return <button key={k} type="button" className="icb" aria-pressed={on} aria-label={`Highlight ${called(M, k)}`} onClick={() => paint([key], k)}><i className="h-[28px] w-[28px] rounded-[14px]" style={{ background: dots(theme === 'dark')[k], boxShadow: on ? '0 0 0 2px var(--surface),0 0 0 4px var(--ink)' : 'inset 0 0 0 1px rgba(0,0,0,.08)' }} /></button> })}
+        <button type="button" className="icb text-primary" aria-label="Bookmark" aria-pressed={!!M.bm[key]} onClick={bookmark}><Pic n={M.bm[key] ? 'saved' : 'mark'} /></button>
         <span className="flex-1" /><button type="button" className="icb" aria-label="Copy" onClick={() => copy(`${quote(A?.[v - 1] ?? '')}\n${ref} (${ver})`)}><Icon n="copy" /></button><button type="button" className="btn border border-control bg-surface px-4!" onClick={() => note(b, c, v)}><Icon n="note" size={18} />Note</button>
       </div>}
       <Tabs name="Study sections" list={list as [string, string][]} now={now} on={k => one ? setVt(k as VT) : setCt(k as CT)} />

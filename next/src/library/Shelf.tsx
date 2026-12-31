@@ -82,7 +82,7 @@ export function Shelf({ go }: { go: Go }) {
 
 // Your marks: bookmarks, tags, marks in books and videos (src/marks/)
 function Mine() {
-  const m = Object.keys(useStore('marks')).length, t = Object.keys(useStore('vtags')).length, b = useStore('bookhl').list.length + useStore('bookbm').list.length, v = useStore('videos').list.length
+  const M = useStore('marks'), m = Object.keys(M.bm).length, t = Object.keys(M.tags).length, b = useStore('bookhl').list.length + useStore('bookbm').list.length, v = useStore('videos').list.length
   const n = (k: number, one: string, more = one + 's') => k ? `${k} ${k === 1 ? one : more}` : ''
   return <section aria-label="Your marks"><div className="card mt-5 px-4 py-1"><Row t="Your marks" s={[n(m, 'bookmark'), n(t, 'tagged verse'), n(b, 'mark in books', 'marks in books'), n(v, 'video')].filter(Boolean).join(' · ') || 'Bookmarks, tags, marks in books and videos'} onClick={() => push('library/marks')} lead={<span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-chip"><Glyph n="tag" size={20} /></span>} /></div></section>
 }

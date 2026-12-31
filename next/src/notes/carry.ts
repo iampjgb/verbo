@@ -2,11 +2,12 @@ import { BOOKS } from '../lib/bible'
 import { get, put, saveFailed, small, type Place, type Plan, type Prefs, type Recent, type Theme } from '../lib/store'
 import { PLANS } from '../lib/today'
 import type { Verse } from '../mem/core'
+import { adopt, inward, outward as marksOut } from '../read/marks'
+import { marksIn, marksSaid, videosOut, type MarksIn } from '../marks/data'
 import { check, KEY } from '../margin/core'
 import type { Opened } from './backup'
 import { homeIn, homeOut, type HomeIn } from '../home/carry'
 import { lockSaid, type LockCarried } from '../lock/carry'
-import { marksIn, marksSaid, readOut, videosOut, type MarksIn } from '../marks/data'
 
 // Everything besides the notes, in both directions: the live app's settings (its own names, as a backup holds them) into the trial,
 // and the trial's into a backup that the live app restores. A setting changes here only while it is still the trial's own first value,
@@ -19,14 +20,14 @@ const FIRST: Prefs = { theme: 'eink', fs: 18, font: 'Literata', nums: true, lett
 const FONTS = /^[A-Za-z][A-Za-z0-9 ]{1,40}$/
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-export type Settled = { prefs: number; place: boolean; hl: number; mem: number; search: number; plan: boolean; tabs?: number; left: string[]; lock?: LockCarried; home?: HomeIn; marks?: MarksIn }
+export type Settled = { prefs: number; place: boolean; hl: number; bm: number; tags: number; mem: number; search: number; plan: boolean; tabs?: number; left: string[]; lock?: LockCarried; home?: HomeIn; marks?: MarksIn }
 const some = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
 // place: whether the place in the Bible comes too (on bringing things over, not from a backup)
 // files: whether a file is here now (a video's); map: the person's own books here, by the live app's id; own: how many of them stayed behind (marks/books.ts)
 export function settle(x: Opened, o: { place?: boolean; files?: (id: string) => boolean; map?: Record<string, string>; own?: number } = {}): Settled {
   const L = x.local, rd = parse(L['verbo-read']), where = parse(L['verbo-where']), disp = parse(L['verbo-disp'])
-  const R = obj(rd) ? rd : {}, W = obj(where) && obj(where.rd) ? where.rd : {}, out: Settled = { prefs: 0, place: false, hl: 0, mem: 0, search: 0, plan: false, left: [] }
+  const R = obj(rd) ? rd : {}, W = obj(where) && obj(where.rd) ? where.rd : {}, out: Settled = { prefs: 0, place: false, hl: 0, bm: 0, tags: 0, mem: 0, search: 0, plan: false, left: [] }
   let last: Record<string, unknown> = {}; { const t = parse(small(LAST) ?? undefined); if (obj(t)) last = t }
   const was = (k: string) => last[k], set: Record<string, unknown> = { ...last }
   const free = (k: string, now: unknown, first: unknown) => same(now, first) || (k in last && same(now, was(k)))
@@ -52,6 +53,8 @@ export function settle(x: Opened, o: { place?: boolean; files?: (id: string) => 
 
   // verse highlights: joined, and a highlight made here stays as it is
   const mine = get('hl'), hl = Object.keys(x.hl).filter(k => !(k in mine)).length; if (hl) { put('hl', { ...x.hl, ...mine }); out.hl = saveFailed() ? -1 : hl }
+  // bookmarks, tags, the names of colors and which ones the verse menu shows: the same way
+  void adopt(); const mk = inward(R); if (mk.ok) { out.bm = mk.bm; out.tags = mk.tags } else if (mk.bm || mk.tags) out.hl = -1
 
   // Memorize: the same list as the live app's, joined by verse; the newer change of a verse wins
   const ml = parse(L['verbo-mem']), ok = (m: unknown): m is Verse => obj(m) && typeof m.id === 'string' && typeof m.b === 'string' && typeof m.c === 'number' && typeof m.v === 'number' && typeof m.tx === 'string'
@@ -103,8 +106,8 @@ export function settle(x: Opened, o: { place?: boolean; files?: (id: string) => 
   }
   small(LAST, JSON.stringify(set))
 
-  // bookmarks, tags, highlights and bookmarks in library books, and videos (marks/data.ts)
-  out.marks = marksIn(R, parse(L['verbo-videos']), x.meta, o.files ?? (id => x.files.get(id) instanceof Blob), o.map)
+  // highlights and bookmarks in library books, and videos (marks/data.ts)
+  out.marks = marksIn(parse(L['verbo-videos']), x.meta, o.files ?? (id => x.files.get(id) instanceof Blob), o.map)
 
   // what the trial has no place for yet: it stays in the live app, as it is. The Margin Bible comes over (live.ts), but a damaged chapter stays
   const broken = (v: unknown) => { try { return !check(v) } catch { return true } }
@@ -122,7 +125,7 @@ export function settle(x: Opened, o: { place?: boolean; files?: (id: string) => 
 // the trial's settings in the live app's own names, for a backup
 export function outward(): Record<string, string> {
   const P = get('prefs'), pl = get('place'), m = get('mem'), ms = get('memset'), s = get('search').list, plans = get('plans').list, o: Record<string, string> = {}
-  o['verbo-read'] = JSON.stringify({ ...readOut(), fs: P.fs, font: P.font, red: P.red, vnums: P.nums, hl: get('hl'), book: BOOKS[pl.b]?.[0], ch: pl.c, v: pl.v })
+  o['verbo-read'] = JSON.stringify({ fs: P.fs, font: P.font, red: P.red, vnums: P.nums, hl: get('hl'), ...marksOut(), book: BOOKS[pl.b]?.[0], ch: pl.c, v: pl.v })
   o['verbo-theme'] = P.theme
   if (m.list.length) o['verbo-mem'] = JSON.stringify(m.list)
   o['verbo-memau'] = JSON.stringify(ms.au); o['verbo-memlr'] = JSON.stringify(ms.lr); if (Object.keys(ms.vo).length) o['verbo-memvo'] = JSON.stringify(ms.vo)
@@ -133,7 +136,8 @@ export function outward(): Record<string, string> {
 
 export const said = (r: Settled) => [
   r.prefs ? `${some(r.prefs, 'reading setting')} taken over.` : '', r.place ? 'Your place in the Bible came over.' : '',
-  r.hl > 0 ? `${some(r.hl, 'highlight')} added.` : r.hl < 0 ? 'The highlights couldn’t be saved. This device has no room left.' : '',
+  r.hl > 0 ? `${some(r.hl, 'highlight')} added.` : r.hl < 0 ? 'The highlights couldn’t be saved. This device has no room left.' : '', r.bm ? `${some(r.bm, 'bookmark')} added.` : '', r.tags ? `Tags added on ${some(r.tags, 'verse')}.` : '',
   r.mem ? `${some(r.mem, 'memory verse')} added or updated.` : '', r.search ? `${some(r.search, 'search', 'searches')} added.` : '', r.plan ? 'Your reading plan came over.' : '', r.tabs ? `${some(r.tabs, 'open tab')} came over.` : '', ...lockSaid(r.lock),
   ...marksSaid(r.marks), r.home?.widgets ? 'Your widgets on Home came over.' : '', r.home?.pics ? `${some(r.home.pics, 'picture')} for the verse of the day added.` : r.home?.bg ? 'The verse of the day’s background came over.' : '',
+  r.home?.layout ? 'Your Home layout came over.' : '', r.home?.share ? 'Your choices for sharing a verse as a picture came over.' : '',
 ].filter(Boolean)

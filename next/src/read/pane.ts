@@ -18,10 +18,11 @@ export const tap = (p: PaneProps) => (e: React.MouseEvent | React.KeyboardEvent)
   if (!t) return p.setSel(null)
   const [i, v] = t.dataset.go!.split('-').map(Number)
   if (t.dataset.x) return p.links(i, v)
-  p.setSel(s => { // another verse of the same chapter is added to the choice
-    if (!s || s[0] !== i) return [i, v]
-    const r = s.includes(v, 1) ? s.filter((x, k) => !k || x !== v) : [i, ...[...s.slice(1), v].sort((a, b) => a - b)]
-    return r.length > 1 ? r : null
+  // as in the live app: the same verse again closes the menu, another one makes a row of verses from the first to the last, and after that a tap begins anew
+  p.setSel(s => {
+    if (!s || s[0] !== i || s.length > 2) return [i, v]
+    if (s[1] === v) return null
+    const lo = Math.min(s[1], v), hi = Math.max(s[1], v); return [i, ...Array.from({ length: hi - lo + 1 }, (_, k) => lo + k)]
   })
 }
 export const keys = (act: (e: React.KeyboardEvent) => void) => (e: React.KeyboardEvent) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).dataset.go) { e.preventDefault(); act(e) } }

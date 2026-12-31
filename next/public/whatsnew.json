@@ -2,14 +2,41 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "trial-12-marks",
+   "v": "trial-14-marks",
    "date": "2026-12-31",
-   "title": "Your bookmarks, tags, book marks, own books and videos come over",
+   "title": "Marks in books, your own books and videos come over",
    "items": [
-    "Bringing your things over now also brings your bookmarks, the tags on your verses, your highlights and bookmarks in library books, your own books and your videos",
-    "Your marks in the Library lists them all, with a chip for each tag",
-    "Backups carry them both ways, so the everyday Verbo restores them",
-    "The verse of the day can be saved as a bookmark"
+    "Bringing your things over now also brings your highlights and bookmarks in library books, your own books and your videos",
+    "Your marks in the Library lists your bookmarks, tagged verses, marks in books and videos, with a chip for each tag",
+    "Backups carry them both ways, so the everyday Verbo restores them"
+   ]
+  },
+  {
+   "v": "trial-13-verse-menu",
+   "date": "2026-12-31",
+   "title": "The menu of a verse, whole again",
+   "items": [
+    "Tap a verse and you get the same menu as in Verbo: bookmark, colors, Study, Note, Tags, Copy, Share and More",
+    "All 13 highlight colors. Give a color a name of your own, and choose which five show in the menu",
+    "Tags on verses, with or without a color",
+    "Note opens a quick note that is saved as you type. Full note opens the editor",
+    "Share a verse as a picture, with a scene, a color or your own photo behind it",
+    "More has Extend, Cross refs, Compare, Devotion and Memorize",
+    "Tap a second verse to pick every verse between the two",
+    "Search finds your bookmarks and tags, and backups keep them, to Verbo and back"
+   ]
+  },
+  {
+   "v": "trial-12-home-share",
+   "date": "2026-12-31",
+   "title": "Edit Home, and share a verse as a picture",
+   "items": [
+    "Edit Home, at the bottom of Home: move the parts of Home, switch off what you don’t need, and choose the cards in Today",
+    "A widget that is already a card in Today isn’t shown twice",
+    "Share the verse of the day as a picture: a scene, a colour or your own photo, square, portrait or story, light or dark words",
+    "Add or take away verses, save the picture, copy the words or share them",
+    "The Lock Screen picture opens the same designer, tall",
+    "Your Home layout and sharing choices come over from the everyday Verbo, and go into a backup"
    ]
   },
   {
