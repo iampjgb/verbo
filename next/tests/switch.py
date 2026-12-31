@@ -23,6 +23,10 @@ def _maybe(self):
     if OFF[0]: self.close_connection = True; return
     _get(self)
 QuietHandler.do_GET = _maybe
+# the same address serves another app after the switch: nothing is kept by the browser's own cache, as on a phone after the cache ran out
+_end = QuietHandler.end_headers
+def _fresh(self): self.send_header('Cache-Control', 'no-store'); _end(self)
+QuietHandler.end_headers = _fresh
 def phase(new):
     V3.unlink(); V3.symlink_to(NEW if new else R, target_is_directory=True)
 # the test data, the same as the carry's and the lock's tests
