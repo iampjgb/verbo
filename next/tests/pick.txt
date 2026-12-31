@@ -1,0 +1,5 @@
+chromium|python3 -u next/tests/stripes.py
+chromium|python3 -u next/tests/tabs.py
+chromium|python3 -u next/tests/things.py
+webkit|python3 -u next/tests/tabs.py
+webkit|python3 -u next/tests/things.py
