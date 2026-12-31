@@ -38,7 +38,7 @@ export function Drawer({ at, name, children }: { at: At; name: string; children:
   useLayoutEffect(() => { up++; if (dir && !calm()) body.current!.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); return () => { up-- } }, [dir])
   return (
     <Here value={at}>
-      <Low name={name} box={ref} tall still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[1.5]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
+      <Low name={name} box={ref} tall still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
     </Here>
   )
 }
@@ -54,7 +54,7 @@ export function Head({ title, sub, big, name, way, children }: { title: ReactNod
       {(way || p?.deep) && <button type="button" className="relative mb-[-4px] ml-[8px] flex min-h-[36px] max-w-[calc(100%-16px)] items-center gap-[2px] px-[12px] text-[.875rem] font-semibold text-link after:absolute after:inset-x-0 after:-top-[4px] after:-bottom-[4px] after:content-['']" aria-label={`Back to ${to}`} onClick={way?.go ?? peekBack}><Icon n="back" size={20} w={2} /><span className="truncate">{to}</span></button>}
       <div className="flex min-h-[48px] items-center pr-[8px] pl-[20px]">
         <div className="min-w-0 flex-1 py-[2px]"><h2 className={big ? 'flex flex-wrap items-baseline gap-x-[12px]' : 'font-serif text-[1.25rem] leading-snug font-semibold [overflow-wrap:anywhere]'}>{big ?? title}</h2>{sub && <p className="mt-[1px] text-[.84375rem] text-muted">{sub}</p>}</div>
-        {children}<button type="button" className="icb" aria-label="Close" onClick={close}><Icon n="close" /></button>
+        {children}<button type="button" className="icb" aria-label={name === 'Study' ? 'Close study' : 'Close'} onClick={close}><Icon n="close" /></button>
       </div>
     </header>
   )
@@ -71,13 +71,28 @@ export function Body({ children, k = '' }: { children: ReactNode; k?: string }) 
   }, [at, k])
   return <div ref={ref} tabIndex={0} role="group" aria-label="Details" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-[calc(24px+env(safe-area-inset-bottom))] outline-none">{children}</div>
 }
+// the row of tabs, as in the live app (.tbw): a fade and an arrow on each side that has more tabs, and the chosen tab kept in view
 export function Tabs<T extends string>({ list, now, on, name }: { list: [T, string][]; now: T; on: (k: T) => void; name: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => { const r = ref.current, b = r?.querySelector<HTMLElement>('[aria-pressed=true]'); if (!r || !b) return; const x = b.offsetLeft - r.offsetLeft; if (x < r.scrollLeft + 24 || x + b.offsetWidth > r.scrollLeft + r.clientWidth - 24) r.scrollLeft = x - (r.clientWidth - b.offsetWidth) / 2 }, [now, list.length])
+  const ref = useRef<HTMLDivElement>(null), [lr, setLr] = useState([false, false])
+  useLayoutEffect(() => { const r = ref.current, b = r?.querySelector<HTMLElement>('[aria-pressed=true]'); if (!r || !b) return; const x = b.offsetLeft - r.offsetLeft, pad = 44; if (x < r.scrollLeft + pad || x + b.offsetWidth > r.scrollLeft + r.clientWidth - pad) r.scrollLeft = Math.max(0, x - pad) }, [now, list.length])
+  useEffect(() => {
+    const r = ref.current; if (!r) return
+    const f = () => { const x = r.scrollLeft, l = x > 4, m = x + r.clientWidth < r.scrollWidth - 4; setLr(o => o[0] === l && o[1] === m ? o : [l, m]) }
+    f(); r.addEventListener('scroll', f, { passive: true }); const o = new ResizeObserver(f); o.observe(r); return () => { r.removeEventListener('scroll', f); o.disconnect() }
+  }, [list.length])
   if (list.length < 2) return null
-  return <div ref={ref} data-slide role="group" aria-label={name} className="flex flex-none gap-1 overflow-x-auto overflow-y-hidden px-3 pb-2 [scrollbar-width:none]">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`min-h-11 flex-none rounded-full px-3.5 text-[.875rem] whitespace-nowrap ${k === now ? 'bg-tint font-semibold text-primary' : 'font-medium text-muted'}`}>{t}</button>)}</div>
+  const step = (d: number) => { const r = ref.current!; r.scrollBy({ left: d * Math.max(120, r.clientWidth * .7), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }
+  const fade = 'pointer-events-none absolute top-0 bottom-px z-1 w-[64px] from-surface from-45% to-transparent'
+  const arrow = 'absolute top-1/2 z-2 -mt-[3px] flex h-[36px] w-[36px] -translate-y-1/2 items-center justify-center rounded-[18px] border border-line bg-surface text-ink shadow-[0_2px_6px_rgba(0,0,0,.12)] after:absolute after:-inset-[4px] after:content-[\'\']'
+  return <div className="relative flex-none">
+    {lr[0] && <><span aria-hidden="true" className={`${fade} left-0 bg-linear-to-r`} /><button type="button" aria-label="Earlier tabs" className={`${arrow} left-[4px]`} onClick={() => step(-1)}><Icon n="back" size={18} /></button></>}
+    <div ref={ref} data-slide role="group" aria-label={name} className="flex gap-[2px] overflow-x-auto overflow-y-hidden px-[10px] [scrollbar-width:none]">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={k === now} onClick={() => on(k)} className={`relative my-[4px] min-h-[36px] flex-none rounded-[18px] px-[14px] text-[.875rem] leading-[normal] whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-[''] ${k === now ? 'bg-tint font-semibold text-primary' : 'font-medium text-muted'}`}>{t}</button>)}</div>
+    {lr[1] && <><span aria-hidden="true" className={`${fade} right-0 bg-linear-to-l`} /><button type="button" aria-label="More tabs" className={`${arrow} right-[4px]`} onClick={() => step(1)}><Icon n="next" size={18} /></button></>}
+  </div>
 }
-export function Seg2<T extends string>({ list, now, on, name }: { list: [T, string][]; now: T; on: (k: T) => void; name: string }) {
+// sm: the smaller one of the live app (.seg.sm), with the one not chosen in grey
+export function Seg2<T extends string>({ list, now, on, name, sm }: { list: [T, string][]; now: T; on: (k: T) => void; name: string; sm?: boolean }) {
+  if (sm) return <div data-slide role="group" aria-label={name} className="inline-flex max-w-full flex-wrap gap-[2px] rounded-[24px] bg-chip p-[3px] leading-[normal]">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={now === k} onClick={() => on(k)} className={`min-h-[36px] flex-none rounded-full px-[14px] text-center text-[.84375rem] font-semibold whitespace-nowrap ${now === k ? 'bg-surface text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}</div>
   return <div data-slide role="group" aria-label={name} className="inline-flex max-w-full flex-wrap rounded-[26px] bg-chip p-1">{list.map(([k, t]) => <button key={k} type="button" aria-pressed={now === k} onClick={() => on(k)} className={`min-h-11 rounded-full px-4 text-center text-[.875rem] font-semibold ${now === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
 }
 export const Chip = ({ on, go, children, label }: { on?: boolean; go: () => void; children: ReactNode; label?: string }) => <button type="button" aria-label={label} aria-pressed={on} onClick={go} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] font-semibold ${on ? 'border-ink bg-ink text-bg' : 'border-control bg-surface'}`}>{children}</button>
