@@ -6,6 +6,8 @@ import { check, FID, files, KEY, type Rec } from '../margin/core'
 import { binIn, bringIn, snapMb, tidy, unsnapMb } from '../margin/db'
 import { ownIn, ownOf, ownUndo, type OwnIn } from '../marks/books'
 import { videosOf } from '../marks/data'
+import { fold, type Draft } from '../switch/fold'
+import { extraIn } from '../switch/carry'
 
 // Moving a person's things from the live app, on the same web address, into the trial. The live app's database (verbo-lib) and settings
 // (verbo-) are only ever read here: nothing of the live app is written, moved or deleted, so it keeps working as it did and a second carry finds it all again.
@@ -27,6 +29,13 @@ async function live(): Promise<IDBDatabase | null> {
   })
 }
 const ask = <T>(d: IDBDatabase, s: string, f: (o: IDBObjectStore) => IDBRequest<T>) => new Promise<T>((ok, no) => { const t = d.transaction(s, 'readonly'), q = f(t.objectStore(s)); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
+// the live app's unsaved writing (switch/fold.ts): vb-nd-<window>, and verbo-ned-draft from older versions. Only read
+const isDraft = (k: string) => k === 'verbo-ned-draft' || k.startsWith('vb-nd-')
+function drafts(): Draft[] {
+  const o: Draft[] = []
+  try { for (const k of Object.keys(localStorage)) if (isDraft(k)) { try { const d: unknown = JSON.parse(localStorage.getItem(k) || 'null'); if (d && typeof d === 'object' && !Array.isArray(d)) o.push(d as Draft) } catch { /* unreadable: left as it is */ } } } catch { /* no storage */ }
+  return o.sort((a, b) => (+(a.at as number) || 0) - (+(b.at as number) || 0))
+}
 const liveLocal = () => { const o: Record<string, string> = {}; for (const k of Object.keys(localStorage)) if (k.startsWith('verbo-')) { const v = localStorage.getItem(k); if (v !== null) o[k] = v } return o }
 
 export type Found = { notes: number; bin: number }
@@ -45,6 +54,8 @@ export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Bl
   try {
     const keys = (await ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys())).map(String), meta: Record<string, unknown> = {}
     for (const k of WANT) if (keys.includes(k)) { try { meta[k] = await ask<unknown>(d, 'meta', o => o.get(k)) } catch { /* a damaged record: left out, and said */ } }
+    // writing in a note that the live app hadn't saved yet goes into the copy of its note, as the live app does when it starts (switch/fold.ts)
+    { const f = fold(meta.notes, meta.ntrash, drafts()); if (f.n) meta.notes = f.notes }
     // the Margin Bible: every chapter in one read, or one at a time when a damaged one stops that. One that can't be read stays in, as null, to be counted
     const mk = keys.filter(k => k.startsWith('mb/'))
     if (mk.length) {
@@ -149,7 +160,34 @@ export async function carry(): Promise<Carried | null> {
     const settled = settle(x, { place: true, files: id => vids.has(id), map: own.map, own: own.left })
     let app: string | null = null; try { app = localStorage.getItem('vblock-app') } catch { /* no app lock to read */ } // the live app's app lock: the id of its passkey
     try { settled.lock = await (await import('../lock/carry')).carryLock(seal, app) } catch { /* the locks can be set up again in Offline and backup */ }
+    try { settled.prefs += extraIn(x.local) } catch (e) { console.error('settings', e) } // the rest of the live app's settings (switch/settings.ts)
     let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
     return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept, margins: mg.n, mbLost: mg.lost }
   })
 }
+
+// --- the switch (switch/boot.ts)
+// A mark of what the live app holds now: its notes, Recently deleted, marks in books, the Margin Bible's chapters and unsaved writing. When it changes
+// after a carry (an old window of the live app saved something), the next start brings it over again. null: the live app has nothing here
+export async function mark(): Promise<string | null> {
+  let h = 0x811c9dc5 >>> 0, any = false
+  const add = (t: string) => { any = true; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } h ^= 10 }
+  const d = await live()
+  if (d) try {
+    const keys = (await ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys())).map(String)
+    for (const k of ['notes', 'ntrash', 'wnotes', 'hls', 'bms', 'libUser']) if (keys.includes(k)) { try { add(k + JSON.stringify(await ask<unknown>(d, 'meta', o => o.get(k)) ?? null)) } catch { add(k + '?') } }
+    const mk = keys.filter(k => k.startsWith('mb/')); if (mk.length) { const R = IDBKeyRange.bound('mb/', 'mb0'); try { add(JSON.stringify(await ask<unknown[]>(d, 'meta', o => o.getAll(R)))) } catch { add(mk.join()) } }
+  } finally { d.close() }
+  for (const x of drafts()) add(JSON.stringify(x))
+  if (!any && !Object.keys(liveLocal()).length) return null
+  return (h >>> 0).toString(36) + ':' + (any ? 1 : 0)
+}
+// The live app's app lock, before anything else: brought over on its own (lock/carry.ts), so the lock shows before any of the person's things do
+export async function lockOnly(): Promise<boolean> {
+  let app: string | null = null; try { app = localStorage.getItem('vblock-app') } catch { return false }
+  if (app === null) return false
+  const d = await live()
+  try { await (await import('../lock/carry')).carryLock(async () => d && (await ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys())).map(String).includes('bkLock') ? ask<unknown>(d, 'meta', o => o.get('bkLock')) : null, app) } finally { d?.close() }
+  return true
+}
+
