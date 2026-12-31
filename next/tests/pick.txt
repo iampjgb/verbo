@@ -1,0 +1,4 @@
+chromium|python3 -u next/tests/library.py
+chromium|ONLY=library,functions python3 -u next/tests/home.py
+chromium|python3 -u next/tests/trial.py && python3 -u next/tests/joined.py
+chromium|PAGES=library,home python3 -u next/tests/layout.py
