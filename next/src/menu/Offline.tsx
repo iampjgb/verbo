@@ -189,12 +189,12 @@ function Erase({ two, close }: { two: boolean; close: () => void }) {
 // At /v3/: the earlier Verbo's copy of the person's things, kept after they came over, until the person removes it here (notes/live.ts retire)
 function Earlier() {
   const [on, setOn] = useState(false), [busy, setBusy] = useState(false)
-  useEffect(() => { void import('../notes/live').then(L => L.earlier()).then(setOn).catch(() => {}) }, [])
+  useEffect(() => { void import('../switch/retire').then(L => L.hasEarlier()).then(setOn).catch(() => {}) }, [])
   if (!on) return null
   const go = async () => {
     if (busy || !confirm('Remove the earlier copy from this phone? Your notes, highlights and settings stay here in Verbo.')) return
     setBusy(true)
-    try { const r = await (await import('../notes/live')).retire(); if (r === 'moved') toast('A few newer notes came over first. Look them over, then remove the earlier copy.'); else { setOn(false); toast('The earlier copy is removed') } }
+    try { const r = await (await import('../switch/retire')).removeEarlier(); if (r === 'moved') toast('A few newer notes came over first. Look them over, then remove the earlier copy.'); else { setOn(false); toast('The earlier copy is removed') } }
     catch { toast('It couldn’t be removed. Close any other Verbo window, then try again.') }
     setBusy(false)
   }

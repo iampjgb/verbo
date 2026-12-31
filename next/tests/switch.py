@@ -3,7 +3,7 @@ The app must be built with VERBO_SWITCH=1 first (SWITCH_DIST, next/dist-v3 by de
 then from the folder that tools/switch/assemble.sh would make, so the same web address serves first the old app and then the new one, as on a phone.
 PART=move,lock,erase,backup (both engines, no offline worker) and PART=offline (the offline worker taking the live app's place). VERBO_TEST_ENGINE=webkit
 for Safari's engine. The live app's own data is written only to set up a test; after that it must stay exactly as it was until the person removes it."""
-import json, os, re, sys, tempfile
+import ast, json, os, re, sys, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
 from testsite import *
@@ -17,10 +17,18 @@ for n in (R / 'next/tools/switch/keep.txt').read_text().split():
 for f in DIST.iterdir():
     (NEW / f.name).symlink_to(f)
 V3 = Path(site.name) / 'v3'
+# no internet: the site answers nothing, so only what the offline worker saved can open (the same in both engines)
+OFF = [False]; _get = QuietHandler.do_GET
+def _maybe(self):
+    if OFF[0]: self.close_connection = True; return
+    _get(self)
+QuietHandler.do_GET = _maybe
 def phase(new):
     V3.unlink(); V3.symlink_to(NEW if new else R, target_is_directory=True)
 # the test data, the same as the carry's and the lock's tests
-src = lambda f, name: re.search(name + r' = """(.*?)"""', (R / 'next/tests' / f).read_text(), re.S).group(1)
+def src(f, name): # the value of a name in another test file, as Python reads it
+    for n in ast.parse((R / 'next/tests' / f).read_text()).body:
+        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in n.targets): return ast.literal_eval(n.value)
 SEED, SEAL, PNG = src('carry.py', 'SEED'), src('lock.py', 'SEAL'), 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGN40KCABzGMSmNDACOLlgGP/cRkAAAAAElFTkSuQmCC'
 PASS, ID = 'seven quiet harbor lamps', 'dGhlIGxpdmUgYXBwcyBwYXNza2V5'
 OPT = dict(viewport={'width': 390, 'height': 844}, service_workers='block', bypass_csp=True, accept_downloads=True)
@@ -133,11 +141,11 @@ def offline(b):
     # the first Verbo's page at the root looks for this before it sends people to /v3/
     assert g.evaluate("async () => { for (const k of await caches.keys()) if (k.startsWith('verbo-v3-shell-') && await (await caches.open(k)).match(new URL('index.html', location.href).href)) return true; return false }")
     g.wait_for_function("localStorage.getItem('vnext-offready') === '1'", timeout=240000)
-    c.set_offline(True)
+    OFF[0] = True
     for at in ['', 'index.html']:
         g.goto(URL + at); home(g)
     g.goto(URL + '#read'); g.wait_for_selector('.verse', timeout=30000) # the Bible reads offline
-    c.set_offline(False); c.close(); print('offline ok', flush=True)
+    OFF[0] = False; c.close(); print('offline ok', flush=True)
 
 with sync_playwright() as pw:
     b = launch(pw)

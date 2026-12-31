@@ -4,7 +4,7 @@ import { setView } from '../read/view'
 
 // The live app's settings that settle() (notes/carry.ts) doesn't bring, read the way a full backup's are read (backup/index.ts restore):
 // a setting comes over only while it is still the app's first value here, so a choice made here stays, and running it twice changes nothing more.
-// L: the live app's localStorage, verbo- names. Returns how many settings came over.
+// L: the live app's saved settings, by their verbo- names. Returns how many settings came over.
 const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const parse = (t: string | undefined): unknown => { try { return JSON.parse(t ?? 'null') } catch { return null } }
 const fresh = (k: string) => small(k) === null

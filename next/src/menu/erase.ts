@@ -15,7 +15,7 @@ export async function erase() {
     let bad = true
     try {
       // other open windows hear this, stop saving and leave (lib/gone.ts); at /v3/ the live app's old windows hear theirs (vb-gone)
-      localStorage.setItem('vnext-gone', String(Date.now())); if (SWITCHED) localStorage.setItem('vb-gone', String(Date.now())); await new Promise(r => setTimeout(r, 700))
+      localStorage.setItem('vnext-gone', String(Date.now())); if (SWITCHED) (await import('../switch/retire')).stopLive(); await new Promise(r => setTimeout(r, 700))
       // a download that was on its way may still put a file down, so it looks again until nothing is there
       for (let i = 0; i < 5 && bad; i++) { await eraseTrial(); for (const k of Object.keys(sessionStorage)) if (k.startsWith('vnext-')) sessionStorage.removeItem(k); await new Promise(r => setTimeout(r, i ? 900 : 500)); bad = (await leftAfterErase()) > 0 }
       localStorage.removeItem('vnext-gone')

@@ -6,8 +6,8 @@ import { check, FID, files, KEY, type Rec } from '../margin/core'
 import { binIn, bringIn, snapMb, tidy, unsnapMb } from '../margin/db'
 import { ownIn, ownOf, ownUndo, type OwnIn } from '../marks/books'
 import { videosOf } from '../marks/data'
-import { drafts, fold } from '../switch/fold'
-import { extraIn } from '../switch/settings'
+import { fold, type Draft } from '../switch/fold'
+import { extraIn } from '../switch/carry'
 
 // Moving a person's things from the live app, on the same web address, into the trial. The live app's database (verbo-lib) and settings
 // (verbo-) are only ever read here: nothing of the live app is written, moved or deleted, so it keeps working as it did and a second carry finds it all again.
@@ -29,6 +29,13 @@ async function live(): Promise<IDBDatabase | null> {
   })
 }
 const ask = <T>(d: IDBDatabase, s: string, f: (o: IDBObjectStore) => IDBRequest<T>) => new Promise<T>((ok, no) => { const t = d.transaction(s, 'readonly'), q = f(t.objectStore(s)); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
+// the live app's unsaved writing (switch/fold.ts): vb-nd-<window>, and verbo-ned-draft from older versions. Only read
+const isDraft = (k: string) => k === 'verbo-ned-draft' || k.startsWith('vb-nd-')
+function drafts(): Draft[] {
+  const o: Draft[] = []
+  try { for (const k of Object.keys(localStorage)) if (isDraft(k)) { try { const d: unknown = JSON.parse(localStorage.getItem(k) || 'null'); if (d && typeof d === 'object' && !Array.isArray(d)) o.push(d as Draft) } catch { /* unreadable: left as it is */ } } } catch { /* no storage */ }
+  return o.sort((a, b) => (+(a.at as number) || 0) - (+(b.at as number) || 0))
+}
 const liveLocal = () => { const o: Record<string, string> = {}; for (const k of Object.keys(localStorage)) if (k.startsWith('verbo-')) { const v = localStorage.getItem(k); if (v !== null) o[k] = v } return o }
 
 export type Found = { notes: number; bin: number }
@@ -184,15 +191,3 @@ export async function lockOnly(): Promise<boolean> {
   return true
 }
 
-// The earlier copy, taken away from this device once the person says so (Offline and backup, at /v3/): the live app's database, its names and its
-// saved files and Bible audio. First, whatever it holds that hasn't come over yet is brought over, so nothing is lost by removing it.
-export async function earlier(): Promise<boolean> { return !!(await mark().catch(() => 'x')) }
-export async function retire(): Promise<'done' | 'moved'> {
-  const was = (() => { try { return JSON.parse(small('switched') ?? 'null')?.fp as string | undefined } catch { return undefined } })(), now = await mark()
-  if (now && now !== was) { await carry(); small('switched', JSON.stringify({ at: Date.now(), fp: await mark() ?? '' })); return 'moved' } // something new came first: the person is told, and asked again
-  await new Promise<void>((ok, no) => { const r = indexedDB.deleteDatabase(LIVE); r.onsuccess = () => ok(); r.onerror = () => no(r.error); r.onblocked = () => no(new Error('An earlier Verbo window is still open')) })
-  const { liveKey } = await import('../lib/store')
-  for (const k of Object.keys(localStorage)) if (liveKey(k)) localStorage.removeItem(k)
-  if ('caches' in window) for (const k of await caches.keys()) if (k.startsWith('verbo-v3-data-') || k === AUDIO) await caches.delete(k)
-  return 'done'
-}

@@ -37,7 +37,7 @@ export class TooBig extends Error {}
 function settings(from: Aside): Record<string, string> {
   // what notes/carry.ts writes for the live app (Home and its widgets, Memorize's voice and repeats, recent searches, the notebook) and the
   // Margin Bible's choices: the ones here, over any kept aside. The reading choices and the rest are written below
-  const { 'verbo-read': _r, ...mine } = carryOut(), mbx = small('mb')
+  const mine = carryOut(), mbx = small('mb'); delete mine[L('read')]
   const o: Record<string, string> = { ...from.local, ...mine, ...(mbx !== null ? { [L('mb')]: mbx } : {}) }, p = get('prefs'), { b, c, v } = get('place'), more = parse(o[L('read')])
   o[L('read')] = JSON.stringify({ ...(obj(more) ? more : {}), ...Object.fromEntries(Object.entries(SAME).map(([a, k]) => [a, p[k]])), ver: p.ver, hl: get('hl'), ...outward(), book: BOOKS[b][0], ch: c, v })
   // videos (marks/data.ts): the ones here, joined with any kept aside by an older trial
