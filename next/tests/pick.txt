@@ -1,0 +1,3 @@
+chromium|REPORT=1 SIZES=phone,small TS=1,2 python3 -u next/tests/fit.py
+chromium|REPORT=1 SIZES=tablet,wide,side TS=1,2 python3 -u next/tests/fit.py
+webkit|REPORT=1 SIZES=phone,small TS=1,2 python3 -u next/tests/fit.py
