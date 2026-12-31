@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     assert g.locator('[aria-pressed=true][data-go]').count() == sel, 'the tap picked the verse too'
     g.wait_for_function("() => document.querySelectorAll('dialog[open] svg g path').length > 0", timeout=10000) # the picture of the page, with the pen stroke
     d.get_by_role('button', name='Open in Margin Bible').click()
-    g.wait_for_function("k => location.hash.startsWith('#margin/' + k + '@')", quote(K, safe=''))
+    g.wait_for_function("k => location.hash.startsWith('#margin/' + k + '@')", arg=quote(K, safe=''))
     h = g.evaluate('location.hash'); i, y = h.split('@')[1].split(','); assert int(i) == next(n for n, P in enumerate(rec['ink']) if any(s['i'] == 'pen16' for s in P)), h
     g.get_by_role('dialog', name='Margin Bible').wait_for(timeout=20000)
     print('ok a pencil opens the Margin Bible at', h, flush=True)
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     t = card.locator('[data-words]').inner_text().split('\n'); assert t == [x for x in (mg[0]['t'], mg[0]['v'], mg[0]['k'], mg[0]['m']) if x], (t, mg[0])
     g.wait_for_function("() => document.querySelectorAll('[data-mb] svg g path').length > 0", timeout=10000) # its picture
     assert g.get_by_role('button', name='Write in margin').count() == 1
-    card.click(); g.wait_for_function("k => location.hash.startsWith('#margin/' + k + '@')", quote(K, safe=''))
+    card.click(); g.wait_for_function("k => location.hash.startsWith('#margin/' + k + '@')", arg=quote(K, safe=''))
     print('ok the Journal', mg[0]['a'], flush=True)
     c.close()
 
@@ -119,7 +119,7 @@ with sync_playwright() as pw:
     sec = g.get_by_role('region', name='Notes'); sec.wait_for(timeout=30000)
     hit = sec.get_by_role('button').filter(has_text='Margin Bible').first; hit.wait_for()
     assert 'John 3' in hit.inner_text() and WORD in hit.inner_text(), hit.inner_text()
-    hit.click(); g.wait_for_function("k => location.hash.startsWith('#margin/' + k + '@')", quote(K, safe=''))
+    hit.click(); g.wait_for_function("k => location.hash.startsWith('#margin/' + k + '@')", arg=quote(K, safe=''))
     print('ok Search', flush=True)
     c.close()
 
