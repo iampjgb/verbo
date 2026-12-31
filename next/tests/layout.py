@@ -8,7 +8,7 @@ BOXES = r"""(sel) => {
   const root = (sel && document.querySelector(sel)) || document.body, out = [], W = innerWidth, H = innerHeight, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   for (let n; (n = w.nextNode());) {
     const t = n.textContent.replace(/\s+/g, ' ').trim(); if (!t) continue
-    const e = n.parentElement; if (!e || e.closest('[aria-hidden=true], script, style, template, #boot, svg')) continue
+    const e = n.parentElement; if (!e || e.closest('script, style, template, #boot, svg, .sr-only')) continue // words shown but hidden from screen readers count; words only said don't
     if (!e.checkVisibility?.({ visibilityProperty: true, opacityProperty: true })) continue
     const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (!b.width || !b.height || b.bottom <= 0 || b.top >= H || b.right <= 0 || b.left >= W) continue
     const s = getComputedStyle(e); out.push({ t: t.slice(0, 48), x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), f: s.fontSize, g: s.fontWeight, fam: s.fontFamily.split(',')[0].replace(/["']/g, ''), c: s.color, lh: s.lineHeight })
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
             if p in ('ropts', 'display', 'passage', 'version'):
                 A.evaluate("o => __vbApp.setState(o === 'passage' ? { overlay: o, pFor: null, pStep: 'chapters', pBook: __vbApp.state.book, pQuery: '' } : { overlay: o })", p)
                 B.get_by_role('button', name={'ropts': 'Reading options', 'display': 'Reading options', 'passage': re.compile(', go to a chapter$'), 'version': re.compile(', change Bible version$')}[p]).first.click(); settle(B, 2)
-                if p == 'display': B.locator('dialog[open]').get_by_role('button', name=re.compile('^Text and display')).click(); settle(B, 2)
+                if p == 'display': B.locator('dialog[open]').get_by_role('button', name=re.compile('Text and display')).click(); settle(B, 2)
             if p == 'verse':
                 A.evaluate("() => __vbApp.setState({ sel: 16, selR: null, overlay: 'verse', flash: null, studyScope: 'verse', studyV: 16, vmore: false })"); B.locator('.t[data-go$="-16"]').first.evaluate('e => e.click()'); settle(B, 2)
             if p == 'menu': A.evaluate("() => __vbApp.setState({ overlay: 'menu' })"); B.get_by_role('button', name='Open menu').first.click()
