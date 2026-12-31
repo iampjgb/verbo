@@ -1,5 +1,5 @@
 """Diagnostic: in Compare, opening a drawer must not move the page. Prints scrollTop around each step."""
-import os
+import os, re
 os.environ.setdefault('OUT', '/tmp/diag')
 from pair import *
 BK = [x[0] for x in json.loads((R / 'next/src/gen/app.json').read_text())['books']]

@@ -68,6 +68,23 @@ if not os.environ.get('VERBO_TEST_MOTION'):
   except Exception: pass
   return r
  Page.go_back=_calm_back
+ # Escape steps back like Back does, and the page that comes back slides too
+ from playwright.sync_api import Keyboard
+ _press=Keyboard.press
+ def _calm_press(self,key,*a,**k):
+  r=_press(self,key,*a,**k)
+  if key=='Escape':
+   pg=getattr(self,'_verbo_page',None)
+   try:
+    if pg:
+     pg.wait_for_timeout(60)
+     if pg.evaluate('!!document.documentElement.dataset.mv'): pg.wait_for_function('!document.documentElement.dataset.mv',timeout=3000)
+   except Exception: pass
+  return r
+ Keyboard.press=_calm_press
+ _kb=Page.keyboard.fget
+ def _kb_of(self): k=_kb(self); k._verbo_page=self; return k
+ Page.keyboard=property(_kb_of)
  # the trial's start picture lies over everything until the first page is up: a test starts once it has gone, as a finger would
  _goto,_reload=Page.goto,Page.reload
  def _up(self):
