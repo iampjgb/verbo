@@ -3,7 +3,7 @@
 import { get } from '../lib/store'
 import { paper } from '../read/marks'
 
-const SKIP = 'mark.bhl,.bbm'
+const SKIP = '.bbm' // the words inside a highlight still count; a bookmark's own sign doesn't
 // the text of a section, with spaces made single, and where each letter of it is in the page
 function text(box: HTMLElement): { s: string; at: [Text, number][] } {
   let s = '', sp = true; const at: [Text, number][] = []
