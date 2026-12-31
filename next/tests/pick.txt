@@ -1,0 +1,4 @@
+chromium|LOOK=paper,tablet,side python3 -u next/tests/study_look.py food,recipe,money,coin
+chromium|LOOK=eink,dark python3 -u next/tests/study_look.py food,recipe,money,coin
+webkit|python3 -u next/tests/books.py
+chromium|python3 -u next/tests/home.py
