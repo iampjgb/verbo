@@ -47,7 +47,7 @@ ALL = """async () => { const o = { ls: {}, db: {} };
  for (const s of db.objectStoreNames) { const t = db.transaction(s).objectStore(s), g = q => new Promise(r => { q.onsuccess = () => r(q.result); }); const [k, v] = await Promise.all([g(t.getAllKeys()), g(t.getAll())]);
   o.db[s] = JSON.stringify([k, v.map(x => x instanceof Blob ? 'blob ' + x.size : x && x.key instanceof CryptoKey ? { ...x, key: 'key' } : x)]); }
  db.close(); return o; }"""
-ROWS = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction('notes'), a = t.objectStore('notes').getAll(); t.oncomplete = () => { q.result.close(); r(a.result); }; }; })"
+ROWS = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains('notes')) { d.close(); return r([]); } const t = d.transaction('notes'), a = t.objectStore('notes').getAll(); t.oncomplete = () => { d.close(); r(a.result); }; }; q.onerror = () => r([]); })"
 RUNS = "() => new Promise(r => { const q = indexedDB.open('vnext-keep'); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains('runs')) { d.close(); return r(0); } const a = d.transaction('runs').objectStore('runs').count(); a.onsuccess = () => { d.close(); r(a.result); }; }; })"
 LEFT = """async () => ({ ls: Object.keys(localStorage).filter(k => /^(vnext-|verbo-|vb-|vb2-|vblock-)/.test(k) && k !== 'vb-gone'), db: indexedDB.databases ? (await indexedDB.databases()).map(d => d.name).filter(n => /^(vnext-|verbo-lib$)/.test(n)) : [],
  ca: (await caches.keys()).filter(k => /^(vnext-|verbo-v3-|verbo-audio-opq$)/.test(k)) })"""
@@ -74,7 +74,7 @@ def move(b):
     c = b.new_context(**OPT); was = seed(c)
     g = page(c); home(g)
     # the live app's things are here, without a tap
-    r = ids(g); assert {'plain', 'photo', 'dev1', 'fresh1'} <= set(r), sorted(r)
+    r = ids(g); assert {'plain', 'photo', 'dev1', 'fresh1'} <= set(r), (sorted(r), g.evaluate(LS, 'vnext-switched'), errs[-6:], page_errors[-4:], g.evaluate("indexedDB.databases ? indexedDB.databases().then(l => l.map(d => d.name)) : []"))
     assert 'typed later' in r['plain']['n']['html'] and r['fresh1']['n']['title'] == 'Not saved yet', (r['plain']['n'], r['fresh1']['n']) # unsaved writing came too
     assert 'gone1' not in r or r['gone1'].get('gone'), 'a draft of a note in Recently deleted stays out'
     g.get_by_text(re.compile('came over from the earlier Verbo')).first.wait_for() # it says so
