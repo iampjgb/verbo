@@ -26,7 +26,7 @@ import { target, VMAP } from './refs'
 import { all, esc, has, strip, unwritten } from './tpl'
 import { TabsSq } from '../tabs/Square'
 import { flip, type Leaf } from './book/flip'
-import { at as bookAt, can as bookCan, geo, vars } from './book/geo'
+import { at as bookAt, can as bookCan, geo, left as rowsLeft, vars } from './book/geo'
 import { COVERS, draw as drawBook, PAPERS, pic, type Cover, type Paper } from './book/paper'
 import { bookOf, coverOf, dockOf, firstPaper, isOn, lastCover, lastPaper, nameOf, notesOf, pageOf, paperOf, setDock, setLastIn, setOn, setPage } from './book/state'
 import './book/book.css'
@@ -143,7 +143,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     flushSync(() => setInking(true))
     const el = inkBox.current!; el.innerHTML = clean(h)
     el.querySelectorAll<HTMLElement>('figure.natt[data-file]').forEach(f => void file(f.dataset.file!).then(b => { const m = f.querySelector<HTMLImageElement | HTMLMediaElement>('img,video,audio'); if (m && b instanceof Blob && el.isConnected) m.src = URL.createObjectURL(b) }, () => {}))
-    hand.current = new Hand(el, { scroller: () => scr.current, change, steps: () => steps(k => k + 1), ...(page.current?.classList.contains('nbk-on') ? { book: { left: (f: HTMLElement) => { const G = geo(), b = bk.current!; return Math.max(1, G.n - bookAt(G, b.getBoundingClientRect(), f.getBoundingClientRect()).r) }, fill: () => fill() } } : {}) })
+    hand.current = new Hand(el, { scroller: () => scr.current, change, steps: () => steps(k => k + 1), ...(page.current?.classList.contains('nbk-on') ? { book: { left: (f: HTMLElement) => rowsLeft(geo(), bk.current!.getBoundingClientRect(), f.getBoundingClientRect()), fill: () => fill() } } : {}) })
     if (i >= 0) el.querySelectorAll('figure.nink')[i]?.scrollIntoView({ block: 'nearest' })
   }
   const stopInk = () => {
@@ -231,11 +231,11 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     el.querySelectorAll<HTMLElement>('figure.nink').forEach(f => {
       if (f.classList.contains('nink-s') || !own(f)) return
       if (!inkOf(f).children.length) { sizeTo(f, 3); return }
-      const was = +f.dataset.n! || 1; sizeTo(f, 1); sizeTo(f, Math.max(1, Math.min(Math.max(was, rowsOf(f) + 1), G.n - bookAt(G, B(), f.getBoundingClientRect()).r)))
+      const was = +f.dataset.n! || 1; sizeTo(f, 1); sizeTo(f, Math.max(1, Math.min(Math.max(was, rowsOf(f) + 1), rowsLeft(G, B(), f.getBoundingClientRect()))))
     })
     let l = el.lastElementChild as HTMLElement | null; if (l?.matches('section.ntpl')) l = (l.lastElementChild as HTMLElement | null) ?? l
     if (!l || !l.matches('figure.nink[data-w="436"][data-p="33"]')) { const f = piece(436, 1, 33); el.append(f); l = f }
-    const a = bookAt(G, B(), l.getBoundingClientRect()); sizeTo(l, Math.max(+l.dataset.n!, G.n - a.r))
+    const a = bookAt(G, B(), l.getBoundingClientRect()); sizeTo(l, Math.max(inkOf(l).children.length ? rowsOf(l) : 1, rowsLeft(G, B(), l.getBoundingClientRect())))
     const need = (bpR.current + 1) * G.c; for (let i = a.p + 1, z = 0; i < need && z < 4; i++, z++) el.append(piece(436, G.n, 33))
   }
   // Words for handwriting: the pieces with something written or drawn
@@ -250,7 +250,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     const A: Animation[] = []; let raf = 0
     const sync = () => {
       raf = 0; A.splice(0).forEach(a => a.cancel()); const G = geo()
-      b.querySelectorAll<HTMLElement>('.nbk-src, .ned > .raw, .ned section.ntpl > .raw').forEach(x => { if (x.querySelector('figure.nink[data-w="436"][data-p="33"]')) return; const h = x.offsetHeight, m = Math.ceil(h / G.lh - .02) * G.lh - h; if (m > .5) A.push(x.animate([{ marginBottom: m + 'px' }, { marginBottom: m + 'px' }], { duration: 1, fill: 'forwards' })) })
+      b.querySelectorAll<HTMLElement>('.nbk-src, .ned > .raw, .ned section.ntpl > .raw, .ned.inking > figure, .ned.inking section.ntpl > figure').forEach(x => { if (x.matches('figure.nink[data-w="436"][data-p="33"]') || x.querySelector('figure.nink[data-w="436"][data-p="33"]')) return; const h = x.offsetHeight, m = Math.ceil(h / G.lh - .02) * G.lh - h; if (m > .5) A.push(x.animate([{ marginBottom: m + 'px' }, { marginBottom: m + 'px' }], { duration: 1, fill: 'forwards' })) })
       const top = Math.ceil(used() / G.c) - 1; if (bpR.current > top && !hand.current) goPage(Math.max(0, top))
     }
     sync(); const o = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(sync) }); o.observe(b, { childList: true, subtree: true, characterData: true })

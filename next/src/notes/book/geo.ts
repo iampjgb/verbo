@@ -45,3 +45,5 @@ export function vars(g: Geo, p: number): Record<string, string> {
 export function at(g: Geo, body: DOMRect, q: DOMRect) {
   return { p: Math.round((q.left - body.left - Math.min(40, q.width ? 0 : 40)) / g.W - (q.width ? 0 : .02)), r: Math.round((q.top - body.top) / g.lh), x: Math.floor((q.left - body.left + g.a * .9) / g.W) }
 }
+// the lines left on the page below a box that starts there: a box that starts part way into a line leaves only the whole lines after it
+export const left = (g: Geo, body: DOMRect, q: DOMRect) => Math.max(1, g.n - Math.max(0, Math.ceil(((q.top - body.top) % (g.n * g.lh + .01)) / g.lh - .02)))
