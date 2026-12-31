@@ -1,0 +1,2 @@
+webkit|python3 -u next/tests/diag_menu.py
+chromium|python3 -u next/tests/diag_menu.py
