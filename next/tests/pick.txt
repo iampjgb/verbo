@@ -1,0 +1,16 @@
+chromium|REPORT=1 python3 -u next/tests/fit.py
+chromium|python3 -u next/tests/mem.py
+chromium|python3 -u next/tests/audio.py
+webkit|python3 -u next/tests/audio.py
+chromium|node next/tests/margin_same.mjs && node next/tests/margin_sum.mjs && python3 -u next/tests/margin.py && python3 -u next/tests/margin_read.py
+chromium|python3 -u next/tests/charts.py
+webkit|python3 -u next/tests/charts.py
+webkit|python3 -u next/tests/carry.py
+webkit|python3 -u next/tests/feel.py
+chromium|python3 -u next/tests/feel.py
+chromium|python3 -u next/tests/books.py
+chromium|python3 -u next/tests/who.py
+chromium|python3 -u next/tests/words.py
+chromium|ONLY=pictures python3 -u next/tests/home.py; true
+chromium|ONLY=pictures python3 -u next/tests/sheets.py; true
+chromium|python3 -u next/tests/shots.py /tmp/out; true
