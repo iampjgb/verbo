@@ -41,7 +41,7 @@ MORE = """() => { const S = (k, v) => localStorage.setItem(k, typeof v === 'stri
   S('vb-nd-win1', { e: { id: 'plain', title: '', kind: 'note', book: 'Other' }, html: '<p>Grace and peace, typed later</p>', body: 'Grace and peace, typed later', at: at });
   S('vb-nd-win2', { e: { id: 'fresh1', title: 'Not saved yet', kind: 'note', book: 'Other', tags: [] }, html: '<p>Only in a draft</p>', body: 'Only in a draft', at: at });
   S('vb-nd-win3', { e: { id: 'gone1', title: 'In the bin' }, html: '<p>x</p>', body: 'x', at: at });
-  S('verbo-cm', 'mh'); S('verbo-units', 'im'); S('verbo-days', ['2026-12-20', '2026-12-21']); S('verbo-me', { name: 'Zed', ver: 'BSB' }); S('verbo-remind', { time: '07:30', read: true, dev: true, mem: false });
+  S('verbo-cm', 'mh'); S('verbo-units', '"im"'); S('verbo-days', ['2026-12-20', '2026-12-21']); S('verbo-me', { name: 'Zed', ver: 'BSB' }); S('verbo-remind', { time: '07:30', read: true, dev: true, mem: false });
   S('verbo-audio', { nar: 'G', tts: '' }); S('verbo-focus', { focus: true }); S('verbo-col2', { on: true, fs: 16, font: 'Narrow' }); S('verbo-spx', '40');
   S('verbo-read', Object.assign(JSON.parse(localStorage.getItem('verbo-read') || '{}'), { spacing: 'airy', xrMarks: false })); S('verbo-lastbackup', '2026-12-28T10:00:00.000Z'); }"""
 # everything of the live app's, to see that the move changes none of it
