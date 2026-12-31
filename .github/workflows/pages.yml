@@ -18,7 +18,7 @@ permissions:
 # by the rebuilt app and is still there, unless the person removed it in Offline and backup. Notes written in the rebuilt app stay in its own store;
 # a full backup saved there restores in the live app.
 env:
-  V3_APP: 684750c336753ab17dedfeefcf6bcfad6408b3a2
+  V3_APP: main
 concurrency:
   group: pages
   # Finish the active Pages release; GitHub may coalesce pending runs.
