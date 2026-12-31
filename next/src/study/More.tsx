@@ -17,6 +17,6 @@ export default function More({ at }: { at: Extract<At, { kind: 'more' }> }) {
   return <>
     <Head title={cite.src} sub={`${cite.sec} · cites ${cite.ref}`} />
     <Body><p className="my-[4px] font-serif text-[1.0625rem] leading-[1.65] whitespace-pre-line">{i < 0 ? cite.full : <>{cite.full.slice(0, i)}<mark className="hit">{cite.hit}</mark>{cite.full.slice(i + cite.hit.length)}</>}</p></Body>
-    <Foot><Main go={() => { peekClose(); push(cite.to) }}>Open in book</Main></Foot>
+    <Foot><Main go={() => { peekClose(true); push(cite.to) }}>Open in book</Main></Foot>
   </>
 }

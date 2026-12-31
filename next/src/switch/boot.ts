@@ -23,6 +23,7 @@ function wait(again: boolean) {
   t.textContent = again ? 'Bringing over your latest notes' : 'Moving your notes to the new Verbo'
   a.textContent = again ? 'An earlier Verbo window saved something after the move. This takes a moment.' : 'Your notes, highlights and settings come over now. Keep Verbo open for a moment.'
   s.append(t, a); document.body.append(s)
+  dispatchEvent(new Event('trial-up')) // the start picture lies over everything: it goes, so these words can be read
 }
 
 // after: what to say once the app is up

@@ -176,7 +176,7 @@ with sync_playwright() as pw:
     h.evaluate("() => { localStorage.setItem('verbo-home', JSON.stringify({ order: ['widgets', 'cont', 'nope', 'today', 'widgets'], off: { recent: 1, nope: 1 }, today: ['plan', 'votd', 'xx'] })); localStorage.setItem('verbo-share', JSON.stringify({ bg: 'c:rose', shape: '4:5', txt: 'light', mark: false })) }")
     lv = h.evaluate("() => [localStorage.getItem('verbo-home'), localStorage.getItem('verbo-share')]"); h.goto('about:blank'); h.close()
     g = page(c, '#journal'); g.get_by_role('heading', name='Journal').wait_for(); journal_sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click()
-    g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000); say = g.locator('dialog [role=status]').inner_text(); shut(g)
+    g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000); say = g.locator('dialog [data-low-panel] [role=status]').inner_text(); shut(g)
     assert 'Your Home layout came over.' in say and 'Your choices for sharing a verse as a picture came over.' in say, say
     H = g.evaluate(LS, 'vnext-home'); assert H['order'] == ['widgets', 'cont', 'today', 'recent', 'chap'] and H['off'] == {'recent': 1} and H['today'] == ['plan', 'votd', 'triv'], H
     assert g.evaluate(LS, 'vnext-share') == {'bg': 'c:rose', 'shape': '4:5', 'txt': 'light', 'mark': False}

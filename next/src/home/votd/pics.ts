@@ -85,16 +85,14 @@ export async function addPic(f: File): Promise<string | null> {
 }
 
 // take it out, with Undo; the picture itself goes a few seconds later, only if it wasn't put back
-// gives back the Undo, for a drawer that lies over the message at the bottom
-export function removePic(id: string): (() => void) | null {
+export function removePic(id: string) {
   const l = allPics(), i = l.findIndex(p => p.id === id), p = l[i]
-  if (!p) return null
+  if (!p) return
   const n = l.filter(x => x.id !== id), bg = get('votd').bg
-  if (!save(n, bg === 'p:' + id || !bg ? (n[0] ? 'p:' + n[0].id : 's:sea') : undefined)) return null
+  if (!save(n, bg === 'p:' + id || !bg ? (n[0] ? 'p:' + n[0].id : 's:sea') : undefined)) return
   setTimeout(() => { if (!allPics().some(x => x.id === id)) { forget(id); void drop(id) } }, 9000)
   const undo = () => { const m = allPics(); if (m.some(x => x.id === id)) return; m.splice(Math.min(i, m.length), 0, p); save(m, 'p:' + id) }
   toast('Picture removed', { label: 'Undo', go: undo })
-  return undo
 }
 
 // where the picture sits in the card, in % as in background-position

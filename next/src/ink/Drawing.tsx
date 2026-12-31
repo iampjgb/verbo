@@ -1,3 +1,4 @@
+import { useHold } from '../lib/nav'
 import { useEffect, useReducer, useRef } from 'react'
 import { Icon } from '../ui/Icon'
 import { Bar } from './Bar'
@@ -134,7 +135,7 @@ export default function Drawing(p: { strokes: Stroke[]; onDone: (strokes: Stroke
   useEffect(() => { e.paint() }, [T.sel, e])
   // Done (nedDrawSave): the picture is made at the size of the page; an empty drawing gives '' and the caller removes the figure
   const done = () => { e.unsel(); const [w, h] = e.size(); p.onDone(D.strokes, drawSvg(D.strokes, w || 390, h || 500)) }
-  const ref = useRef(done); ref.current = done
+  const ref = useRef(done); ref.current = done; useHold(done)
   // Back in the live app keeps the drawing, as Done does; Escape does the same here
   useEffect(() => { const k = (x: KeyboardEvent) => { if (x.key === 'Escape' && !x.defaultPrevented) { x.preventDefault(); ref.current() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
   return (

@@ -18,6 +18,8 @@
   --color-disc: #F2F3EC; --color-disc-ink: #1C1D1A; --color-night: #0C0D0B; --color-kept: #2E7D4F; --color-keeping: #444; --color-keep: #1f1d1a;
   --font-sans: Inter, system-ui, sans-serif; --font-serif: Literata, Georgia, serif;
   --shadow-1: var(--sh1); --shadow-2: var(--sh2); --shadow-3: var(--sh3); --shadow-p: var(--shp);
+  /* paddings, gaps and heights stay as they are when the app's text grows, as in the live app: only letters are in rem */
+  --spacing: 4px;
   --ease-out: cubic-bezier(.32, .72, 0, 1);
 }
 /* the live app's sizes of the app's text, and its wide layouts: with room at both sides, with a rail, and a phone on its side */
@@ -75,6 +77,7 @@ html[data-theme=eink] { --vmk: #F3F5EE; --vml: #5F615B } html[data-theme=dark] {
 ::highlight(vnext-entx) { text-decoration: underline dashed; text-decoration-color: var(--ent); text-underline-offset: 3px }
 /* the reader's drawers (read/low.tsx): the paper grain lies over them once, not over the page behind them again */
 html[data-theme=eink]:has(dialog.low[open]) body::after { display: none }
+dialog.low > [data-low-panel] { overflow: clip }
 html[data-theme=eink] dialog.low::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(/grain.png) 0 0/180px; opacity: .6 }
 dialog.low::backdrop { background: none }
 .slide { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; margin: 0 }
@@ -116,16 +119,30 @@ html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a
 .ned .ProseMirror-selectednode { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px }
 .ProseMirror-separator { display: inline !important; width: 0 !important; height: 0 !important; border: 0 !important; margin: 0 !important }
 
-dialog.sheet { position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 540px; max-height: 88dvh; border: 0; padding: 0; background: var(--bg); color: var(--ink); border-radius: 22px 22px 0 0; box-shadow: var(--sh3); overflow: hidden; animation: up .32s cubic-bezier(.32, .72, 0, 1) }
-dialog.sheet[open] { display: flex; flex-direction: column }
-dialog.sheet::backdrop { background: rgba(0, 0, 0, .38); animation: fade .24s }
-dialog.sheet.out { transform: translateY(100%); transition: transform .24s cubic-bezier(.32, .72, 0, 1) }
-dialog.sheet.out::backdrop { opacity: 0; transition: opacity .24s }
 @keyframes up { from { transform: translateY(100%) } }
 @keyframes right { from { transform: translateX(104%) } }
 @keyframes left { from { transform: translateX(-100%) } }
 @keyframes lift { from { transform: translateY(48px); opacity: .3 } }
 @keyframes fade { from { opacity: 0 } }
+
+/* one screen gives way to the next (ui/move.ts), with the live app's times */
+html[data-mv]:not([data-mvall], [data-mv=tab]) nav[aria-label=Main] { view-transition-name: vnav }
+html[data-mv] body::after { view-transition-name: vgrain }
+::view-transition { pointer-events: none; background: var(--bg) }
+html[data-mv=rise] [data-sr] { view-transition-name: vsr }
+::view-transition-group(root), ::view-transition-group(vnav), ::view-transition-group(vgrain), ::view-transition-old(*), ::view-transition-new(*) { animation: none; mix-blend-mode: normal }
+::view-transition-old(vnav), ::view-transition-old(vgrain), html[data-mv=tab]::view-transition-old(root) { opacity: 0 }
+html[data-mv=r]::view-transition-old(root) { animation: mv-l .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=l]::view-transition-old(root) { animation: mv-r .32s cubic-bezier(.32, .72, 0, 1) both } html[data-mv=l]::view-transition-new(root) { animation: mv-fl .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=r]::view-transition-new(root), html[data-mv=in]::view-transition-new(root) { animation: mv-fr .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=in]::view-transition-old(root) { animation: mv-back .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=out]::view-transition-old(root) { z-index: 1; animation: mv-r .32s cubic-bezier(.32, .72, 0, 1) both } html[data-mv=out]::view-transition-new(root) { animation: mv-fback .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=up]::view-transition-new(root) { animation: up .32s cubic-bezier(.32, .72, 0, 1) both } html[data-mv=down]::view-transition-old(root) { z-index: 1; animation: mv-down .32s cubic-bezier(.32, .72, 0, 1) both }
+::view-transition-group(vsr) { animation-duration: .32s; animation-timing-function: cubic-bezier(.32, .72, 0, 1); background: var(--chip); border-radius: 24px; overflow: clip } ::view-transition-old(vsr) { opacity: 0 } ::view-transition-new(vsr) { animation: mv-late .32s both }
+html[data-mv=rise]::view-transition-old(root) { z-index: 1; animation: mv-sink .24s ease-out both } html[data-mv=rise]::view-transition-new(root) { animation: mv-rise .32s cubic-bezier(.32, .72, 0, 1) .09s both }
+@keyframes mv-late { 0%, 80% { opacity: 0 } } @keyframes mv-sink { to { opacity: 0; transform: scale(.97) } } @keyframes mv-rise { from { opacity: 0; transform: translateY(16px) } }
+@keyframes mv-l { to { transform: translateX(-100%) } } @keyframes mv-r { to { transform: translateX(100%) } } @keyframes mv-fr { from { transform: translateX(100%) } } @keyframes mv-fl { from { transform: translateX(-100%) } }
+@keyframes mv-back { to { transform: translateX(-28%) } } @keyframes mv-fback { from { transform: translateX(-28%) } } @keyframes mv-down { to { transform: translateY(100%) } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; transition: none !important } }
 
 /* Brightness (Settings): the layer that darkens the page lies under the browser's own drawers, so these darken themselves */

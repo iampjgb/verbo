@@ -40,12 +40,24 @@ def note(g): return g.evaluate("() => document.querySelector('main').textContent
 with sync_playwright() as pw:
     b = launch(pw); c, g = live(b); t, h = trial(b)
     # --- the shelf: every Bible, commentary, dictionary and classic that opens here, by the live app's own names
-    L = g.evaluate("() => window.__lib.LIB.map(l => [l.id, l.title, l.type]).concat(window.__lib.PRELOAD.map(p => [p.id, p.title, 'Classics']))"); out = {'eph', 'deut', 'isbe', 'dbt'}
+    L = g.evaluate("() => window.__lib.LIB.map(l => [l.id, l.title, l.type]).concat(window.__lib.PRELOAD.map(p => [p.id, p.title, 'Classics']))"); out = set()
     for k in ('Bibles', 'Commentaries', 'Dictionaries', 'Classics'):
         h.get_by_role('button', name=k, exact=True).click(); h.wait_for_timeout(150); got = h.evaluate("() => [...document.querySelectorAll('main li')].map(l => l.querySelector('button:last-of-type:not([aria-label^=Save]) > span').textContent)"); assert sorted(got) == sorted(x[1] for x in L if x[2] == k and x[0] not in out), (k, got)
     h.get_by_role('button', name='All', exact=True).click(); f = h.get_by_label('Search your library')
     f.fill('josephus'); h.wait_for_function("() => document.querySelectorAll('main li').length === 2"); f.fill('zzz'); h.get_by_text('Nothing found').wait_for(); f.fill('')
     h.get_by_role('button', name='List view').click(); h.get_by_role('button', name=re.compile('^Calvin')).first.click(); h.locator('dialog').get_by_text('John Calvin on 48 books').wait_for(); h.locator('dialog').get_by_text('Christian Classics Ethereal Library').wait_for(); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached'); h.get_by_role('button', name='Cover view').click(); print('ok the shelf', len(L))
+    # --- the encyclopedia ("In depth"): it opens only once saved, as in the live app; then an article says who wrote it and how to say its name
+    h.get_by_role('button', name='Dictionaries', exact=True).click(); h.get_by_role('button', name=re.compile('^International Standard Bible Encyclopedia')).last.click(); d = h.locator('dialog')
+    d.get_by_text('Save it first. It takes about 9.5 MB').wait_for(); assert not d.get_by_role('button', name='Open', exact=True).count()
+    d.get_by_role('button', name='Save to this phone').click(); d.get_by_role('button', name='Open', exact=True).wait_for(timeout=60000); d.get_by_role('button', name='Open', exact=True).click()
+    h.get_by_role('button', name='In depth', exact=True).wait_for(); q = h.get_by_label('Find a word, person or place'); q.fill('Aaron'); h.locator('main li button').first.click(); h.wait_for_selector('.art')
+    assert h.url.endswith('/dict/is/2'), h.url; s = note(h); assert 'By Edward Mack' in s and 'Say it: ar’-un' not in s and "Say it: ar'-un" in s and 'Written by many authors' in s and '## ' not in s, s[:300]
+    h.get_by_role('button', name='Tyndale', exact=True).wait_for(); print('ok the encyclopedia')
+    # --- a commentary opens where it was left, with the chapter being read a tap away
+    at(h, 'library/cm/mhc/42/3'); h.wait_for_selector('section[data-sec="2"]'); h.wait_for_timeout(800)
+    h.evaluate("() => localStorage.setItem('vnext-place', JSON.stringify({ b: 0, c: 1, v: 1 }))"); h.reload(); at(h, 'library/cm/mhc'); h.wait_for_selector('section[data-sec="2"]')
+    p = h.get_by_role('group', name='Your Bible passage'); p.get_by_role('button', name='Go to Genesis 1').click(); h.wait_for_selector('section[data-sec="0"]'); assert '/cm/mhc/0/1' in h.url, h.url; assert not p.count(); print('ok back to the chapter being read')
+    at(h, 'library'); h.get_by_role('button', name='All', exact=True).click()
 
     # --- commentaries: the same words, and the same links to the same verses. The data has a few links to verses that don't exist (John 2:42 for the words "ch. ii. 24", Jude 4:4 for Jud 4:4, which is Judges)
     links = 0

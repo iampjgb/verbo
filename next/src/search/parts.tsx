@@ -33,7 +33,8 @@ export function Section({ k, name, n, all, children }: { k: string; name: string
   )
 }
 export const Chip = ({ on, children, go }: { on?: boolean; children: ReactNode; go: () => void }) => <button type="button" aria-pressed={on} onClick={go} className={`min-h-11 flex-none rounded-full border px-4 text-[.875rem] whitespace-nowrap ${on ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium text-ink2'}`}>{children}</button>
-export const Idea = ({ children, go }: { children: ReactNode; go: () => void }) => <button type="button" onClick={go} className="relative inline-flex h-8.5 flex-none items-center gap-1.5 rounded-full bg-chip px-3.5 text-[.875rem] font-medium whitespace-nowrap after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-['']">{children}</button>
+// a suggestion to search: in the live app every word of it is in a span, and .gschip span makes it 12 px and grey
+export const Idea = ({ children, go }: { children: ReactNode; go: () => void }) => <button type="button" onClick={go} className="relative inline-flex h-[34px] flex-none items-center gap-[6px] rounded-[17px] bg-chip px-[13px] text-[max(11px,.75rem)] leading-[normal] font-medium whitespace-nowrap text-muted after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{children}</button>
 export const Drop = ({ children, label, go }: { children: ReactNode; label: string; go: () => void }) => <button type="button" aria-haspopup="dialog" aria-label={label} onClick={go} className="inline-flex min-h-11 flex-none items-center gap-1 rounded-full bg-chip pr-2.5 pl-3.5 text-[.875rem] font-medium whitespace-nowrap">{children}<Ic k="more" size={18} /></button>
 // a row of a sheet: chosen or not
 export const Pick = ({ on, a, b, n, go, end }: { on: boolean; a: string; b?: string; n?: string; go: () => void; end?: ReactNode }) => (

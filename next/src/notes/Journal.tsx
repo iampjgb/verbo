@@ -1,3 +1,4 @@
+import { useKept } from '../library/parts'
 import { HERE, REAL, SWITCHED } from '../switch/where'
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { Go } from '../App'
@@ -28,7 +29,7 @@ const day = (t: number) => { const d = new Date(t), n = new Date(), k = Math.rou
 const texts = new WeakMap<Note, string>(), textOf = (n: Note) => { let t = texts.get(n); if (t === undefined) texts.set(n, t = `${n.title} ${n.ref ?? ''} ${n.body} ${(n.tags ?? []).join(' ')} ${says(n.html)}`.toLowerCase()); return t }
 
 export function Journal({ open, id, made, close }: { open: (id: string, n?: Note) => void; id: string | null; made: Note | null; close: () => void; go: Go }) {
-  const { rows, failed } = useNotes(), { tpls, prefs } = useLib(), [seg, setSeg] = useState<Seg>('all'), [q, setQ] = useState(''), dq = useDeferredValue(q), [more, setMore] = useState(60), [copy, setCopy] = useState(false), [pick, setPick] = useState(false)
+  const { rows, failed } = useNotes(), { tpls, prefs } = useLib(), [seg, setSeg] = useKept<Seg>('journal:seg', 'all'), [q, setQ] = useState(''), dq = useDeferredValue(q), [more, setMore] = useState(60), [copy, setCopy] = useState(false), [pick, setPick] = useState(false)
   const [P, setP] = useState<More | null>(null); useEffect(() => { let on = true; parts().then(m => { if (on) setP(m) }, () => {}); return () => { on = false } }, [])
   const path = usePath(), [spot, setSpot] = useState('journal'), at = path.startsWith('journal') ? path : spot; useEffect(() => { if (path.startsWith('journal')) setSpot(path) }, [path]) // the list stays where it was while a note is open
   const [, view = '', fold = ''] = at.split('/')
@@ -58,11 +59,11 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
   return (
     <div className="absolute inset-0 lg:flex">
       <div className={`absolute inset-0 overflow-y-auto lg:relative lg:inset-auto lg:block lg:w-105 lg:flex-none ${id ? 'hidden' : ''}`} key={at}>
-        <div className="mx-auto flex max-w-135 flex-col gap-3 px-5 pt-[calc(6px+env(safe-area-inset-top))] pb-28">
+        <div className="mx-auto flex flex-col gap-3 px-5 wm:max-w-[760px] pt-[calc(6px+env(safe-area-inset-top))] pb-28">
           {!view && <div className="-mx-2.5 -mb-3 flex justify-between"><MenuButton /><TabsSq /></div>}
           {view ? P ? view === 'deleted' ? <P.Deleted rows={gone} close={() => back('journal')} /> : <P.Folders rows={all} at={fold || null} id={id} open={open} close={() => back(fold ? 'journal/folders' : 'journal')} /> : <p role="status" className="text-muted">Opening…</p> : <>
-          <div className="flex items-center"><h1 className="flex-1 font-serif text-[1.75rem] font-semibold">Journal</h1><button type="button" className="icb" aria-label="Folders" onClick={() => push('journal/folders')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></button><button type="button" className="icb" aria-label="Bring in or save notes" onClick={() => setCopy(true)}><Icon n="share" /></button></div>
-          <div role="group" aria-label="Show" className="flex rounded-full bg-chip p-1">{SEG.map(([k, t]) => <button key={k} type="button" aria-pressed={seg === k} onClick={() => { setSeg(k); setMore(60) }} className={`min-h-11 flex-1 rounded-full text-center text-[.875rem] font-semibold ${seg === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
+          <div className="flex items-center"><h1 className="min-w-0 flex-1 truncate font-serif text-[1.75rem] font-semibold">Journal</h1><button type="button" className="icb" aria-label="Folders" onClick={() => push('journal/folders')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></button><button type="button" className="icb" aria-label="Bring in or save notes" onClick={() => setCopy(true)}><Icon n="share" /></button></div>
+          <div data-slide role="group" aria-label="Show" className="flex rounded-full bg-chip p-1 tm:overflow-x-auto tm:overflow-y-hidden tm:[scrollbar-width:none] tl:overflow-x-auto tl:overflow-y-hidden tl:[scrollbar-width:none] txl:overflow-x-auto txl:overflow-y-hidden txl:[scrollbar-width:none]">{SEG.map(([k, t]) => <button key={k} type="button" aria-pressed={seg === k} onClick={() => { setSeg(k); setMore(60) }} className={`min-h-11 flex-1 rounded-full text-center text-[.875rem] font-semibold tm:flex-[1_0_auto] tm:px-[12px] tm:whitespace-nowrap tl:flex-[1_0_auto] tl:px-[12px] tl:whitespace-nowrap txl:flex-[1_0_auto] txl:px-[12px] txl:whitespace-nowrap ${seg === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
           {seg !== 'note' && seg !== 'mg' && !dq && rows && !now?.n.completedAt && <section aria-label="Today’s verse" className="flex flex-col gap-3 rounded-[16px] bg-tint p-4.5">
             <p className="text-[.875rem] font-medium">Today’s verse</p>{text && <p className="font-serif text-[1.125rem] leading-relaxed">{quote(text)}</p>}
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[.875rem] font-semibold">{bookName(V.b, ver)} {V.c}:{V.v} <span className="font-normal">{ver}</span></p>

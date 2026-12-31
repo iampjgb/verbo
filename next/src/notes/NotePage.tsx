@@ -10,7 +10,7 @@ import { clean } from './plain'
 import { Selection, type Command } from 'prosemirror-state'
 import { bookName, readRef } from '../lib/bible'
 import { want } from '../lib/data'
-import { peek, type At } from '../lib/nav'
+import { peek, useHold, type At } from '../lib/nav'
 import { small, useStore } from '../lib/store'
 import { Icon, type IconName } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
@@ -92,6 +92,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const fits = useSyncExternalStore(f => { addEventListener('resize', f); return () => removeEventListener('resize', f) }, () => bookCan())
   const [nb, setNb] = useState(isOn), nbk = nb && fits, [, resized] = useState(0), [bp, setBp] = useState(() => pageOf(note.id)), bpR = useRef(bp)
   const [menu, setMenu] = useState<'' | 'more' | 'pages' | 'cover' | 'tplm'>(''), [fo, setFo] = useState(() => innerWidth < 500), [words, setWords] = useState<Piece[] | null>(null)
+  useHold(() => setMenu(''), !!menu) // Back of the phone closes these menus
   // links that appear by themselves (auto.ts): their cards under the lines, the menu at a word, and Which John?
   const { E } = useEnts(), EN = useRef<Ents | null>(null), [cards, setCards] = useState<Card[]>([]), [count, setCount] = useState([0, 0]), [lm, setLm] = useState<{ r: Run; held: boolean; writing: boolean } | null>(null), [which, setWhich] = useState<Run | null>(null), [chip, setChip] = useState<Run | null>(null), [linking, setLinking] = useState(false)
   EN.current = E

@@ -2,6 +2,28 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-21-closer",
+   "date": "2027-01-01",
+   "title": "Closer to Verbo, and it moves like Verbo",
+   "items": [
+    "Back on your phone closes an open drawer first and leaves the page where it was. From Study it goes back to the verse you picked",
+    "After you jump to a passage, an arrow at the top left takes you back to where you were",
+    "All drawers are the same: pull one down to half height, or further to close it",
+    "Pages and tabs slide as in Verbo. Nothing moves when your phone asks for less motion",
+    "Tap the open tab again to go to the top, or to the start of the chapter in Read. Each tab keeps its place",
+    "Your phone gives a light tap when you make a choice",
+    "With very large app text, everything still fits on the screen",
+    "Verbo opens with its start picture",
+    "Notes and marks: your devotions, notes, highlights and bookmarks in one list, from Recent’s See all on Home",
+    "The International Standard Bible Encyclopedia, “In depth”, once you save it, and the Research shelf",
+    "A commentary opens where you left it, with Go to John 3 for the chapter you are reading",
+    "Swipe a recent search away, or to the right to pin it",
+    "Save the memory verse recordings for offline in Memorize",
+    "Morning and Evening opens today’s reading, and Home shows your plan’s reading and saving for offline",
+    "The Study drawer’s tabs, buttons and words sit as in Verbo"
+   ]
+  },
+  {
    "v": "trial-20-notes",
    "date": "2026-12-31",
    "title": "Writing notes as in Verbo",
@@ -24,9 +46,9 @@
     "Things, food with recipes, and all the pictures and sound in one place",
     "Concordance, most used words, and the Hebrew and Greek letters",
     "Gospels side by side, money and measures, the Hebrew calendar and Bible trivia"
-    ]
-   },
-   {
+   ]
+  },
+  {
    "v": "trial-18-notes-over",
    "date": "2026-12-31",
    "title": "Bringing your notes over is safer",

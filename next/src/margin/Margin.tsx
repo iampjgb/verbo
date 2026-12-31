@@ -177,7 +177,7 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
         <button type="button" onClick={() => setSheet('set')} aria-label={`${bookName(b, ver)} ${c}, ${ver}. Page and margins`} className="flex h-[44px] min-w-0 items-center gap-[5px] rounded-[22px] bg-chip px-[14px] font-serif text-[1rem] font-semibold whitespace-nowrap"><span className="min-w-0 overflow-hidden text-ellipsis">{bookName(b, ver)} {c}</span><b className="flex-none font-semibold">· {ver}</b></button>
         <span className="flex-1" />
         <div role="group" aria-label="View" className="flex flex-none rounded-[22px] bg-chip p-[3px]">
-          {([['Clean', true], ['Marked', false]] as const).map(([t, v]) => <button key={t} type="button" aria-pressed={clean === v} onClick={() => { setClean(v); setSel(null) }} className={`min-h-[38px] rounded-[19px] px-[12px] text-[.84375rem] font-semibold ${clean === v ? 'bg-raised text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}
+          {([['Clean', true], ['Marked', false]] as const).map(([t, v]) => <button key={t} type="button" aria-pressed={clean === v} onClick={() => { setClean(v); setSel(null) }} className={`min-h-[38px] rounded-[19px] px-[12px] text-[calc(13.5px*min(var(--ts),1.3))] font-semibold ${clean === v ? 'bg-raised text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}
         </div>
       </div>
 
@@ -187,7 +187,7 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
         </div> : rec && Dm && <div className={`mx-auto grid w-max min-w-full justify-center ${!wide ? 'gap-[12px] px-[8px] pt-[10px] pb-[180px]' : `gap-[18px] px-[20px] ${edge === 't' ? 'pt-[110px] pb-[60px]' : edge === 'b' ? 'pt-[18px] pb-[130px]' : edge === 'l' ? 'pt-[18px] pb-[60px] pl-[96px]' : 'pt-[18px] pb-[60px] pr-[96px]'}`}`}>
           {rec.lines.map((lines, i) => { const bl = rec.bl[i]; return <Page key={bl ? bl.i : 'p' + i} i={i} n={rec.bl.slice(0, i + 1).filter(z => !z).length} lines={lines} ink={rec.ink[i]} blank={bl || null} all={rec.lines.length} D={Dm} K={K} P={P} L={L} mid={mid} ver={ver} b={b} c={c} A={A} theme={theme} clean={clean} tool={tool}
             sel={sel?.i === i ? sel.ids : null} pick={ids => setSel(ids.length ? { i, ids } : null)} done={z => put1(i, z)} unblank={() => unblank(i)} open={s => setEdit({ i, s })} /> })}
-          <nav aria-label="Chapters" className="col-span-full flex flex-wrap justify-center gap-[10px] py-[10px]">
+          <nav aria-label="Chapters" className="col-span-full flex flex-wrap justify-center gap-[10px] py-[10px] [contain:inline-size]">
             {prev && <button type="button" className="btn min-h-[48px] bg-surface px-[20px] text-ink shadow-1" onClick={() => go(-1)}>Back to {bookName(prev.b, ver)} {prev.c}</button>}
             {next && <button type="button" className="btn min-h-[48px] bg-surface px-[20px] text-ink shadow-1" onClick={() => go(1)}>Next: {bookName(next.b, ver)} {next.c}</button>}
           </nav>

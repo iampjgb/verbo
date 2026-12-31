@@ -157,7 +157,7 @@ with sync_playwright() as pw:
     lv = h.evaluate("() => [localStorage.getItem('verbo-widgets'), localStorage.getItem('verbo-votdbg'), localStorage.getItem('verbo-votdpics')]")
     h.goto('about:blank'); h.close()
     g = page(c, '#journal'); g.get_by_role('heading', name='Journal').wait_for(); journal_sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click()
-    g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000); say = g.locator('dialog [role=status]').inner_text(); shut(g)
+    g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000); say = g.locator('dialog [data-low-panel] [role=status]').inner_text(); shut(g)
     assert 'Your widgets on Home came over.' in say and '1 picture for the verse of the day added.' in say and 'verse of the day picture' not in say, say
     g.wait_for_timeout(1000)
     assert g.evaluate(LS, 'vnext-widgets')['list'] == [{'id': 'refs', 'size': 's'}, {'id': 'word', 'size': 'w'}], 'unknown and repeated widgets left out'

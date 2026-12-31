@@ -57,7 +57,7 @@ def shut(g): g.get_by_role('button', name='Close', exact=True).last.click(); g.w
 def carry(g):
     journal(g); sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click()
     g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000)
-    s = g.locator('dialog [role=status]').inner_text(); shut(g); assert 'Nothing was changed' not in s, (s, errs[-5:]); return s
+    s = g.locator('dialog [data-low-panel] [role=status]').inner_text(); shut(g); assert 'Nothing was changed' not in s, (s, errs[-5:]); return s
 def unlock(g, word, ok=True):
     d = LOCKED(g); d.wait_for(); alt = d.get_by_role('button', name='Use passphrase instead')
     if alt.is_visible(): alt.click()

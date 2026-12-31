@@ -46,6 +46,54 @@ def _wait_for_function(self,expression,*,arg=None,timeout=None,polling=None):
   if time.monotonic()>end:raise TimeoutError(f'Page.wait_for_function: Timeout exceeded: {expression[:200]}')
   self.wait_for_timeout(40)
 Page.wait_for_function=_wait_for_function
+# The trial slides a page, a drawer or the part under a row of choices after a tap (html[data-mv] while it moves). A test goes on
+# once that is done, as a finger would: what was there before is still on the page while it moves. feel.py measures the movement
+# itself and sets VERBO_TEST_MOTION=1. The live app never sets data-mv, so its tests don't wait.
+if not os.environ.get('VERBO_TEST_MOTION'):
+ from playwright.sync_api import Locator
+ _click=Locator.click
+ def _calm_click(self,*a,**k):
+  r=_click(self,*a,**k)
+  try:
+   if self.page.evaluate('!!document.documentElement.dataset.mv'): self.page.wait_for_function('!document.documentElement.dataset.mv',timeout=3000)
+  except Exception: pass
+  return r
+ Locator.click=_calm_click
+ _back=Page.go_back
+ def _calm_back(self,*a,**k):
+  r=_back(self,*a,**k)
+  try:
+   self.wait_for_timeout(60)
+   if self.evaluate('!!document.documentElement.dataset.mv'): self.wait_for_function('!document.documentElement.dataset.mv',timeout=3000)
+  except Exception: pass
+  return r
+ Page.go_back=_calm_back
+ # Escape steps back like Back does, and the page that comes back slides too
+ from playwright.sync_api import Keyboard
+ _press=Keyboard.press
+ def _calm_press(self,key,*a,**k):
+  r=_press(self,key,*a,**k)
+  if key=='Escape':
+   pg=getattr(self,'_verbo_page',None)
+   try:
+    if pg:
+     pg.wait_for_timeout(60)
+     if pg.evaluate('!!document.documentElement.dataset.mv'): pg.wait_for_function('!document.documentElement.dataset.mv',timeout=3000)
+   except Exception: pass
+  return r
+ Keyboard.press=_calm_press
+ _kb=Page.keyboard.fget
+ def _kb_of(self): k=_kb(self); k._verbo_page=self; return k
+ Page.keyboard=property(_kb_of)
+ # the trial's start picture lies over everything until the first page is up: a test starts once it has gone, as a finger would
+ _goto,_reload=Page.goto,Page.reload
+ def _up(self):
+  try:
+   if 'trial.html' in self.url: self.wait_for_function("!document.getElementById('boot') || document.getElementById('boot').className === 'out'",timeout=4000)
+  except Exception: pass
+ def _calm_goto(self,*a,**k): r=_goto(self,*a,**k); _up(self); return r
+ def _calm_reload(self,*a,**k): r=_reload(self,*a,**k); _up(self); return r
+ Page.goto=_calm_goto; Page.reload=_calm_reload
 # VERBO_TEST_ENGINE=webkit runs the same tests in Safari's engine. Each test gets a browser of its own with a real profile, because a private window there can't keep files
 WEBKIT=os.environ.get('VERBO_TEST_ENGINE')=='webkit'
 # what that engine reports when a page closes while something is still being read: it says nothing about the app

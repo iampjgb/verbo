@@ -62,8 +62,8 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const turn = (k: 'v' | 'c') => { setWay(null); const from = k === 'c' ? vt : ct; if (BOTH.includes(from) && study[k].includes(from)) { if (k === 'c') setCt(from); else setVt(from) } setScope(k) }
   const jump = (to: number) => { setWay({ l: one ? `${eng}:${v}` : `All trivia in ${eng}`, v, one, t: want }); setV(to); setVt('trivia'); setScope('v') }
   const back = () => { const x = way!; setWay(null); setV(x.v); if (x.one) setVt(x.t); else { setCt(x.t); setScope('c') } }
-  // Edit Study is a page of the menu. It closes this drawer, so the drawer comes back when it is done
-  const edit = () => { const f = () => setTimeout(() => { if (/^#menu/.test(location.hash)) return; removeEventListener('popstate', f); peek(at) }); menu('study' + (one ? '' : '/c')); addEventListener('popstate', f) }
+  // Edit Study is a page of the menu. It closes this drawer, and Back shows it again (lib/nav.ts)
+  const edit = () => menu('study' + (one ? '' : '/c'))
   const kn = now === 'people' ? 'p' : 'l'
   return (
     <>
@@ -72,7 +72,7 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
         {one && <><button type="button" className="icb disabled:opacity-35" aria-label="Previous verse" disabled={v <= 1} onClick={() => step(-1)}><Icon n="back" /></button><button type="button" className="icb disabled:opacity-35" aria-label="Next verse" disabled={!A || v >= A.length} onClick={() => step(1)}><Icon n="next" /></button></>}
       </Head>
       {one && <Words1 key={v} lang={LANG[ver] ?? 'en'} t={A ? A[v - 1] || gap(ver, A, v - 1) : isBad(textFile(ver, b)) ? 'This verse couldn’t be loaded.' : 'Loading…'} retry={isBad(textFile(ver, b)) ? () => again(textFile(ver, b)) : undefined} />}
-      <div className="flex-none px-4 pb-[10px]"><Seg2 name="Study" list={[['v', 'This verse'], ['c', 'Whole chapter']]} now={scope} on={turn} /></div>
+      <div className="flex-none px-4 pb-[10px]"><Seg2 sm name="Study scope" list={[['v', 'This verse'], ['c', 'Whole chapter']]} now={scope} on={turn} /></div>
       {one && <Tools b={b} c={c} v={v} ver={ver} text={A?.[v - 1] ?? ''} name={ref} />}
       <Tabs name="Study sections" list={list as [string, string][]} now={now} on={tab} />
       <Body k={now + scope + v}>
@@ -107,11 +107,11 @@ function Words({ b, c, v }: { b: number; c: number; v: number }) {
   if (!L?.length) return <Msg>No original-language words for this verse.</Msg>
   const he = b < 39
   return <>
-    <p className="pb-1 text-[.8125rem] text-muted">Tap a word for its meaning and all its verses.</p>
-    {L.map((w, i) => { const id = w[3] || '', s = num(id), text = <><span className="w-28 flex-none"><span lang={he ? 'he' : 'el'} dir={he ? 'rtl' : 'ltr'} className="block text-left font-serif text-[1.1875rem] leading-snug">{w[0].replace(/[\u00B7\u0387;:,.\u05C3\u05BE]+$/, '')}</span><span className="block text-[.8125rem] text-muted italic">{letters(w[1])}</span></span><span className="min-w-0 flex-1 text-[.9375rem]">{(w[2] || '').replace(/<([^>]*)>/g, '($1)')}</span></>
+    <p className="mt-[6px] mb-[2px] text-[.8125rem] text-muted">Tap a word for its meaning and all its verses.</p>
+    {L.map((w, i) => { const id = w[3] || '', s = num(id), text = <><span className="w-28 flex-none"><span lang={he ? 'he' : 'el'} dir={he ? 'rtl' : 'ltr'} className="block text-left font-serif text-[1.1875rem] text-word">{w[0].replace(/[\u00B7\u0387;:,.\u05C3\u05BE]+$/, '')}</span><span className="block text-[.8125rem] text-muted italic">{letters(w[1])}</span></span><span className="min-w-0 flex-1 text-[.9375rem]">{(w[2] || '').replace(/<([^>]*)>/g, '($1)')}</span></>
       return /^[GH]\d/.test(id)
-        ? <button key={i} type="button" onClick={() => peek({ kind: 'word', id, at: [b, c, v, i] })} className="-mx-2 flex min-h-14 w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-1.5">{text}<span className="text-[.8125rem] text-muted">{s}</span><Arrow /></button>
-        : <div key={i} className="flex min-h-14 items-center gap-3 py-1.5">{text}</div> })}
+        ? <button key={i} type="button" onClick={() => peek({ kind: 'word', id, at: [b, c, v, i] })} className="-mx-2 flex min-h-[52px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-[8px]">{text}<span className="-mr-[6px] text-[max(11px,.78125rem)] font-medium text-muted">{s}</span><Arrow /></button>
+        : <div key={i} className="flex min-h-[52px] items-center gap-3 py-[8px]">{text}</div> })}
     <Credit>Words: STEPBible.org interlinear, CC BY 4.0. Meanings: STEPBible.org Greek and Hebrew lexicons, CC BY 4.0.</Credit>
   </>
 }
@@ -172,12 +172,14 @@ function Plain({ l, b, c, v }: { l: { a: number; z: number; html: string; part: 
 
 function Outline({ b, c }: { b: number; c: number }) {
   const { ver } = useStore('prefs'), hf = headFile(ver), O = useData<Heads>(hf), B = useData<Heads>('heads.json'), go = useGo(), A = useData<Text>(textFile(ver, b))?.[c]; useFile('scene/scenes5.json')
-  const main = (H: Heads | undefined) => (H?.[BOOKS[b][0]]?.[c] ?? []).filter(h => !h[2]), own = main(O), L = own.length || (hf && !O && !isBad(hf)) ? own : main(B), mine = own.length > 0
+  // John 3 has an outline of its own in the live app, written by hand (OUTLINE)
+  const main = (H: Heads | undefined) => (H?.[BOOKS[b][0]]?.[c] ?? []).filter(h => !h[2]), own = main(O), L0 = own.length || (hf && !O && !isBad(hf)) ? own : main(B), mine = own.length > 0
+  const hand = b === 42 && c === 3, L = hand ? [[1, 'Jesus and Nicodemus'], [16, 'God so loved the world'], [22, 'John the Baptist points to Jesus']] as typeof L0 : L0
   if (!L.length) return B || isBad('heads.json') ? B ? <Msg>This chapter has no section headings.</Msg> : <Wait f="heads.json" what="The section headings" /> : <Msg>Loading…</Msg>
   const eng = ['BSB', 'KJV', 'WEB'].includes(ver)
   return <>
-    <p className="pb-1 text-[.8125rem] text-muted">{mine && ver === 'ADB' ? 'Section headings from Ang Salita ng Diyos. Tap one to jump to it.' : ver === 'BSB' || (mine && !eng) ? 'Tap a section to jump to it.' : `Section headings from the BSB. ${eng ? '' : 'This Bible has none of its own here. '}Tap one to jump to it.`}</p>
-    {L.map((h, i) => { const z = L[i + 1] ? L[i + 1][0] - 1 : A?.length ?? 0, p = sectionPic(b, c, h[0]); return <button key={i} type="button" onClick={() => go(b, c, h[0])} className="-mx-2 flex min-h-16 w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-1.5"><span className="w-18 flex-none text-[.875rem] font-semibold text-primary">{c}:{h[0]}{z > h[0] ? `–${z}` : ''}</span><span lang={mine ? LANG[ver] ?? 'en' : 'en'} className="min-w-0 flex-1 font-serif text-[1.0625rem] leading-snug">{h[1]}</span>{p && <span className="h-13 w-13 flex-none overflow-hidden rounded-xl bg-chip"><Img src={p} alt="" className="h-full w-full object-cover" /></span>}<Arrow /></button> })}
+    <p className="mt-[8px] mb-[4px] text-[.8125rem] text-muted">{mine && ver === 'ADB' ? 'Section headings from Ang Salita ng Diyos. Tap one to jump to it.' : ver === 'BSB' || (mine && !eng) ? 'Tap a section to jump to it.' : `Section headings from the BSB. ${eng ? '' : 'This Bible has none of its own here. '}Tap one to jump to it.`}</p>
+    {L.map((h, i) => { const z = L[i + 1] ? L[i + 1][0] - 1 : A?.length ?? 0, p = sectionPic(b, c, h[0]); return <button key={i} type="button" onClick={() => go(b, c, h[0])} className="-mx-2 flex min-h-[52px] w-[calc(100%+16px)] items-center gap-[14px] rounded-2xl px-2 py-[10px]"><span className="min-w-[64px] flex-none text-[.875rem] font-semibold text-primary">{`${c}:${h[0]}${z > h[0] ? `–${z}` : ''}`}</span><span lang={mine && !hand ? LANG[ver] ?? 'en' : 'en'} className="min-w-0 flex-1 font-serif text-[1.0625rem]">{h[1]}</span>{p && <span className="h-13 w-13 flex-none overflow-hidden rounded-xl bg-chip"><Img src={p} alt="" className="h-full w-full object-cover" /></span>}<Arrow /></button> })}
   </>
 }
 

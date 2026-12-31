@@ -23,9 +23,11 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, widgets, home and share, home, sheets, notes, notes files, notes links, add a link, templates, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
+        part: [reader, feel, fit, widgets, home and share, home, sheets, notes, notes files, notes links, add a link, templates, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
+          - { part: feel, run: python3 -u next/tests/feel.py }
+          - { part: fit, run: REPORT=1 python3 -u next/tests/fit.py }
           - { part: widgets, run: python3 -u next/tests/widgets.py }
           - { part: home and share, run: python3 -u next/tests/share.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
@@ -115,12 +117,19 @@ jobs:
       - if: env.ON == 'true'
         run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, things.py its own photos for notes, and menu.py compares pictures
-      - if: env.ON == 'true' && (matrix.part == 'books' || matrix.part == 'things' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu') || matrix.part == 'home' || matrix.part == 'sheets' || matrix.part == 'home and share' || matrix.part == 'study more')
+      - if: env.ON == 'true' && (matrix.part == 'books' || matrix.part == 'things' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu') || matrix.part == 'home' || matrix.part == 'feel' || matrix.part == 'fit' || matrix.part == 'sheets' || matrix.part == 'home and share' || matrix.part == 'study more')
         run: python3 -m pip install pillow reportlab python-docx
       - if: env.ON == 'true'
         run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # what doesn't fit, with pictures
+      - if: always() && env.ON == 'true' && matrix.part == 'fit'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fit-${{ matrix.engine }}
+          path: /tmp/fit
+          if-no-files-found: ignore
       # the notebook's pictures, to look at when a check fails
       - if: failure() && matrix.part == 'notebook'
         uses: actions/upload-artifact@v4

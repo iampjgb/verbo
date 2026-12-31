@@ -5,7 +5,7 @@ import { carry, refName, scan, type Prev, type Ref } from './refs'
 // Long text of the dictionaries and introductions, by the live app's rules (rdSplit, rdParas, pgSumParas, pgGlue).
 // Marks in the data: U+E000 words U+E001 reference U+E002 is a verse, U+E003 words U+E001 number U+E002 is another article. '# ' is a heading, '* ' a list item.
 export type Seg = { t: string; r?: Ref; a?: number; tag?: boolean }
-export type Para = { k: 'h2' | 'h3' | 'p' | 'li' | 'num'; n?: string; segs: Seg[] }
+export type Para = { k: 'h2' | 'h3' | 'p' | 'li' | 'num' | 'by'; n?: string; segs: Seg[] }
 
 function split(t: string): string[] {
   if (t.length <= 430 || (/^(#|\* )/.test(t) && t.length <= 600)) return [t]
@@ -45,6 +45,7 @@ function segs(t0: string): Seg[] {
 }
 export function paras(ps: string[]): Para[] {
   return ps.flatMap(p => {
+    if (p[0] === '\ue010') return [{ k: 'by', segs: [{ t: p.slice(1) }] } as Para] // who wrote the part that follows
     const h = /^(#{1,2}) ([\s\S]*)$/.exec(p)
     if (h) return [{ k: h[1].length === 1 ? 'h2' : 'h3', segs: segs(h[2]) } as Para]
     return split(p).map((t): Para => { let m; return (m = /^\* (\d+)\. ([\s\S]*)$/.exec(t)) ? { k: 'num', n: m[1], segs: segs(m[2]) } : (m = /^([*+]) ([\s\S]*)$/.exec(t)) ? { k: m[1] === '*' ? 'li' : 'p', segs: segs(m[2]) } : { k: 'p', segs: segs(t) } })
@@ -66,5 +67,5 @@ function line(s: Seg[], article?: (i: number) => void): ReactNode[] {
   return out
 }
 export function Rich({ ps, article }: { ps: Para[]; article?: (i: number) => void }) {
-  return <div className="art">{ps.map((p, i) => p.k === 'h2' ? <h2 key={i}>{line(p.segs, article)}</h2> : p.k === 'h3' ? <h3 key={i}>{line(p.segs, article)}</h3> : <p key={i} className={p.k === 'li' ? 'li' : undefined}>{p.n && <b className="mr-2 font-semibold">{p.n}</b>}{line(p.segs, article)}</p>)}</div>
+  return <div className="art">{ps.map((p, i) => p.k === 'by' ? <p key={i} className="by">{p.segs[0].t}</p> : p.k === 'h2' ? <h2 key={i}>{line(p.segs, article)}</h2> : p.k === 'h3' ? <h3 key={i}>{line(p.segs, article)}</h3> : <p key={i} className={p.k === 'li' ? 'li' : undefined}>{p.n && <b className="mr-2 font-semibold">{p.n}</b>}{line(p.segs, article)}</p>)}</div>
 }

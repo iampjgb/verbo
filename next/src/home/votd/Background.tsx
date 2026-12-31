@@ -1,5 +1,5 @@
 // The drawer "Background" of the verse of the day: your own pictures, scenes and colours (the live app's overlay 'votdbg')
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { put, useStore, type VotdPic } from '../../lib/store'
 import { Icon } from '../../ui/Icon'
 import { Sheet } from '../../ui/Sheet'
@@ -56,19 +56,15 @@ function Place({ pic, url, quote, refText }: { pic: VotdPic; url: string; quote:
 export function BackgroundSheet({ onClose, quote, refText }: { onClose: () => void; quote: string; refText: string }) {
   const v = useStore('votd'), bg = v.bg || 's:sea', pics = Array.isArray(v.pics) ? v.pics : [], tile = useTile(bg)
   const set = (b: string) => put('votd', { ...v, bg: b })
-  // the drawer lies over the message at the bottom of the page, so its Undo is here too, for as long as that message shows
-  const [undo, setUndo] = useState<(() => void) | null>(null)
-  useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 8000); return () => clearTimeout(t) }, [undo])
   return (
     <Sheet title="Background" onClose={onClose}>
       <div className="flex flex-col gap-[12px] pt-[4px]">
         <Label t="Your pictures" />
-        {undo && <p role="status" className="flex min-h-11 items-center justify-between gap-2.5 rounded-[14px] bg-chip pl-3.5 text-[.875rem]"><span>Picture removed</span><button type="button" className="min-h-11 px-3.5 font-semibold text-primary" onClick={() => { undo(); setUndo(null) }}>Undo</button></p>}
         {tile.pic && <>
           <Place pic={tile.pic} url={tile.url} quote={quote} refText={refText} />
           <div className="mt-[8px] mb-[12px] flex items-center justify-between gap-[10px] text-[.875rem]">
             <span className="text-muted">Drag the picture to place it</span>
-            <button type="button" className="inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-full border border-line bg-surface px-[18px] text-[.9375rem] font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.04)] active:opacity-70" onClick={() => { const u = removePic(tile.pic!.id); setUndo(() => u) }}>Remove</button>
+            <button type="button" className="inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-full border border-line bg-surface px-[18px] text-[.9375rem] font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.04)] active:opacity-70" onClick={() => removePic(tile.pic!.id)}>Remove</button>
           </div>
         </>}
         <div className="mb-[8px] grid grid-cols-4 gap-[10px]">

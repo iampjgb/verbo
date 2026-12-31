@@ -27,8 +27,10 @@ export default function InChapter() {
     if (p.length) out.push({ id: 'p', label: many(p.length, 'Person', 'People'), tone: 'blue', hue: 'var(--link)', ic: 'users', items: p })
     if (l.length) out.push({ id: 'l', label: many(l.length, 'Place', 'Places'), tone: 'teal', hue: 'var(--ent)', ic: 'map', items: l })
     if (TV && I) {
-      const n = new Map<number, number>(); for (const [k, ids] of Object.entries(TV)) if (k === String(c) || k.startsWith(c + ':')) for (const t of ids) n.set(t, (n.get(t) ?? 0) + 1)
-      const t = [...n].sort((x, y) => y[1] - x[1] || (I[x[0]][0] < I[y[0]][0] ? -1 : 1)).map(([t]) => ({ k: 't' + t, name: I[t][0], go: () => peek(tellNext({ kind: 'topic', id: String(t) }, { here: [b, c, 0] })) }))
+      // a topic opens the verses of this chapter it names, as in the live app (tpDr)
+      const n = new Map<number, number>(), vs = new Map<number, Set<number>>()
+      for (const [k, ids] of Object.entries(TV)) if (k === String(c) || k.startsWith(c + ':')) for (const t of ids) { n.set(t, (n.get(t) ?? 0) + 1); const v = +(k.split(':')[1] ?? 0); if (v) vs.set(t, (vs.get(t) ?? new Set()).add(v)) }
+      const t = [...n].sort((x, y) => y[1] - x[1] || (I[x[0]][0] < I[y[0]][0] ? -1 : 1)).map(([t]) => ({ k: 't' + t, name: I[t][0], go: () => peek(tellNext({ kind: 'topic', id: String(t) }, { only: [b, c, ...[...(vs.get(t) ?? [])].sort((x, y) => x - y)] })) }))
       if (t.length) out.push({ id: 't', label: many(t.length, 'Topic', 'Topics'), tone: 'rose', hue: 'var(--primary)', ic: 'word', items: t })
     }
     return out
