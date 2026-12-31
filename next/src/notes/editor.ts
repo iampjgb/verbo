@@ -207,6 +207,7 @@ export function start(host: HTMLElement, from: string, label: string, on: Act & 
     v.dom.querySelectorAll('span.ref,span.ent,span.amb,span.word,span.topic' + (plain ? ',span.nolk' : '')).forEach(e => { if (e.closest('.raw,.nc-card')) return; for (const r of e.getClientRects()) { const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom); if (dx <= 2 && dy <= 6 && dx + dy < d) { d = dx + dy; best = e } } })
     return best ? runAt(v.state.doc, v.posAtDOM(best, 0)) : null
   }
+  let stood = false // the cursor has been in the note
   let down: { x: number; y: number; t: number } | null = null, hold = 0, held = 0
   const drop = () => { clearTimeout(hold); hold = 0 }
   // pasted text gets its shape as it lands; "Keep plain" puts it back as it was copied
@@ -233,6 +234,7 @@ export function start(host: HTMLElement, from: string, label: string, on: Act & 
 clipboardSerializer: clip,
     handlePaste: (v, e) => { const mine = whole && copied; whole = false; if (!mine) return paste(v, e.clipboardData); v.dispatch(v.state.tr.replaceSelection(mine).scrollIntoView().setMeta('paste', true).setMeta(LINK, 'made')); return true },
     handleDOMEvents: {
+      focus: () => { stood = true; return false },
       mousedown: (v, e) => { const li = (e.target as Element).closest?.('ul.chk > li'); if (li && e.clientX - li.getBoundingClientRect().left < 32) { e.preventDefault(); flip(v, li); return true } if (e.button === 0 && linkAt(v, e.clientX, e.clientY)) { e.preventDefault(); return true } return false },
       // a finger: the menu opens when it goes up, and the keyboard stays as it was. Held for half a second: the other menu
       touchstart: (_v, e) => { const p = e.touches[0]; down = e.touches.length === 1 ? { x: p.clientX, y: p.clientY, t: Date.now() } : null; return false },
@@ -257,6 +259,11 @@ clipboardSerializer: clip,
     // other contents, such as another template, as one step that Undo takes back. m: the name of the template
     links: (all = true) => names.link(v, all),
     put(h: string, m: string) { const d = read(h), tr = v.state.tr.replaceWith(0, v.state.doc.content.size, d.content).setDocAttribute('m', m); v.dispatch(tr.setSelection(Selection.atStart(tr.doc)).setMeta(LINK, 'off')); names.link(v, true) },
+    // a link put in where the cursor is (Add a link), with a space after it; its card comes into view
+    link(h: string) {
+      const S = read(`<p>${h}\u00a0</p>`).firstChild!.content; if (!stood) v.dispatch(v.state.tr.setSelection(Selection.atEnd(v.state.doc)))
+      let tr = v.state.tr.replaceSelection(new Slice(S, 0, 0)); if (tr.selection.empty && tr.selection.$from.marks().length) tr = tr.setStoredMarks([]); v.dispatch(tr.setMeta(LINK, 'made')); v.focus()
+    },
     // a drawing drawn again (h) or taken out (null), found by its file; one step that Undo takes back
     swap(key: string | Element, h: string | null) { let at = -1, size = 0; v.state.doc.descendants((n, p) => { if (at < 0 && n.type === N.raw && (typeof key === 'string' ? n.attrs.h.includes(`data-file="${key}"`) : !!(v.nodeDOM(p) as Element | null)?.contains(key))) { at = p; size = n.nodeSize } return at < 0 }); if (at < 0) return false; const tr = h === null ? v.state.tr.delete(at, at + size) : v.state.tr.replaceWith(at, at + size, N.raw.create({ h })); if (!tr.doc.childCount) tr.insert(0, N.para.create()); v.dispatch(tr); return true },
     // the locked parts (photos, drawings, handwriting) and where they are; one changed in its place, as one step that Undo takes back (Words for handwriting)

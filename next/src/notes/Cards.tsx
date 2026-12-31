@@ -11,6 +11,10 @@ import { retryEnts, useEnts, zRef, type Ent, type Ents } from '../study/data'
 import { topicFile, type Index, type Sub } from '../study/topics'
 import { entryOf, letters, num, useCount, type Lex } from '../study/words'
 import { Sheet } from '../ui/Sheet'
+import { mapOf, thumb, useAtlas } from '../maps/atlas'
+import { V3 } from '../lib/data'
+import { isDev, useNotes } from './db'
+import { around, secName, useTome } from './shelf'
 import type { Card, Run } from './auto'
 import { topics } from './auto'
 import lists from './lists.json'
@@ -22,6 +26,7 @@ const G = {
   down: 'm6 9 6 6 6-6', book: 'M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 0-2 1.5zM20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 1 2 1.5z', user: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',
   map: 'M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20', pin: 'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM14.200 10a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0z', word: 'M5 6h14M5 11h9M5 16h12M5 20h6',
   mark: 'M7 4h10v16l-5-4-5 4z', study: 'M4 5h5.500a2 2 0 0 1 2 2v10.500M11.500 17.500V7a2 2 0 0 1 2-2H19v7M4 5v12.500h7.500M20 16.500a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19.200 18.700l2.300 2.300', close: 'M18 6 6 18M6 6l12 12',
+  file: 'M6 3h8l5 5v13H6zM14 3v5h5',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
 }
 const Pic = ({ n, size = 18, className = '' }: { n: keyof typeof G; size?: number; className?: string }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`flex-none ${className}`}><path d={G[n]} /></svg>
@@ -72,14 +77,14 @@ export function LinkMenu({ name, rows, near, writing, close }: { name: string; r
 }
 
 // ---------- the cards
-type On = { hide: () => void; ver: (v: string) => void; blur: () => void }
+type On = { hide: () => void; ver: (v: string) => void; blur: () => void; chip: () => void }
 const Chips = ({ l, on }: { l: { t: string; to: At }[]; on: On }) => l.length ? <div className="mt-[8px] flex flex-wrap gap-[6px]">{l.map((x, i) => <button key={i} type="button" onClick={() => { on.blur(); peek(x.to) }} className="relative min-h-[32px] rounded-[16px] border border-line bg-surface px-[12px] text-[.84375rem] text-ref after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-['']">{x.t}</button>)}</div> : null
 function Shell({ r, k, ic, title, kind, extra, foot, on, children }: { r: Run; k: string; ic: keyof typeof G; title: ReactNode; kind?: string; extra?: ReactNode; foot?: ReactNode; on: On; children?: ReactNode }) {
   const to = drawerOf(r)
   return <div className="ncc" style={{ ['--k' as string]: k }}>
     <div className="flex min-h-[34px] items-center gap-[8px]"><Pic n={ic} className="text-[var(--k)]" />{title}{kind && <span className="text-[.84375rem] text-muted">· {kind}</span>}<span className="flex-1" />{extra}<button type="button" aria-label="Hide this card" onClick={on.hide} className="relative grid h-[36px] w-[36px] flex-none place-items-center rounded-[18px] bg-[color-mix(in_srgb,var(--k)_12%,var(--surface))] text-ink2 after:absolute after:-inset-[4px] after:content-['']"><Pic n="down" size={16} className="rotate-180" /></button></div>
     {children}
-    {foot !== undefined && <div className="mt-[6px] flex items-center gap-[8px] text-[.8125rem] text-muted"><span className="min-w-0 flex-1">{foot}</span>{to && <button type="button" onClick={() => { on.blur(); peek(to) }} className="relative min-h-[36px] px-[2px] text-[.875rem] font-semibold whitespace-nowrap text-primary after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-['']">Open in drawer</button>}</div>}
+    {foot !== undefined && <div className="mt-[6px] flex items-center gap-[8px] text-[.8125rem] text-muted"><span className="min-w-0 flex-1">{foot}</span>{(to || r.chip) && <button type="button" onClick={() => { on.blur(); if (to) peek(to); else on.chip() }} className="relative min-h-[36px] px-[2px] text-[.875rem] font-semibold whitespace-nowrap text-primary after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-['']">Open in drawer</button>}</div>}
   </div>
 }
 const T = ({ children }: { children: ReactNode }) => <b className="text-[.96875rem] font-semibold">{children}</b>
@@ -143,8 +148,25 @@ function TopicCard({ r, on }: { r: Run; on: On }) {
   const refs = F?.[String(t)]?.flatMap(s => s[1] ?? []).slice(0, 4) ?? []
   return <Shell r={r} k="var(--primary)" ic="mark" title={<T>{x[0]}</T>} kind="Nave’s topic" on={on} foot={F && `${x[1] > 1 ? `${x[1]} parts · ` : ''}${x[2]} ${x[2] === 1 ? 'reference' : 'references'}`}>{F ? <Chips l={refs.map(q => ({ t: zRef(q, verOf(r)), to: (q[2] ? { kind: 'verse', b: q[0], c: q[1], v: q[2], ...(q[3] > q[2] ? { z: q[3] } : {}) } : { kind: 'study', b: q[0], c: q[1] }) as At }))} on={on} /> : <Wait>Getting the verses…</Wait>}</Shell>
 }
+// ---------- chips: a map or journey, a paragraph of a book, another note
+const short = (t: string, n: number) => t.length > n ? shorten(t, n - 2) : t
+function MapCard({ r, on }: { r: Run; on: On }) {
+  const A = useAtlas(), m = mapOf(A, r.mark.attrs.a['data-id'] ?? '')
+  if (!m) return <Shell r={r} k="#3A7CA5" ic="map" title={<T>{r.name}</T>} kind="Map" on={on}><Wait>{A ? 'This map is not in Maps and journeys.' : 'Getting the map…'}</Wait></Shell>
+  return <Shell r={r} k="#3A7CA5" ic="map" title={<T>{m.t}</T>} kind="Map" on={on} foot={m.r + (m.nonum ? '' : ` · ${m.stops.length} stops`)}><img src={`${V3}data/${thumb(m.jid ?? m.id)}`} alt="" decoding="async" className="pic mt-[6px] block h-[150px] w-full rounded-[10px] object-cover" /></Shell>
+}
+function BookCard({ r, on }: { r: Run; on: On }) {
+  const a = r.mark.attrs.a, sec = +(a['data-sec'] ?? 0), q = a['data-q'] ?? '', pg = a['data-pg'] ?? '', w = useTome(a['data-w'])
+  const t = w ? around(w, sec, q)?.cur ?? q : q + '…'
+  return <Shell r={r} k="#9A6B38" ic="book" title={<T>{w?.title ?? r.name.split(' · ')[0]}</T>} kind={pg ? `p. ${pg}` : ''} on={on} foot={w ? [w.author, secName(w, sec)].filter(Boolean).join(' · ') : undefined}><p className="mt-[4px] font-serif text-[1.03125rem] leading-[1.6]">{w ? short(t, 260) : t}</p></Shell>
+}
+function NoteCard({ r, on }: { r: Run; on: On }) {
+  const n = useNotes().rows?.find(x => x.id === r.mark.attrs.a['data-id'] && !x.gone)?.n, b = (n?.body ?? '').replace(/\s+/g, ' ').trim()
+  if (!n) return <Shell r={r} k="#2F8A5B" ic="file" title={<T>{r.name}</T>} kind="Note" on={on}><Wait>This note is not on this phone any more.</Wait></Shell>
+  return <Shell r={r} k="#2F8A5B" ic="file" title={<T>{n.title || 'Untitled note'}</T>} kind={isDev(n) ? 'Devotion' : 'Note'} on={on} foot={n.ref && n.ref !== 'No passage' ? n.ref : ''}>{b && <Said>{short(b, 220)}</Said>}</Shell>
+}
 export function Cards({ list, on }: { list: Card[]; on: (r: Run) => On }) {
-  return <>{list.map(({ key, run: r, host }) => createPortal(<div role="group" aria-label={r.kind === 'ref' ? r.mark.attrs.a['data-r'] || r.text : r.name}>{r.kind === 'ref' ? <VerseCard r={r} on={on(r)} /> : r.kind === 'ent' ? <NameCard r={r} on={on(r)} /> : r.kind === 'word' ? <WordCard r={r} on={on(r)} /> : <TopicCard r={r} on={on(r)} />}</div>, host, key))}</>
+  return <>{list.map(({ key, run: r, host }) => createPortal(<div role="group" aria-label={r.kind === 'ref' ? r.mark.attrs.a['data-r'] || r.text : r.name}>{r.kind === 'ref' ? <VerseCard r={r} on={on(r)} /> : r.kind === 'ent' ? <NameCard r={r} on={on(r)} /> : r.kind === 'word' ? <WordCard r={r} on={on(r)} /> : r.kind === 'map' ? <MapCard r={r} on={on(r)} /> : r.kind === 'book' ? <BookCard r={r} on={on(r)} /> : r.kind === 'note' ? <NoteCard r={r} on={on(r)} /> : <TopicCard r={r} on={on(r)} />}</div>, host, key))}</>
 }
 
 // ---------- Which John? The likely one first: whom the passages of the note name, and who wrote those books

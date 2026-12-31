@@ -14,9 +14,9 @@ import { peek, type At } from '../lib/nav'
 import { small, useStore } from '../lib/store'
 import { Icon, type IconName } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
-import { soon, toast } from '../ui/toast'
+import { toast } from '../ui/toast'
 import { allRows, bin, blank, draft, file, finish, folders as setFolders, fresh, hold, isDev, kill, move, save, useLib, useNotes, type Note } from './db'
-import { ables, AUTO, cardsOf, free, openOnes, plain, runs, setTo, type Card, type Run, type Said } from './auto'
+import { ables, AUTO, cardsOf, chips, every, free, openOnes, plain, runs, setTo, type Card, type Run, type Said } from './auto'
 import { Cards, drawerOf, LinkMenu, rowsFor, Which } from './Cards'
 import { trKey } from '../search/text'
 import { loadEnts, useEnts, type Ents } from '../study/data'
@@ -24,6 +24,7 @@ import { AddSheet, RecordSheet, Recorder } from './Add'
 import { AaPanel, EmojiPanel, Gl, lastPage, NoteBar, pageCls, pageOfNote, PagePanel, still, type Glyph, type Page, type Panel } from './tools'
 import { markdown } from './md'
 import { TidySheet } from './Tidy'
+import { ChipSheet } from './Chips'
 import { SpellSheet, type Fixed } from './Spell'
 import { tidy } from './tidy'
 import { figure, insertFigure, list, mark, paint, quote, rule, start, style, type Now } from './editor'
@@ -44,6 +45,7 @@ import { hasInk, WordsSheet, type Piece } from './Words'
 
 type Ed = ReturnType<typeof start>
 const Drawing = lazy(() => import('../ink/Drawing'))
+const LinkSheet = lazy(() => import('./Link').then(m => ({ default: m.LinkSheet })))
 inkStyles() // the colors of handwriting and drawings, in every look
 const newId = () => 'nf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, '0')
 // a drawing as the live app writes it into the note (nedDrawSave)
@@ -88,7 +90,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const [nb, setNb] = useState(isOn), nbk = nb && fits, [, resized] = useState(0), [bp, setBp] = useState(() => pageOf(note.id)), bpR = useRef(bp)
   const [menu, setMenu] = useState<'' | 'more' | 'pages' | 'cover' | 'tplm'>(''), [fo, setFo] = useState(() => innerWidth < 500), [words, setWords] = useState<Piece[] | null>(null)
   // links that appear by themselves (auto.ts): their cards under the lines, the menu at a word, and Which John?
-  const { E } = useEnts(), EN = useRef<Ents | null>(null), [cards, setCards] = useState<Card[]>([]), [count, setCount] = useState([0, 0]), [lm, setLm] = useState<{ r: Run; held: boolean; writing: boolean } | null>(null), [which, setWhich] = useState<Run | null>(null)
+  const { E } = useEnts(), EN = useRef<Ents | null>(null), [cards, setCards] = useState<Card[]>([]), [count, setCount] = useState([0, 0]), [lm, setLm] = useState<{ r: Run; held: boolean; writing: boolean } | null>(null), [which, setWhich] = useState<Run | null>(null), [chip, setChip] = useState<Run | null>(null), [linking, setLinking] = useState(false)
   EN.current = E
   const quiet = useRef(false), quietly = useCallback((f: () => void) => { quiet.current = true; try { f() } finally { quiet.current = false } }, []) // links made in a note that was only opened are saved with the next change
   const said = (): Said => ({ picks: (cur.current.entPick ?? {}) as Said['picks'], no: (cur.current.ncNo ?? {}) as Said['no'] })
@@ -119,12 +121,11 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       if (!isDev(n0) && (!title.current.trim() || title.current.trim() === m0)) { title.current = m1 === 'Blank' ? '' : m1; if (ttl.current) ttl.current.value = title.current } // the template's name is the title, until there is another one
       draw(k => k + 1)
     }, pasted: plain => toast('Pasted and tidied', { label: 'Keep plain', go: () => { if (!plain()) toast('You changed the note since. Use Undo instead.') } }), gone: (what, back) => { void keep(); toast(what, { label: 'Undo', go: () => { back(); void keep() } }) }, tap: t => {
-      const d = t.dataset, c = t.classList, id = d.id ?? ''
+      const d = t.dataset, c = t.classList
       if (c.contains('ndt')) return setSheet('date')
       if (c.contains('natt-file')) return void show(t.closest<HTMLElement>('figure')!)
       if (c.contains('ndraw')) return c.contains('nink') ? startInk(d.file ?? null, t) : void openDraw(t)
-      if (c.contains('blink') && d.kind === 'note') { if (allRows().some(x => x.id === id && !x.gone)) return void keep().then(ok => { if (ok) open(id) }); return toast((SWITCHED ? 'This note isn’t here.' : 'This note isn’t in the trial.')) }
-      soon(d.kind === 'map' ? 'Opening a map from a note' : c.contains('blink') ? 'Opening a book from a note' : 'This link')
+      if (c.contains('blink')) { const v = ed.current!.view, r = chips(v.state.doc).find(x => v.nodeDOM(x.from)?.contains(t)); (document.activeElement as HTMLElement | null)?.blur?.(); if (r) setChip(r) }
     }, E: () => EN.current, said, link: (r, held) => { const v = ed.current!.view; v.dispatch(v.state.tr.setMeta(AUTO, { tap: r.from })); setLm({ r, held, writing: v.hasFocus() }) },
     cards: () => queueMicrotask(() => { const v = ed.current?.view; if (!v || v.isDestroyed) return; setCards(cardsOf(v)); setCount([ables(v.state.doc).length, openOnes(v.state.doc).length]) }) })
     ed.current = e; setLock(locked(e.view.state.doc)); if (EN.current) quietly(() => e.links()); else void loadEnts()
@@ -201,6 +202,8 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     }
     if (l.length && !(await keep())) toast('There isn’t enough space on this device, so this note isn’t saved yet. Remove the photo or file, or free some space.') // now, not after the usual pause: the photo and the note go in together
   }
+  // Add a link: where the cursor was, or at the end of a note where it never stood; then a space, and the card open
+  const insertLink = (h: string) => { flushSync(() => setLinking(false)); ed.current?.link(h) }
   // a voice note: it goes in where the cursor is. Closing the note keeps what was said so far
   const [rec, setRec] = useState<Recorder | null>(null), recNow = useRef<Recorder | null>(null)
   const record = async () => { setSheet(null); if (recNow.current) return; const r = await Recorder.start(); if (!r) return; if (!ed.current) { void r.end(false); return toast('The voice note stopped because the note closed.') } recNow.current = r; setRec(r) }
@@ -214,7 +217,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const run = (c: Command) => ed.current?.run(c)
   const B = ({ n, ic, t, on, go: g, off }: { n: string; ic?: IconName; t?: React.ReactNode; on?: boolean; go: () => void; off?: boolean }) => <button type="button" aria-label={n} aria-pressed={on} disabled={off} onMouseDown={e => e.preventDefault()} onClick={g} className={`icb disabled:opacity-35 ${on ? 'bg-chip' : ''}`}>{ic ? <Icon n={ic} /> : t}</button>
   // the menu at a link, and what its rows do
-  const vw = () => ed.current!.view, now = (r: Run) => runs(vw().state.doc).find(x => x.from === r.from && x.kind === r.kind && x.text === r.text) ?? null
+  const vw = () => ed.current!.view, now = (r: Run) => every(vw().state.doc).find(x => x.from === r.from && x.kind === r.kind && x.text === r.text) ?? null
   const shutMenu = useCallback(() => { setLm(null); const v = ed.current?.view; if (v && !v.isDestroyed) v.dispatch(v.state.tr.setMeta(AUTO, { tap: null })) }, [])
   const blurNote = () => (document.activeElement as HTMLElement | null)?.blur?.()
   const setCard = (r: Run, a: Record<string, string | null>) => { const x = now(r); if (x) setTo(vw(), [x], a) }
@@ -435,7 +438,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       {inking && <Bar undo={() => hand.current?.undo(-1)} redo={() => hand.current?.undo(1)} can={hand.current?.can() ?? [false, false]} done={stopInk} hand={nbk} dk={g ? dockOf(two, lh) : undefined} setDk={nbk ? e => { setDock(e); resized(k => k + 1) } : undefined} />}
       {drawing && <Suspense fallback={null}><Drawing strokes={drawing.strokes} onCancel={() => setDrawing(null)} onDone={drawDone} /></Suspense>}
       {!nbk && !inking && <>
-        <NoteBar st={st} col={col} wide={wide} dev={dev} panel={panel} set={showPanel} run={run} undo={() => run(ed.current!.undo)} redo={() => run(ed.current!.redo)} add={() => setSheet('add')} tidy={tidyUp} ink={() => wide ? startInk(null) : void openDraw(document.createElement('figure'))} done={!col && (typing || panel === 'aa') ? hideKb : undefined} />
+        <NoteBar st={st} col={col} wide={wide} dev={dev} panel={panel} set={showPanel} link={() => { setPanel(''); blurNote(); setLinking(true) }} run={run} undo={() => run(ed.current!.undo)} redo={() => run(ed.current!.redo)} add={() => setSheet('add')} tidy={tidyUp} ink={() => wide ? startInk(null) : void openDraw(document.createElement('figure'))} done={!col && (typing || panel === 'aa') ? hideKb : undefined} />
         {panel === 'aa' && st && <AaPanel st={st} col={col} phone={!wide} pg={pg} run={run} spacing={() => showPanel('pg')} />}
         {panel === 'pg' && <PagePanel col={col} pg={pg} set={setPg} inked={!!D && /\bnink\b(?![^"]*nink-s)/.test(ed.current?.html() ?? '')} />}
         {panel === 'emo' && <EmojiPanel col={col} pick={typed} close={() => showPanel('')} />}
@@ -481,7 +484,9 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
         <h3 className="mx-[4px] mt-[14px] mb-[6px] text-[.875rem] font-semibold text-muted">Paper</h3>
         <div role="group" aria-label="Paper" className="grid grid-cols-3 gap-[6px]">{PAPERS.map(([k, t]) => <button key={k} type="button" aria-pressed={paper === k} onClick={() => setPaper(k)} className="flex min-h-[44px] flex-col items-center gap-[8px] rounded-[16px] px-[2px] pt-[10px] pb-[8px] text-center text-[.84375rem] leading-[1.25] font-semibold aria-pressed:bg-tint aria-pressed:shadow-[inset_0_0_0_2.5px_var(--primary)]"><i aria-hidden="true" dangerouslySetInnerHTML={{ __html: pic(k, true, dk) }} />{t}</button>)}</div>
       </div>}
-      {!inking && <Cards list={cards} on={r => ({ hide: () => setCard(r, { 'data-open': null }), ver: v => setCard(r, { 'data-ver': v }), blur: blurNote })} />}
+      {!inking && <Cards list={cards} on={r => ({ hide: () => setCard(r, { 'data-open': null }), ver: v => setCard(r, { 'data-ver': v }), blur: blurNote, chip: () => { blurNote(); setChip(r) } })} />}
+      {chip && <ChipSheet r={chip} close={() => setChip(null)} unlink={() => { const x = now(chip); setChip(null); if (!x) return; const v = vw(); v.dispatch(v.state.tr.replaceWith(x.from, x.to, v.state.schema.text(x.kind === 'book' ? x.text.replace(/\s*·\s*p\.\s*\d+$/, '') : x.text))) }} leave={go => { setChip(null); void keep().then(ok => { if (ok) go(); else toast('Not saved. Your words are still here. Try again.') }) }} note={n => { setChip(null); goNote(n) }} />}
+      {linking && <Suspense fallback={null}><LinkSheet note={cur.current.id} work={(cur.current.work as { id?: string } | undefined)?.id} put={insertLink} onClose={() => { setLinking(false); ed.current?.view.focus() }} /></Suspense>}
       {lm && <LinkMenu name={lm.r.kind === 'ref' ? lm.r.text : lm.r.name} rows={rowsFor(lm.r, lm.held, E, acts(lm.r))} writing={lm.writing} close={shutMenu} near={() => page.current?.querySelector('.nctap')?.getBoundingClientRect() ?? null} />}
       {which && <Which name={which.name} now={which.mark.attrs.a['data-id'] ?? ''} near={passages()} choose={chosen} open={f => { setWhich(null); peek({ kind: f.kind, id: f.id }) }} onClose={() => setWhich(null)} />}
       {words && <WordsSheet list={words} set={(at, h) => ed.current?.setRaw(at, h)} onClose={() => setWords(null)} />}
