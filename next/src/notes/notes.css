@@ -5,6 +5,9 @@
 .ned .raw .natt-file small { display: block; color: var(--muted); font-size: .8125rem }
 .ned .raw figure .natt-file svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 .ned .raw .ndraw-empty { min-height: 120px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .9375rem }
+.ned .raw .natt-ok { position: absolute; left: 10px; top: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 8px; border-radius: 999px; font-weight: 600; font-size: .8125rem; line-height: normal; background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--ok); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); pointer-events: none; user-select: none }
+.ned .raw figure .natt-ok svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.ned .raw figure[data-kind=aud] .natt-ok { position: static; margin: 10px 0 0 12px }
 .ned .raw .miss { padding-right: 52px }
 .ned span.amb { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer } .ned .ndt { cursor: pointer }
 .tplv { min-height: 0; pointer-events: none }

@@ -149,7 +149,8 @@ class Raw implements NodeView {
     const b = await file(f.dataset.file!).catch(() => undefined), m = f.querySelector<HTMLImageElement | HTMLMediaElement>('img,video,audio'); if (this.done) return
     f.querySelector('.natt-file svg')?.replaceChildren(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'path'))); f.querySelector('.natt-file svg')?.setAttribute('viewBox', '0 0 24 24'); f.querySelector('.natt-file path')?.setAttribute('d', 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6')
     if (!(b instanceof Blob)) { const p = document.createElement('p'); p.className = 'miss'; p.textContent = 'This file isn’t on this device.'; m?.remove(); f.append(p); return }
-    if (m) { const u = URL.createObjectURL(b); this.urls.push(u); m.src = u; if (m instanceof HTMLImageElement) m.alt ||= 'Photo in this note'; else m.controls = true }
+    if (m) { const u = URL.createObjectURL(b); this.urls.push(u); m.src = u; if (m instanceof HTMLImageElement) m.alt ||= 'Photo in this note'; else m.controls = true
+      const k = document.createElement('span'); k.className = 'natt-ok'; k.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Saved on this phone'; f.append(k) } // shown only, never part of the note
   }
   stopEvent(e: Event) { return !!(e.target as Element).closest?.('audio,video,button,.natt-file') }
   ignoreMutation() { return true }
