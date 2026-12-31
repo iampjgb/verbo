@@ -140,9 +140,10 @@ export function Margins({ groups, q, f, setF }: { groups: Group[]; q: string; f:
       const o = x.mb, p = o.top ?? { i: 0, y: 0 }, ds = ago(x.date), head = !!x.more, n = x.more?.length ?? 0, op = open === x.gk, vs = verses(o), kd = kinds(o.k)
       return <div key={x.id} className="contents">
         <div className={head ? '' : 'ml-[24px]'}>
-          <button type="button" data-mb={x.id} aria-label={[x.title, vs, kd, name(o.key), ds].filter(Boolean).join('. ')} onClick={() => push(where(o.key, p))}
+          <button type="button" data-mb={x.id} onClick={() => push(where(o.key, p))}
             className={`flex w-full cursor-pointer items-center gap-[14px] rounded-[20px] p-[12px] text-left text-ink ${head ? 'bg-surface shadow-1' : 'bg-chip'}`}>
-            <span className="block h-[92px] w-[124px] flex-none overflow-hidden rounded-[12px] bg-chip ring-1 ring-line"><Picture key={o.key + o.at} k={o.key} at={{ i: p.i, a: Math.max(-24, p.y - 60) }} /></span>
+            <span className="sr-only">{[x.title, vs, kd, name(o.key), ds].filter(Boolean).join('. ')}</span>
+            <span aria-hidden="true" className="block h-[92px] w-[124px] flex-none overflow-hidden rounded-[12px] bg-chip ring-1 ring-line"><Picture key={o.key + o.at} k={o.key} at={{ i: p.i, a: Math.max(-24, p.y - 60) }} /></span>
             <span aria-hidden="true" data-words className="flex min-w-0 flex-col gap-[2px] text-[.875rem] leading-[1.4] text-ink2">
               <b className="font-serif text-[1.09375rem] leading-[1.25] font-semibold [overflow-wrap:anywhere] text-ink">{x.title}</b>
               {vs && <span>{vs}</span>}<span>{kd}</span><small className="mt-[2px] text-[.8125rem] text-muted">{[name(o.key), ds].filter(Boolean).join(', ')}</small>

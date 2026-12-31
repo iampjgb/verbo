@@ -29,7 +29,8 @@ export function PinHost() {
 export function MarginRow({ id, title, vs, kd, at, open }: { id: string; title: string; vs: string; kd: string; at: number; open: () => void }) {
   const text = [vs, kd].filter(Boolean).join(' \u00B7 ')
   return (
-    <button type="button" data-mb={id} aria-label={`${title}, margin, ${vs}, ${kd}`} onClick={open} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5">
+    <button type="button" data-mb={id} onClick={open} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5">
+      <span className="sr-only">{`${title}, margin, ${vs}, ${kd}`}</span>
       <span aria-hidden="true" className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z" /><path d="M14 7l3 3" /></svg></span>
       <span aria-hidden="true" className="min-w-0 flex-1 text-left"><span className="block truncate text-[.9375rem] font-semibold">{title}</span><span className="block truncate text-[.8125rem] text-muted">{text || 'Margin'}</span></span>
       <span aria-hidden="true" className="flex-none text-[.8125rem] text-muted">{at ? new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</span>

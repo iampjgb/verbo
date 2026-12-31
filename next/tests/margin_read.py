@@ -102,10 +102,10 @@ with sync_playwright() as pw:
     # --- the Journal: All, and Margins, in the live app's words
     c, g = trial(b, hash='#journal', rec=rec)
     row = g.locator(f'button[data-mb="{K}"]'); row.wait_for(timeout=20000)
-    assert row.get_attribute('aria-label') == allM[0], (row.get_attribute('aria-label'), allM[0])
+    assert g.get_by_role('button', name=allM[0], exact=True).count() == 1, (row.inner_text(), allM[0]) # its name for a screen reader, in the live app's words
     g.get_by_role('group', name='Show').get_by_role('button', name='Margins').click()
     card = g.locator(f'button[data-mb="{K}"]'); card.wait_for(timeout=20000)
-    assert card.get_attribute('aria-label') == mg[0]['a'], (card.get_attribute('aria-label'), mg[0]['a'])
+    assert g.get_by_role('button', name=mg[0]['a'], exact=True).count() == 1, (card.inner_text(), mg[0]['a'])
     t = card.locator('[data-words]').inner_text().split('\n'); assert t == [x for x in (mg[0]['t'], mg[0]['v'], mg[0]['k'], mg[0]['m']) if x], (t, mg[0])
     g.wait_for_function("() => document.querySelectorAll('[data-mb] svg g path').length > 0", timeout=10000) # its picture
     assert g.get_by_role('button', name='Write in margin').count() == 1
