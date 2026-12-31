@@ -11,6 +11,7 @@ export const G = {
   chk: 'M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM8.500 12l2.500 2.500 4.500-5', plus: 'M12 5v14M5 12h14', pen: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   undo: 'M9 14 4 9l5-5M4 9h10.500a5.500 5.500 0 0 1 0 11H11', redo: 'm15 14 5-5-5-5M20 9H9.500a5.500 5.500 0 0 0 0 11H13',
   space: 'M11 6h9M11 12h9M11 18h9M5 5v14M2.800 7.200 5 5l2.200 2.200M2.800 16.800 5 19l2.200-2.200', emo: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 14.500a5 5 0 0 0 8 0M9 9.200v.6M15 9.200v.6',
+  tidy: 'M4 6h9M4 11h6M4 16h5M4 21h9M17 6l1.300 3.200 3.200 1.300-3.200 1.300L17 15l-1.300-3.200-3.200-1.300 3.200-1.300z',
   b: 'M7 5h6a3.500 3.500 0 0 1 0 7H7zM7 12h7a3.500 3.500 0 0 1 0 7H7z', i: 'M14 5h-4M14 19h-4M13 5l-2 14', u: 'M7 4v7a5 5 0 0 0 10 0V4M5 20h14', s: 'M4 12h16M16 7a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 1',
   q: 'M5 6v12M10 8h10M10 12h10M10 16h7', hr: 'M4 12h16M8 6h8M8 18h8', ul: 'M9 6h11M9 12h11M9 18h11', ol: 'M10 6h10M10 12h10M10 18h10M4 5h1.500v4M4 9h3M4 15h2.500a1 1 0 0 1 0 2L4 19h3',
   out: 'M11 6h9M11 12h9M11 18h9M7 9l-3 3 3 3', in: 'M11 6h9M11 12h9M11 18h9M4 9l3 3-3 3', al: 'M4 6h16M4 10h10M4 14h16M4 18h10', ac: 'M4 6h16M7 10h10M4 14h16M7 18h10', ar: 'M4 6h16M10 10h10M4 14h16M10 18h10',
@@ -30,8 +31,8 @@ export const lastPage = (): Page | null => { try { const g = pageOfNote(JSON.par
 export const pageCls = (pg: unknown) => { const g = pageOfNote(pg); return `${pg && (g.l !== 1.6 || g.p !== 'p') ? 'npg-on ' : ''}${g.p !== 'p' ? 'npg-' + g.p : ''}` }
 
 export type Panel = '' | 'aa' | 'pg' | 'emo'
-type Bar = { st: Now | null; col: boolean; wide: boolean; dev: boolean; panel: Panel; set: (p: Panel) => void; run: (c: Command) => void; undo: () => void; redo: () => void; add: () => void; ink: () => void; done?: () => void }
-export function NoteBar({ st, col, wide, dev, panel, set, run, undo, redo, add, ink, done }: Bar) {
+type Bar = { st: Now | null; col: boolean; wide: boolean; dev: boolean; panel: Panel; set: (p: Panel) => void; run: (c: Command) => void; undo: () => void; redo: () => void; add: () => void; ink: () => void; tidy: () => void; done?: () => void }
+export function NoteBar({ st, col, wide, dev, panel, set, run, undo, redo, add, ink, tidy, done }: Bar) {
   const cls = col ? 'flex min-h-[62px] w-full flex-none flex-col items-center justify-center gap-[4px] rounded-[14px] text-ink aria-pressed:bg-chip' : 'flex h-[44px] min-w-0 flex-[0_1_44px] items-center justify-center rounded-[22px] text-ink2 aria-pressed:bg-tint aria-pressed:text-primary disabled:opacity-35'
   const B = ({ n, t, on, go, off, children }: { n: string; t: string; on?: boolean; go: () => void; off?: boolean; children: ReactNode }) => <button type="button" aria-label={n} aria-pressed={on} disabled={off} onMouseDown={still} onClick={go} className={cls}>{children}{col && <small className="text-[max(11px,.75rem)] leading-[1.2] font-medium">{t}</small>}</button>
   return (
@@ -42,6 +43,7 @@ export function NoteBar({ st, col, wide, dev, panel, set, run, undo, redo, add, 
       <B n="Add photo, video, voice note or file" t="Add" go={add}><Gl n="plus" /></B>
       <B n={wide ? 'Write by hand on the page' : 'Draw or write by hand'} t={wide ? 'Write' : 'Draw'} go={ink}><Gl n="pen" /></B>
       {wide && <B n="Emoji" t="Emoji" on={panel === 'emo'} go={() => set(panel === 'emo' ? '' : 'emo')}><Gl n="emo" /></B>}
+      <button type="button" aria-label="Tidy this note" onMouseDown={still} onClick={tidy} className={cls.replace(/text-ink2?\b/, 'text-primary')}><Gl n="tidy" />{col && <small className="text-[max(11px,.75rem)] leading-[1.2] font-medium">Tidy</small>}</button>
       {!col && <span className="flex-1" />}
       {!col && dev && <B n="Undo" t="" off={!st?.undo} go={undo}><Gl n="undo" /></B>}
       {!col && <B n="Redo" t="" off={!st?.redo} go={redo}><Gl n="redo" /></B>}
