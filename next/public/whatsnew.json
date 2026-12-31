@@ -2,7 +2,7 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "trial-15-home-library",
+   "v": "trial-17-home-library",
    "date": "2026-12-31",
    "title": "Home, Library and Go to passage as in Verbo",
    "items": [
@@ -12,12 +12,12 @@
     "Tap the verse of the day to see it with the verses around it. Your place in the Bible stays where it was",
     "Go to passage has the two testaments, ten groups of books, the number of chapters, and each book's Hebrew or Greek title, which you can hear",
     "Reading options has brightness. Text and display can change the theme by itself and dim the screen at night",
-    "The Library has My study, picture tiles, marks for what is saved, and Save to this phone. It remembers your filter",
+    "The Library has My study, picture tiles, marks for what is saved, and Save to this phone. It remembers your filter, and your bookmarks and tags open from there",
     "Search puts people first when you type the start of a name, and the best match opens the family, the map or all verses"
    ]
   },
   {
-   "v": "trial-14-study",
+   "v": "trial-16-study",
    "date": "2026-12-31",
    "title": "Study as in Verbo",
    "items": [
@@ -29,6 +29,29 @@
     "Search results mark the word you looked for, and can open in a new tab",
     "Bookmark, Memorize and Share are in Study too",
     "See Noah’s ark in 3D, from Study"
+   ]
+  },
+  {
+   "v": "trial-15-notebook",
+   "date": "2026-12-31",
+   "title": "Your notes as a notebook, and words for handwriting",
+   "items": [
+    "Open a note as a notebook: tap the open book at the top. A tablet held sideways shows two pages, a phone one page",
+    "Choose a cover for each notebook and a paper for each note: tap More, then Cover and paper. Swipe or tap the page numbers to turn pages, and after the last page comes the next note",
+    "Pages, the three lines at the top, lists the notes of the notebook and starts a new page",
+    "Add words to your handwriting or a drawing: tap More, then Words for handwriting. Search then finds it, with a picture of the writing",
+    "I write with my left hand is in the Margin Bible's Page and margins: the writing tools turn around in notes and Drawing too",
+    "Your notebook covers, papers and words come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
+   "v": "trial-14-marks",
+   "date": "2026-12-31",
+   "title": "Marks in books, your own books and videos come over",
+   "items": [
+    "Bringing your things over now also brings your highlights and bookmarks in library books, your own books and your videos",
+    "Your marks in the Library lists your bookmarks, tagged verses, marks in books and videos, with a chip for each tag",
+    "Backups carry them both ways, so the everyday Verbo restores them"
    ]
   },
   {

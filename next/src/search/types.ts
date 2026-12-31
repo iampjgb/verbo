@@ -4,7 +4,7 @@ import type { Seg } from './text'
 
 export type Scope = 'all' | 'tl' | 'bible' | 'people' | 'places' | 'events' | 'maps' | 'topics' | 'ow' | 'heads' | 'notes' | 'hls' | 'marks'
 export type Open = { at?: At; go?: Place; note?: string; mb?: string } // mb: a place in the Margin Bible, margin/<key>@<page>,<y>
-export type Row = Open & { id: string; name: string; tag: string; sub: string; ic: string; say?: string } // say: the words found, under the row
+export type Row = Open & { id: string; name: string; tag: string; sub: string; ic: string; say?: string; hw?: string } // say: the words found, under the row. hw: the words of a piece of handwriting found in a note
 export type Verse = { b: number; c: number; v: number; ref: string; seg: Seg[]; en?: string; enRef?: string }
 export type Group = { k: Scope; name: string; n: number; plus?: boolean; rows: Row[]; note?: string }
 export type Best = Open & { id: string; kind: 'ent' | 'word'; name: string; sub: string; ic: string; facts: [string, string][] }

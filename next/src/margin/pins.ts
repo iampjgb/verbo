@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import type { Gone } from './db'
 import type { Sum } from './sum'
 
 // The Margin Bible's chapters summed up for Read (the pencils), the Journal and Search, as the live app's mbNeed and MBS do.
@@ -73,3 +74,19 @@ export const usePin = () => useSyncExternalStore(f => { pvSubs.add(f); return ()
 
 // where to open a chapter (the live app's mbGo): its key, and the page and height on it. The Margin Bible's address is margin/<key>@<page>,<y>
 export const where = (key: string, at?: { i: number; a?: number; y?: number } | null) => 'margin/' + encodeURIComponent(key) + (at ? '@' + at.i + ',' + Math.round((at.a ?? at.y ?? 0) * 100) / 100 : '')
+
+// the margins taken out of chapters, waiting in Recently deleted (db.ts: bin). Read when the Journal asks; 30 days on they go
+export type GoneMargin = Gone
+let gone: GoneMargin[] | null = null, goneBusy = false, swept = false
+const goneSubs = new Set<() => void>()
+function readGone() {
+  if (goneBusy) return; goneBusy = true
+  void load().then(async ([d]) => { if (!swept) { swept = true; await d.forget('old').catch(() => {}) } return d.bin() }).then(L => { gone = L }, () => { gone = gone ?? [] }).finally(() => { goneBusy = false; goneSubs.forEach(f => f()) })
+}
+if ('BroadcastChannel' in window) new BroadcastChannel('vnext-mb').addEventListener('message', () => { if (goneSubs.size) readGone() })
+export function useGone(on: boolean): GoneMargin[] {
+  const L = useSyncExternalStore(f => { goneSubs.add(f); return () => { goneSubs.delete(f) } }, () => gone)
+  useEffect(() => { if (on && gone === null) readGone() }, [on])
+  return L ?? []
+}
+

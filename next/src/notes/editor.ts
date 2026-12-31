@@ -194,6 +194,9 @@ clipboardSerializer: clip,
     put(h: string, m: string) { const d = read(h), tr = v.state.tr.replaceWith(0, v.state.doc.content.size, d.content).setDocAttribute('m', m); v.dispatch(tr.setSelection(Selection.atStart(tr.doc)).setMeta(LINK, 'off')) },
     // a drawing drawn again (h) or taken out (null), found by its file; one step that Undo takes back
     swap(key: string | Element, h: string | null) { let at = -1, size = 0; v.state.doc.descendants((n, p) => { if (at < 0 && n.type === N.raw && (typeof key === 'string' ? n.attrs.h.includes(`data-file="${key}"`) : !!(v.nodeDOM(p) as Element | null)?.contains(key))) { at = p; size = n.nodeSize } return at < 0 }); if (at < 0) return false; const tr = h === null ? v.state.tr.delete(at, at + size) : v.state.tr.replaceWith(at, at + size, N.raw.create({ h })); if (!tr.doc.childCount) tr.insert(0, N.para.create()); v.dispatch(tr); return true },
+    // the locked parts (photos, drawings, handwriting) and where they are; one changed in its place, as one step that Undo takes back (Words for handwriting)
+    pieces() { const o: { at: number; h: string }[] = []; v.state.doc.descendants((n, p) => { if (n.type === N.raw) o.push({ at: p, h: n.attrs.h }); return true }); return o },
+    setRaw(at: number, h: string) { const n = v.state.doc.nodeAt(at); if (!n || n.type !== N.raw || n.attrs.h === h) return; v.dispatch(v.state.tr.setNodeMarkup(at, null, { h }, n.marks)) },
     // the date that stands in the note
     dates(x: number) { const tr = v.state.tr, h = dateChip(x); v.state.doc.descendants((n, p) => { if (n.type === N.chip && /^<span[^>]*\bndt\b/.test(n.attrs.h) && doc(n.attrs.h).textContent !== doc(h).textContent) tr.setNodeMarkup(p, null, { h: n.attrs.h.replace(/>[^<]*<\/span>$/, h.slice(h.indexOf('>'))) }, n.marks) }); if (tr.docChanged) v.dispatch(tr) },
   }

@@ -79,6 +79,7 @@ export function Shelf({ go }: { go: Go }) {
           <Row t={`${bookName(place.b, prefs.ver)} ${place.c}`} s={VERSIONS.find(v => v[0] === prefs.ver)?.[1]} onClick={() => go(get('place'))} lead={<span className="w-8 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cover id={prefs.ver.toLowerCase()} title="Bible" /></span>} />
           {read.slice(0, 3).map(r => { const l = LIBS.find(x => x.id === r.id); return l && <Row key={r.k} t={r.title} s={r.sub} onClick={() => push(r.to)} lead={<span className="w-8 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cov l={l} /></span>} /> })}
         </div></section>}
+        {f === 'My study' && !dq && <Mine />}
         {(f === 'My study' || (f === 'All' && dq.length > 1)) && <MyNotes q={dq} />}
         {!!tiles.length && <section aria-label="Explore"><H>Explore</H><Tiles tools={TOOLS} q={dq} list={shelf.list} /></section>}
         {!!tools.length && <section aria-label="Study tools"><H>Look up</H><div className="card grid grid-cols-2 gap-x-[8px] py-[4px] leading-[normal] txl:grid-cols-1 lg:grid-cols-4">{tools.map(t => <button key={t[0]} type="button" onClick={() => push(t[3])} className="flex min-h-[64px] items-center gap-[10px] py-[10px] pr-[6px] pl-[14px] active:opacity-70"><span className="text-primary"><Glyph n={t[2]} /></span><span className="min-w-0"><span className="block text-[.875rem] font-semibold">{t[0]}</span><span className="block text-[.8125rem] text-muted">{t[1]}</span></span></button>)}</div></section>}
@@ -100,3 +101,10 @@ export function Shelf({ go }: { go: Go }) {
 }
 // a part with a heading; one that has nothing to show for these words says nothing
 function Part({ name, children }: { name: string; children: ReactNode }) { return <section aria-label={name} className="[&:not(:has(>:nth-child(2)))]:hidden"><h2 className="mt-[12px] mb-[10px] ml-[4px] text-[1.0625rem] leading-[normal] font-semibold">{name}</h2>{children}</section> }
+
+// Your marks: bookmarks, tags, marks in books and videos (src/marks/)
+function Mine() {
+  const M = useStore('marks'), m = Object.keys(M.bm).length, t = Object.keys(M.tags).length, b = useStore('bookhl').list.length + useStore('bookbm').list.length, v = useStore('videos').list.length
+  const n = (k: number, one: string, more = one + 's') => k ? `${k} ${k === 1 ? one : more}` : ''
+  return <section aria-label="Your marks"><div className="card mt-5 px-4 py-1"><Row t="Your marks" s={[n(m, 'bookmark'), n(t, 'tagged verse'), n(b, 'mark in books', 'marks in books'), n(v, 'video')].filter(Boolean).join(' · ') || 'Bookmarks, tags, marks in books and videos'} onClick={() => push('library/marks')} lead={<span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-chip"><Glyph n="tag" size={20} /></span>} /></div></section>
+}

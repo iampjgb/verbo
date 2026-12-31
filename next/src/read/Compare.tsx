@@ -7,6 +7,8 @@ import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
 import { FONTS } from './Chapter'
+import { Pin } from '../margin/Pin'
+import { usePins } from '../margin/pins'
 import { Again, Head, Num, Verse } from './cmpparts'
 import { useEndless } from './endless'
 import { language, wordFile, type Words } from './ilx'
@@ -23,7 +25,8 @@ const second = (ver: string, b: number) => ver === GRK ? wordFile(b) : textFile(
 
 const PAIR = 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[12px]', TITLE = 'font-sans text-[14px] font-bold', SUB = 'text-muted italic'
 const Two = memo(function Two({ i, a, b2, sel, flash, par }: { i: number; a: string; b2: string; sel: number[] | null; flash: number; par: boolean }) {
-  const { b, c } = CHAPTERS[i], p = useStore('prefs'), A = useData<Text>(textFile(a, b))![c], file = textFile(b2, b), B = useData<Text>(file)?.[c], X = useData<Xref>(p.letters ? xrefFile(b) : null)
+  const { b, c } = CHAPTERS[i], p = useStore('prefs'), A = useData<Text>(textFile(a, b))![c], file = textFile(b2, b), B = useData<Text>(file)?.[c], X = useData<Xref>(p.letters ? xrefFile(b) : null), pins = usePins(b, c, p.pen)
+  const pin = (n: number) => pins.has(n) ? <Pin b={b} c={c} v={n} /> : undefined // the Margin Bible's pencil, on the verses of the first Bible only, as in the live app
   const own = headFile(a) !== headFile(b2), Ha = titles(useTitles(a), b, c), Hb = titles(useTitles(b2), b, c), look = useLook(i, sel), let_ = letters(X, c, A.length), name = `${bookName(b, a)} ${c}`
   const lit = (n: number, bg?: string) => flash === n && !sel?.includes(n, 1) ? `rounded-[10px] shadow-[inset_0_0_0_1.5px_var(--vml)] ${bg ? '' : 'bg-[var(--vmk)]'}` : 'rounded-[6px]' // the verse that was opened, until the next tap
   const num = (n: string | number) => p.nums ? n : undefined
@@ -34,7 +37,7 @@ const Two = memo(function Two({ i, a, b2, sel, flash, par }: { i: number; a: str
         {!!k && H?.h[q.n] && <h3 className={`mx-[4px] mt-[14px] mb-[6px] leading-[1.35] ${TITLE}`}>{H.h[q.n]}</h3>}
         {!!k && H?.s[q.n] && <p className={`mx-[4px] mt-[4px] mb-[8px] ${SUB}`}>{H.s[q.n]}</p>}
         <div {...(q.own ? { id: `v${i}-${q.n}`, 'data-at': left || undefined } : {})} data-go={`${i}-${q.n}`} className={`${q.own && left ? lit(q.n, one.bg) : 'rounded-[6px]'} ${q.t ? 'px-[4px] py-[8px]' : ''} ${left ? 'text-ink' : 'text-ink2'}`} style={{ background: L.find(m => m.bg)?.bg, color: left ? one.color : undefined }}>
-          {q.t && <Verse i={i} n={q.n} on={one.on} num={num(q.num)} letter={left ? let_[q.n] : undefined} quiet={one.quiet} name={name}>{q.t}</Verse>}
+          {q.t && <Verse i={i} n={q.n} on={one.on} num={num(q.num)} letter={left ? let_[q.n] : undefined} quiet={one.quiet} name={name} pin={left && q.own ? pin(q.n) : undefined}>{q.t}</Verse>}
         </div>
       </div>
     )
@@ -54,7 +57,7 @@ const Two = memo(function Two({ i, a, b2, sel, flash, par }: { i: number; a: str
             <div data-cols className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[4px]"><div lang={LANG[a] ?? 'en'}>{r.L.map((q, k) => piece(q, q.n - n || k, true))}</div><div lang={LANG[b2] ?? 'en'}>{r.R!.map((q, k) => piece(q, q.n - n || k, false))}</div></div>
           ) : (
             <div id={`v${i}-${n}`} data-at data-cols data-go={`${i}-${n}`} className={`${PAIR} ${lit(n, m.bg)} px-[4px] py-[8px]`} style={{ background: m.bg }}>
-              <span lang={LANG[a] ?? 'en'} style={{ color: m.color }}><Verse i={i} n={n} on={m.on} num={num(n)} letter={r.a ? let_[n] : undefined} quiet={m.quiet} name={name}>{r.a}{gap(r.ga)}</Verse></span>
+              <span lang={LANG[a] ?? 'en'} style={{ color: m.color }}><Verse i={i} n={n} on={m.on} num={num(n)} letter={r.a ? let_[n] : undefined} quiet={m.quiet} name={name} pin={pin(n)}>{r.a}{gap(r.ga)}</Verse></span>
               <span lang={LANG[b2] ?? 'en'} className="text-ink2">{p.nums && <Num n={n} />}{r.b}{gap(r.gb)}</span>
             </div>)}
         </div>
