@@ -7,6 +7,7 @@ import { FONTS as FACES } from '../read/Chapter'
 import { Sheet } from '../ui/Sheet'
 import { FONTS, GAP, TW, box, color, look, path, type Line, type Mark, type Rec } from './core'
 import { prefs, read, type MbPrefs } from './db'
+import { useGrain } from './grain'
 import { useChapter, where } from './pins'
 import { around, kinds, name, verses, type Group, type Item } from './sum'
 
@@ -51,8 +52,9 @@ export function Picture({ k, at }: { k: string; at: { i: number; a: number } }) 
 function Page({ rec, i, D, P, L, mid, ver, b, c, theme }: { rec: Rec; i: number; D: Dims; P: MbPrefs; L: ReturnType<typeof look>; mid: boolean; ver: string; b: number; c: number; theme: string }) {
   const ink = rec.ink[i] ?? [], lines = rec.lines[i], bl = rec.bl[i], lineH = Math.round(L.fs * L.lh / 100)
   const ruled = (paper: string) => paper === 'lines' ? { backgroundImage: `repeating-linear-gradient(transparent 0 ${lineH - 1}px, color-mix(in srgb, var(--ink) 13%, transparent) ${lineH - 1}px ${lineH}px)` } : paper === 'dots' ? { backgroundImage: 'radial-gradient(circle, color-mix(in srgb, var(--ink) 26%, transparent) .8px, transparent 1.1px)', backgroundSize: `${+(lineH * .6).toFixed(1)}px ${+(lineH * .6).toFixed(1)}px` } : undefined
-  const paint = (s: Mark) => { const col = color(s, theme), fill = !!s.q && !s.k; return <path key={s.i} d={path(s)} fill={fill ? col : 'none'} stroke={fill ? 'none' : col} strokeWidth={s.w} strokeLinecap={s.b ? 'butt' : 'round'} strokeLinejoin="round" /> }
-  const svg = (M: Mark[]) => <svg width={D.W} height={D.H} className="absolute top-0 left-0 overflow-visible"><g transform={`translate(${D.x0} ${D.y0})`}>{M.map(paint)}</g></svg>
+  const G = useGrain(ink, s => color(s, theme))
+  const paint = (s: Mark) => { const col0 = color(s, theme), col = s.g ? G.url(col0) : col0, fill = !!s.q && !s.k; return <path key={s.i} d={path(s)} fill={fill ? col : 'none'} stroke={fill ? 'none' : col} strokeWidth={s.w} strokeLinecap={s.b ? 'butt' : 'round'} strokeLinejoin="round" /> }
+  const svg = (M: Mark[]) => <svg width={D.W} height={D.H} className="absolute top-0 left-0 overflow-visible">{G.defs}<g transform={`translate(${D.x0} ${D.y0})`}>{M.map(paint)}</g></svg>
   const A = textOf(ver, b, c) // only when the chapter is loaded already: then a verse joined to the next shows its own number, as on the page
   return <>
     {bl ? <i className="absolute inset-0" style={ruled(bl.p)} /> : mid ? <i className="absolute inset-y-0" style={{ left: D.x0 + D.X1, width: D.M, ...ruled(P.paper) }} />

@@ -9,6 +9,7 @@ import { titleFile } from '../read/rows'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
 import { BASE, CH, CW, circled, EMOJI, FONTS, GAP, LIGHTS, NAMES, PENS, PH, TW, WIDTHS, box, color, fileId, inside, key, lay, look, marks, newId, path, rub, token, xf, type Blank, type Line, type Look, type Mark, type Rec } from './core'
+import { useGrain } from './grain'
 import { keys, prefs, putFile, read, save, setPrefs, type MbPrefs } from './db'
 
 // Margin Bible: the chapter as a fixed page to write on, in the live app's own records. One chapter, one version, its pages in a column.
@@ -331,13 +332,14 @@ function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, the
   }
   const movedBy = moved ? new Map(moved.map(q => [q.i, q])) : null, shownInk = movedBy ? ink.map(s => movedBy.get(s.i) ?? s) : rubbed ?? ink, list = clean ? [] : live ? [...shownInk, ...live] : shownInk
   const under = list.filter(s => s.t === 'hl' && !s.o), over = list.filter(s => (s.t !== 'hl' || s.o) && s.t !== 'tx' && s.t !== 'md'), boxes = list.filter(s => s.t === 'tx' || s.t === 'md')
-  const paint = (s: Mark) => { const col = color(s, theme), fill = !!s.q && !s.k; return <path key={s.i} d={path(s)} fill={fill ? col : 'none'} stroke={fill ? 'none' : col} strokeWidth={s.w} strokeLinecap={s.b ? 'butt' : 'round'} strokeLinejoin="round" opacity={s.o ? .5 : undefined} /> }
+  const G = useGrain([...shownInk, ...(live ?? [])], s => color(s, theme))
+  const paint = (s: Mark) => { const col0 = color(s, theme), col = s.g ? G.url(col0) : col0, fill = !!s.q && !s.k; return <path key={s.i} d={path(s)} fill={fill ? col : 'none'} stroke={fill ? 'none' : col} strokeWidth={s.w} strokeLinecap={s.b ? 'butt' : 'round'} strokeLinejoin="round" opacity={s.o ? .5 : undefined} /> }
   const label0 = `${bookName(b, ver)} ${c}${blank ? `, blank page after page ${n}` : `, page ${n}`}`
   // a frame around what is chosen, and the line drawn around marks to choose them
   const chosen = sel && !clean ? shownInk.filter(s => sel.includes(s.i)) : []
   const fr = chosen.length ? chosen.map(box).reduce((a, z) => [Math.min(a[0], z[0]), Math.min(a[1], z[1]), Math.max(a[2], z[2]), Math.max(a[3], z[3])]) : null
   const extra = <>{fr && <rect x={fr[0] - 4} y={fr[1] - 4} width={fr[2] - fr[0] + 8} height={fr[3] - fr[1] + 8} rx={6} fill="none" stroke="var(--primary)" strokeWidth={1.4 / K} strokeDasharray={`${5 / K} ${4 / K}`} />}{lasso && <polyline points={lasso.join(' ')} fill="color-mix(in srgb, var(--primary) 8%, transparent)" stroke="var(--primary)" strokeWidth={1.2 / K} strokeDasharray={`${4 / K} ${3 / K}`} />}</>
-  const svg = (Lm: Mark[], more?: ReactNode) => <svg aria-hidden="true" width={D.W} height={D.H} className="absolute top-0 left-0 overflow-visible"><g transform={`translate(${D.x0} ${D.y0})`}>{Lm.map(paint)}{more}</g></svg>
+  const svg = (Lm: Mark[], more?: ReactNode) => <svg aria-hidden="true" width={D.W} height={D.H} className="absolute top-0 left-0 overflow-visible">{G.defs}<g transform={`translate(${D.x0} ${D.y0})`}>{Lm.map(paint)}{more}</g></svg>
   const paper = blank ? blank.p : P.paper, lineH = Math.round(L.fs * L.lh / 100)
   const ruled = paper === 'lines' ? { backgroundImage: `repeating-linear-gradient(transparent 0 ${lineH - 1}px, color-mix(in srgb, var(--ink) 13%, transparent) ${lineH - 1}px ${lineH}px)` } : paper === 'dots' ? { backgroundImage: 'radial-gradient(circle, color-mix(in srgb, var(--ink) 26%, transparent) .8px, transparent 1.1px)', backgroundSize: `${+(lineH * .6).toFixed(1)}px ${+(lineH * .6).toFixed(1)}px` } : undefined
   return (

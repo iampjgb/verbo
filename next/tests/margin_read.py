@@ -1,6 +1,6 @@
 """The Margin Bible outside its own page, beside the real live app.  VERBO_TEST_ENGINE=webkit for Safari's engine.
 One chapter written in (a pen stroke, a typed note, an underline, a highlight on the words, a picture), put into both apps' own stores, then:
-the pencils in Read stand at the same verses as the live app's own pencils, the Margin pencils switch hides them, a pencil opens the drawer "Your margin"
+the pencils in Read, in Compare and word by word stand at the same verses as the live app's own pencils, the Margin pencils switch hides them, a pencil opens the drawer "Your margin"
 and that opens the Margin Bible at the place; the Journal's Margins and All say the same words as the live app's; Search finds a typed word and opens it;
 an axe check of the Journal's Margins in the e-ink and dark looks."""
 import json, re, sys, time
@@ -61,6 +61,14 @@ with sync_playwright() as pw:
     lg.wait_for_function("() => document.querySelectorAll('.mbp[data-mb]').length > 0", timeout=20000); lg.wait_for_timeout(600)
     want = sorted({int(x.split('|')[2]) for x in lg.eval_on_selector_all('.mbp[data-mb]', 'e => e.map(x => x.dataset.mb)') if x.startswith('John|3|')})
     assert 16 in want and 5 in want and 3 not in want, want
+    # its pencils in Compare (beside KJV) and word by word (GRK)
+    side = {}
+    for b2 in ('KJV', 'GRK'):
+        lg.evaluate("b2 => __vbApp.setState({ layout: 'compare', ver2: b2 })", b2)
+        lg.wait_for_function("() => document.querySelectorAll('.mbp[data-mb]').length > 0", timeout=30000); lg.wait_for_timeout(800)
+        side[b2] = sorted({int(x.split('|')[2]) for x in lg.eval_on_selector_all('.mbp[data-mb]', 'e => e.filter(x => x.offsetParent).map(x => x.dataset.mb)') if x.startswith('John|3|')})
+        assert side[b2] == want, (b2, side[b2], want)
+    lg.evaluate("__vbApp.setState({ layout: 'single' })")
     lg.evaluate("__vbApp.jnGo('mg', { tab: 'notes', dvHistory: false, jnFold: false, jnSOn: false })")
     lg.wait_for_function("() => (__vbApp.renderVals().mgRows || []).length > 0", timeout=20000)
     mg = lg.evaluate("__vbApp.renderVals().mgRows.map(r => ({ a: r.a, t: r.t, v: r.v, k: r.k, m: r.m }))")
@@ -86,6 +94,17 @@ with sync_playwright() as pw:
     g.get_by_role('button', name='Reading options').click(); g.get_by_role('switch', name='Margin pencils').click(); g.keyboard.press('Escape')
     g.wait_for_selector('[data-pin="16"]'); assert pins(g) == want
     print('ok the switch', flush=True)
+    # Compare and word by word: the same pencils, on the first Bible's verses, one each
+    for b2 in ('KJV', 'GRK'):
+        g.evaluate("b2 => { const v = JSON.parse(localStorage.getItem('vnext-view') || '{}'); v.layout = 'compare'; v.ver2 = b2; localStorage.setItem('vnext-view', JSON.stringify(v)) }", b2)
+        g.reload(); g.wait_for_selector('[data-pin]', timeout=30000); g.wait_for_timeout(600)
+        assert pins(g) == side[b2], (b2, pins(g), side[b2])
+        assert g.locator('[data-pin="16"]').count() == 1, 'two pencils on one verse'
+        assert g.locator('[data-pin="16"]').get_attribute('aria-label') == 'You wrote beside verse 16. See your margin'
+        bx = g.locator('[data-pin="16"]').bounding_box(); assert bx and bx['width'] >= 24, bx
+        g.locator('[data-pin="16"]').click(); g.get_by_role('dialog', name='Your margin, John 3:16').wait_for(); g.keyboard.press('Escape'); g.wait_for_timeout(400)
+        print('ok pencils in', 'word by word' if b2 == 'GRK' else 'Compare', pins(g), flush=True)
+    g.evaluate("() => { const v = JSON.parse(localStorage.getItem('vnext-view') || '{}'); v.layout = 'single'; localStorage.setItem('vnext-view', JSON.stringify(v)) }"); g.reload(); g.wait_for_selector('[data-pin]', timeout=30000)
     # a tap: the drawer "Your margin", with a picture of the page, and Open in Margin Bible goes to the place
     sel = g.locator('[aria-pressed=true][data-go]').count()
     g.locator('[data-pin="16"]').click()
