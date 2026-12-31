@@ -1,6 +1,7 @@
 """The menu of a picked verse in the trial, beside the real v3: the menu and every drawer behind it.
   ONLY=pictures,functions,axe   SIZE=390,1280   LOOK=eink,white,dark   VERBO_TEST_ENGINE=webkit for Safari's engine (functions and axe).   OUT=folder keeps the pictures"""
 import re
+import os; os.environ['VERBO_TEST_ARGS'] = '--disable-lcd-text' # coloured letter edges only exist on some computers' screens, and only on some layers
 from pair import *
 ONLY = os.environ.get('ONLY', 'pictures,functions,axe').split(','); LIMIT = .0006; bad = []
 SIZES = {'390': (390, 844), '1280': (1280, 800)}

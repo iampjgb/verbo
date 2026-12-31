@@ -10,9 +10,8 @@ import { Wic, WIcon, type WIconName } from '../widgets/icons'
 import type { Kind } from '../widgets/defs'
 import { useStore } from '../../lib/store'
 import { BackgroundSheet } from './Background'
-import { lockPicture } from './lock'
 
-export type Votd = { ref: string; text: string; quote: string; open: () => void }
+export type Votd = { ref: string; text: string; quote: string; open: () => void; lock: () => void }
 type Page = 'more' | 'bg' | 'wid'
 
 function Line({ ic, kc, t, d, go, arrow = true, pressed }: { ic: WIconName; kc: Kind; t: string; d: string; go: () => void; arrow?: boolean; pressed?: boolean }) {
@@ -27,7 +26,7 @@ function Line({ ic, kc, t, d, go, arrow = true, pressed }: { ic: WIconName; kc: 
 
 // off: how many days back; past days come from Earlier day and Later day, 30 at most
 export function VotdSheets({ start, v, off, setOff, close }: { start: Page; v: Votd; off: number; setOff: (n: number) => void; close: () => void }) {
-  const [page, setPage] = useState<Page>(start), { bg } = useStore('votd'), { bm } = useStore('marks'), saved = !!bm[v.ref]
+  const [page, setPage] = useState<Page>(start), { bm } = useStore('marks'), saved = !!bm[v.ref]
   const save = () => { const n = { ...bm }; if (saved) delete n[v.ref]; else n[v.ref] = true; setMarks({ bm: n }); toast(saved ? 'Bookmark removed' : `Bookmarked ${v.ref}`) }
   useStore('widgets') // Keep on Verbo's Home changes when the list does
   if (page === 'bg') return <BackgroundSheet onClose={close} quote={v.quote} refText={v.ref} />
@@ -36,7 +35,7 @@ export function VotdSheets({ start, v, off, setOff, close }: { start: Page; v: V
     return (
       <Sheet title="Use as a widget" onClose={close}>
         <div className="flex flex-col gap-3 pt-1">
-          <Line ic="image" kc="blue" t="Lock Screen picture" d="A tall picture of the verse to save and set as your wallpaper" go={() => void lockPicture({ text: v.text, ref: v.ref, bg })} />
+          <Line ic="image" kc="blue" t="Lock Screen picture" d="A tall picture of the verse to save and set as your wallpaper" go={() => { close(); v.lock() }} />
           <Line ic="grid" kc="rose" t={on ? 'Already on Verbo’s Home' : 'Keep on Verbo’s Home'} d={on ? 'It’s in Explore. Tap to edit them.' : 'Adds it to Explore, at the top'} go={() => { close(); if (!pinVotd()) openW('edit') }} />
           <p className="mt-1.5 text-[.84375rem] leading-[1.5] text-muted">A widget on your phone’s Home Screen needs an app from the App Store. Verbo is a web app, so it can’t add one there.</p>
         </div>
