@@ -1,3 +1,4 @@
+import { useKept } from '../library/parts'
 import { HERE, REAL, SWITCHED } from '../switch/where'
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { Go } from '../App'
@@ -28,7 +29,7 @@ const day = (t: number) => { const d = new Date(t), n = new Date(), k = Math.rou
 const texts = new WeakMap<Note, string>(), textOf = (n: Note) => { let t = texts.get(n); if (t === undefined) texts.set(n, t = `${n.title} ${n.ref ?? ''} ${n.body} ${(n.tags ?? []).join(' ')} ${says(n.html)}`.toLowerCase()); return t }
 
 export function Journal({ open, id, made, close }: { open: (id: string, n?: Note) => void; id: string | null; made: Note | null; close: () => void; go: Go }) {
-  const { rows, failed } = useNotes(), { tpls, prefs } = useLib(), [seg, setSeg] = useState<Seg>('all'), [q, setQ] = useState(''), dq = useDeferredValue(q), [more, setMore] = useState(60), [copy, setCopy] = useState(false), [pick, setPick] = useState(false)
+  const { rows, failed } = useNotes(), { tpls, prefs } = useLib(), [seg, setSeg] = useKept<Seg>('journal:seg', 'all'), [q, setQ] = useState(''), dq = useDeferredValue(q), [more, setMore] = useState(60), [copy, setCopy] = useState(false), [pick, setPick] = useState(false)
   const [P, setP] = useState<More | null>(null); useEffect(() => { let on = true; parts().then(m => { if (on) setP(m) }, () => {}); return () => { on = false } }, [])
   const path = usePath(), [spot, setSpot] = useState('journal'), at = path.startsWith('journal') ? path : spot; useEffect(() => { if (path.startsWith('journal')) setSpot(path) }, [path]) // the list stays where it was while a note is open
   const [, view = '', fold = ''] = at.split('/')
