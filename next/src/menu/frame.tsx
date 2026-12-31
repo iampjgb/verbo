@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { menuBack, steps } from '../lib/nav'
-import { toast } from '../ui/toast'
+import { TabsSq } from '../tabs/Square'
 
 // What every page and drawer of the menu is made of. Sizes and colours are the live app's: boxes in px, letters in rem, because the size of the app's text is the size of <html>
 export const calm = () => document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -85,7 +85,7 @@ export function Page({ title, children, more, loose }: { title: string; children
       <div className="flex min-h-[52px] flex-none items-center gap-[2px] bg-bg px-[6px] py-[8px]">
         <button type="button" aria-label="Back" onClick={() => menuBack()} className={IB}><Ic n="back" /></button>
         <h2 className={`flex-1 font-serif text-[calc(19px*min(var(--ts),1.45))] font-semibold ${loose ? 'truncate' : 'txl:leading-[1.2]'}`}>{title}</h2>
-        <button type="button" aria-label="Tabs, 1 open" onClick={() => toast('Tabs aren’t part of this trial yet.')} className="flex h-[44px] w-[44px] flex-none items-center justify-center select-none active:opacity-70"><span className="h-[22px] min-w-[22px] rounded-[6px] border-2 border-current px-[4px] text-center text-[max(11px,calc(12px*min(var(--ts),1.12)))] leading-[18px] font-bold">1</span></button>
+        <TabsSq />
       </div>
       <div data-body className="flex flex-1 flex-col gap-[16px] overflow-y-auto px-[20px] pt-[16px] pb-[32px]">{children}</div>{more}
     </div>

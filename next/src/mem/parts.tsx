@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Icon } from '../ui/Icon'
 import { stepText, steps, type Verse } from './core'
+import { TabsSq } from '../tabs/Square'
 
 const G: Record<string, string> = {
   play: 'M8 5.5v13l11-6.5z', stop: 'M7 6h10v12H7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', // filled
@@ -16,7 +17,7 @@ export function Page({ title, back, tool, children, top }: { title: string; back
   useEffect(() => { if (ref.current) ref.current.scrollTop = 0 }, [top])
   return (
     <div className="absolute inset-0 flex flex-col">
-      <header className="mx-auto flex min-h-14 w-full max-w-195 flex-none items-center gap-1 pt-[calc(6px+env(safe-area-inset-top))] pr-4 pb-1.5 pl-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><h1 className="min-w-0 flex-1 truncate font-serif text-[1.25rem] font-semibold">{title}</h1>{tool}</header>
+      <header className="mx-auto flex min-h-14 w-full max-w-195 flex-none items-center gap-1 pt-[calc(6px+env(safe-area-inset-top))] pr-4 pb-1.5 pl-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><h1 className="min-w-0 flex-1 truncate font-serif text-[1.25rem] font-semibold">{title}</h1>{tool}<TabsSq /></header>
       <div ref={ref} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"><div className="mx-auto flex min-h-full max-w-195 flex-col px-5 pt-2 pb-[calc(24px+env(safe-area-inset-bottom))]">{children}</div></div>
     </div>
   )

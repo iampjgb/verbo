@@ -2,7 +2,7 @@ import { calm } from './move'
 import { under } from '../lib/nav'
 
 // Pages keep the place they were scrolled to: another tab and back, or Back from a page opened from them. Books and the reader keep their own place
-const tops = new Map<string, number>(), OWN = /^(read|player|note-|library\/(cm|bk|own|maps?|classic)(\/|$))/
+const tops = new Map<string, number>(), OWN = /^(read|player|note-|margin(\/|$)|library\/(cm|bk|own|maps?|classic)(\/|$))/
 let busy = 0
 const big = (e: Element) => { const m = document.querySelector('main'); return !!m && m.contains(e) && !e.closest('[role=dialog],dialog') && e.clientHeight > m.clientHeight * .4 }
 const main = () => [...document.querySelectorAll('main .overflow-y-auto')].find(big)

@@ -169,3 +169,5 @@ export function useEpub(file: string) {
   if (now?.file !== file) load(file)
   return now!
 }
+// a book as text, for where the Bible is cited (study/cites.ts); it does not take the place of the open one
+export const once = (file: string) => fetch(V3 + 'data/books/' + file).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))).then(convert)

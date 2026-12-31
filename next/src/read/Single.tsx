@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react'
 import { useAudio } from '../audio/start'
+import { usePins } from '../margin/pins'
 import { useStore } from '../lib/store'
 import { Chapter } from './Chapter'
 import { usePager, type Shown } from './pager'
@@ -9,9 +10,9 @@ import './pages.css'
 // One pane, read in pages: the text begins under the top bar and ends above the page number, and only turning a page moves it
 const TOP = 65, FOOT = 34
 export default function Single(p: PaneProps) {
-  const f = useStore('prefs'), num = useRef<HTMLParagraphElement>(null), listening = useAudio(s => s.on)
+  const f = useStore('prefs'), num = useRef<HTMLParagraphElement>(null), listening = useAudio(s => s.on), here = useStore('place'), pins = usePins(here.b, here.c, f.pen) // the pencils move the words too
   const { at, body, pane, sel, mark, lift } = usePager({
-    p, art: true, look: [f.fs, f.font, f.sp, f.nums, f.letters, f.par, f.pics, f.ts].join(),
+    p, art: true, look: [f.fs, f.font, f.sp, f.nums, f.letters, f.par, f.pics, f.ts, [...pins].join(' ')].join(),
     gap: useCallback((B: HTMLElement) => parseFloat(getComputedStyle(B).columnGap), []),
     high: useCallback((room: number) => Math.max(80, room - TOP - FOOT), []),
     shown: useCallback((x: Shown | null) => { num.current!.textContent = x ? `${x.page} of ${x.pages}` : '' }, []),

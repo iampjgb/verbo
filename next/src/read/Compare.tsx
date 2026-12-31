@@ -132,7 +132,7 @@ export default function Compare(p: PaneProps) {
     const w = (e.target as HTMLElement).closest<HTMLElement>('[data-w]')
     if (!w) return (e.target as HTMLElement).closest('button') ? undefined : verse(e)
     const [i, n, k] = w.dataset.w!.split('-').map(Number), q = CHAPTERS[i], id = held<Words>(wordFile(q.b))?.[`${q.c}:${n}`]?.[k]?.[3]
-    if (id) { setSel(null); setWord(w.dataset.w!); peek({ kind: 'word', id }) }
+    if (id) { setSel(null); setWord(w.dataset.w!); peek({ kind: 'word', id, at: [q.b, q.c, n, k] }) }
   }
   const tapped = open && word ? word : ''
   const lang = language(b, c, useData<Words>(ver2 === GRK ? wordFile(b) : null)), right = ver2 === GRK ? lang === 'Hebrew and Aramaic' ? 'Hebrew, Aramaic' : lang : ver2

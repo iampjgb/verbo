@@ -1,12 +1,12 @@
 """The single reader beside v3: pictures compared dot by dot, and what each part does.  ONLY=pictures|sheets|pages|functions  OUT=folder  VERBO_TEST_ENGINE=webkit
-Hidden in both, because the trial has no such thing yet: the square of the tabs, the phone's offline message, and in the drawers the rows named in HIDE."""
+Hidden in both, because the trial has no such thing yet: the phone's offline message, and in the drawers the rows named in HIDE."""
 import re
 from pair import *
 ONLY = os.environ.get('ONLY', ''); LIMIT = .0005; bad = []
 START = [0]; [START.append(START[-1] + x[1]) for x in json.loads((R / 'next/src/gen/app.json').read_text())['books']]
 PLACES = [('John', 42, 3, 1, 'John 3'), ('Genesis', 0, 1, 1, 'Genesis 1'), ('Psalms', 18, 23, 1, 'Psalms 23'), ('Matthew', 39, 5, 1, 'Matthew 5')]
 # v3's rows the trial doesn't have: brightness, theme by itself, dimming, tap feedback, dot on Journal, Greek in word study. Two rows of the trial live in v3's Settings
-HIDE = '.tabsq, .vb > div[role=status] { display: none !important }'
+HIDE = '.vb > div[role=status] { display: none !important }'
 DROP = """() => { const E = document.querySelector('.sheet .sbody'); E.querySelectorAll('.dsbr').forEach(e => { const s = e.closest('.dsec'); (s && s.querySelector('.dsth') ? e : s || e).remove(); }); E.querySelectorAll('.dsrow').forEach(e => e.remove());
  for (const r of E.querySelectorAll('.row')) if (/^(Light tap feedback|Dot on Journal|Two pages side by side)/.test(r.textContent.trim())) { r.style.display = 'none'; if (/^Light/.test(r.textContent.trim()) && r.nextElementSibling?.tagName === 'P') r.nextElementSibling.style.display = 'none'; } for (const s of E.querySelectorAll('section')) if (/^Greek in word study/.test(s.textContent.trim())) s.style.display = 'none'; }"""
 def calm(A, B):
@@ -123,7 +123,7 @@ def pages(b):
         while f'v999-{n}' not in g.evaluate(ON): key(g, 'ArrowRight')
         R4 = "i => { const C = document.querySelector('[data-pages]').parentElement.getBoundingClientRect(); return [...document.querySelectorAll(`#${i} .t`)].flatMap(e => [...e.getClientRects()]).filter(q => q.right > C.left + 1 && q.left < C.right - 1).map(q => [q.left, q.top, q.right, q.bottom]); }"
         q = g.evaluate(R4, f'v999-{n}'); was = at(g); g.evaluate("i => document.querySelector(`#${i} .t`).click()", f'v999-{n}'); g.wait_for_timeout(420); y = g.locator('[role=toolbar]').bounding_box()['y']; q = g.evaluate(R4, f'v999-{n}'); assert max(x[3] for x in q) <= y + 1 and min(x[1] for x in q) >= 57, (n, q, y)
-        g.keyboard.press('ArrowRight'); g.wait_for_timeout(100); assert at(g) == was; g.locator('[role=toolbar] [aria-label=Close]').click(); g.wait_for_timeout(320)
+        g.keyboard.press('ArrowRight'); g.wait_for_timeout(100); assert at(g) == was; g.locator('[role=toolbar] [aria-label="Close verse tools"]').click(); g.wait_for_timeout(320)
     # another size of the window keeps the verse, and so does the phone on its side
     g.evaluate("() => { localStorage['vnext-place'] = '{\"b\":42,\"c\":3,\"v\":24}'; }"); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200)
     for size in ((844, 390), (390, 844), (1280, 800), (320, 640)): g.set_viewport_size({'width': size[0], 'height': size[1]}); g.wait_for_timeout(500); assert 'v999-24' in g.evaluate(ON), (size, g.evaluate(ON))
@@ -146,7 +146,7 @@ def functions(b):
     c, g = fresh({'b': 42, 'c': 3, 'v': 16})
     # each layout, two columns, and what isn't built
     for n, k in (('Compare', 'compare'), ('Split', 'split'), ('One pane', 'single')): options(g); g.get_by_role('radio', name=n, exact=True).click(); g.wait_for_selector('dialog', state='detached'); assert V(g)['layout'] == k
-    options(g); g.get_by_role('radio', name='Margins', exact=True).click(); g.get_by_text('Margin Bible isn’t part of this trial yet.').wait_for(); assert V(g)['layout'] == 'single'
+    options(g); g.get_by_role('radio', name='Margins', exact=True).click(); g.get_by_role('dialog', name='Margin Bible').wait_for(); assert V(g)['layout'] == 'single'; g.get_by_role('button', name='Close Margin Bible').click(); g.get_by_role('dialog', name='Margin Bible').wait_for(state='detached')
     options(g); s = g.get_by_role('switch', name='Two columns'); s.click(); assert V(g)['col2'] and s.get_attribute('aria-checked') == 'true'; s.click(); assert not V(g)['col2']
     # Focus mode opens the player, and Back returns
     g.locator('dialog button', has_text='Focus mode').click(); g.locator('section[aria-label=Player]').wait_for(); assert 'John 3' in g.locator('section[aria-label=Player] h1').inner_text(); g.go_back(); g.wait_for_selector('.verse'); print('ok layouts, focus mode')

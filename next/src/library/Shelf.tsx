@@ -12,6 +12,7 @@ import { PRE } from './Classic'
 import { Source } from './Commentary'
 import gen from './gen.json'
 import { Chips, Cover, Find, Glyph, Row, useKept, useScroll } from './parts'
+import { TabsSq } from '../tabs/Square'
 
 type Lib = { id: string; title: string; type: string; sub: string; desc: string; cv?: string; kw?: string; init?: string; own?: Book }
 const PAGE: Record<string, string> = { strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm' }
@@ -50,7 +51,7 @@ export function Shelf({ go }: { go: Go }) {
   return (<>
     <div ref={sc} className="absolute inset-0 overflow-x-hidden overflow-y-auto">
       <div className="mx-auto max-w-135 px-5 pb-28 lg:max-w-250">
-        <div className="-mx-2.5 flex pt-[calc(6px+env(safe-area-inset-top))]"><MenuButton /></div>
+        <div className="-mx-2.5 flex justify-between pt-[calc(6px+env(safe-area-inset-top))]"><MenuButton /><TabsSq /></div>
         <h1 className="pt-1 pb-3 font-serif text-[1.875rem] leading-tight font-semibold">Library</h1>
         <div className="sticky top-0 z-5 -mx-5 bg-bg px-5 pt-1 pb-2">
           <Find q={q} set={setQ} hint="Search your library" />

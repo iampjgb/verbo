@@ -1,37 +1,18 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import app from '../gen/app.json'
 import type { Go } from '../App'
-import { BOOKS, CHAPTERS, LANG, VERSIONS, bookName, quote, readRef, refKey, textFile, verses, xrefFile, type Text, type Xref } from '../lib/bible'
+import { BOOKS, CHAPTERS, LANG, VERSIONS, bookName, readRef, textFile, xrefFile, type Text, type Xref } from '../lib/bible'
 import { useData } from '../lib/data'
-import { peek, push } from '../lib/nav'
-import { get, put, saveFailed, useStore, type Prefs, type Theme } from '../lib/store'
-import { add, find, remove, useVerses } from '../mem/core'
-import type { Note } from '../notes/db'
+import { push } from '../lib/nav'
+import { get, put, useStore, type Prefs, type Theme } from '../lib/store'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
-import { copy, soon, toast } from '../ui/toast'
+import { toast } from '../ui/toast'
 import { FONTS } from './Chapter'
 import { Low } from './low'
 import { setView, useView, view, type Layout } from './view'
 
 const ColumnOptions = lazy(() => import('./ColumnOptions').then(m => ({ default: m.ColumnOptions })))
 const set = (x: Partial<Prefs>) => put('prefs', { ...get('prefs'), ...x })
-const COLORS = ['gold', 'green', 'blue', 'pink', 'purple']
-
-export function VerseBar({ sel, onClose, note }: { note: (x: Partial<Note>) => void; sel: number[]; onClose: () => void }) {
-  const [i, ...vs] = sel, { b, c } = CHAPTERS[i], hl = useStore('hl'), { ver } = useStore('prefs')
-  const span = vs.map((v, k) => k && vs[k - 1] === v - 1 ? (vs[k + 1] === v + 1 ? '' : `–${v}`) : `${k ? ', ' : ''}${v}`).join(''), ref = `${bookName(b, ver)} ${c}:${span}`
-  const mark = (k: string) => { const n = { ...hl }, all = vs.every(v => hl[refKey(b, c, v)] === k); for (const v of vs) if (all) delete n[refKey(b, c, v)]; else n[refKey(b, c, v)] = k; put('hl', n); if (saveFailed()) toast('Not saved: this device has no room left.'); onClose() }
-  // a verse, or verses next to each other, as one memory verse
-  const one = { b: BOOKS[b][0], c, v: vs[0], v2: vs[vs.length - 1] }, known = find(useVerses(), one, ver)
-  const memorize = () => { if (known) remove(known); else if (one.v2 - one.v !== vs.length - 1) return toast('Pick verses that follow each other to memorize them'); else void add(one, ver); onClose() }
-  return (
-    <div role="toolbar" aria-label={ref} className="absolute inset-x-3 bottom-3 z-20 mx-auto max-w-120 animate-[up_.24s_cubic-bezier(.32,.72,0,1)] rounded-[22px] bg-bar p-2 text-on-bar shadow-2">
-      <div className="flex items-center"><p className="flex-1 truncate pl-3 font-semibold">{ref}</p><button type="button" className="min-h-11 rounded-full px-3 font-semibold" onClick={() => { peek({ kind: 'study', b, c, v: vs[0] }) }}>Study</button><button type="button" className="icb" aria-label="Write a note" onClick={() => note({ ref: `${BOOKS[b][0]} ${c}:${span}`, book: BOOKS[b][0], kind: 'verse', method: 'Verse note' })}><Icon n="note" /></button><button type="button" className="icb" aria-label="Copy" onClick={() => { copy(`${quote(vs.map(v => verses(ver, b, c)?.[v - 1] ?? '').filter(Boolean).join(' '))}\n${ref} (${ver})`); onClose() }}><Icon n="copy" /></button><button type="button" className="icb" aria-label="Close" onClick={onClose}><Icon n="close" /></button></div>
-      <div className="flex flex-wrap justify-between px-1">{COLORS.map(k => { const on = vs.every(v => hl[refKey(b, c, v)] === k); return <button key={k} type="button" className="icb" aria-pressed={on} aria-label={on ? `Remove ${k} highlight` : `Highlight ${k}`} onClick={() => mark(k)}><i className="flex h-8 w-8 items-center justify-center rounded-full text-dot-ink" style={{ background: (app.dots as Record<string, string>)[k] }}>{on && <Icon n="check" size={18} w={2.6} />}</i></button> })}<button type="button" aria-pressed={!!known} className="min-h-11 rounded-full px-2.5 text-[.9375rem] font-semibold" onClick={memorize}>{known ? 'Memorizing' : 'Memorize'}</button></div>
-    </div>
-  )
-}
 
 export function PassageSheet({ at, go, onClose }: { at: { b: number; c: number }; go: Go; onClose: () => void }) {
   const { ver } = useStore('prefs'), [q, setQ] = useState(''), [book, setBook] = useState(at.b), here = useRef<HTMLDivElement>(null)
@@ -93,17 +74,16 @@ const Way = ({ icon, name, note, go }: { icon: ReactNode; name: string; note: st
     <span className="flex flex-1 flex-col"><span className="text-[.9375rem] font-semibold">{name}</span><span className="text-[max(11px,.78125rem)] text-muted">{note}</span></span>
   </button>
 )
-const noMargins = () => soon('Margin Bible') // its page and its pencils are not in the trial yet
 export function LayoutSheet({ display, onClose }: { display: () => void; onClose: () => void }) {
-  const { layout, col2, ver2 } = useView(), { ver } = useStore('prefs')
-  const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return noMargins(); const other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; setView({ layout: k, ver2: other }); if (k === 'compare') toast(`Comparing ${ver} with ${other}`) }
+  const { layout, col2, ver2 } = useView(), { ver, pen } = useStore('prefs')
+  const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return push('margin'); const other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; setView({ layout: k, ver2: other }); if (k === 'compare') toast(`Comparing ${ver} with ${other}`) }
   return (
     <Low name="Reading options" onClose={onClose}>
       <div className="px-[20px] pt-[4px] pb-[6px]"><Themes /></div>
       <Lbl className="mx-[20px] my-[8px]">Layout</Lbl>
       <div role="radiogroup" aria-label="Layout" className="grid grid-cols-4 gap-[8px] px-[20px] pb-[14px]">{LAYOUTS.map(([k, t, icon]) => <button key={k} type="button" role="radio" aria-checked={layout === k} onClick={() => pick(k)} className={`flex min-h-[72px] flex-col items-center justify-center gap-[6px] rounded-[14px] px-[4px] py-[10px] text-center text-[.8125rem] font-semibold active:opacity-70 ${layout === k ? 'bg-tint text-primary' : 'bg-chip'}`}><Svg w={1.8}>{icon}</Svg><span>{t}</span></button>)}</div>
       <Sw name="Two columns" note="Like a printed Bible" on={layout === 'single' && col2} flip={() => setView({ col2: !(layout === 'single' && col2), layout: 'single' })} />
-      <Sw name="Margin pencils" note="Shows where you wrote in Margin Bible" on={false} flip={noMargins} />
+      <Sw name="Margin pencils" note="Shows where you wrote in Margin Bible" on={pen} flip={() => set({ pen: !pen })} />
       <Way icon="Aa" name="Text and display" note="Size, font, spacing and theme" go={display} />
       <Way icon={<Svg w={1.8}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></Svg>} name="Focus mode" note="One chapter with nothing else on the screen" go={() => { onClose(); push('player') }} />
     </Low>
@@ -146,7 +126,7 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
         {p.theme !== 'eink' && <Sw name="Words of Jesus in red" on={p.red} flip={() => set({ red: !p.red })} />}
         <Sw name="Cross-reference markers" on={p.letters} flip={() => set({ letters: !p.letters })} />
         <Sw name="Pictures while reading" on={p.pics} flip={() => set({ pics: !p.pics })} />
-        <Sw name="Margin pencils" on={false} flip={noMargins} />
+        <Sw name="Margin pencils" on={p.pen} flip={() => set({ pen: !p.pen })} />
       </section></>}
     </Low>
   )

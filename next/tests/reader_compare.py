@@ -187,7 +187,7 @@ def functions(b0):
 
     # --- picking verses at either side, a highlight, the letter of the cross-references, the keyboard
     c, g = start(('John', 3, 16)); g.locator('#v999-16 > span').nth(1).click(); on = lambda: g.locator('[data-reader] [aria-pressed=true]').evaluate_all('l => l.map(e => e.dataset.go)'); assert on() == ['999-16']; g.get_by_role('toolbar').wait_for()
-    g.locator('#v999-17 [role=button]').first.click(); assert on() == ['999-16', '999-17']; btn(g, 'Highlight gold').click(); g.wait_for_timeout(300); assert saved(g, 'hl') == {'John 3:16': 'gold', 'John 3:17': 'gold'} and not on()
+    g.locator('#v999-17 [role=button]').first.click(); assert on() == ['999-16', '999-17']; btn(g, 'Highlight gold').click(); g.wait_for_timeout(300); assert saved(g, 'hl') == {'John 3:16': 'gold', 'John 3:17': 'gold'} and on() == ['999-16', '999-17'], 'as in v3, the menu stays'; btn(g, 'Close verse tools').click(); g.wait_for_timeout(200); assert not on()
     bg = lambda i: g.evaluate("i => getComputedStyle(document.getElementById(i)).backgroundColor", i); assert bg('v999-16') == 'rgb(254, 244, 204)' and bg('v999-18') == 'rgba(0, 0, 0, 0)'
     g.locator('#v999-18 [role=button]').first.focus(); g.keyboard.press('Enter'); assert on() == ['999-18']; g.keyboard.press('Enter'); assert not on()
     g.locator('#v999-16 [data-x]').click(); g.get_by_role('heading', name=re.compile('^Cross-references')).wait_for(); g.locator('dialog .card').first.click(); g.wait_for_timeout(1500); assert not g.evaluate(TOP)[0].startswith('v999') and g.locator('[data-cmpver]').count(); c.close(); print('ok verses')

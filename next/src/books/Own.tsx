@@ -10,6 +10,7 @@ import { size } from './add'
 import { AddSheet, Adding, BookRow, open, OwnSheet } from './parts'
 import { Pages } from './Pages'
 import { addresses, cleaner } from './safe'
+import { TabsSq } from '../tabs/Square'
 
 // Your own books: library/own (all of them, and what they use), library/own/<id>[/<section>] (reading one)
 export default function Own({ path, back }: { path: string; go: Go; back: (to: string) => void }) {
@@ -56,7 +57,7 @@ function One({ b, sec, back }: { b: Book; sec?: number; back: () => void }) {
   if (got === 'gone') return <Page id="gone" title={b.title} back={back}><p role="alert" className="card my-4 p-4 text-[.9375rem]">The text of this book is not on this phone any more. Add the same file again, and your place in it comes back.</p></Page>
   if (view === 'page') return (
     <div className="absolute inset-0 flex flex-col">
-      <header className="z-6 flex flex-none items-center gap-1 px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><div className="min-w-0 flex-1 text-center"><h1 className="truncate font-serif text-[1rem] leading-tight font-semibold">{b.title}</h1>{b.author && <p className="truncate text-[.8125rem] text-muted">{b.author}</p>}</div><span className="icb" /></header>
+      <header className="z-6 flex flex-none items-center gap-1 px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><div className="min-w-0 flex-1 text-center"><h1 className="truncate font-serif text-[1rem] leading-tight font-semibold">{b.title}</h1>{b.author && <p className="truncate text-[.8125rem] text-muted">{b.author}</p>}</div><span className="icb" /><TabsSq /></header>
       {seg}
       <Pages id={b.id} pdf={b.pdf!} start={Math.min(b.pdf!.n, from)} at={keepPage} />
     </div>

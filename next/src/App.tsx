@@ -9,22 +9,25 @@ import { setGo } from './menu/go'
 import { startUpdates } from './updates'
 import { UpdateBar } from './updates/Bar'
 import { fresh, type Note } from './notes/db'
+import { adopt } from './read/marks'
 import { Reader } from './read/Reader'
 import { TrialSheet } from './ui/TrialSheet'
 import { Icon, type IconName } from './ui/Icon'
 import { startTops, toTop, topOf } from './ui/tops'
 import { toast, Toast } from './ui/toast'
 import { bookName } from './lib/bible'
+import { ShareHost } from './share/Host'
+import { TabsLayer } from './tabs/Layer'
 
 // Each area loads when it's first opened, so the start stays fast
-const Search = lazy(() => import('./search/Search')), Library = lazy(() => import('./library/Library')), Peek = lazy(() => import('./study/Peek')), Maps = lazy(() => import('./maps/Maps')), Own = lazy(() => import('./books/Own')), Player = lazy(() => import('./audio/Player')), Memorize = lazy(() => import('./mem/Memorize')), Menu = lazy(() => import('./menu/Menu'))
+const Search = lazy(() => import('./search/Search')), Library = lazy(() => import('./library/Library')), Peek = lazy(() => import('./study/Peek')), Maps = lazy(() => import('./maps/Maps')), Own = lazy(() => import('./books/Own')), Player = lazy(() => import('./audio/Player')), Margin = lazy(() => import('./margin/Margin')), Memorize = lazy(() => import('./mem/Memorize')), Menu = lazy(() => import('./menu/Menu'))
 // a fault in the menu must never take the reader and the notes down with it
 class Guard extends Component<{ children: ReactNode }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true } } render() { return this.state.bad ? null : this.props.children } }
 // flash: a verse was opened, and is marked · plain: chosen in the reader itself, so there is no way back to offer
 export type Go = (p: Place, flash?: boolean, plain?: boolean) => void
 const TABS: [string, IconName][] = [['Home', 'home'], ['Read', 'read'], ['Library', 'library'], ['Search', 'search'], ['Journal', 'journal']]
 const KEYS = ['', 'read', 'library', 'search', 'journal']
-const page = (h = under()) => /^#(read$|player)/.test(h) ? 1 : /^#library/.test(h) ? 2 : /^#search/.test(h) ? 3 : /^#(journal|note-)/.test(h) ? 4 : 0
+const page = (h = under()) => /^#(read$|player|margin(\/|$))/.test(h) ? 1 : /^#library/.test(h) ? 2 : /^#search/.test(h) ? 3 : /^#(journal|note-)/.test(h) ? 4 : 0
 // what the way back is called: the page as it stands
 const nameOf = (at: Place) => { const h = under(), i = ['', '#read', '#library', '#search', '#journal'].indexOf(h); return i === 1 ? `${bookName(at.b, get('prefs').ver)} ${at.c}` : i >= 0 ? TABS[i][0] : document.querySelector('main h1')?.textContent?.trim().slice(0, 40) || 'the page before' }
 // the Search tab puts the cursor in its box. A phone opens its keyboard only inside the tap, when the box isn't there yet: a box nobody sees holds it until then
@@ -71,7 +74,7 @@ export function App({ dress }: { dress: () => void }) {
   }
   useEffect(() => setGo(go), [go])
   // the menu, its pages and the update notice load once the first page is up
-  const [menu, setMenu] = useState(false), shown = useMenu() !== '', dot = useDot(tab === 4); useEffect(() => { startDays(); startUpdates(() => openMenu('about')); const t = setTimeout(() => setMenu(true), 300); return () => clearTimeout(t) }, [])
+  const [menu, setMenu] = useState(false), shown = useMenu() !== '', dot = useDot(tab === 4); useEffect(() => { startDays(); startUpdates(() => openMenu('about')); const t = setTimeout(() => { setMenu(true); void adopt() }, 300); return () => clearTimeout(t) }, [])
   const openNote = useCallback((k: string, n?: Note) => {
     const a = location.hash, run = () => { say(); setMade(n ?? null); setTab(4); setId(k) }
     if (noteId()) { history.replaceState(history.state, '', '#note-' + k); return run() }
@@ -84,7 +87,7 @@ export function App({ dress }: { dress: () => void }) {
   return (
     <>
     <div className="relative flex h-full flex-col lg:flex-row-reverse" inert={shown} data-under>
-      <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" data-opening className="p-6 text-muted">Opening…</p>}>{/^memorize/.test(path) ? <Memorize path={path.slice(9)} go={go} back={() => back('')} /> : path === 'player' ? <Player go={go} back={() => back('read')} /> : tab === 3 ? <Search go={go} /> : /^library\/maps?(\/|$)/.test(path) ? <Maps path={path} go={go} back={back} /> : /^library\/own(\/|$)/.test(path) ? <Own path={path} go={go} back={back} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => go(get('place'))} write={() => { wish.devotion = true; tap(4) }} about={() => setAbout(true)} />}</Suspense></main>
+      <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" data-opening className="p-6 text-muted">Opening…</p>}>{/^memorize/.test(path) ? <Memorize path={path.slice(9)} go={go} back={() => back('')} /> : path === 'player' ? <Player go={go} back={() => back('read')} /> : path === 'margin' || path.startsWith('margin/') ? <Margin key={path} at={decodeURIComponent(path.slice(7))} back={() => back('read')} /> : tab === 3 ? <Search go={go} /> : /^library\/maps?(\/|$)/.test(path) ? <Maps path={path} go={go} back={back} /> : /^library\/own(\/|$)/.test(path) ? <Own path={path} go={go} back={back} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => go(get('place'))} write={() => { wish.devotion = true; tap(4) }} about={() => setAbout(true)} />}</Suspense></main>
       <Mini />
       {/* the live app's row: 68 px and the round behind the open one, which glides. Letters grow to 112% at most */}
       <nav aria-label="Main" style={{ '--ni': tab } as CSSProperties} className={`relative z-30 -mt-[4px] flex-none lg:mt-0 ${bare ? 'hidden lg:flex' : 'flex'} bg-surface px-[6px] pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-[92px] lg:flex-col lg:gap-[6px] lg:px-0 lg:pt-[18px]`}>
@@ -100,10 +103,12 @@ export function App({ dress }: { dress: () => void }) {
     {/* outside the part that rests while the menu is open: its pages can open these too */}
       {peek && <Suspense><Peek key={peek.n} at={peek.at} go={go} note={noteOn} /></Suspense>}
       {about && <TrialSheet onClose={() => setAbout(false)} />}
+      <ShareHost />
       <UpdateBar covered={shown || bare} />
       <Toast />
       <i aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2147483001] bg-black opacity-[calc(1-var(--vdim,1))] transition-opacity duration-160" />
     {(menu || shown) && <Guard><Suspense><Menu /></Suspense></Guard>}
+      <Guard><TabsLayer /></Guard>
     </>
   )
 }
