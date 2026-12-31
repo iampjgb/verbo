@@ -1,0 +1,3 @@
+webkit|python3 -u next/tests/reader_compare.py
+webkit|python3 -u next/tests/reader_compare.py
+chromium|python3 -u next/tests/reader_compare.py
