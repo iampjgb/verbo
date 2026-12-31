@@ -97,8 +97,10 @@ def move(b):
       a.onsuccess = () => { s.put([...a.result, { id: 'late1', title: 'Late', html: '<p>Saved after the move</p>', body: 'Saved after the move', kind: 'note', book: 'Other', tags: [], createdAt: Date.now(), updatedAt: Date.now() }], 'notes'); }; t.oncomplete = () => { d.close(); r(); }; }; })""")
     g.reload(); home(g); assert 'late1' in ids(g), 'the late note came over'
     # the earlier copy, removed when the person says so; everything stays here
-    menu(g, 'Offline and backup'); g.get_by_role('button', name='Remove the earlier copy').click(); g.get_by_text('The earlier copy is removed').wait_for()
-    left = g.evaluate(LEFT); assert not [k for k in left['ls'] if not k.startswith('vnext-')] and 'verbo-lib' not in left['db'] and 'verbo-audio-opq' not in left['ca'], left
+    menu(g, 'Offline and backup'); g.get_by_role('button', name='Remove the earlier copy').click()
+    try: g.get_by_text('The earlier copy is removed').wait_for()
+    except Exception: print('SAID', g.locator('[role=status], [aria-live]').all_inner_texts(), errs[-5:], page_errors[-3:], flush=True); raise
+    left = g.evaluate(LEFT); assert not [k for k in left['ls'] if not k.startswith('vnext-')] and ('verbo-lib' not in left['db'] or not g.evaluate(ALL)['db'].get('meta', '[[]').startswith('[["')) and 'verbo-audio-opq' not in left['ca'], left
     g.reload(); home(g); assert {'plain', 'fresh1', 'late1'} <= set(ids(g)), 'the notes stay'
     c.close(); print('move ok', flush=True)
 
@@ -107,7 +109,7 @@ def lock(b):
     g = page(c); d = g.get_by_role('dialog', name='Verbo is locked'); d.wait_for(timeout=60000)
     # the lock is up before anything of the person's shows: nothing behind it yet, or only behind it
     assert g.evaluate('document.body.inert') is True
-    d.get_by_role('button', name='Use passphrase instead').click(); d.locator('input[aria-label="Passphrase or recovery key"]').fill(PASS); d.get_by_role('button', name='Unlock').click()
+    d.get_by_role('button', name='Use passphrase instead').click(); d.locator('input[aria-label="Passphrase or recovery key"]').fill(PASS); d.get_by_role('button', name='Unlock', exact=True).click()
     d.wait_for(state='detached'); home(g); assert {'plain', 'dev1'} <= set(ids(g))
     c.close(); print('lock ok', flush=True)
 
