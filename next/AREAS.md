@@ -13,6 +13,10 @@ One area, one owner, one folder. Only change files in your own folder, plus the 
 | Bible audio and the player | `src/audio/` (`Player.tsx`, `Mini.tsx`) | `tests/audio.py` |
 | Memorize | `src/mem/` (`Memorize.tsx`) | `tests/mem.py` |
 | Your own books | `src/books/` (`Own.tsx`) | `tests/books.py` |
+| People and places, Events with the timeline of lives, Genealogy | `src/who/` | `tests/who.py` |
+| Things, Food, Media | `src/things/` | `tests/things.py` |
+| Concordance, Most used words, Letters | `src/words/` | `tests/words.py` |
+| Study charts (harmony, parallels, money and measures), Hebrew calendar, Trivia | `src/charts/` | `tests/charts.py` |
 | Home's widgets, Edit widgets, Add a widget, the verse of the day's background and pictures | `src/home/widgets/`, `src/home/votd/`, `src/home/carry.ts` | `tests/widgets.py` |
 | Shared: `App.tsx`, `lib/`, `ui/`, `read/Reader.tsx`, `styles.css` | the lead | `tests/trial.py` |
 

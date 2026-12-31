@@ -13,7 +13,7 @@ Written on December 30, 2026 for any Claude, on any account, that takes over thi
 | Verbo v3, the live app | branch `main`, files at the top of the repository: `index.html` (template and styles), `app.js` (code), `sw.js`, `data/`. Published at `/verbo/v3/` |
 | The trial, the rebuilt app | folder `next/` on the branch `next`. Published at `/verbo/next/trial.html` |
 | The side menu, being rebuilt | branch `side-menu`, made from `next`. Where it stands: `next/MENU-PROGRESS.md` |
-| Another session's pages | branch `study-pages`: people and places, events, things, genealogy, media, concordance, most used words, study charts, letters, Hebrew calendar, food and trivia |
+| The Library's study pages | `src/who`, `src/things`, `src/charts`, `src/words`, `src/library/more.tsx`: people and places, events, things, genealogy, media, concordance, most used words, study charts, letters, Hebrew calendar, food and trivia |
 | Who does what | the newest comments on pull request 430 |
 
 ## The switch (December 31, 2026)
@@ -89,7 +89,7 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 
 ### Tests that exist
 
-`trial.py` and `joined.py` (Home, reader, areas together), `notes.py`, `library.py`, `search.py`, `study.py`, `maps.py`, `audio.py`, `mem.py`, `books.py`, `menu.py` (side menu, picture against picture) and `menudo.py` (what the menu does), `tabs.py` (tabs for any page). `shots.py` makes pictures of both apps side by side.
+`trial.py` and `joined.py` (Home, reader, areas together), `notes.py`, `library.py`, `search.py`, `study.py`, `maps.py`, `audio.py`, `mem.py`, `books.py`, `menu.py` (side menu, picture against picture) and `menudo.py` (what the menu does), `tabs.py` (tabs for any page), `who.py`, `things.py`, `words.py` and `charts.py` (the Library's study pages) and `study_look.py` (those pages beside v3: `LOOK=eink,dark,tablet python3 tests/study_look.py person,family`). `shots.py` makes pictures of both apps side by side.
 
 ### Tests still to be made
 
@@ -116,9 +116,9 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 | The menu of a picked verse: bookmark, 13 colors with names, tags, quick note, share, More | works, the same as v3 (`tests/versebar.py`). The list of notes and marks in the Library, and Study beside the text on wide screens, are missing |
 | Margin Bible | works (`src/margin/`, `tests/margin.py`, `tests/margin_read.py`, `tests/margin_same.mjs`, `tests/margin_sum.mjs`): pen, highlighter and underline on whole words, wavy underlines, eraser, shapes, typed notes, emoji, pictures, voice notes, files, the Select tool (draw around marks, then move, size, turn, recolor or remove them), blank pages, undo, Clean, margins left, right, both and center, paper, versions, fonts, size and line spacing, zoom, the margin pencils in Read, the Journal's Margins tab and margin words in Search, opened at a place by `#margin/<key>@<page>,<y>`. The live app's records, so pages match it line for line and come over with the carry and backups. Missing: the live app's five-pen wide bar, a lasso that follows each mark's own outline (it goes by the middle of each mark's box), pencils in Compare and the interlinear, and deleting a margin chapter from the Journal |
 | Tabs for any page | works: the square on every page, the switcher, pins, the hold menus, kept as `vnext-tabs` and brought over from v3 (`src/tabs/`, `tests/tabs.py`); card pictures and every page not compared dot by dot |
-| Noah's ark in 3D, harmony, money and measures | missing |
+| Noah's ark in 3D | works (`src/library/Ark.tsx`) |
 | Side menu, Settings, plans, calendar, offline and backup, about, updates | works, the same as v3 dot by dot (`tests/menu.py`) |
-| People, places, events, things, genealogy, media, concordance, charts, letters, Hebrew calendar, food, trivia | being built on `study-pages` |
+| People, places, events, things, genealogy, media, concordance, most used words, charts, harmony, money and measures, letters, Hebrew calendar, food, trivia | works (`tests/who.py`, `things.py`, `words.py`, `charts.py`); compared piece by piece with v3 by `tests/study_look.py` (every word, box and picture: place, size, color and letters) on a phone, a tablet, a phone on its side, a wide screen, in light and dark and with large text. Missing: adding your own videos in Media |
 
 This list was made from the code on December 30, 2026. Check it against v3 before you plan by it, because v3 gets new versions almost every day: read `whatsnew.json` and compare `main` with the commit you started from.
 

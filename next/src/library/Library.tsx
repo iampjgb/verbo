@@ -5,6 +5,7 @@ import { Classic, PRE } from './Classic'
 import { COMMS, Commentary } from './Commentary'
 import { Article, DICTS, Dictionary, type Kind } from './Dictionary'
 import { Intro, Intros } from './Intro'
+import { MORE } from './more'
 import { Shelf } from './Shelf'
 import { Topics } from './Topics'
 import { Words } from './Words'
@@ -22,5 +23,6 @@ export default function Library({ path, go, back }: { path: string; go: Go; back
   if (a === 'themes' && /^[0-8]$/.test(b ?? '')) return <Suspense><Themes key={b} g={+b} /></Suspense>
   if (a === 'ark') return <Suspense><Ark at={[b, ...c].filter(n)} go={go} back={up} /></Suspense>
   if (a === 'intro') return n(b) && +b < BOOKS.length ? <Intro i={+b} go={go} back={up} /> : <Intros back={up} />
+  if (Object.hasOwn(MORE, a)) { const { page: Page } = MORE[a]; return <Page key={a} path={path.slice(a.length + 1)} go={go} back={up} /> }
   return <Shelf go={go} />
 }

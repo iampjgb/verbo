@@ -119,13 +119,14 @@ export function settle(x: Opened, o: { place?: boolean; files?: (id: string) => 
   if (vl) out.left.push(some(vl, 'video whose file couldn’t be read', 'videos whose files couldn’t be read'))
   if (pics) out.left.push(some(pics, 'verse of the day picture'))
   if (others > 0) out.left.push(some(others, 'other reading plan'))
-  // the notebook look, its cover, paper, tools, pages and the note open last in each notebook, while none were chosen here
+  // the notebook look, its cover, paper, tools, pages and the note open last in each notebook, while none were chosen here; the study pages' choices too
   for (const k of NBK) { const v = L['verbo-' + k]; if (typeof v === 'string' && small(k) === null) small(k, v) }
   return out
 }
 
 // the notebook look, its cover, paper, tools, pages and the note open last in each notebook (book/state.ts)
-const NBK = ['nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast']
+// and what the study pages keep: the trivia score, money and measures, the harmony's linked columns, the views of Genealogy and Events, the meaning of names
+const NBK = ['nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast', 'triv', 'money', 'units', 'harmlink', 'gnview', 'evview', 'tlworld', 'names']
 // the trial's settings in the live app's own names, for a backup
 export function outward(): Record<string, string> {
   const P = get('prefs'), pl = get('place'), m = get('mem'), ms = get('memset'), s = get('search').list, plans = get('plans').list, o: Record<string, string> = {}

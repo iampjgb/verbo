@@ -13,6 +13,7 @@ import { MenuButton } from '../menu/Button'
 import { PRE } from './Classic'
 import { Source } from './Commentary'
 import gen from './gen.json'
+import { MORE } from './more'
 import { Badge, RowSave, SaveLine, useKeeps } from './kept'
 import { useRead } from './last'
 import { MyNotes, MyStudy } from './MyStudy'
@@ -24,12 +25,16 @@ type Lib = { id: string; title: string; type: string; sub: string; desc: string;
 const PAGE: Record<string, string> = { strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm' }
 const COMM = new Set(gen.comms.map(c => c.id)), BIBLE = new Set(VERSIONS.map(v => v[0].toLowerCase()))
 const ALL: Lib[] = [...(gen.lib as Lib[]).filter(l => BIBLE.has(l.id) || COMM.has(l.id) || PAGE[l.id]), ...PRE.map(p => ({ id: p.id, title: p.title, type: 'Classics', init: p.title.slice(0, 2), sub: p.author, desc: p.desc, kw: p.author }))]
-const TOOLS: [string, string, string, string, string][] = [
-  ['Bible dictionary', 'Three dictionaries, A to Z', 'dict', 'library/dict/ty', 'tyndale easton smith people places words'], ['Greek and Hebrew', 'Every word, with its meaning', 'aa', 'library/words', 'strongs strong’s lexicon dictionary aramaic'],
-  ['Topics', 'Nave’s, A to Z', 'tag', 'library/topics', 'naves topical people places'], ['Maps and journeys', '23 maps, 66 journeys', 'map', 'library/maps', 'atlas places routes paul exodus abraham'], ['About the books', 'Author, date and message', 'intro', 'library/intro', 'introduction introductions bible books'],
+type Tool = [name: string, about: string, icon: string, path: string, words: string]
+const pages = (...l: string[]) => l.map((k): Tool => [MORE[k].t, MORE[k].s, MORE[k].icon, `library/${k}`, MORE[k].kw])
+// in the live app's order: the pages with pictures (Tiles), then Look up
+const TOOLS: Tool[] = [
+  ...pages('people', 'events'), ['Maps and journeys', '23 maps, 66 journeys', 'map', 'library/maps', 'atlas places routes paul exodus abraham'], ...pages('things', 'gen', 'media'), ...pages('conc', 'used'),
+  ['Dictionary', 'Greek and Hebrew', 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6', 'library/words', 'strongs strong’s lexicon dictionary aramaic greek and hebrew'], ['Topics', 'Nave’s A–Z', 'M3 12V4h8l10 10-8 8zM8.900 8.500a1.400 1.400 0 1 1-2.800 0 1.400 1.400 0 0 1 2.800 0z', 'library/topics', 'naves topical people places'],
+  ...pages('charts', 'letters', 'hcal', 'food', 'trivia'), ['Bible dictionary', 'Three dictionaries, A to Z', 'dict', 'library/dict/ty', 'tyndale easton smith people places words'], ['About the books', 'Author, date and message', 'intro', 'library/intro', 'introduction introductions bible books'],
 ]
 // what the real Verbo has and the trial doesn't, so nobody looks for it in vain
-const NOT = [...(gen.lib as Lib[]).filter(l => !ALL.some(x => x.id === l.id)).map(l => l.title), 'People and places', 'Events', 'Things', 'Genealogy', 'Media', 'Concordance', 'Most used words', 'Study charts', 'Hebrew and Greek letters', 'Hebrew calendar', 'Food in the Bible', 'Bible trivia']
+const NOT = [...(gen.lib as Lib[]).filter(l => !ALL.some(x => x.id === l.id)).map(l => l.title)]
 const KINDS = ['Bibles', 'Commentaries', 'Dictionaries', 'Classics', 'Books', 'Documents'] as const, HEAD: Record<string, string> = { Books: 'Your books', Documents: 'Your documents' }
 type Filter = 'All' | 'My study' | 'Tools' | typeof KINDS[number] | 'Saved'
 const FILTERS: Filter[] = ['All', 'My study', 'Tools', ...KINDS, 'Saved']

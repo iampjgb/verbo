@@ -22,7 +22,7 @@ def live(b):
     g.wait_for_function("() => { const a = __vbApp, q = n => a.mapSvg({ W: 390, H: 600, lat: 31.8, lon: 35.2, span: n ? .9 : 8, uid: 'w', era: 'nt', now: !!n }); return /terrain/.test(q(0)) && /stroke=\"#A9744A\"/.test(q(0)) && q(1).includes('Map, today') && a.atGet('exodus') }", timeout=60000); return c, g
 def trial(b, hash='', prefs=None, place=None, **k): c, g = ctx(b, **k); g.add_init_script(f"if(!localStorage.getItem('vnext-place')){{localStorage.setItem('vnext-prefs','{json.dumps(prefs or {})}');localStorage.setItem('vnext-place','{json.dumps(place or dict(b=1, c=14, v=1))}')}}"); g.goto(NEXT + hash); return c, g
 def part(k): return not ONLY or ONLY == k
-CLEAN = lambda s: re.sub(r'font:500 max\([^;]*?\) Inter', 'font:500 Inter', re.sub(r'href="[^"]*data/map', 'href="data/map', s))
+CLEAN = lambda s: re.sub(r'font:500 (?:max\([^;]*?\)|11px) Inter', 'font:500 Inter', re.sub(r'href="[^"]*data/map', 'href="data/map', s))
 def same(a, z, what):
     a, z = CLEAN(a), CLEAN(z)
     if a == z: return

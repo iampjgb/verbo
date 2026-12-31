@@ -1,10 +1,11 @@
 import { bookName } from '../lib/bible'
 import { V3 } from '../lib/data'
-import { peekClose, push } from '../lib/nav'
+import { peekClose } from '../lib/nav'
 import { get, useStore } from '../lib/store'
 import { ArkRow } from './ArkRow'
 import { useFile } from './data'
 import { Foot, Lbl, Main, Small } from './kit'
+import { openThing } from '../things/open'
 import { usePages } from './pages'
 import { Body, Head, Img, Msg, VerseLine, Wait, useKept } from './parts'
 import { THINGS, refsOf, type Thing } from './Tabs2'
@@ -25,7 +26,7 @@ export default function ThingDrawer({ id }: { id: string }) {
         {key.length > 0 && <><Lbl className="mt-[16px] mb-[2px]">Key verses</Lbl>{key.map(r => <VerseLine key={r.join()} r={r} />)}</>}
         <Small className="mt-[14px]">{x.e ? 'Description: Easton’s Bible Dictionary (1897, public domain). Verses' : 'Text'}: {{ o: 'Human-made Things in the Bible, Ray Pritz', a: 'Animals in the Bible, Edward R. Hope', p: 'Plants and Trees in the Bible, Robert Koops' }[x.k]}, © United Bible Societies, CC BY-SA 4.0{x.e ? '' : ', shortened. Summary and key verses: ACAI, © Mission Mutual, CC BY-SA 4.0'}.</Small>
       </Body>
-      {has('things') && <Foot><Main go={() => { peekClose(); push('library/things/' + x.key) }}>Open full page</Main></Foot>}
+      {has('things') && <Foot><Main go={() => { peekClose(); openThing(x.key) }}>Open full page</Main></Foot>}
     </>
   )
 }

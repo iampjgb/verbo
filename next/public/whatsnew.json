@@ -2,6 +2,18 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-19-study-pages",
+   "date": "2026-12-31",
+   "title": "The study pages of the Library",
+   "items": [
+    "People and places, with full profiles, family trees and verses by topic",
+    "Events, a timeline of lives, and the line from Adam to Jesus as a tree",
+    "Things, food with recipes, and all the pictures and sound in one place",
+    "Concordance, most used words, and the Hebrew and Greek letters",
+    "Gospels side by side, money and measures, the Hebrew calendar and Bible trivia"
+    ]
+   },
+   {
    "v": "trial-18-notes-over",
    "date": "2026-12-31",
    "title": "Bringing your notes over is safer",

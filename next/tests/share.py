@@ -62,7 +62,8 @@ with sync_playwright() as pw:
     d.get_by_role('button', name='Done').click(); g.wait_for_timeout(500); assert not d.count()
     assert not g.locator('section[aria-label=Explore]').count() and not g.locator('[data-votd]').count(), 'Explore and the verse card are off'
     assert top(g, 'text=Devotion ·') < top(g, 'section:is([aria-label="Continue reading"], [aria-label="Start reading"])'), 'Today above Continue'
-    g.get_by_text('Question of the day').click(); toast(g, 'isn’t part of this trial yet')
+    g.get_by_text('Question of the day').click(); g.wait_for_function("() => location.hash.startsWith('#library/trivia')"); g.go_back()
+    g.get_by_role('button', name='Edit Home').wait_for()
     g.reload(); g.get_by_role('button', name='Edit Home').wait_for(); assert not g.locator('section[aria-label=Explore]').count(), 'kept after a reload'
     print('ok edit home')
 
@@ -161,7 +162,9 @@ with sync_playwright() as pw:
     h.locator('#qa').set_input_files(str(tmp / 'back.json'))
     for _ in range(20):
         h.wait_for_timeout(600)
-        if h.evaluate('!window.__old'): break
+        try:
+            if h.evaluate('!window.__old'): break
+        except Exception: continue # asked just while the page was loading again
         x = h.get_by_role('button', name=re.compile('^Restore everything'))
         if x.count(): x.first.click()
     h.wait_for_function('!window.__old && window.__vbApp && __vbApp.state.notesReady', timeout=60000); h.wait_for_timeout(1500)
