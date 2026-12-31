@@ -145,12 +145,12 @@ with sync_playwright() as pw:
     # Your marks in the Library shows them, and a verse opens its drawer first
     m = trial(c, '#library/marks'); m.get_by_role('heading', name='Your marks').wait_for()
     for t in ('Bookmarks', 'Tags', 'In books', 'Videos'): m.get_by_role('region', name=t).wait_for()
-    m.get_by_role('region', name='Bookmarks').get_by_role('button', name='John 3:16').click(); m.locator('dialog, [role=dialog]').first.wait_for(); m.keyboard.press('Escape'); m.wait_for_timeout(500)
-    m.get_by_role('group', name='Show').get_by_role('button', name='Prayer').click(); assert m.get_by_role('region', name='Prayer').get_by_role('button', name='John 1:1').count() == 1
-    m.get_by_role('group', name='Show').get_by_role('button', name='Videos').click(); m.get_by_role('button', name='A talk').click(); m.get_by_role('link', name='Open on YouTube').wait_for(); m.keyboard.press('Escape'); m.wait_for_timeout(500)
-    m.get_by_role('button', name='Clip').click(); m.wait_for_selector('dialog video'); m.keyboard.press('Escape'); m.wait_for_timeout(500)
-    m.get_by_role('group', name='Show').get_by_role('button', name='Everything').click(); m.get_by_role('button', name='Remove bookmark, John 3:16').click(); assert m.evaluate(LS, 'vnext-marks') == {}
-    m.get_by_role('button', name='Undo').click(); m.wait_for_timeout(300); assert m.evaluate(LS, 'vnext-marks') == {'John 3:16': True}
+    m.get_by_role('region', name='Bookmarks').get_by_role('button', name='John 3:16', exact=True).click(); m.locator('dialog, [role=dialog]').first.wait_for(); m.keyboard.press('Escape'); m.wait_for_timeout(500)
+    m.get_by_role('group', name='Show').get_by_role('button', name='Prayer', exact=True).click(); assert m.get_by_role('region', name='Prayer').get_by_role('button', name=re.compile('^John 1:1')).count() == 1
+    m.get_by_role('group', name='Show').get_by_role('button', name='Videos', exact=True).click(); m.get_by_role('button', name=re.compile('^A talk')).click(); m.get_by_role('link', name='Open on YouTube', exact=True).wait_for(); m.keyboard.press('Escape'); m.wait_for_timeout(500)
+    m.get_by_role('button', name=re.compile('^Clip')).click(); m.wait_for_selector('dialog video'); m.keyboard.press('Escape'); m.wait_for_timeout(500)
+    m.get_by_role('group', name='Show').get_by_role('button', name='Everything', exact=True).click(); m.get_by_role('button', name='Remove bookmark, John 3:16', exact=True).click(); assert m.evaluate(LS, 'vnext-marks') == {}
+    m.get_by_role('button', name='Undo', exact=True).click(); m.wait_for_timeout(300); assert m.evaluate(LS, 'vnext-marks') == {'John 3:16': True}
     axe(m, 'Your marks'); m.close()
     print('ok carried')
 
