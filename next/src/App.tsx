@@ -28,6 +28,13 @@ const KEYS = ['', 'read', 'library', 'search', 'journal']
 const page = (h = under()) => /^#(read$|player)/.test(h) ? 1 : /^#library/.test(h) ? 2 : /^#search/.test(h) ? 3 : /^#(journal|note-)/.test(h) ? 4 : 0
 // what the way back is called: the page as it stands
 const nameOf = (at: Place) => { const h = under(), i = ['', '#read', '#library', '#search', '#journal'].indexOf(h); return i === 1 ? `${bookName(at.b, get('prefs').ver)} ${at.c}` : i >= 0 ? TABS[i][0] : document.querySelector('main h1')?.textContent?.trim().slice(0, 40) || 'the page before' }
+// the Search tab puts the cursor in its box. A phone opens its keyboard only inside the tap, when the box isn't there yet: a box nobody sees holds it until then
+function typeSearch() {
+  const box = () => document.querySelector<HTMLInputElement>('main input[aria-label="Search"]'), take = () => { const e = box(); if (e && document.activeElement !== e) { e.focus({ preventScroll: true }); e.setSelectionRange(e.value.length, e.value.length) } return !!e }
+  if (take()) return
+  const k = document.createElement('input'); k.tabIndex = -1; k.setAttribute('aria-hidden', 'true'); k.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0'; document.body.append(k); k.focus({ preventScroll: true })
+  let n = 0; const f = () => { if (document.activeElement === k && !take() && n++ < 40) setTimeout(f, 40); else k.remove() }; setTimeout(f, 60)
+}
 const noteId = () => /^#note-([\w-]+)$/.exec(under())?.[1] ?? null
 
 export function App({ dress }: { dress: () => void }) {
@@ -51,6 +58,7 @@ export function App({ dress }: { dress: () => void }) {
   }) }, [show])
   // a tab at the bottom: the page slides in from the side you are heading to. The one that is open goes to its top, in the reader to the start of the chapter
   const tap = (i: number) => {
+    if (i === 3) typeSearch()
     const a = location.hash, root = a.slice(1) === KEYS[i]
     if (i === tab && root && !id) {
       const { from: _, ...s } = (history.state ?? {}) as Step; if (_) { history.replaceState(s, ''); say() }

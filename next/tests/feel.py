@@ -60,6 +60,7 @@ with sync_playwright() as pw:
         # Read: the start of the chapter, and the toast that goes back
         tab(g, 'Read'); assert REF(g) == 'Genesis 6'; tab(g, 'Read'); t = g.locator('[role=status]', has_text='Start of Genesis 6'); t.wait_for(); assert re.sub(r'\s+', ' ', t.inner_text()).strip() == 'Start of Genesis 6 Back to verse 13' and g.evaluate(PLACE)['v'] == 1
         btn(g, 'Back to verse 13').click(); g.wait_for_timeout(300); assert g.evaluate(PLACE)['v'] == 13; assert g.evaluate(HASH) == '#read'
+        tab(g, 'Search'); g.wait_for_timeout(300); FOC = "document.activeElement.getAttribute('aria-label')"; assert g.evaluate(FOC) == 'Search' and not g.locator('body > input').count(); g.keyboard.type('grace'); g.wait_for_timeout(300); tab(g, 'Home'); tab(g, 'Search'); g.wait_for_timeout(300); assert g.evaluate(FOC) == 'Search'; g.keyboard.type('s'); assert g.get_by_role('searchbox').input_value() == 'graces', 'the cursor is at the end'
         c.close(); print('ok tabs')
     if on('drawer'):
         for th in ('eink', 'dark'):
