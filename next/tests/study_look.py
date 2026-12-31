@@ -80,7 +80,7 @@ with sync_playwright() as pw:
         for page in PAGES:
             n = page[0]
             if ONLY and n not in ONLY: continue
-            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type') + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = M.evaluate(READ, '#root')
+            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type') + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = [i for i in M.evaluate(READ, '#root') if not (i[0] == 'box' and i[2:5] == [0, 0, 92] and i[5] >= H_ - 1)] # the rail's own box is the root that is read in the live app
             except Exception as e: print('FAIL', th, n, [(w, g.url[-40:], g.evaluate("[...document.querySelectorAll('button')].filter(b => b.offsetParent).slice(0, 12).map(b => b.textContent.slice(0, 20))")) for w, g in (('live', L), ('trial', M))], str(e)[:300].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; continue
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
