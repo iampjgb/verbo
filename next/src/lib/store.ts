@@ -36,6 +36,8 @@ const first: Shape = {
   search: { list: [] },
   mem: { list: [] }, memset: { au: { n: 1, r: 1 }, lr: { q: 1, n: 1, r: 1 }, vo: {} }, // Memorize: see src/mem/core.ts
   widgets: { list: [{ id: 'person', size: 's' }, { id: 'word', size: 's' }] }, votd: { bg: 's:sea', pics: [] }, // Home: see HomeShape
+  home: { order: ['cont', 'today', 'widgets', 'recent', 'chap'], off: {}, today: ['votd', 'dev', 'mem', 'triv'] }, // Edit Home: see src/home/layout.ts
+  share: { bg: 's:sea', shape: '1:1', txt: 'auto', mark: true }, // the share designer: see src/share/draw.ts
 }
 // until December 30 there was one plan at a time, under a name of its own
 try { const was = localStorage.getItem(PRE + 'plan'); if (was) { const p = JSON.parse(was); if (p?.id && !localStorage.getItem(PRE + 'plans')) localStorage.setItem(PRE + 'plans', JSON.stringify({ list: [{ ...p, remind: { on: false, time: '07:00' } }] })); localStorage.removeItem(PRE + 'plan') } } catch { /* it stays where it is */ }
@@ -92,4 +94,8 @@ type MemShape = { mem: { list: MemVerse[] }; memset: MemOpts }
 // s:scene, c:colour or p:picture id) with the person's own pictures (verbo-votdpics; each picture itself is in the files store of vnext-lib)
 export type Widget = { id: string; size: 's' | 'w' }
 export type VotdPic = { id: string; w: number; h: number; x: number; y: number; sh: number; th: string }
-type HomeShape = { widgets: { list: Widget[] }; votd: { bg: string; pics: VotdPic[] } }
+// Edit Home, in the live app's own shape (its verbo-home): the order of Home's parts, the parts switched off, and the cards of Today
+export type HomeCfg = { order: string[]; off: Record<string, 1>; today: string[]; v?: number }
+// the share designer's last choices (the live app's verbo-share): background, shape, colour of the words, the Verbo mark
+export type ShareCfg = { bg: string; shape: '1:1' | '4:5' | '9:16'; txt: 'auto' | 'light' | 'dark'; mark: boolean }
+type HomeShape = { widgets: { list: Widget[] }; votd: { bg: string; pics: VotdPic[] }; home: HomeCfg; share: ShareCfg }
