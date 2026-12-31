@@ -73,7 +73,7 @@ function Top({ E, f, all }: { E: Ents; f: Ent; all: number[][] }) {
   )
 }
 function FactBox({ x }: { x: Fact }) {
-  const to = x.to, c = <><small className="block text-[max(11px,.75rem)] text-muted">{x.l}</small><b className={`text-[.9375rem] font-semibold ${to?.kind === 'verse' ? 'text-ref' : to?.kind === 'place' ? 'text-ent' : ''}`}>{x.v}</b></>, cls = 'flex min-h-[52px] flex-col justify-center rounded-[12px] bg-chip px-[12px] py-[8px]'
+  const to = x.to, c = <><small className="block text-[max(11px,.75rem)] text-muted">{x.l}</small><b className={`text-[.9375rem] font-semibold ${to?.kind === 'verse' ? 'text-ref' : to ? 'text-ent' : ''}`}>{x.v}</b></>, cls = 'flex min-h-[52px] flex-col justify-center rounded-[12px] bg-chip px-[12px] py-[8px]'
   return to ? <button type="button" onClick={() => to.kind === 'verse' ? openRef(to.id) : openEnt(to.id)} className={`${cls} active:opacity-70`}>{c}</button> : <div className={cls}>{c}</div>
 }
 const A = ({ to, children }: { to: string; children: ReactNode }) => <a className="relative underline after:absolute after:-inset-x-1 after:-inset-y-3.5" href={to} target="_blank" rel="noopener noreferrer">{children}</a>
@@ -194,7 +194,7 @@ function ByTopic({ E, f, I, N, T }: { E: Ents; f: Ent; I: Index; N?: TopicNames;
   </>
 }
 const TQC = 'card px-[16px] pt-[4px] pb-[6px]', TQM = 'min-h-[44px] text-[.875rem] font-semibold text-primary active:opacity-70'
-const Fold = ({ t, s, n, on, flip, T = 'h2' }: { t: string; s?: string; n?: number; on: boolean; flip: () => void; T?: 'h2' | 'h3' }) => <T><button type="button" aria-expanded={on} onClick={flip} className="flex min-h-[50px] w-full items-center gap-[10px] py-[8px] active:opacity-70"><span className="min-w-0 flex-1 text-[1.03125rem] leading-[1.3] font-semibold">{t}{s && <small className="mt-[2px] block text-[.84375rem] leading-[1.35] font-normal text-muted">{s}</small>}</span>{!!n && <em className="text-[.875rem] font-normal text-muted not-italic">{n}</em>}<span className={`text-muted ${on ? '-rotate-90' : 'rotate-90'}`}><Icon n="next" size={18} /></span></button></T>
+const Fold = ({ t, s, n, on, flip, T = 'h2' }: { t: string; s?: string; n?: number; on: boolean; flip: () => void; T?: 'h2' | 'h3' }) => <T><button type="button" aria-expanded={on} onClick={flip} className="flex min-h-[50px] w-full items-center gap-[10px] py-[8px] active:opacity-70"><span className="min-w-0 flex-1 text-[1.03125rem] leading-[1.3] font-semibold">{t}{s && <small className="mt-[2px] block text-[.84375rem] leading-[1.35] font-normal text-muted">{s}</small>}</span>{!!n && <em className="text-[.875rem] font-normal text-muted not-italic">{n}</em>}<span className={`text-muted ${on ? '-rotate-90' : 'rotate-90'}`}><Icon n="next" size={16} /></span></button></T>
 function TopicRow({ r, go }: { r: Row; go: (p: Pick) => void }) {
   if ('note' in r) return <p className="mt-[12px] mb-[2px] text-[.84375rem] leading-[1.4] font-medium text-muted">{r.note}</p>
   return <button type="button" aria-haspopup="dialog" onClick={() => go(r)} className="flex min-h-[52px] w-full items-center gap-[12px] py-[8px] active:opacity-70"><span className="min-w-0 flex-1"><b className="block text-[.96875rem] leading-[1.35] font-medium">{r.t}</b><small className="mt-[2px] block text-[.84375rem] leading-[1.35] text-muted"><i className="font-medium text-ref not-italic">{refText(r.refs[0])}</i>{r.refs.length > 1 && ` + ${r.refs.length - 1} more`}</small></span><span className="flex-none text-muted"><Icon n="next" size={16} /></span></button>

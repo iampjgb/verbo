@@ -9,6 +9,7 @@ import { board, type Board, type Scene } from './canvas'
 import { LS, type AtMap, type Files, type Tile } from './engine'
 import './maps.css'
 import { Badge, Dot, Geo, Note, Sign, Tag, ThenNow } from './parts'
+import { TabsSq } from '../tabs/Square'
 
 // another step, map or place on the same page: Back still leads out of it
 export function swap(path: string) { history.replaceState(history.state, '', '#' + path); dispatchEvent(new PopStateEvent('popstate')) }
@@ -58,10 +59,10 @@ export function Full({ id, step, main, back }: { id: string; step: number | null
   const Round = ({ n, go, children }: { n: string; go: () => void; children: ReactNode }) => <button type="button" aria-label={n} disabled={!ready} onClick={go} className="flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-surface shadow-1">{children}</button>
   return (
     <div className="absolute inset-0 flex flex-col">
-      <header className="z-6 flex flex-none items-center gap-1 px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><h1 className="min-w-0 flex-1 truncate font-serif text-[1.25rem] font-semibold">{title}</h1></header>
+      <header className="z-6 flex flex-none items-center gap-1 px-1.5 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5"><button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button><h1 className="min-w-0 flex-1 truncate font-serif text-[1.25rem] font-semibold">{title}</h1><TabsSq /></header>
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div ref={el} className="mp-c pic" role="application" aria-label={`Map${title && title !== 'Map' ? ` of ${title}` : ''}. Arrow keys move it, plus and minus zoom, Enter opens the place in the middle.`} tabIndex={0} onKeyDown={keys} />
-        {!ready && !bad && <p role="status" className="absolute inset-x-0 top-24 text-center text-[.9375rem] text-[#2E2618] lg:right-[360px]">{miss ? 'Verbo has no map with this address.' : 'Opening the map…'}</p>}
+        {!ready && !bad && <p role="status" className="absolute inset-x-0 top-24 text-center text-[.9375rem] text-map-ink lg:right-[360px]">{miss ? 'Verbo has no map with this address.' : 'Opening the map…'}</p>}
         {(bad || (id && !A && !R)) && bad && <div className="absolute inset-x-4 top-16 z-3 lg:right-[376px]"><Fail what="The map" go={() => { more(); if (id && !A) again(ATLAS) }} /></div>}
         <ThenNow now={s.now} on={x => put({ now: x })} className="top-[12px] left-[12px]" />
         {tools && <div role="group" aria-label="Map tools" data-over="" className="absolute top-[64px] left-[12px] z-2 flex max-w-[calc(100%-80px)] flex-wrap gap-[6px]">{([['rings', 'Distance rings'], ['measure', 'Measure']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={s.tool === k} onClick={() => put({ tool: s.tool === k ? '' : k, to: null })} className={`min-h-[44px] rounded-full px-[14px] text-[min(.8125rem,16px)] font-semibold shadow-1 ${s.tool === k ? 'bg-primary text-on-primary' : 'bg-surface text-ink2'}`}>{t}</button>)}</div>}

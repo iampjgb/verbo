@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Choice, IB, Ic } from '../menu/frame'
-import { toast } from '../ui/toast'
 import { Icon } from '../ui/Icon'
 import gen from './gen.json'
 import { isBad, retry } from './files'
+import { TabsSq } from '../tabs/Square'
 
 const G: Record<string, string> = {
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', list: 'M4 6h16M4 12h16M4 18h16', aa: 'M2.500 18 8 5l5.500 13M4.600 13.500h6.800M14 18l3.500-8.500L21 18M15.200 15.300h4.600',
@@ -27,10 +27,11 @@ export const Cover = ({ id, title, short }: { id: string; title: string; short?:
 
 // ---- pages of the Library: the live app's page. Boxes in px, letters in rem, as in the menu (../menu/frame) ----
 const tops = new Map<string, number>()
-export const Head = ({ title, back, tool }: { title: ReactNode; back: () => void; tool?: ReactNode }) => (
+// line: a long title stays on one line
+export const Head = ({ title, back, tool, line }: { title: ReactNode; back: () => void; tool?: ReactNode; line?: boolean }) => (
   <header className="z-6 flex min-h-[52px] flex-none items-center gap-[2px] bg-bg px-[6px] pt-[calc(8px+env(safe-area-inset-top))] pb-[8px] leading-[normal]">
-    <button type="button" className={IB} aria-label="Back" onClick={back}><Ic n="back" /></button><h1 className="min-w-0 flex-1 font-serif text-[calc(19px*min(var(--ts),1.45))] font-semibold txl:leading-[1.2]">{title}</h1>{tool}
-    <button type="button" aria-label="Tabs, 1 open" onClick={() => toast('Tabs aren’t part of this trial yet.')} className="flex h-[44px] w-[44px] flex-none items-center justify-center select-none active:opacity-70"><span className="h-[22px] min-w-[22px] rounded-[6px] border-2 border-current px-[4px] text-center text-[max(11px,calc(12px*min(var(--ts),1.12)))] leading-[18px] font-bold">1</span></button>
+    <button type="button" className={IB} aria-label="Back" onClick={back}><Ic n="back" /></button><h1 className={`min-w-0 flex-1 font-serif font-semibold ${line ? 'truncate text-[1.25rem]' : 'text-[calc(19px*min(var(--ts),1.45))] txl:leading-[1.2]'}`}>{title}</h1>{tool}
+    <TabsSq />
   </header>
 )
 export const PAGE = 'box absolute inset-0 mx-auto flex max-w-[540px] flex-col bg-bg leading-[normal] wm:max-w-[820px] wl:max-w-[820px] ls:max-w-none ls:px-[max(env(safe-area-inset-left),calc((100vw-760px)/2))]'

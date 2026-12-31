@@ -42,9 +42,9 @@ with sync_playwright() as pw:
     # --- the shelf: every Bible, commentary, dictionary and classic that opens here, by the live app's own names
     L = g.evaluate("() => window.__lib.LIB.map(l => [l.id, l.title, l.type]).concat(window.__lib.PRELOAD.map(p => [p.id, p.title, 'Classics']))"); out = {'eph', 'deut', 'isbe', 'dbt'}
     for k in ('Bibles', 'Commentaries', 'Dictionaries', 'Classics'):
-        h.get_by_role('button', name=k, exact=True).click(); h.wait_for_timeout(150); got = h.evaluate("() => [...document.querySelectorAll('main li button')].map(b => b.querySelector('span:not(.cov):not(.cov *)').textContent)"); assert sorted(got) == sorted(x[1] for x in L if x[2] == k and x[0] not in out), (k, got)
+        h.get_by_role('button', name=k, exact=True).click(); h.wait_for_timeout(150); got = h.evaluate("() => [...document.querySelectorAll('main li')].map(l => l.querySelector('button:last-of-type:not([aria-label^=Save]) > span').textContent)"); assert sorted(got) == sorted(x[1] for x in L if x[2] == k and x[0] not in out), (k, got)
     h.get_by_role('button', name='All', exact=True).click(); f = h.get_by_label('Search your library')
-    f.fill('josephus'); h.wait_for_function("() => document.querySelectorAll('main li').length === 2"); f.fill('encyclopedia'); h.get_by_text('Not in this trial yet').wait_for(); f.fill('zzz'); h.get_by_text('Nothing here matches').wait_for(); f.fill('')
+    f.fill('josephus'); h.wait_for_function("() => document.querySelectorAll('main li').length === 2"); f.fill('zzz'); h.get_by_text('Nothing found').wait_for(); f.fill('')
     h.get_by_role('button', name='List view').click(); h.get_by_role('button', name=re.compile('^Calvin')).first.click(); h.locator('dialog').get_by_text('John Calvin on 48 books').wait_for(); h.locator('dialog').get_by_text('Christian Classics Ethereal Library').wait_for(); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached'); h.get_by_role('button', name='Cover view').click(); print('ok the shelf', len(L))
 
     # --- commentaries: the same words, and the same links to the same verses. The data has a few links to verses that don't exist (John 2:42 for the words "ch. ii. 24", Jude 4:4 for Jud 4:4, which is Judges)
@@ -91,9 +91,9 @@ with sync_playwright() as pw:
         h.get_by_role('button', name='All', exact=True).click(); h.get_by_label('Find a word, meaning or number').fill(q); h.wait_for_timeout(1500); z = h.evaluate("() => [...document.querySelectorAll('main section')].map(s => [s.querySelector('h2').textContent, [...s.querySelectorAll('li button')].slice(0, 10).map(b => b.textContent)])")
         assert [[flat(x[0]), [flat(y) for y in x[1]]] for x in a] == [[flat(x[0]), [flat(y) for y in x[1]]] for x in z], (q, a, z)
     print('ok words')
-    at(h, 'library/topics'); h.get_by_role('slider').wait_for()
+    at(h, 'library/topics')
     for kd, nm in (('p', 'People'), ('l', 'Places')):
-        a = g.evaluate("async k => { const A = __vbApp, T = await window.__lib.dataGet('data/topics/index.json'); await window.__lib.get(() => A.tpNK()); return T.map((t, i) => [t[0], t[1], A.tpKind(i)]).filter(x => x[1] && x[2] === k && x[0][0] === 'J').map(x => x[0]); }", kd)
+        a = g.evaluate("async k => { const A = __vbApp, T = await window.__lib.dataGet('data/topics/index.json'); await window.__lib.get(() => A.tpNK()); return T.map((t, i) => [t[0], t[1], A.tpKind(i)]).filter(x => x[2] === k && x[0][0] === 'J').map(x => x[0]); }", kd)
         h.get_by_role('button', name=nm, exact=True).click(); sl = h.get_by_role('slider'); sl.wait_for(); sl.focus()
         while sl.get_attribute('aria-valuetext') != 'J': h.keyboard.press('ArrowDown')
         for _ in range(8): h.evaluate("() => { const e = document.querySelector('main .overflow-y-auto'); e.scrollTop = e.scrollHeight; }"); h.wait_for_timeout(120)
@@ -117,7 +117,7 @@ with sync_playwright() as pw:
     h.reload(); h.wait_for_selector('section[data-sec]'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('after a reload', w, h.evaluate(TOPW))
     # to the Bible chapter and Back: the same words
     h.get_by_role('button', name=re.compile('^Read John')).click(); h.wait_for_selector('.verse'); h.go_back(); h.wait_for_selector('section[data-sec]'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('after Back', w, h.evaluate(TOPW))
-    h.get_by_role('button', name='Back', exact=True).click(); h.get_by_role('heading', name='Library', exact=True).wait_for(); r = h.get_by_role('region', name='Continue').get_by_role('button', name=re.compile('^Matthew Henry')); r.click(); h.wait_for_selector('section[data-sec]'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('from Continue', w, h.evaluate(TOPW))
+    h.get_by_role('button', name='Back', exact=True).click(); h.get_by_role('heading', name='Library', exact=True).wait_for(); r = (h.get_by_role('button', name='My study', exact=True).click(), h.get_by_role('region', name='Continue'))[1].get_by_role('button', name=re.compile('^Matthew Henry')); r.click(); h.wait_for_selector('section[data-sec]'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('from Continue', w, h.evaluate(TOPW))
     # another chapter, another book, one the commentary doesn't have
     h.get_by_role('button', name=re.compile('go to another chapter')).click(); h.locator('dialog').get_by_role('button', name='John 3', exact=True).click(); h.wait_for_selector('section[data-sec="2"]'); h.wait_for_timeout(900); assert h.evaluate(TOPW)[1] == 'John 3', h.evaluate(TOPW)
     h.get_by_role('button', name=re.compile('go to another chapter')).click(); h.locator('dialog').get_by_label('Find a book').fill('ruth'); h.locator('dialog').get_by_role('button', name='Ruth', exact=True).click(); h.locator('dialog').get_by_role('button', name='Ruth 2', exact=True).click(); h.get_by_role('heading', name='Matthew Henry on Ruth').wait_for(); h.wait_for_timeout(900); assert h.evaluate(TOPW)[1] == 'Ruth 2'
@@ -141,7 +141,7 @@ with sync_playwright() as pw:
             h.wait_for_timeout(500); r = h.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.length, v.nodes.slice(0, 3).map(n => n.html.slice(0, 220) + ' ' + (n.any[0] ? n.any[0].message : ''))]))"); r = [v for v in r if v[0] != 'heading-order']; assert not r, (th, n, r)
             o = h.evaluate("() => { const m = document.querySelector('main').getBoundingClientRect(); return [...document.querySelectorAll('main *')].filter(e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.right <= m.right + 1 || r.left >= innerWidth + 4000) return false; for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1 && p.matches('.row0,.utw,.cov,.truncate')) return false; return !e.closest('.cov,.truncate'); }).slice(0, 3).map(e => e.outerHTML.slice(0, 160)); }"); assert not o, (th, w, n, 'too wide', o)
         ax('shelf'); h.get_by_role('button', name='List view').click(); ax('list'); h.get_by_role('button', name=re.compile('^Adam Clarke')).click(); ax('title'); h.get_by_role('button', name='Open', exact=True).click(); h.wait_for_selector('section[data-sec]'); ax('commentary'); h.get_by_role('button', name='Contents').click(); ax('contents'); h.keyboard.press('Escape'); h.wait_for_selector('dialog', state='detached')
-        for p, q in (('dict/ty', 'li button'), ('dict/ty/300', '.art'), ('dict/ea/0', '.art'), ('words', 'li button'), ('topics', 'li button'), ('intro', 'li button'), ('intro/42', '.art'), ('bk/pre-pilgrims-progress/1', 'section[data-sec]')): at(h, 'library/' + p); h.locator('main ' + q).first.wait_for(timeout=60000); ax(p)
+        for p, q in (('dict/ty', 'li button'), ('dict/ty/300', '.art'), ('dict/ea/0', '.art'), ('words', 'li button'), ('topics', '.card'), ('intro', 'li button'), ('intro/42', '.art'), ('bk/pre-pilgrims-progress/1', 'section[data-sec]')): at(h, 'library/' + p); h.locator('main ' + q).first.wait_for(timeout=60000); ax(p)
         t.close(); print('ok accessibility', th, w, ts)
     left = [e for e in page_errors if not noise(e)]; assert not left, left
 print('ALL OK', flush=True); os._exit(0)

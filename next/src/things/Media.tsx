@@ -23,7 +23,7 @@ export default function Media({ path, back, go }: PageProps) { return /^\d{1,5}$
 function List({ back }: { back: () => void }) {
   const [tab, setTab] = useKept<Tab>('md:t', 'pics'), [c, setC] = useKept<Cat | 'all'>('md:c', 'all'), [q, setQ] = useKept('md:q', '')
   return (
-    <Page id={`media:${tab}:${tab === 'pics' ? c + q : ''}`} title="Media" back={back} body="pt-[4px]" gap="" top={<div className="flex flex-none flex-col gap-[10px] px-[20px] pt-[2px] pb-[10px]">
+    <Page id={`media:${tab}:${tab === 'pics' ? c + q : ''}`} title="Media" back={back} body="pt-[4px]" top={<div className="flex flex-none flex-col gap-[10px] px-[20px] pt-[2px] pb-[10px]">
       <Chips name="Kind of media" list={[['pics', 'Pictures'], ['vid', 'Videos'], ['snd', 'Sound'], ['mine', 'From my notes']]} now={tab} on={setTab} />
       {tab === 'pics' && <><Seg name="Pictures of" list={CATS} now={c} on={setC} /><Find q={q} set={setQ} hint="Find a picture" /></>}
     </div>}>{tab === 'pics' ? <Pictures c={c} q={q} /> : <Own tab={tab} />}</Page>
@@ -31,7 +31,7 @@ function List({ back }: { back: () => void }) {
 }
 
 const H2 = ({ children, first }: { children: ReactNode; first?: boolean }) => <h2 className={`mb-[8px] text-[.875rem] font-semibold text-muted ${first ? 'mt-[16px]' : 'mt-[18px]'}`}>{children}</h2>
-const MORE = 'mx-auto my-[16px]'
+const MORE = 'mx-auto my-[16px]', PART = 'flex flex-col gap-[16px]'
 const tile = 'block aspect-square w-full overflow-hidden rounded-[12px] bg-chip'
 const Grid = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-3 gap-[6px]">{children}</ul>
 const Tile = memo(function Tile({ x, lost }: { x: Item; lost: () => void }) { // the browser's own waiting fetches far more than what is near
@@ -56,14 +56,14 @@ function Pictures({ c, q: q0 }: { c: Cat | 'all'; q: string }) {
 // ---------- sound, and what is in the person's own notes
 const openNote = (x: Own) => push('note-' + x.n.id)
 const Row = ({ t, s, on, a }: { t: string; s: string; on: () => void; a?: string }) => <CardRow label={a} t={t} s={s} go={on} />
-const Rows = ({ t, l, d }: { t: string; l: Own[]; d: string }) => l.length ? <section aria-label={t}><H2>{t}</H2><Card>{l.map((x, i) => <Row key={x.id + i} t={nameOf(x, d)} s={[`In “${x.t}”`, day(x.n)].filter(Boolean).join(' · ')} on={() => openNote(x)} />)}</Card></section> : null
+const Rows = ({ t, l, d }: { t: string; l: Own[]; d: string }) => l.length ? <section aria-label={t} className={PART}><H2>{t}</H2><Card>{l.map((x, i) => <Row key={x.id + i} t={nameOf(x, d)} s={[`In “${x.t}”`, day(x.n)].filter(Boolean).join(' · ')} on={() => openNote(x)} />)}</Card></section> : null
 function Own({ tab }: { tab: Tab }) {
   const { M, failed } = useMine(), [film, setFilm] = useState<Own | null>(null), [n, setN] = useKept('md:own', 120)
   const none = M && (tab === 'vid' ? !M.vid.length : tab === 'mine' && !Object.values(M).some(l => l.length))
   return <>
     {tab === 'snd' && <Bible />}
     {failed ? <p role="alert" className="py-4">Your notes couldn’t be read. Nothing was changed.</p> : !M ? <p role="status" className="py-4 text-muted">Loading…</p> : <>
-      {tab === 'mine' && M.img.length > 0 && <section aria-label="Photos"><H2>Photos</H2><Grid>{M.img.slice(0, n).map((x, i) => <li key={x.id + i}><Photo x={x} /></li>)}</Grid>{M.img.length > n && <div className="flex"><Pill className={MORE} go={() => setN(n + 120)}>Show more photos</Pill></div>}</section>}
+      {tab === 'mine' && M.img.length > 0 && <section aria-label="Photos" className={PART}><H2>Photos</H2><Grid>{M.img.slice(0, n).map((x, i) => <li key={x.id + i}><Photo x={x} /></li>)}</Grid>{M.img.length > n && <div className="flex"><Pill className={MORE} go={() => setN(n + 120)}>Show more photos</Pill></div>}</section>}
       {tab === 'vid' && M.vid.length > 0 && <Films t="Videos in your notes" l={M.vid} on={setFilm} />}
       {tab === 'mine' && M.vid.length > 0 && <Films t="Videos" l={M.vid} on={setFilm} />}
       {tab === 'snd' && <Rows t="Recordings in your notes" l={M.aud} d="Voice recording" />}
@@ -74,7 +74,7 @@ function Own({ tab }: { tab: Tab }) {
     {film && <Film x={film} onClose={() => setFilm(null)} />}
   </>
 }
-const Films = ({ t, l, on }: { t: string; l: Own[]; on: (x: Own) => void }) => <section aria-label={t}><H2>{t}</H2><ul className="flex flex-col gap-[12px]">{l.map((x, i) => <li key={x.id + i}><button type="button" aria-label={`Play ${film(x)}`} onClick={() => on(x)} className="card block w-full overflow-hidden active:opacity-70"><span className="relative block aspect-video bg-[linear-gradient(150deg,#7d7f78,#3b3c38)]"><span className="absolute top-1/2 left-1/2 flex h-[50px] w-[50px] -translate-1/2 items-center justify-center rounded-full bg-[rgba(0,0,0,.64)] text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" /></svg></span></span><span className="block px-[14px] pt-[11px] pb-[13px]"><b className="block text-[.96875rem] leading-[1.35] font-semibold [overflow-wrap:anywhere]">{film(x)}</b><small className="mt-[2px] block text-[.8125rem] leading-[1.4] text-muted">{[`In the note “${x.t}”`, x.n.ref && x.n.ref !== 'No passage' ? x.n.ref : ''].filter(Boolean).join(' · ')}</small></span></button></li>)}</ul></section>
+const Films = ({ t, l, on }: { t: string; l: Own[]; on: (x: Own) => void }) => <section aria-label={t} className={PART}><H2>{t}</H2><ul className="flex flex-col gap-[12px]">{l.map((x, i) => <li key={x.id + i}><button type="button" aria-label={`Play ${film(x)}`} onClick={() => on(x)} className="card block w-full overflow-hidden active:opacity-70"><span className="relative block aspect-video bg-[linear-gradient(150deg,#7d7f78,#3b3c38)]"><span className="absolute top-1/2 left-1/2 flex h-[50px] w-[50px] -translate-1/2 items-center justify-center rounded-full bg-[rgba(0,0,0,.64)] text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" /></svg></span></span><span className="block px-[14px] pt-[11px] pb-[13px]"><b className="block text-[.96875rem] leading-[1.35] font-semibold [overflow-wrap:anywhere]">{film(x)}</b><small className="mt-[2px] block text-[.8125rem] leading-[1.4] text-muted">{[`In the note “${x.t}”`, x.n.ref && x.n.ref !== 'No passage' ? x.n.ref : ''].filter(Boolean).join(' · ')}</small></span></button></li>)}</ul></section>
 // a file of a note, while it's shown. undefined: being read, '': not on this device
 function useUrl(id: string, on = true) {
   const [u, set] = useState<string>()
@@ -102,5 +102,5 @@ function Bible() { // the recorded Bible: the chapter in the reader, and the cha
   const { b, c } = useStore('place'), [l, setL] = useState<[number, number][]>([])
   useEffect(() => { let on = true; void (async () => { try { if (!await caches.has('vnext-audio')) return; const k = new Set((await (await caches.open('vnext-audio')).keys()).flatMap(r => { const m = /BSB_(\d+)_\w+_(\d+)(?:_\w)?\.mp3/.exec(r.url); return m ? [(+m[1] - 1) * 1000 + +m[2]] : [] })); if (on) setL([...k].sort((x, y) => x - y).map(x => [Math.floor(x / 1000), x % 1000])) } catch { /* nothing saved can be read */ } })(); return () => { on = false } }, [])
   const play = (b: number, c: number) => { listen(b, c, 1, 'BSB'); push('player') }
-  return <section aria-label="Recorded Bible"><H2 first>Recorded Bible</H2><Card><Row t={`Listen to ${BOOKS[b][0]} ${c}`} s="Berean Standard Bible" on={() => play(b, c)} />{l.map(([b, c]) => <Row key={b + ':' + c} t={`${BOOKS[b][0]} ${c}`} s="Saved on this phone" on={() => play(b, c)} />)}</Card></section>
+  return <section aria-label="Recorded Bible" className={PART}><H2 first>Recorded Bible</H2><Card><Row t={`Listen to ${BOOKS[b][0]} ${c}`} s="Berean Standard Bible" on={() => play(b, c)} />{l.map(([b, c]) => <Row key={b + ':' + c} t={`${BOOKS[b][0]} ${c}`} s="Saved on this phone" on={() => play(b, c)} />)}</Card></section>
 }

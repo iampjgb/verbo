@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { back, push } from '../lib/nav'
+import { useGone, type GoneMargin } from '../margin/pins'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
@@ -43,15 +44,24 @@ export function Folders({ rows, at: want, id, open, close }: { rows: Kept[]; at:
 }
 
 export function Deleted({ rows, close }: { rows: Kept[]; close: () => void }) {
-  const [ask, setAsk] = useState<Kept[] | null>(null), left = (r: Kept) => { const d = Math.max(1, DAYS - Math.floor((Date.now() - r.gone!) / 864e5)); return `${d} day${d === 1 ? '' : 's'} left` }
+  // a margin taken out of a chapter waits here too, as in the live app, and is put back or deleted for good the same way
+  const mg = useGone(true), db = () => import('../margin/db')
+  const [ask, setAsk] = useState<{ r: Kept[]; m: GoneMargin[] } | null>(null), left = (t: number) => { const d = Math.max(1, DAYS - Math.floor((Date.now() - t) / 864e5)); return `${d} day${d === 1 ? '' : 's'} left` }
+  const n = rows.length + mg.length, noun = (k: number, m: boolean) => m ? (k === 1 ? ' item' : ' items') : k === 1 ? ' note' : ' notes'
+  const back1 = (m: GoneMargin) => void db().then(d => d.unremove(m.id)).then(ok => toast(ok ? 'Margin restored' : 'Could not bring it back. Your phone may be full.'), () => toast('Could not bring it back. Your phone may be full.'))
+  const drop = (a: { r: Kept[]; m: GoneMargin[] }) => { const k = a.r.length + a.m.length, any = a.m.length > 0; setAsk(null); void Promise.all([a.r.length ? kill(a.r.map(r => r.id)) : null, a.m.length ? db().then(d => d.forget(a.m.map(m => m.id))) : null]).then(() => toast(k === 1 ? 'Deleted for good' : `Deleted ${k}${noun(k, any)} for good`), () => toast('Not deleted. Try again.')) }
+  const all: { t: number; r?: Kept; m?: GoneMargin }[] = [...rows.map(r => ({ t: r.gone!, r })), ...mg.map(m => ({ t: m.deletedAt, m }))].sort((a, b) => b.t - a.t)
+  const one = ask && ask.r.length + ask.m.length === 1, askT = !ask ? '' : one ? `Delete “${ask.r[0] ? ask.r[0].n.title || 'Untitled note' : ask.m[0].title}” for good?` : `Delete ${ask.r.length + ask.m.length}${noun(ask.r.length + ask.m.length, ask.m.length > 0)} for good?`
   return (
     <>
-      <Head t="Recently deleted" label="Back to Journal" close={close}>{rows.length > 0 && <button type="button" className="btn border border-control bg-surface px-4!" onClick={() => setAsk(rows)}>Delete all</button>}</Head>
+      <Head t="Recently deleted" label="Back to Journal" close={close}>{n > 0 && <button type="button" className="btn border border-control bg-surface px-4!" onClick={() => setAsk({ r: rows, m: mg })}>Delete all</button>}</Head>
       <p className="text-[.875rem] leading-relaxed text-ink2">Deleted notes stay here for {DAYS} days, then they are removed for good. This is only about the trial: the notes in the real Verbo stay.</p>
-      {!rows.length && <p className="py-6 text-center text-muted">Nothing here. Deleted notes show up here for {DAYS} days.</p>}
-      {rows.map(r => <article key={r.id} aria-label={r.n.title || 'Untitled note'} className="card flex flex-col gap-1 p-4"><h2 className="font-semibold [overflow-wrap:anywhere]">{r.n.title || 'Untitled note'}</h2><p className="text-[.8125rem] text-muted">{[r.n.ref && r.n.ref !== 'No passage' ? r.n.ref : '', left(r)].filter(Boolean).join(' · ')}</p><p className="line-clamp-2 text-[.875rem] text-ink2 [overflow-wrap:anywhere]">{r.n.body || r.n.quote}</p>
-        <div className="mt-2 flex gap-2"><button type="button" className="btn flex-1 border border-control bg-surface" onClick={() => setAsk([r])}>Delete forever</button><button type="button" className="btn flex-1 bg-primary text-on-primary" onClick={() => void bin(r.id, undefined).then(() => toast('Note restored'), () => toast('Not restored. Try again.'))}>Restore</button></div></article>)}
-      {ask && <Sheet title={ask.length === 1 ? `Delete “${ask[0].n.title || 'Untitled note'}” for good?` : `Delete ${ask.length} notes for good?`} onClose={() => setAsk(null)}><p className="mb-3 text-[.9375rem]">This also removes any photos and files attached. It can’t be undone.</p><button type="button" className="btn w-full bg-primary text-on-primary" onClick={() => { const n = ask.length; setAsk(null); void kill(ask.map(r => r.id)).then(() => toast(n === 1 ? 'Deleted for good' : `Deleted ${n} notes for good`), () => toast('Not deleted. Try again.')) }}>Delete</button></Sheet>}
+      {!n && <p className="py-6 text-center text-muted">Nothing here. Deleted notes show up here for {DAYS} days.</p>}
+      {all.map(x => { const r = x.r, m = x.m; return r ? <article key={r.id} aria-label={r.n.title || 'Untitled note'} className="card flex flex-col gap-1 p-4"><h2 className="font-semibold [overflow-wrap:anywhere]">{r.n.title || 'Untitled note'}</h2><p className="text-[.8125rem] text-muted">{[r.n.ref && r.n.ref !== 'No passage' ? r.n.ref : '', left(r.gone!)].filter(Boolean).join(' · ')}</p><p className="line-clamp-2 text-[.875rem] text-ink2 [overflow-wrap:anywhere]">{r.n.body || r.n.quote}</p>
+        <div className="mt-2 flex gap-2"><button type="button" className="btn flex-1 border border-control bg-surface" onClick={() => setAsk({ r: [r], m: [] })}>Delete forever</button><button type="button" className="btn flex-1 bg-primary text-on-primary" onClick={() => void bin(r.id, undefined).then(() => toast('Note restored'), () => toast('Not restored. Try again.'))}>Restore</button></div></article>
+        : m && <article key={m.id} aria-label={m.title} data-mg={m.id} className="card flex flex-col gap-1 p-4"><h2 className="font-semibold [overflow-wrap:anywhere]">{m.title}</h2><p className="text-[.8125rem] text-muted">{left(m.deletedAt)}</p>{m.body && <p className="line-clamp-2 text-[.875rem] text-ink2 [overflow-wrap:anywhere]">{m.body}</p>}
+        <div className="mt-2 flex gap-2"><button type="button" className="btn flex-1 border border-control bg-surface" onClick={() => setAsk({ r: [], m: [m] })}>Delete forever</button><button type="button" className="btn flex-1 bg-primary text-on-primary" onClick={() => back1(m)}>Restore</button></div></article> })}
+      {ask && <Sheet title={askT} onClose={() => setAsk(null)}><p className="mb-3 text-[.9375rem]">This also removes any photos and files attached. It can’t be undone.</p><button type="button" className="btn w-full bg-primary text-on-primary" onClick={() => drop(ask)}>Delete</button></Sheet>}
     </>
   )
 }

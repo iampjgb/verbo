@@ -16,8 +16,8 @@ export function meaning(N: Names | undefined, i: number): { full: string; word: 
   return N && UNK[i] != null ? { full: 'Not certain', word: '', how: '', note: `Our sources give no sure meaning for this name.${UNK[i] ? ` An old reading, in Hitchcock (1874): “${UNK[i]}”.` : ''}` } : null
 }
 // the switch: one for the tree and for every family tab
-const on = () => small('who-names') === '1'
+const on = () => small('names') === '1'
 export function useNames(): { on: boolean; N: Names | undefined; set: (x: boolean) => void } {
   const x = useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, on), N = useFile<Names>(x ? FILE : null)
-  return { on: x, N, set: v => { small('who-names', v ? '1' : '0'); subs.forEach(f => f()) } }
+  return { on: x, N, set: v => { small('names', v ? '1' : '0'); subs.forEach(f => f()) } }
 }

@@ -4,28 +4,46 @@ on:
   push:
     branches: [next, study-pages]
   workflow_dispatch:
+    inputs:
+      part:
+        description: 'Only these parts, by name, with commas (empty: all of them)'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
   trial:
     name: ${{ matrix.part }} in ${{ matrix.engine }}
     runs-on: ubuntu-latest
+    # by hand, only the parts named (empty: all of them)
+    env:
+      ON: ${{ !inputs.part || contains(format(',{0},', inputs.part), format(',{0},', matrix.part)) }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, people, things, words, charts, menu]
+        part: [reader, widgets, home and share, home, sheets, notes, notes files, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, reader single, reader compare, reader split, reader columns, lock]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
+          - { part: widgets, run: python3 -u next/tests/widgets.py }
+          - { part: home and share, run: python3 -u next/tests/share.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
           - { part: notes files, run: PART=2 python3 -u next/tests/notes.py && PART=3 python3 -u next/tests/notes.py }
+          - { part: home, run: 'ONLY=library,functions python3 -u next/tests/home.py' }
+          - { part: sheets, run: ONLY=functions python3 -u next/tests/sheets.py }
+          - { part: ink, run: python3 -u next/tests/ink.py }
+          - { part: notebook, run: python3 -u next/tests/notebook.py }
           - { part: carry over, run: python3 -u next/tests/carry.py }
+          - { part: lock, run: python3 -u next/tests/lock.py }
           - { part: stripes, run: python3 -u next/tests/stripes.py }
+          - { part: margin bible, run: node next/tests/margin_same.mjs && node next/tests/margin_sum.mjs && python3 -u next/tests/margin.py && python3 -u next/tests/margin_read.py }
           - { part: library, run: python3 -u next/tests/library.py }
           - { part: search, run: 'PART=refs,page,look,fast python3 -u next/tests/search.py' }
           - { part: search same, run: PART=same python3 -u next/tests/search.py }
           - { part: study, run: python3 -u next/tests/study.py }
+          - { part: study more, run: python3 -u next/tests/study_more.py }
+          - { part: verse menu, run: 'ONLY=functions,axe python3 -u next/tests/versebar.py' }
           - { part: maps, run: python3 -u next/tests/maps.py }
           - { part: audio, run: python3 -u next/tests/audio.py }
           - { part: memorize, run: python3 -u next/tests/mem.py }
@@ -35,6 +53,19 @@ jobs:
           - { part: words, run: python3 -u next/tests/words.py }
           - { part: charts, run: python3 -u next/tests/charts.py }
           - { part: menu, run: python3 -u next/tests/menudo.py }
+          - { part: tabs, run: python3 -u next/tests/tabs.py }
+          - { part: reader single, run: ONLY=functions python3 -u next/tests/reader_single.py }
+          - { part: reader compare, run: ONLY=functions python3 -u next/tests/reader_compare.py }
+          - { part: reader split, run: ONLY=functions python3 -u next/tests/reader_split.py }
+          - { part: reader columns, run: ONLY=functions python3 -u next/tests/reader_columns.py }
+          # the reader beside the live app, picture against picture
+          - { part: reader same single, engine: chromium, run: ONLY=pictures,sheets python3 -u next/tests/reader_single.py }
+          - { part: reader same compare, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_compare.py }
+          - { part: reader same split, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_split.py }
+          - { part: reader same columns, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_columns.py }
+          # the menu of a picked verse and its drawers beside the live app, picture against picture
+          - { part: verse menu same phone, engine: chromium, run: 'ONLY=pictures SIZE=390 python3 -u next/tests/versebar.py' }
+          - { part: verse menu same wide, engine: chromium, run: 'ONLY=pictures SIZE=1280 python3 -u next/tests/versebar.py' }
           # the menu and its pages beside the live app, picture against picture
           - { part: menu same paper, engine: chromium, run: 'LOOK=eink python3 -u next/tests/menu.py' }
           - { part: menu same dark, engine: chromium, run: 'LOOK=dark python3 -u next/tests/menu.py' }
@@ -48,18 +79,37 @@ jobs:
           - { part: menu same plans, engine: chromium, run: 'LOOK=way ONLY=plans,own python3 -u next/tests/menu.py' }
           - { part: menu same offline, engine: chromium, run: 'LOOK=way ONLY=offline,about python3 -u next/tests/menu.py' }
     steps:
-      - uses: actions/checkout@v4
+      - if: env.ON == 'true'
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - if: env.ON == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci && npm run build
+      - if: env.ON == 'true'
+        run: npm ci && npm run build
         working-directory: next
-      - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
+      - if: env.ON == 'true'
+        run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, things.py its own photos for notes, and menu.py compares pictures
-      - if: matrix.part == 'books' || matrix.part == 'things' || startsWith(matrix.part, 'menu')
+      - if: env.ON == 'true' && (matrix.part == 'books' || matrix.part == 'things' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu') || matrix.part == 'home' || matrix.part == 'sheets' || matrix.part == 'home and share' || matrix.part == 'study more')
         run: python3 -m pip install pillow reportlab python-docx
-      - run: ${{ matrix.run }}
+      - if: env.ON == 'true'
+        run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # the notebook's pictures, to look at when a check fails
+      - if: failure() && matrix.part == 'notebook'
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-pictures-${{ matrix.engine }}
+          path: /tmp/notebook
+          if-no-files-found: ignore
+      # the lock's pictures, live app beside trial, to look at when they differ
+      - if: failure() && matrix.part == 'lock'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lock-pictures-${{ matrix.engine }}
+          path: /tmp/lock
+          if-no-files-found: ignore

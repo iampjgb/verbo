@@ -25,16 +25,17 @@ export function glue(l: Seg[]): G[] {
   })
   return o.filter(g => g.to || g.t)
 }
-// ink: links in the colour of the text, with only their line coloured
-export const Linked = ({ l, ink }: { l: Seg[]; ink?: boolean }) => <>{glue(l).map((s, i) => s.to
-  ? <span key={i} className="whitespace-nowrap">{s.pre}<button type="button" onClick={() => peek(s.to!)} className={`inline underline decoration-[1.5px] underline-offset-[3px] ${s.k === 'ref' ? `${ink ? 'decoration-ref' : 'text-ref'} decoration-dotted` : `${ink ? 'decoration-ent' : 'text-ent'} decoration-dashed`}`}>{s.t}</button>{s.post}</span>
+// links in the colour of the text, with only their line coloured
+export const Linked = ({ l }: { l: Seg[] }) => <>{glue(l).map((s, i) => s.to
+  ? <span key={i} className="whitespace-nowrap">{s.pre}<button type="button" onClick={() => peek(s.to!)} className={`inline underline decoration-[1.5px] underline-offset-[3px] ${s.k === 'ref' ? `decoration-ref decoration-dotted` : `decoration-ent decoration-dashed`}`}>{s.t}</button>{s.post}</span>
   : s.k === 'note' ? <span key={i} className="mx-px inline-block rounded-full bg-chip px-[8px] align-[1px] text-[max(11px,.78125rem)] leading-[21px] font-medium whitespace-nowrap text-word">{s.t}</span> : s.t)}</>
 // the text of an article: figs are the pictures that follow each paragraph
-export function Rd({ l, clamp, figs = [] }: { l: Para[]; clamp?: boolean; figs?: ReactNode[][] }) {
+// end: nothing stands below the last paragraph
+export function Rd({ l, clamp, end, figs = [] }: { l: Para[]; clamp?: boolean; end?: boolean; figs?: ReactNode[][] }) {
   let n = -1
   return <>{l.map((p, i) => {
     if (p.k === 'h' || p.k === 'h2') return <h3 key={i} className={`${i ? p.k === 'h' ? 'mt-[18px]' : 'mt-[16px]' : 'mt-[4px]'} ${p.k === 'h' ? 'mb-[7px] font-serif text-[1.0625rem] leading-[1.3]' : 'mb-[6px] text-[.9375rem] leading-[1.4]'} font-semibold`}><Linked l={p.segs} /></h3>
-    n++; const f = figs[n] ?? [], last = i === l.length - 1 && !f.length
+    n++; const f = figs[n] ?? [], last = end && i === l.length - 1 && !f.length
     return <div key={i} className="contents"><p className={`text-[.9375rem] leading-[1.6] [overflow-wrap:anywhere] ${clamp ? 'mb-[4px] line-clamp-5' : last ? '' : 'mb-[11px]'} ${(p.k === 'li' && !p.n) ? "relative pl-[16px] before:absolute before:top-[.72em] before:left-[2px] before:h-[5px] before:w-[5px] before:rounded-full before:bg-muted before:content-['']" : p.k === 'on' ? 'pl-[16px]' : ''}`}>{p.n && <b className="mr-[8px] font-semibold">{p.n}</b>}<Linked l={p.segs} /></p>{f}</div>
   })}</>
 }
@@ -42,5 +43,5 @@ export function Rd({ l, clamp, figs = [] }: { l: Para[]; clamp?: boolean; figs?:
 // a verse in a page: its reference, and all of its words
 export function Vs({ r }: { r: number[] }) {
   const [b, c, v] = r, cross = r.length > 4 && r[3] !== c, z = r.length > 4 ? cross ? v + 2 : r[4] : r[3] && r[3] > v ? r[3] : v, { t, ver } = useVerse(b, c, v, z)
-  return <button type="button" onClick={() => peek({ kind: 'verse', b, c, v, ...(z > v ? { z } : {}) })} className="block w-full py-[9px] text-[1rem] leading-[1.5] active:opacity-70"><b className="mt-[2px] block font-semibold">{`${bookName(b, ver)} ${c}:${v}${cross ? `–${r[3]}:${r[4]}` : z > v ? `–${z}` : ''}`}</b><span lang={LANG[ver] ?? 'en'} className="mt-[4px] block font-serif">{t ?? 'Loading…'}</span></button>
+  return <button type="button" onClick={() => peek({ kind: 'verse', b, c, v, ...(z > v ? { z } : {}) })} className="block w-full py-[9px] text-[1rem] leading-[1.5] active:opacity-70"><b className="mt-[2px] block font-semibold">{`${bookName(b, ver)} ${c}:${v}${cross ? `–${r[3]}:${r[4]}` : z > v ? `–${z}` : ''}`}</b><span lang={LANG[ver] ?? 'en'} className="mt-[2px] block font-serif">{t ?? 'Loading…'}</span></button>
 }

@@ -1,0 +1,4 @@
+/* The parts of the pens' pictures that change with the look of the app (the live app's .pbh.dk and html[data-vbt=eink] .pbh).
+   They color SVG gradients and fills inside the pictures, which a Tailwind class can't reach. */
+html[data-vbt=dark] .vk-tools { --ptb: #74777c; --ptg: #55585c }
+html[data-vbt=eink] .vk-tools { --pte: #c9a3a0; --pts: #6f7d86; --ptl: #c4ab84; --ptw: #dfe0d9 }

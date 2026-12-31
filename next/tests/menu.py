@@ -46,7 +46,8 @@ def compare(name, A, B, sel, most=.0):
 # What is right to differ: the version, what the last version brought, and how much this phone has saved
 def same_saved(g): # the live app also keeps the King James chapter beside the one that is read
     if not getattr(g, '_trial', 0): g.evaluate("caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys().then(l => Promise.all(l.filter(r => /\\/kjv\\//.test(r.url)).map(r => c.delete(r))))))))")
-def norm(g): g.locator(S(g, '.abv, .offss, .abfold:has(.aball) .abnm, .wn-d')).evaluate_all("l => l.forEach(e => { e.style.visibility = 'hidden'; })"); g.locator('.drawer button').filter(has_text='Two pages side by side').evaluate_all("l => l.forEach(e => { e.style.display = 'none'; })") # the trial has no second column yet
+def norm(g): # their own words can be longer or shorter: one line each
+    g.locator(S(g, '.abv, .offss, .abfold:has(.aball) .abnm, .wn-d')).evaluate_all("l => l.forEach(e => Object.assign(e.style, { visibility: 'hidden', whiteSpace: 'nowrap', overflow: 'hidden' }))"); g.locator('.drawer button').filter(has_text='Two pages side by side').evaluate_all("l => l.forEach(e => { e.style.display = 'none'; })") # the trial has no second column yet
 def quiet(g): # the first word about offline use comes and goes
     for i in range(12):
         if i > 3 and not g.locator('[role=status]').filter(has_text='offline.').locator('visible=true').count(): break

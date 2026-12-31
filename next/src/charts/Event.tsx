@@ -33,7 +33,7 @@ export default function Event({ id, at, go, back }: { id: string; at: { b: numbe
   const wait = old ? ['ot-parallels.json'] : ['harmony.json', 'harmony-moments.json']
   return (
     <div className={PAGE}>
-      <Head title={X?.n ?? 'Event'} back={back} tool={X && X.acc.length > 1 && n > 1 ? <button type="button" aria-label="Move the accounts together" aria-pressed={linked} className={`${IB} ${linked ? 'bg-primary text-on-primary' : ''}`} onClick={() => { save('harmlink', linked ? 0 : null); toast(linked ? 'Each account scrolls by itself' : 'The accounts move together') }}><Chain /></button> : undefined} />
+      <Head line title={X?.n ?? 'Event'} back={back} tool={X && X.acc.length > 1 && n > 1 ? <button type="button" aria-label="Move the accounts together" aria-pressed={linked} className={`${IB} ${linked ? 'bg-primary text-on-primary' : ''}`} onClick={() => { save('harmlink', linked ? 0 : null); toast(linked ? 'Each account scrolls by itself' : 'The accounts move together') }}><Chain /></button> : undefined} />
       <div className="flex min-h-0 flex-1 flex-col px-[14px] pt-[2px] pb-[calc(12px+env(safe-area-inset-bottom))]">
         {n > 1 && <div className="mb-[9px] flex flex-none items-center gap-[8px]">
           <button type="button" className={ROUND} aria-label="Previous moment" disabled={now <= 0} onClick={() => setM(now - 1)}><Ic n="back" /></button>

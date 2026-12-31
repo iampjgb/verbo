@@ -3,12 +3,12 @@ import type { Go } from '../App'
 import { back, peek } from '../lib/nav'
 import { swap } from '../library/way'
 import { Note, Page, Wait, useKept } from '../library/parts'
-import { licence, retryEnts } from '../study/data'
+import { retryEnts } from '../study/data'
 import { Fail } from '../study/parts'
 import { IB, Ic, Pill } from '../menu/frame'
 import { copy, toast } from '../ui/toast'
 import { FILES, by, said, show, useAll, where, type Cat, type Item } from './data'
-import { openThing } from './Thing'
+import { openThing } from './open'
 
 // One picture, large: library/media/<its number>. Swipe, the two buttons or the arrow keys go through the pictures that the filter left
 const to = (x: Item) => x.id ? { p: 'Open person', e: 'Open event', l: 'Open place', t: '' }[x.c] : x.thing ? 'Open this thing' : ''
@@ -38,7 +38,7 @@ export function Look({ i, go }: { i: number; go: Go }) {
           {to(x) && <Pill go={() => { if (x.thing) openThing(x.thing); else peek({ kind: x.c === 'p' ? 'person' : x.c === 'l' ? 'place' : 'event', id: x.id }) }}>{to(x)}</Pill>}
           <Pill go={() => void give(x)}>Share</Pill>
         </div>
-        <p className="text-[.8125rem] leading-[1.5] text-muted">{by(x)}{x.lic && <> <a className="underline" href={licence(x.lic)} target="_blank" rel="noopener noreferrer">Licence</a></>}{x.pg && <>{x.lic ? ' · ' : ' '}<a className="underline" href={x.pg} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
+        <p className="text-[.8125rem] leading-[1.5] text-muted">{by(x)}{x.pg && <>{' '}<a className="underline" href={x.pg} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
       </>}
     </Page>
   )

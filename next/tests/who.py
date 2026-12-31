@@ -174,6 +174,6 @@ with sync_playwright() as pw:
         for h, w in (('people', 'ul button'), ('events', 'ul button'), ('people/fp671/family', '.ftw .gtn'), ('gen', '.gtn')): c, g = trial(b, '#library/' + h, prefs=dict(ts=2), viewport=dict(width=340, height=700)); g.locator(w).first.wait_for(); check(g, ('large', h)); c.close()
         print('ok axe')
     if part('data'): # --- only names of the trial are used
-        c, g = trial(b, '#library/gen'); g.locator('.gtn').first.wait_for(); g.get_by_role('button', name='Meanings').click(); btn(g, 'List').click(); g.goto(NEXT + '#library/events'); btn(g, 'Lives').click(); btn(g, 'World').click(); k = g.evaluate("Object.keys(localStorage)"); assert all(x.startswith('vnext-') for x in k) and {'vnext-who-names', 'vnext-who-gen', 'vnext-who-ev', 'vnext-who-world'} <= set(k), k; c.close(); print('ok saved names')
+        c, g = trial(b, '#library/gen'); g.locator('.gtn').first.wait_for(); g.get_by_role('button', name='Meanings').click(); btn(g, 'List').click(); g.goto(NEXT + '#library/events'); btn(g, 'Lives').click(); btn(g, 'World').click(); k = g.evaluate("Object.keys(localStorage)"); assert all(x.startswith('vnext-') for x in k) and {'vnext-names', 'vnext-gnview', 'vnext-evview', 'vnext-tlworld'} <= set(k), k; c.close(); print('ok saved names')
     b.close()
 left = [e for e in page_errors if not noise(e)]; assert not left, left[:3]; print('ok')
