@@ -50,6 +50,7 @@ html[data-theme=eink] .book img { filter: grayscale(1) contrast(.94) }
 .art h2 { margin: 18px 0 7px; font: 600 1.0625rem/1.3 Literata, Georgia, serif }
 .art h3 { margin: 16px 0 6px; font: 600 .9375rem/1.4 Inter, sans-serif }
 .art .li { position: relative; padding-left: 16px }
+.art p.by { margin: 0 0 8px; font: 400 .8125rem/1.45 Inter, system-ui, sans-serif; color: var(--muted) }
 .art .li::before { content: ''; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted) }
 .art .lk { display: inline; color: var(--ref); text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer }
 .art .lk.en { color: var(--ink); text-decoration-style: dashed }

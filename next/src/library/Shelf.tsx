@@ -22,7 +22,7 @@ import { Tiles, isTile, tilesFor } from './Tiles'
 import { TabsSq } from '../tabs/Square'
 
 type Lib = { id: string; title: string; type: string; sub: string; desc: string; cv?: string; kw?: string; init?: string; own?: Book }
-const PAGE: Record<string, string> = { eph: 'library/rs/eph', deut: 'library/rs/deut', dbt: 'library/topics', strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm' }
+const PAGE: Record<string, string> = { eph: 'library/rs/eph', deut: 'library/rs/deut', dbt: 'library/topics', strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm', isbe: 'library/dict/is' }
 const COMM = new Set(gen.comms.map(c => c.id)), BIBLE = new Set(VERSIONS.map(v => v[0].toLowerCase()))
 const ALL: Lib[] = [...(gen.lib as Lib[]).filter(l => BIBLE.has(l.id) || COMM.has(l.id) || PAGE[l.id]), ...PRE.map(p => ({ id: p.id, title: p.title, type: 'Classics', init: p.title.slice(0, 2), sub: p.author, desc: p.desc, kw: p.author }))]
 type Tool = [name: string, about: string, icon: string, path: string, words: string]
@@ -102,7 +102,7 @@ export function Shelf({ go }: { go: Go }) {
       {item?.own && <OwnSheet b={item.own} onClose={() => setItem(null)} />}
       {item && !item.own && <Low name={item.title} bare body="" onClose={() => setItem(null)}><div className="flex flex-col gap-[12px] px-[20px] pb-[24px]">
         <div className="flex items-center gap-[14px]"><span aria-hidden="true" className="flex h-[60px] w-[60px] flex-none items-center justify-center rounded-[14px] bg-tint font-serif text-[1.125rem] font-bold text-primary">{item.init ?? item.title.replace(/^The /, '')[0]}</span><div><p className="font-serif text-[1.25rem] font-semibold">{item.title}</p><p className="mt-[2px] text-[.875rem] text-muted">{item.sub}</p></div></div>
-        <p className="text-[.9375rem] leading-[1.55] text-ink2">{item.desc}</p><SaveLine k={kept(item.id)} title={item.title} open={() => open(item)} /><div className="text-[max(11px,.75rem)] leading-[1.45] text-muted"><Source id={item.id} /></div></div></Low>}
+        <p className="text-[.9375rem] leading-[1.55] text-ink2">{item.desc}</p><SaveLine k={kept(item.id)} title={item.title} open={item.id === 'isbe' && !kept('isbe').on ? undefined : () => open(item)} note={item.id === 'isbe' ? 'Save it first. It takes about 9.5 MB, and you can remove it again in Offline and backup.' : undefined} /><div className="text-[max(11px,.75rem)] leading-[1.45] text-muted"><Source id={item.id} /></div></div></Low>}
   </>)
 }
 // a part with a heading; one that has nothing to show for these words says nothing
