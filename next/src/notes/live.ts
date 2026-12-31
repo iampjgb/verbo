@@ -39,8 +39,9 @@ export async function look(): Promise<Found | null> {
 
 // use: what is done with the live app's things. Its database stays open until that is over: Chrome can lose the files of a database that was closed
 // seal: the live app's backup lock, read only when the app lock comes over (lock/carry.ts)
-export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Blob | null>, seal: () => Promise<unknown>) => Promise<T>): Promise<T | null> {
-  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? use(await sort({}, L, async () => null), async () => null, async () => null) : null }
+// work: a book's converted text in the live app's works store, for a book of the person's own that has no file (marks/work.ts)
+export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Blob | null>, seal: () => Promise<unknown>, work: (id: string) => Promise<unknown>) => Promise<T>): Promise<T | null> {
+  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? use(await sort({}, L, async () => null), async () => null, async () => null, async () => null) : null }
   try {
     const keys = (await ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys())).map(String), meta: Record<string, unknown> = {}
     for (const k of WANT) if (keys.includes(k)) { try { meta[k] = await ask<unknown>(d, 'meta', o => o.get(k)) } catch { /* a damaged record: left out, and said */ } }
@@ -60,7 +61,7 @@ export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Bl
       if (b && typeof b === 'object' && (b as Raw).buf instanceof ArrayBuffer) { const x = b as Raw; return new File([x.buf], x.name || 'file', { type: x.type || '' }) }
       return null
     }
-    return await use(await sort(meta, liveLocal(), one), async id => { const b = await one(id); return b instanceof Blob ? b : null }, async () => keys.includes('bkLock') ? ask<unknown>(d, 'meta', o => o.get('bkLock')) : null)
+    return await use(await sort(meta, liveLocal(), one), async id => { const b = await one(id); return b instanceof Blob ? b : null }, async () => keys.includes('bkLock') ? ask<unknown>(d, 'meta', o => o.get('bkLock')) : null, async id => d.objectStoreNames.contains('works') ? ask<unknown>(d, 'works', o => o.get(id)) : null)
   } finally { d.close() }
 }
 
@@ -136,13 +137,13 @@ async function margins(x: Opened, again: (id: string) => Promise<Blob | null>): 
   return { n, lost }
 }
 export async function carry(): Promise<Carried | null> {
-  return read(async (x, again, seal) => {
+  return read(async (x, again, seal, work) => {
     const kept = await keep(x) // when this fails, nothing has changed yet
     for (const [id, b] of [...x.files]) if (b instanceof Blob) { const c = await adopt(id, () => again(id)); if (c) x.files.set(id, c); else { x.files.delete(id); x.lost++ } } // files first, one at a time, as fresh bytes: bring() then works with the copy here
     const brought = await bring(x)
     let mg = { n: 0, lost: 0 }; try { mg = await margins(x, again) } catch (e) { console.error('margins', e); mg = { n: -1, lost: 0 } } // the notes are in: say so, and that this part didn't come
     // the person's own books, made here from their files, and the files of their videos (marks/)
-    let own: OwnIn = { added: [], map: {}, left: 0 }; try { own = await ownIn(x.meta, again) } catch (e) { console.error('books', e); own.left = ownOf(x.meta).length }
+    let own: OwnIn = { added: [], map: {}, left: 0 }; try { own = await ownIn(x.meta, again, work) } catch (e) { console.error('books', e); own.left = ownOf(x.meta).length }
     if (own.added.length) { try { await keptBooks(kept, own.added) } catch { /* undo leaves these books on the shelf */ } }
     const vids = new Set<string>(); for (const v of videosOf(x.local)) if (v.k === 'file') { try { if (await adopt(v.id, () => again(v.id))) vids.add(v.id) } catch { /* it stays in the live app, and is counted */ } }
     const settled = settle(x, { place: true, files: id => vids.has(id), map: own.map, own: own.left })
