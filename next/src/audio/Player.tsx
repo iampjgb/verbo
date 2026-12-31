@@ -8,6 +8,7 @@ import { VoiceSheet } from './Voice'
 import { clock, line, meta, narName, repeat, save, seek, sleep, speed, step, to, toggle, vName } from './engine'
 import { S, listen, nar, rec, saved, set, useAudio, voice } from './start'
 import './audio.css'
+import { TabsSq } from '../tabs/Square'
 
 // Before anything was started the page shows the chapter that is open in the reader, and the first tap starts it
 const live = (f: () => void) => S.on ? f() : listen(S.b, S.c, S.v, S.ver)
@@ -24,7 +25,7 @@ export default function Player({ back }: { go: Go; back: () => void }) {
         <button type="button" className="icb" aria-label="Close the player" onClick={back}><Svg d="m6 9 6 6 6-6" /></button>
         <div className="min-w-0 flex-1 text-center"><h1 className="truncate text-[1.0625rem] font-bold">{bookName(b, ver)} {c} <span className="ml-0.5 text-[.8125rem] font-semibold text-muted">{ver}</span></h1><p className="truncate text-[.8125rem] text-muted">{line()}</p></div>
         <span className="w-11" />
-      </header>
+      <TabsSq /></header>
       <Verses key={`${b} ${c} ${ver}`} b={b} c={c} ver={ver} />
       <Controls voice={() => setPick(true)} />
       {pick && <VoiceSheet onClose={() => setPick(false)} />}

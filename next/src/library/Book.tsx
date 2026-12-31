@@ -8,6 +8,7 @@ import { useFile } from './files'
 import { dress, openCode, safe } from './html'
 import { Glyph } from './parts'
 import './library.css'
+import { TabsSq } from '../tabs/Square'
 
 // A book: its sections stand one after the other, and reading goes on without an end, in both directions, by the rules of the Bible reader (read/Reader.tsx).
 export type Section = { t: string; html: (() => string) | null; b?: number; c?: number } // b, c: the Bible chapter a commentary's section is about
@@ -143,7 +144,7 @@ export function Book({ work, aim, exact, back, foot, pick, bar }: { work: Work; 
           : <p className="truncate text-[.8125rem] text-muted">{S.t}</p>}</div>
         <button type="button" className="icb" aria-label="Reading options" onClick={() => setSheet('aa')}><Glyph n="aa" /></button>
         <button type="button" className="icb" aria-label="Contents" onClick={() => setSheet('toc')}><Icon n="bullets" /></button>
-      </header>
+      <TabsSq /></header>
       {bar}
       <div className="relative min-h-0 flex-1">
         <div ref={sc} tabIndex={0} role="region" aria-label={work.title} onClick={act} onKeyDown={keys} className="absolute inset-0 touch-pan-y overflow-x-hidden overflow-y-auto [overflow-anchor:none] [-webkit-user-select:text] [user-select:text]">

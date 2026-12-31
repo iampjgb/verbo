@@ -1,3 +1,4 @@
+import { picIds } from '../home/carry'
 import type { Folder, Note, Prefs, Row, Stored, Tpl } from './db'
 import { fids, file } from './db'
 
@@ -85,6 +86,7 @@ export async function sort(meta: Record<string, unknown>, local: Record<string, 
   // only the files that a note needs
   const need = new Set(got ? [...more, ...[...notes, ...bin].flatMap(n => fids(n.html))] : []), files = new Map<string, Stored>(); let lost = 0
   for (const id of need) { try { const b = await got!(id); if (b) files.set(id, b); else lost++ } catch { lost++ } }
+  if (got) for (const id of picIds(L)) if (!files.has(id)) { try { const b = await got(id); if (b) files.set(id, b) } catch { /* the picture stays where it is; Home leaves it out */ } } // the verse of the day's own pictures (home/carry.ts)
   const fo = parse(L[IN.folders]), rd = parse(L[IN.read]), P = meta.ntplPrefs, ids = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined
   return { notes, bin, files, lost, damaged, meta, local: L,
     folders: (Array.isArray(fo) ? fo : []).filter((x): x is Folder => obj(x) && typeof x.id === 'string' && typeof x.n === 'string' && !!x.n),
@@ -140,6 +142,7 @@ export async function make(rows: Row[], x: { folders: Folder[]; tpls: Tpl[]; hl:
     if (!(b instanceof Blob)) { draws[id] = b.strokes; continue }
     have.set(id, b); heavy += b.size
   }
+  for (const id of picIds(x.local ?? {})) if (!have.has(id)) { const p = await file(id); if (p instanceof Blob) { have.set(id, p); heavy += p.size } } // and the verse of the day's own pictures, which the live app restores too
   const zip = heavy > ZIP_AT, parts: [string, Blob][] = []
   for (const [id, b] of have) {
     if (zip) { const path = 'files/' + id + '-' + (((b as File).name || '').replace(/[^\w.-]+/g, '_').slice(-60) || 'file'); parts.push([path, b]); files[id] = { type: b.type, name: (b as File).name || '', size: b.size, path }; continue }

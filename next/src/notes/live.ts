@@ -1,6 +1,9 @@
 import { sort, type Opened } from './backup'
 import { settle, type Settled } from './carry'
 import { adopt, bring, snap, unsnap, type Brought, type Stored } from './db'
+import { small } from '../lib/store'
+import { check, files, KEY, type Rec } from '../margin/core'
+import { bringIn, snapMb, tidy, unsnapMb } from '../margin/db'
 
 // Moving a person's things from the live app, on the same web address, into the trial. The live app's database (verbo-lib) and settings
 // (verbo-) are only ever read here: nothing of the live app is written, moved or deleted, so it keeps working as it did and a second carry finds it all again.
@@ -33,12 +36,19 @@ export async function look(): Promise<Found | null> {
 }
 
 // use: what is done with the live app's things. Its database stays open until that is over: Chrome can lose the files of a database that was closed
-export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Blob | null>) => Promise<T>): Promise<T | null> {
-  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? use(await sort({}, L, async () => null), async () => null) : null }
+// seal: the live app's backup lock, read only when the app lock comes over (lock/carry.ts)
+export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Blob | null>, seal: () => Promise<unknown>) => Promise<T>): Promise<T | null> {
+  const d = await live(); if (!d) { const L = liveLocal(); return Object.keys(L).length ? use(await sort({}, L, async () => null), async () => null, async () => null) : null }
   try {
     const keys = (await ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys())).map(String), meta: Record<string, unknown> = {}
     for (const k of WANT) if (keys.includes(k)) { try { meta[k] = await ask<unknown>(d, 'meta', o => o.get(k)) } catch { /* a damaged record: left out, and said */ } }
-    for (const k of keys) if (k.startsWith('mb/')) meta[k] = 1 // only counted: the Margin Bible isn't in the trial yet
+    // the Margin Bible: every chapter in one read, or one at a time when a damaged one stops that. One that can't be read stays in, as null, to be counted
+    const mk = keys.filter(k => k.startsWith('mb/'))
+    if (mk.length) {
+      const R = IDBKeyRange.bound('mb/', 'mb0')
+      try { const [ks, vs] = await Promise.all([ask<IDBValidKey[]>(d, 'meta', o => o.getAllKeys(R)), ask<unknown[]>(d, 'meta', o => o.getAll(R))]); if (ks.length !== vs.length) throw new Error('changed meanwhile'); ks.forEach((k, i) => { meta[String(k)] = vs[i] }) }
+      catch { for (const k of mk) { try { meta[k] = await ask<unknown>(d, 'meta', o => o.get(k)) } catch { meta[k] = null } } }
+    }
     const has = d.objectStoreNames.contains('files')
     const one = async (id: string): Promise<Stored | null> => {
       if (!has) return null
@@ -48,16 +58,19 @@ export async function read<T>(use: (x: Opened, again: (id: string) => Promise<Bl
       if (b && typeof b === 'object' && (b as Raw).buf instanceof ArrayBuffer) { const x = b as Raw; return new File([x.buf], x.name || 'file', { type: x.type || '' }) }
       return null
     }
-    return await use(await sort(meta, liveLocal(), one), async id => { const b = await one(id); return b instanceof Blob ? b : null })
+    return await use(await sort(meta, liveLocal(), one), async id => { const b = await one(id); return b instanceof Blob ? b : null }, async () => keys.includes('bkLock') ? ask<unknown>(d, 'meta', o => o.get('bkLock')) : null)
   } finally { d.close() }
 }
 
 // --- the copy kept before a carry
-type Kept = { at: number; trial: Awaited<ReturnType<typeof snap>> & { local: Record<string, string> }; live: { meta: Record<string, unknown>; local: Record<string, string> } }
+// mb: the trial's Margin Bible as it was. Copies kept before the Margin Bible came over have none: undo leaves the Margin Bible alone then
+// seal: whether the trial had a backup lock of its own before (a carried one is taken away again on undo)
+type Kept = { at: number; trial: Awaited<ReturnType<typeof snap>> & { local: Record<string, string> }; mb?: Record<string, Rec>; live: { meta: Record<string, unknown>; local: Record<string, string> }; seal?: boolean }
 const keepDb = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open(KEEP, 1); r.onupgradeneeded = () => { r.result.createObjectStore('runs', { keyPath: 'at' }) }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
 const trialLocal = () => { const o: Record<string, string> = {}; for (const k of Object.keys(localStorage)) if (k.startsWith('vnext-')) { const v = localStorage.getItem(k); if (v !== null) o[k] = v } return o }
 async function keep(x: Opened): Promise<number> {
-  const at = Date.now(), k: Kept = { at, trial: { ...await snap(), local: trialLocal() }, live: { meta: Object.fromEntries(Object.entries(x.meta).filter(([q]) => !q.startsWith('mb/'))), local: x.local } }, kd = await keepDb()
+  const S = await import('../backup/seal'), seal = !!await S.readSeal().catch(() => true) // unreadable: counted as there, so undo never takes it away
+  const at = Date.now(), k: Kept = { at, trial: { ...await snap(), local: trialLocal() }, mb: await snapMb(), live: { meta: Object.fromEntries(Object.entries(x.meta).filter(([q]) => !q.startsWith('mb/'))), local: x.local }, seal }, kd = await keepDb()
   try {
     await new Promise<void>((ok, no) => { const t = kd.transaction('runs', 'readwrite'), s = t.objectStore('runs'); s.put(k); const q = s.getAllKeys(); q.onsuccess = () => { const l = (q.result as number[]).sort((a, b) => a - b); for (const old of l.slice(0, Math.max(0, l.length - KEEPS))) s.delete(old) }; t.oncomplete = () => ok(); t.onabort = t.onerror = () => no(t.error) })
   } finally { kd.close() }
@@ -73,6 +86,8 @@ export async function undo(): Promise<boolean> {
     const l = await new Promise<Kept[]>((ok, no) => { const q = kd.transaction('runs').objectStore('runs').getAll(); q.onsuccess = () => ok(q.result as Kept[]); q.onerror = () => no(q.error) }), k = l.sort((a, b) => b.at - a.at)[0]
     if (!k) return false
     await unsnap(k.trial)
+    if (k.mb) await unsnapMb(k.mb)
+    if (k.seal === false) await (await import('../backup/seal')).keepSeal(null) // a backup lock that came over with that carry
     const was = Object.keys(localStorage).filter(q => q.startsWith('vnext-'))
     for (const q of was) if (q.startsWith('vnext-') && !(q in k.trial.local)) localStorage.removeItem(q)
     for (const [q, v] of Object.entries(k.trial.local)) localStorage.setItem(q, v)
@@ -95,13 +110,29 @@ async function audio(): Promise<number> {
   return n
 }
 
-export type Carried = { brought: Brought; settled: Settled; audio: number; lost: number; damaged: number; kept: number }
+// margins: chapters of the Margin Bible that gained marks here (-1: it couldn't be saved). mbLost: its pictures and files that couldn't be read
+export type Carried = { brought: Brought; settled: Settled; audio: number; lost: number; damaged: number; kept: number; margins: number; mbLost: number }
+// the Margin Bible: every chapter that has the right name and shape, with its files as fresh bytes, joined with what is here. Damaged ones stay behind (settle counts them)
+async function margins(x: Opened, again: (id: string) => Promise<Blob | null>): Promise<{ n: number; lost: number }> {
+  const mb: Record<string, Rec> = {}
+  for (const k of Object.keys(x.meta)) if (KEY.test(k)) { let r: Rec | null = null; try { r = check(x.meta[k]) } catch { /* damaged */ } if (r) mb[k] = r }
+  let lost = 0
+  for (const id of new Set(Object.values(mb).flatMap(files))) if (!await adopt(id, () => again(id))) lost++ // a mark whose file couldn't be read still comes; the file stays in the live app
+  const n = await bringIn(mb)
+  // the reader's choices for it, while none were made here
+  if (small('mb') === null) { try { const o = JSON.parse(x.local['verbo-mb'] ?? 'null'); if (o && typeof o === 'object' && !Array.isArray(o)) small('mb', JSON.stringify(tidy(o))) } catch { /* left as it is */ } }
+  return { n, lost }
+}
 export async function carry(): Promise<Carried | null> {
-  return read(async (x, again) => {
+  return read(async (x, again, seal) => {
     const kept = await keep(x) // when this fails, nothing has changed yet
     for (const [id, b] of [...x.files]) if (b instanceof Blob) { const c = await adopt(id, () => again(id)); if (c) x.files.set(id, c); else { x.files.delete(id); x.lost++ } } // files first, one at a time, as fresh bytes: bring() then works with the copy here
-    const brought = await bring(x), settled = settle(x, { place: true })
+    const brought = await bring(x)
+    let mg = { n: 0, lost: 0 }; try { mg = await margins(x, again) } catch (e) { console.error('margins', e); mg = { n: -1, lost: 0 } } // the notes are in: say so, and that this part didn't come
+    const settled = settle(x, { place: true })
+    let app: string | null = null; try { app = localStorage.getItem('vblock-app') } catch { /* no app lock to read */ } // the live app's app lock: the id of its passkey
+    try { settled.lock = await (await import('../lock/carry')).carryLock(seal, app) } catch { /* the locks can be set up again in Offline and backup */ }
     let au = 0; try { au = await audio() } catch { /* the chapters can be saved again in the trial */ }
-    return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept }
+    return { brought, settled, audio: au, lost: x.lost, damaged: x.damaged, kept, margins: mg.n, mbLost: mg.lost }
   })
 }

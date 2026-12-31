@@ -85,6 +85,6 @@ export const adopt = () => asked ??= (async () => {
   try {
     let R: Record<string, unknown> | null = null
     await step<void>('readonly', t => { t.objectStore('meta').get('aside').onsuccess = e => { const x = (e.target as IDBRequest<{ local?: Record<string, string> } | undefined>).result; try { const r = JSON.parse(x?.local?.[ASIDE] ?? 'null'); if (obj(r)) R = r } catch { /* nothing to read */ } } })
-    if (!R || inward(R).ok) small('marks-in', '1')
+    if (R && INWARD.some(k => k in R!) && inward(R).ok) small('marks-in', '1')
   } catch { asked = null /* next time */ }
 })()

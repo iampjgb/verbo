@@ -3,6 +3,7 @@ import { BOOKS, LANG, VERSIONS, bookName, gap, label, quote, refKey, textFile, t
 import { isBad, retry, useData } from '../lib/data'
 import { push, peekClose, type At, type Stop } from '../lib/nav'
 import { get, put, saveFailed, useStore } from '../lib/store'
+import { newTab } from '../tabs/tabs'
 import { Icon } from '../ui/Icon'
 import { copy, toast } from '../ui/toast'
 import { useCites } from './cites'
@@ -44,7 +45,7 @@ export default function Verse({ at }: { at: Extract<At, { kind: 'verse' }> }) {
       {res ? <footer className="flex-none px-5 pb-[calc(14px+env(safe-area-inset-bottom))]">
         {n > 1 && <p className="mt-[2px] mb-[6px] text-center text-[max(11px,.78125rem)] text-muted">Swipe left or right for the next result</p>}
         <div className="flex justify-between gap-[4px] pt-[6px]">
-          <Act main go={open} t="Open chapter" d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /><Act go={() => copy(`${quote(A?.[v - 1] ?? '')}\n${ref} (${ver})`, 'Verse copied')} t="Copy" d="M9 9h11v11H9zM5 15H4V4h11v1" /><Act go={paint} t={hl[key] ? 'Unhighlight' : 'Highlight'} d="M12 20h9M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z" /><Act go={() => note(b, c, v)} t="Add note" d="M4 4h16v12l-4 4H4zM16 20v-4h4" />
+          <Act main go={open} t="Open chapter" d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /><Act go={() => { if (newTab(true)) open() }} t="New tab" d="M3 7h18v13H3zM3 7l3-4h6l2 4" /><Act go={() => copy(`${quote(A?.[v - 1] ?? '')}\n${ref} (${ver})`, 'Verse copied')} t="Copy" d="M9 9h11v11H9zM5 15H4V4h11v1" /><Act go={paint} t={hl[key] ? 'Unhighlight' : 'Highlight'} d="M12 20h9M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z" /><Act go={() => note(b, c, v)} t="Add note" d="M4 4h16v12l-4 4H4zM16 20v-4h4" />
         </div></footer>
         : <Foot><Main go={open}>{W ? `Open ${book} ${c}` : 'Open in Bible'}</Main></Foot>}
     </div>

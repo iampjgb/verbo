@@ -23,23 +23,30 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, notes, notes files, ink, carry over, stripes, library, search, search same, study, maps, audio, memorize, books, menu, reader single, reader compare, reader split, reader columns]
+        part: [reader, widgets, home and share, notes, notes files, ink, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, menu, tabs, reader single, reader compare, reader split, reader columns, lock]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
+          - { part: widgets, run: python3 -u next/tests/widgets.py }
+          - { part: home and share, run: python3 -u next/tests/share.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
           - { part: notes files, run: PART=2 python3 -u next/tests/notes.py && PART=3 python3 -u next/tests/notes.py }
           - { part: ink, run: python3 -u next/tests/ink.py }
           - { part: carry over, run: python3 -u next/tests/carry.py }
+          - { part: lock, run: python3 -u next/tests/lock.py }
           - { part: stripes, run: python3 -u next/tests/stripes.py }
+          - { part: margin bible, run: node next/tests/margin_same.mjs && node next/tests/margin_sum.mjs && python3 -u next/tests/margin.py && python3 -u next/tests/margin_read.py }
           - { part: library, run: python3 -u next/tests/library.py }
           - { part: search, run: 'PART=refs,page,look,fast python3 -u next/tests/search.py' }
           - { part: search same, run: PART=same python3 -u next/tests/search.py }
           - { part: study, run: python3 -u next/tests/study.py }
+          - { part: study more, run: python3 -u next/tests/study_more.py }
+          - { part: verse menu, run: 'ONLY=functions,axe python3 -u next/tests/versebar.py' }
           - { part: maps, run: python3 -u next/tests/maps.py }
           - { part: audio, run: python3 -u next/tests/audio.py }
           - { part: memorize, run: python3 -u next/tests/mem.py }
           - { part: books, run: python3 -u next/tests/books.py }
           - { part: menu, run: python3 -u next/tests/menudo.py }
+          - { part: tabs, run: python3 -u next/tests/tabs.py }
           - { part: reader single, run: ONLY=functions python3 -u next/tests/reader_single.py }
           - { part: reader compare, run: ONLY=functions python3 -u next/tests/reader_compare.py }
           - { part: reader split, run: ONLY=functions python3 -u next/tests/reader_split.py }
@@ -49,6 +56,9 @@ jobs:
           - { part: reader same compare, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_compare.py }
           - { part: reader same split, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_split.py }
           - { part: reader same columns, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_columns.py }
+          # the menu of a picked verse and its drawers beside the live app, picture against picture
+          - { part: verse menu same phone, engine: chromium, run: 'ONLY=pictures SIZE=390 python3 -u next/tests/versebar.py' }
+          - { part: verse menu same wide, engine: chromium, run: 'ONLY=pictures SIZE=1280 python3 -u next/tests/versebar.py' }
           # the menu and its pages beside the live app, picture against picture
           - { part: menu same paper, engine: chromium, run: 'LOOK=eink python3 -u next/tests/menu.py' }
           - { part: menu same dark, engine: chromium, run: 'LOOK=dark python3 -u next/tests/menu.py' }
@@ -76,9 +86,16 @@ jobs:
       - if: env.ON == 'true'
         run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, and menu.py compares pictures
-      - if: env.ON == 'true' && (matrix.part == 'books' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader'))
+      - if: env.ON == 'true' && (matrix.part == 'books' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu'))
         run: python3 -m pip install pillow reportlab python-docx
       - if: env.ON == 'true'
         run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # the lock's pictures, live app beside trial, to look at when they differ
+      - if: failure() && matrix.part == 'lock'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lock-pictures-${{ matrix.engine }}
+          path: /tmp/lock
+          if-no-files-found: ignore
