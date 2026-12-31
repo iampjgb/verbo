@@ -43,7 +43,7 @@ export function tabWire(felt: (b: Element) => void) {
     e.stopImmediatePropagation(); e.preventDefault(); felt(b)
     const dir = i1 > i0 ? 1 : -1, r0 = was[i0].getBoundingClientRect(), l0 = list.getBoundingClientRect(), x0 = r0.left - l0.left + list.scrollLeft
     let root: Element = list, old: HTMLElement[] = []
-    if (list.dataset.slide !== 'mark') for (let k = 0; k < 4; k++) { old = below(root); if (old.length || !root.parentElement || root.parentElement.matches('main, dialog, [data-reader]')) break; root = root.parentElement }
+    if (list.dataset.slide !== 'mark') for (let k = 0; k < 6; k++) { old = below(root); if (old.length || !root.parentElement || root.parentElement.matches('main, dialog, [data-reader]')) break; root = root.parentElement }
     // only the part of the panel that can be seen: what is scrolled away must not come out over the rest of the page
     const clip = (l: HTMLElement[]) => { let s = root.parentElement; while (s && !/auto|scroll|hidden|clip/.test(getComputedStyle(s).overflowY)) s = s.parentElement; const q = (s ?? h).getBoundingClientRect(), top = Math.max(q.top, root.getBoundingClientRect().bottom - 8); return l.map((x, i) => { const r = x.getBoundingClientRect(); return `::view-transition-group(vp${i}){clip-path:inset(${Math.max(0, top - r.top)}px 0 ${Math.max(0, r.bottom - Math.min(q.bottom, innerHeight))}px 0)}` }) }
     const name = (l: HTMLElement[], n: boolean) => l.forEach((x, i) => { x.style.viewTransitionName = n ? 'vp' + i : '' }); let now: HTMLElement[] = []
