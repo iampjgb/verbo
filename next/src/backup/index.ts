@@ -6,6 +6,7 @@ import type { Verse } from '../mem/core'
 import { allRows, bring, fids, file, load, readLib, step, type Note, type Row, type Stored } from '../notes/db'
 import { crc, gather, look, type Back, type Found } from '../notes/backup'
 import { adopt, INWARD, inward, outward } from '../read/marks'
+import { cleanVideos, marksIn, marksSaid, metaOut } from '../marks/data'
 import { setView, view } from '../read/view'
 import { newId, readSeal, sealPart, sealText, type Seal } from './seal'
 import { check, FID, files as mbFiles, join, KEY, type Rec } from '../margin/core'
@@ -33,6 +34,8 @@ export class TooBig extends Error {}
 function settings(from: Aside): Record<string, string> {
   const o = { ...from.local }, p = get('prefs'), { b, c, v } = get('place'), more = parse(o[L('read')])
   o[L('read')] = JSON.stringify({ ...(obj(more) ? more : {}), ...Object.fromEntries(Object.entries(SAME).map(([a, k]) => [a, p[k]])), ver: p.ver, hl: get('hl'), ...outward(), book: BOOKS[b][0], ch: c, v })
+  // videos (marks/data.ts): the ones here, joined with any kept aside by an older trial
+  const vids = [...get('videos').list, ...cleanVideos(parse(o[L('videos')])).filter(v => !get('videos').list.some(x => x.id === v.id))]; if (vids.length) o[L('videos')] = JSON.stringify(vids); else delete o[L('videos')]
   o[L('theme')] = p.theme; const set = (n: string, x: unknown, has: boolean) => { if (has) o[L(n)] = JSON.stringify(x) }
   set('me', get('me'), !!Object.keys(get('me')).length); set('remind', get('remind'), !!get('remind').time); set('reading-plans', get('plans').list, !!get('plans').list.length); set('mem', get('mem').list, !!get('mem').list.length); set('days', get('days').list, !!get('days').list.length)
   set('disp', { ...get('disp'), ts: p.ts }, true); set('share', get('share'), true); set('stx', get('stx'), true); for (const k of SMALL) { const t = small(k); if (t !== null) o[L(k)] = t }
@@ -76,6 +79,7 @@ export async function save(busy: () => void): Promise<Saved> {
   // margins taken out of chapters, waiting in Recently deleted: in the live app's own place (ntrash), with their files
   const mgBin = await mbBin().catch(() => [])
   for (const e of mgBin) for (const id of JSON.stringify(e.mg).match(/mbf[\w-]+/g) ?? []) if (FID.test(id) && !want.has(id)) want.set(id, ['a file in a removed margin', () => file(id)])
+  for (const v of get('videos').list) if (v.k === 'file' && !want.has(v.id)) want.set(v.id, [`the video “${v.t || 'Untitled'}”`, () => file(v.id)])
   for (const id of X.files) if (!want.has(id)) want.set(id, ['a file kept for the everyday app', () => file(id)])
   const files: NonNullable<Back['files']> = {}, draws: Record<string, unknown[]> = {}, blobs = new Map<string, Blob>(), gone: (string | undefined)[] = []; let size = 0
   for (const [id, [say, read, note]] of want) { let x: Stored | undefined; try { x = await read() } catch { /* named below */ } if (!x) { miss.push(say); gone.push(note); continue } if (x instanceof Blob) { blobs.set(id, x); size += x.size } else draws[id] = x.strokes }
@@ -86,7 +90,7 @@ export async function save(busy: () => void): Promise<Saved> {
     const path = `files/${id}-${name.replace(/[^\w.-]+/g, '_').slice(-60) || 'file' + (/^[a-z]+\/([a-z0-9]{2,5})$/.test(b.type) ? '.' + b.type.split('/')[1].replace('jpeg', 'jpg') : '')}`; parts.push(await part(path, b)); files[id] = { type: b.type, name, size: b.size, path: real.get(path) ?? path }
   }
   const shelf = [...(Array.isArray(X.meta.libUser) ? X.meta.libUser as Json[] : []), ...own.filter(b => files[b.id]).map(b => ({ id: b.id, user: true, work: false, file: true, fname: b.fname, fsize: b.fsize, fsha: b.fsha ?? undefined, init: b.title.slice(0, 2), title: b.title, sub: b.sub, type: b.kind, tag: b.tag, cover: null, desc: b.desc }))]
-  const meta: Json = { ...X.meta, notes, ntrash: [...trash, ...mgBin], libUser: shelf, ...(lib.tpls.length ? { ntpls: lib.tpls } : {}), ...(lib.prefs ? { ntplPrefs: lib.prefs } : {}) }, local = settings(X), works: Json = { ...X.works }; if (lib.folders.length) local[L('folders')] = JSON.stringify(lib.folders)
+  const meta: Json = { ...X.meta, ...metaOut(X.meta), notes, ntrash: [...trash, ...mgBin], libUser: shelf, ...(lib.tpls.length ? { ntpls: lib.tpls } : {}), ...(lib.prefs ? { ntplPrefs: lib.prefs } : {}) }, local = settings(X), works: Json = { ...X.works }; if (lib.folders.length) local[L('folders')] = JSON.stringify(lib.folders)
   if (heavy) for (const [id, w] of Object.entries(works)) { const path = `books/${id}.json`; parts.push(await part(path, new Blob([JSON.stringify(w)], { type: 'application/json' }))); works[id] = { title: (w as Json).title ?? '', path: real.get(path) ?? path } }
   const list = (v: unknown) => Array.isArray(v) ? v.length : 0, out = { app: 'verbo', kind: 'backup', v: heavy ? 2 : 1, at, meta, local, files, works, draws, mb, manifest: { v: 1, notes: notes.length, highlights: list(meta.hls), library: shelf.length, books: Object.keys(works).length, files: Object.keys(files).length, drawings: Object.keys(draws).length, margins: Object.keys(mb).length, missing: miss.slice(0, 50) } }
   let b: Blob
@@ -148,14 +152,17 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   const mbIds = new Set(Object.values(inMb).flatMap(mbFiles)), mbHas = new Map([...x.files].filter((e): e is [string, Blob] => mbIds.has(e[0]) && e[1] instanceof Blob))
   const inNotes = new Set([...x.notes, ...x.bin].flatMap(n => fids(n.html))), more = [...x.files].filter(([id]) => !inNotes.has(id) && !mbIds.has(id) && !mine.some(b => b.id === id)), rest = shelf.filter(b => W[b.id as string])
   const merge = (a: unknown, b: unknown) => Array.isArray(a) && Array.isArray(b) ? [...a, ...b.filter(q => !a.some(z => obj(z) && obj(q) && z.id === q.id))] : a ?? b, keep: Aside = { local: { ...X.local }, meta: { ...X.meta }, mb: { ...X.mb }, works: { ...W, ...X.works }, files: [...new Set([...X.files, ...more.map(e => e[0])])] }
-  for (const k of ['hls', 'bms', 'wnotes']) if (m[k] !== undefined) keep.meta[k] = merge(X.meta[k], m[k]); keep.meta.libUser = merge(X.meta.libUser ?? [], rest)
-  const OURS = new Set(['read', 'theme', 'me', 'remind', 'reading-plans', 'mem', 'days', 'disp', 'stx', 'share', 'folders', 'lastbackup', 'lastbackup-part', 'bkfiles', 'offready', ...SMALL].map(L)); for (const [k, v] of Object.entries(local)) if (!OURS.has(k)) keep.local[k] ??= v
+  if (m.wnotes !== undefined) keep.meta.wnotes = merge(X.meta.wnotes, m.wnotes); keep.meta.libUser = merge(X.meta.libUser ?? [], rest) // highlights and bookmarks in books come in below (marks/data.ts)
+  const OURS = new Set(['read', 'videos', 'theme', 'me', 'remind', 'reading-plans', 'mem', 'days', 'disp', 'stx', 'share', 'folders', 'lastbackup', 'lastbackup-part', 'bkfiles', 'offready', ...SMALL].map(L)); for (const [k, v] of Object.entries(local)) if (!OURS.has(k)) keep.local[k] ??= v
   const rd = parse(local[L('read')]), R = obj(rd) ? rd : {}, was = parse(X.local[L('read')]); const { hl: _h, book, ch, v, ver, ...extra } = R; for (const k of [...Object.keys(SAME), ...INWARD]) delete extra[k]; keep.local[L('read')] = JSON.stringify({ ...extra, ...(obj(was) ? was : {}) })
   await step<void>('readwrite', t => { t.objectStore('meta').put(keep, 'aside'); for (const [id, b] of more) t.objectStore('files').put(b, id) })
   // its files first, where none is here under that name yet (a chapter that is already the same here still gets the file it was missing), then the chapters
   if (mbHas.size) await step<void>('readwrite', t => { const s = t.objectStore('files'); for (const [id, b] of mbHas) { const q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(b, id) } } })
   const nMb = await bringIn(inMb)
   await binIn((Array.isArray(m.ntrash) ? m.ntrash : []).filter(e => obj(e) && 'mg' in e)).catch(() => 0) // margins taken out, still in Recently deleted: their files came in with the others
+  // highlights and bookmarks in library books, and videos: into the trial's own places. A video comes when its file came, or when it is on the web
+  const ownNow = await books(), map: Record<string, string> = {}; for (const u of mine) { const f = x.files.get(u.id as string) as File, h = ownNow.find(b => b.fname === ((u.fname as string) || f.name) && b.fsize === f.size); if (h) map[u.id as string] = h.id }
+  const mk = marksIn(parse(local[L('videos')]), m, id => x.files.get(id) instanceof Blob, map)
   // settings: what was chosen on this phone stays; what is still as it comes takes the backup's
   let room = true; const set: typeof put = (k, y) => { put(k, y); if (saveFailed()) room = false }, newPhone = fresh('prefs')
   const pr = { ...get('prefs') } as Json, d0 = get('disp'); for (const [a, k] of Object.entries(SAME)) if (typeof R[a] === typeof pr[k] && pr[k] === DEF[k]) pr[k] = R[a]
@@ -182,6 +189,8 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   if (r.kept) rows.push({ k: 'keep', t: `Kept both versions of ${r.kept === 1 ? 'a note' : `${r.kept} notes`}`, s: `${r.kept === 1 ? 'It was' : 'They were'} changed on both devices. Nothing was lost: one version is in the note, and the other is beside it, marked “(from the backup)”.` })
   // the live app's own words
   if (nMb) rows.push({ k: 'ok', t: 'Added marks to ' + nMb + (nMb === 1 ? ' chapter' : ' chapters') + ' in your Margin Bible', s: 'Marks already here were kept.' })
+  for (const t of marksSaid(mk)) rows.push({ k: mk.failed ? 'bad' : 'ok', t: t.replace(/\.$/, ''), s: mk.failed ? 'Your notes are saved.' : 'Ones already here were kept.' })
+  if (mk.vleft) rows.push({ k: 'bad', t: `${many(mk.vleft, 'video')} without ${mk.vleft === 1 ? 'its file' : 'their files'}`, s: 'The backup doesn’t hold the file, so the video stays out.' })
   if (rest.length) rows.push({ k: 'keep', t: `Kept for the everyday app: ${many(rest.length, 'book')}`, s: 'The trial can’t show these yet. They go into every backup you save here.' })
   if (light && left) rows.push({ k: 'keep', t: `Left out: ${left}`, s: `Keep this backup file. When your phone has space, restore it again to add ${/^1 [a-z ]+$/i.test(left) ? 'it.' : 'them.'}` })
   for (const n of bad) rows.push({ k: 'bad', t: `“${n}” wasn’t restored`, s: 'This part of the backup file is damaged.' }); if (!room) rows.push({ k: 'bad', t: 'Some settings weren’t restored', s: 'There was no room for them. Your notes, highlights and books are saved.' })
