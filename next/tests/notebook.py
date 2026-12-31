@@ -89,7 +89,7 @@ with sync_playwright() as pw:
         h.get_by_role('button', name=re.compile('Next page$')).click(); h.wait_for_timeout(800)
     assert h.evaluate("location.hash") == '#note-hw1', 'after the last page comes the next note'
     h.wait_for_selector('.nbk-on .nbk svg'); assert h.get_by_role('button', name='Page 1. Back one page').count() == 1
-    h.get_by_role('button', name='Pages').click(); M = h.get_by_role('menu', name='Pages in Sermons'); M.wait_for()
+    h.get_by_role('button', name='Pages', exact=True).click(); M = h.get_by_role('menu', name='Pages in Sermons'); M.wait_for()
     assert M.get_by_role('menuitem').count() == 3 and M.get_by_role('menuitem', name=re.compile('^Handwritten')).get_attribute('aria-current') == 'true', 'New page and the notes of this notebook'
     M.get_by_role('menuitem', name=re.compile('^Long sermon')).click(); h.wait_for_function("location.hash === '#note-long1'"); h.wait_for_selector('.nbk-on .nbk svg')
     more(h, 'Cover and paper'); Q = h.get_by_role('dialog', name='Cover and paper'); Q.wait_for()
