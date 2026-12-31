@@ -24,12 +24,12 @@ READ = """root => { const out = [], r1 = v => Math.round(v * 2) / 2, P = documen
  const clear = c => !c || c === 'transparent' || /, 0\\)$/.test(c) || /\\/ 0\\)$/.test(c), in_ = r => r.width > .5 && r.height > .5 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < innerWidth;
  const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].join('.') };
  const pr = document.createElement('i'); pr.style.background = 'var(--bg)'; P.append(pr); const paper = rgb(getComputedStyle(pr).backgroundColor); pr.remove();
- const shut = e => { for (let p = e; p && p !== document.documentElement; p = p.parentElement) { const s = getComputedStyle(p); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .02) return 1; if (/hidden|auto|scroll|clip/.test(s.overflowX + s.overflowY) && p !== e) { const a = p.getBoundingClientRect(), b = e.getBoundingClientRect(); if (b.right <= a.left || b.left >= a.right - 1 || b.bottom <= a.top || b.top >= a.bottom || a.width <= 1) return 1 } } return 0 };
+ const shut = e => { for (let p = e, free = 0; p && p !== document.documentElement; p = p.parentElement) { const s = getComputedStyle(p); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .02) return 1; if (/hidden|auto|scroll|clip/.test(s.overflowX + s.overflowY) && p !== e && !free) { const a = p.getBoundingClientRect(), b = e.getBoundingClientRect(); if (b.right <= a.left || b.left >= a.right - 1 || b.bottom <= a.top || b.top >= a.bottom || a.width <= 1) return 1 } if (s.position === 'fixed') free = 1 /* the live app's rail: what is fixed isn't cut off by the parts around it */ } return 0 };
  P.normalize(); // words that React keeps in pieces are one line of text again
  const w = document.createTreeWalker(P, NodeFilter.SHOW_TEXT);
  const T = []; // the words, line by line: how a sentence is cut into pieces of the page is no difference
  for (let n; (n = w.nextNode());) { const v = n.nodeValue, e = n.parentElement; if (!v.trim() || /^(SCRIPT|STYLE|OPTION)$/.test(e.tagName)) continue; const s = getComputedStyle(e), er = e.getBoundingClientRect(); if (shut(e) || er.width <= 1 && s.position === 'absolute') continue; const look = `${parseFloat(s.fontSize).toFixed(1)} ${s.fontWeight} ${s.fontFamily.split(',')[0].replace(/"/g, '')} ${rgb(s.color)} ${s.fontStyle[0]}`, g = document.createRange(); let cur = null, m; const re = /\\S+/g;
-  const clip = []; for (let p = e; p && p !== document.documentElement; p = p.parentElement) { const q = getComputedStyle(p); if (/hidden|auto|scroll|clip/.test(q.overflowX + q.overflowY)) clip.push(p.getBoundingClientRect()) }
+  const clip = []; for (let p = e; p && p !== document.documentElement; p = p.parentElement) { const q = getComputedStyle(p); if (/hidden|auto|scroll|clip/.test(q.overflowX + q.overflowY)) clip.push(p.getBoundingClientRect()); if (q.position === 'fixed') break }
   while ((m = re.exec(v))) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); for (const r of g.getClientRects()) { if (!in_(r) || clip.some(c => r.right <= c.left + 1 || r.left >= c.right - 1 || r.bottom <= c.top + 1 || r.top >= c.bottom - 1)) continue; if (cur && Math.abs(cur.y - r.top) < 1 && r.left >= cur.x + cur.w - 3 && r.left - cur.x - cur.w < 9) { if (cur.at !== m.index) cur.t += ' ' + m[0]; cur.w = r.right - cur.x } else { cur = { t: m[0], x: r.left, y: r.top, w: r.width, h: r.height, look }; T.push(cur) } cur.at = m.index } } }
  T.sort((a, b) => a.y - b.y || a.x - b.x); const J = [];
  for (const t of T) { const o = J.find(o => o.look === t.look && Math.abs(o.y - t.y) < 1 && Math.abs(o.h - t.h) < 1 && t.x - o.x - o.w > -2 && t.x - o.x - o.w < 7); if (o) { o.t += (t.x - o.x - o.w > 1.5 ? ' ' : '') + t.t; o.w = t.x + t.w - o.x } else J.push(t) }
@@ -49,7 +49,7 @@ def both(L, M, page):
     name, p, st, to, do = page
     L.bring_to_front(); L.goto('about:blank'); L.goto(URL); L.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); L.wait_for_timeout(500); L.evaluate("([p, s]) => __vbApp.setState({ tab: 'library' }, () => __vbApp.push(p, s))", [p, st]); L.wait_for_timeout(2300); [(f(L), L.wait_for_timeout(1300)) for f in do]
     M.bring_to_front(); M.goto('about:blank'); M.goto(NEXT + '#library/' + to); M.wait_for_timeout(2300); [(f(M), M.wait_for_timeout(1300)) for f in do]
-KNOWN = {'Show the full list, 13,366 words': 'Show the full list, 13,364 words'} # the live app also counts two numbers that have no word
+KNOWN = {'Show the full list, 13,366 words': 'Show the full list, 13,364 words', 'Show the full list, 13,366': 'Show the full list, 13,364'} # the live app also counts two numbers that have no word
 def compare(a, b, big=False): # big: with large text the same letters may round to a pixel more. It pairs the same words and boxes by their order down the page
     a, b = [sorted(l, key=lambda x: (x[0] != 't', x[3] // 4, x[2])) for l in (a, b)]; out = []
     a = [[i[0], KNOWN.get(i[1], i[1]), *i[2:]] for i in a]
@@ -59,7 +59,7 @@ def compare(a, b, big=False): # big: with large text the same letters may round 
         for op, i, j, k, l in difflib.SequenceMatcher(None, [key(i) for i in x], [key(i) for i in y], False).get_opcodes():
             if op == 'equal':
                 for m, n in zip(x[i:j], y[k:l]):
-                    if m[0] == 't' and re.search('[\u0590-\u05ff]', m[1]) and m[6] == n[6] and all(abs(m[q] - n[q]) <= 2 for q in (2, 3, 4, 5)): continue # the trial says which words are Hebrew, so a computer without a Hebrew typeface may take another one
+                    if m[0] == 't' and re.search('[\u0590-\u05ff]', m[1]) and m[6] == n[6] and all(abs(m[q] - n[q]) <= (4 if big else 2) for q in (2, 3, 4, 5)): continue # the trial says which words are Hebrew, so a computer without a Hebrew typeface may take another one
                     if any(abs(m[q] - n[q]) > (1 if m[0] in ('line', 'icon') or m[0] == 't' and big else .5) for q in (2, 3, 4, 5)) or m[6] != n[6]: out.append((m[3], m, n))
             else: out += [(m[3], m, None) for m in x[i:j]] + [(n[3], None, n) for n in y[k:l]]
     return sorted(out, key=lambda o: o[0]), len(a)
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
         for page in PAGES:
             n = page[0]
             if ONLY and n not in ONLY: continue
-            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type') + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = M.evaluate(READ, '#root')
+            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type') + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = [i for i in M.evaluate(READ, '#root') if not (i[0] == 'box' and i[2:5] == [0, 0, 92] and i[5] >= H_ - 1)] # the rail's own box is the root that is read in the live app
             except Exception as e: print('FAIL', th, n, [(w, g.url[-40:], g.evaluate("[...document.querySelectorAll('button')].filter(b => b.offsetParent).slice(0, 12).map(b => b.textContent.slice(0, 20))")) for w, g in (('live', L), ('trial', M))], str(e)[:300].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; continue
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)

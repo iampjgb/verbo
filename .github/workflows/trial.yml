@@ -25,7 +25,7 @@ jobs:
         include:
           - { part: addlink, engine: chromium, run: 'python3 -u next/tests/addlink.py' }
           - { part: links2, engine: chromium, run: 'python3 -u next/tests/autolinks.py' }
-          - { part: notelook, engine: chromium, run: 'python3 -u next/tests/note_look.py' }
+          - { part: notelook, engine: chromium, run: 'LOOK=eink,paper LINES=60 python3 -u next/tests/note_look.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4

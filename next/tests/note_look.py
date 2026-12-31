@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         for page in PAGES:
             n = page[0]
             if ONLY and n not in ONLY: continue
-            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type') + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = M.evaluate(READ, '#root')
+            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type') + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = M.evaluate(READ, '.ned-page') + (M.evaluate(READ, 'nav[aria-label=Main]') if W_ >= 1000 else [])
             except Exception as e: print('FAIL', th, n, str(e)[:400].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; continue
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
