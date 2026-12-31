@@ -136,4 +136,5 @@ export const said = (r: Settled) => [
   r.hl > 0 ? `${some(r.hl, 'highlight')} added.` : r.hl < 0 ? 'The highlights couldn’t be saved. This device has no room left.' : '',
   r.mem ? `${some(r.mem, 'memory verse')} added or updated.` : '', r.search ? `${some(r.search, 'search', 'searches')} added.` : '', r.plan ? 'Your reading plan came over.' : '', r.tabs ? `${some(r.tabs, 'open tab')} came over.` : '', ...lockSaid(r.lock),
   r.home?.widgets ? 'Your widgets on Home came over.' : '', r.home?.pics ? `${some(r.home.pics, 'picture')} for the verse of the day added.` : r.home?.bg ? 'The verse of the day’s background came over.' : '',
+  r.home?.layout ? 'Your Home layout came over.' : '', r.home?.share ? 'Your choices for sharing a verse as a picture came over.' : '',
 ].filter(Boolean)

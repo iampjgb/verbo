@@ -1,6 +1,9 @@
 // Home's things from the live app, by bringing things over or from a backup, and back into a backup for the live app:
-// the widgets of Explore (verbo-widgets), the verse of the day's background (verbo-votdbg) and the person's own pictures (verbo-votdpics, each in the files store)
-import { get, put, type VotdPic } from '../lib/store'
+// the widgets of Explore (verbo-widgets), the verse of the day's background (verbo-votdbg) and the person's own pictures (verbo-votdpics, each in the files store),
+// Edit Home's layout (verbo-home) and the share designer's choices (verbo-share)
+import { get, put, saved, type ShareCfg, type VotdPic } from '../lib/store'
+import { cleanHome } from './layout'
+import { SHAPES, validShareBg } from '../share/draw'
 import { step, type Stored } from '../notes/db'
 import { clean, FIRST } from './widgets/defs'
 import { validBg } from './votd/paint'
@@ -15,13 +18,23 @@ function pics(v: unknown): VotdPic[] {
     th: typeof p.th === 'string' && /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(p.th) ? p.th : '' }))
 }
 
-export type HomeIn = { widgets: boolean; bg: boolean; pics: number; left: number }
+export type HomeIn = { widgets: boolean; bg: boolean; pics: number; left: number; layout?: boolean; share?: boolean }
 // free(k, now, first): the trial's own value is still its first one, or the one the last carry put there; set: what this carry puts there
 export function homeIn(x: { local: Record<string, string>; files: Map<string, Stored> }, free: (k: string, now: unknown, first: unknown) => boolean, set: Record<string, unknown>): HomeIn {
   const L = x.local, out: HomeIn = { widgets: false, bg: false, pics: 0, left: 0 }
   // the widgets: taken while the trial's list is still as it came
   const w = clean(parse(L['verbo-widgets']))
   if (w) { const now = clean(get('widgets').list) ?? FIRST; if (!same(now, w) && free('widgets', now, FIRST)) { put('widgets', { list: w }); out.widgets = true } set.widgets = w }
+  // Edit Home: the order, the parts switched off and the cards of Today, while the trial's are still as they came
+  const hr = parse(L['verbo-home'])
+  if (hr && typeof hr === 'object' && Array.isArray((hr as { order?: unknown }).order)) {
+    const h = cleanHome(hr), mine = rawHome(), now = mine ? cleanHome({ ...mine, v: 3 }) : cleanHome(null)
+    if (!same(now, h) && free('home', now, cleanHome(null))) { put('home', { ...h, v: 3 }); out.layout = true }
+    set.home = h
+  }
+  // the share designer's last choices
+  const sr = shareCfg(parse(L['verbo-share']))
+  if (sr) { const now = get('share'); if (!same(now, sr) && free('share', now, FIRST_SHARE)) { put('share', sr); out.share = true } set.share = sr }
   // the pictures: those whose file came too, joined with the ones here
   const want = pics(parse(L['verbo-votdpics'])), V = get('votd'), mine = new Set((V.pics ?? []).map(p => p.id))
   const come = want.filter(p => !mine.has(p.id) && x.files.get(p.id) instanceof Blob).slice(0, Math.max(0, 7 - mine.size))
@@ -33,6 +46,14 @@ export function homeIn(x: { local: Record<string, string>; files: Map<string, St
   if (typeof bg === 'string' && validBg(bg) && can(bg)) set.votdbg = bg
   if (come.length || bgOk) void keep(come, x.files).then(ok => { const v = get('votd'); put('votd', { ...v, pics: [...ok, ...(v.pics ?? [])], ...(bgOk && can(bg) && (!bg.startsWith('p:') || ok.some(p => p.id === bg.slice(2)) || mine.has(bg.slice(2))) ? { bg } : {}) }) })
   return out
+}
+const FIRST_SHARE: ShareCfg = { bg: 's:sea', shape: '1:1', txt: 'auto', mark: true }
+const rawHome = (): Record<string, unknown> | null => { const r = saved('home'); return r && typeof r === 'object' ? r as Record<string, unknown> : null }
+// the live app's verbo-share as it reads it: an unknown background is the sea, an unknown shape square, an unknown colour Auto
+function shareCfg(v: unknown): ShareCfg | null {
+  if (!v || typeof v !== 'object') return null
+  const o = v as Record<string, unknown>
+  return { bg: validShareBg(o.bg) ? o.bg : 's:sea', shape: typeof o.shape === 'string' && o.shape in SHAPES ? o.shape as ShareCfg['shape'] : '1:1', txt: o.txt === 'light' || o.txt === 'dark' ? o.txt : 'auto', mark: o.mark !== false }
 }
 // each picture into vnext-lib's files store, unless one with its id is there already
 async function keep(l: VotdPic[], files: Map<string, Stored>): Promise<VotdPic[]> {
@@ -50,6 +71,8 @@ export function homeOut(): Record<string, string> {
   if (w) o['verbo-widgets'] = JSON.stringify(w)
   if (validBg(V.bg)) o['verbo-votdbg'] = V.bg
   if (V.pics?.length) o['verbo-votdpics'] = JSON.stringify(V.pics)
+  const h = rawHome(); if (h) o['verbo-home'] = JSON.stringify({ ...cleanHome({ ...h, v: 3 }), v: 3 })
+  if (saved('share')) o['verbo-share'] = JSON.stringify(get('share'))
   return o
 }
 // the ids of the pictures behind the verse of the day, in the live app's own list (backup.ts reads and writes their files)

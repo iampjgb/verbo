@@ -74,7 +74,9 @@ with sync_playwright() as pw:
     assert len(ids(g)) == 8 and not g.get_by_role('button', name='Add a widget').count()
     print('ok add a widget')
 
-    # --- 3. what each widget does
+    # --- 3. what each widget does. The verse of the day and Memorize are cards of Today as Home comes, so their widgets aren't drawn twice:
+    # take them out of Today for this part, as Edit Home does, and put Home back as it comes after it
+    g.evaluate("() => localStorage.setItem('vnext-home', JSON.stringify({ order: ['cont', 'today', 'widgets', 'recent', 'chap'], off: {}, today: ['dev'], v: 3 }))"); g.reload(); g.get_by_role('heading', name='Explore').wait_for()
     def tap(w):
         g.locator(f'main [data-widget={w}]').get_by_role('button').first.click(); g.wait_for_timeout(700)
     tap('memorize'); assert 'memorize' in g.evaluate('location.hash'), g.evaluate('location.hash'); g.go_back(); g.get_by_role('heading', name='Explore').wait_for()
@@ -85,6 +87,8 @@ with sync_playwright() as pw:
     g.goto(NEXT); g.get_by_role('heading', name='Explore').wait_for()
     tap('votd'); assert 'read' in g.evaluate('location.hash'); g.goto(NEXT); g.get_by_role('heading', name='Explore').wait_for()
     g.locator('main [data-widget=person]').click(); g.locator('dialog h2').first.wait_for(); g.keyboard.press('Escape'); g.wait_for_timeout(500)
+    g.evaluate("() => localStorage.removeItem('vnext-home')"); g.reload(); g.get_by_role('heading', name='Explore').wait_for()
+    assert 'votd' not in order(g) and 'memorize' not in order(g) and g.locator('[data-votd]').count() == 1, 'in Today, so not drawn twice'
     print('ok each widget')
 
     # --- 4. the verse of the day: More, other days, Background, own pictures, Use as a widget
@@ -113,14 +117,17 @@ with sync_playwright() as pw:
     g.reload(); g.get_by_role('heading', name='Explore').wait_for(); g.wait_for_timeout(800); assert 'url(' in card.evaluate('e => getComputedStyle(e).backgroundImage'), 'the picture after a reload'
     card.get_by_role('button', name='More for the verse of the day').click(); g.locator('dialog').last.get_by_role('button', name=re.compile('^Use as a widget')).click(); w = dlg(g, 'Use as a widget')
     w.get_by_text('Already on Verbo’s Home').wait_for(); w.get_by_text('needs an app from the App Store').wait_for()
-    with g.expect_download() as dl: w.get_by_role('button', name=re.compile('^Lock Screen picture')).click()
-    f = tmp / 'lock.png'; dl.value.save_as(f); assert dl.value.suggested_filename.endswith('.png') and f.read_bytes()[:4] == b'\x89PNG'
-    assert int.from_bytes(f.read_bytes()[16:20], 'big') == 1080 and int.from_bytes(f.read_bytes()[20:24], 'big') == 1920, 'a tall picture'
-    toast(g, 'Picture saved')
+    # the Lock Screen picture: the share designer at 9:16, as in the live app; Save image gives a tall picture on the verse's own picture
+    w.get_by_role('button', name=re.compile('^Lock Screen picture')).click(); sd = dlg(g, 'Share verse'); sd.get_by_text('Your photo', exact=True).wait_for()
+    assert sd.get_by_role('button', name=re.compile('^Story'), pressed=True).count() == 1
+    with g.expect_download() as dl: sd.get_by_role('button', name='Save image').click()
+    f = tmp / 'lock.jpg'; dl.value.save_as(f); assert dl.value.suggested_filename.endswith('.jpg') and f.read_bytes()[:2] == b'\xff\xd8', dl.value.suggested_filename
+    toast(g, 'Image saved to your downloads'); shut(g)
+    card.get_by_role('button', name='More for the verse of the day').click(); g.locator('dialog').last.get_by_role('button', name=re.compile('^Use as a widget')).click(); w = dlg(g, 'Use as a widget')
     w.get_by_role('button', name=re.compile('^Already on Verbo’s Home')).click(); dlg(g, 'Edit widgets').wait_for(); shut(g)
     g.get_by_role('button', name='Edit', exact=True).click(); dlg(g, 'Edit widgets').get_by_role('switch', name='Remove Verse of the day').click(); shut(g)
     card.get_by_role('button', name='More for the verse of the day').click(); g.locator('dialog').last.get_by_role('button', name=re.compile('^Use as a widget')).click()
-    dlg(g, 'Use as a widget').get_by_role('button', name=re.compile('^Keep on Verbo’s Home')).click(); toast(g, 'Added to Explore'); assert ids(g)[0] == 'votd' and order(g)[0] == 'votd'
+    dlg(g, 'Use as a widget').get_by_role('button', name=re.compile('^Keep on Verbo’s Home')).click(); toast(g, 'Added to Explore'); assert ids(g)[0] == 'votd' and 'votd' not in order(g), 'first in the list, and drawn in Today only'
     print('ok verse of the day')
 
     # --- 5. a backup from the trial: the live app takes the widgets, the background and the picture
