@@ -7,7 +7,7 @@ R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci'))
 from testsite import *
 from playwright.sync_api import sync_playwright
 (Path(site.name) / 'next').symlink_to(R / 'next/dist', target_is_directory=True)
-NEXT = URL.replace('/v3/', '/next/trial.html'); tmp = Path(tempfile.mkdtemp())
+NEXT = URL.replace('/v3/', '/next/trial.html'); tmp = Path(tempfile.mkdtemp()); Path('/tmp/notebook').mkdir(exist_ok=True)
 ROWS = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { q.result.close(); r(t.result); }; }; })"
 LIB = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction('meta').objectStore('meta').get('lib'); t.onsuccess = () => { q.result.close(); r(t.result ?? null); }; }; })"
 
@@ -121,7 +121,11 @@ with sync_playwright() as pw:
     assert h.get_by_role('button', name='Show all the tools').count() == 1, 'on a phone the tools start folded'
     h.get_by_role('button', name='Write by hand on the page').click(); h.wait_for_selector('.nbk-on .ned.inking')
     W = h.get_by_role('toolbar', name='Writing tools'); W.get_by_role('button', name='Hand: turn pages, no writing').wait_for()
-    P = '.ned.inking figure.nink[data-w="436"][data-p="33"]'; h.locator(P).last.wait_for(); stroke(h, P, [(.1, .3), (.5, .5), (.8, .4)], i=h.locator(P).count() - 1)
+    P = '.ned.inking figure.nink[data-w="436"][data-p="33"]'; h.locator(P).last.wait_for(); k = h.locator(P).count() - 1; bx = h.locator(P).nth(k).bounding_box()
+    hit = h.evaluate("([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + (typeof e.className === 'string' ? e.className : e.className.baseVal) + ' in ' + (e.closest('figure') ? 'figure' : 'no figure') : 'nothing' }", [bx['x'] + .1 * bx['width'], bx['y'] + .3 * bx['height']])
+    stroke(h, P, [(.1, .3), (.5, .5), (.8, .4)], i=k); h.screenshot(path='/tmp/notebook/phone.png')
+    got = h.locator(P).evaluate_all("L => L.map(f => [f.dataset.n, f.querySelectorAll('svg>g:last-of-type>g').length, Math.round(f.getBoundingClientRect().top)])")
+    assert any(x[1] for x in got), ('a stroke on the page of the notebook', bx, hit, got)
     W.get_by_role('button', name='Back to typing').click(); h.wait_for_selector('.ned.inking', state='detached'); said(h)
     html = rows(h)['hw1']['n']['html']; assert 'data-w="436"' in html and 'data-p="33"' in html and 'nink-t' not in html, 'writing in the notebook lies on its lines'
     print('notebook on a phone', flush=True); t.close()

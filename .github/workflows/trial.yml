@@ -88,6 +88,13 @@ jobs:
         run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # the notebook's pictures, to look at when a check fails
+      - if: failure() && matrix.part == 'notebook'
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-pictures-${{ matrix.engine }}
+          path: /tmp/notebook
+          if-no-files-found: ignore
       # the lock's pictures, live app beside trial, to look at when they differ
       - if: failure() && matrix.part == 'lock'
         uses: actions/upload-artifact@v4
