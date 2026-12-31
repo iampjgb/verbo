@@ -1,0 +1,6 @@
+webkit|python3 -u next/tests/menudo.py
+webkit|ONLY=functions python3 -u next/tests/reader_compare.py
+chromium|ONLY=functions python3 -u next/tests/reader_compare.py
+webkit|CASE=Ezra ONLY=pages python3 -u next/tests/reader_compare.py
+chromium|python3 -u next/tests/menudo.py
+webkit|python3 -u next/tests/feel.py
