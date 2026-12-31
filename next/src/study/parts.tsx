@@ -38,7 +38,7 @@ export function Drawer({ at, name, children }: { at: At; name: string; children:
   useLayoutEffect(() => { up++; if (dir && !calm()) body.current!.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); return () => { up-- } }, [dir])
   return (
     <Here value={at}>
-      <Low name={name} box={ref} tall still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
+      <Low name={name} box={ref} tall still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[1.5]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
     </Here>
   )
 }
