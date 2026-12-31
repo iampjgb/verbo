@@ -6,6 +6,7 @@ import { check, KEY } from '../margin/core'
 import type { Opened } from './backup'
 import { homeIn, homeOut, type HomeIn } from '../home/carry'
 import { lockSaid, type LockCarried } from '../lock/carry'
+import { marksIn, marksSaid, readOut, videosOut, type MarksIn } from '../marks/data'
 
 // Everything besides the notes, in both directions: the live app's settings (its own names, as a backup holds them) into the trial,
 // and the trial's into a backup that the live app restores. A setting changes here only while it is still the trial's own first value,
@@ -18,11 +19,12 @@ const FIRST: Prefs = { theme: 'eink', fs: 18, font: 'Literata', nums: true, lett
 const FONTS = /^[A-Za-z][A-Za-z0-9 ]{1,40}$/
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-export type Settled = { prefs: number; place: boolean; hl: number; mem: number; search: number; plan: boolean; tabs?: number; left: string[]; lock?: LockCarried; home?: HomeIn }
+export type Settled = { prefs: number; place: boolean; hl: number; mem: number; search: number; plan: boolean; tabs?: number; left: string[]; lock?: LockCarried; home?: HomeIn; marks?: MarksIn }
 const some = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
 // place: whether the place in the Bible comes too (on bringing things over, not from a backup)
-export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
+// files: whether a file is here now (a video's); map: the person's own books here, by the live app's id; own: how many of them stayed behind (marks/books.ts)
+export function settle(x: Opened, o: { place?: boolean; files?: (id: string) => boolean; map?: Record<string, string>; own?: number } = {}): Settled {
   const L = x.local, rd = parse(L['verbo-read']), where = parse(L['verbo-where']), disp = parse(L['verbo-disp'])
   const R = obj(rd) ? rd : {}, W = obj(where) && obj(where.rd) ? where.rd : {}, out: Settled = { prefs: 0, place: false, hl: 0, mem: 0, search: 0, plan: false, left: [] }
   let last: Record<string, unknown> = {}; { const t = parse(small(LAST) ?? undefined); if (obj(t)) last = t }
@@ -101,19 +103,17 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
   }
   small(LAST, JSON.stringify(set))
 
+  // bookmarks, tags, highlights and bookmarks in library books, and videos (marks/data.ts)
+  out.marks = marksIn(R, parse(L['verbo-videos']), x.meta, o.files ?? (id => x.files.get(id) instanceof Blob), o.map)
+
   // what the trial has no place for yet: it stays in the live app, as it is. The Margin Bible comes over (live.ts), but a damaged chapter stays
   const broken = (v: unknown) => { try { return !check(v) } catch { return true } }
-  const M = x.meta, n = (v: unknown) => Array.isArray(v) ? v.length : obj(v) ? Object.keys(v).length : 0
-  const bms = n(M.bms), wn = n(M.wnotes), lh = n(M.hls), own = Array.isArray(M.libUser) ? M.libUser.filter(u => obj(u) && u.user && !String(u.id).startsWith('pre-')).length : 0, mb = Object.keys(M).filter(k => KEY.test(k) && broken(M[k])).length
-  const tags = n(R.vtags), marks = n(R.marks), vids = n(parse(L['verbo-videos'])), pics = out.home?.left ?? 0, here = new Set(get('plans').list.map(q => q.id)), others = Array.isArray(pls) ? pls.filter(q => !(obj(q) && here.has(q.id as string))).length : 0
-  if (bms) out.left.push(some(bms, 'bookmark'))
-  if (wn) out.left.push(some(wn, 'note in a library book', 'notes in library books'))
-  if (lh) out.left.push(some(lh, 'highlight in a library book', 'highlights in library books'))
+  const M = x.meta
+  const own = o.own ?? (Array.isArray(M.libUser) ? M.libUser.filter(u => obj(u) && u.user && !String(u.id).startsWith('pre-')).length : 0), mb = Object.keys(M).filter(k => KEY.test(k) && broken(M[k])).length
+  const vl = out.marks.vleft, pics = out.home?.left ?? 0, here = new Set(get('plans').list.map(q => q.id)), others = Array.isArray(pls) ? pls.filter(q => !(obj(q) && here.has(q.id as string))).length : 0
   if (own) out.left.push(some(own, 'book of your own', 'books of your own'))
   if (mb) out.left.push(some(mb, 'Margin Bible page that couldn’t be read', 'Margin Bible pages that couldn’t be read'))
-  if (tags) out.left.push(some(tags, 'verse with tags', 'verses with tags'))
-  if (marks) out.left.push(some(marks, 'verse mark'))
-  if (vids) out.left.push(some(vids, 'video'))
+  if (vl) out.left.push(some(vl, 'video whose file couldn’t be read', 'videos whose files couldn’t be read'))
   if (pics) out.left.push(some(pics, 'verse of the day picture'))
   if (others > 0) out.left.push(some(others, 'other reading plan'))
   return out
@@ -122,18 +122,18 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
 // the trial's settings in the live app's own names, for a backup
 export function outward(): Record<string, string> {
   const P = get('prefs'), pl = get('place'), m = get('mem'), ms = get('memset'), s = get('search').list, plans = get('plans').list, o: Record<string, string> = {}
-  o['verbo-read'] = JSON.stringify({ fs: P.fs, font: P.font, red: P.red, vnums: P.nums, hl: get('hl'), book: BOOKS[pl.b]?.[0], ch: pl.c, v: pl.v })
+  o['verbo-read'] = JSON.stringify({ ...readOut(), fs: P.fs, font: P.font, red: P.red, vnums: P.nums, hl: get('hl'), book: BOOKS[pl.b]?.[0], ch: pl.c, v: pl.v })
   o['verbo-theme'] = P.theme
   if (m.list.length) o['verbo-mem'] = JSON.stringify(m.list)
   o['verbo-memau'] = JSON.stringify(ms.au); o['verbo-memlr'] = JSON.stringify(ms.lr); if (Object.keys(ms.vo).length) o['verbo-memvo'] = JSON.stringify(ms.vo)
   if (s.length) o['verbo-search'] = JSON.stringify({ recent: s.filter(r => !r.pin).map(r => r.q), pins: s.filter(r => r.pin).map(r => r.q) })
   if (plans.length) o['verbo-reading-plans'] = JSON.stringify(plans)
-  return { ...o, ...homeOut() }
+  return { ...o, ...homeOut(), ...videosOut() }
 }
 
 export const said = (r: Settled) => [
   r.prefs ? `${some(r.prefs, 'reading setting')} taken over.` : '', r.place ? 'Your place in the Bible came over.' : '',
   r.hl > 0 ? `${some(r.hl, 'highlight')} added.` : r.hl < 0 ? 'The highlights couldn’t be saved. This device has no room left.' : '',
   r.mem ? `${some(r.mem, 'memory verse')} added or updated.` : '', r.search ? `${some(r.search, 'search', 'searches')} added.` : '', r.plan ? 'Your reading plan came over.' : '', r.tabs ? `${some(r.tabs, 'open tab')} came over.` : '', ...lockSaid(r.lock),
-  r.home?.widgets ? 'Your widgets on Home came over.' : '', r.home?.pics ? `${some(r.home.pics, 'picture')} for the verse of the day added.` : r.home?.bg ? 'The verse of the day’s background came over.' : '',
+  ...marksSaid(r.marks), r.home?.widgets ? 'Your widgets on Home came over.' : '', r.home?.pics ? `${some(r.home.pics, 'picture')} for the verse of the day added.` : r.home?.bg ? 'The verse of the day’s background came over.' : '',
 ].filter(Boolean)

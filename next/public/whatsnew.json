@@ -2,6 +2,17 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-12-marks",
+   "date": "2026-12-31",
+   "title": "Your bookmarks, tags, book marks, own books and videos come over",
+   "items": [
+    "Bringing your things over now also brings your bookmarks, the tags on your verses, your highlights and bookmarks in library books, your own books and your videos",
+    "Your marks in the Library lists them all, with a chip for each tag",
+    "Backups carry them both ways, so the everyday Verbo restores them",
+    "The verse of the day can be saved as a bookmark"
+   ]
+  },
+  {
    "v": "trial-11-widgets",
    "date": "2026-12-31",
    "title": "Widgets on Home",

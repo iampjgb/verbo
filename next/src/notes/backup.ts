@@ -82,7 +82,9 @@ export async function sort(meta: Record<string, unknown>, local: Record<string, 
   const str = (v: unknown) => typeof v === 'string' ? v : ''
   let damaged = 0
   const tidy = (l: unknown) => { const a = Array.isArray(l) ? l : [], ok = a.filter((n): n is Note => obj(n) && /^(string|number)$/.test(typeof n.id) && String(n.id) !== ''); damaged += a.length - ok.length; return ok.map(n => ({ ...n, id: String(n.id), title: str(n.title), body: str(n.body), ...('tags' in n ? { tags: Array.isArray(n.tags) ? n.tags.filter(t => typeof t === 'string') : [] } : {}), ...('html' in n ? { html: str(n.html) } : {}) })) }
-  const notes = tidy(meta.notes), bin = tidy(meta.ntrash).filter(n => !('mg' in n)) // a removed margin isn't a note
+  const n0 = tidy(meta.notes), bin = tidy(meta.ntrash).filter(n => !('mg' in n)) // a removed margin isn't a note
+  // notes in library books are in notes too; an older live app kept some of them only in wnotes. Those join the rest, and aren't counted twice when damaged
+  const dm = damaged, ids = new Set(n0.map(n => n.id)), notes = [...n0, ...tidy(meta.wnotes).filter(n => !ids.has(n.id) && !!n.work)]; damaged = dm
   // only the files that a note needs
   const need = new Set(got ? [...more, ...[...notes, ...bin].flatMap(n => fids(n.html))] : []), files = new Map<string, Stored>(); let lost = 0
   for (const id of need) { try { const b = await got!(id); if (b) files.set(id, b); else lost++ } catch { lost++ } }

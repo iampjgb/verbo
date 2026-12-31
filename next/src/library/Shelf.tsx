@@ -64,6 +64,7 @@ export function Shelf({ go }: { go: Go }) {
           <Row t={`${bookName(place.b, prefs.ver)} ${place.c}`} s={VERSIONS.find(v => v[0] === prefs.ver)?.[1]} onClick={() => go(get('place'))} lead={<span className="w-8 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cover id={prefs.ver.toLowerCase()} title="Bible" /></span>} />
           {read.slice(0, 3).map(r => <Row key={r.k} t={r.l.title} s={[r.p.n, r.p.p ? `${r.p.p}%` : ''].filter(Boolean).join(' · ')} onClick={() => push(r.to)} lead={<span className="w-8 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cov l={r.l} /></span>} />)}
         </div></section>}
+        {shelves && <Mine />}
         {!!tools.length && <section aria-label="Study tools"><H>Study tools</H><div className="card grid grid-cols-1 gap-x-3 px-4 py-1.5 min-[360px]:grid-cols-2 lg:grid-cols-4">{tools.map(t => <button key={t[0]} type="button" onClick={() => push(t[3])} className="flex min-h-16 items-center gap-2.5 py-2"><Glyph n={t[2]} /><span className="min-w-0"><span className="block text-[.9375rem] leading-tight font-semibold">{t[0]}</span><span className="block text-[.8125rem] leading-snug text-muted">{t[1]}</span></span></button>)}</div></section>}
         {f !== 'Study tools' && !!list.length && <div className="mt-5 flex min-h-11 items-center"><h2 className="text-[1.0625rem] font-semibold">{f === 'All' ? 'Books' : HEAD[f] ?? f}</h2><span role="status" className="ml-2 text-[.8125rem] text-muted">{list.length}</span><button type="button" onClick={() => keep({ title: !shelf.title })} aria-label={`Sort: ${shelf.title ? 'Title' : 'Recent'}, change order`} className="ml-auto min-h-11 text-[.8125rem]">Sort: <b className="font-semibold">{shelf.title ? 'Title' : 'Recent'}</b></button></div>}
         {f !== 'Study tools' && (shelves ? KINDS.filter(k => list.some(x => x.type === k)).map(k => { const l = list.filter(x => x.type === k), h = HEAD[k] ?? k; return <section key={k} aria-label={h}><div className="-mt-3"><H n={l.length} all={() => { if (HEAD[k]) push('library/own'); else { setF(k); sc.current!.scrollTop = 0 } }}>{h}</H></div>{books(l, true)}</section> }) : books(list))}
@@ -77,4 +78,11 @@ export function Shelf({ go }: { go: Go }) {
       {item?.own && <OwnSheet b={item.own} onClose={() => setItem(null)} />}
       {item && !item.own && <Sheet title={item.title} onClose={() => setItem(null)}><div className="flex flex-col gap-3 text-[.9375rem] leading-relaxed"><div className="flex items-center gap-4"><span className="w-16 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cover id={item.id} title={item.title} /></span><p className="text-muted">{item.sub}</p></div><p>{item.desc}</p><button type="button" className="btn self-start bg-primary px-6 text-on-primary" onClick={() => open(item)}><Icon n="read" size={20} />Open</button><div className="text-[.8125rem] leading-relaxed text-muted"><Source id={item.id} /></div></div></Sheet>}
   </>)
+}
+
+// Your marks: bookmarks, tags, marks in books and videos (src/marks/)
+function Mine() {
+  const m = Object.keys(useStore('marks')).length, t = Object.keys(useStore('vtags')).length, b = useStore('bookhl').list.length + useStore('bookbm').list.length, v = useStore('videos').list.length
+  const n = (k: number, one: string, more = one + 's') => k ? `${k} ${k === 1 ? one : more}` : ''
+  return <section aria-label="Your marks"><div className="card mt-5 px-4 py-1"><Row t="Your marks" s={[n(m, 'bookmark'), n(t, 'tagged verse'), n(b, 'mark in books', 'marks in books'), n(v, 'video')].filter(Boolean).join(' · ') || 'Bookmarks, tags, marks in books and videos'} onClick={() => push('library/marks')} lead={<span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-chip"><Glyph n="tag" size={20} /></span>} /></div></section>
 }

@@ -24,7 +24,7 @@ export type Stx = { t: 'basic' | 'pro'; basic: Tier; pro: Tier }
 // Your details and the daily reminder (the menu), in the live app's own shape
 export type Me = { name?: string; verse?: string; ver?: string; [k: string]: unknown }
 export type Remind = { time?: string; read?: boolean; dev?: boolean; mem?: boolean; [k: string]: unknown }
-type Shape = { stx: Stx; disp: Disp; days: { list: string[] }; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape & HomeShape
+type Shape = { stx: Stx; disp: Disp; days: { list: string[] }; me: Me; remind: Remind; prefs: Prefs; place: Place; hl: Record<string, string>; plans: { list: Plan[] }; search: { list: Recent[] } } & LibraryShape & MemShape & HomeShape & MarksShape
 
 const first: Shape = {
   stx: { t: 'pro', basic: {}, pro: {} }, disp: { auto: false, day: '', night: 'dark', from: '18:00', to: '06:00', b: 100, dim: false }, days: { list: [] }, me: {}, remind: {},
@@ -36,6 +36,7 @@ const first: Shape = {
   search: { list: [] },
   mem: { list: [] }, memset: { au: { n: 1, r: 1 }, lr: { q: 1, n: 1, r: 1 }, vo: {} }, // Memorize: see src/mem/core.ts
   widgets: { list: [{ id: 'person', size: 's' }, { id: 'word', size: 's' }] }, votd: { bg: 's:sea', pics: [] }, // Home: see HomeShape
+  marks: {}, vtags: {}, tagList: { list: [] }, hlNames: {}, hlFav: { list: [] }, bookhl: { list: [] }, bookbm: { list: [] }, videos: { list: [] }, // bookmarks, tags, marks in books and videos: see MarksShape
 }
 // until December 30 there was one plan at a time, under a name of its own
 try { const was = localStorage.getItem(PRE + 'plan'); if (was) { const p = JSON.parse(was); if (p?.id && !localStorage.getItem(PRE + 'plans')) localStorage.setItem(PRE + 'plans', JSON.stringify({ list: [{ ...p, remind: { on: false, time: '07:00' } }] })); localStorage.removeItem(PRE + 'plan') } } catch { /* it stays where it is */ }
@@ -93,3 +94,11 @@ type MemShape = { mem: { list: MemVerse[] }; memset: MemOpts }
 export type Widget = { id: string; size: 's' | 'w' }
 export type VotdPic = { id: string; w: number; h: number; x: number; y: number; sh: number; th: string }
 type HomeShape = { widgets: { list: Widget[] }; votd: { bg: string; pics: VotdPic[] } }
+// Bookmarks, tags, marks in library books and videos, in the live app's own shapes (src/marks/data.ts reads and checks them):
+// marks: a bookmarked verse is true ("John 3:16"); vtags: the tags of a verse ("t:prayer", "c:gold"); tagList: names of plain tags;
+// hlNames: a name given to a highlight colour (that colour is then a tag); hlFav: the colours on the verse bar.
+// bookhl and bookbm: highlights and bookmarks in library books (the live app's hls and bms). videos: the live app's verbo-videos; a file is in vnext-lib's files store under the same id
+export type BookHl = { id: string; work: string; sec: number; s?: number; e?: number; q: string; c: string; nid?: string | null }
+export type BookBm = { id: string; work: string; sec: number; q: string; label?: string; when?: string }
+export type Video = { id: string; k: 'yt' | 'url' | 'file'; t?: string; ref?: string; yt?: string; url?: string; st?: number; sz?: number; dur?: number; th?: string; at?: number; [k: string]: unknown }
+type MarksShape = { marks: Record<string, true>; vtags: Record<string, string[]>; tagList: { list: string[] }; hlNames: Record<string, string>; hlFav: { list: string[] }; bookhl: { list: BookHl[] }; bookbm: { list: BookBm[] }; videos: { list: Video[] } }

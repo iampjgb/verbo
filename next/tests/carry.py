@@ -9,6 +9,12 @@ from playwright.sync_api import sync_playwright
 NEXT = URL.replace('/v3/', '/next/trial.html'); tmp = Path(tempfile.mkdtemp())
 PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGN40KCABzGMSmNDACOLlgGP/cRkAAAAAElFTkSuQmCC'
 OPT = dict(viewport={'width': 390, 'height': 844}, service_workers='block', bypass_csp=True, accept_downloads=True)
+AXE = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
+def axe(g, what, looks=('eink', 'dark')): # in the e-ink and dark looks
+    for t in looks:
+        g.evaluate("t => { const p = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...p, theme: t })) }", t); g.reload(); g.get_by_role('heading', name=what).wait_for(); g.evaluate(AXE); g.wait_for_timeout(400)
+        v = g.evaluate("async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.html.slice(0, 160))])")
+        assert not v, (what, t, v)
 
 # everything of the live app's: its settings, every database but the trial's, every offline store but the trial's
 ALL = """async () => { const o = { ls: {}, db: {}, ca: {} };
@@ -42,7 +48,14 @@ SEED = """async ([png, big]) => {
   const ntrash = [Object.assign(n('gone1', '<p>Thrown away</p>'), { deletedAt: Date.now() - 3 * day })];
   await new Promise(r => { const t = d.transaction(['meta', 'files'], 'readwrite'), m = t.objectStore('meta'), f = t.objectStore('files');
     m.put(notes, 'notes'); m.put(ntrash, 'ntrash'); m.put([{ id: 'u:mine', name: 'My own way', show: 'both', updated: 5, parts: [{ t: 'h', title: 'What I saw' }] }], 'ntpls'); m.put({ pins: ['u:mine'], hidden: ['b:coma'] }, 'ntplPrefs');
-    m.put([{ id: 'bm1', b: 'John', c: 1 }, { id: 'bm2', b: 'Ruth', c: 2 }], 'bms');
+    // bookmarks and highlights in library books, in the live app's shape, and one bookmark of an older shape that is left out
+    m.put([{ id: 'bk1', work: 'pre-confessions', sec: 3, q: 'Great art thou, O Lord', label: 'Book 1', when: 'Just now' }, { id: 'bm2', b: 'Ruth', c: 2 }], 'bms');
+    m.put([{ id: 'h1', work: 'pre-confessions', sec: 3, s: 0, e: 22, q: 'Great art thou, O Lord', c: 'gold', nid: null }], 'hls');
+    // the person's own books: one with its file, and one kept only as converted text, which stays behind
+    m.put([{ id: 'u1', user: true, file: true, fname: 'psalm.txt', fsize: 26, title: 'My psalm', type: 'Books' }, { id: 'u2', user: true, work: true, title: 'Old one', type: 'Books' }, { id: 'pre-wars', user: true, work: true, pre: true, title: 'Wars' }], 'libUser');
+    f.put(new File(['The Lord is my shepherd.\n'.padEnd(26, ' ')], 'psalm.txt', { type: 'text/plain' }), 'u1');
+    // a video kept on the phone
+    f.put(new File([bin], 'clip.mp4', { type: 'video/mp4' }), 'vfile1');
     // the Margin Bible: one chapter with a pen stroke, a highlight and a picture in the margin, and one that is damaged
     m.put({ v: 1, lines: [[{ k: 't', s: 'John 3', y: 0, h: 34 }, { k: 'v', s: 'Now there was a man of the Pharisees named', y: 39, h: 28, v: 1, n: 1 }, { k: 'v', s: 'Nicodemus, a leader of the Jews.', y: 67, h: 28, v: 1 }]], ink: [[{ i: 'pen1', t: 'pen', c: 'blue', w: 2.1, p: [10, 40, 30, 42, 50, 41] }, { i: 'hl1', t: 'hl', c: 'yellow', w: 14, p: [0, 53, 120, 53] }, { i: 'md1', t: 'md', c: 'ink', w: 1, p: [330, 60], d: 'img', f: 'mbfphoto1', u: 80, h: 80, m: 'sun.png' }]], bl: [0], gone: {}, sd: { s: 'right', l: 128, r: 128 }, at: at }, 'mb/BSB/m/42/3');
     m.put({ v: 1, lines: 'damaged', ink: [] }, 'mb/BSB/m/42/4');
@@ -54,7 +67,8 @@ SEED = """async ([png, big]) => {
   d.close();
   const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   S('verbo-folders', [{ id: 'fa', n: 'Church', p: null, cv: 'g' }, { id: 'fb', n: 'Sermons', p: 'fa' }]);
-  S('verbo-read', { fs: 21, font: 'Literata', red: false, vnums: false, hl: { 'John 3:16': 'gold', 'Psalms 23:1': 'sage' }, vtags: { 'John 1:1': ['t1'] }, book: 'Romans', ch: 8, v: 28 });
+  S('verbo-read', { fs: 21, font: 'Literata', red: false, vnums: false, hl: { 'John 3:16': 'gold', 'Psalms 23:1': 'sage' }, marks: { 'John 3:16': true, 'Nowhere 9:9': true }, vtags: { 'John 1:1': ['t:prayer'], 'Psalms 23:1': ['t:prayer', 'c:gold', 't1'] }, tagList: ['Prayer'], hlNames: { sage: 'Peace' }, hlFav: ['gold', 'sage'], book: 'Romans', ch: 8, v: 28 });
+  S('verbo-videos', [{ id: 'vyt', k: 'yt', yt: 'dQw4w9WgXcQ', t: 'A talk', ref: 'John 3:16' }, { id: 'vfile1', k: 'file', t: 'Clip', sz: bin.length }, { id: 'vgone', k: 'file', t: 'Lost' }]);
   S('verbo-mb', { side: 'left', paper: 'dots', size: 'l', col: { pen: 'red', hl: 'yellow', ul: 'red' } });
   S('verbo-theme', 'dark'); S('verbo-where', { rd: { book: 'Romans', ch: 8, ver: 'KJV' } }); S('verbo-disp', { ts: 1.15 });
   S('verbo-mem', [{ id: 'm1', b: 'John', c: 3, v: 16, v2: 16, ver: 'BSB', tx: 'For God so loved the world', at: at, s: 2, due: '2026-12-31', last: '2026-12-29', up: at + 9 }]);
@@ -107,7 +121,7 @@ with sync_playwright() as pw:
     x = trial(c, '#home'); before = x.evaluate(ALL); x.close()
     g = trial(c); sheet(g); g.get_by_text('From the real Verbo on this device').wait_for(); g.get_by_text('4 notes can come over').wait_for(); shut(g)
     say = carry(g); print(say)
-    for t in ('4 notes added', '1 note in Recently deleted', '2 highlights added', '1 memory verse added or updated', '3 searches added', 'Your reading plan came over', 'Your place in the Bible came over', '1 saved Bible chapter', '1 photo or file in your notes couldn’t be read', '2 damaged notes couldn’t be read', '2 bookmarks', 'Margin Bible marks came over for 1 chapter.', '1 Margin Bible page that couldn’t be read', '1 verse with tags'): assert t in say, (t, say)
+    for t in ('4 notes added', '1 note in Recently deleted', '2 highlights added', '1 memory verse added or updated', '3 searches added', 'Your reading plan came over', 'Your place in the Bible came over', '1 saved Bible chapter', '1 photo or file in your notes couldn’t be read', '2 damaged notes couldn’t be read', '1 bookmark added.', '3 tags on verses added.', '2 marks in library books added.', '2 videos added.', '1 video whose file couldn’t be read', '1 book of your own', 'Margin Bible marks came over for 1 chapter.', '1 Margin Bible page that couldn’t be read'): assert t in say, (t, say)
     T, lib = rows(g); assert set(T) == {'plain', 'photo', 'dev1', 'lostfile', 'gone1'}, set(T); assert T['gone1']['gone'] and T['plain']['n']['fold'] == 'fb'
     assert [f['id'] for f in lib['folders']] == ['fa', 'fb'] and lib['tpls'][0]['id'] == 'u:mine' and lib['prefs']['pins'] == ['u:mine'], lib
     F = g.evaluate(FILES); assert F['nfphoto1'][:2] == ['sun.png', 'image/png'] and 'pen' in F['nfdraw01'] and 'nfmissing' not in F, F
@@ -119,7 +133,25 @@ with sync_playwright() as pw:
     assert [m['id'] for m in g.evaluate(LS, 'vnext-mem')['list']] == ['m1'] and g.evaluate(LS, 'vnext-memset')['au'] == {'n': 3, 'r': 1.25}
     assert [x['q'] for x in g.evaluate(LS, 'vnext-search')['list']] == ['love', 'grace', 'Moses'] and g.evaluate(LS, 'vnext-plans')['list'][0]['read'] == {'John.1': '2026-12-20', 'John.2': '2026-12-21'}
     assert g.evaluate("async () => !!(await (await caches.open('vnext-audio')).match(new URL('./', location.href).href + '~audio/audio/hays/BSB_43_Jhn_001_H.mp3'))")
+    # bookmarks, tags, marks in books, videos and the own book, in the trial's own places
+    assert g.evaluate(LS, 'vnext-marks') == {'John 3:16': True} and g.evaluate(LS, 'vnext-vtags') == {'John 1:1': ['t:prayer'], 'Psalms 23:1': ['t:prayer', 'c:gold']}, (g.evaluate(LS, 'vnext-marks'), g.evaluate(LS, 'vnext-vtags'))
+    assert g.evaluate(LS, 'vnext-tagList') == {'list': ['Prayer']} and g.evaluate(LS, 'vnext-hlNames') == {'sage': 'Peace'} and g.evaluate(LS, 'vnext-hlFav') == {'list': ['gold', 'sage']}
+    assert [x['id'] for x in g.evaluate(LS, 'vnext-bookhl')['list']] == ['h1'] and [x['id'] for x in g.evaluate(LS, 'vnext-bookbm')['list']] == ['bk1']
+    assert [x['id'] for x in g.evaluate(LS, 'vnext-videos')['list']] == ['vyt', 'vfile1'] and F['vfile1'][:2] == ['clip.mp4', 'video/mp4'], (g.evaluate(LS, 'vnext-videos'), F.get('vfile1'))
+    OWN = "() => new Promise(r => { const q = indexedDB.open('vnext-books'); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains('books')) { d.close(); return r([]); } const a = d.transaction('books').objectStore('books').getAll(); a.onsuccess = () => { d.close(); r(a.result.map(b => [b.fname, b.title])); }; }; })"
+    g.wait_for_function("() => new Promise(r => { const q = indexedDB.open('vnext-books'); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains('books')) { d.close(); return r(false); } const a = d.transaction('books').objectStore('books').count(); a.onsuccess = () => { d.close(); r(a.result === 1); }; }; })", timeout=30000)
+    assert [x[0] for x in g.evaluate(OWN)] == ['psalm.txt'], g.evaluate(OWN)
     g.get_by_text('Grace and peace').wait_for() # it shows in the Journal
+    # Your marks in the Library shows them, and a verse opens its drawer first
+    m = trial(c, '#library/marks'); m.get_by_role('heading', name='Your marks').wait_for()
+    for t in ('Bookmarks', 'Tags', 'In books', 'Videos'): m.get_by_role('region', name=t).wait_for()
+    m.get_by_role('region', name='Bookmarks').get_by_role('button', name='John 3:16').click(); m.locator('dialog, [role=dialog]').first.wait_for(); m.keyboard.press('Escape'); m.wait_for_timeout(500)
+    m.get_by_role('group', name='Show').get_by_role('button', name='Prayer').click(); assert m.get_by_role('region', name='Prayer').get_by_role('button', name='John 1:1').count() == 1
+    m.get_by_role('group', name='Show').get_by_role('button', name='Videos').click(); m.get_by_role('button', name='A talk').click(); m.get_by_role('link', name='Open on YouTube').wait_for(); m.keyboard.press('Escape'); m.wait_for_timeout(500)
+    m.get_by_role('button', name='Clip').click(); m.wait_for_selector('dialog video'); m.keyboard.press('Escape'); m.wait_for_timeout(500)
+    m.get_by_role('group', name='Show').get_by_role('button', name='Everything').click(); m.get_by_role('button', name='Remove bookmark, John 3:16').click(); assert m.evaluate(LS, 'vnext-marks') == {}
+    m.get_by_role('button', name='Undo').click(); m.wait_for_timeout(300); assert m.evaluate(LS, 'vnext-marks') == {'John 3:16': True}
+    axe(m, 'Your marks'); m.close()
     print('ok carried')
 
     # --- 2. a second time changes nothing and makes no copies; a note changed here stays as it is
@@ -135,6 +167,7 @@ with sync_playwright() as pw:
     assert rows(g)[0] == T1 and g.evaluate(MB) == MB0
     sheet(g); g.get_by_role('button', name='Put the trial back as it was').click(); g.get_by_text('The trial is back as it was').wait_for(); shut(g)
     assert rows(g)[0] == {} and g.evaluate(LS, 'vnext-prefs')['theme'] == 'eink' and g.evaluate(LS, 'vnext-hl') in (None, {}) and g.evaluate(MB) == {} and g.evaluate(LS, 'vnext-mb') is None, 'back to before the first carry'
+    assert g.evaluate(LS, 'vnext-marks') is None and g.evaluate(LS, 'vnext-videos') is None and g.evaluate(OWN) == [], 'the bookmarks, videos and own book that came over are gone again'
     say = carry(g); assert '4 notes added' in say and 'Margin Bible marks came over for 1 chapter.' in say, say; assert inks(g.evaluate(MB)[MBK]) == [['pen1', 'hl1', 'md1']]
     x = trial(c, '#home'); after = x.evaluate(ALL); x.close(); assert before == after, 'the live app\'s data changed: ' + ', '.join(k for s in before for k in set(before[s]) | set(after[s]) if before[s].get(k) != after[s].get(k))
     print('ok undo, and the live app as it was')
@@ -146,11 +179,16 @@ with sync_playwright() as pw:
     # the notes and settings file of the Journal holds no Margin Bible (mb is empty there); the whole backup from the side menu does
     k = full(g); assert set(k['mb']) == {MBK} and inks(k['mb'][MBK]) == [['pen1', 'hl1', 'md1']] and k['files']['mbfphoto1']['type'] == 'image/png' and k['manifest']['margins'] == 1, (list(k['mb']), list(k['files']), k['manifest'])
     assert {'verbo-read', 'verbo-theme', 'verbo-mem', 'verbo-memau', 'verbo-search', 'verbo-reading-plans', 'verbo-folders'} <= set(j['local']) and j['meta']['ntplPrefs']['pins'] == ['u:mine'] and json.loads(j['local']['verbo-read'])['book'] == 'Romans', j['local']
+    R = json.loads(k['local']['verbo-read']); assert R['marks'] == {'John 3:16': True} and R['vtags']['Psalms 23:1'] == ['t:prayer', 'c:gold'] and R['tagList'] == ['Prayer'] and R['hlNames'] == {'sage': 'Peace'}, R
+    assert [x['id'] for x in k['meta']['hls']] == ['h1'] and [x['id'] for x in k['meta']['bms']] == ['bk1'] and [v['id'] for v in json.loads(k['local']['verbo-videos'])] == ['vyt', 'vfile1'] and k['files']['vfile1']['type'] == 'video/mp4', (k['meta'].get('bms'), k['local'].get('verbo-videos'), list(k['files']))
+    assert any(b.get('fname') == 'psalm.txt' for b in k['meta']['libUser']), k['meta']['libUser']
     c.close()
     c = b.new_context(**OPT); h = c.new_page(); h.set_default_timeout(30000); h.on('pageerror', lambda e: page_errors.append(str(e))); h.add_init_script("localStorage.setItem('verbo-welcomed', '1')"); h.goto(URL); h.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); h.wait_for_timeout(1000)
     restore(h, tmp / 'full.json'); L = {n['id']: n for n in h.evaluate('__vbApp.state.notes')}; assert {'plain', 'photo', 'dev1', 'lostfile'} <= set(L), set(L)
     assert 'm1' in h.evaluate("JSON.parse(localStorage.getItem('verbo-mem') || '[]').map(m => m.id)")
     restore(h, tmp / 'menu.json') # the live app takes the trial's Margin Bible, with its picture
+    st = h.evaluate("({ marks: __vbApp.state.marks, vtags: __vbApp.state.vtags, hls: (__vbApp.state.hls || []).map(x => x.id), bms: (__vbApp.state.bms || []).map(x => x.id), vids: JSON.parse(localStorage.getItem('verbo-videos') || '[]').map(v => v.id) })")
+    assert st['marks'].get('John 3:16') and st['vtags'].get('John 1:1') == ['t:prayer'] and 'h1' in st['hls'] and 'bk1' in st['bms'] and {'vyt', 'vfile1'} <= set(st['vids']), st # the live app restores them
     got = h.evaluate("async () => { const d = await new Promise(r => { const q = indexedDB.open('verbo-lib'); q.onsuccess = () => r(q.result); }), ask = (s, k) => new Promise(r => { const q = d.transaction(s).objectStore(s).get(k); q.onsuccess = () => r(q.result); }); const m = await ask('meta', 'mb/BSB/m/42/3'), f = await ask('files', 'mbfphoto1'); d.close(); return [m ? m.ink.map(P => P.map(s => s.i)) : null, f instanceof Blob ? f.size : f && f.buf ? f.buf.byteLength : null]; }")
     assert got[0] == [['pen1', 'hl1', 'md1']] and got[1] == F['mbfphoto1'][2], got
     g = trial(c); sheet(g); g.locator('dialog input[type=file]').set_input_files(str(tmp / 'full.json')); g.get_by_text(re.compile('notes? added|You already have')).wait_for(timeout=60000); shut(g)
