@@ -47,9 +47,8 @@ export function label(E: Ents | null, I: Index, N: Names | undefined, raw: strin
   if ((raw.match(/\)/g) ?? []).length > (raw.match(/\(/g) ?? []).length) raw = raw.replace(/\)\s*$/, '')
   if (/^\((?:[^()]|\([^()]*\))*\)$/.test(raw)) raw = raw.slice(1, -1); else if (raw[0] === '(' && !raw.includes(')')) raw = raw.slice(1)
   const c = cleaned(raw), n = N?.[id] ?? '', topic = kindOf(E, I, id) === 't'; let t = c.h
-  const one = /identical with one$/.test(t) // as in the live app: read before "mentioned in" is taken off
   t = t.replace(/^\([^()]*\)\s*[-\u2013\u2014]\s*/, '').replace(/\s+([,.;])/g, '$1').replace(/,?\s*(?:mentioned|spoken of|referred to|named|recorded)\s+(?:in|by|at)$/i, '').replace(/^And\s+(?=[a-z])/, '').replace(/\)\s*\.(?=[A-Z])/g, '). ')
-  if (one) t = t.replace(/\bone$/, 'the one in these verses')
+  if (/identical with one$/.test(t)) t = t.replace(/\bone$/, 'the one in these verses') // also where "mentioned in" was taken off, which the live app means to do and misses
   t = t.replace(/\babraham\b/, 'Abraham').replace(/' s\b/g, "'s")
   if (c.names.length) t = t.replace(/[.,;]\s*(?:in|at)$/i, '').replace(/^\(A\. V\.\)\s*in$/i, '')
   const nb = I[id][0].replace(/\s*\(.*$/, '')

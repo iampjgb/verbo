@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
-import { askKeep, CLASSICS, saveClassic, saveSets, scan, SETS, useOffline } from '../offline'
+import { askKeep, CLASSICS, MORE_SETS, saveClassic, saveSets, scan, SETS, useOffline } from '../offline'
 
 // Whether a book of the Library is on this phone, and the round marks that say so and save it
 export type Kept = { on: boolean; busy: boolean; say: string; part: string; get: () => void }
-const setOf = (id: string) => SETS.find(s => s.id === (id === 'strongs' ? 'lex' : id))
+const setOf = (id: string) => [...SETS, ...MORE_SETS].find(s => s.id === (id === 'strongs' ? 'lex' : id))
 // a function that answers for any book; the count of the files is asked for when the first page wants it
 export function useKeeps(): (id: string) => Kept {
   const s = useOffline()
