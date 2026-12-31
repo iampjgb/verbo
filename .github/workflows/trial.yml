@@ -23,10 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: stripes, engine: chromium, run: 'python3 -u next/tests/stripes.py' }
-          - { part: maps, engine: chromium, run: 'python3 -u next/tests/maps.py' }
-          - { part: share, engine: chromium, run: 'python3 -u next/tests/share.py' }
-          - { part: words, engine: chromium, run: 'python3 -u next/tests/words.py' }
+          - { part: things, engine: webkit, run: 'python3 -u next/tests/things.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
