@@ -11,7 +11,7 @@ const P = {
   user: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c1.500-4 4.500-6 8-6s6.500 2 8 6', map: 'M9 4 3 6.500v13.500L9 17.500l6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20', word: 'M5 6h14M5 11h9M5 16h12M5 20h6',
   users: 'M12.500 8a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0zM2.500 20c1.200-3.400 3.600-5 6.500-5s5.300 1.600 6.500 5M16 4.600a3.500 3.500 0 0 1 0 6.800M18 15.300c1.600.7 2.800 2.200 3.500 4.700',
   grid: 'M6 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM15 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM15 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z',
-  next: 'm9 6 6 6-6 6', back: 'm15 6-6 6 6 6', check: 'm5 12 5 5 9-10',
+  plus: 'M12 5v14M5 12h14', next: 'm9 6 6 6-6 6', back: 'm15 6-6 6 6 6', check: 'm5 12 5 5 9-10',
 }
 export type Ico = keyof typeof P
 export const Ic = ({ n, size = 18, w = 1.8, className = '' }: { n: Ico; size?: number; w?: number; className?: string }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`flex-none ${className}`}><path d={P[n]} /></svg>

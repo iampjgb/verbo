@@ -7,6 +7,8 @@ import { planNow, verseOfDay } from '../lib/today'
 import { dueToday, minutes, name, useVerses } from '../mem/core'
 import { isDev, useNotes } from '../notes/db'
 import { toast } from '../ui/toast'
+import { Sheet } from '../ui/Sheet'
+import { setTier } from '../lib/stx'
 import { Row, type Ico } from './bits'
 import { ofDay, type Trivia } from './trivia'
 
@@ -38,15 +40,50 @@ const read = (): Done => { try { return JSON.parse(small('gs') ?? '{}') ?? {} } 
 export function Start() {
   const me = useStore('me'), [d, setD] = useState(read), mark = (x: Done) => { const n = { ...read(), ...x }; small('gs', JSON.stringify(n)); setD(n) }
   useEffect(() => { const f = () => setD(read()); addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
+  const [sheet, setSheet] = useState<'' | 'hs' | 'tier'>(''), hs = iosTab() && Date.now() - (+(small('addhs') ?? 0) || 0) > 12096e5
   const L: [Ico, string, string, () => void][] = []
+  if (hs) L.push(['plus', 'Add Verbo to your Home Screen', 'Safari can clear notes kept in a tab', () => setSheet('hs')])
   if (!me.name && !me.verse && !me.skip) L.push(['user', 'Make Home yours', 'Your name, Bible and life verse', () => menu('details')])
-  if (!d.tier && !d.off) L.push(['grid', 'Basic or Pro', 'How much you want to see', () => { mark({ tier: 1 }); menu('study') }])
+  if (!d.tier && !d.off) L.push(['grid', 'Basic or Pro', 'How much you want to see', () => setSheet('tier')])
   if (!d.tour && !d.off) L.push(['map', 'Take the tour', 'A short look around Verbo', () => { mark({ tour: 1 }); menu('tour') }])
-  if (!L.length) return null
+  const sheets = <>{sheet === 'hs' && <HomeScreen close={() => setSheet('')} />}{sheet === 'tier' && <Tier close={() => { mark({ tier: 1 }); setSheet('') }} />}</>
+  if (!L.length) return sheets
   return (
+    <>
     <section aria-label="Getting started" className="card flex flex-col overflow-hidden leading-[normal]">
-      <div className="flex items-center justify-between pt-[6px] pr-[6px] pl-[16px]"><h2 className="text-[.84375rem] font-semibold text-muted">Getting started</h2><button type="button" aria-label="Hide Getting started" onClick={() => { if (!me.name && !me.verse) put('me', { ...get('me'), skip: 1 } as Me); mark({ off: 1 }); toast('Hidden. It’s all in the menu and Settings.') }} className="min-h-[44px] min-w-[44px] px-[10px] text-[.84375rem] font-semibold active:opacity-70">Hide</button></div>
+      <div className="flex items-center justify-between pt-[6px] pr-[6px] pl-[16px]"><h2 className="text-[.84375rem] font-semibold text-muted">Getting started</h2><button type="button" aria-label="Hide Getting started" onClick={() => { if (iosTab()) small('addhs', String(Date.now())); if (!me.name && !me.verse) put('me', { ...get('me'), skip: 1 } as Me); mark({ off: 1 }); toast('Hidden. It’s all in the menu and Settings.') }} className="min-h-[44px] min-w-[44px] px-[10px] text-[.84375rem] font-semibold active:opacity-70">Hide</button></div>
       {L.map(([n, t, s, go]) => <Row key={t} n={n} tone="none" title={t} text={s} onClick={go} />)}
     </section>
+    {sheets}
+    </>
+  )
+}
+
+// an iPhone or iPad in a Safari tab, not opened from the Home Screen: Safari may clear what a tab keeps (stIosTab in the live app)
+const iosTab = () => { try { return (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && (navigator as { standalone?: boolean }).standalone !== true && !matchMedia('(display-mode: standalone)').matches } catch { return false } }
+const HSL = 'm-0 text-[.875rem] leading-[1.4] font-semibold text-muted', HSOL = 'mt-[6px] mb-[16px] list-decimal pl-[22px] text-[.9375rem] leading-[1.6]'
+function HomeScreen({ close }: { close: () => void }) {
+  const { rows } = useNotes(), hl = useStore('hl'), has = (rows ?? []).some(r => !r.gone) || Object.keys(hl).length > 0
+  return (
+    <Sheet title="Add Verbo to your Home Screen" onClose={close}>
+      <p className="mb-[14px] text-[.9375rem] leading-[1.55]">Safari can clear what a website saved when you haven’t opened it for about a week. On your Home Screen, Verbo keeps your notes safer, and it opens like an app.</p>
+      {has && <div className="mb-[18px] rounded-[16px] bg-chip px-[16px] py-[14px] text-[.875rem] leading-[1.5]">What you already wrote stays in Safari. Save a backup first, then open Verbo from your Home Screen and restore it there.<br /><button type="button" className="btn mt-[8px] border border-control bg-surface" onClick={() => { close(); menu('offline') }}>Go to backup</button></div>}
+      <p className={HSL}>iOS 26 and newer</p>
+      <ol className={HSOL}><li>Tap the menu button by the address bar, then Share. If you see Share already, tap it.</li><li>Tap Add to Home Screen. If it is missing, tap View More.</li><li>Keep Open as Web App on, then tap Add.</li></ol>
+      <p className={HSL}>iOS 18 and older</p>
+      <ol className={HSOL}><li>Tap the Share button.</li><li>Tap Add to Home Screen, then Add.</li></ol>
+      <button type="button" className="btn w-full bg-primary text-on-primary" onClick={close}>Done</button>
+    </Sheet>
+  )
+}
+// Basic or Pro from Getting started: only the choice, not all of Edit Study (the live app's tier drawer)
+function Tier({ close }: { close: () => void }) {
+  const s = useStore('stx')
+  return (
+    <Sheet title="Basic or Pro" onClose={close} done>
+      <p className="mb-[12px] text-[.9375rem] leading-[1.5]">How much do you want to see?</p>
+      <div role="group" aria-label="How much to show" className="mb-[6px] grid grid-cols-2 gap-[10px] txl:grid-cols-1">{([['basic', 'Basic', 'Clean page. One short commentary, cross-references, words and notes.'], ['pro', 'Pro', 'Everything: all commentaries, people, maps, topics, pictures and more.']] as const).map(([t, n, d]) => <button key={t} type="button" aria-pressed={s.t === t} onClick={() => setTier(t)} className={`flex flex-col gap-[3px] rounded-[18px] px-[14px] py-[13px] text-left active:opacity-70 ${s.t === t ? 'bg-tint shadow-[inset_0_0_0_2.5px_var(--primary)]' : 'bg-surface shadow-[var(--sh1),inset_0_0_0_1px_var(--line)]'}`}><b className={`font-serif text-[1.0625rem] font-semibold ${s.t === t ? 'text-primary' : ''}`}>{n}</b><span className="text-[.8125rem] leading-[1.4] text-ink2">{d}</span></button>)}</div>
+      <p className="mt-[10px] text-[.84375rem] text-muted">You can change this anytime in Settings.</p>
+    </Sheet>
   )
 }
