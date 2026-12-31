@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { Listen } from '../audio/Listen'
-import { CHAPTERS, bookName, chapterAt } from '../lib/bible'
+import { CHAPTERS, bookName, chapterAt, verName } from '../lib/bible'
 import { peek, shutByBack, useFrom, useHold, usePeek } from '../lib/nav'
 import { get, useStore } from '../lib/store'
 import type { Note } from '../notes/db'
@@ -36,7 +36,7 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
       <div data-bars={bars ? 'on' : 'off'} className={`@container absolute inset-x-0 top-0 z-6 flex items-center gap-[2px] bg-bg px-[6px] pt-[calc(6px+env(safe-area-inset-top))] pb-[6px] leading-[normal] shadow-[0_1px_0_color-mix(in_srgb,var(--ink)_11%,transparent)] transition-transform duration-240 ease-[ease] [@media(min-width:640px)_and_(min-height:760px)]:px-[12px] [@media(min-width:1000px)_and_(min-height:560px)]:px-[12px] ${bars ? '' : '-translate-y-full'}`}>
         {from && !sheet && <button type="button" className="-mr-[2px] flex h-[44px] w-[40px] flex-none items-center justify-center active:opacity-70" aria-label={`Back to ${from}`} onClick={() => history.back()}><Icon n="back" w={2} /></button>}
         <button type="button" aria-label={`${bookName(b, prefs.ver)} ${c}, go to a chapter`} onClick={() => setSheet('passage')} className="flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-[22px] bg-chip px-[12px] active:opacity-70 [@media(min-width:640px)_and_(min-height:760px)]:mx-auto [@media(min-width:640px)_and_(min-height:760px)]:flex-[0_1_300px] [@media(min-width:1000px)_and_(min-height:560px)]:mx-auto [@media(min-width:1000px)_and_(min-height:560px)]:flex-[0_1_300px]"><span className="flex min-w-0 items-baseline gap-[5px] font-serif text-[min(1rem,17.92px)] font-semibold whitespace-nowrap"><span className="min-w-0 truncate">{bookName(b, prefs.ver)}</span>{' '}<span className="flex-none">{c}</span></span></button>
-        {layout !== 'compare' && <button type="button" aria-label={`${prefs.ver}, change Bible version`} onClick={() => setSheet('version')} className="relative mx-[2px] flex h-[40px] flex-none items-center rounded-[20px] border border-line bg-surface px-[11px] text-[min(.8125rem,14.56px)] font-bold whitespace-nowrap after:absolute after:-inset-y-[3px] after:inset-x-0 after:content-[''] active:opacity-70 @max-[345px]:mx-0 @max-[345px]:px-[9px]">{prefs.ver}</button>}
+        {layout !== 'compare' && <button type="button" aria-label={`${prefs.ver}, ${verName(prefs.ver)}, change Bible version`} onClick={() => setSheet('version')} className="relative mx-[2px] flex h-[40px] flex-none items-center rounded-[20px] border border-line bg-surface px-[11px] text-[min(.8125rem,14.56px)] font-bold whitespace-nowrap after:absolute after:-inset-y-[3px] after:inset-x-0 after:content-[''] active:opacity-70 @max-[345px]:mx-0 @max-[345px]:px-[9px]">{prefs.ver}</button>}
         <Listen at={cur} top={mark} />
         <button type="button" className="icb active:opacity-70" aria-label="Reading options" aria-expanded={sheet === 'options'} onClick={() => { setSel(null); setSheet('options') }}><Icon n="options" /></button>
         <TabsSq />

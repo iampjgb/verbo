@@ -25,7 +25,7 @@ def pictures(b):
                 A.locator('.pqf').fill(t); B.get_by_label('Book or reference').fill(t); same(f'{k}-{t.replace(" ", "")}', A, B, SH)
             shut(A, B)
             if ver == 'BSB':
-                A.evaluate("() => __vbApp.setState({ overlay: 'version', pickFor: 'main' })"); btn(B, 'BSB, change Bible version').click(); same(k + '-versions', A, B, SH)
+                A.evaluate("() => __vbApp.setState({ overlay: 'version', pickFor: 'main' })"); btn(B, 'BSB, Berean Standard Bible, change Bible version').click(); same(k + '-versions', A, B, SH)
                 shut(A, B)
                 A.evaluate("() => __vbApp.setState({ overlay: 'ropts' })"); btn(B, 'Reading options').click(); same(k + '-options', A, B, SH)
                 A.evaluate("() => __vbApp.setState({ overlay: 'display', dsOn: 1 })"); btn(B, 'Text and display', False).click(); settle(B, 2); same(k + '-display', A, B, SH)
@@ -40,12 +40,12 @@ def functions(b):
     P(); I().fill('John'); btn(g, 'John, 21 chapters, Gospels').click(); btn(g, 'John 3').click(); settle(g, 3)
     # a letter opens Study at Cross-refs, and reading stays where it was
     g.locator('.verse .x').first.click(); settle(g, 3); t = g.locator('[aria-label="Study sections"] [aria-pressed=true], [aria-label="Study sections"] [aria-selected=true]'); assert t.first.inner_text().startswith('Cross-refs'), t.first.inner_text(); g.keyboard.press('Escape'); settle(g, 2)
-    btn(g, 'BSB, change Bible version').click(); settle(g); assert g.get_by_text('Tagalog · Biblica Open 2025, CC BY-SA 4.0').count(); g.get_by_role('button', name=re.compile('^KJV')).last.click(); settle(g, 2); assert lsv(g, 'vnext-prefs')['ver'] == 'KJV'
-    btn(g, 'KJV, change Bible version').click(); settle(g); btn(g, 'Get more Bibles').click(); settle(g, 3); btn(g, 'Bibles').wait_for(); assert btn(g, 'Bibles').get_attribute('aria-pressed') == 'true'; g.go_back(); settle(g, 2)
+    btn(g, 'BSB, Berean Standard Bible, change Bible version').click(); settle(g); assert g.get_by_text('Tagalog · Biblica Open 2025, CC BY-SA 4.0').count(); g.get_by_role('button', name=re.compile('^KJV')).last.click(); settle(g, 2); assert lsv(g, 'vnext-prefs')['ver'] == 'KJV'
+    btn(g, 'KJV, King James Version, change Bible version').click(); settle(g); btn(g, 'Get more Bibles').click(); settle(g, 3); btn(g, 'Bibles').wait_for(); assert btn(g, 'Bibles').get_attribute('aria-pressed') == 'true'; g.go_back(); settle(g, 2)
     btn(g, 'Reading options').click(); settle(g); g.get_by_label('Brightness').fill('60'); settle(g); assert lsv(g, 'vnext-disp')['b'] == 60
     btn(g, 'Text and display', False).click(); settle(g, 2); g.get_by_role('switch', name='Change theme by itself').click(); btn(g, 'By time').click(); settle(g); d = lsv(g, 'vnext-disp'); assert d['auto'] and d['by'] == 'clock', d
     g.locator('dialog [data-open]').first.click(); g.get_by_role('listbox').get_by_role('option', name='Cream').click(); settle(g); assert lsv(g, 'vnext-disp')['day'] == 'paper'; g.get_by_role('switch', name='Dim a little at night').click(); assert lsv(g, 'vnext-disp')['dim']
-    g.keyboard.press('Escape'); settle(g, 2); assert not g.locator('dialog[open]').count(); btn(g, 'Reading options').click(); settle(g); g.get_by_role('radio', name='Compare').click(); settle(g, 3); assert not btn(g, 'KJV, change Bible version').count(); assert g.locator('[data-cmpver]').count()
+    g.keyboard.press('Escape'); settle(g, 2); assert not g.locator('dialog[open]').count(); btn(g, 'Reading options').click(); settle(g); g.get_by_role('radio', name='Compare').click(); settle(g, 3); assert not btn(g, 'KJV, King James Version, change Bible version').count(); assert g.locator('[data-cmpver]').count()
     c2.close(); c1.close(); print('functions ok', flush=True)
 with sync_playwright() as pw:
     b = launch(pw)

@@ -41,7 +41,7 @@ export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = f
         {n > 1 && (hd || x) ? <div className="keep pt-[.016px]">{above}</div> : above}
         <div id={`v${i}-${n}`} data-at data-v={n} data-quiet={quiet ? '' : undefined} className={`verse ${mark ? h ? 'flash own' : 'flash' : glow === n && !on ? 'glow' : ''}`} style={{ background: back, color: isRed ? h ? 'var(--redhl)' : 'var(--red)' : undefined }}>
           <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t">{p.nums && <span className="n">{num}</span>}{t || <span className="font-sans text-[.8em] text-muted">{gap(p.ver, A, k)}</span>}</span>
-          {t && let_[n] && <span role="button" tabIndex={0} data-go={`${i}-${n}`} data-x="1" aria-label={`${let_[n]}, cross-references for ${bookName(b, p.ver)} ${c}:${n}`} className="x" style={quiet ? { color: 'inherit' } : undefined}><span aria-hidden="true">{'\u2060'}{let_[n]}</span></span>}
+          {t && let_[n] && <span role="button" tabIndex={0} data-go={`${i}-${n}`} data-x="1" aria-label={`Cross-references ${let_[n]} for ${bookName(b, p.ver)} ${c}:${n}`} className="x" style={quiet ? { color: 'inherit' } : undefined}><span aria-hidden="true">{'\u2060'}{let_[n]}</span></span>}
           {bm[refKey(b, c, n)] && <Marked size={14} className="ml-[4px]" />}
           {pins.has(n) && <Pin b={b} c={c} v={n} />}
         </div>
