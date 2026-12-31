@@ -1,0 +1,2 @@
+chromium|SEED=956506 python3 -u next/tests/study.py
+chromium|python3 -u next/tests/who.py
