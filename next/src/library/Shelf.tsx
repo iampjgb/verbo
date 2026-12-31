@@ -66,7 +66,7 @@ export function Shelf({ go }: { go: Go }) {
   const nothing = !list.length && !tools.length && !tiles.length && !not.length && !(study && (!dq || 'my study highlights bookmarks tags memory reading plan notes devotions'.includes(dq)))
   return (<>
     <div ref={sc} className="absolute inset-0 overflow-x-hidden overflow-y-auto">
-      <div className="mx-auto max-w-135 px-[20px] pb-[84px] lg:max-w-250">
+      <div className="mx-auto px-[20px] pb-[84px] wm:max-w-[760px] wl:max-w-[1060px]">
         <div className="-mx-[10px] flex justify-between pt-[calc(6px+env(safe-area-inset-top))]"><MenuButton /><TabsSq /></div>
         <h1 className="mt-[4px] mb-[8px] font-serif text-[calc(30px*var(--tb))] leading-[normal] font-semibold">Library</h1>
         <button type="button" onClick={() => menu('offline')} className="-mt-[8px] mb-[2px] inline-flex min-h-[44px] items-center gap-[6px] text-[.84375rem] font-medium active:opacity-70"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.500 4.500 0 0 1-.5 9zM9.500 13l2 2 3.500-3.500" /></svg>{LIBS.filter(saved).length} on this phone</button>

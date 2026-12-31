@@ -36,7 +36,7 @@ export function Home({ go, read, write, about }: { go: Go; read: () => void; wri
   return (
     <>
     <div className="absolute inset-0 overflow-y-auto">
-      <div className="mx-auto flex max-w-135 flex-col gap-[16px] px-[20px] pt-[calc(6px+env(safe-area-inset-top))] pb-[84px] lg:max-w-260">
+      <div className="mx-auto flex flex-col gap-[16px] px-[20px] pt-[calc(6px+env(safe-area-inset-top))] pb-[84px] wm:max-w-[760px] wl:max-w-[1060px]">
         <header>
           <div className="-mx-2.5 flex items-center justify-between"><MenuButton /><span className="flex items-center">{!SWITCHED && <button type="button" onClick={about} className="min-h-11 rounded-full px-1"><span className="rounded-full border border-control px-3 py-1.5 text-[.8125rem] font-semibold">Trial</span></button>}<TabsSq /></span></div>
           <p className="mb-[4px] text-[.84375rem] leading-[normal] font-semibold text-muted">{dateLine()}</p>
@@ -46,7 +46,7 @@ export function Home({ go, read, write, about }: { go: Go; read: () => void; wri
         <Saving />
         <PlanBanner go={go} cont={on(H, 'cont')} />
         {/* the parts in the order chosen in Edit Home; on a wide screen Explore stands at the side */}
-        <div className="flex flex-col gap-4 lg:grid lg:grid-flow-dense lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-4 lg:grid lg:grid-flow-dense lg:grid-cols-2 lg:items-start lg:gap-x-[28px] lg:gap-y-6">
           {on(H, 'cont') && <div className="lg:col-start-1" style={o('cont')}><Continue read={read} go={go} /></div>}
           <div className="empty:hidden lg:col-start-1" style={{ order: on(H, 'cont') ? at(H, 'cont') : 0 }}><Start /></div>
           {on(H, 'today') && <div className="lg:col-start-1" style={o('today')}><Today go={go} write={write} picks={H.today} /></div>}
