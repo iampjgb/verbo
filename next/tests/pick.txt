@@ -1,0 +1,4 @@
+chromium|python3 -u next/tests/things.py videos
+webkit|python3 -u next/tests/things.py videos
+chromium|python3 -u next/tests/stripes.py
+chromium|python3 -u next/tests/menudo.py
