@@ -150,7 +150,7 @@ export function Wb(p: WbProps) {
 
   // ---- looks (index.html: .mb-wb, .mb-wt, .mb-tl3, .mb-tw, .mb-ws, docked and on a phone)
   // for the left hand the tools run the other way along a bar at the top or bottom (.lefty .mb-wb)
-  const barCls = cx(P.lefty && !vert && 'flex-row-reverse', 'absolute z-[4] flex items-center box-border pointer-events-auto touch-none text-ink [scrollbar-width:none] [&::-webkit-scrollbar]:hidden leading-[normal]',
+  const barCls = cx(!!P.lefty && !vert && 'flex-row-reverse', 'absolute z-[4] flex items-center box-border pointer-events-auto touch-none text-ink [scrollbar-width:none] [&::-webkit-scrollbar]:hidden leading-[normal]',
     'rounded-[32px] bg-surface border border-solid border-[color:color-mix(in_srgb,var(--ink)_26%,var(--surface))] min-h-[66px] overflow-visible',
     drag ? 'opacity-[.92] shadow-[0_12px_34px_rgba(0,0,0,.28)]' : 'transition-[translate] duration-[.18s] shadow-[0_6px_22px_rgba(0,0,0,.16)] motion-reduce:transition-none',
     '[html[data-vbt=dark]_&]:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_8px_30px_rgba(0,0,0,.5)]',
