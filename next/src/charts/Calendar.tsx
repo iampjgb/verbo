@@ -31,7 +31,7 @@ function Month({ T, td, put }: { T: View; td: number; put: (x: Partial<View>) =>
   return (
     <>
       <Head t={M.t} s={<>{M.s}<br />{M.s2}</>}>{M.away && <Pick on={false} className="mr-[4px] ml-[8px]" go={() => put({ k: null, d: null })}>Today</Pick>}<Arrow d="back" name="Month before" go={() => put({ k: M.prev, d: null })} /><Arrow d="next" name="Next month" go={() => put({ k: M.next, d: null })} /></Head>
-      <div role="group" aria-label={M.t} className="grid grid-cols-7 gap-[3px]">
+      <div role="group" aria-label={M.t} className="grid grid-cols-[repeat(7,1fr)] gap-[3px]">
         {[...'SMTWTFS'].map((t, i) => <span key={i} aria-hidden="true" className="pt-[2px] pb-[4px] text-center text-[max(11px,.78125rem)] font-semibold text-muted">{t}</span>)}
         {M.days.map(d => (
           <button key={d.n} type="button" aria-pressed={T.d === d.n} style={d.col ? { gridColumn: d.col } : undefined} onClick={() => put({ d: T.d === d.n ? null : d.n })}

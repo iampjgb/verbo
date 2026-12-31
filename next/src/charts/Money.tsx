@@ -39,7 +39,7 @@ export function MoneyPage({ kind, back }: { kind: string; back: () => void }) {
           <p className="mt-[2px] text-[.90625rem] leading-[1.45] text-muted">{S.sub}</p>
         </section>
         <H>{S.head}</H>
-        <Rows>{S.rows.map(r => <CardRow key={r.id} t={r.n} s={r.d} end={r.v} go={() => push('library/charts/money/' + r.id)} />)}</Rows>
+        <Rows>{S.rows.map(r => <CardRow key={r.id} t={r.n} s={r.d} end={r.v} still go={() => push('library/charts/money/' + r.id)} />)}</Rows>
         {S.seen.length > 0 && <><H className="mt-[20px]">See it in the Bible</H><Rows>{S.seen.map(r => <CardRow key={r.t} bare t={r.t} s={<>{r.r}. {r.d}<span className="block font-semibold text-ink">{r.v}</span></>} go={() => see(r.r)} />)}</Rows></>}
         <Foot>{D && (isMs(k) ? measureFoot(k as 'l' | 'v') : moneyFoot(D, own))}</Foot>
       </>}
