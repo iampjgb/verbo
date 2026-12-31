@@ -94,7 +94,6 @@ with sync_playwright() as pw:
         L.wait_for_function("__vbApp.tpNK() && (__vbApp.navLab('x', 0), true)"); L.wait_for_timeout(1500)
         for i in [0, 7, 4584, 3933] + rnd.sample(range(len(I)), 90):
             l, m = L.evaluate("async i => { const a = __vbApp, I = await (await fetch('data/topics/index.json')).json(), c = I[i][0][0].toUpperCase(), F = await (await fetch('data/topics/' + (/[A-Z]/.test(c) ? c : '0') + '.json')).json(); return [a.tpKind(i), (F[i] || []).filter(x => !x[2]).map(x => a.navShort(a.navLab(x[0], i)))] }", i), M.evaluate("async i => { await T.need('topics/index.json', 'topics/name.json'); const I = S.data.file('topics/index.json'), f = S.topics.topicFile(I, i); await T.need(f); return [S.topics.kindOf(E, I, i), (S.data.file(f)[i] || []).filter(x => !x[2]).map(x => S.topics.short(S.topics.label(E, I, S.data.file('topics/name.json'), x[0], i)))] }", i)
-            l[1] = [re.sub(r'identical with one$', 'identical with the one in these verses', x) for x in l[1]] # the live app means to say this, but misses it where Nave's line ended in "mentioned in"
             assert l == m, (i, [x for x in zip(l[1], m[1]) if x[0] != x[1]][:3], l[0], m[0]); n += len(l[1])
         for bk, ch, v in VERSES: # and why a verse is listed there
             ids = M.evaluate("async ([b, c, v]) => { await T.need('topics/v/' + b + '.json'); return S.topics.topicsOf(S.data.file('topics/v/' + b + '.json'), S.data.file('topics/index.json'), c, v).slice(0, 12) }", [NB[bk], ch, v])
