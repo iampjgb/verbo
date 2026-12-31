@@ -2,10 +2,10 @@
 import json, os, re
 import menu as M
 from menu import *
-STATE = """() => ({ hash: location.hash, st: JSON.stringify(history.state), len: history.length, dlg: [...document.querySelectorAll('dialog')].map(d => (d.open ? 'open:' : 'shut:') + d.getAttribute('aria-label') + ':' + d.className.slice(0, 40)), low: [...document.querySelectorAll('[data-low]')].map(e => e.getAttribute('aria-label') + ':' + (e.checkVisibility ? e.checkVisibility() : '?')), drawer: [...document.querySelectorAll('[data-drawer]')].map(e => e.tagName + ':' + (e.checkVisibility ? e.checkVisibility() : '?')), act: document.activeElement && (document.activeElement.tagName + '.' + (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.slice(0, 20))), mv: document.documentElement.dataset.mv || '' })"""
+STATE = """() => ({ hash: location.hash, st: JSON.stringify(history.state), len: history.length, dlg: [...document.querySelectorAll('dialog')].map(d => (d.open ? 'open:' : 'shut:') + d.getAttribute('aria-label') + ':' + d.className.slice(0, 40)), low: [...document.querySelectorAll('[data-low]')].map(e => e.getAttribute('aria-label') + ':' + (e.checkVisibility ? e.checkVisibility() : '?')), drawer: [...document.querySelectorAll('[data-drawer]')].map(e => e.tagName + ':' + (e.checkVisibility ? e.checkVisibility() : '?')), act: document.activeElement && (document.activeElement.tagName + '.' + (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.slice(0, 20)) + '|' + document.activeElement.outerHTML.slice(0, 200) + '|' + (document.activeElement.parentElement || {}).outerHTML?.slice(0, 200) + '|inlow=' + !!document.activeElement.closest('[data-low]')), mv: document.documentElement.dataset.mv || '' })"""
 with sync_playwright() as pw:
     b = launch(pw)
-    for clock in (True, False):
+    for clock in (True,):
         c = b.new_context(viewport={'width': 390, 'height': 844}); g = c.new_page(); g.set_default_timeout(12000)
         if clock: g.clock.install(time=NOW)
         g.add_init_script(GUARD); g.goto(NEXT); g._trial = True; g.wait_for_selector('button[aria-label="Open menu"]'); g.wait_for_timeout(700)
