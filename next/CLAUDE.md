@@ -100,7 +100,7 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 
 | In v3 | In the trial |
 |---|---|
-| Home | works; widgets, Edit Home, Recent and trivia are missing; not compared dot by dot |
+| Home | works; widgets (Explore, Edit widgets, Add a widget), the verse of the day's More, backgrounds, own pictures and Lock Screen picture work (`tests/widgets.py`); Edit Home, Recent, trivia and bookmarks are missing; not compared dot by dot |
 | Bible reader, versions, highlights, reading options | works for one version; Compare, Split, two columns, two pages side by side, Focus mode, name links, parallel passages and pictures beside headings are missing |
 | Study drawer | works; Trivia, Things, Parallels, Background, Media and Library tabs are missing |
 | Search | works |
