@@ -80,8 +80,8 @@ export default function Search({ go }: { go: Go }) {
   return (
     <div className="absolute inset-0 flex flex-col bg-bg">
       <header className="z-10 flex-none pt-[env(safe-area-inset-top)]">
-        <form role="search" onSubmit={e => { e.preventDefault(); send() }} className="mx-auto flex max-w-182 items-center gap-1 pt-2.5 pr-1.5 pb-2.5 pl-4">
-          <div data-sr className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-chip pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
+        <form role="search" onSubmit={e => { e.preventDefault(); send() }} className="mx-auto flex max-w-182 items-center gap-1 px-[16px] py-[10px]">
+          <div data-sr className="flex min-h-12 min-w-0 flex-1 items-center gap-[6px] rounded-full bg-chip pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
             <span className="text-muted"><Icon n="search" size={20} /></span>
             <input ref={box} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label="Search" placeholder="Search verses, words, topics" value={q} onChange={e => type(e.target.value)} onKeyDown={down}
               onBlur={() => { clearTimeout(wait.current); wait.current = window.setTimeout(() => { if (Date.now() - held.current > 700 && !document.activeElement?.closest('#sr-sug')) setSug(false) }, 250) }}
