@@ -49,7 +49,10 @@ with sync_playwright() as pw:
     for s in ('span.ref', 'span.ent[data-name=Moses]', 'span.ent[data-name=Jerusalem]', 'span.word[data-name=agape]', 'span.topic[data-name=grace]'):
         out = []
         for q in (g, h):
-            q.bring_to_front(); q.locator('.ned ' + s).first.click(); q.get_by_role('menuitem', name=re.compile('^Show ')).click(); last = None
+            q.bring_to_front(); q.locator('.ned ' + s).first.click(); mi = q.get_by_role('menuitem', name=re.compile('^Show '))
+            try: mi.wait_for(timeout=4000)
+            except Exception: q.keyboard.press('Escape'); q.wait_for_timeout(400); q.locator('.ned ' + s).first.click() # when the menu didn't open, close what is open and tap once more
+            mi.click(); last = None
             for _ in range(40):
                 q.wait_for_timeout(300); x = q.evaluate(CARD, q is g)
                 if x and x == last and 'Getting' not in x: break

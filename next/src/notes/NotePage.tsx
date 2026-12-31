@@ -428,7 +428,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
             </button>
             {dev && n.quote && !inside && <div className="flex justify-end px-2.5 pb-2.5"><button type="button" onClick={markUp} className="btn min-h-10! bg-surface px-4! text-[.8125rem]!">Mark up in note</button></div>}
           </div> : <div className="ned-lft flex flex-none flex-col">
-            <button type="button" disabled={!R} aria-label={R ? `Open the verse: ${src}` : undefined} onClick={() => R && peek(at(R))} className={cx('flex w-full flex-col gap-[6px] bg-chip px-[14px] py-[12px] text-left', dev && n.quote && !inside ? 'rounded-t-[14px]' : 'rounded-[16px]')}>
+            <button type="button" disabled={!R} onClick={() => R && peek(at(R))} className={cx('flex w-full flex-col gap-[6px] bg-chip px-[14px] py-[12px] text-left', dev && n.quote && !inside ? 'rounded-t-[14px]' : 'rounded-[16px]')}>
               <span className="flex w-full min-w-0 items-center gap-[8px] text-[.8125rem] leading-[normal] font-semibold text-ink2"><Gl n="book" size={18} /><span className="max-w-[60%] flex-none truncate text-ref">{src || 'Source'}</span><span className="flex-1" />{R && <span className="flex flex-none items-center gap-[2px] text-ref">Open<Gl n="next" size={16} /></span>}</span>
               {n.quote && !(dev && inside) && <span className={cx('font-serif text-ink2', dev ? 'text-[.875rem] leading-[1.5]' : 'line-clamp-3 text-[.9375rem] leading-[1.55]')}>{n.quote}</span>}
             </button>
