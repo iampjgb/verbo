@@ -68,6 +68,15 @@ if not os.environ.get('VERBO_TEST_MOTION'):
   except Exception: pass
   return r
  Page.go_back=_calm_back
+ # the trial's start picture lies over everything until the first page is up: a test starts once it has gone, as a finger would
+ _goto,_reload=Page.goto,Page.reload
+ def _up(self):
+  try:
+   if 'trial.html' in self.url: self.wait_for_function("!document.getElementById('boot') || document.getElementById('boot').className === 'out'",timeout=4000)
+  except Exception: pass
+ def _calm_goto(self,*a,**k): r=_goto(self,*a,**k); _up(self); return r
+ def _calm_reload(self,*a,**k): r=_reload(self,*a,**k); _up(self); return r
+ Page.goto=_calm_goto; Page.reload=_calm_reload
 # VERBO_TEST_ENGINE=webkit runs the same tests in Safari's engine. Each test gets a browser of its own with a real profile, because a private window there can't keep files
 WEBKIT=os.environ.get('VERBO_TEST_ENGINE')=='webkit'
 # what that engine reports when a page closes while something is still being read: it says nothing about the app
