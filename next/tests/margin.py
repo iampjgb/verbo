@@ -210,6 +210,18 @@ with sync_playwright() as pw:
     g.get_by_role('button', name='Turn the box a quarter').click(); assert 'rotate(-90deg)' in bxl.get_attribute('style'), bxl.get_attribute('style')
     assert len(saved(g, K)['ink'][0]) == 2; g.get_by_role('button', name='Done').click(); st.wait_for(state='detached'); assert not bxl.count()
     assert g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Move the page').get_attribute('aria-pressed') == 'true', 'Done puts the hand in use'
+    # full height: the margin as wide as the screen, the verse beside the place above it; Smaller goes back to the strip, and Write big opens full height next time
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Write big')).click(); st.wait_for(); g.get_by_role('button', name='Full height').click()
+    fw = g.get_by_role('dialog', name='Write big'); fw.wait_for(); assert not st.count(); fp = fw.get_by_label('Write here. One finger writes, two fingers scroll'); fp.wait_for()
+    assert re.match(r'^John 3:\d+', fw.locator('b').first.inner_text()), fw.locator('b').first.inner_text()
+    was = {l['i'] for P0 in saved(g, K)['ink'] for l in P0}; fb = fp.bounding_box(); drag(g, fb['x'] + fb['width'] * .2, fb['y'] + fb['height'] * .3, fb['x'] + fb['width'] * .6, fb['y'] + fb['height'] * .34)
+    new = [l for P0 in saved(g, K)['ink'] for l in P0 if l['i'] not in was]; assert len(new) == 1 and new[0]['t'] == 'pen', new
+    assert min(new[0]['p'][0::2]) >= 322, ('in the right margin', new[0]['p'][:6])
+    fw.get_by_role('button', name='Smaller').click(); st.wait_for(); assert not fw.count(); g.get_by_role('button', name='Done').click(); st.wait_for(state='detached')
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Write big')).click(); st.wait_for() # Smaller: the strip again next time
+    g.get_by_role('button', name='Full height').click(); fw.wait_for(); g.keyboard.press('Escape'); fw.wait_for(state='detached')
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Write big')).click(); fw.wait_for(); fw.get_by_role('button', name='Done').click(); fw.wait_for(state='detached')
+    assert g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Move the page').get_attribute('aria-pressed') == 'true'
     print('ok write big', flush=True); c.close()
 
     # --- everyone: axe in the Paper and Dark looks, and no coloured edge on the page as the browser draws it

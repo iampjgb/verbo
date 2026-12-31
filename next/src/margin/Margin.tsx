@@ -12,6 +12,7 @@ import { BASE, CH, CW, circled, EMOJI, FONTS, GAP, LIGHTS, NAMES, PENS, PH, TW, 
 import { useGrain } from './grain'
 import { Wb } from './Wb'
 import { Big, type BigAt } from './Big'
+import { Full, type FullAt } from './Full'
 import { keys, prefs, ptOf, putFile, pw, read, save, setPrefs, type MbPrefs } from './db'
 
 // Margin Bible: the chapter as a fixed page to write on, in the live app's own records. One chapter, one version, its pages in a column.
@@ -53,7 +54,7 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
   const [rec0, setRec] = useState<Rec | null>(null), [k, setK] = useState(''), [forId, setFor] = useState(''), id = `${ver}/${b}/${c}`, [bad, setBad] = useState(false), [clean, setClean] = useState(false)
   const [sheet, setSheet] = useState<'' | 'set' | 'add' | 'shape' | 'emoji' | 'voice'>(''), [sel, setSel] = useState<Sel | null>(null), [edit, setEdit] = useState<{ i: number; s: Mark | null } | null>(null)
   const undo = useRef<Step[]>([]), redo = useRef<Step[]>([]), [, bump] = useState(0)
-  const [big, setBig] = useState<BigAt | null>(null) // Write big (Big.tsx): the page and the place its box starts at
+  const [big, setBig] = useState<BigAt | null>(null), [full, setFull] = useState<FullAt | null>(null) // Write big (Big.tsx), and full height (Full.tsx)
   const rec = rec0 && forId === id ? rec0 : null // never the last chapter's page under this chapter's name
   const recRef = useRef<Rec | null>(null), kRef = useRef(''), dirty = useRef(false), timer = useRef(0)
   const flush = useCallback(async () => {
@@ -161,8 +162,11 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
     addMark(s, q.i)
   }
   // Write big: a pen in hand, and the box beside where the screen is (the live app's bigOpen)
-  const openBig = () => { setSheet(''); if (!rec || !Dm) return; if (!/^(pen|hl|ul|er)$/.test(P.tool)) pref({ tool: ptOf(P, P.pn) }); setClean(false); setSel(null); const q = place0(32); setBig({ i: q.i, x: q.x, y: q.y }) }
-  useEffect(() => { setBig(null) }, [id])
+  const openBig = () => { setSheet(''); if (!rec || !Dm) return; if (!/^(pen|hl|ul|er)$/.test(P.tool)) pref({ tool: ptOf(P, P.pn) }); setClean(false); setSel(null); const q = place0(32); if (P.bf) setFull({ i: q.i, y: q.y, lf: P.side === 'left' }); else setBig({ i: q.i, x: q.x, y: q.y }) }
+  const openFull = (i: number, y: number, lf: boolean) => { setBig(null); pref({ bf: 1 }); if (!/^(pen|hl|ul|er)$/.test(P.tool)) pref({ tool: ptOf(P, P.pn) }); setFull({ i, y, lf }) }
+  // Done in full height: the hand in use, and the page where the writing was on the screen
+  const fullDone = (i: number, y: number) => { setFull(null); pref({ tool: 'hand' }); requestAnimationFrame(() => { const v = view.current, s = v?.querySelector<HTMLElement>(`section[data-page="${i}"]`); if (!v || !s || !Dm) return; const r = s.getBoundingClientRect(), q = v.getBoundingClientRect(), yy = r.top + (y + Dm.y0) * K; if (yy < q.top + 40 || yy > q.bottom - 160) v.scrollTop += yy - q.top - q.height * .35 }) }
+  useEffect(() => { setBig(null); setFull(null) }, [id])
   const blank = () => { const r = recRef.current; if (!r) return; const i = here().i + 1, z: Blank = { i: newId(), p: P.bp }; did({ pg: 1, i, z, ink: [] }); page(true, i, z, []); setSheet(''); requestAnimationFrame(() => view.current?.querySelector(`section[data-page="${i}"]`)?.scrollIntoView({ block: 'start' })) }
   const unblank = (i: number) => { const r = recRef.current; if (!r) return; const z = r.bl[i]; if (!z) return; did({ pg: -1, i, z, ink: r.ink[i] }); page(false, i, z, r.ink[i]); setSel(null); toast('Blank page removed', { label: 'Undo', go: () => stepBack(-1) }) }
 
@@ -205,7 +209,8 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
         done={() => setSel(null)} />
         : <Wb P={P} pref={o => { setSel(null); pref(o) }} theme={theme} clean={clean} unclean={() => setClean(false)} can={[undo.current.length > 0, redo.current.length > 0]} step={stepBack} wide={wide} short={short} ready={!!rec} emoji={() => setSheet('emoji')} more={() => setSheet('add')} clear={clearPage} host={view} />}
       {sheet === 'set' && <Options P={P} pref={pref} ver={ver} locked={!!rec && marks(rec) > 0} mid={mid} zoom={zoom} setZoom={z => { zoomRef.current = z; setZoom(z) }} onClose={() => setSheet('')} />}
-      {big && rec && Dm && <Big key={big.i + ':' + id} at={big} rec={rec} D={Dm} K={K} P={P} mid={mid} theme={theme} view={view} put={put1} pref={pref} close={() => { setBig(null); pref({ tool: 'hand' }) }} />}
+      {big && rec && Dm && <Big key={big.i + ':' + big.x + ':' + id} at={big} rec={rec} D={Dm} K={K} P={P} mid={mid} theme={theme} view={view} put={put1} pref={pref} close={() => { setBig(null); pref({ tool: 'hand' }) }} full={openFull} />}
+      {full && rec && Dm && <Full key={id} at={full} rec={rec} D={Dm} P={P} mid={mid} theme={theme} title={`${bookName(b, ver)} ${c}`} edge={edge} short={short} put={put1} pref={pref} smaller={(i, x, y) => { setFull(null); setBig({ i, x, y }) }} done={fullDone} />}
       {sheet === 'add' && <Add onClose={() => setSheet('')} big={openBig} note={() => { setSheet(''); setEdit({ i: -1, s: null }) }} emoji={() => setSheet('emoji')} voice={() => setSheet('voice')} blank={blank} file={(f, d) => { setSheet(''); void addFile(f, d) }} P={P} pref={pref} />}
       {sheet === 'shape' && <Shapes P={P} pick={s => { pref({ tool: 'pen', shape: s }); setSheet('') }} onClose={() => setSheet('')} />}
       {sheet === 'emoji' && <Sheet title="Emoji" onClose={() => setSheet('')}><div role="group" aria-label="Emoji" className="grid grid-cols-6 gap-[4px]">{EMOJI.map(e => <button key={e} type="button" aria-label={e} onClick={() => { setSheet(''); addEmoji(e) }} className="grid h-[48px] place-items-center rounded-[12px] text-[28px] active:bg-chip">{e}</button>)}</div></Sheet>}

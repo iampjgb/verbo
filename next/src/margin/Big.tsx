@@ -14,9 +14,9 @@ export type BigAt = { i: number; x: number; y: number }
 const Ic = ({ d, z = 20 }: { d: string; z?: number }) => <svg width={z} height={z} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d.split('|').map((x, i) => <path key={i} d={x} />)}</svg>
 const step = (s: Mark) => s.q ? 3 : 2
 
-export function Big({ at, rec, D, K, P, mid, theme, view, put, pref, close }: {
+export function Big({ at, rec, D, K, P, mid, theme, view, put, pref, close, full }: {
   at: BigAt; rec: Rec; D: Dm; K: number; P: MbPrefs; mid: boolean; theme: string; view: RefObject<HTMLDivElement | null>
-  put: (i: number, z: Mark[]) => void; pref: (o: Partial<MbPrefs>) => void; close: () => void
+  put: (i: number, z: Mark[]) => void; pref: (o: Partial<MbPrefs>) => void; close: () => void; full: (i: number, y: number, lf: boolean) => void
 }) {
   const [, redraw] = useState(0), draw = () => redraw(n => n + 1)
   const B = useRef<B0>({ i: at.i, x: at.x - 3, y: at.y, w: 72, h: 32, r: 0, ac: at.x + 7, cx: NaN, cy: NaN, f: 1, S: [0, 0], bw: 0, t: 0, on: false, dn: false, ho: false }).current
@@ -180,6 +180,7 @@ export function Big({ at, rec, D, K, P, mid, theme, view, put, pref, close }: {
         <button type="button" className={btn} aria-label="On a little" onClick={() => stepOn(1)}><Ic d="m9 6 6 6-6 6" /></button>
         <button type="button" className={btn} aria-label="Next line" onClick={line}><Ic d="M19 5v7a3 3 0 0 1-3 3H6|M10 11l-4 4 4 4" /></button>
         <button type="button" className={btn} aria-label="Turn the box a quarter" onClick={() => turn(Math.ceil(B.r / 90 - 1) * 90)}><Ic d="M4 11a8 8 0 1 1 2.5 6|M4 5v6h6" /></button>
+        <button type="button" className={btn} aria-label="Full height" onClick={() => { clearTimeout(B.t); full(B.i, B.y, B.ac < 0) }}><Ic d="M14 4h6v6|M10 20H4v-6|M20 4l-7 7|M4 20l7-7" /></button>
         <button type="button" className="ml-auto min-h-[44px] px-[6px] text-[.9375rem] font-semibold text-primary" onClick={() => { clearTimeout(B.t); close() }}>Done</button>
       </div>
       <div ref={strip} role="img" aria-label="Write here. It lands small in the box on the page." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
