@@ -128,7 +128,10 @@ function WordCard({ r, on }: { r: Run; on: On }) {
 }
 // the first sentence of the entry after its short meaning
 function plainly(up: string, body: string, gl: string): string {
-  let b = body.split(' · ')[0].trim(); if (b.toLowerCase().startsWith(gl.toLowerCase() + '. ')) b = b.slice(gl.length + 2)
+  // the entry without its notes in square brackets and its marks; its numbered parts follow one another, and what only says the short meaning again goes
+  let b = body.replace(/\[[^\]]*\]/g, '').replace(/\(AS\)|\u2020/g, '').replace(/\s{2,}/g, ' ').trim().replace(/\s*§\s*$/, '').replace(/\s§\s/g, ' · ').replace(/^[:\s]+/, '').replace(/\s(\d+(?:[a-z]\d*)*[a-z]?)\)\s/g, ' · ').replace(/^1\)\s*/, '').replace(/^\s*·\s*/, '').trim()
+  if (b.toLowerCase().startsWith(gl.toLowerCase())) b = b.slice(gl.length).replace(/^[\s:.,;·]+/, '')
+  b = b.split(' · ').map(x => x.trim()).find(x => x && x.toLowerCase() !== gl.toLowerCase()) ?? ''
   b = b.replace(/^[^A-Za-z]*(?:[\u0370-\u03FF\u1F00-\u1FFF\u0590-\u05FF][^A-Za-z]*)+/, '').replace(/\([^)]*\)/g, '').replace(/\s{2,}/g, ' ').trim()
   const s = /^(.{12,}?[a-z]{2})[.;](\s|$)/.exec(b)?.[1] ?? b, d = (!s ? up : s.toLowerCase().startsWith(gl.toLowerCase()) ? s[0].toUpperCase() + s.slice(1) : up + (s.toLowerCase() !== gl.toLowerCase() ? ': ' + s : '')).replace(/[,;:\s]+$/, '')
   return d.length > 170 ? shorten(d, 168) : d + '.'
