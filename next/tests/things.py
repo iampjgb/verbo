@@ -171,7 +171,7 @@ with sync_playwright() as pw:
                     if h == '#library/media': [(btn(g, t).click(), ok(t)) for t in ('Videos', 'Sound', 'From my notes', 'Pictures')]
                 c.close()
         for h, w in Pg: # the largest text
-            c, g = trial(b, h, prefs=dict(ts=2)); g.locator(w).first.wait_for(); g.wait_for_timeout(300); r = g.evaluate("[...document.querySelectorAll('main .overflow-y-auto'), ...document.querySelectorAll('main button')].filter(e => e.scrollWidth > e.clientWidth + 2).map(e => e.outerHTML.slice(0, 160))"); BAD.append((h, 'too wide at the largest text', r)) if r else None; c.close()
+            c, g = trial(b, h, prefs=dict(ts=2)); g.locator(w).first.wait_for(); g.wait_for_timeout(300); r = g.evaluate("[...document.querySelectorAll('main .overflow-y-auto'), ...document.querySelectorAll('main button')].filter(e => e.scrollWidth > e.clientWidth + 2 && !/filters$/.test(e.getAttribute('aria-label') ?? '') /* the round arrow: its wider part is only for the finger */).map(e => e.outerHTML.slice(0, 160))"); BAD.append((h, 'too wide at the largest text', r)) if r else None; c.close()
         assert not BAD, '\n'.join(str(x)[:900] for x in BAD); print('ok axe')
     b.close()
 assert not [e for e in page_errors if not noise(e)], page_errors[:3]; print('ok')

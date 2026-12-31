@@ -49,7 +49,7 @@ def both(L, M, page):
     name, p, st, to, do = page
     L.bring_to_front(); L.goto('about:blank'); L.goto(URL); L.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); L.wait_for_timeout(500); L.evaluate("([p, s]) => __vbApp.setState({ tab: 'library' }, () => __vbApp.push(p, s))", [p, st]); L.wait_for_timeout(2300); [(f(L), L.wait_for_timeout(1300)) for f in do]
     M.bring_to_front(); M.goto('about:blank'); M.goto(NEXT + '#library/' + to); M.wait_for_timeout(2300); [(f(M), M.wait_for_timeout(1300)) for f in do]
-KNOWN = {'Show the full list, 13,366 words': 'Show the full list, 13,364 words'} # the live app also counts two numbers that have no word
+KNOWN = {'Show the full list, 13,366 words': 'Show the full list, 13,364 words', 'Show the full list, 13,366': 'Show the full list, 13,364'} # the live app also counts two numbers that have no word
 def compare(a, b, big=False): # big: with large text the same letters may round to a pixel more. It pairs the same words and boxes by their order down the page
     a, b = [sorted(l, key=lambda x: (x[0] != 't', x[3] // 4, x[2])) for l in (a, b)]; out = []
     a = [[i[0], KNOWN.get(i[1], i[1]), *i[2:]] for i in a]
