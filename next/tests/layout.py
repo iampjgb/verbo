@@ -36,8 +36,8 @@ def report(name, A, B, sa=None, sb=None):
     print('\n'.join(out[:80]) or '  the same', flush=True)
     if len(out) > 80: print(f'  … {len(out) - 80} more', flush=True)
 
-V3TAB = {'home': 'home', 'home2': 'home', 'read': 'read', 'library': 'library', 'search': 'search', 'journal': 'notes', 'study': 'read', 'studych': 'read', 'menu': 'home'}
-HASH = {'home': '', 'home2': '', 'read': '#read', 'library': '#library', 'search': '#search', 'journal': '#journal', 'study': '#read', 'studych': '#read', 'menu': ''}
+V3TAB = {'ropts': 'read', 'display': 'read', 'passage': 'read', 'version': 'read', 'verse': 'read', 'home': 'home', 'home2': 'home', 'read': 'read', 'library': 'library', 'search': 'search', 'journal': 'notes', 'study': 'read', 'studych': 'read', 'menu': 'home'}
+HASH = {'ropts': '#read', 'display': '#read', 'passage': '#read', 'version': '#read', 'verse': '#read', 'home': '', 'home2': '', 'read': '#read', 'library': '#library', 'search': '#search', 'journal': '#journal', 'study': '#read', 'studych': '#read', 'menu': ''}
 with sync_playwright() as pw:
     b = launch(pw)
     for p in PAGES:
@@ -51,9 +51,15 @@ with sync_playwright() as pw:
                 A.evaluate("s => __vbApp.setState({ tab: 'read', stack: [], overlay: 'study', studyScope: s, studyV: 16 })", 'verse' if p == 'study' else 'chapter')
                 B.locator('.t[data-go$="-16"]').first.evaluate('e => e.click()'); settle(B); B.get_by_role('button', name='Study', exact=True).click(); settle(B, 2)
                 if p == 'studych': B.locator('dialog[open]').get_by_role('button', name=re.compile('^(Whole chapter|Chapter)')).first.click()
+            if p in ('ropts', 'display', 'passage', 'version'):
+                A.evaluate("o => __vbApp.setState(o === 'passage' ? { overlay: o, pFor: null, pStep: 'chapters', pBook: __vbApp.state.book, pQuery: '' } : { overlay: o })", p)
+                B.get_by_role('button', name={'ropts': 'Reading options', 'display': 'Reading options', 'passage': re.compile(', go to a chapter$'), 'version': re.compile(', change Bible version$')}[p]).first.click(); settle(B, 2)
+                if p == 'display': B.locator('dialog[open]').get_by_role('button', name=re.compile('^Text and display')).click(); settle(B, 2)
+            if p == 'verse':
+                A.evaluate("() => __vbApp.setState({ sel: 16, selR: null, overlay: 'verse', flash: null, studyScope: 'verse', studyV: 16, vmore: false })"); B.locator('.t[data-go$="-16"]').first.evaluate('e => e.click()'); settle(B, 2)
             if p == 'menu': A.evaluate("() => __vbApp.setState({ overlay: 'menu' })"); B.get_by_role('button', name='Open menu').first.click()
             settle(A, 2); settle(B, 2)
         except Exception as e: print('could not open', p, str(e)[:200], flush=True)
-        R = {'study': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'studych': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'menu': ('.drawer', 'dialog[open]')}.get(p, (None, None))
+        R = {'ropts': ('.sheet', 'dialog[open]'), 'display': ('.sheet', 'dialog[open]'), 'passage': ('.sheet', 'dialog[open]'), 'version': ('.sheet', 'dialog[open]'), 'verse': ('.vbar', '[role=toolbar][aria-label="Verse tools"]'), 'study': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'studych': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'menu': ('.drawer', 'nav[data-drawer]')}.get(p, (None, None))
         report(f'{p} {W}x{H} {LOOK}', A, B, *R); c1.close(); c2.close()
 print('ALL OK', flush=True); os._exit(0)
