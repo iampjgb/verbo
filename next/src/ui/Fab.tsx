@@ -44,14 +44,14 @@ function Circle({ at, items, label, end }: { at: { x: number; y: number; key: bo
   const off = () => clearTimeout(hold.current.t)
   return createPortal(
     <div ref={box} role="menu" aria-label={label} tabIndex={-1} onKeyDown={key} className="fixed inset-0 z-75 outline-none">
-      <div data-dark aria-hidden="true" onClick={shut} className="absolute inset-0 bg-[rgba(12,13,11,.82)]" />
+      <div data-dark aria-hidden="true" onClick={shut} className="absolute inset-0 bg-night/82" />
       {items.map((m, i) => (
         <button key={m.k} type="button" role="menuitem" data-make style={{ left: spots[i].x, top: spots[i].y }} onContextMenu={e => e.preventDefault()}
           onPointerDown={() => { hold.current.done = false; if (m.hold) { off(); hold.current.t = window.setTimeout(() => { hold.current.done = true; pick(m.hold!) }, 480) } }} onPointerUp={off} onPointerCancel={off} onPointerLeave={off}
           onClick={() => { off(); if (!hold.current.done) pick(m.go) }}
           className="group absolute -mt-[27px] -ml-[46px] flex w-[92px] touch-manipulation flex-col items-center gap-[5px] text-center text-[.8125rem] leading-[1.2] font-semibold text-white outline-none select-none [-webkit-touch-callout:none]">
-          <i className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#F2F3EC] text-[#1C1D1A] shadow-[0_3px_12px_rgba(0,0,0,.3)] group-focus-visible:outline-3 group-focus-visible:outline-offset-3 group-focus-visible:outline-white group-active:scale-94"><Svg>{m.icon}</Svg></i><span>{m.name}</span>
+          <i className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-disc text-disc-ink shadow-[0_3px_12px_rgba(0,0,0,.3)] group-focus-visible:outline-3 group-focus-visible:outline-offset-3 group-focus-visible:outline-white group-active:scale-94"><Svg>{m.icon}</Svg></i><span>{m.name}</span>
         </button>))}
-      <button type="button" role="menuitem" data-x aria-label="Close" onClick={shut} style={{ left: at.x, top: at.y }} className="absolute -mt-[27px] -ml-[27px] flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#F2F3EC] text-[#1C1D1A] shadow-[0_3px_12px_rgba(0,0,0,.3)] outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white"><span className="rotate-[135deg]"><Plus size={22} /></span></button>
+      <button type="button" role="menuitem" data-x aria-label="Close" onClick={shut} style={{ left: at.x, top: at.y }} className="absolute -mt-[27px] -ml-[27px] flex h-[54px] w-[54px] items-center justify-center rounded-full bg-disc text-disc-ink shadow-[0_3px_12px_rgba(0,0,0,.3)] outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white"><span className="rotate-[135deg]"><Plus size={22} /></span></button>
     </div>, document.body)
 }

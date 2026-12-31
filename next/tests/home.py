@@ -36,7 +36,7 @@ def library(b):
             if not btn(g, 'Save Scofield Reference Notes to this phone').count() and not g.get_by_text('…', exact=True).count(): break
     btn(g, 'Saved').click(); settle(g, 2); assert g.get_by_text('Scofield Reference Notes').count(), 'not saved'
     btn(g, 'All').click(); I.fill('zzzz'); settle(g); g.get_by_text('Nothing found').wait_for(); btn(g, 'Clear search').click(); assert I.input_value() == ''
-    btn(g, 'My study').click(); settle(g); assert g.get_by_role('region', name='Continue').count() and not g.get_by_role('region', name='Explore').count(); btn(g, 'Tools').click(); settle(g); btn(g, 'Maps and journeys, 23 maps, 66 journeys').click(); settle(g, 2); assert g.evaluate('location.hash').startswith('#library/maps'); g.go_back(); settle(g, 2)
+    btn(g, 'My study').click(); settle(g); assert g.get_by_role('region', name='Continue').count() and not g.get_by_role('region', name='Explore').count(); btn(g, 'Tools').click(); settle(g); btn(g, re.compile('^Maps and journeys')).click(); settle(g, 2); assert g.evaluate('location.hash').startswith('#library/maps'); g.go_back(); settle(g, 2)
     btn(g, 'New').click(); settle(g); assert g.get_by_role('menuitem').count() == 6; g.get_by_role('menuitem', name='Add a file').click(); settle(g); g.get_by_role('dialog', name='Add to your library').wait_for()
     # reading a commentary for 20 seconds makes it a day of reading
     g.evaluate("() => { localStorage.setItem('vnext-days', '{\"list\":[]}'); location.hash = '#library/cm/mh/42/3/16'; }"); g.reload(); settle(g, 3); g.clock.run_for(22000); g.wait_for_timeout(300); assert len(ls(g, 'vnext-days')['list']) == 1, ls(g, 'vnext-days'); c1.close(); c2.close(); print('library ok', flush=True)

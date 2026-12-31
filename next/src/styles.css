@@ -10,6 +10,8 @@
   --color-sea: #1d5a74; --color-paper: #fffdf8; --color-paper-ink: #2b2a33; --color-rose-ink: #7a1d38; --color-map-ink: #2E2618; --color-dot-ink: #222;
   /* black for dimming and scrims (used with an opacity, as bg-black/32), the grey of a hint in a box, the red behind a note swiped away */
   --color-black: #000; --color-hint: #757575; --color-swipe-red: #B3261E; --color-swipe-red-far: #8C1D18;
+  /* the round things of the New button and what darkens the page behind them; the marks on the covers of books: saved, being saved, not saved */
+  --color-disc: #F2F3EC; --color-disc-ink: #1C1D1A; --color-night: #0C0D0B; --color-kept: #2E7D4F; --color-keeping: #444; --color-keep: #1f1d1a;
   --font-sans: Inter, system-ui, sans-serif; --font-serif: Literata, Georgia, serif;
   --shadow-1: var(--sh1); --shadow-2: var(--sh2); --shadow-3: var(--sh3); --shadow-p: var(--shp);
   --ease-out: cubic-bezier(.32, .72, 0, 1);

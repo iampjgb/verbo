@@ -23,9 +23,9 @@ const DOWN = 'M12 4v11M7 10l5 5 5-5M5 20h14', ROUND = 'pic flex items-center jus
 // on a cover: saved, being saved, or the button that saves it
 export function Badge({ k, title, shelf }: { k: Kept; title: string; shelf: boolean }) {
   const size = shelf ? 'h-[22px] w-[22px]' : 'h-[26px] w-[26px]', at = shelf ? 'top-[6px] right-[6px]' : 'right-[7px] bottom-[7px]'
-  if (k.on) return <span aria-hidden="true" className={`absolute ${at} ${size} ${ROUND} bg-white text-[#2E7D4F]`}><Line d="m5 12 5 5 9-10" w={2.8} /></span>
-  if (k.busy) return <span aria-hidden="true" className={`absolute ${at} ${size} ${ROUND} bg-white text-[.875rem] leading-none font-bold text-[#444]`}>…</span>
-  return k.say ? <button type="button" aria-label={`Save ${title} to this phone`} onClick={k.get} className={`absolute flex h-[44px] w-[44px] items-center justify-center ${shelf ? '-top-[5px] -right-[5px]' : '-right-[2px] -bottom-[2px]'}`}><span className={`${size} ${ROUND} bg-[#1f1d1a] text-white`}><Line d={DOWN} w={2.4} /></span></button> : null
+  if (k.on) return <span aria-hidden="true" className={`absolute ${at} ${size} ${ROUND} bg-white text-kept`}><Line d="m5 12 5 5 9-10" w={2.8} /></span>
+  if (k.busy) return <span aria-hidden="true" className={`absolute ${at} ${size} ${ROUND} bg-white text-[.875rem] leading-none font-bold text-keeping`}>…</span>
+  return k.say ? <button type="button" aria-label={`Save ${title} to this phone`} onClick={k.get} className={`absolute flex h-[44px] w-[44px] items-center justify-center ${shelf ? '-top-[5px] -right-[5px]' : '-right-[2px] -bottom-[2px]'}`}><span className={`${size} ${ROUND} bg-keep text-white`}><Line d={DOWN} w={2.4} /></span></button> : null
 }
 // in a row
 export const RowSave = ({ k, title, more }: { k: Kept; title: string; more: () => void }) => k.on
@@ -36,7 +36,7 @@ export const SaveLine = ({ k, title, open }: { k: Kept; title: string; open: () 
   const pill = 'inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-full border px-[18px] text-[.9375rem] font-semibold active:opacity-70'
   return <>
     <div className="flex flex-wrap gap-[8px]"><button type="button" className={`${pill} border-primary bg-primary text-on-primary shadow-p`} onClick={open}>Open</button>
-      {!k.on && !k.busy && k.say && <button type="button" className={`${pill} border-line bg-surface`} aria-label={`Save ${title} to this phone`} onClick={k.get}><Line d={DOWN} w={1.8} size={18} />Save to this phone</button>}</div>
+      {!k.on && !k.busy && k.say && <button type="button" className={`${pill} border-line bg-surface`} onClick={k.get}><Line d={DOWN} w={1.8} size={18} />Save to this phone</button>}</div>
     {k.busy ? <p role="status" className="text-muted">{k.say}</p> : !k.on && k.say && <p className="text-[.875rem] text-muted">{k.part ? `Only part of it is on this phone: ${k.part}. You can still open it with internet.` : CLASSICS.some(c => c.title === title) ? 'Verbo gets it from the internet the first time. After that it opens offline too.' : 'You can open it with internet. Save it to read it offline too.'}</p>}
   </>
 }

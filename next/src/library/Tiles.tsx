@@ -23,7 +23,7 @@ export function Tiles({ tools, q, list }: { tools: Tool[]; q: string; list: bool
   if (list) return <div className="card py-[4px]">{L.map(([t, s, , d]) => <LRow key={t} t={t} s={s} go={() => go(t)}>{d ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg> : <Glyph n="map" />}</LRow>)}</div>
   return (
     <div className="grid grid-cols-2 gap-[12px] wl:grid-cols-3">{L.map(([t, s]) => (
-      <button key={t} type="button" onClick={() => go(t)} aria-label={`${t}, ${s}`} className="card flex min-w-0 flex-col overflow-hidden leading-[normal] active:opacity-70">
+      <button key={t} type="button" onClick={() => go(t)} className="card flex min-w-0 flex-col overflow-hidden leading-[normal] active:opacity-70">
         <span aria-hidden="true" className="pic flex h-[92px] w-full gap-[2px] overflow-hidden bg-chip">{t === 'Genealogy' ? <Tree /> : (PICS[t] ?? ['']).map(p => <i key={p} className="flex-1 bg-cover bg-no-repeat" style={{ backgroundImage: `url("${V3}data/${p ? p + '.webp' : 'map/thumbs/library-3.jpg'}")`, backgroundPosition: t === 'People and places' ? 'center 20%' : 'center' }} />)}</span>
         <span className="flex min-w-0 flex-col gap-[2px] px-[14px] pt-[10px] pb-[13px]"><b className="text-[.9375rem] font-semibold">{t}</b><small className="text-[.8125rem] text-muted">{s}</small></span>
       </button>))}</div>

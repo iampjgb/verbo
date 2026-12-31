@@ -34,7 +34,7 @@ export function MyStudy({ q, list }: { q: string; list: boolean }) {
       {see.map(x => <LRow key={x.k} t={x.t} s={x.s} go={x.go}><Ic d={D[x.k]} /></LRow>)}
     </div>
   )
-  const count = (t: string, n: number, d: string, tone: string): ReactNode => <button type="button" onClick={J} aria-label={`${t}, ${n}`} className={`flex min-h-[48px] min-w-0 items-center gap-[8px] rounded-[12px] bg-[color-mix(in_srgb,currentColor_7%,var(--surface))] px-[12px] active:opacity-70 ${tone}`}><Ic d={d} /><span className="text-[.90625rem] font-semibold text-ink">{t}</span><b className="ml-auto font-serif text-[1.1875rem] font-semibold text-ink">{n}</b></button>
+  const count = (t: string, n: number, d: string, tone: string): ReactNode => <button type="button" onClick={J} className={`flex min-h-[48px] min-w-0 items-center gap-[8px] rounded-[12px] bg-[color-mix(in_srgb,currentColor_7%,var(--surface))] px-[12px] active:opacity-70 ${tone}`}><Ic d={d} /><span className="text-[.90625rem] font-semibold text-ink">{t}</span><b className="ml-auto font-serif text-[1.1875rem] font-semibold text-ink">{n}</b></button>
   return (
     <div role="group" aria-label="My study" className="flex flex-col gap-[10px] leading-[normal]">
       {(dvOn || ntOn) && <div className="card px-[14px] pt-[12px] pb-[14px]">
@@ -43,7 +43,7 @@ export function MyStudy({ q, list }: { q: string; list: boolean }) {
           {last && <button type="button" onClick={() => open(last)} aria-label={`Continue ${name}`} className="min-h-[44px] pr-[2px] pl-[8px] text-[.90625rem] font-semibold text-primary active:opacity-70">Continue</button>}</div>
         <div className="grid grid-cols-2 gap-[10px] txl:grid-cols-1">{count('Devotions', dv.length, D.dv, 'text-primary')}{count('Notes', nt, D.nt, 'text-link')}</div>
       </div>}
-      {!!see.length && <div className="card flex overflow-hidden tm:flex-col tl:flex-col txl:flex-col">{see.map((x, i) => <button key={x.k} type="button" onClick={x.go} aria-label={`${x.t}, ${x.c}`} className={`flex min-h-[76px] min-w-0 flex-1 flex-col items-center gap-[5px] px-[2px] pt-[12px] pb-[11px] active:opacity-70 tm:min-h-[52px] tm:flex-row tm:gap-[14px] tm:px-[16px] tm:py-[8px] tl:min-h-[52px] tl:flex-row tl:gap-[14px] tl:px-[16px] tl:py-[8px] txl:min-h-[52px] txl:flex-row txl:gap-[14px] txl:px-[16px] txl:py-[8px] ${i ? 'line-l tm:bg-none tl:bg-none txl:bg-none' : ''}`}>
+      {!!see.length && <div className="card flex overflow-hidden tm:flex-col tl:flex-col txl:flex-col">{see.map((x, i) => <button key={x.k} type="button" onClick={x.go} className={`flex min-h-[76px] min-w-0 flex-1 flex-col items-center gap-[5px] px-[2px] pt-[12px] pb-[11px] active:opacity-70 tm:min-h-[52px] tm:flex-row tm:gap-[14px] tm:px-[16px] tm:py-[8px] tl:min-h-[52px] tl:flex-row tl:gap-[14px] tl:px-[16px] tl:py-[8px] txl:min-h-[52px] txl:flex-row txl:gap-[14px] txl:px-[16px] txl:py-[8px] ${i ? 'line-l tm:bg-none tl:bg-none txl:bg-none' : ''}`}>
         <span className="text-primary"><Ic d={D[x.k]} size={21} /></span><b className="text-[max(11px,.78125rem)] font-semibold whitespace-nowrap">{x.short ?? x.t}</b><small className="text-[max(11px,.75rem)] font-medium text-muted tm:ml-auto tl:ml-auto txl:ml-auto">{x.c}</small></button>)}</div>}
     </div>
   )
