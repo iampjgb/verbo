@@ -116,7 +116,7 @@ with sync_playwright() as pw:
     print('goes back to the live app', flush=True); c.close()
 
     # --- a phone: the notebook is one page, with the tools folded at the bottom and writing on the page
-    t, h = trial(b); bring(h, tmp / 'trial.json', re.compile('note')); at(h, 'hw1'); h.wait_for_selector('.nbk-on .nbk svg')
+    t, h = trial(b); bring(h, tmp / 'trial.json', re.compile('2 notes added')); at(h, 'hw1'); h.wait_for_selector('.nbk-on .nbk svg')
     assert h.get_by_role('button', name='Page 1. Back one page').count() == 1 and h.get_by_role('button', name='Next page', exact=True).count() == 1
     assert h.get_by_role('button', name='Show all the tools').count() == 1, 'on a phone the tools start folded'
     h.get_by_role('button', name='Write by hand on the page').click(); h.wait_for_selector('.nbk-on .ned.inking')
