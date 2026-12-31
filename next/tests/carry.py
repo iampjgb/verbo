@@ -225,14 +225,15 @@ with sync_playwright() as pw:
         x = trial(c, '#home'); assert x.evaluate(ALL) == before; c.close(); print('ok one unreadable file,', bad)
 
     # --- 7. a carry that is cut off halfway, at any moment: the live app is as it was, the notes are all here or none, and the next one brings everything once
+    # the shelf of own books is looked at only when it is there: opening it here would make an empty one, which the trial can't use
     ALLN = {'plain', 'photo', 'dev1', 'lostfile', 'big', 'gone1'}
     for ms in (0, 60, 150, 300, 500, 800, 1400, 2500):
         c = real(); seed(c, big=120); x = trial(c, '#home'); before = x.evaluate(ALL); x.close()
         g = trial(c); sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(no_wait_after=True); time.sleep(ms / 1000); g.close()
-        g = trial(c); half = set(rows(g)[0]); own = len(g.evaluate(OWN)); assert half in (set(), ALLN), half; x = trial(c, '#home'); assert x.evaluate(ALL) == before, 'cut off: the live data changed'; x.close()
+        g = trial(c); half = set(rows(g)[0]); own = len(g.evaluate(OWN)) if g.evaluate("async () => (await indexedDB.databases()).some(d => d.name === 'vnext-books')") else 0; assert half in (set(), ALLN), half; x = trial(c, '#home'); assert x.evaluate(ALL) == before, 'cut off: the live data changed'; x.close()
         say = carry(g); T = rows(g)[0]; F = g.evaluate(FILES); assert set(T) == ALLN and {'nfphoto1', 'nfdraw01', 'nfbig001', 'mbfphoto1', 'vfile1'} <= set(F) and F['nfbig001'][2] == 120 * 1048576, (set(T), F)
         assert inks(g.evaluate(MB)[MBK]) == [['pen1', 'hl1', 'md1']] and [v['id'] for v in g.evaluate(LS, 'vnext-videos')['list']] == ['vyt', 'vfile1'] and [v['id'] for v in g.evaluate(LS, 'vnext-bookhl')['list']] == ['h1', 'h2']
-        g.wait_for_timeout(1500); assert sorted(v[0] for v in g.evaluate(OWN)) == ['Old one.verbo.json', 'psalm.txt'], g.evaluate(OWN)
+        g.wait_for_function(OWN.replace('r(a.result.map(b => [b.fname, b.title]))', 'r(a.result.length > 1)').replace('return r([])', 'return r(false)'), timeout=30000); assert sorted(v[0] for v in g.evaluate(OWN)) == ['Old one.verbo.json', 'psalm.txt'], g.evaluate(OWN)
         x = trial(c, '#home'); assert x.evaluate(ALL) == before; c.close(); print('ok cut off after', ms, 'ms, with', len(half), 'notes and', own, 'books here')
 
     # --- 8. nothing of the live app on this device: the sheet doesn't offer it, and nothing is made
