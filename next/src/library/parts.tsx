@@ -77,7 +77,7 @@ export function Steps<T>({ list, row, id, first = 40 }: { list: T[]; row: (x: T,
 export const Find = ({ q, set, hint, className = 'min-h-[48px] rounded-[14px]' }: { q: string; set: (q: string) => void; hint: string; className?: string }) => (
   <div className={`flex flex-none items-center gap-[8px] border border-control bg-chip px-[12px] text-muted has-[input:focus-visible]:shadow-[0_0_0_2px_var(--primary)] ${className}`}>
     <Magnifier size={18} />
-    <input type="search" value={q} onChange={e => set(e.target.value)} aria-label={hint} placeholder={hint} autoComplete="off" autoCorrect="off" className="min-h-[44px] w-0 min-w-0 flex-1 bg-transparent px-[2px] py-px text-[max(16px,1rem)] text-ink outline-none placeholder:text-[#757575] placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden" />
+    <input type="search" value={q} onChange={e => set(e.target.value)} aria-label={hint} placeholder={hint} autoComplete="off" autoCorrect="off" className="min-h-[44px] w-0 min-w-0 flex-1 bg-transparent px-[2px] py-px text-[max(16px,1rem)] text-ink outline-none placeholder:text-hint placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden" />
     {q && <button type="button" aria-label="Clear" onClick={() => set('')} className="-mr-[10px] flex h-[44px] w-[44px] flex-none items-center justify-center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></button>}
   </div>
 )
