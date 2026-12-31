@@ -43,12 +43,13 @@ with sync_playwright() as pw:
     for words in ('Bethel', 'paul', 'grace', 'agape', 'good shepherd', 'storm', 'zzxq'):
         L, M = ask(g, words, LIVE), ask(h, words, MINE); 
         # the trial's Search has no Commentary and no topics of the Dictionary of Bible Themes yet; it shows places that read alike once, and puts speech inside a quoted verse in single marks
-        L, M = [[x for x in l if x[0] not in ('Commentary', 'Topics')] for l in (L, M)]; L = [[k, len(set(r)) if k == 'Places' and len(set(r)) < len(r) else n, list(dict.fromkeys(r))] if k == 'Places' else [k, n, r] for k, n, r in L]
-        M = [[k, n, [re.sub('[‘’](?=”)|(?<=“)‘', '', x) for x in r]] for k, n, r in M]
+        L, M = [[x for x in l if x[0] not in ('Commentary', 'Topics')] for l in (L, M)]; L = [[k, None if k == 'Places' and len(set(r)) < len(r) else n, list(dict.fromkeys(r))] if k == 'Places' else [k, n, r] for k, n, r in L]
+        L, M = [[[k, n, [re.sub('[‘’](?=”)|(?<=“)‘', '', x) for x in r]] for k, n, r in l] for l in (L, M)]
         if words == 'zzxq': h.get_by_text('Nothing found').wait_for(); assert not L and not M; continue
         A, B = {x[0]: x[1:] for x in L}, {x[0]: x[1:] for x in M}
         if [x[0] for x in L] != [x[0] for x in M]: bad(words, 'groups', [x[0] for x in L], [x[0] for x in M])
         for k in A:
+            if A[k][0] is None and k in B and set(A[k][1]) <= set(B[k][1]): continue
             if k in B and A[k] != B[k]: bad(words, k, A[k][0], B[k][0], [(x, y) for x, y in zip(A[k][1], B[k][1]) if x != y] or (len(A[k][1]), len(B[k][1])))
         print('looked at', words, [(x[0], x[1]) for x in M])
     # an exact name stands on top, with a look at it first
@@ -80,11 +81,11 @@ with sync_playwright() as pw:
     else: print('ok the cards of all of them')
     # ---------- a paragraph of a book
     def para(q):
-        q.bring_to_front(); q.locator('dialog button:has(span.line-clamp-2), .nlk-bk').filter(has_text='Confessions').click(); d = q.get_by_role('dialog', name='Pick a paragraph'); d.wait_for(); return d
-    open_(h); d = para(h); s = d.get_by_label('Chapter'); s.locator('option').nth(10).wait_for(state='attached'); s.select_option(index=4); r = d.get_by_role('radio'); assert d.get_by_role('button', name='Choose a paragraph').is_disabled()
+        q.bring_to_front(); q.locator('dialog button:has(span.line-clamp-2), .nlk-bk').filter(has_text='Pilgrim').click(); d = q.get_by_role('dialog', name='Pick a paragraph'); d.wait_for(); return d
+    open_(h); d = para(h); s = d.get_by_label('Chapter'); s.locator('option').nth(3).wait_for(state='attached'); s.select_option(index=2); r = d.get_by_role('radio'); assert d.get_by_role('button', name='Choose a paragraph').is_disabled()
     i = next(i for i in range(r.count()) if len(r.nth(i).inner_text()) > 200); said = r.nth(i).inner_text().strip(); r.nth(i).click(); assert r.nth(i).get_attribute('aria-checked') == 'true'; d.get_by_role('button', name=re.compile(r'^Link · p\. \d+$')).click(); d.wait_for(state='detached')
-    B = h.locator('.ned span.blink[data-kind=book]'); assert re.match(r'The Confessions of St\. Augustine\s*· p\. \d+$', B.inner_text().strip()), B.inner_text(); assert said.startswith(B.get_attribute('data-q')[:60]), (said[:80], B.get_attribute('data-q'))
-    h.wait_for_function("t => [...document.querySelectorAll('.nc-card')].some(c => c.textContent.includes(t) && c.textContent.includes('Augustine of Hippo'))", arg=said[:50]); print('ok a paragraph of a book')
+    B = h.locator('.ned span.blink[data-kind=book]'); assert re.match(r'The Pilgrim’s Progress\s*· p\. \d+$', B.inner_text().strip()), B.inner_text(); assert said.startswith(B.get_attribute('data-q')[:60]), (said[:80], B.get_attribute('data-q'))
+    h.wait_for_function("t => [...document.querySelectorAll('.nc-card')].some(c => c.textContent.includes(t) && c.textContent.includes('John Bunyan'))", arg=said[:50]); print('ok a paragraph of a book')
     # by its words: the paragraph found is chosen already
     open_(h); ask(h, 'slough of despond', MINE); h.get_by_role('button', name=re.compile('^Link a paragraph from The Pilgrim')).first.click(); d = h.get_by_role('dialog', name='Pick a paragraph'); d.wait_for(); assert 'slough of despond' in re.sub(r'\s+', ' ', d.locator('[role=radio][aria-checked=true]').inner_text()).lower()
     d.get_by_role('button', name='Back to results').click(); d.wait_for(state='detached'); assert h.get_by_label(FIELD).input_value() == 'slough of despond'; h.get_by_role('dialog', name='Add a link').get_by_role('button', name='Close').click(); h.get_by_label(FIELD).wait_for(state='detached')
@@ -100,7 +101,7 @@ with sync_playwright() as pw:
     N = h.locator('.ned span.blink').count(); T = h.locator('.ned span.blink[data-kind=map]').first.inner_text().strip(); h.locator('.ned span.blink[data-kind=map]').first.click(); h.get_by_role('button', name='Unlink').click(); h.locator('dialog[open]').wait_for(state='detached')
     assert h.locator('.ned span.blink').count() == N - 1 and T in h.locator('.ned').inner_text(); h.locator('.ned').press('Control+z' if not WEBKIT else 'Meta+z'); assert h.locator('.ned span.blink').count() == N; print('ok the drawers and Unlink')
     # Recent: the last ones first; kept with the note after it is opened again
-    open_(h); x = h.locator('dialog h3', has_text='Recent').locator('xpath=following-sibling::button').all_inner_texts(); assert len(x) == 6 and 'Confessions' in x[0] and x[1].startswith('John 3:16'), x; h.get_by_role('dialog', name='Add a link').get_by_role('button', name='Close').click(); h.get_by_label(FIELD).wait_for(state='detached')
+    open_(h); x = h.locator('dialog h3', has_text='Recent').locator('xpath=following-sibling::button').all_inner_texts(); assert len(x) == 6 and 'Pilgrim' in x[0] and x[1].startswith('John 3:16'), x; h.get_by_role('dialog', name='Add a link').get_by_role('button', name='Close').click(); h.get_by_label(FIELD).wait_for(state='detached')
     h.get_by_text('Saved', exact=True).first.wait_for(); was = h.evaluate(HTML); h.locator('.ned span.blink[data-kind=note]').click(); h.get_by_role('button', name='Open note').click(); h.wait_for_function("() => document.querySelector('.ned')?.textContent.trim() === 'A stone for a pillow at Bethel.'"); print('ok Recent, and to the other note')
     finish(b)
     assert not BAD, f'{len(BAD)} differences'

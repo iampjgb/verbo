@@ -43,7 +43,7 @@ export function useAllTomes(l: Shelf[], on: boolean): Tome[] {
 
 // ---------- the paragraphs of a section, as plain lines, and where a page would be
 export const flat = (t: string) => t.replace(/\s+/g, ' ').trim()
-const lines = new WeakMap<Tome, Map<number, string[]>>(), sizes = new WeakMap<Tome, number[]>()
+const lines = new WeakMap<Tome, Map<number, string[]>>(), sizes = new WeakMap<Tome, number[]>(), texts = new WeakMap<Tome, Map<number, string>>()
 export function parts(w: Tome, sec: number): string[] {
   let m = lines.get(w); if (!m) lines.set(w, m = new Map())
   let l = m.get(sec); if (l) return l
@@ -55,9 +55,10 @@ export function parts(w: Tome, sec: number): string[] {
 const caps = (s: string) => s !== s.toUpperCase() ? s : s.toLowerCase().replace(/(^|[\s\-\u2019'(])([a-z\u00e0-\u024f])/g, (_m, a: string, b: string) => a + b.toUpperCase()).replace(/\b(Of|The|And|On|In)\b/g, (_m, w: string, i: number) => i ? w.toLowerCase() : w)
 export const secName = (w: Tome, sec: number) => w.secs[sec]?.t ? caps(w.secs[sec].t) : `Section ${sec + 1}`
 export function pageOf(w: Tome, sec: number, q: string): string {
-  let c = sizes.get(w); if (!c) { let at = 0; c = w.secs.map((_, i) => { const was = at; at += parts(w, i).join('').length; return was }); c.push(at); sizes.set(w, c) }
+  let c = sizes.get(w); if (!c) { let at = 0; c = w.secs.map(s => { const was = at, h = s.html() ?? ''; at += h.replace(/<[^>]*>/g, '').length + 450 * (h.match(/<img (?!class="uico)/g) ?? []).length + 40 * (h.match(/<(?:tr|li|h\d)[ >]/g) ?? []).length /* pictures and rows take room too */; return was }); c.push(at); sizes.set(w, c) }
   if (!(sec in w.secs)) return ''
-  const at = Math.max(0, parts(w, sec).join('').toLowerCase().indexOf(q.slice(0, 40).toLowerCase())); return String(Math.round((c[sec] + at) * .0006) + 1)
+  let m = texts.get(w); if (!m) texts.set(w, m = new Map()); let t = m.get(sec); if (t === undefined) m.set(sec, t = (doc(w.secs[sec].html() ?? '').textContent ?? '').toLowerCase())
+  const at = Math.max(0, t.indexOf(q.slice(0, 40).toLowerCase())); return String(Math.round((c[sec] + at) * .0006) + 1)
 }
 export const pages = (w: Tome) => { pageOf(w, 0, ''); const c = sizes.get(w)!; return Math.round(c[c.length - 1] * .0006) + 1 }
 export type BookHit = { w: Tome; sec: number; pi: number; t: string; at: number; len: number }
