@@ -164,7 +164,7 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
   const go = (d: -1 | 1) => { const i = chapterAt(b, c) + d, x = CHAPTERS[i]; if (!x) return; void flush(); put('place', { b: x.b, c: x.c, v: 1 }); view.current?.scrollTo({ top: 0 }) }
   const prev = CHAPTERS[chapterAt(b, c) - 1], next = CHAPTERS[chapterAt(b, c) + 1]
   // where the writing bar stands (Wb.tsx): the pages keep clear of it
-  const edge = short ? P.dks ?? 'r' : !wide ? 'b' : P.dk ?? 'b'
+  const edge = short ? P.dks ?? (P.lefty ? 'l' : 'r') : !wide ? 'b' : P.dk ?? 'b'
   const clearPage = (() => { if (!rec || clean) return null; const h = here(), bl = rec.bl[h.i]; if (!rec.ink[h.i]?.length) return null; const no = rec.bl.slice(0, h.i + 1).filter(z => !z).length
     return { label: bl ? 'Clear the blank page' : rec.lines.length > 1 ? 'Clear page ' + no : 'Clear this page', go: () => { put1(h.i, []); setSel(null); toast('Page cleared', { label: 'Undo', go: () => stepBack(-1) }) } } })()
   const tool = P.tool, wait = !rec && (bad || !A), failed = !A && isBad(textFile(ver, b))
@@ -477,6 +477,14 @@ function Options({ P, pref, ver, locked, mid, zoom, setZoom, onClose }: { P: MbP
       {locked && <p className="pt-[8px] text-[.8125rem] text-muted">{mid ? 'You wrote in this chapter, so its margin stays in the center.' : 'You wrote in this chapter, so the center margin is not here. It would move the words.'}</p>}
       {!mid && <Slide name="Margin width" min={60} max={330} v={P.mw} go={v => pref({ mw: v, ml: undefined, mr: undefined })} text={`${P.mw}`} />}
       <Row name="Paper in the margin">{([['plain', 'Plain'], ['lines', 'Lines'], ['dots', 'Dots']] as const).map(([k, t]) => <Pick key={k} on={P.paper === k} go={() => pref({ paper: k })}>{t}</Pick>)}</Row>
+      {/* the live app's setLefty: the tools turn around, in notes and Drawing too, and the margin moves to the left */}
+      <div className="flex items-center gap-[12px] pt-[14px] text-[.9375rem] font-medium leading-[1.3]">
+        <span className="flex-1">I write with my left hand<small className="mt-[2px] block text-[.8125rem] font-normal text-muted">The tools turn around, in notes and Drawing too, and the margin moves to the left</small></span>
+        <button type="button" role="switch" aria-label="I write with my left hand" aria-checked={!!P.lefty} onClick={() => { const on = !P.lefty; pref({ lefty: on ? 1 : 0, ...(!mid && P.side === (on ? 'right' : 'left') ? { side: on ? 'left' : 'right' } : {}) }) }}
+          className="group relative h-[44px] w-[48px] flex-none before:absolute before:top-[9px] before:right-0 before:left-0 before:h-[26px] before:rounded-[13px] before:bg-control before:content-[''] aria-checked:before:bg-primary">
+          <i className="absolute top-[12px] left-[3px] h-[20px] w-[20px] rounded-full bg-surface transition-[left] duration-150 group-aria-checked:left-[25px]" />
+        </button>
+      </div>
       <section className="pt-[14px]"><h3 className="mb-[8px] text-[.8125rem] font-semibold text-muted">Bible</h3><select aria-label="Bible" value={ver} onChange={e => pref({ ver: e.target.value })} className="arrows min-h-[44px] appearance-none w-full rounded-[14px] bg-chip px-[12px] text-[16px] text-ink">{VERSIONS.map(v => <option key={v[0]} value={v[0]}>{v[1]}</option>)}</select></section>
       {!locked && <>
         <section className="pt-[14px]"><h3 className="mb-[8px] text-[.8125rem] font-semibold text-muted">Font of the words</h3><select aria-label="Font of the words" value={P.f} onChange={e => pref({ f: +e.target.value })} className="arrows min-h-[44px] appearance-none w-full rounded-[14px] bg-chip px-[12px] text-[16px] text-ink">{FONTS.map((f, j) => <option key={f} value={j}>{f}</option>)}</select></section>

@@ -127,7 +127,7 @@ export type Pens = { tool: 'pen' | 'hl' | 'ul' | 'er' | 'hand' | 'sel'; col: { p
 // the writing bar (the live app's names): pens, the five pens; pn, the one in hand; dk, where the bar is docked (dks on a phone held sideways); fold, folded away;
 // even, no pressure from a pen; six, the six colors of each tool
 export type Bar5 = { pens: Pen5[]; pn: number; dk?: 'b' | 't' | 'l' | 'r'; dks?: 'b' | 't' | 'l' | 'r'; fold: 0 | 1; even: 0 | 1; six: { pen?: string[]; hl?: string[]; ul?: string[] } }
-export type MbPrefs = Pens & Bar5 & { side: 'left' | 'right' | 'both' | 'mid'; mw: number; ml?: number; mr?: number; paper: 'plain' | 'lines' | 'dots'; size: 's' | 'm' | 'l'; ver?: string; f: number; fs: number; ls: number; shape: string; wavy: 0 | 1; bp: 'plain' | 'lines' | 'dots' }
+export type MbPrefs = Pens & Bar5 & { side: 'left' | 'right' | 'both' | 'mid'; mw: number; ml?: number; mr?: number; paper: 'plain' | 'lines' | 'dots'; size: 's' | 'm' | 'l'; ver?: string; f: number; fs: number; ls: number; shape: string; wavy: 0 | 1; bp: 'plain' | 'lines' | 'dots'; lefty?: 0 | 1 } // lefty: I write with my left hand
 export const FIRST: MbPrefs = { side: 'right', mw: 128, paper: 'plain', size: 'm', f: 0, fs: 17, ls: 162, shape: '', wavy: 0, bp: 'lines', tool: 'pen', col: { pen: 'blue', hl: 'yellow', ul: 'red' }, wi: { pen: 1, hl: 1, ul: 1 }, pens: pensOf(null, { pen: 'blue', hl: 'yellow' }, { pen: 1, hl: 1 }), pn: 0, fold: 0, even: 0, six: {} }
 export function prefs(): MbPrefs {
   try { const o = JSON.parse(small('mb') ?? 'null'); if (o && typeof o === 'object') return tidy(o) } catch { /* the first values */ }
@@ -149,6 +149,7 @@ export function tidy(o: Record<string, unknown>): MbPrefs {
   if (typeof o.ls === 'number' && o.ls >= 120 && o.ls <= 260) P.ls = Math.round(o.ls)
   if (typeof o.shape === 'string' && /^(line|arrow|box|circle|brack|dbl|tri)$/.test(o.shape)) P.shape = o.shape
   if (o.wavy) P.wavy = 1
+  if (o.lefty) P.lefty = 1
   if (typeof o.bp === 'string' && /^(plain|lines|dots)$/.test(o.bp)) P.bp = o.bp as MbPrefs['bp']
   if (typeof o.tool === 'string' && /^(pen|hl|ul|er|hand|sel)$/.test(o.tool)) P.tool = o.tool as Pens['tool']
   const c = o.col as Record<string, unknown> | undefined, w = o.wi as Record<string, unknown> | undefined
