@@ -2,6 +2,16 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-14-marks",
+   "date": "2026-12-31",
+   "title": "Marks in books, your own books and videos come over",
+   "items": [
+    "Bringing your things over now also brings your highlights and bookmarks in library books, your own books and your videos",
+    "Your marks in the Library lists your bookmarks, tagged verses, marks in books and videos, with a chip for each tag",
+    "Backups carry them both ways, so the everyday Verbo restores them"
+   ]
+  },
+  {
    "v": "trial-13-verse-menu",
    "date": "2026-12-31",
    "title": "The menu of a verse, whole again",
