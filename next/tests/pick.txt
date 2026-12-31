@@ -1,0 +1,2 @@
+chromium|python3 -u next/tests/feel.py
+webkit|python3 -u next/tests/feel.py
