@@ -8,14 +8,15 @@ import type { Ent, Ents } from '../study/data'
 import { schema } from './html'
 import { LINK } from './links'
 import lists from './lists.json'
+import { doc } from './plain'
 
 // People, places, events, well-known Greek and Hebrew words and Nave's topics become links by themselves while a note is written, by the live app's
 // rules (nedEntLink, ncWordLink, nedEntSync, ncSyncSpans), and kept as the live app keeps them:
 // <span data-name="Paul" class="ent" data-id="fp2479">, <span class="word" data-k="G0026" data-name="agape">, <span class="topic" data-t="grace" data-name="grace">,
 // <span data-name="John" class="amb"> for a name that several people have, and <span class="nolk"> for words that stay plain
-export type Kind = 'ref' | 'ent' | 'amb' | 'word' | 'topic' | 'nolk'
+export type Kind = 'ref' | 'ent' | 'amb' | 'word' | 'topic' | 'nolk' | 'map' | 'note' | 'book' // the last three are chips: one sign in the text, <span class="blink" data-kind data-id>
 export type Said = { picks: Record<string, string>; no: Record<string, number> } // what the person chose in this note: who a name is ('-': no link), and words that are not linked
-export type Run = { from: number; to: number; mark: Mark; kind: Kind; name: string; text: string }
+export type Run = { from: number; to: number; mark: { attrs: { a: Record<string, string>; t?: string } }; kind: Kind; name: string; text: string; chip?: true }
 const W = schema.marks.wrap, M = schema.marks, KIND = / (ref|ent|amb|word|topic|nolk) /, BUSY = / (ref|blink|nolk|word|topic|amb|ent) /
 const cls = (m: Mark) => m.type === W ? ` ${m.attrs.a.class ?? ''} ` : ''
 const kindOf = (m: Mark) => (KIND.exec(cls(m))?.[1] ?? null) as Kind | null
@@ -32,15 +33,26 @@ export function runs(d: PM): Run[] {
     n.forEach((c, o) => {
       const m = c.marks.find(kindOf), at = p + 1 + o, t = c.isText ? c.text! : '\uFFFC'
       if (!m) { last = null; return }
-      if (last && last.to === at && last.mark.eq(m)) { last.to = at + c.nodeSize; last.text += t; if (last.kind === 'ref') last.name = last.mark.attrs.a['data-r'] ?? last.text; return }
+      if (last && last.to === at && mk(last).eq(m)) { last.to = at + c.nodeSize; last.text += t; if (last.kind === 'ref') last.name = last.mark.attrs.a['data-r'] ?? last.text; return }
       last = { from: at, to: at + c.nodeSize, mark: m, kind: kindOf(m)!, name: m.attrs.a['data-name'] ?? m.attrs.a['data-r'] ?? t, text: t }; out.push(last)
     })
     return false
   })
   return out
 }
+// the chips: a map or journey, another note, a paragraph of a book
+const CHIP = /^<span[^>]*\bblink\b/
+export function chips(d: PM): Run[] {
+  const out: Run[] = []
+  d.descendants((n, p) => { if (n.type !== schema.nodes.chip || !CHIP.test(n.attrs.h)) return true; const e = doc(n.attrs.h).querySelector<HTMLElement>('.blink')!, k = e.dataset.kind; out.push({ from: p, to: p + 1, mark: { attrs: { a: Object.fromEntries([...e.attributes].map(x => [x.name, x.value])) } }, kind: k === 'map' || k === 'note' ? k : 'book', name: (e.textContent ?? '').trim(), text: '\uFFFC', chip: true }); return true })
+  return out
+}
+export const every = (d: PM) => [...runs(d), ...chips(d)].sort((a, b) => a.from - b.from)
 export const runAt = (d: PM, pos: number) => runs(d).find(r => r.from <= pos && r.to > pos) ?? null
-const alter = (tr: Transaction, r: Run, a: Record<string, string | null>) => { const n = { ...r.mark.attrs.a }; for (const [k, v] of Object.entries(a)) if (v === null) delete n[k]; else n[k] = v; return tr.removeMark(r.from, r.to, r.mark).addMark(r.from, r.to, W.create({ t: r.mark.attrs.t, a: n })) }
+const mk = (r: Run) => r.mark as unknown as Mark
+const alter = (tr: Transaction, r: Run, a: Record<string, string | null>) => {
+  if (r.chip) { const b = doc(tr.doc.nodeAt(r.from)!.attrs.h), e = b.querySelector('.blink')!; for (const [k, v] of Object.entries(a)) if (v === null) e.removeAttribute(k); else e.setAttribute(k, v); return tr.setNodeMarkup(r.from, null, { h: b.innerHTML }) }
+  const n = { ...r.mark.attrs.a }; for (const [k, v] of Object.entries(a)) if (v === null) delete n[k]; else n[k] = v; return tr.removeMark(r.from, r.to, mk(r)).addMark(r.from, r.to, W.create({ t: r.mark.attrs.t, a: n })) }
 
 // a link whose words were changed is plain text again; only what was typed after its last letter leaves it
 function tidy(s: EditorState): Transaction | null {
@@ -48,9 +60,9 @@ function tidy(s: EditorState): Transaction | null {
   for (const r of runs(s.doc)) {
     if (r.kind === 'ref') continue
     const next = s.doc.textBetween(r.to, Math.min(s.doc.content.size, r.to + 2), '\n', '\uFFFC')
-    if (r.text === r.name) { if ((r.kind === 'ent' || r.kind === 'amb') && isBook(r.text) && /^\s?\d/.test(next)) tr.removeMark(r.from, r.to, r.mark); continue }
-    if (r.name && r.text.startsWith(r.name) && /^[^\p{L}\p{N}]/u.test(r.text.slice(r.name.length))) tr.removeMark(r.from + r.name.length, r.to, r.mark)
-    else tr.removeMark(r.from, r.to, r.mark)
+    if (r.text === r.name) { if ((r.kind === 'ent' || r.kind === 'amb') && isBook(r.text) && /^\s?\d/.test(next)) tr.removeMark(r.from, r.to, mk(r)); continue }
+    if (r.name && r.text.startsWith(r.name) && /^[^\p{L}\p{N}]/u.test(r.text.slice(r.name.length))) tr.removeMark(r.from + r.name.length, r.to, mk(r))
+    else tr.removeMark(r.from, r.to, mk(r))
   }
   return tr.docChanged ? tr : null
 }
@@ -88,13 +100,13 @@ export function find(s: EditorState, E: Ents | null, S: Said, all: boolean): Tra
 }
 
 // ---------- what the menus do: each is one step that Undo takes back
-export const plain = (v: EditorView, r: Run) => v.dispatch(v.state.tr.removeMark(r.from, r.to, r.mark).addMark(r.from, r.to, span({ class: 'nolk', 'data-name': r.text })).setMeta(LINK, 'made'))
-export const free = (v: EditorView, l: Run[]) => { const tr = v.state.tr; l.forEach(r => tr.removeMark(r.from, r.to, r.mark)); v.dispatch(tr.setMeta(LINK, 'made')) }
+export const plain = (v: EditorView, r: Run) => v.dispatch(v.state.tr.removeMark(r.from, r.to, mk(r)).addMark(r.from, r.to, span({ class: 'nolk', 'data-name': r.text })).setMeta(LINK, 'made'))
+export const free = (v: EditorView, l: Run[]) => { const tr = v.state.tr; l.forEach(r => tr.removeMark(r.from, r.to, mk(r))); v.dispatch(tr.setMeta(LINK, 'made')) }
 export const setTo = (v: EditorView, l: Run[], a: Record<string, string | null>) => { const tr = v.state.tr; l.forEach(r => alter(tr, r, a)); v.dispatch(tr.setMeta(LINK, 'made')) }
 
 export type Card = { key: string; run: Run; host: HTMLElement }
 const isOpen = (r: Run) => r.kind !== 'nolk' && r.kind !== 'amb' && r.mark.attrs.a['data-open'] !== undefined
-export const openOnes = (d: PM) => runs(d).filter(isOpen), ables = (d: PM) => runs(d).filter(r => r.kind !== 'nolk' && r.kind !== 'amb')
+export const openOnes = (d: PM) => every(d).filter(isOpen), ables = (d: PM) => every(d).filter(r => r.kind !== 'nolk' && r.kind !== 'amb')
 // a card stands under the paragraph of its link. Its box is made here and filled by the page (Cards.tsx); it is never part of the note
 function boxes(d: PM, tap: number | null): DecorationSet {
   const out: Decoration[] = [], count: Record<string, number> = {}

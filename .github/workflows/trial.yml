@@ -23,8 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: spelling, engine: chromium, run: 'python3 -u next/tests/spell.py' }
-          - { part: links, engine: chromium, run: 'python3 -u next/tests/autolinks.py' }
+          - { part: addlink, engine: chromium, run: 'python3 -u next/tests/addlink.py' }
+          - { part: links2, engine: chromium, run: 'python3 -u next/tests/autolinks.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
