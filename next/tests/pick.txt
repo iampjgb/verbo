@@ -1,0 +1,2 @@
+chromium|PART=same python3 -u next/tests/search.py
+webkit|PART=same python3 -u next/tests/search.py
