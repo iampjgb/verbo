@@ -2,10 +2,10 @@
 It says it in words, so it can be read where pictures can't be seen.  PAGES=home,home2,read,library,search,journal  SIZE=390x844  LOOK=eink  TS=1"""
 from pair import *
 import re
-PAGES = os.environ.get('PAGES', 'home,home2,read,library,search,journal').split(','); W, H = map(int, os.environ.get('SIZE', '390x844').split('x')); LOOK = os.environ.get('LOOK', 'eink'); TS = float(os.environ.get('TS', '1'))
+PAGES = os.environ.get('PAGES', 'home,home2,read,library,search,journal,study,studych,menu').split(','); W, H = map(int, os.environ.get('SIZE', '390x844').split('x')); LOOK = os.environ.get('LOOK', 'eink'); TS = float(os.environ.get('TS', '1'))
 # every piece of words that can be seen, with its box and how it is written
-BOXES = r"""() => {
-  const out = [], W = innerWidth, H = innerHeight, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+BOXES = r"""(sel) => {
+  const root = (sel && document.querySelector(sel)) || document.body, out = [], W = innerWidth, H = innerHeight, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   for (let n; (n = w.nextNode());) {
     const t = n.textContent.replace(/\s+/g, ' ').trim(); if (!t) continue
     const e = n.parentElement; if (!e || e.closest('[aria-hidden=true], script, style, template, #boot, svg')) continue
@@ -14,12 +14,12 @@ BOXES = r"""() => {
     const s = getComputedStyle(e); out.push({ t: t.slice(0, 48), x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), f: s.fontSize, g: s.fontWeight, fam: s.fontFamily.split(',')[0].replace(/["']/g, ''), c: s.color, lh: s.lineHeight })
   }
   // and the controls without words: their names and boxes
-  for (const e of document.querySelectorAll('button[aria-label], [role=button][aria-label], input')) { if (!e.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) || e.closest('[aria-hidden=true], #boot')) continue; const b = e.getBoundingClientRect(); if (!b.width || b.bottom <= 0 || b.top >= H) continue; out.push({ t: '[' + (e.getAttribute('aria-label') || e.placeholder || e.type).slice(0, 40) + ']', x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), f: '', g: '', fam: '', c: '', lh: '' }) }
+  for (const e of root.querySelectorAll('button[aria-label], [role=button][aria-label], input')) { if (!e.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) || e.closest('[aria-hidden=true], #boot')) continue; const b = e.getBoundingClientRect(); if (!b.width || b.bottom <= 0 || b.top >= H) continue; out.push({ t: '[' + (e.getAttribute('aria-label') || e.placeholder || e.type).slice(0, 40) + ']', x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), f: '', g: '', fam: '', c: '', lh: '' }) }
   return out
 }"""
 def norm(t): return re.sub(r'[’‘]', "'", t).lower()
-def report(name, A, B):
-    a, b = A.evaluate(BOXES), B.evaluate(BOXES); print(f'\n=== {name}: v3 {len(a)} pieces, trial {len(b)}', flush=True)
+def report(name, A, B, sa=None, sb=None):
+    a, b = A.evaluate(BOXES, sa), B.evaluate(BOXES, sb); print(f'\n=== {name}: v3 {len(a)} pieces, trial {len(b)}', flush=True)
     used = set(); out = []
     for x in a:
         m = [i for i, y in enumerate(b) if i not in used and norm(y['t']) == norm(x['t'])]
@@ -36,8 +36,8 @@ def report(name, A, B):
     print('\n'.join(out[:80]) or '  the same', flush=True)
     if len(out) > 80: print(f'  … {len(out) - 80} more', flush=True)
 
-V3TAB = {'home': 'home', 'home2': 'home', 'read': 'read', 'library': 'library', 'search': 'search', 'journal': 'notes'}
-HASH = {'home': '', 'home2': '', 'read': '#read', 'library': '#library', 'search': '#search', 'journal': '#journal'}
+V3TAB = {'home': 'home', 'home2': 'home', 'read': 'read', 'library': 'library', 'search': 'search', 'journal': 'notes', 'study': 'read', 'studych': 'read', 'menu': 'home'}
+HASH = {'home': '', 'home2': '', 'read': '#read', 'library': '#library', 'search': '#search', 'journal': '#journal', 'study': '#read', 'studych': '#read', 'menu': ''}
 with sync_playwright() as pw:
     b = launch(pw)
     for p in PAGES:
@@ -46,5 +46,14 @@ with sync_playwright() as pw:
         B.evaluate("() => { localStorage.setItem('vnext-me', '{\"skip\":1}'); localStorage.setItem('vnext-gs', '{\"off\":1}'); }"); B.goto(NEXT + HASH[p]); settle(A, 3); settle(B, 4)
         if p == 'home2':
             A.evaluate("() => { document.querySelector('.hqx').scrollTop = 560 }"); B.evaluate("() => { document.querySelector('main .overflow-y-auto').scrollTop = 560 }"); settle(A); settle(B)
-        report(f'{p} {W}x{H} {LOOK}', A, B); c1.close(); c2.close()
+        try:
+            if p in ('study', 'studych'):
+                A.evaluate("s => __vbApp.setState({ tab: 'read', stack: [], overlay: 'study', studyScope: s, studyV: 16 })", 'verse' if p == 'study' else 'chapter')
+                B.locator('.t[data-go$="-16"]').first.evaluate('e => e.click()'); settle(B); B.get_by_role('button', name='Study', exact=True).click(); settle(B, 2)
+                if p == 'studych': B.locator('dialog[open]').get_by_role('button', name=re.compile('^(Whole chapter|Chapter)')).first.click()
+            if p == 'menu': A.evaluate("() => __vbApp.setState({ overlay: 'menu' })"); B.get_by_role('button', name='Open menu').first.click()
+            settle(A, 2); settle(B, 2)
+        except Exception as e: print('could not open', p, str(e)[:200], flush=True)
+        R = {'study': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'studych': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'menu': ('.drawer', 'dialog[open]')}.get(p, (None, None))
+        report(f'{p} {W}x{H} {LOOK}', A, B, *R); c1.close(); c2.close()
 print('ALL OK', flush=True); os._exit(0)
