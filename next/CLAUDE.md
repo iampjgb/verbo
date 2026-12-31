@@ -16,6 +16,10 @@ Written on December 30, 2026 for any Claude, on any account, that takes over thi
 | Another session's pages | branch `study-pages`: people and places, events, things, genealogy, media, concordance, most used words, study charts, letters, Hebrew calendar, food and trivia |
 | Who does what | the newest comments on pull request 430 |
 
+## The switch (December 31, 2026)
+
+`VERBO_SWITCH=1` builds this app for `/v3/`, where it would take the live app's place. Only that build reads the switch code in `src/switch/` as on: the move at first open (`boot.ts`), the live app's unsaved writing (`fold.ts`) and settings (`carry.ts`), and the one file that may take the live app's data away, in Erase and Remove the earlier copy (`retire.ts`). The trial at `/next/` is built and behaves as before. How to publish it is in `tools/switch/README.md`, and it waits for the owner's word. `tests/switch.py` checks it in both engines.
+
 ## Rules that never bend
 
 1. **Nothing goes live without the owner's yes.** That means `main`, and also `next`, because a push to `next` publishes the trial by itself when its checks pass. Show pictures first, then ask, then publish.
