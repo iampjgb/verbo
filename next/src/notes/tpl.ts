@@ -11,7 +11,7 @@ const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 export const longDate = (x: number) => { const d = new Date(x); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}` }
 export const dateChip = (x: number) => `<span class="ndt nolk" contenteditable="false">${longDate(x)}</span>`
 
-export function own(parts: Tpl['parts']): string {
+function own(parts: Tpl['parts']): string {
   const out: string[] = []
   for (const p of parts) {
     if (!p || typeof p !== 'object') continue
@@ -27,32 +27,6 @@ export function own(parts: Tpl['parts']): string {
   return out.join('') || '<p><br></p>'
 }
 export const all = (mine: Tpl[]): T[] => [...lists.tpls as T[], ...mine.map(u => ({ id: u.id, ab: (u.name || 'My').slice(0, 2), g: 'mine', name: u.name || 'Untitled template', desc: u.parts.filter(p => p?.title && !p.sub).map(p => p.title).slice(0, 4).join(' · ') || 'Your template', html: own(u.parts), show: u.show || 'both', mine: true }))]
-export type Part = Tpl['parts'][number]
-// a template made from another one, or from a note (ntbFromHtml)
-export function partsOf(html: string): Part[] {
-  const d = doc(html), out: Part[] = [], T = (x: Element) => (x.textContent ?? '').trim(); let last: Part | null = null, listed = false
-  for (const c of [...d.children].flatMap(c => c.nodeName === 'SECTION' ? [...c.children].filter(k => !k.classList.contains('ntpl-h')) : [c])) {
-    const n = c.nodeName
-    if (/^H[1-3]$/.test(n)) { last = { t: 'h', title: T(c), hint: '', sub: n === 'H3' }; listed = false; out.push(last); continue }
-    if (n === 'P') {
-      const b = c.firstElementChild, w = b?.textContent ?? ''
-      if (b?.nodeName === 'B' && c.firstChild === b && /:\s*$/.test(w)) { const k = w.replace(/:\s*$/, ''), v = (c.textContent ?? '').slice(w.length).trim(); out.push({ t: /\{verse\}/.test(v) || (/passage|verse|text|scripture/i.test(k) && v) ? 'verse' : /\{date\}/.test(v) || /^date|started/i.test(k) ? 'date' : 'field', title: k }); last = null }
-      else if (last?.t === 'h' && !last.hint) last.hint = c.getAttribute('data-hint') ?? ''
-      continue
-    }
-    if (n === 'UL' || n === 'OL') {
-      const p: Part = { t: c.classList.contains('chk') ? 'chk' : n === 'OL' ? 'ol' : 'ul', title: '', hint: c.querySelector('li')?.getAttribute('data-hint') ?? '', n: [...c.children].filter(x => x.nodeName === 'LI').length || 1 }
-      if (last?.t === 'h' && !last.hint && !listed) { p.title = last.title; p.sub = last.sub; out.pop() } // the heading of the list is its title
-      out.push(p); last = null; continue
-    }
-    if (n === 'FIGURE' && c.classList.contains('ndraw')) { out.push({ t: 'draw', title: '' }); last = null; continue }
-    if (n === 'HR') { out.push({ t: 'hr' }); last = null; continue }
-    if (n === 'BLOCKQUOTE' && last?.t === 'h' && !last.hint) last.hint = c.getAttribute('data-hint') ?? ''
-  }
-  return out
-}
-// what a new note starts with
-export const starts = (p: Prefs | null, work: boolean): string => String((work ? p?.defBook ?? 'b:read' : p?.defBible) ?? 'b:blank')
 export const pins = (p: Prefs | null) => p?.pins ?? ['b:soap', 'b:ind']
 export const hidden = (p: Prefs | null) => p?.hidden ?? []
 // the template a new devotion starts with: the first favorite

@@ -8,12 +8,10 @@ export const dayNo = (t = new Date()) => Math.round((day(t) - Date.UTC(2026, 11,
 const pick = <T,>(l: T[], n: number): T => l[((n % l.length) + l.length) % l.length]
 export const iso = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
 
-// the verse of the day, or of n days ago
-export function votdAt(n: number) {
-  const [k, c, v] = pick(today.votd as [string, number, number][], dayNo() - n)
-  return { b: BOOKS.findIndex(x => x[0] === k), c, v, ref: `${k} ${c}:${v}` }
+export function verseOfDay() {
+  const [n, c, v] = pick(today.votd as [string, number, number][], dayNo())
+  return { b: BOOKS.findIndex(x => x[0] === n), c, v, ref: `${n} ${c}:${v}` }
 }
-export const verseOfDay = () => votdAt(0)
 export const wordOfDay = () => { const [id, say, means, word, text] = pick(today.wotd as string[][], dayNo()); return { id, say, means, word, text, lang: id[0] === 'H' ? 'Hebrew' : 'Greek' } }
 export const personOfDay = () => { const [name, count, who, face, id] = pick(today.people as [string, number, string, string, string][], dayNo() * 37); return { name, count, who, face, id } }
 

@@ -6,11 +6,7 @@ import { Sheet } from '../ui/Sheet'
 import { folders as setFolders, isDev, useLib, type Folder, type Note } from './db'
 import { down, foldOf, kids, made, path, taken, tall } from './folders'
 import { clean } from './plain'
-import { menu } from '../lib/nav'
-import { Pill } from '../menu/frame'
-import { all, apply, fill, hidden, longDate, pins, starts, type T } from './tpl'
-import { change, copyOf, make, pin } from './tpledit'
-import { G } from './tools'
+import { all, apply, fill, hidden, longDate, pins, type T } from './tpl'
 
 const D = {
   tpl: 'M4 4h16v16H4zM4 9h16M10 9v11', cal: 'M5 5h14a1.500 1.500 0 0 1 1.500 1.500v12A1.500 1.500 0 0 1 19 20H5a1.500 1.500 0 0 1-1.500-1.500v-12A1.500 1.500 0 0 1 5 5zM3.500 10h17M8 3v4M16 3v4', folder: 'M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
@@ -24,28 +20,20 @@ const field = 'h-12 w-full rounded-[14px] border border-control bg-surface px-4 
 // --- templates
 const GRP: [string, string][] = [['pinned', 'Pinned'], ['mine', 'My templates'], ['start', 'Start with'], ['study', 'Study methods'], ['pray', 'Prayer and sermons'], ['books', 'For books']]
 export const reading = () => { const p = pref('place'); return `${bookName(p.b)} ${p.c}` }
-const PIN = (t: T, on: boolean, go: () => void) => <button type="button" aria-label={(on ? 'Unpin ' : 'Pin ') + t.name} aria-pressed={on} onClick={go} className={`icb ${on ? 'text-primary' : 'text-muted'}`}><svg width="20" height="20" viewBox="0 0 24 24" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={G.star} /></svg></button>
-const TAG = 'ml-[8px] inline-block rounded-full px-[8px] py-px align-[2px] text-[max(11px,.6875rem)] font-semibold', TI = 'flex h-[36px] w-[36px] flex-none items-center justify-center rounded-[10px] text-[.8125rem] font-semibold'
 export function TemplateSheet({ note, onClose, use }: { note: Note; onClose: () => void; use: (t: T) => void }) {
-  const { tpls, prefs } = useLib(), [q, setQ] = useState(''), [seen, setSeen] = useState<T | null>(null), P = pins(prefs), k = q.trim().toLowerCase(), work = !!note.work, def = starts(prefs, work)
+  const { tpls, prefs } = useLib(), [q, setQ] = useState(''), [seen, setSeen] = useState<T | null>(null), P = pins(prefs), k = q.trim().toLowerCase(), work = !!note.work
   const list = all(tpls).filter(t => (t.name === note.method || !hidden(prefs).includes(t.id)) && (!t.mine || t.show === 'both' || t.show === (work ? 'books' : 'bible')) && (!k || `${t.name} ${t.desc}`.toLowerCase().includes(k)))
-  const html = useMemo(() => seen ? clean(fill(seen.html, note, reading())) : '', [seen, note]), leave = (f: () => void) => { onClose(); setTimeout(f) } // the page opens once the drawer is gone
+  const html = useMemo(() => seen ? clean(fill(seen.html, note, reading())) : '', [seen, note])
   if (seen) return (
-    <Sheet key="one" live high="86%" title={seen.name} label="Templates" onClose={onClose} back={() => setSeen(null)} backName="Back to templates" acts={PIN(seen, P.includes(seen.id), () => pin(seen.id, prefs))}
-      pin={<p className="mx-[20px] -mt-[6px] mb-[8px] text-[.8125rem] text-muted">Grey lines are hints. They never become note text.</p>}
-      foot={<div className="flex flex-none gap-[10px] px-[20px] pt-[12px] pb-[calc(16px+env(safe-area-inset-bottom))]"><Pill className="flex-1" go={() => leave(() => seen.mine ? change(tpls.find(u => u.id === seen.id)!) : copyOf(seen))}>{seen.mine ? 'Edit' : 'Duplicate'}</Pill><Pill pri className="flex-1" go={() => use(seen)}>Use template</Pill></div>}>
-      <div className="px-[20px] pt-[4px]"><div className="ned tplv" dangerouslySetInnerHTML={{ __html: html }} /></div>
+    <Sheet key="one" title={seen.name} onClose={onClose}>
+      <p className="mb-3 text-[.875rem] text-muted">Grey lines are hints. They never become note text.</p>
+      <div className="card mb-4 px-4 py-2"><div className="ned tplv" dangerouslySetInnerHTML={{ __html: html }} /></div>
+      <div className="sticky bottom-0 flex gap-2 bg-bg py-2"><button type="button" className="btn flex-1 border border-control bg-surface" onClick={() => setSeen(null)}>Back</button><button type="button" className="btn flex-1 bg-primary text-on-primary" onClick={() => use(seen)}>Use template</button></div>
     </Sheet>)
   return (
-    <Sheet key="all" live high="86%" title="Templates" onClose={onClose} acts={<button type="button" className="icb" aria-label="Manage templates" onClick={() => leave(() => menu('templates'))}><Ic n="more" size={22} /></button>}
-      pin={<><p className="mx-[20px] -mt-[6px] mb-[8px] flex-none text-[.8125rem] text-muted">{note.ref && note.ref !== 'No passage' ? `For ${note.ref}` : 'Pick a layout. Your text stays.'}</p>
-        <label className="mx-[20px] mb-[10px] flex min-h-[44px] flex-none items-center gap-[8px] rounded-[12px] border border-control bg-surface pr-[6px] pl-[12px] focus-within:border-accent"><Icon n="search" size={18} /><input type="text" aria-label="Search templates" placeholder="Search templates" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[max(16px,1rem)] text-ink outline-none placeholder:text-muted" /></label></>}>
-      {!list.length && <p className="px-[20px] py-4 text-muted">No template matches “{q.trim()}”.</p>}
-      {(work ? [GRP[0], GRP[1], GRP[5], GRP[2], GRP[3], GRP[4]] : GRP).map(([g, n]) => { const l = g === 'pinned' ? P.map(id => list.find(t => t.id === id)).filter(t => !!t) : list.filter(t => t.g === g && !P.includes(t.id)); return !!l.length && <section key={g}><h3 className="mx-[20px] mt-[14px] mb-[4px] text-[.875rem] font-semibold text-muted">{n}</h3>{l.map(t => { const on = t.name === note.method; return <div key={t.id} className="flex items-center">
-        <button type="button" aria-pressed={on} onClick={() => t.id === 'b:blank' ? use(t) : setSeen(t)} className="flex min-h-[60px] min-w-0 flex-1 items-center gap-[12px] py-[8px] pr-[4px] pl-[20px] text-left focus-visible:outline-offset-[-3px]"><span aria-hidden="true" className={`${TI} ${on ? 'bg-primary text-on-primary' : 'bg-tint text-primary'}`}>{t.ab}</span>
-          <span className="min-w-0 flex-1"><span className="block text-[1rem] font-semibold">{t.name}{t.id === def && t.id !== 'b:blank' && <span className={`${TAG} bg-ok-tint text-ok`}>Default</span>}{t.mine && <span className={`${TAG} bg-tint text-primary`}>Mine</span>}</span><span className="block text-[.8125rem] text-muted">{t.desc}</span></span></button>
-        <span className="mr-[8px] flex">{PIN(t, P.includes(t.id), () => pin(t.id, prefs))}</span></div> })}</section> })}
-      <button type="button" onClick={() => leave(() => make())} className="flex min-h-[60px] w-full items-center gap-[12px] px-[20px] py-[8px] text-left font-semibold text-primary"><span aria-hidden="true" className={`${TI} bg-tint`}><Icon n="plus" size={20} /></span>New template</button>
+    <Sheet key="all" title="Templates" onClose={onClose} pin={<><p className="mb-2 text-[.875rem] text-muted">{note.ref && note.ref !== 'No passage' ? `For ${note.ref}` : 'Pick a layout. Your text stays.'}</p><input type="search" aria-label="Search templates" placeholder="Search templates" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" className="h-12 w-full rounded-full border border-control bg-surface px-5 text-[max(16px,1rem)]" /></>}>
+      {!list.length && <p className="py-4 text-muted">No template matches “{q.trim()}”.</p>}
+      {(work ? [GRP[0], GRP[1], GRP[5], GRP[2], GRP[3], GRP[4]] : GRP).map(([g, n]) => { const l = g === 'pinned' ? P.map(id => list.find(t => t.id === id)).filter(t => !!t) : list.filter(t => t.g === g && !P.includes(t.id)); return !!l.length && <section key={g} className="mb-2"><h3 className="mt-2 mb-1 text-[.875rem] font-medium text-muted">{n}</h3>{l.map(t => <Row key={t.id} pad={0} on={t.name === note.method} t={t.name} s={t.desc} ic={<span aria-hidden="true" className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-[.8125rem] font-semibold ${t.name === note.method ? 'bg-primary text-on-primary' : 'bg-chip'}`}>{t.ab}</span>} onClick={() => t.id === 'b:blank' ? use(t) : setSeen(t)} />)}</section> })}
     </Sheet>)
 }
 export const withTpl = (html: string, t: T, note: Note, mine: Parameters<typeof all>[0]) => apply(html, t, note, reading(), all(mine))
@@ -68,6 +56,17 @@ export function DateSheet({ note, onClose, set }: { note: Note; onClose: () => v
       <div className="grid grid-cols-7 text-center text-[.9375rem]">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <span key={d} aria-hidden="true" className="py-1 text-[.75rem] text-muted">{d}</span>)}
         {Array.from({ length: rows * 7 }, (_, i) => { const d = new Date(Y, M, 1 - lead + i), t = d.getTime(); return <button key={t} type="button" disabled={t > today} aria-pressed={t === sel} aria-label={long(t) + (t === today ? ', today' : '') + (t === dayOf(wrote) ? ', day you wrote it' : '')} onClick={() => to(t)} className="flex min-h-11 items-center justify-center disabled:opacity-40"><span className={`flex h-10 w-10 items-center justify-center rounded-full ${t === sel ? 'bg-primary font-semibold text-on-primary' : t === today ? 'border border-control' : d.getMonth() !== M ? 'text-muted' : ''}`}>{d.getDate()}</span></button> })}</div>
       <div className="mt-4 flex flex-wrap justify-end gap-2">{(!!note.date || sel !== dayOf(wrote)) && <button type="button" className="btn border border-control bg-surface" onClick={() => set(null)}>Use the day I wrote it</button>}<button type="button" className="btn bg-primary px-8! text-on-primary" onClick={() => set(sel)}>Save</button></div>
+    </Sheet>)
+}
+
+// --- tags: plain words of 30 letters at most, as in the live app
+export function TagSheet({ tags, known, onClose, set }: { tags: string[]; known: string[]; onClose: () => void; set: (t: string[]) => void }) {
+  const [v, setV] = useState(''), add = (x: string) => { const t = x.trim().replace(/\s+/g, ' ').slice(0, 30); setV(''); if (t) set([...tags.filter(y => y.toLowerCase() !== t.toLowerCase()), t]) }, more = known.filter(t => !tags.some(x => x.toLowerCase() === t.toLowerCase()) && t.toLowerCase().includes(v.trim().toLowerCase())).slice(0, 20)
+  return (
+    <Sheet title="Tags" onClose={onClose}>
+      <form className="mb-3 flex gap-2" onSubmit={e => { e.preventDefault(); add(v) }}><input value={v} maxLength={30} onChange={e => setV(e.target.value)} aria-label="New tag" placeholder="New tag" autoComplete="off" autoCapitalize="none" className={field} /><button type="submit" disabled={!v.trim()} className="btn bg-primary text-on-primary disabled:opacity-50">Add</button></form>
+      {tags.length ? <ul aria-label="Tags on this note" className="flex flex-wrap gap-2">{tags.map(t => <li key={t}><button type="button" aria-label={`Remove tag ${t}`} onClick={() => set(tags.filter(x => x !== t))} className="btn bg-chip px-4! [overflow-wrap:anywhere]">{t}<Icon n="close" size={16} w={2.2} /></button></li>)}</ul> : <p className="text-[.9375rem] text-muted">No tags on this note yet.</p>}
+      {!!more.length && <><h3 className="mt-4 mb-2 text-[.875rem] font-medium text-muted">Tags you use</h3><div className="flex flex-wrap gap-2">{more.map(t => <button key={t} type="button" aria-label={`Add tag ${t}`} onClick={() => add(t)} className="btn border border-control bg-surface px-4!">{t}</button>)}</div></>}
     </Sheet>)
 }
 

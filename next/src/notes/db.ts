@@ -125,9 +125,6 @@ export async function move(ids: string[], to: string | null) {
   const m = new Map(out.map(r => [r.id, r])); rows = (rows ?? []).map(r => m.get(r.id) ?? r); tell(); said()
 }
 export async function folders(f: (l: Folder[]) => Folder[]) { await setLib(x => ({ ...x, folders: f(x.folders) })); tell(); said() }
-// your own templates, and which ones are pinned, hidden or used for new notes
-export async function templates(f: (l: Tpl[]) => Tpl[]) { await setLib(x => ({ ...x, tpls: f(x.tpls) })); tell(); said() }
-export async function tplPrefs(o: Prefs) { await setLib(x => ({ ...x, prefs: { ...x.prefs, ...o } })); tell(); said() }
 export const file = async (id: string): Promise<Stored | undefined> => whole(held.get(id) ?? await step<Stored | Raw | undefined>('readonly', (t, give) => { const q = t.objectStore('files').get(id); q.onsuccess = () => give(q.result) }))
 export const wipe = () => new Promise<void>(ok => { void opening?.then(d => d.close()); opening = null; for (const k of Object.keys(localStorage)) if (k.startsWith(DR)) localStorage.removeItem(k); const r = indexedDB.deleteDatabase(DB); r.onsuccess = r.onerror = r.onblocked = () => { const k = indexedDB.deleteDatabase('vnext-keep'); k.onsuccess = k.onerror = k.onblocked = () => ok() } }) // and the copies kept before a carry (live.ts)
 

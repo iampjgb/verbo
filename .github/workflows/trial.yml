@@ -23,10 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: notelook, engine: chromium, pil: true, run: 'SOFT=1 LOOK=eink python3 -u next/tests/note_look.py' }
-          - { part: notelook wide, engine: chromium, pil: true, run: 'SOFT=1 LOOK=paper python3 -u next/tests/note_look.py' }
-          - { part: addlink, engine: chromium, run: 'python3 -u next/tests/addlink.py' }
-          - { part: voice, engine: chromium, run: 'python3 -u next/tests/voice.py' }
+          - { part: pics1, engine: chromium, pil: true, run: 'SOFT=1 PICS=1 LINES=0 LOOK=eink python3 -u next/tests/study_look.py people,person,family,events,lives,gen,things,food,media,conc,used,letters' }
+          - { part: pics2, engine: chromium, pil: true, run: 'SOFT=1 PICS=1 LINES=0 LOOK=eink python3 -u next/tests/study_look.py charts,harmony,money,hcal,trivia,quiz && SOFT=1 PICS=1 LINES=0 LOOK=dark python3 -u next/tests/study_look.py person,things,used,hcal && SOFT=1 PICS=1 LINES=0 LOOK=paper python3 -u next/tests/study_look.py people,person,things,conc' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
