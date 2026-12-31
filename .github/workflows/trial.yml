@@ -23,11 +23,14 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, feel, fit, widgets, home and share, home, sheets, notes, notes files, notes links, add a link, templates, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
+        part: [reader, feel, fit, fit tablet, fit wide, widgets, home and share, home, sheets, notes, notes files, notes links, add a link, templates, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: feel, run: python3 -u next/tests/feel.py }
-          - { part: fit, run: REPORT=1 python3 -u next/tests/fit.py }
+          # the walk through every page takes a while at each size, so the sizes are shared out over three jobs that each end within the half hour
+          - { part: fit, run: 'REPORT=1 SIZES=phone,small BUDGET=200 python3 -u next/tests/fit.py' }
+          - { part: fit tablet, run: 'REPORT=1 SIZES=tablet,side BUDGET=200 python3 -u next/tests/fit.py' }
+          - { part: fit wide, run: REPORT=1 SIZES=wide BUDGET=300 python3 -u next/tests/fit.py }
           - { part: widgets, run: python3 -u next/tests/widgets.py }
           - { part: home and share, run: python3 -u next/tests/share.py }
           - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
