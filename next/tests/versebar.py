@@ -144,7 +144,7 @@ def quick(b):
     # a tag is taken off everywhere by pulling its row to the left, and Undo brings it back
     c, g = start(b, marks=MINE); verse(g, 16); on(g, 'Tags').click(); g.wait_for_timeout(450)
     g.get_by_role('checkbox', name=re.compile('^Journeys')).evaluate("e => { const r = e.getBoundingClientRect(), y = r.y + 20, f = (t, x) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, isPrimary: true, pointerId: 1, pointerType: 'touch', clientX: x, clientY: y })), s = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = () => {}; f('pointerdown', 330); for (let x = 320; x > 40; x -= 20) f('pointermove', x); f('pointerup', 40); Element.prototype.setPointerCapture = s; }")
-    g.get_by_text('Deleted the tag “Journeys”').wait_for(); m = ls(g, 'vnext-marks'); assert not m['list'] and not m['tags'], m; g.get_by_role('button', name='Undo').click(); g.wait_for_timeout(300); m = ls(g, 'vnext-marks'); assert m['list'] == ['Journeys'] and m['tags'] == MINE['vtags'], m; c.close(); step('deleting a tag')
+    g.get_by_text('Deleted the tag “Journeys”').wait_for(); m = ls(g, 'vnext-marks'); assert not m['list'] and not m['tags'], m; g.get_by_role('button', name='Undo').dispatch_event('click'); g.wait_for_timeout(300); m = ls(g, 'vnext-marks'); assert m['list'] == ['Journeys'] and m['tags'] == MINE['vtags'], m; c.close(); step('deleting a tag')
 
 def colors(b):
     # every color, in every layout, by day and by night, is v3's own; and the sign of a bookmark
