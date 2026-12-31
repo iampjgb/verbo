@@ -1,0 +1,2 @@
+chromium|python3 -u next/tests/menu.py
+webkit|python3 -u next/tests/menu.py
