@@ -14,6 +14,8 @@ import { useFile } from '../lib/files'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
+import { doc } from './plain'
+import { isDev, useNotes, type Note } from './db'
 import { flat, pageOf, parts, search, secName, useAllTomes, useShelf, useTome, type BookHit, type Shelf, type Tome } from './shelf'
 import { scan, VMAP } from './refs'
 import { esc } from './tpl'
@@ -65,24 +67,25 @@ export function LinkSheet({ note, work, put, onClose }: { note: string; work?: s
   const S = rq && A?.q === rq ? A : null, last = useRef(S); if (S) last.current = S; const X = rq && hasQ ? S ?? last.current : null // the last results stay while the next ones are looked for
   const add = (it: It) => { if (it.k === 'b') return setPara({ w: it.w, sec: it.sec, pi: it.pi }); keepLast(it); gone.current = true; put(linkHtml(it)) }
 
-  const deep = useDeferredValue(rq), hits = useMemo(() => search(f === 'this' && work ? tomes.filter(t => t.id === work) : tomes, deep), [deep, tomes.length, f === 'this', work]) // eslint-disable-line
+  const deep = useDeferredValue(rq), { rows: all } = useNotes(), mine = useMemo(() => deep ? inNotes((all ?? []).filter(x => !x.gone && x.id !== note).map(x => x.n), deep.toLowerCase()) : [], [all, deep, note]), hits = useMemo(() => search(f === 'this' && work ? tomes.filter(t => t.id === work) : tomes, deep), [deep, tomes.length, f === 'this', work]) // eslint-disable-line
   const ref = useMemo(() => hasQ ? scan(q).find(h => h.i <= 2) : undefined, [q, hasQ]); useFile(ref ? textFile(ver, ref.b) : null)
   const said = ref ? verses(ver, ref.b, ref.c)?.[(ref.v ?? 1) - 1] ?? '' : ''
   const groups = useMemo(() => {
     if (!X) return []
     const g = (k: G) => X.groups.find(x => x.k === k), ent = (r: Found): R => { const ty = r.id.startsWith('fl') ? 'Place' : r.id.startsWith('fe') ? 'Event' : 'Person', t = bare(r.name); return { it: { k: 'e', id: r.id, t, ty }, aria: `Add a link to ${t}, ${ty}`, top: t, kind: ty, sub: r.sub !== ty ? r.sub : '' } }
     const rows: Record<G, R[]> = {
-      bible: X.verses.map(v => { const r = refKey(v.b, v.c, v.v); return { it: { k: 'v', r, t: r, ty: 'Verse' }, aria: `Add a link to ${r}`, top: v.ref, seg: v.seg } }),
+      bible: X.orig ? [] : X.verses.map(v => { const r = refKey(v.b, v.c, v.v); return { it: { k: 'v', r, t: r, ty: 'Verse' }, aria: `Add a link to ${r}`, top: v.ref, seg: close(v.seg) } }),
       people: g('people')?.rows.map(ent) ?? [], places: g('places')?.rows.map(ent) ?? [], events: g('events')?.rows.map(ent) ?? [],
       maps: g('maps')?.rows.map(r => { const id = r.id.slice(1), m = mapOf(AT, id); return { it: { k: 'm', id, t: r.name, ty: 'Map' }, aria: `Add a link to the map ${r.name}`, top: r.name, kind: 'Map', sub: r.sub, pic: thumb(m?.jid ?? id) } }) ?? [],
       topics: g('topics')?.rows.map(r => ({ it: { k: 't', ti: +r.id.slice(1), t: r.name, ty: 'Topic' }, aria: `Add a link to the topic ${r.name}`, top: r.name, kind: 'Nave’s topic', sub: r.sub })) ?? [],
       ow: g('ow')?.rows.flatMap((r): R[] => { const key = /[GH]\d+\w*$/.exec(r.id)?.[0]; if (!key) return []; const ty = key[0] === 'H' ? 'Hebrew word' : 'Greek word'; return [{ it: { k: 'w', key, t: r.name, ty }, aria: `Add a link to ${r.name}, ${ty}`, top: r.name, kind: r.tag, sub: r.sub }] }) ?? [],
       heads: g('heads')?.rows.map(r => ({ it: { k: 'v', r: r.sub, t: r.sub, ty: 'Verse' }, aria: `Add a link to ${r.sub}, ${r.name}`, top: r.name, kind: '', sub: r.sub })) ?? [],
-      books: hits.map(h => ({ it: { k: 'b', w: h.w.id, sec: h.sec, pi: h.pi, t: h.w.title, pg: '', ty: 'Book' }, aria: `Link a paragraph from ${h.w.title}`, top: `${h.w.title} · ${secName(h.w, h.sec)}`, book: true, seg: near(h) })),
-      notes: g('notes')?.rows.filter(r => r.note && r.note !== note).slice(0, 30).map(r => ({ it: { k: 'n', id: r.note!, t: r.name, ty: 'Note' }, aria: `Add a link to the note ${r.name}`, top: r.name, kind: r.ic === 'dv' ? 'Devotion' : 'Note', sub: r.hw ? r.sub : r.sub.replace(/^(?:Devotion|Note)(?: · )?/, '') })) ?? [],
+      books: hits.slice(0, 60).map(h => { const pg = pageOf(h.w, h.sec, h.t.slice(0, 40)); return { it: { k: 'b', w: h.w.id, sec: h.sec, pi: h.pi, t: h.w.title, pg: '', ty: 'Book' }, aria: `Link a paragraph from ${h.w.title}`, top: `${h.w.title} · ${secName(h.w, h.sec)}${pg ? ` · p. ${pg}` : ''}`, book: true, seg: near(h) } }),
+      notes: mine,
     }
-    return NAME.map(([k, name, lim]) => ({ k, name, lim, rows: rows[k], n: k === 'books' || k === 'notes' ? rows[k].length : g(k)?.n ?? 0 }))
-  }, [X, hits, note, AT])
+    // people, places and events: as many as there are rows for, as in the live app
+    return NAME.map(([k, name, lim]) => ({ k, name, lim, rows: rows[k], n: k === 'books' ? hits.length : /^(notes|people|places|events)$/.test(k) ? rows[k].length : k === 'bible' && X.orig ? 0 : g(k)?.n ?? 0 }))
+  }, [X, hits, note, AT, mine])
   // an exact name stands above the rest, as in Search
   const ql = rq.toLowerCase(), best = X && f === 'all' ? groups.filter(g => g.k === 'people' || g.k === 'places' || g.k === 'events').flatMap(g => g.rows).find(r => r.top.toLowerCase() === ql) : undefined, B = best?.it.k === 'e' ? best.it : null, bn = B ? E?.get(B.id)?.count ?? 0 : 0
   const on = groups.filter(g => g.n > 0), top = () => requestAnimationFrame(() => { const s = box.current?.closest('dialog')?.querySelector('.overflow-y-auto'); if (s) s.scrollTop = 0 }), to = (k: typeof f) => { setF(k); setOpen({}); top() }
@@ -117,6 +120,20 @@ export function LinkSheet({ note, work, put, onClose }: { note: string; work?: s
     </Sheet>
     {para && <ParaSheet at={para} back={() => setPara(null)} close={() => { setPara(null); onClose() }} go={(it, line) => { keepLast(it); gone.current = true; put(linkHtml(it, line)) }} />}
   </>
+}
+// one place in a verse: a little before it, and what follows
+function close(seg: Seg[]): Seg[] { const i = Math.max(0, seg.findIndex(x => x[1])), t = (l: Seg[]) => l.map(x => x[0]).join(''), a = t(seg.slice(0, i)), z = t(seg.slice(i + 1)); return [[a.length > 70 ? '…' + a.slice(-70) : a, 0], seg[i] ?? ['', 0], [cut(z, 130), 0]] as Seg[] }
+// a note by its title, its words, the passage it quotes and the words of its handwriting; the line under it is where the words stand
+function inNotes(l: Note[], ql: string): R[] {
+  const out: R[] = []
+  for (const n of l) {
+    if (out.length >= 30) break
+    const said = n.html?.includes('data-say="') ? [...doc(n.html).querySelectorAll<HTMLElement>('[data-say]')].map(e => e.dataset.say).join(' ') : ''
+    if (!`${n.title || ''} ${n.body || ''} ${n.quote || ''} ${said}`.toLowerCase().includes(ql)) continue
+    const t = n.title || 'Untitled note', b = n.body || '', i = b.toLowerCase().indexOf(ql), a = Math.max(0, i - 40)
+    out.push({ it: { k: 'n', id: n.id, t, ty: 'Note' }, aria: `Add a link to the note ${t}`, top: t, kind: isDev(n) ? 'Devotion' : 'Note', sub: i >= 0 ? (a > 0 ? '…' : '') + cut(b.slice(a), 110) : cut(b, 110) })
+  }
+  return out
 }
 function near(h: BookHit): Seg[] { const a = Math.max(0, h.at - 50); return [[(a > 0 ? '…' : '') + h.t.slice(a, h.at), 0], [h.t.slice(h.at, h.at + h.len), 1], [cut(h.t.slice(h.at + h.len), 90), 0]] as Seg[] }
 const Small = ({ b }: { b: Shelf }) => b.own?.cover ? <span aria-hidden="true" className="pic h-[86px] w-[60px] rounded-[6px] bg-cover bg-center shadow-[0_1px_4px_rgba(0,0,0,.25)]" style={{ backgroundImage: `url('${b.own.cover}')` }} /> : <span aria-hidden="true" className="flex h-[86px] w-[60px] items-end overflow-hidden rounded-[6px] bg-primary p-[6px] font-serif text-[11px] leading-[1.2] font-semibold text-on-primary shadow-[0_1px_4px_rgba(0,0,0,.25)]">{b.title.replace(/^(The|A|An) /, '').slice(0, 30)}</span>
