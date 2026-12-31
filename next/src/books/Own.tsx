@@ -54,7 +54,7 @@ function One({ b, sec, back }: { b: Book; sec?: number; back: () => void }) {
     else { const n = b.pp ?? 1; setAim({ sec: b.pdf!.sec[n - 1] ?? 0, id: 'p' + n }); setJumped(true) }
     void change(b.id, { view: to }).catch(() => {})
   }
-  const seg = b.pdf && !b.pdf.scan ? <div role="group" aria-label="View" className="mx-auto mb-2 flex w-full max-w-72 flex-none rounded-[14px] bg-chip p-0.5">{(['page', 'text'] as const).map(v => <button key={v} type="button" aria-pressed={view === v} onClick={() => turn(v)} className={`min-h-11 flex-1 rounded-xl text-center text-[.875rem] font-semibold ${view === v ? 'bg-surface shadow-1' : 'text-ink2'}`}>{v === 'page' ? 'Pages' : 'Text'}</button>)}</div> : null
+  const seg = b.pdf && !b.pdf.scan ? <div data-slide role="group" aria-label="View" className="mx-auto mb-2 flex w-full max-w-72 flex-none rounded-[14px] bg-chip p-0.5">{(['page', 'text'] as const).map(v => <button key={v} type="button" aria-pressed={view === v} onClick={() => turn(v)} className={`min-h-11 flex-1 rounded-xl text-center text-[.875rem] font-semibold ${view === v ? 'bg-surface shadow-1' : 'text-ink2'}`}>{v === 'page' ? 'Pages' : 'Text'}</button>)}</div> : null
   if (got === 'gone') return <Page id="gone" title={b.title} back={back}><p role="alert" className="card my-4 p-4 text-[.9375rem]">The text of this book is not on this phone any more. Add the same file again, and your place in it comes back.</p></Page>
   if (view === 'page') return (
     <div className="absolute inset-0 flex flex-col">

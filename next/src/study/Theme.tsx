@@ -17,7 +17,7 @@ export default function ThemeDrawer({ at }: { at: Extract<At, { kind: 'theme' }>
         {!e ? <Wait f={f && failed(f) ? f : null} what="This topic" /> : S ? <Part S={S} r={at.r} here={here} /> : <First id={at.id} e={e} />}
         <p className="mt-[10px] text-[.8125rem] leading-[1.5] text-muted">From the Dictionary of Bible Themes (CC BY-SA 4.0).</p>
       </Body>
-      <Foot><Main go={() => { peekClose(); push(`library/theme/${at.id}${at.s != null ? '/' + at.s : ''}`) }}>Open full topic</Main></Foot>
+      <Foot><Main go={() => { peekClose(true); push(`library/theme/${at.id}${at.s != null ? '/' + at.s : ''}`) }}>Open full topic</Main></Foot>
     </>
   )
 }

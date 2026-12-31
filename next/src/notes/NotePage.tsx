@@ -10,7 +10,7 @@ import { clean } from './plain'
 import { Selection, type Command } from 'prosemirror-state'
 import { bookName, readRef } from '../lib/bible'
 import { want } from '../lib/data'
-import { peek, type At } from '../lib/nav'
+import { peek, useHold, type At } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { Icon, type IconName } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
@@ -75,6 +75,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const fits = useSyncExternalStore(f => { addEventListener('resize', f); return () => removeEventListener('resize', f) }, () => bookCan())
   const [nb, setNb] = useState(isOn), nbk = nb && fits, [, resized] = useState(0), [bp, setBp] = useState(() => pageOf(note.id)), bpR = useRef(bp)
   const [menu, setMenu] = useState<'' | 'more' | 'pages' | 'cover'>(''), [fo, setFo] = useState(() => innerWidth < 500), [words, setWords] = useState<Piece[] | null>(null)
+  useHold(() => setMenu(''), !!menu) // Back of the phone closes these menus
   const leaf = useRef<Leaf | null>(null), bk = useRef<HTMLDivElement>(null), turnR = useRef<(d: 1 | -1, hold?: boolean) => Leaf | null>(() => null), { theme } = useStore('prefs'), dk = theme === 'dark'
   useEffect(() => { if (!nbk) return; const f = () => resized(k => k + 1); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [nbk])
   useEffect(() => { if (!n0.bp && !n0.html && !n0.body) { const q = firstPaper(bookOf(folders, n0)); if (q) cur.current = { ...cur.current, bp: q } } }, [n0]) // eslint-disable-line // a new note starts with the paper used last
@@ -347,13 +348,13 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
         </div>}
         <div role="toolbar" aria-label="Writing tools" className={nbk ? cx('absolute z-[4] flex items-center gap-[2px] rounded-[32px] border border-[color:color-mix(in_srgb,var(--ink)_26%,var(--surface))] bg-surface shadow-[0_6px_22px_rgba(0,0,0,.2)]',
           kb ? 'bottom-[calc(8px+var(--sb))] left-1/2 -translate-x-1/2 px-[10px] py-[4px]' : two ? cx('top-1/2 -translate-y-1/2 flex-col px-[6px] py-[8px]', lh ? 'left-[calc(var(--bx)+14px)]' : 'right-[calc(var(--bx)+14px)]') : ph ? 'bottom-[calc(6px+var(--sb))] left-1/2 max-w-[calc(100%-16px)] -translate-x-1/2 overflow-x-auto px-[8px] py-[3px] [scrollbar-width:none]' : 'bottom-[20px] left-1/2 -translate-x-1/2 px-[10px] py-[6px]')
-          : 'mx-auto flex max-w-170 items-center justify-between px-2 py-1'}>
+          : 'mx-auto flex max-w-170 items-center justify-between px-[6px] py-1 [&>.icb]:min-w-0 [&>.icb]:flex-[0_1_44px]'}>
           {nbk && <button type="button" className="icb" aria-label={fo ? 'Show all the tools' : 'Fold the tools away'} title={fo ? 'Show all the tools' : 'Fold the tools away'} aria-expanded={!fo} onMouseDown={e => e.preventDefault()} onClick={() => { setFo(!fo); setPanel(false) }}><Svg d={fo ? 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5' : 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'} /></button>}
           {!foldOn && <><B n="Text format" t={<span className="font-serif text-[1.125rem] font-semibold">Aa</span>} on={panel} go={() => setPanel(!panel)} />
           <B n="Checklist" ic="tick" on={st?.list === 'chk'} go={() => run(list('chk'))} /><B n="Add a photo or file" ic="plus" go={() => setSheet('add')} /></>}
           <B n={wide || nbk ? 'Write by hand on the page' : 'Draw or write by hand'} ic="note" go={() => wide || nbk ? startInk(null) : void openDraw(document.createElement('figure'))} />
           {!foldOn && <><B n="Undo" ic="undo" off={!st?.undo} go={() => run(ed.current!.undo)} /><B n="Redo" ic="redo" off={!st?.redo} go={() => run(ed.current!.redo)} /></>}
-          {nbk ? kb && <button type="button" className="btn border border-control px-4!" onMouseDown={e => e.preventDefault()} onClick={() => { (document.activeElement as HTMLElement)?.blur(); setPanel(false) }}>Done</button> : kb ? <button type="button" className="btn border border-control px-4!" onMouseDown={e => e.preventDefault()} onClick={() => { (document.activeElement as HTMLElement)?.blur(); setPanel(false) }}>Done</button> : <button type="button" className="btn bg-primary px-4! text-on-primary" onClick={() => void leave(dev)}>{dev ? 'Finish' : 'Close'}</button>}
+          {nbk ? kb && <button type="button" className="btn flex-none border border-control px-[12px]! text-[min(.9375rem,19px)]! whitespace-nowrap" onMouseDown={e => e.preventDefault()} onClick={() => { (document.activeElement as HTMLElement)?.blur(); setPanel(false) }}>Done</button> : kb ? <button type="button" className="btn flex-none border border-control px-[12px]! text-[min(.9375rem,19px)]! whitespace-nowrap" onMouseDown={e => e.preventDefault()} onClick={() => { (document.activeElement as HTMLElement)?.blur(); setPanel(false) }}>Done</button> : <button type="button" className="btn flex-none bg-primary px-[14px]! text-[min(.9375rem,19px)]! whitespace-nowrap text-on-primary" onClick={() => void leave(dev)}>{dev ? 'Finish' : 'Close'}</button>}
         </div>
       </div>
       {nbk && !inking && (!ph || fo) && <>

@@ -2,6 +2,21 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-20-feel",
+   "date": "2026-12-31",
+   "title": "It moves and feels like Verbo",
+   "items": [
+    "Back on your phone closes an open drawer first and leaves the page where it was. From Study it goes back to the verse you picked",
+    "After you jump to a passage, an arrow at the top left takes you back to where you were",
+    "All drawers are the same: pull one down to half height, or further to close it",
+    "Pages and tabs slide as in Verbo. Nothing moves when your phone asks for less motion",
+    "Tap the open tab again to go to the top, or to the start of the chapter in Read. Each tab keeps its place",
+    "Your phone gives a light tap when you make a choice",
+    "With very large app text, everything still fits on the screen",
+    "Verbo opens with its start picture"
+   ]
+  },
+  {
    "v": "trial-19-study-pages",
    "date": "2026-12-31",
    "title": "The study pages of the Library",

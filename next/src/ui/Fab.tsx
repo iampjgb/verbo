@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useHold } from '../lib/nav'
 import { hap } from './hap'
 
 // The round New button, and the circle that opens from it: every item flies out from the button to its place on a quarter of a circle.
@@ -35,6 +36,7 @@ function Circle({ at, items, label, end }: { at: { x: number; y: number; key: bo
     all.forEach((e, i) => e.animate([{ transform: 'none', opacity: 1 }, { transform: home(i), opacity: 0 }], { duration: 160, delay: (n - 1 - i) * 22, easing: 'ease-in', fill: 'both' }))
     x.firstElementChild!.animate([{ transform: 'none' }, { transform: 'rotate(-135deg)' }], { duration: 160, fill: 'both' }); dark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 60, fill: 'both' }); setTimeout(() => end(true), 300)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useHold(shut) // Back of the phone closes it
   const pick = (f: () => void) => { if (gone.current) return; gone.current = true; end(false); f() }
   useEffect(() => { const f = () => { if (!gone.current) { gone.current = true; end(false) } }; addEventListener('popstate', f); addEventListener('resize', f); return () => { removeEventListener('popstate', f); removeEventListener('resize', f); clearTimeout(hold.current.t) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const key = (e: React.KeyboardEvent) => {

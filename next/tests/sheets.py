@@ -5,7 +5,7 @@ from pair import *
 ONLY = os.environ.get('ONLY', ''); bad = []
 def btn(g, n, exact=True): return g.get_by_role('button', name=n, exact=exact)
 def lsv(g, k): return json.loads(g.evaluate('k => localStorage.getItem(k)', k) or 'null')
-HIDE = '.tabsq, .vb > div[role=status] { display: none !important }'
+HIDE = '.tabsq, .vb > div[role=status], dialog > [role=status].fixed { display: none !important }'
 def same(k, A, B, sel, lim=.002):
     settle(A); settle(B); a, z = [g.evaluate("q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) }", q) for g, q in ((A, '.sheet'), (B, sel))]
     if a != z: print('  not the same box', k, a, z)
@@ -18,7 +18,7 @@ def pictures(b):
             (c1, A), (c2, B) = pair(b, th, live={'ver': ver, 'mbPen': False}, prefs={'ver': ver, 'pen': False}, reduced_motion='reduce')
             if ver != 'BSB': A.evaluate("v => __vbApp.setState({ ver: v })", ver); settle(A, 3)
             for g in (A, B): g.add_style_tag(content=HIDE + 'p.bg-bar { visibility: hidden !important } [role=status]:not(dialog *):not(.sheet *) { visibility: hidden !important }')
-            A.locator('.rpass').first.click(); B.locator('[data-bars] button').first.click(); settle(A, 2); settle(B, 2)
+            A.locator('.rpass').first.click(); B.locator('[data-bars] [aria-label$="go to a chapter"]').click(); settle(A, 2); settle(B, 2)
             if os.environ.get('M'): print([g.evaluate('q => [...document.querySelector(q).querySelectorAll(":scope,*")].map(e => [e.tagName, e.getBoundingClientRect().height, getComputedStyle(e).font])', q) for g, q in ((A, '.bgh'), (B, '[data-head]'))])
             k = f'{th}-{ver}'; same(k + '-passage', A, B, SH, .04) # one dot of the scroll place
             for t in ('jon 3', 'jn3.99', 'sam', 'bereshit', 'zzz'):
@@ -32,7 +32,7 @@ def pictures(b):
             c1.close(); c2.close()
 def functions(b):
     (c1, A), (c2, B) = pair(b); A.close(); g = B
-    P = lambda: (g.locator('[data-bars] button').first.click(), settle(g)); I = lambda: g.get_by_label('Book or reference')
+    P = lambda: (g.locator('[data-bars] [aria-label$="go to a chapter"]').click(), settle(g)); I = lambda: g.get_by_label('Book or reference')
     P(); I().fill('Jn3.99'); g.get_by_text('John 3 has 36 verses.').wait_for(); assert not g.get_by_role('button', name=re.compile('^Go to ')).count(); I().press('Enter'); assert g.locator('dialog').count() == 1
     I().fill('Jn3.16'); btn(g, 'Go to John 3:16').wait_for(); I().press('Enter'); settle(g, 2); assert lsv(g, 'vnext-place') == {'b': 42, 'c': 3, 'v': 16}, lsv(g, 'vnext-place')
     P(); btn(g, 'Old Testament').click(); settle(g); assert not g.get_by_role('button', name='John, 21 chapters').count(); btn(g, 'Minor prophets').click(); settle(g, 2); btn(g, 'Obadiah, 1 chapter').click(); settle(g, 2); assert lsv(g, 'vnext-place')['b'] == 30

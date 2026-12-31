@@ -26,7 +26,7 @@ def trial(b, place, mb=None, theme='eink', vp=None):
     c = b.new_context(**{**OPT, **({'viewport': vp} if vp else {})}); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
     g.goto(URL + 'licences.txt'); g.evaluate("([p, mb, th]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); const q = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...q, theme: th, ver: 'BSB' })); if (mb) localStorage.setItem('vnext-mb', JSON.stringify(mb)); }", [place, mb, theme])
     g.goto(NEXT + '#margin') # straight on the Margin Bible, with its settings set before the trial starts: the reader would move the place as it scrolls
-    g.get_by_role('dialog', name='Margin Bible').wait_for(); g.locator('section[data-page]').first.wait_for()
+    g.get_by_role('dialog', name='Margin Bible').wait_for(); g.locator('section[data-page]').first.wait_for(); g.wait_for_selector('#boot', state='detached')
     return c, g
 
 def drag(g, x, y, x2, y2): g.mouse.move(x, y); g.mouse.down(); g.mouse.move((x + x2) / 2, (y + y2) / 2, steps=5); g.mouse.move(x2, y2, steps=5); g.mouse.up(); g.wait_for_timeout(120)

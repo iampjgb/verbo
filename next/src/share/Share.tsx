@@ -31,7 +31,7 @@ function choose(go: (f: File) => void) {
 // a row of choices on a rounded strip (.seg); the chosen one stands out on the surface
 function Seg<T extends string>({ label, items, now, pick, tall, tabs }: { label: string; items: [T, string, string?][]; now: T; pick: (k: T) => void; tall?: boolean; tabs?: boolean }) {
   return (
-    <div role={tabs ? 'tablist' : 'group'} aria-label={label} className="flex flex-1 gap-1 rounded-full bg-chip p-1">
+    <div role={tabs ? 'tablist' : 'group'} aria-label={label} className="flex min-w-0 flex-1 gap-1 rounded-full bg-chip p-1 txl:flex-none txl:overflow-x-auto txl:overflow-y-hidden txl:[&>button]:flex-[1_0_auto] txl:[&>button]:px-[12px] [scrollbar-width:none]">
       {items.map(([k, name, sub]) => { const on = k === now; return (
         <button key={k} type="button" role={tabs ? 'tab' : undefined} aria-selected={tabs ? on : undefined} aria-pressed={on} onClick={() => pick(k)}
           className={`flex-1 rounded-full text-[.8125rem] leading-[1.15] font-semibold ${tall ? 'min-h-11' : 'min-h-10'} ${on ? 'bg-surface text-ink shadow-1' : 'text-muted'}`}>
@@ -124,13 +124,13 @@ export default function Share({ req }: { req: ShareReq }) {
           <span className="flex-1"><span className="block text-[.9375rem] font-semibold">Background</span><span className="block text-[.8125rem] text-muted">{name}</span><span className="sr-only">, change background</span></span>
           <span className="mr-1.5 text-muted"><Icon n="next" size={20} /></span>
         </button>
-        {req.b != null && <div className="flex items-center gap-2.5"><Lbl>Verses</Lbl><div className="flex flex-1 items-center gap-2">
+        {req.b != null && <div className="flex items-center gap-2.5 txl:flex-col txl:items-stretch txl:gap-2"><Lbl>Verses</Lbl><div className="flex flex-1 items-center gap-2 txl:flex-wrap">
           <button type="button" className={`${PILL} flex-1 px-2 whitespace-nowrap ${lessNo ? 'opacity-40' : ''}`} aria-label="Remove the last verse" aria-disabled={lessNo} onClick={() => step(-1)}>− Verse</button>
           <span className="min-w-21 text-center text-[.875rem] font-semibold" aria-live="polite">{v2 > v1 ? `${v1}–${v2}` : `Verse ${v1}`}</span>
           <button type="button" className={`${PILL} flex-1 px-2 whitespace-nowrap ${moreNo ? 'opacity-40' : ''}`} aria-label="Add the next verse" aria-disabled={moreNo} onClick={() => step(1)}>+ Verse</button>
         </div></div>}
-        <div className="flex items-center gap-2.5"><Lbl>Shape</Lbl><Seg label="Shape" tall items={[['1:1', 'Square', '1:1'], ['4:5', 'Portrait', '4:5'], ['9:16', 'Story', '9:16']]} now={shape} pick={setShape} /></div>
-        <div className="flex items-center gap-2.5"><Lbl>Text</Lbl><Seg label="Text colour" items={[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]} now={txt} pick={t => keep({ txt: t })} /></div>
+        <div className="flex items-center gap-2.5 txl:flex-col txl:items-stretch txl:gap-2"><Lbl>Shape</Lbl><Seg label="Shape" tall items={[['1:1', 'Square', '1:1'], ['4:5', 'Portrait', '4:5'], ['9:16', 'Story', '9:16']]} now={shape} pick={setShape} /></div>
+        <div className="flex items-center gap-2.5 txl:flex-col txl:items-stretch txl:gap-2"><Lbl>Text</Lbl><Seg label="Text colour" items={[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]} now={txt} pick={t => keep({ txt: t })} /></div>
         <div className="flex min-h-11 items-center"><span className="flex-1 text-[.9375rem]">Verbo mark</span>
           <button type="button" role="switch" aria-checked={mark} aria-label="Verbo mark" onClick={() => keep({ mark: !mark })} className="flex h-11 w-12 items-center justify-end">
             <span className={`relative block h-7 w-[46px] rounded-[14px] border border-line ${mark ? 'bg-primary' : 'bg-chip'}`}><i className={`absolute top-0.5 h-[22px] w-[22px] rounded-[11px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.3)] ${mark ? 'right-[3px]' : 'left-[3px]'}`} /></span>
@@ -175,7 +175,7 @@ export default function Share({ req }: { req: ShareReq }) {
         <p className="-mt-1 text-center text-[max(11px,.78125rem)] text-muted">Drag to move · pinch to zoom</p>
         <section><div className="flex justify-between text-[.875rem]"><span>Darken for readability</span><span className="text-muted">{dim}%</span></div>
           <input className="slide" type="range" min={0} max={80} step={1} value={dim} aria-label="Darken for readability" onChange={e => setDim(Math.max(0, Math.min(80, +e.target.value || 0)))} style={{ ['--p' as string]: Math.round(dim / 80 * 100) + '%' }} /></section>
-        <div className="flex items-center gap-2.5"><Lbl>Text</Lbl><Seg label="Text colour" items={[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]} now={txt} pick={t => keep({ txt: t })} /></div>
+        <div className="flex items-center gap-2.5 txl:flex-col txl:items-stretch txl:gap-2"><Lbl>Text</Lbl><Seg label="Text colour" items={[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]} now={txt} pick={t => keep({ txt: t })} /></div>
         <div className="flex gap-2">
           <button type="button" className={`${PILL} flex-1`} onClick={() => choose(f => photo(f))}>Replace photo</button>
           <button type="button" className="btn flex-1 bg-primary text-on-primary shadow-p" onClick={() => setPage('main')}>Use this</button>

@@ -29,7 +29,7 @@ export function Parallels({ l, b, c }: { l: Event[] | null; b: number; c: number
   return <>
     {l.map((e, i) => <div key={i} className="mb-[10px] flex flex-col gap-[6px] rounded-[16px] bg-surface px-[14px] py-[12px] shadow-1"><p className="text-[.9375rem] font-semibold">{e.n}</p><p className="text-[.8125rem] text-muted">Here: {me} {e.g[me]}</p><div className="flex flex-wrap gap-[8px]">{GOS.filter(g => g !== me && e.s[g]).map(g => <Pill key={g} go={() => below(g, e.s[g])}>{g} {e.g[g]}</Pill>)}</div></div>)}
     {!l.length && <Msg>No parallel accounts in this chapter.</Msg>}
-    {has('charts') && <button type="button" className="btn w-full border border-line bg-surface" onClick={() => { peekClose(); push('library/charts/parallel') }}>Harmony of the Gospels</button>}
+    {has('charts') && <button type="button" className="btn w-full border border-line bg-surface" onClick={() => { peekClose(true); push('library/charts/parallel') }}>Harmony of the Gospels</button>}
     <Small>Tap a reference to read it in the lower pane of Split view. Event data from Theographic (CC BY-SA 4.0).</Small>
   </>
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { holdMenu, useTabs } from './tabs'
+import { useHold } from '../lib/nav'
+import { hideAll, holdMenu, sqMenu, useTabs } from './tabs'
 
 const Switcher = lazy(() => import('./Switcher')), SqMenu = lazy(() => import('./Switcher').then(m => ({ default: m.SqMenu }))), HoldMenu = lazy(() => import('./Switcher').then(m => ({ default: m.HoldMenu })))
 
@@ -36,6 +37,7 @@ function wire(busy: () => boolean) {
 let busyNow = false
 export function TabsLayer() {
   const { open, sq, hold } = useTabs(); busyNow = open || !!hold
+  useHold(hideAll, open); useHold(() => sqMenu(false), sq); useHold(() => holdMenu(null), !!hold) // Back of the phone closes them
   useEffect(() => wire(() => busyNow), [])
   useEffect(() => { if (!hold) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') holdMenu(null) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [hold])
   return <Suspense>{open && <Switcher />}{sq && <SqMenu />}{hold && <HoldMenu />}</Suspense>

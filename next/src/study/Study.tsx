@@ -62,8 +62,8 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const turn = (k: 'v' | 'c') => { setWay(null); const from = k === 'c' ? vt : ct; if (BOTH.includes(from) && study[k].includes(from)) { if (k === 'c') setCt(from); else setVt(from) } setScope(k) }
   const jump = (to: number) => { setWay({ l: one ? `${eng}:${v}` : `All trivia in ${eng}`, v, one, t: want }); setV(to); setVt('trivia'); setScope('v') }
   const back = () => { const x = way!; setWay(null); setV(x.v); if (x.one) setVt(x.t); else { setCt(x.t); setScope('c') } }
-  // Edit Study is a page of the menu. It closes this drawer, so the drawer comes back when it is done
-  const edit = () => { const f = () => setTimeout(() => { if (/^#menu/.test(location.hash)) return; removeEventListener('popstate', f); peek(at) }); menu('study' + (one ? '' : '/c')); addEventListener('popstate', f) }
+  // Edit Study is a page of the menu. It closes this drawer, and Back shows it again (lib/nav.ts)
+  const edit = () => menu('study' + (one ? '' : '/c'))
   const kn = now === 'people' ? 'p' : 'l'
   return (
     <>
