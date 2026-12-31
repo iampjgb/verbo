@@ -23,19 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: who pages chromium, engine: chromium, run: 'python3 -u next/tests/who.py pages' }
-          - { part: who touch chromium, engine: chromium, run: 'python3 -u next/tests/who.py touch' }
-          - { part: who axe chromium, engine: chromium, run: 'python3 -u next/tests/who.py axe' }
-          - { part: who data chromium, engine: chromium, run: 'python3 -u next/tests/who.py data' }
-          - { part: who pages webkit, engine: webkit, run: 'python3 -u next/tests/who.py pages' }
-          - { part: things things chromium, engine: chromium, run: 'python3 -u next/tests/things.py things' }
-          - { part: things media chromium, engine: chromium, run: 'python3 -u next/tests/things.py media' }
-          - { part: things food chromium, engine: chromium, run: 'python3 -u next/tests/things.py food' }
-          - { part: things own chromium, engine: chromium, run: 'python3 -u next/tests/things.py own' }
-          - { part: things axe chromium, engine: chromium, run: 'python3 -u next/tests/things.py axe' }
-          - { part: charts look chromium, engine: chromium, run: 'python3 -u next/tests/charts.py look' }
-          - { part: charts look webkit, engine: webkit, run: 'python3 -u next/tests/charts.py look' }
-          - { part: words look chromium, engine: chromium, run: 'python3 -u next/tests/words.py look' }
+          - { part: note look phone, engine: chromium, run: 'SOFT=1 PICS=1 LOOK=eink python3 -u next/tests/note_look.py' }
+          - { part: tidy2, engine: chromium, run: 'python3 -u next/tests/tidy.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4

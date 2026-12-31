@@ -39,6 +39,8 @@
   button { cursor: pointer; text-align: inherit }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
   html[data-theme=eink] body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: url(/grain.png) 0 0/180px; opacity: .6 }
+  html[data-theme=eink] body:has(.ned-page)::after { opacity: .38 } /* a page to write on is lighter paper, with less grain and darker ink */
+  html[data-theme=eink] .ned-page { --bg: #E7E9E2; --ink: #11120F; --ink2: #22241F; --muted: #454741 }
   html[data-theme=eink] .pic { filter: grayscale(1) contrast(.94) }
 }
 @utility card { background: var(--surface); border-radius: 16px; box-shadow: var(--sh1) }
@@ -82,22 +84,23 @@ dialog.low::backdrop { background: none }
 .slide::-moz-range-thumb { width: 24px; height: 24px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--sh1) }
 
 /* notes: the live app's look for the same HTML */
-.ned { min-height: 40vh; outline: none; font-size: 1rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; font-variant-ligatures: none; caret-color: var(--primary); user-select: text; -webkit-user-select: text }
-.ned :is(p, div:not(.bare, .raw)) { margin: 0 0 8px }
+.ned { position: relative; flex: 1; outline: none; font-size: 1rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; font-variant-ligatures: none; caret-color: var(--primary); user-select: text; -webkit-user-select: text; padding-bottom: 40vh }
+.ned > p:only-child:has(> br:only-child):not([data-hint])::before { content: 'Write your note'; color: var(--muted); position: absolute; pointer-events: none }
+.ned :is(p, div:not(.bare, .raw, .nc-card, .nc-card *)) { margin: 0 0 8px }
 .ned h1 { font: 600 1.375rem/1.3 Literata, Georgia, serif; margin: 14px 0 6px }
 .ned h2 { font-size: 1.0625rem; font-weight: 600; margin: 14px 0 4px; line-height: 1.35 }
-.ned h3 { font-size: 1rem; font-weight: 600; margin: 10px 0 2px; color: var(--ink2) }
-.ned p.sm { color: var(--ink2); font-size: max(13px, .8125rem) }
+.ned h3 { font-size: .9375rem; font-weight: 600; margin: 10px 0 2px; color: var(--ink2) } .ned h3 + :is(p, ul, ol) { margin-top: 2px }
+.ned p.sm { color: var(--ink2); font-size: .8125rem }
 .ned blockquote { margin: 6px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--chip); color: var(--ink2); font-family: Literata, Georgia, serif }
 .ned hr { border: 0; height: 6px; width: 54px; margin: 14px auto; background: radial-gradient(circle, var(--muted) 1.6px, transparent 2px) center/18px 6px repeat-x; opacity: .6 }
-.ned ul, .ned ol { margin: 0 0 8px; padding-left: 24px } .ned ul { list-style: disc } .ned ol { list-style: decimal } .ned li { margin: 2px 0 }
-.ned ul.chk { list-style: none; padding-left: 0 }
-.ned ul.chk > li { position: relative; padding-left: 32px; min-height: 28px }
-.ned ul.chk > li::before { content: ''; position: absolute; left: 2px; top: 3px; width: 20px; height: 20px; border-radius: 6px; border: 1.8px solid var(--muted); cursor: pointer }
+.ned ul, .ned ol { margin: 0 0 8px; padding-left: 24px } .ned ul { list-style: disc } .ned ul ul { list-style: circle } .ned ul ul ul { list-style: square } .ned ol { list-style: decimal } .ned li { margin: 2px 0 }
+.ned ul.chk { list-style: none; padding-left: 4px }
+.ned ul.chk > li { position: relative; padding-left: 32px; min-height: 26px }
+.ned ul.chk > li::before { content: ''; position: absolute; left: 0; top: 3px; width: 18px; height: 18px; border-radius: 6px; border: 1.8px solid var(--muted); cursor: pointer }
 .ned ul.chk > li[data-done="1"] { color: var(--muted); text-decoration: line-through }
 .ned ul.chk > li[data-done="1"]::before { background: var(--primary); border-color: var(--primary) }
-.ned ul.chk > li[data-done="1"]::after { content: ''; position: absolute; left: 9px; top: 7px; width: 6px; height: 10px; border: solid var(--on-primary); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg) }
-.ned mark { color: inherit; border-radius: 3px; background: var(--chip) }
+.ned ul.chk > li[data-done="1"]::after { content: ''; position: absolute; left: 6px; top: 6px; box-sizing: content-box; width: 5px; height: 9px; border: solid var(--on-primary); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg) }
+.ned mark { color: inherit; border-radius: 3px; background: var(--chip); padding: 0 1px }
 .ned mark.h-gold, .hlc-gold { background: var(--hg) } .ned mark.h-green, .hlc-green { background: var(--hn) } .ned mark.h-blue, .hlc-blue { background: var(--hb) } .ned mark.h-pink, .hlc-pink { background: var(--hp) } .ned mark.h-purple, .hlc-purple { background: var(--hu) }
 html { --hg: #FEF4CC; --hn: #D9F0DC; --hb: #DCE8F8; --hp: #F9DDE6; --hu: #E8DFF5 }
 html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a3d; --hu: #44316a }
@@ -105,7 +108,9 @@ html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a
 .ned [data-hint]:has(> br:only-child)::before { content: attr(data-hint); color: var(--muted); font-style: italic; float: left; height: 0; pointer-events: none }
 .ned ul.chk li[data-hint]::before { float: none; height: 20px }
 .ned .ntpl-h, .ned .ntpl-x { display: none }
-.ned .chip { white-space: normal } .ned .chip .blink, .ned .ndt { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 1px 8px; background: var(--chip); font-weight: 600; font-size: .875rem }
+.ned .chip { white-space: normal } .ned .chip .blink { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 1px 8px 1px 6px; background: var(--tint); color: var(--primary); font-weight: 600; font-size: .875rem; line-height: 1.5; vertical-align: 1px; max-width: 100% } .ned .chip .blink .pg { font-weight: 400; color: var(--ink2); white-space: nowrap }
+.ned .ndt { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 500; line-height: 1.25; background: radial-gradient(circle, currentColor 1px, transparent 1.3px) 0 100% / 4px 2px repeat-x; padding-bottom: 2px }
+.ned .ndt::before { content: ''; width: 16px; height: 16px; flex: none; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat }
 .ned .chip svg { width: 16px; height: 16px }
 .ned .raw { white-space: normal } .ned .raw figure { margin: 8px 0 12px; border-radius: 12px; overflow: hidden; background: var(--chip) } .ned .raw :is(img, video) { display: block; width: 100%; max-height: 420px; object-fit: contain } .ned .raw audio { width: 100% } .ned .raw figure svg { display: block; width: 100%; height: auto } .ned .raw .miss { margin: 0; padding: 14px }
 .ned .ProseMirror-selectednode { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px }

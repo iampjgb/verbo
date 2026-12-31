@@ -59,17 +59,6 @@ export function DateSheet({ note, onClose, set }: { note: Note; onClose: () => v
     </Sheet>)
 }
 
-// --- tags: plain words of 30 letters at most, as in the live app
-export function TagSheet({ tags, known, onClose, set }: { tags: string[]; known: string[]; onClose: () => void; set: (t: string[]) => void }) {
-  const [v, setV] = useState(''), add = (x: string) => { const t = x.trim().replace(/\s+/g, ' ').slice(0, 30); setV(''); if (t) set([...tags.filter(y => y.toLowerCase() !== t.toLowerCase()), t]) }, more = known.filter(t => !tags.some(x => x.toLowerCase() === t.toLowerCase()) && t.toLowerCase().includes(v.trim().toLowerCase())).slice(0, 20)
-  return (
-    <Sheet title="Tags" onClose={onClose}>
-      <form className="mb-3 flex gap-2" onSubmit={e => { e.preventDefault(); add(v) }}><input value={v} maxLength={30} onChange={e => setV(e.target.value)} aria-label="New tag" placeholder="New tag" autoComplete="off" autoCapitalize="none" className={field} /><button type="submit" disabled={!v.trim()} className="btn bg-primary text-on-primary disabled:opacity-50">Add</button></form>
-      {tags.length ? <ul aria-label="Tags on this note" className="flex flex-wrap gap-2">{tags.map(t => <li key={t}><button type="button" aria-label={`Remove tag ${t}`} onClick={() => set(tags.filter(x => x !== t))} className="btn bg-chip px-4! [overflow-wrap:anywhere]">{t}<Icon n="close" size={16} w={2.2} /></button></li>)}</ul> : <p className="text-[.9375rem] text-muted">No tags on this note yet.</p>}
-      {!!more.length && <><h3 className="mt-4 mb-2 text-[.875rem] font-medium text-muted">Tags you use</h3><div className="flex flex-wrap gap-2">{more.map(t => <button key={t} type="button" aria-label={`Add tag ${t}`} onClick={() => add(t)} className="btn border border-control bg-surface px-4!">{t}</button>)}</div></>}
-    </Sheet>)
-}
-
 // --- folders
 export function NameSheet({ list, p, of, onClose, done }: { list: Folder[]; p: string | null; of?: Folder; onClose: () => void; done: (n: string) => void }) {
   const [v, setV] = useState(of?.n ?? ''), [err, setErr] = useState('')
