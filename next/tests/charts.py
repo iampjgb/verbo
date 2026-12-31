@@ -11,6 +11,8 @@ NEXT = URL.replace('/v3/', '/next/trial.html'); ONLY = sys.argv[1] if len(sys.ar
 seed = int(os.environ.get('SEED') or random.randrange(10 ** 6)); rnd = random.Random(seed); print('seed', seed)
 J = lambda n: json.loads((R / f'data/{n}.json').read_text()); BK = [x[0] for x in json.loads((R / 'next/src/gen/app.json').read_text())['books']]
 AXE = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
+# every fault is gathered, so one run shows all of them
+BAD = []
 part = lambda k: not ONLY or ONLY == k
 
 def lib():  # the workings on their own, so hundreds of days and searches can be compared
@@ -172,9 +174,10 @@ with sync_playwright() as pw:
                   for (const e of m.querySelectorAll('*')) { const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (!r.width || s.position === 'absolute' && s.clip !== 'auto') continue; const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (own && parseFloat(s.fontSize) < 10.9 && e.tagName !== 'SUP') o.push('small ' + s.fontSize + ' ' + e.textContent.slice(0, 30)); if (own && s.textTransform === 'uppercase') o.push('capitals');
                     const tapOf = e => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after'), on = a.content !== 'none' && a.position === 'absolute'; return [Math.max(r.width, on ? parseFloat(a.width) || 0 : 0), Math.max(r.height, on ? parseFloat(a.height) || 0 : 0)] }; const [w, h] = tapOf(e); if (/^(BUTTON|INPUT|SELECT)$/.test(e.tagName) && !e.matches('.inline') && s.display !== 'inline' && (h < 43.5 || w < (e.closest('.grid-cols-7') ? 40 : 43))) o.push(e.tagName + ' ' + Math.round(w) + 'x' + Math.round(h) + ' ' + (e.getAttribute('aria-label') || e.textContent).slice(0, 30));
                     if (r.right > innerWidth + 1 && !e.closest('.row0')) o.push('out ' + e.tagName + ' ' + e.textContent.slice(0, 30)); } return [...new Set(o)].slice(0, 6) }""")
-                assert not bad, (th, ts, vp, h, tap, bad)
-                g.evaluate(AXE + ';0'); v = g.evaluate("async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map(x => [x.id, x.nodes.slice(0, 2).map(n => n.html.slice(0, 160))])"); assert not v, (th, ts, vp, h, tap, v)
-            c.close(); print('ok look', th, ts, ver, vp)
+                if bad: BAD.append((th, ts, vp, h, tap, bad))
+                g.evaluate(AXE + ';0'); v = g.evaluate("async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map(x => [x.id, x.nodes.slice(0, 2).map(n => n.html.slice(0, 160))])"); BAD.append((th, ts, vp, h, tap, v)) if v else None
+            c.close(); print('look', th, ts, ver, vp)
+        assert not BAD, '\n'.join(str(x)[:900] for x in BAD); print('ok look')
     b.close()
 errs = [e for e in page_errors if not noise(e)]; assert not errs, errs[:3]
 print('all good')

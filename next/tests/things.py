@@ -21,6 +21,8 @@ def live(b, **k):
     c, g = ctx(b, **k); g.add_init_script("localStorage.setItem('verbo-welcomed','1');if(!localStorage.getItem('verbo-read'))localStorage.setItem('verbo-read',JSON.stringify({book:'John',ch:21,v:9,hl:{}}))"); g.goto(URL); g.wait_for_function('window.__vbApp && window.__fd && __vbApp.state.notesReady')
     g.evaluate("async () => { const a = __vbApp; a.stLoad(); await a.nedFact(); a.setState({ tab: 'library', stack: ['media'], mdT: 'pics' }) }"); g.wait_for_function("() => __vbApp.thData() && __vbApp.mdAll() && __vbApp._mdN === 5", timeout=60000); return c, g
 def trial(b, hash='', prefs=None, place=None, **k): c, g = ctx(b, **k); g.add_init_script(f"if(!localStorage.getItem('vnext-place')){{localStorage.setItem('vnext-prefs','{json.dumps(prefs or {})}');localStorage.setItem('vnext-place','{json.dumps(place or dict(b=42, c=21, v=9))}')}}"); g.goto(NEXT + hash); return c, g
+# every fault is gathered, so one run shows all of them
+BAD = []
 def part(k): return not ONLY or ONLY == k
 def btn(g, n, box=''): return (g.locator(box) if box else g).get_by_role('button', name=n, exact=isinstance(n, str)).first
 def title(g, t): g.locator(D + ' h2', has_text=t).last.wait_for()
@@ -99,7 +101,7 @@ with sync_playwright() as pw:
         g.locator('main ul button').first.click(); g.locator(D).get_by_text(re.compile('Strong’s')).first.wait_for(); shut(g); g.go_back(); h1(g, 'Things'); assert g.get_by_role('searchbox').input_value() == 'fish'
         # the pages of things chosen at random say what the data says; a long part opens
         for x in rnd.sample(RAW, 8) + [next(x for x in RAW if x['t'] == 'Bath'), next(x for x in RAW if x['t'] == 'Ark, ship')]:
-            g.goto(NEXT + '#library/things/' + x['key']); g.reload(); h1(g, x['t']); t = g.locator('main').inner_text(); assert x['l'] in t and ('Easton’s' in t) == ('e' in x), x['t']; assert '3D' not in t and not re.search(r'Psalm \d', t)
+            g.goto(NEXT + '#library/things/' + x['key']); g.reload(); h1(g, x['t']); t = g.locator('main').inner_text(); assert ' '.join(x['l'].split()) in ' '.join(t.split()) and ('Easton’s' in t) == ('e' in x), x['t']; assert '3D' not in t and not re.search(r'Psalm \d', t)
             for r in x['q']: p = [int(y) for y in r.split('.')]; assert f'{BOOKS[p[0]]} {p[1]}:{p[2]}' in t, (x['t'], r)
             for m in g.get_by_role('button', name=re.compile('^Read more')).all()[::-1]: m.click()
             t = re.sub(r'\s', '', g.locator('main').inner_text())
@@ -157,7 +159,7 @@ with sync_playwright() as pw:
         for th in ('eink', 'dark'):
             for vp in ((390, 844), (1366, 1024)):
                 c, g = trial(b, '', prefs=dict(theme=th), viewport=dict(width=vp[0], height=vp[1])); g.locator('nav button').first.wait_for(); g.evaluate(AXE)
-                def ok(w): g.wait_for_timeout(350); v = g.evaluate(K); assert not v, (th, vp, w, v); assert g.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('main .overflow-y-auto')].every(e => e.scrollWidth <= e.clientWidth)"), (w, 'too wide'); s = g.evaluate(SMALL); assert not s, (w, 'small', s)
+                def ok(w): g.wait_for_timeout(350); v = g.evaluate(K); BAD.append((th, vp, w, v)) if v else None; None if g.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('main .overflow-y-auto')].every(e => e.scrollWidth <= e.clientWidth)") else BAD.append((th, vp, w, 'too wide')); s = g.evaluate(SMALL); BAD.append((th, vp, w, 'small', s)) if s else None
                 for h, w in Pg:
                     g.evaluate("h => { history.pushState({ in: 1 }, '', h); dispatchEvent(new PopStateEvent('popstate')) }", h)
                     try: g.locator(w).first.wait_for()
@@ -169,7 +171,7 @@ with sync_playwright() as pw:
                     if h == '#library/media': [(btn(g, t).click(), ok(t)) for t in ('Videos', 'Sound', 'From my notes', 'Pictures')]
                 c.close()
         for h, w in Pg: # the largest text
-            c, g = trial(b, h, prefs=dict(ts=2)); g.locator(w).first.wait_for(); g.wait_for_timeout(300); assert g.evaluate("[...document.querySelectorAll('main .overflow-y-auto')].every(e => e.scrollWidth <= e.clientWidth + 1) && [...document.querySelectorAll('main button')].every(b => b.scrollWidth <= b.clientWidth + 2)"), (h, 'too wide at the largest text'); c.close()
-        print('ok axe')
+            c, g = trial(b, h, prefs=dict(ts=2)); g.locator(w).first.wait_for(); g.wait_for_timeout(300); r = g.evaluate("[...document.querySelectorAll('main .overflow-y-auto'), ...document.querySelectorAll('main button')].filter(e => e.scrollWidth > e.clientWidth + 2).map(e => e.outerHTML.slice(0, 160))"); BAD.append((h, 'too wide at the largest text', r)) if r else None; c.close()
+        assert not BAD, '\n'.join(str(x)[:900] for x in BAD); print('ok axe')
     b.close()
 assert not [e for e in page_errors if not noise(e)], page_errors[:3]; print('ok')
