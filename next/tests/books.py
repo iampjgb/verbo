@@ -119,6 +119,7 @@ def trial(b, th='eink', w=390, h=844, **k):
     g.add_init_script("window.__bad = 0; window.alert = () => { window.__bad++ }; if (!localStorage.getItem('vnext-prefs')) localStorage.setItem('vnext-prefs', JSON.stringify({ theme: '%s' }))" % th); g.goto(NEXT + '#library'); g.get_by_role('heading', name='Library', exact=True).wait_for(); return c, g
 READ = """() => new Promise((ok, no) => { const q = indexedDB.open('vnext-books'); q.onerror = no; q.onsuccess = () => { const d = q.result, t = d.transaction(['books', 'text', 'pics', 'files']), g = r => new Promise(k => { r.onsuccess = () => k(r.result); }); Promise.all([g(t.objectStore('books').getAll()), g(t.objectStore('text').getAll()), g(t.objectStore('pics').getAllKeys()), g(t.objectStore('files').getAllKeys())]).then(x => { d.close(); ok(x); }); }; })"""
 def new_file(g): # in the Library it is one of the things of the New button
+    g.wait_for_function("!document.documentElement.dataset.mv && !document.querySelector('dialog.gone')"); g.wait_for_timeout(250) # Back from a book slides the shelf in first
     b = g.get_by_role('button', name='Add a book or file')
     if b.count(): return b.first.click()
     g.get_by_role('button', name='New', exact=True).click(); g.get_by_role('menuitem', name='Add a file').click()
