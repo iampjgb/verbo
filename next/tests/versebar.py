@@ -14,6 +14,7 @@ def quiet(A): A.evaluate("() => { clearTimeout(__vbApp._toastT); __vbApp.setStat
 def box(g, q): return g.evaluate("q => { const l = [...document.querySelectorAll(q)], r = l[l.length - 1].getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(n => Math.round(n * 10) / 10); }", q)
 def same(name, A, B, qa, qb, inset=0):
     """the same box at the same place, and the same picture inside it"""
+    A.evaluate("() => { if (__vbApp.state.toast) __vbApp.setState({ toast: null, toastAct: null }); }"); A.wait_for_timeout(80) # v3's hints come by themselves, over its own menu
     a, b = box(A, qa), box(B, qb); assert all(abs(x - y) <= .6 for x, y in zip(a, b)), (name, 'v3', a, 'trial', b)
     x, y, w, h = a; clip = (int(x + inset), int(y + inset), int(w - 2 * inset), min(int(h - 2 * inset), int(A.viewport_size['height'] - y - inset)))
     d = compare(name, A, B, clip)
