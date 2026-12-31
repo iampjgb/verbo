@@ -9,6 +9,9 @@ import { toast } from '../ui/toast'
 export type Set1 = { id: string; g: string; name: string; mb: number; keep?: boolean; dir?: string; files: string[]; plus?: string[]; n: number }
 const open = (f: string) => { const m = /^(.*)\{(.+)\}(.*)$/.exec(f); return m ? m[2].split(',').flatMap(r => { const [a, b = a] = r.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => m[1] + (a + i) + m[3]) }) : [f] }
 export const SETS: Set1[] = (raw as Set1[]).map(x => ({ ...x, files: x.files.flatMap(open) }))
+// books of the Library that are saved with the rest and not listed on their own (OFFX in the live app): the two research editions read one shared file
+export const MORE_SETS: Set1[] = [{ id: 'eph', g: '', name: 'Ephesians exegesis', mb: 0, files: ['embed.json'], n: 1 }, { id: 'deut', g: '', name: 'Deuteronomy research draft', mb: 0, files: ['embed.json'], n: 1 }]
+const ANY = [...SETS, ...MORE_SETS]
 export type Classic = { id: string; file: string; title: string; dl?: boolean; mb?: number }
 export const CLASSICS = gen.pre as Classic[]
 type Miss = Record<string, number>
@@ -51,7 +54,7 @@ export async function scan() {
   const slow = setTimeout(() => { if (!s.have) put({ have: {} }) }, 10000)
   try {
     const c = await caches.open(CACHE), got = new Set((await c.keys()).map(r => r.url.split('?')[0]))
-    put({ have: Object.fromEntries(SETS.map(o => [o.id, o.files.filter(f => got.has(key(f))).length])), cls: CLASSICS.filter(b => got.has(key('books/' + b.file))).map(b => b.id) })
+    put({ have: Object.fromEntries(ANY.map(o => [o.id, o.files.filter(f => got.has(key(f))).length])), cls: CLASSICS.filter(b => got.has(key('books/' + b.file))).map(b => b.id) })
   } catch { if (!s.have) put({ have: {} }) } finally { clearTimeout(slow) }
   try { put({ use: (await navigator.storage.estimate()).usage ?? 0 }) } catch { /* not known here */ }
 }
@@ -69,10 +72,10 @@ export async function saveClassic(id: string, quiet = false): Promise<boolean> {
   return ok
 }
 export async function saveSets(ids: string[], no: string[] = []) {
-  if (s.get) return toast(`Still saving ${SETS.find(o => o.id === s.get!.ids[0])?.name ?? 'something else'}. Try again when it’s done.`)
+  if (s.get) return toast(`Still saving ${ANY.find(o => o.id === s.get!.ids[0])?.name ?? 'something else'}. Try again when it’s done.`)
   if (!('caches' in window)) return toast('This browser can’t keep files for offline')
   let c: Cache; try { c = await caches.open(CACHE) } catch { return toast('Could not open the offline copy') }
-  const sets = SETS.filter(o => ids.includes(o.id)), todo: string[] = []; for (const o of sets) for (const f of [...o.files, ...(o.plus ?? [])]) if (!(await c.match(key(f)))) todo.push(f)
+  const sets = ANY.filter(o => ids.includes(o.id)), todo: string[] = []; for (const o of sets) for (const f of [...o.files, ...(o.plus ?? [])]) if (!(await c.match(key(f)))) todo.push(f)
   const n = todo.length; let done = 0, bad = 0, i = 0, room = true; put({ get: { ids, done: 0, total: n } }); void askKeep(true)
   const lane = async () => { while (i < n) { const f = todo[i++]; if (!room || !navigator.onLine) { bad++; done++; continue }
     try { const r = await fetch(V3 + 'data/' + f, { cache: 'no-cache' }); if (r.ok && !r.redirected) await c.put(key(f), r); else bad++ } catch (e) { bad++; if (full(e)) room = false }
