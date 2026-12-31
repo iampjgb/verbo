@@ -2,6 +2,14 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-18-notes-over",
+   "date": "2026-12-31",
+   "title": "Bringing your notes over is safer",
+   "items": [
+    "A photo or video that is gone from your phone no longer stops your notes from coming over. Verbo tells you how many stayed behind"
+   ]
+  },
+  {
    "v": "trial-17-home-library",
    "date": "2026-12-31",
    "title": "Home, Library and Go to passage as in Verbo",
