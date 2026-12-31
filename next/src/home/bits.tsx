@@ -18,11 +18,13 @@ export const Ic = ({ n, size = 18, w = 1.8, className = '' }: { n: Ico; size?: n
 export const Square = ({ n, tone, small, dot }: { n?: Ico; tone: Tone; small?: boolean; dot?: string }) => <span aria-hidden="true" className={`flex flex-none items-center justify-center rounded-[10px] bg-[color-mix(in_srgb,currentColor_14%,transparent)] ${small ? 'h-[34px] w-[34px]' : 'h-[36px] w-[36px]'} ${TONE[tone]}`}>{dot ? <i className="h-[12px] w-[12px] rounded-full" style={{ background: dot }} /> : n && <Ic n={n} />}</span>
 export const Title = ({ children, more }: { children: ReactNode; more?: ReactNode }) => <div className="flex items-baseline justify-between gap-[8px]"><h2 className="font-serif text-[1rem] leading-[normal] font-semibold">{children}</h2>{more}</div>
 // a row of Today and of Getting started. due: something is still to be done today
-export const Row = ({ n, tone, title, text, due, bar, onClick }: { n: Ico; tone: Tone; title: string; text: string; due?: boolean; bar?: number; onClick: () => void }) => (
+// act: what a tap does, said only to a screen reader (the live app's .vhid)
+export const Row = ({ n, tone, title, text, due, bar, act, onClick }: { n: Ico; tone: Tone; title: string; text: string; due?: boolean; bar?: number; act?: string; onClick: () => void }) => (
   <button type="button" onClick={onClick} className="flex min-h-[64px] w-full items-center gap-[12px] px-[14px] py-[10px] leading-[normal] active:opacity-70">
     <Square n={n} tone={tone} />
     <span className="min-w-0 flex-1"><span className="block text-[.875rem] font-semibold">{title}</span><span className={`mt-[1px] block text-[max(11px,.75rem)] ${due ? 'font-semibold text-ink2' : 'text-muted'}`}>{due && <i aria-hidden="true" className="mr-[6px] inline-block h-[7px] w-[7px] rounded-full bg-primary align-[1px]" />}{text}</span>
       {bar !== undefined && <span className="mt-[6px] block h-[6px] max-w-[190px] overflow-hidden rounded-[3px] bg-chip"><i className="block h-[6px] rounded-[3px] bg-ok" style={{ width: `${bar}%` }} /></span>}</span>
+    {act && <span className="sr-only">{act}</span>}
     <Ic n="next" w={2} className="text-muted" />
   </button>
 )

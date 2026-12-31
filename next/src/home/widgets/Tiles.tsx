@@ -9,6 +9,11 @@ import { iso, personOfDay, planKey, planNow, wordOfDay } from '../../lib/today'
 import { dueToday, useVerses } from '../../mem/core'
 import { useNotes } from '../../notes/db'
 import { Icon } from '../../ui/Icon'
+import { readRef } from '../../lib/bible'
+import { useEnts } from '../../study/data'
+import { familyOf } from '../../study/family'
+import { useFile } from '../../lib/files'
+import G from '../../who/gen.json'
 import { clean, def, FIRST, openW, useOpenW, votdAt, type Kind } from './defs'
 import { useHome } from '../layout'
 import { Wic, WIcon, type WIconName } from './icons'
@@ -25,8 +30,8 @@ export function Explore({ go }: { go: Go }) {
   if (all.length && !L.length) return null
   return (
     <section className="flex flex-col gap-2" aria-label="Explore">
-      <div className="-mb-1 flex items-center justify-between"><h2 className="font-serif text-[1rem] font-semibold">Explore</h2><button type="button" className="min-h-11 px-1.5 text-[.8125rem] font-semibold text-primary" onClick={() => setOpen('edit')}>Edit</button></div>
-      <div className="flex flex-col gap-2.5">{L.map(w => <Tile key={w.id} w={w} go={go} />)}</div>
+      <div className="mt-[8px] -mb-[4px] flex items-center justify-between leading-[normal]"><h2 className="font-serif text-[1rem] font-semibold text-ink">Explore</h2><button type="button" className="min-h-[44px] min-w-[44px] px-[6px] text-[.8125rem] font-semibold text-primary" onClick={() => setOpen('edit')}>Edit</button></div>
+      <div className="mt-[14px] grid grid-cols-[minmax(0,1fr)] gap-[10px]">{L.map(w => <Tile key={w.id} w={w} go={go} />)}</div>
       {!L.length && <button type="button" className="flex min-h-14 w-full items-center justify-center gap-2 rounded-[18px] bg-tint text-[1rem] font-semibold text-primary" onClick={() => setOpen('add')}><Icon n="plus" size={20} />Add a widget</button>}
     </section>
   )
@@ -97,32 +102,57 @@ function Note() {
     : <Row id="note" t="No notes yet" d="Open notes" open={() => push('journal')} />
 }
 
-// Person of the day and Word of the day: the bigger cards, with a picture at the side
-const HILLS = <><circle cx="20" cy="42" r="10" fill="#fff" opacity=".55" /></>
+// Person of the day and Word of the day: the bigger cards (.hqft in the live app). The whole card opens the person or the word;
+// the person's card also has Family, Life and the verses, and pictures from the person's story under it
+type Story = { img: string; kind: string; title: string; ref: string }
 function Person() {
-  const p = personOfDay()
-  return <Feature id="person" kind="Person of the day" title={p.name} text={p.who} foot={`${p.count} verses`} onClick={() => peek({ kind: 'person', id: p.id })} sky="linear-gradient(160deg,#4f7fae,#b9d0dd)" hills={['#6f9677', '#33573f']}
-    mark={p.face ? <img src={V3 + p.face} alt="" className="h-19 w-19 rounded-full object-cover shadow-[0_0_0_3px_var(--surface)]" /> : <b className="flex h-19 w-19 items-center justify-center rounded-full bg-surface font-serif text-[1.75rem]">{p.name[0]}</b>} />
+  const p = personOfDay(), n = +p.id.slice(2), { E } = useEnts(), pr = E?.prof.p[n], fam = pr ? familyOf(E!.prof.p, n).n : 0, J = useFile<{ s: Record<string, [string, string, string, number, number, string?]> }>('scene/scenes5.json')
+  const to = (t: string) => () => push(`library/people/${p.id}/${t}`)
+  const links: [string, () => void][] = pr ? [...(fam ? [['Family', to('family')] as [string, () => void]] : []), ...((pr.e ?? []).length ? [['Life', to('life')] as [string, () => void]] : []), ...(p.count ? [[`${p.count.toLocaleString('en-US')} ${p.count === 1 ? 'verse' : 'verses'}`, to('verses')] as [string, () => void]] : [])] : []
+  const raw = (G.STORIES as unknown as Record<string, [string, string, string, string][]>)[n] ?? [], st: Story[] = raw.map(([f, kind, title, ref]) => ({ img: `${V3}data/${f[0] === '@' ? `scene/${f.slice(1)}.webp` : `story/${f}.jpg`}`, kind, title, ref }))
+  const by = raw.map(([f]) => { const a = f[0] === '@' ? J?.s[f.slice(1)] : null; return a ? a[5] === 'ai' ? 'Open Bible Images, made with AI' : a[0] : 'Jim Padgett / Sweet Publishing' }).filter((b, i, l) => l.indexOf(b) === i).join('; ') + (raw.some(x => x[0][0] !== '@') ? ', CC BY-SA 3.0' : '')
+  const name = p.name.replace(/\s*\(.*\)\s*$/, '')
+  return (
+    <Feature id="person" kind="Person of the day" title={p.name} text={p.who} meta={`${(p.count || 0).toLocaleString('en-US')} verses`} links={links} aria={`Person of the day, ${p.name}, Read more`} open={() => peek({ kind: 'person', id: p.id })} art="linear-gradient(160deg,#4f7fae,#b9d0dd)" hills={['#6f9677', '#33573f']}
+      mark={p.face ? <img src={V3 + p.face} alt="" className="absolute top-1/2 left-1/2 h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover shadow-[0_0_0_3px_var(--surface)]" /> : <Ini>{p.name[0]}</Ini>}>
+      {st.length > 0 && <div>
+        <h3 className="mx-[2px] mt-[14px] mb-[8px] text-[.875rem] font-semibold">From {name}’s story</h3>
+        <div className="flex gap-[10px] overflow-x-auto overflow-y-hidden pt-[2px] pb-[6px] [scrollbar-width:none]">{st.map(t => (
+          <button key={t.img} type="button" onClick={() => { const r = readRef(t.ref); if (r) peek(r.v ? { kind: 'verse', b: r.b, c: r.c, v: r.v } : { kind: 'study', b: r.b, c: r.c }) }} className="card flex flex-[0_0_148px] flex-col items-stretch overflow-hidden text-left active:opacity-70">
+            <img src={t.img} alt="" loading="lazy" className="pic h-[86px] w-full object-cover" />
+            <span className="flex flex-col gap-[2px] px-[10px] pt-[8px] pb-[10px] leading-[normal]"><small className="text-[max(11px,.6875rem)] font-semibold text-primary">{t.kind}</small><b className="text-[.84375rem] leading-[1.25] font-semibold">{t.title}</b><i className="text-[max(11px,.71875rem)] text-muted not-italic">{t.ref}</i></span>
+          </button>))}</div>
+        <p className="mx-[2px] mt-[4px] text-[max(11px,.6875rem)] text-muted">Pictures: {by}</p>
+      </div>}
+    </Feature>
+  )
 }
+const Ini = ({ children, wordy, lang }: { children: ReactNode; wordy?: boolean; lang?: string }) => <span lang={lang} className={`absolute top-1/2 left-1/2 box-border flex h-[58px] min-w-[58px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[29px] bg-[#fffdf8] font-serif font-bold text-[#2b2a33] shadow-[0_4px_12px_rgba(0,0,0,.2)] ${wordy ? 'px-[6px] text-[1.0625rem]' : 'text-[calc(28px*var(--tb))]'}`}>{children}</span>
 function Word() {
   const w = wordOfDay()
-  return <Feature id="word" kind="Word of the day" title={`${w.say} · ${w.means}`} text={w.text} foot={w.lang} onClick={() => peek({ kind: 'word', id: w.id })} sky="linear-gradient(160deg,#6d4f8f,#e3c9d6)" hills={['#a9788f', '#5d3550']}
-    mark={<b lang={w.lang === 'Hebrew' ? 'he' : 'el'} className="flex h-14.5 min-w-14.5 items-center justify-center rounded-full bg-paper px-1.5 font-serif text-[1.0625rem] text-paper-ink shadow-2">{w.word}</b>} />
+  return <Feature id="word" kind="Word of the day" title={`${w.say} · ${w.means}`} text={w.text} meta={w.lang} aria={`Word of the day, ${w.say} · ${w.means}, Word study`} open={() => peek({ kind: 'word', id: w.id })} art="linear-gradient(160deg,#6d4f8f,#e3c9d6)" hills={['#a9788f', '#5d3550']}
+    mark={<Ini wordy lang={w.lang === 'Hebrew' ? 'he' : 'el'}>{w.word}</Ini>} />
 }
-function Feature({ id, kind, title, text, foot, mark, sky, hills, onClick }: { id: string; kind: string; title: string; text: string; foot: string; mark: ReactNode; sky: string; hills: [string, string] | string[]; onClick: () => void }) {
+
+function Feature({ id, kind, title, text, meta, links = [], aria, open, art, hills, mark, children }: { id: string; kind: string; title: string; text: string; meta: string; links?: [string, () => void][]; aria: string; open: () => void; art: string; hills: [string, string]; mark: ReactNode; children?: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="card flex w-full overflow-hidden" data-widget={id}>
-      <span aria-hidden="true" className="pic relative flex min-h-41 w-24 flex-none items-center justify-center self-stretch" style={{ background: sky }}>
-        <svg viewBox="0 0 104 180" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">{HILLS}<path fill={hills[0]} d="M0 130Q30 100 62 128T104 112V180H0Z" /><path fill={hills[1]} d="M0 152Q40 128 70 152T104 148V180H0Z" /></svg>
-        <span className="relative">{mark}</span>
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-[3px] px-3.5 pt-3 pb-2">
-        <span className="text-[.8125rem] font-semibold text-primary">{kind}</span>
-        <span className="flex items-center gap-2 font-serif text-[1.125rem] leading-tight font-bold"><span className="min-w-0 flex-1">{title}</span><Icon n="next" size={18} w={2} /></span>
-        <span className="line-clamp-3 text-[.8125rem] leading-[1.45] text-ink2">{text}</span>
-        <span className="mt-auto flex min-h-9 items-center text-[.8125rem] font-semibold text-primary">{foot}</span>
-      </span>
-    </button>
+    <div className="flex min-w-0 flex-col gap-[8px] leading-[normal]" data-widget={id}>
+      <div className="card relative flex w-full overflow-hidden rounded-[18px] text-left text-ink">
+        <button type="button" aria-label={aria} onClick={open} className="absolute inset-0 z-1 cursor-pointer rounded-[18px] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent" />
+        <span aria-hidden="true" className="pic relative min-h-[164px] w-[96px] flex-none self-stretch" style={{ background: art }}>
+          <svg viewBox="0 0 104 180" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full fill-white"><circle cx="20" cy="42" r="10" opacity=".55" /><path fill={hills[0]} d="M0 130 Q30 100 62 128 T104 112 V180 H0Z" /><path fill={hills[1]} d="M0 152 Q40 128 70 152 T104 148 V180 H0Z" /></svg>
+          {mark}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-[3px] px-[14px] pt-[12px] pb-[8px]">
+          <span className="text-[.8125rem] font-semibold text-primary">{kind}</span>
+          <span className="flex items-center gap-[8px] font-serif text-[1.125rem] leading-[1.25] font-bold [overflow-wrap:anywhere]"><span className="min-w-0 flex-1">{title}</span><span className="flex text-muted"><Icon n="next" size={18} w={2} /></span></span>
+          <span className="line-clamp-3 text-[.8125rem] leading-[1.45] text-ink2">{text}</span>
+          {links.length ? <span className="pointer-events-none relative z-2 mt-auto flex flex-wrap gap-[6px] pt-[2px]">{links.map(([t, g]) => <button key={t} type="button" onClick={g} className="pointer-events-auto relative isolate min-h-[44px] min-w-[44px] px-[12px] text-[.8125rem] font-semibold text-ink before:absolute before:inset-x-0 before:inset-y-[5px] before:-z-1 before:rounded-full before:bg-chip before:content-[''] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-accent">{t}</button>)}</span>
+            : <span className="mt-auto flex min-h-[36px] items-center justify-between gap-[8px] text-[.8125rem] font-semibold text-primary"><span>{meta}</span></span>}
+        </span>
+      </div>
+      {children}
+    </div>
   )
 }
 
