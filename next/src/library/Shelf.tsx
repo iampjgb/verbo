@@ -22,7 +22,7 @@ import { Tiles, isTile, tilesFor } from './Tiles'
 import { TabsSq } from '../tabs/Square'
 
 type Lib = { id: string; title: string; type: string; sub: string; desc: string; cv?: string; kw?: string; init?: string; own?: Book }
-const PAGE: Record<string, string> = { strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm' }
+const PAGE: Record<string, string> = { eph: 'library/rs/eph', deut: 'library/rs/deut', strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm' }
 const COMM = new Set(gen.comms.map(c => c.id)), BIBLE = new Set(VERSIONS.map(v => v[0].toLowerCase()))
 const ALL: Lib[] = [...(gen.lib as Lib[]).filter(l => BIBLE.has(l.id) || COMM.has(l.id) || PAGE[l.id]), ...PRE.map(p => ({ id: p.id, title: p.title, type: 'Classics', init: p.title.slice(0, 2), sub: p.author, desc: p.desc, kw: p.author }))]
 type Tool = [name: string, about: string, icon: string, path: string, words: string]
@@ -35,7 +35,7 @@ const TOOLS: Tool[] = [
 ]
 // what the real Verbo has and the trial doesn't, so nobody looks for it in vain
 const NOT = [...(gen.lib as Lib[]).filter(l => !ALL.some(x => x.id === l.id)).map(l => l.title)]
-const KINDS = ['Bibles', 'Commentaries', 'Dictionaries', 'Classics', 'Books', 'Documents'] as const, HEAD: Record<string, string> = { Books: 'Your books', Documents: 'Your documents' }
+const KINDS = ['Bibles', 'Commentaries', 'Dictionaries', 'Classics', 'Research', 'Books', 'Documents'] as const, HEAD: Record<string, string> = { Books: 'Your books', Documents: 'Your documents' }
 type Filter = 'All' | 'My study' | 'Tools' | typeof KINDS[number] | 'Saved'
 const FILTERS: Filter[] = ['All', 'My study', 'Tools', ...KINDS, 'Saved']
 const Cov = ({ l, t, short }: { l: Lib; t?: string; short?: string }) => l.own ? <OwnCover b={l.own} /> : <Cover id={l.id} title={t ?? l.title} short={short} />
