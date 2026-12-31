@@ -114,13 +114,13 @@ with sync_playwright() as pw:
     k = g.get_by_role('group', name='Kind'); k.wait_for(); assert k.get_by_role('button', name='Pencil').get_attribute('aria-pressed') == 'true'
     sw = g.get_by_role('switch', name='Press harder for a thicker line'); assert sw.get_attribute('aria-checked') == 'true'; sw.click(); assert sw.get_attribute('aria-checked') == 'false' and g.evaluate(MB)['even'] == 1
     k.get_by_role('button', name='Highlighter').click(); m = g.evaluate(MB); assert m['pens'][3]['k'] == 'hl' and m['pens'][3]['w'] == 14 and m['tool'] == 'hl', m['pens']
-    k.get_by_role('button', name='Pen').click(); m = g.evaluate(MB); assert m['pens'][3]['k'] == 'pen' and m['tool'] == 'pen', m['pens']
+    k.get_by_role('button', name='Pen', exact=True).click(); m = g.evaluate(MB); assert m['pens'][3]['k'] == 'pen' and m['tool'] == 'pen', m['pens']
     tool(g, 'Pen'); assert g.get_by_role('group', name='Kind').count() == 0 # another pen: the panel closes
     # all colors: a new one takes a place among the six, and the pen in hand writes with it
     row = g.get_by_role('group', name='Color and thickness'); cur = row.get_by_role('button', name=re.compile(', in use. More colors$')); cur.first.click()
     al = g.get_by_role('group', name='All colors'); al.wait_for(); al.get_by_role('button').nth(20).click(); m = g.evaluate(MB); c0 = m['col']['pen']
     assert re.match('^#[0-9a-f]{6}$', c0) and c0 in m['six']['pen'] and m['pens'][m['pn']]['c'] == c0, m
-    g.get_by_role('button', name='Done').click(); drag(g, X + W * .2, Y + 260, X + W * .5, Y + 262); assert saved(g, K)['ink'][0][-1]['c'] == c0
+    g.get_by_role('button', name='Done', exact=True).click(); drag(g, X + W * .2, Y + 260, X + W * .5, Y + 262); assert saved(g, K)['ink'][0][-1]['c'] == c0
     # the dots move the bar to the next edge, and it stays there
     T = g.get_by_role('toolbar', name='Writing tools'); assert T.get_attribute('aria-orientation') == 'horizontal'
     T.get_by_role('button', name='Move the tools').click(); assert T.get_attribute('aria-orientation') == 'vertical' and g.evaluate(MB)['dk'] == 'l'
