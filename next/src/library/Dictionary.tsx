@@ -166,7 +166,7 @@ export function Article({ kind, i, back }: { kind: Kind; i: number; back: () => 
         {a.say && <p className="mb-[10px] text-[.8125rem] leading-[1.45] text-muted">Say it: {a.say}</p>}
         {a.m && <p className="mb-3 text-[.9375rem] text-ink2">Meaning: {a.m}</p>}
         <Rich ps={a.ps} article={link} />
-        {a.sec.map((x, q) => <div key={q} className="border-t border-line">
+        {a.sec.map((x, q) => <div key={q} className="mt-[2px]">
           <button type="button" aria-expanded={!!op[q]} onClick={() => setOp(o => ({ ...o, [q]: !o[q] }))} className="flex min-h-[52px] w-full items-center gap-[12px] py-[8px] text-left text-[.9375rem] leading-[1.35] font-semibold"><span className="min-w-0 flex-1">{x.t}{x.b && <small className="mt-[2px] block text-[.8125rem] leading-[1.45] font-normal text-muted">{x.b}</small>}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`flex-none text-muted transition-transform duration-150 ${op[q] ? '-rotate-90' : 'rotate-90'}`}><path d="m9 6 6 6-6 6" /></svg></button>
           {op[q] && <div className="pt-[2px] pb-[18px]"><Rich ps={x.ps} article={link} /></div>}</div>)}
         {kind === 'ea' && <button type="button" className="btn mt-2 bg-chip" onClick={() => peek({ kind: i >= PLACES ? 'place' : 'person', id: easId(i) })}>About this {i >= PLACES ? 'place' : 'person'}</button>}
