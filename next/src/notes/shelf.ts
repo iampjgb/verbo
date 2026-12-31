@@ -12,6 +12,7 @@ const PRE = ALL as (Pre & { dl?: boolean })[] // dl: only on the phone once the 
 export type Tome = { id: string; title: string; author: string; own?: Book; secs: { t: string; html: () => string | null }[]; to: (sec: number) => string }
 const got = new Map<string, Tome | null>(), busy = new Map<string, Promise<void>>(), subs = new Set<() => void>()
 let n = 0
+;(window as unknown as { __shelfGot: unknown }).__shelfGot = got // diagnosis only, never merged
 const tell = () => { n++; subs.forEach(f => f()) }
 export function openBook(id: string): Promise<void> {
   if (got.has(id)) return Promise.resolve()
