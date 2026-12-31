@@ -91,9 +91,9 @@ with sync_playwright() as pw:
         h.get_by_role('button', name='All', exact=True).click(); h.get_by_label('Find a word, meaning or number').fill(q); h.wait_for_timeout(1500); z = h.evaluate("() => [...document.querySelectorAll('main section')].map(s => [s.querySelector('h2').textContent, [...s.querySelectorAll('li button')].slice(0, 10).map(b => b.textContent)])")
         assert [[flat(x[0]), [flat(y) for y in x[1]]] for x in a] == [[flat(x[0]), [flat(y) for y in x[1]]] for x in z], (q, a, z)
     print('ok words')
-    at(h, 'library/topics'); h.get_by_role('slider').wait_for()
+    at(h, 'library/topics')
     for kd, nm in (('p', 'People'), ('l', 'Places')):
-        a = g.evaluate("async k => { const A = __vbApp, T = await window.__lib.dataGet('data/topics/index.json'); await window.__lib.get(() => A.tpNK()); return T.map((t, i) => [t[0], t[1], A.tpKind(i)]).filter(x => x[1] && x[2] === k && x[0][0] === 'J').map(x => x[0]); }", kd)
+        a = g.evaluate("async k => { const A = __vbApp, T = await window.__lib.dataGet('data/topics/index.json'); await window.__lib.get(() => A.tpNK()); return T.map((t, i) => [t[0], t[1], A.tpKind(i)]).filter(x => x[2] === k && x[0][0] === 'J').map(x => x[0]); }", kd)
         h.get_by_role('button', name=nm, exact=True).click(); sl = h.get_by_role('slider'); sl.wait_for(); sl.focus()
         while sl.get_attribute('aria-valuetext') != 'J': h.keyboard.press('ArrowDown')
         for _ in range(8): h.evaluate("() => { const e = document.querySelector('main .overflow-y-auto'); e.scrollTop = e.scrollHeight; }"); h.wait_for_timeout(120)

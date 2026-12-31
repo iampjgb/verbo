@@ -18,7 +18,7 @@ export default function ThingDrawer({ id }: { id: string }) {
     <>
       <Head title={x.t} sub={`${x.c} · ${x.n.toLocaleString('en-US')} ${x.n === 1 ? 'verse' : 'verses'}`} />
       <Body>
-        {p && <figure className="mt-[2px] mb-[12px]"><Img src={`${V3}data/things/${p[0]}.webp`} alt={p[1] || x.t} className="block max-h-[200px] w-full rounded-[16px] bg-[#fff] object-contain" /><figcaption className="mt-[6px] text-[max(11px,.71875rem)] leading-[1.4] text-muted">{p[1] ? p[1] + ' · ' : ''}{p[2]} · resized</figcaption></figure>}
+        {p && <figure className="mt-[2px] mb-[12px]"><Img src={`${V3}data/things/${p[0]}.webp`} alt={p[1] || x.t} className="block max-h-[200px] w-full rounded-[16px] bg-white object-contain" /><figcaption className="mt-[6px] text-[max(11px,.71875rem)] leading-[1.4] text-muted">{p[1] ? p[1] + ' · ' : ''}{p[2]} · resized</figcaption></figure>}
         {x.t === 'Ark, ship' && <ArkRow any />}
         <p className="text-[1.0625rem] leading-[1.5]">{x.l || (first.length > 320 ? first.slice(0, 320).replace(/\s+\S*$/, '') + '…' : first)}</p>
         {here.length > 0 && <><Lbl className="mt-[16px] mb-[2px]">{at.v ? 'Also in' : 'In'} {bookName(at.b, ver)} {at.c}</Lbl>{here.map(r => <VerseLine key={r.join()} r={r} />)}</>}
