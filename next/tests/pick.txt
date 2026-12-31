@@ -1,0 +1,2 @@
+webkit|python3 -u next/tests/diag_menu.py
+webkit|ONLY=functions python3 -u next/tests/reader_compare.py
