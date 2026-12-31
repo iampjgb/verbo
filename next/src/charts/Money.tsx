@@ -70,7 +70,7 @@ export function TermPage({ id, back }: { id: string; back: () => void }) {
 }
 function Found({ v, first }: { v: Term['verses'][number]; first: boolean }) {
   const [all, setAll] = useState(false), f = textFile('BSB', v.b), A = useData<Text>(f)?.[v.c], X = seeAlso(useData<Record<string, number[][]>>(xrefFile(v.b)), `${v.c}:${v.v}`)
-  const chip = 'min-h-[44px] py-[5px] active:opacity-70', in_ = 'flex min-h-[32px] items-center rounded-[16px] bg-chip px-[11px] text-[.8125rem] font-semibold text-ref'
+  const chip = 'relative min-h-[44px] py-[5px] after:absolute after:inset-y-0 after:-inset-x-[3px] after:content-[\'\'] active:opacity-70', in_ = 'flex min-h-[32px] items-center rounded-[16px] bg-chip px-[11px] text-[.8125rem] font-semibold text-ref'
   return (
     <li className={`px-[14px] pb-[12px] ${first ? 'pt-[10px]' : 'pt-[11px] line-t'}`}>
       <button type="button" className="relative min-h-[34px] text-[.90625rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-['']" onClick={() => see(v)}>{v.ref}</button>
