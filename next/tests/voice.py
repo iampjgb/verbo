@@ -30,8 +30,7 @@ with sync_playwright() as pw:
     TILES = "() => { const d = [...document.querySelectorAll('[role=dialog][aria-label=\"Add to note\"], dialog[aria-label=\"Add to note\"]')].pop(), top = d.getBoundingClientRect().top; return [...d.querySelectorAll('button')].filter(b => b.innerText.trim().length > 3 && b.innerText.trim() !== 'Keep them safe').map(b => { const r = b.getBoundingClientRect(), s = b.querySelector('svg').getBoundingClientRect(); return [b.innerText.trim(), Math.round(r.x), Math.round(r.width), Math.round(r.height), Math.round(s.x), Math.round(s.width), getComputedStyle(b).backgroundColor, getComputedStyle(b).fontSize] }) }"
     out = []
     for q in (g, h): q.bring_to_front(); opened(q); out.append(q.evaluate(TILES))
-    live = [x for x in out[0] if x[0] != 'Emoji'] # the emoji picker isn't in the trial yet
-    assert live == out[1], (live, out[1]); print('ok', len(live), 'tiles, the same as in the live app')
+    assert out[0] == out[1], out; print('ok', len(out[0]), 'tiles, the same as in the live app')
     # ---------- the recorder
     def begun(q):
         try: q.get_by_role('timer').wait_for()

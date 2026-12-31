@@ -34,7 +34,9 @@ import './notes.css'
 import { Chip, DateSheet, dateFor, dayOf, MoveSheet, shortDate, TemplateSheet, withTpl } from './parts'
 import { doc } from './plain'
 import { target, VMAP } from './refs'
-import { all, esc, has, strip, unwritten } from './tpl'
+import type { Span } from '../mem/core'
+import { all, esc, has, partsOf, starts, strip, unwritten } from './tpl'
+import { make as makeTpl } from './tpledit'
 import { TabsSq } from '../tabs/Square'
 import { flip, type Leaf } from './book/flip'
 import { at as bookAt, can as bookCan, geo, left as rowsLeft, vars } from './book/geo'
@@ -45,6 +47,7 @@ import { hasInk, WordsSheet, type Piece } from './Words'
 
 type Ed = ReturnType<typeof start>
 const Drawing = lazy(() => import('../ink/Drawing'))
+const VerseSheet = lazy(() => import('./Verse').then(m => ({ default: m.VerseSheet })))
 const LinkSheet = lazy(() => import('./Link').then(m => ({ default: m.LinkSheet })))
 inkStyles() // the colors of handwriting and drawings, in every look
 const newId = () => 'nf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, '0')
@@ -78,8 +81,8 @@ async function ready(f: File): Promise<File> {
 const DateBtn = ({ day, near, dev, go }: { day: number; near: string; dev?: boolean; go: () => void }) => <button type="button" onClick={go} aria-label={`Note date, ${shortDate(day)}${near ? ', ' + near.toLowerCase() : ''}. Change date`} className={cx('relative inline-flex max-w-full items-center gap-[8px] self-start rounded-full border border-line bg-surface px-[12px] font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary', dev ? "min-h-[40px] text-[.8125rem] after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-['']" : '-mt-[6px] min-h-[44px] text-[.875rem]')}><Gl n="cal" size={20} className="text-primary" /><span className="truncate">{shortDate(day)}</span>{near && <span className="text-[.875rem] font-medium text-muted">{near}</span>}<Gl n="down" size={16} className="text-muted" /></button>
 export default function NotePage({ note, close, open }: { note: Note; close: () => void; open: (id: string, n?: Note) => void }) {
   const [n0] = useState(note), cur = useRef(note), was = useRef(note.updatedAt), title = useRef(note.autoTitle ? '' : note.title), ed = useRef<Ed | null>(null), box = useRef<HTMLDivElement>(null)
-  const [st, setSt] = useState<Now | null>(null), [status, setStatus] = useState(''), [panel, setPanel] = useState<Panel>(''), [kb, setKb] = useState(false), [typing, setTyping] = useState(false), [sheet, setSheet] = useState<'ask' | 'tpl' | 'tplm' | 'date' | 'tags' | 'fold' | 'add' | null>(null), [lock, setLock] = useState(0), [, draw] = useState(0)
-  const { folders, tpls } = useLib(), { rows } = useNotes(), had = useRef(allRows().some(x => x.id === note.id)), old = useRef(had.current), ttl = useRef<HTMLInputElement>(null), pick = useRef<HTMLInputElement>(null), method = useRef<string | null>(null)
+  const [st, setSt] = useState<Now | null>(null), [status, setStatus] = useState(''), [panel, setPanel] = useState<Panel>(''), [kb, setKb] = useState(false), [typing, setTyping] = useState(false), [sheet, setSheet] = useState<'ask' | 'tpl' | 'tplm' | 'date' | 'tags' | 'fold' | 'add' | 'verse' | null>(null), [lock, setLock] = useState(0), [, draw] = useState(0)
+  const { folders, tpls, prefs } = useLib(), { rows } = useNotes(), had = useRef(allRows().some(x => x.id === note.id)), old = useRef(had.current), ttl = useRef<HTMLInputElement>(null), pick = useRef<HTMLInputElement>(null), method = useRef<string | null>(null)
   const dirty = useRef(false), timer = useRef(0), chain = useRef<Promise<unknown>>(Promise.resolve()), gone = useRef(false)
   // writing by hand: the note's page is shown as it is, the pens write on its pieces (ink/hand.ts), and the editor takes it back after
   const hand = useRef<Hand | null>(null), inkBox = useRef<HTMLDivElement>(null), scr = useRef<HTMLDivElement>(null), [inking, setInking] = useState(false), [, steps] = useState(0), wide = useWide()
@@ -114,9 +117,11 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
 
   useEffect(() => { void want(VMAP) }, [])
   useEffect(() => {
-    const e = start(box.current!, n0.html ?? (n0.body ? n0.body.split('\n').map(l => { const p = document.createElement('p'); p.textContent = l; return p.outerHTML }).join('') : ''), isDev(n0) ? 'Devotion' : 'Note', { change, state: (x, m) => {
+    // a new note starts with the template chosen for new notes (Manage templates)
+    const t0 = !old.current && !n0.html && !n0.body && !isDev(n0) && (n0.method ?? 'Blank') === 'Blank' ? all(tpls).find(t => t.id === starts(prefs, !!n0.work) && t.id !== 'b:blank') : undefined
+    const e = start(box.current!, n0.html ? n0.html : t0 ? withTpl('', t0, n0, tpls).html : n0.html ?? (n0.body ? n0.body.split('\n').map(l => { const p = document.createElement('p'); p.textContent = l; return p.outerHTML }).join('') : ''), isDev(n0) ? 'Devotion' : 'Note', { change, state: (x, m) => {
       setSt(x)
-      const m0 = method.current ?? n0.method ?? 'Blank', m1 = m ?? n0.method ?? 'Blank'; if (m0 === m1) return
+      const m0 = method.current ?? n0.method ?? 'Blank', m1 = m ?? t0?.name ?? n0.method ?? 'Blank'; if (m0 === m1) return
       method.current = m1
       if (!isDev(n0) && (!title.current.trim() || title.current.trim() === m0)) { title.current = m1 === 'Blank' ? '' : m1; if (ttl.current) ttl.current.value = title.current } // the template's name is the title, until there is another one
       draw(k => k + 1)
@@ -128,6 +133,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       if (c.contains('blink')) { const v = ed.current!.view, r = chips(v.state.doc).find(x => v.nodeDOM(x.from)?.contains(t)); (document.activeElement as HTMLElement | null)?.blur?.(); if (r) setChip(r) }
     }, E: () => EN.current, said, link: (r, held) => { const v = ed.current!.view; v.dispatch(v.state.tr.setMeta(AUTO, { tap: r.from })); setLm({ r, held, writing: v.hasFocus() }) },
     cards: () => queueMicrotask(() => { const v = ed.current?.view; if (!v || v.isDestroyed) return; setCards(cardsOf(v)); setCount([ables(v.state.doc).length, openOnes(v.state.doc).length]) }) })
+    if (t0) { method.current = t0.name; title.current = t0.name; if (ttl.current) ttl.current.value = t0.name; change() }
     ed.current = e; setLock(locked(e.view.state.doc)); if (EN.current) quietly(() => e.links()); else void loadEnts()
     const hide = () => { if (document.visibilityState === 'hidden') void keep() }, off = () => void keep()
     document.addEventListener('visibilitychange', hide); addEventListener('pagehide', off)
@@ -191,6 +197,15 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     put(date); toast(`Note date changed to ${shortDate(date || wrote, false)}`, { label: 'Undo', go: () => { if (ed.current) put(was) } })
   }
   const template = (t: Parameters<typeof withTpl>[1]) => { setSheet(null); const e = ed.current; if (!e) return; const x = withTpl(e.html(), t, cur.current, tpls); e.put(x.html, t.name); if (x.say) toast(x.say) }
+  // another verse for a devotion. One that was just begun is filled in again; in the others only its marked up passage follows (dvVerseSet in the live app)
+  const setVerse = async (g: Span | null) => {
+    const { wordsFor } = await import('./Verse'), q = g ? await wordsFor(g) : ''; if (g && !q) return toast('Could not get this verse. Try again in a moment.')
+    const e = ed.current; if (!e) return; setSheet(null)
+    const x = g ? { ref: `${g.b} ${g.c}:${g.v}${g.v2 > g.v ? '-' + g.v2 : ''}`, book: g.b, quote: q } : { ref: '', book: 'Other', quote: '' }, h = e.html(), m = method.current ?? cur.current.method ?? 'Blank'
+    const tp = !old.current && !title.current.trim() && unwritten(h) ? all(tpls).find(t => t.name === m) : undefined; meta(x)
+    if (tp) return e.put(withTpl('', tp, cur.current, tpls).html, m)
+    const d = doc(h), was = d.querySelector('[data-verse]'); if (!was) return; if (g) was.innerHTML = `<b>Passage:</b> ${esc(`${q} (${x.ref})`)}`; else was.remove(); e.put(d.innerHTML || '<p><br></p>', m)
+  }
   const untpl = (keepIt: boolean) => { setSheet(null); const e = ed.current; if (!e) return; const x = strip(e.html(), keepIt, all(tpls)); e.put(x.html, 'Blank'); const now = e.view.state.doc; toast(x.names + (keepIt ? ' headings removed' : ' removed'), { label: 'Undo', go: () => { if (ed.current === e && e.view.state.doc.eq(now)) e.run(e.undo); else toast('You wrote more since then. Use Undo in the tool bar.') } }) }
   const add = async (l: File[]) => {
     flushSync(() => setSheet(null)); ed.current?.view.focus() // the cursor is back at once: a large video takes a while to read, and what is typed meanwhile must land in the note
@@ -378,12 +393,12 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const acts1: [string, Glyph, () => void][] = [
     ...(fits ? [[nbk ? 'Plain look' : 'Notebook look', 'notebook', toggle] as [string, Glyph, () => void]] : []), ...(nbk ? [['Cover and paper', 'tpl', () => setMenu('cover')] as [string, Glyph, () => void]] : []),
     ...(dev && count[0] > 0 ? [['Hide all cards', 'close', M(() => allCards(false))], ['Show all cards', 'tpl', M(() => allCards(true))]] as [string, Glyph, () => void][] : []),
-    ['Template', 'tpl', M(() => setSheet('tpl'))], ['Share', 'share', shareAll], ['Copy text', 'copy', M(copyAll)], ['Export as Markdown', 'exp', exportMd], ['Check spelling', 'spell', checkSpell],
+    ['Template', 'tpl', M(() => setSheet('tpl'))], ['Save as template', 'tpl', M(() => makeTpl({ name: title.current.trim() || method.current || cur.current.method || 'My template', parts: partsOf(ed.current?.html() ?? ''), show: cur.current.work ? 'books' : 'both' }))], ['Share', 'share', shareAll], ['Copy text', 'copy', M(copyAll)], ['Export as Markdown', 'exp', exportMd], ['Check spelling', 'spell', checkSpell],
     [fold ? `Folder: ${path(folders, fold).slice(-1)[0].n}` : 'Move to folder', 'folder', M(() => setSheet('fold'))], ...(hwCan ? [['Words for handwriting', 'words', openWords] as [string, Glyph, () => void]] : []), ['Delete note', 'trash', M(() => setSheet('ask'))]]
   const art = g ? drawBook(g, dk, cover, paper) : '', two = !!g?.two, ph = !!g?.ph, lh = lefty(), N1 = bp * (g?.c ?? 1) + 1, foldOn = nbk && fo && !inking
   const notesIn = menu === 'pages' ? notesOf(rows ?? [], folders, book) : []
   return (
-    <div ref={page} className={nbk ? cx('ned-page nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : cx('ned-page absolute inset-0 mx-auto flex w-full flex-col bg-bg text-ink', side && large ? "max-w-[1080px]" : "max-w-[820px]", pageCls(n.pg), dev && 'ned-dev')} style={g ? vars(g, bp) as CSSProperties : { '--nl': pg.l, '--sb': kb ? '0px' : 'env(safe-area-inset-bottom)' } as CSSProperties} onClick={paperTap}>
+    <div ref={page} className={nbk ? cx('ned-page nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : cx('ned-page absolute inset-0 mx-auto flex w-full flex-col bg-bg', side && large ? "max-w-[1080px]" : "max-w-[820px]", pageCls(n.pg), dev && 'ned-dev')} style={g ? vars(g, bp) as CSSProperties : { '--nl': pg.l, '--sb': kb ? '0px' : 'env(safe-area-inset-bottom)' } as CSSProperties} onClick={paperTap}>
       {nbk && <div className="nbk" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} />}
       {nbk ? <header className="absolute top-[var(--ht)] right-[calc(var(--bx)+16px)] left-[calc(var(--bx)+14px)] z-[5] flex h-[48px] items-center gap-1">
         <button type="button" className="icb" aria-label="Back to Journal" onClick={() => void leave()}><Icon n="back" /></button>
@@ -392,9 +407,9 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
         {dev && <button type="button" className="btn bg-primary px-4! text-on-primary" onClick={() => void leave(true)}>Finish</button>}
         <button type="button" className="icb" aria-label="Pages" aria-expanded={menu === 'pages'} onClick={() => setMenu(menu === 'pages' ? '' : 'pages')}><Svg d="M4 7h16M4 12h16M4 17h10" w={1.9} /></button>
         <button type="button" className="icb" aria-label="More" aria-expanded={menu === 'more'} onClick={() => setMenu(menu === 'more' ? '' : 'more')}><Dots /></button>
-      </header> : <header className="flex min-h-[52px] flex-none items-center gap-[2px] bg-bg px-[6px] pt-[calc(4px+env(safe-area-inset-top))] pb-[4px]">
+      </header> : <header className="flex min-h-[calc(60px+env(safe-area-inset-top))] flex-none items-center gap-[2px] bg-bg px-[6px] pt-[calc(4px+env(safe-area-inset-top))] pb-[4px]">
         <button type="button" className="icb" aria-label="Back to Journal" onClick={() => void leave()}><Icon n="back" /></button>
-        <div className="flex min-w-0 flex-1 flex-col pl-[4px]"><h1 className="font-serif text-[calc(19px*min(var(--ts,1),1.45))] font-semibold">{dev ? 'Devotion' : 'Note'}</h1><p role="status" className={cx('min-h-[16px] text-[calc(13px*min(var(--ts,1),1.45))] leading-[16px]', status === 'Saved' ? "text-ok before:mr-[6px] before:box-content before:inline-block before:h-[5px] before:w-[9px] before:translate-x-[1px] before:-translate-y-[2px] before:-rotate-45 before:[border-color:currentColor] before:[border-style:none_none_solid_solid] before:[border-width:0_0_2px_2px] before:content-['']" : status === 'Not saved' ? 'text-danger' : 'text-muted')}>{status}</p></div>
+        <div className="flex min-w-0 flex-1 flex-col pl-[4px]"><h1 className="font-serif text-[calc(19px*min(var(--ts,1),1.45))] leading-[normal] font-semibold text-ink txl:leading-[1.2]">{dev ? 'Devotion' : 'Note'}</h1><p role="status" className={cx('min-h-[16px] text-[calc(13px*min(var(--ts,1),1.45))] leading-[16px]', status === 'Saved' ? "text-ok before:mr-[6px] before:box-content before:inline-block before:h-[5px] before:w-[9px] before:translate-x-[1px] before:-translate-y-[2px] before:-rotate-45 before:[border-color:currentColor] before:[border-style:none_none_solid_solid] before:[border-width:0_0_2px_2px] before:content-['']" : status === 'Not saved' ? 'text-danger' : 'text-muted')}>{status}</p></div>
         {(col || !dev) && <button type="button" className="icb disabled:opacity-35" aria-label="Undo" disabled={!st?.undo} onMouseDown={still} onClick={() => run(ed.current!.undo)}><Gl n="undo" /></button>}
         {col && <button type="button" className="icb disabled:opacity-35" aria-label="Redo" disabled={!st?.redo} onMouseDown={still} onClick={() => run(ed.current!.redo)}><Gl n="redo" /></button>}
         {fits && <button type="button" className="icb" aria-label="Open as a notebook" title="Open as a notebook" onClick={toggle}><Svg d={BOOK} /></button>}
@@ -412,23 +427,24 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
               {n.quote && !(dev && inside) && <span className="font-serif text-[.9375rem] leading-relaxed text-ink2">{n.quote}</span>}
             </button>
             {dev && n.quote && !inside && <div className="flex justify-end px-2.5 pb-2.5"><button type="button" onClick={markUp} className="btn min-h-10! bg-surface px-4! text-[.8125rem]!">Mark up in note</button></div>}
-          </div> : <div className={cx('ned-lft flex flex-none flex-col bg-chip', dev && n.quote && !inside ? 'rounded-[14px]' : 'rounded-[16px]')}>
-            <button type="button" disabled={!R} aria-label={R ? `Open the verse: ${src}` : undefined} onClick={() => R && peek(at(R))} className="flex w-full flex-col gap-[6px] rounded-[16px] px-[14px] py-[12px] text-left">
+          </div> : <div className="ned-lft flex flex-none flex-col">
+            <button type="button" disabled={!R} aria-label={R ? `Open the verse: ${src}` : undefined} onClick={() => R && peek(at(R))} className={cx('flex w-full flex-col gap-[6px] bg-chip px-[14px] py-[12px] text-left', dev && n.quote && !inside ? 'rounded-t-[14px]' : 'rounded-[16px]')}>
               <span className="flex w-full min-w-0 items-center gap-[8px] text-[.8125rem] leading-[normal] font-semibold text-ink2"><Gl n="book" size={18} /><span className="max-w-[60%] flex-none truncate text-ref">{src || 'Source'}</span><span className="flex-1" />{R && <span className="flex flex-none items-center gap-[2px] text-ref">Open<Gl n="next" size={16} /></span>}</span>
               {n.quote && !(dev && inside) && <span className={cx('font-serif text-ink2', dev ? 'text-[.875rem] leading-[1.5]' : 'line-clamp-3 text-[.9375rem] leading-[1.55]')}>{n.quote}</span>}
             </button>
-            {dev && n.quote && !inside && <div className="flex justify-end px-[10px] pb-[10px]"><button type="button" onClick={markUp} className="relative inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-[14px] text-[.8125rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-['']">Mark up in note</button></div>}
+            {dev && n.quote && !inside && <div className="flex justify-end rounded-b-[14px] bg-chip px-[10px] pb-[10px]"><button type="button" onClick={markUp} className="relative inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-[14px] text-[.8125rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-['']">Mark up in note</button></div>}
           </div>)}
           {nbk ? dev && <div className="flex h-[var(--lh)] items-center gap-2 overflow-hidden">
             <Chip ic="tpl" label={`Template: ${tplN}. Change template`} onClick={() => setSheet(tplOn ? 'tplm' : 'tpl')}>{tplN}</Chip>
             <Chip ic="cal" label={`Note date, ${shortDate(day)}${near ? ', ' + near.toLowerCase() : ''}. Change date`} onClick={() => setSheet('date')}>{shortDate(day)}</Chip>
           </div> : <div className={cx('sticky -top-[12px] z-[5] -mx-[20px] flex flex-none flex-wrap items-center bg-bg px-[20px] py-[6px]', dev ? 'gap-[8px]' : 'gap-[10px]')}>
+            {dev && <button type="button" onClick={() => { setMenu(''); setPanel(''); blurNote(); setSheet('verse') }} className="relative inline-flex min-h-[40px] items-center gap-[6px] rounded-full border border-control bg-surface px-[12px] text-[.8125rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-['']"><Gl n="book" size={18} />{n.quote ? 'Change verse' : 'Add a verse'}<Gl n="down" size={16} /></button>}
             <button type="button" aria-label={`Template: ${tplN}. Change template`} aria-expanded={tplOn ? menu === 'tplm' : undefined} onClick={() => tplOn ? setMenu(menu === 'tplm' ? '' : 'tplm') : setSheet('tpl')} className={cx('relative inline-flex items-center gap-[6px] rounded-full border border-control bg-surface font-semibold after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-[""]', dev ? 'min-h-[40px] px-[12px] text-[.8125rem]' : 'min-h-[44px] pr-[12px] pl-[10px] text-[.875rem]')}><Gl n="tpl" size={18} />{tplN}<Gl n="down" size={16} /></button>
             {dev && <DateBtn dev day={day} near="" go={() => setSheet('date')} />}
             {!dev && count[0] > 0 && <div role="group" aria-label="Cards in this note" className="ml-auto inline-flex gap-[2px] rounded-full border border-line bg-chip p-[3px]">{([['Hide all', false, count[1] === 0], ['Show all', true, count[1] === count[0]]] as const).map(([t, on, is]) => <button key={t} type="button" aria-pressed={is} onMouseDown={still} onClick={() => allCards(on)} className={`relative min-h-[32px] rounded-full px-[12px] text-[.84375rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-[''] ${is ? 'bg-surface text-ink shadow-[0_1px_3px_rgba(0,0,0,.14)]' : 'text-ink2'}`}>{t}</button>)}</div>}
-            {menu === 'tplm' && <><button type="button" aria-label="Close menu" className="fixed inset-0 z-[7] cursor-default" onClick={() => setMenu('')} /><div role="menu" aria-label="Template" className="absolute top-[calc(100%+6px)] left-[20px] z-[8] w-max max-w-[calc(100%-40px)] rounded-[16px] bg-surface p-[6px] shadow-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" role="menuitem" className="flex min-h-[48px] w-full items-center gap-[12px] rounded-[10px] px-[12px] text-left text-[1rem]" onClick={() => { setMenu(''); f() }}>{t}</button>)}</div></>}
+            {menu === 'tplm' && <><button type="button" aria-label="Close menu" className="fixed inset-0 z-[7] cursor-default" onClick={() => setMenu('')} /><div role="menu" aria-label="Template" className="absolute top-[calc(100%+6px)] left-0 z-[8] w-max max-w-full rounded-[16px] bg-surface p-[6px] text-ink shadow-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" role="menuitem" className="flex min-h-[48px] w-full items-center gap-[12px] rounded-[10px] px-[12px] text-left text-[1rem]" onClick={() => { setMenu(''); f() }}>{t}</button>)}</div></>}
           </div>}
-          <input ref={ttl} defaultValue={title.current} aria-label="Title" placeholder={n0.autoTitle && n0.title ? n0.title : 'Title (optional)'} autoComplete="off" onChange={e => { title.current = e.target.value; change() }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); ed.current?.view.focus() } }} className={nbk ? 'nbk-title bg-transparent font-semibold outline-none placeholder:text-muted' : cx('box-border min-h-[44px] w-full flex-none rounded-[6px] bg-transparent leading-[1.3] font-semibold outline-none placeholder:font-normal placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent', dev ? 'text-[max(16px,1.125rem)]' : 'text-[calc(22px*var(--tb))]')} />
+          <input ref={ttl} defaultValue={title.current} aria-label="Title" placeholder={n0.autoTitle && n0.title ? n0.title : 'Title (optional)'} autoComplete="off" onChange={e => { title.current = e.target.value; change() }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); ed.current?.view.focus() } }} className={nbk ? 'nbk-title bg-transparent font-semibold outline-none placeholder:text-muted' : cx('box-border min-h-[44px] w-full flex-none rounded-[6px] bg-transparent leading-[1.3] font-semibold text-ink outline-none placeholder:font-normal placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent', dev ? 'text-[max(16px,1.125rem)]' : 'text-[calc(22px*var(--tb))]')} />
           {!nbk && !dev && <DateBtn day={day} near={near} go={() => setSheet('date')} />}
           {lock > 0 && !nbk && <p className="rounded-[14px] bg-chip px-4 py-3 text-[.875rem]">{lock === 1 ? 'One part' : `${lock} parts`} of this note can’t be edited in the trial. It stays in the note, unchanged.</p>}
           <div ref={box} hidden={inking} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} className={nbk ? '' : 'relative flex min-h-[200px] flex-1 flex-col'} />
@@ -470,7 +486,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       </>}
       {menu && menu !== 'tplm' && <button type="button" aria-label={menu === 'cover' ? 'Close cover and paper' : menu === 'pages' ? 'Close the list' : 'Close menu'} className="absolute inset-0 z-[7] cursor-default" onClick={() => setMenu('')} />}
       {menu === 'more' && (nbk ? <div role="menu" aria-label="Note actions" className="absolute top-[calc(var(--ht)+50px)] right-[calc(var(--bx)+16px)] z-[8] flex max-h-[calc(100%-var(--ht)-70px)] w-[min(300px,calc(100%-28px))] flex-col overflow-y-auto rounded-[18px] bg-raised py-[6px] shadow-3">{acts1.map(a => <button key={a[0]} type="button" role="menuitem" className={cx('flex min-h-[48px] flex-none items-center gap-3 px-4 text-left text-[.9375rem]', a[0] === 'Delete note' && 'text-danger')} onClick={a[2]}><Gl n={a[1]} />{a[0]}</button>)}</div>
-        : <div role="menu" aria-label="Note actions" className="absolute top-[calc(56px+env(safe-area-inset-top))] right-[12px] z-[8] flex max-h-[calc(100%-72px)] w-[240px] flex-col overflow-y-auto rounded-[16px] bg-surface p-[6px] shadow-2">{acts1.map(a => <button key={a[0]} type="button" role="menuitem" className={cx('flex min-h-[48px] w-full flex-none items-center gap-[12px] rounded-[10px] px-[12px] text-left text-[1rem] focus-visible:outline-offset-[-3px]', a[0] === 'Delete note' && 'mt-[8px] text-danger')} onClick={a[2]}><Gl n={a[1]} />{a[0]}</button>)}</div>)}
+        : <div role="menu" aria-label="Note actions" className="absolute top-[calc(56px+env(safe-area-inset-top))] right-[12px] z-[8] flex max-h-[calc(100%-72px)] w-[252px] flex-col overflow-y-auto rounded-[16px] bg-surface p-[6px] text-ink shadow-2">{acts1.map(a => <button key={a[0]} type="button" role="menuitem" className={cx('flex min-h-[48px] w-full flex-none items-center gap-[12px] rounded-[10px] px-[12px] text-left text-[1rem] focus-visible:outline-offset-[-3px]', a[0] === 'Delete note' && 'mt-[8px] text-danger')} onClick={a[2]}><Gl n={a[1]} />{a[0]}</button>)}</div>)}
       {menu === 'pages' && <div role="menu" aria-label={`Pages in ${nameOf(book)}`} className="absolute top-[calc(var(--ht)+50px)] right-[calc(var(--bx)+16px)] z-[8] flex max-h-[min(70%,560px)] w-[min(300px,calc(100%-28px))] flex-col overflow-y-auto rounded-[18px] bg-raised py-[6px] shadow-3">
         <div className="flex flex-col gap-[1px] px-[12px] pt-[10px] pb-[8px]"><b className="font-serif text-[1.0625rem] leading-[1.3] font-semibold">{nameOf(book)}</b><small className="text-[.8125rem] text-muted">{notesIn.length === 1 ? '1 note' : `${notesIn.length} notes`}</small></div>
         <button type="button" role="menuitem" className="flex min-h-[48px] items-center gap-3 px-[12px] text-[.9375rem]" onClick={newPage}><Icon n="plus" /><b className="font-semibold">New page</b></button>
@@ -492,12 +508,13 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       {words && <WordsSheet list={words} set={(at, h) => ed.current?.setRaw(at, h)} onClose={() => setWords(null)} />}
       <input ref={pick} type="file" multiple hidden aria-hidden="true" onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; void add(l) }} />
       {sheet === 'ask' && <Sheet title="Delete this note?" onClose={() => setSheet(null)}><div className="flex flex-col gap-3 text-[.9375rem]"><p>{SWITCHED ? 'It goes to Recently deleted, for 30 days.' : 'It goes to Recently deleted in the trial, for 30 days. The note in the real Verbo stays.'}</p><button type="button" className="btn bg-primary text-on-primary" onClick={async () => { gone.current = true; dirty.current = false; await chain.current; if (had.current) { const id = cur.current.id; await bin(id, Date.now()); toast('Note deleted', { label: 'Undo', go: () => void bin(id, undefined) }) } close() }}>Delete note</button></div></Sheet>}
-      {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} wide={wide} voice={() => void record()} draw={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }} pick={(a, cam, many) => { const i = pick.current!; i.accept = a; i.multiple = many; if (cam) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click() }} />}
+      {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} wide={wide} emoji={() => { setSheet(null); setTimeout(() => showPanel('emo'), 30) }} voice={() => void record()} draw={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }} pick={(a, cam, many) => { const i = pick.current!; i.accept = a; i.multiple = many; if (cam) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click() }} />}
       {sp && <SpellSheet html={sp.html} title={sp.title} put={spelled} undo={unspell} onClose={() => setSp(null)} />}
       {td && <TidySheet x={td} onClose={() => setTd(null)} use={tidied} />}
       {rec && <RecordSheet r={rec} end={k => void endRec(k)} />}
       {sheet === 'tplm' && <Sheet title={method.current ?? n.method ?? 'Template'} onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" className="flex min-h-13 items-center rounded-[14px] bg-chip px-4 font-semibold" onClick={f}>{t}</button>)}</div></Sheet>}
       {sheet === 'tpl' && <TemplateSheet note={{ ...n, method: method.current ?? n.method }} onClose={() => setSheet(null)} use={template} />}
+      {sheet === 'verse' && <Suspense fallback={null}><VerseSheet has={!!n.quote} set={g => void setVerse(g)} onClose={() => setSheet(null)} /></Suspense>}
       {sheet === 'date' && <DateSheet note={n} onClose={() => setSheet(null)} set={setDate} />}
       {sheet === 'fold' && <MoveSheet list={folders} notes={(rows ?? []).filter(r => !r.gone).map(r => r.n)} at={fold} onClose={() => setSheet(null)} pick={async to => { setSheet(null); if (to === fold) return; const where = to ? `“${folders.find(f => f.id === to)?.n}”` : 'no folder'; if (had.current) { try { await move([cur.current.id], to); toast('Moved to ' + where, { label: 'Undo', go: () => void move([cur.current.id], fold) }) } catch { toast('Not moved. Try again.') } } else { cur.current = { ...cur.current, fold: to ?? undefined }; draw(k => k + 1); toast(to ? `This note goes in ${where}` : 'This note is in no folder') } }} />}
     </div>

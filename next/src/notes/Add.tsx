@@ -11,13 +11,14 @@ const G = {
   vid: 'M6 6h7a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM16 10l5-3v10l-5-3',
   mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
   file: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', pen: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  emo: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 14.500a5 5 0 0 0 8 0M9 9.200v.6M15 9.200v.6',
 }
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), tab = ios && (navigator as { standalone?: boolean }).standalone !== true && !matchMedia('(display-mode: standalone)').matches
-export function AddSheet({ onClose, pick, voice, draw, wide }: { onClose: () => void; pick: (accept: string, camera: boolean, many: boolean) => void; voice: () => void; draw: () => void; wide: boolean }) {
+export function AddSheet({ onClose, pick, voice, draw, emoji, wide }: { onClose: () => void; emoji: () => void; pick: (accept: string, camera: boolean, many: boolean) => void; voice: () => void; draw: () => void; wide: boolean }) {
   const { kept } = useOffline(), [use, setUse] = useState(0)
   useEffect(() => { void askKeep(false); navigator.storage?.estimate?.().then(e => setUse(e.usage ?? 0), () => {}) }, [])
   const keep = async () => { if (await askKeep(true)) toast('Your photos and videos are kept safe on this phone'); else toast(tab ? 'Safari said no for now. Add Verbo to your Home Screen, or save a backup to keep a copy.' : 'Your phone said no for now. Save a backup to keep a copy.', { label: 'Save a backup', go: () => void import('../menu/Offline').then(m => m.saveBackup()) }) }
-  const tiles: [string, keyof typeof G, () => void][] = [['Photos and videos', 'photo', () => pick('image/*,video/*', false, true)], ['Take photo', 'cam', () => pick('image/*', true, false)], ['Record video', 'vid', () => pick('video/*', true, false)], ['Voice note', 'mic', voice], ['File', 'file', () => pick('', false, true)], [wide ? 'Drawing' : 'Write on the page', 'pen', draw]]
+  const tiles: [string, keyof typeof G, () => void][] = [['Photos and videos', 'photo', () => pick('image/*,video/*', false, true)], ['Take photo', 'cam', () => pick('image/*', true, false)], ['Record video', 'vid', () => pick('video/*', true, false)], ['Voice note', 'mic', voice], ['File', 'file', () => pick('', false, true)], [wide ? 'Drawing' : 'Write on the page', 'pen', draw], ...(wide ? [] : [['Emoji', 'emo', emoji] as [string, keyof typeof G, () => void]])]
   return (
     <Sheet title="Add to note" onClose={onClose}>
       <div className="-mx-[4px] grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[10px] pt-[4px] pb-[8px]">{tiles.map(([t, ic, go]) => <button key={t} type="button" onClick={go} className="flex min-h-[92px] flex-col items-center justify-center gap-[8px] rounded-[16px] bg-chip text-center text-[.875rem] active:opacity-70"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-primary"><path d={G[ic]} /></svg>{t}</button>)}</div>

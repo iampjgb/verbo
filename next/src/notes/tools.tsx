@@ -21,7 +21,7 @@ export const G = {
   cal: 'M6.500 5h11a3 3 0 0 1 3 3v9.500a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3.500 10h17M8 3v4M16 3v4', book: 'M4 5.500A2 2 0 0 1 6 4h5v16H6a2 2 0 0 0-2 1.500zM20 5.500A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 1 2 1.500z',
   share: 'M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6', copy: 'M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2', exp: 'M12 4v11M8 11l4 4 4-4M5 20h14',
   folder: 'M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z', words: 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM20 20l-3.500-3.500', tag: 'M12.500 3.500H5A1.500 1.500 0 0 0 3.500 5v7.500L12 21l9-9zM7.500 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0',
-  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', notebook: 'M12 6.500C10 5 7 4.500 3.500 4.800v13.500c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500V20',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', star: 'M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.900 2.700 1.100-5.400-4-3.700 5.400-.6z', notebook: 'M12 6.500C10 5 7 4.500 3.500 4.800v13.500c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500V20',
 }
 export type Glyph = keyof typeof G
 export const Gl = ({ n, size = 22, w = 1.8, className = '' }: { n: Glyph; size?: number; w?: number; className?: string }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`flex-none ${className}`}><path d={G[n]} />{n === 'ul' && [6, 12, 18].map(y => <circle key={y} cx="4.500" cy={y} r="1" fill="currentColor" />)}</svg>
@@ -69,8 +69,8 @@ export function AaPanel({ st, col, phone, pg, run, spacing }: { st: Now; col: bo
       <div className="flex gap-[8px]"><div className={`${GRP} flex-1`}>{([['Bullet list', 'ul'], ['Numbered list', 'ol'], ['Checklist', 'chk']] as const).map(([n, k]) => <B key={k} n={n} ic={k} on={st.list === k} go={() => run(list(k))} />)}</div><div className={`${GRP} flex-[.7]`}><B n="Outdent" ic="out" go={() => run(indent(-1))} /><B n="Indent" ic="in" go={() => run(indent(1))} /></div></div>
       <div className="flex gap-[8px]"><div className={`${GRP} flex-1`}>{([['Align left', 'al', ''], ['Align center', 'ac', 'center'], ['Align right', 'ar', 'right']] as const).map(([n, k, v]) => <B key={k} n={n} ic={k} on={(st.al || '') === v} go={() => run(align(v))} />)}</div>
         <div role="group" aria-label="Highlight" className={`${GRP} min-h-[44px] flex-[1.3] items-center justify-around px-[4px]`}>
-          <button type="button" aria-label="No highlight" onMouseDown={still} onClick={() => run(paint(''))} className="flex h-[44px] w-[32px] items-center justify-center focus-visible:outline-offset-[-3px]"><i className="relative block h-[24px] w-[24px] rounded-full border border-black/8 bg-surface before:absolute before:top-[11px] before:right-[3px] before:left-[3px] before:h-[1.5px] before:-rotate-45 before:bg-muted before:content-['']" /></button>
-          {HLS.map(c => <button key={c} type="button" aria-label={`Highlight ${c}`} aria-pressed={st.hl === c} onMouseDown={still} onClick={() => run(paint(c))} className="flex h-[44px] w-[32px] items-center justify-center focus-visible:outline-offset-[-3px]"><i className={`block h-[24px] w-[24px] rounded-full border border-black/8 hlc-${c}`} /></button>)}
+          <button type="button" aria-label="No highlight" onMouseDown={still} onClick={() => run(paint(''))} className="flex h-[44px] w-[32px] items-center justify-center focus-visible:outline-offset-[-3px]"><i className="relative block h-[24px] w-[24px] box-content rounded-full border border-black/8 bg-surface before:absolute before:top-[11px] before:right-[3px] before:left-[3px] before:h-[1.5px] before:-rotate-45 before:bg-muted before:content-['']" /></button>
+          {HLS.map(c => <button key={c} type="button" aria-label={`Highlight ${c}`} aria-pressed={st.hl === c} onMouseDown={still} onClick={() => run(paint(c))} className="flex h-[44px] w-[32px] items-center justify-center focus-visible:outline-offset-[-3px]"><i className={`box-content block h-[24px] w-[24px] rounded-full border border-black/8 hlc-${c}`} /></button>)}
         </div></div>
       {phone && <button type="button" onMouseDown={still} onClick={spacing} className="flex min-h-[46px] items-center gap-[10px] rounded-[12px] border border-line bg-surface px-[12px] text-[.875rem] font-semibold focus-visible:outline-offset-[-2px]"><Gl n="space" size={20} /><span className="flex-1">Line spacing and paper</span><small className="text-[.8125rem] font-normal text-muted">{({ 1.4: 'Narrow', 1.6: 'Normal', 2: 'Wide' } as Record<number, string>)[pg.l] ?? pg.l}, {{ p: 'plain', l: 'lines', d: 'dots' }[pg.p]}</small><Gl n="next" size={18} /></button>}
     </div>
@@ -80,7 +80,7 @@ export function AaPanel({ st, col, phone, pg, run, spacing }: { st: Now; col: bo
 const NPI = { p: '', l: 'bg-[linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] bg-[position:0_4px,0_9px] bg-[length:100%_1.5px] bg-no-repeat', d: 'bg-[radial-gradient(circle,currentColor_1px,transparent_1.4px)] bg-[length:5px_5px]' }
 export function PagePanel({ col, pg, set, inked }: { col: boolean; pg: Page; set: (x: Partial<Page>) => void; inked: boolean }) {
   const Seg = ({ items }: { items: [string, boolean, () => void, string?][] }) => <div className="mb-[6px] flex rounded-[14px] bg-chip p-[3px]">{items.map(([t, on, go, ic]) => <button key={t} type="button" aria-pressed={on} onMouseDown={still} onClick={go} className="flex min-h-[42px] flex-1 items-center justify-center gap-[8px] rounded-[11px] text-[.875rem] font-semibold text-muted focus-visible:outline-offset-[-2px] aria-pressed:bg-raised aria-pressed:text-ink aria-pressed:shadow-1">{ic !== undefined && <i aria-hidden="true" className={`box-border h-[18px] w-[18px] rounded-[4px] border-[1.5px] border-current ${ic}`} />}{t}</button>)}</div>
-  const H = ({ children }: { children: ReactNode }) => <h3 className="mx-[2px] mb-[4px] text-[.8125rem] font-semibold text-muted">{children}</h3>
+  const H = ({ children }: { children: ReactNode }) => <h3 className="mx-[2px] mb-[4px] text-[.875rem] leading-[normal] font-semibold text-muted">{children}</h3>
   return (
     <div role="group" aria-label="Page" className={wrap(col)}><div role="group" aria-label="Line spacing and paper">
       <H>Line spacing</H>
@@ -89,7 +89,7 @@ export function PagePanel({ col, pg, set, inked }: { col: boolean; pg: Page; set
         <input type="range" min="1.2" max="2.6" step="0.1" aria-label="Line spacing" aria-valuetext={`${pg.l} lines`} value={pg.l} onChange={e => set({ l: Math.round(+e.target.value * 10) / 10 })} className="mb-[4px] h-[44px] w-full accent-primary" /></>}
       <H>Paper</H>
       <Seg items={([['Plain', 'p'], ['Lines', 'l'], ['Dots', 'd']] as const).map(([t, p]) => [t, pg.p === p, () => set({ p }), NPI[p]])} />
-      <p className="mx-[2px] mt-[2px] text-[.8125rem] text-muted">For this page only. New pages start the same way.</p>
+      <p className="mx-[2px] mt-[2px] text-[.8125rem] leading-[normal] text-muted">For this page only. New pages start the same way.</p>
     </div></div>
   )
 }

@@ -16,13 +16,20 @@ N = lambda i, **k: dict(dict(id=i, title='', body='x', html='<p>One line.</p>', 
 rich = N('rich', title='Every kind of mark', html=RICH); dev = N('dev', kind='dev', title='My morning', ref='John 3:16', quote=Q, method='SOAP', html=TPL)
 tap = lambda n: lambda g: g.locator('.ned-page button, #root button, dialog button', has=g.locator('xpath=self::*[@aria-label="%s"]' % n)).locator('visible=true').first.click()
 aria = lambda n: lambda g: g.locator(f'[aria-label="{n}"]').locator('visible=true').first.click()
+OWN = [{'id': 'u:own', 'name': 'Morning walk', 'show': 'both', 'parts': [{'t': 'verse', 'title': 'Passage'}, {'t': 'h', 'title': 'What I noticed', 'hint': 'Look for one thing.'}, {'t': 'ul', 'title': 'To thank God for', 'hint': 'Be specific', 'n': 3}, {'t': 'draw', 'title': '', 'sub': True}, {'t': 'hr'}], 'updated': DAY}]
+item = lambda n: lambda g: g.get_by_role('menuitem', name=n, exact=True).click()
+btn = lambda n, k=0: lambda g: g.get_by_role('button', name=n, exact=isinstance(n, str)).locator('visible=true').nth(k).click()
+TPLS = [aria('More'), item('Template')]
 PAGES = [('rich', rich, []), ('verse', N('verse', title='With a verse', ref='John 3:16', quote=Q), []), ('devotion', dev, []), ('lines', dict(rich, id='lines', pg={'l': 2, 'p': 'l'}), []), ('dots', dict(rich, id='dots', pg={'l': 1.4, 'p': 'd'}), []), ('wide', dict(rich, id='wide', pg={'l': 2, 'p': 'p'}), []),
-    ('text', N('text'), [aria('Text format')]), ('spacing', N('spacing'), ['pg']), ('emoji', N('emoji'), ['emo']), ('more', N('more'), [aria('More')]), ('moredev', dict(dev, id='moredev'), [aria('More')]), ('template', dict(dev, id='template', kind='note', quote='', ref=''), [lambda g: g.locator('button[aria-label^="Template: "]').first.click()])]
+    ('text', N('text'), [aria('Text format')]), ('spacing', N('spacing'), ['pg']), ('emoji', N('emoji'), ['emo']), ('more', N('more'), [aria('More')]), ('moredev', dict(dev, id='moredev'), [aria('More')]), ('template', dict(dev, id='template', kind='note', quote='', ref=''), [lambda g: g.locator('button[aria-label^="Template: "]').first.click()]),
+    ('verses', dict(dev, id='verses'), [btn('Change verse')]), ('add', N('add'), [aria('Add photo, video, voice note or file')]), ('date', N('date'), [btn(re.compile('^Note date'))]),
+    ('tpls', N('tpls', ref='John 3:16'), TPLS), ('tpl', N('tpl'), TPLS + [btn(re.compile('^SOAP|^SO'))]), ('mng', N('mng'), TPLS + [aria('Manage templates')]), ('mytpl', N('mytpl'), TPLS + [aria('Manage templates'), btn(re.compile('^Morning walk'))]),
+    ('part', N('part'), TPLS + [aria('Manage templates'), btn(re.compile('^Morning walk')), btn(re.compile('^To thank God for'))]), ('addpart', N('addpart'), TPLS + [aria('Manage templates'), btn(re.compile('^Morning walk')), btn('Add part')])]
 def both(L, M, page):
     name, n, do = page
-    L.bring_to_front(); L.goto('about:blank'); L.goto(URL); L.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); L.wait_for_timeout(500); L.evaluate("n => __vbApp.push('note', { edit: n, nedStatus: '', nedAa: false, nedMenu: false })", n); L.wait_for_selector('.ned'); L.wait_for_timeout(1500)
+    L.bring_to_front(); L.goto('about:blank'); L.goto(URL); L.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); L.wait_for_timeout(500); L.evaluate("([n, own]) => __vbApp.setState({ tab: 'notes', stack: [], notes: [n], ntpls: own }, () => __vbApp.push('note', { edit: n, nedStatus: '', nedAa: false, nedMenu: false }))", [n, OWN]); L.wait_for_selector('.ned'); L.wait_for_timeout(1500)
     M.bring_to_front(); M.goto('about:blank'); M.goto(NEXT + '#journal'); M.get_by_role('heading', name='Journal').wait_for()
-    M.evaluate("n => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction('notes', 'readwrite'); t.objectStore('notes').put({ id: n.id, n, base: 0 }); t.oncomplete = () => { q.result.close(); r() } } })", n); M.goto(NEXT + '#note-' + n['id']); M.reload(); M.wait_for_selector('.ned'); M.wait_for_timeout(1500)
+    M.evaluate("([n, own]) => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction(['notes', 'meta'], 'readwrite'); t.objectStore('meta').put({ folders: [], tpls: own, prefs: null }, 'lib'); t.objectStore('notes').put({ id: n.id, n, base: 0 }); t.oncomplete = () => { q.result.close(); r() } } })", [n, OWN]); M.goto(NEXT + '#note-' + n['id']); M.reload(); M.wait_for_selector('.ned'); M.wait_for_timeout(1500)
     for g in (L, M): # both have saved something, so both say Saved
         g.bring_to_front(); t = g.locator('.ned-page input').first; v = t.input_value(); t.fill(v + 'x'); t.fill(v); g.wait_for_timeout(1300); g.evaluate('document.activeElement?.blur()'); g.wait_for_timeout(200)
     for f in do:
@@ -36,8 +43,8 @@ def both(L, M, page):
                 if not g.locator('button[aria-label="Emoji"]').count(): aria('Add photo, video, voice note or file')(g); g.wait_for_timeout(400); g.get_by_role('button', name='Emoji', exact=True).click()
                 else: aria('Emoji')(g)
             else: f(g)
-            g.evaluate('document.activeElement?.blur()'); g.wait_for_timeout(700)
-bad = {}
+            g.wait_for_timeout(120); g.evaluate('document.activeElement?.blur()'); g.wait_for_timeout(700)
+SHEETS = ('verses', 'add', 'date', 'tpls', 'tpl'); bad = {}
 with sync_playwright() as pw:
     b = launch(pw)
     for th in (os.environ.get('LOOK') or 'eink').split(','):
@@ -49,7 +56,8 @@ with sync_playwright() as pw:
         for page in PAGES:
             n = page[0]
             if ONLY and n not in ONLY: continue
-            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .page:last-of-type') + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = M.evaluate(READ, '.ned-page') + (M.evaluate(READ, 'nav[aria-label=Main]') if W_ >= 1000 else [])
+            LV, MV = ('.vb > .sheet:last-of-type', 'dialog[open]') if n in SHEETS else ('.vb > .page:last-of-type', '#menu [data-page]') if n in ('mng', 'mytpl', 'part') else ('.vb > .page:last-of-type .sheet', '#menu [data-low]') if n == 'addpart' else ('.vb > .page:last-of-type', '.ned-page')
+            try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, LV) + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = M.evaluate(READ, MV) + (M.evaluate(READ, 'nav[aria-label=Main]') if W_ >= 1000 else [])
             except Exception as e: print('FAIL', th, n, str(e)[:400].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; continue
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)

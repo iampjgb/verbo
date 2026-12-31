@@ -84,7 +84,7 @@ dialog.low::backdrop { background: none }
 .slide::-moz-range-thumb { width: 24px; height: 24px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--sh1) }
 
 /* notes: the live app's look for the same HTML */
-.ned { position: relative; flex: 1; outline: none; font-size: 1rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; font-variant-ligatures: none; caret-color: var(--primary); user-select: text; -webkit-user-select: text; padding-bottom: 40vh }
+.ned { position: relative; flex: 1; outline: none; color: var(--ink); font-size: 1rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; font-variant-ligatures: none; caret-color: var(--primary); user-select: text; -webkit-user-select: text; padding-bottom: 40vh }
 .ned > p:only-child:has(> br:only-child):not([data-hint])::before { content: 'Write your note'; color: var(--muted); position: absolute; pointer-events: none }
 .ned :is(p, div:not(.bare, .raw, .nc-card, .nc-card *)) { margin: 0 0 8px }
 .ned h1 { font: 600 1.375rem/1.3 Literata, Georgia, serif; margin: 14px 0 6px }
