@@ -2,7 +2,7 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "trial-20-feel",
+   "v": "trial-21-feel",
    "date": "2026-12-31",
    "title": "It moves and feels like Verbo",
    "items": [
@@ -14,6 +14,19 @@
     "Your phone gives a light tap when you make a choice",
     "With very large app text, everything still fits on the screen",
     "Verbo opens with its start picture"
+   ]
+  },
+  {
+   "v": "trial-20-notes",
+   "date": "2026-12-31",
+   "title": "Writing notes as in Verbo",
+   "items": [
+    "Verses, names, topics and Greek and Hebrew words become links while you write, each with a card you can open under the line",
+    "Add a link to a verse, a person, a map, a book or another note",
+    "Voice notes, emoji, line spacing and lined or dotted paper",
+    "Tidy puts a pasted or messy note in order, and Check spelling finds mistakes",
+    "Your own templates: make one, save one from a note, pin it, share it, or let every new note start with it",
+    "Another verse for a devotion you have begun"
    ]
   },
   {
