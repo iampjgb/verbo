@@ -30,7 +30,7 @@ const code = WANT.map(w => {
 const ctx = vm.createContext({ console })
 vm.runInContext(code + `
 Date.now = () => 1767000000000
-globalThis.V = { mbXf, mbIn, mbLay, mbShift, mbSegs, mbBox, mbRub, mbPath, mbCheck, mbJoin, mbMarks, mbMeas, mbTk, mbTok, mbKey, mbDeg, mbRot, mbTxH, mbDark, mbPaper, MB_WT, MB_KR, MB_FID, MB_FN, MB_BL, MB_LS, MB_FS, MB_CW, MB_CH, MB_TW, MB_PH, MB_GAP, MB_PP, MB_SH }`, ctx, { filename: 'app.js (main)' })
+globalThis.V = { mbPts, mbXf, mbIn, mbLay, mbShift, mbSegs, mbBox, mbRub, mbPath, mbCheck, mbJoin, mbMarks, mbMeas, mbTk, mbTok, mbKey, mbDeg, mbRot, mbTxH, mbDark, mbPaper, MB_WT, MB_KR, MB_FID, MB_FN, MB_BL, MB_LS, MB_FS, MB_CW, MB_CH, MB_TW, MB_PH, MB_GAP, MB_PP, MB_SH }`, ctx, { filename: 'app.js (main)' })
 const V = ctx.V
 
 // ---- the trial's functions
@@ -129,6 +129,20 @@ for (const s of [...MARKS, ...TX, ...MD]) {
   if (s.t !== 'tx' && s.t !== 'md') { const [x, y] = both(C.path, live(V.mbPath), s); same(`path ${s.t}${s.k ? ' ' + s.k : ''}${s.q ? ' q' : ''}${s.s ? ' s' : ''}${s.j ? ' j' : ''} ${s.i}`, x, y) }
   if (s.k) { const [x, y] = both(C.segs, live(V.mbSegs), s); same(`segs ${s.k} ${s.i}`, x, y) }
   if (s.t === 'tx') { const [x, y] = both(C.txH, live(V.mbTxH), s); same('txH ' + s.i, x, y) }
+}
+// the points a mark reaches (what circling counts)
+for (const s of [...MARKS, ...TX, ...MD]) { const [a, b] = both(C.pts, live(V.mbPts), s); same(`pts ${s.t}${s.k ? ' ' + s.k : ''} ${s.i}`, a, b) }
+// circling marks: the live app's own rule (MarginBible's zend), word for word, beside the trial's circled(). The rule is looked for in app.js, so a change there is noticed
+const RULE = "L = this.rec.ink[z.o.i].filter(s => { if (s.b && !s.o && s.t !== 'pen') return false; let q = mbPts(s); if (s.t === 'tx' || s.t === 'md') { const b = mbBox(s); q = q.concat([[(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]]); } return q.filter(v => inn(v[0], v[1])).length > q.length / 2; })"
+const INN = "inn = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }"
+{ const all = app.join('\n'); cases++; if (!all.includes(RULE) || !all.includes(INN)) { bad++; shown.push('circling: the live app\'s rule changed; copy the new one into this test') } }
+const liveCircle = (L, P) => { const inn = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
+  return L.filter(s => { if (s.b && !s.o && s.t !== 'pen') return false; let q = V.mbPts(s); if (s.t === 'tx' || s.t === 'md') { const b = V.mbBox(s); q = q.concat([[(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]]); } return q.filter(v => inn(v[0], v[1])).length > q.length / 2; }).map(s => s.i) }
+for (let r = 0; r < 400; r++) {
+  const cx = R(-40, 340), cy = R(0, 620), rx = R(10, 220), ry = R(10, 260), n = 6 + Math.floor(R(0, 30)), P = []
+  for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2, j = R(.6, 1.2); P.push([+(cx + rx * j * Math.cos(t)).toFixed(2), +(cy + ry * j * Math.sin(t)).toFixed(2)]) }
+  const L = [...MARKS.slice(r % 40, r % 40 + 30), ...TX.slice(r % 10, r % 10 + 4), ...MD.slice(r % 10, r % 10 + 4)].map(s => JSON.parse(JSON.stringify(s)))
+  same(`circled ${r}`, C.circled(L, P.flat()).map(s => s.i), liveCircle(L, P))
 }
 // rubbing: circles on the mark, near it and far away
 let rubbed = 0

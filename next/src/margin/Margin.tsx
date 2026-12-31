@@ -8,7 +8,7 @@ import { FONTS as FACES } from '../read/Chapter'
 import { titleFile } from '../read/rows'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
-import { BASE, CH, CW, EMOJI, FONTS, GAP, LIGHTS, NAMES, PENS, PH, TW, WIDTHS, box, color, fileId, inside, key, lay, look, marks, newId, path, rub, token, xf, type Blank, type Line, type Look, type Mark, type Rec } from './core'
+import { BASE, CH, CW, circled, EMOJI, FONTS, GAP, LIGHTS, NAMES, PENS, PH, TW, WIDTHS, box, color, fileId, inside, key, lay, look, marks, newId, path, rub, token, xf, type Blank, type Line, type Look, type Mark, type Rec } from './core'
 import { keys, prefs, putFile, read, save, setPrefs, type MbPrefs } from './db'
 
 // Margin Bible: the chapter as a fixed page to write on, in the live app's own records. One chapter, one version, its pages in a column.
@@ -262,7 +262,6 @@ function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, the
   }
   // the arms of a bracket point to the words, whichever margin it stands in
   const brk = (a: number, bb: number, cc: number, d: number) => { const w = Math.max(5, Math.min(14, Math.abs(cc - a))), e = (a + cc) / 2, right = mid ? (e < D.X1 ? e > CW / 2 : e < D.X2 - GAP ? e < D.X1 + D.M / 2 : e > D.X2 + CW / 2) : e > TW / 2, x = right ? Math.max(a, cc) : Math.min(a, cc); return [right ? x - w : x + w, bb, x, d] }
-  const inPoly = (Q: number[], x: number, y: number) => { let o = false; for (let a = 0, z = Q.length - 2; a < Q.length; z = a, a += 2) { const xi = Q[a], yi = Q[a + 1], xj = Q[z], yj = Q[z + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o } return o }
   const onMark = (x: number, y: number) => [...ink].reverse().find(s => hitBox(s, x, y, 4))
   const R = 11 / K
   const openFile = async (s: Mark) => { if (!s.f || s.d === 'aud') return; const x = await file(s.f).catch(() => undefined); if (!(x instanceof Blob)) { toast('This file isn’t on this phone.'); return } const u = URL.createObjectURL(x), a = document.createElement('a'); a.href = u; a.download = s.m || 'file'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000) }
@@ -320,7 +319,7 @@ function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, the
     if (d.lasso) {
       setLasso(null); const Q = d.lasso, span0 = Q.reduce((m, v, j) => j % 2 ? m : Math.max(m, Math.hypot(v - Q[0], Q[j + 1] - Q[1])), 0)
       if (span0 < 6) { const s = onMark(d.x, d.y); pick(s ? [s.i] : []); if (s && s.t === 'tx' && !s.e && sel?.length === 1 && sel[0] === s.i) open(s); return }
-      pick(ink.filter(s => { const q = box(s); return inPoly(Q, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2) }).map(s => s.i)); return
+      const got = circled(ink, Q); if (!got.length) toast('Nothing in the circle. Draw it around what you want to move.'); pick(got.map(s => s.i)); return
     }
     if (d.mv) { const mv = moved; setMoved(null); if (mv) { const by = new Map(mv.map(q => [q.i, q])); done(ink.map(s => by.get(s.i) ?? s)) } return }
     setLive(null)

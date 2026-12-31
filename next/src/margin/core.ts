@@ -108,6 +108,28 @@ export function segs(s: Mark): number[][] {
 const capH = (s: Mark) => s.cp ? Math.ceil(s.cp.length * 11.5 * .54 / s.u!) * 15.4 + 4 : 0
 export const txH = (s: Mark) => Math.ceil(String(s.m || ' ').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length * s.w * .54 / s.u!)), 0) * s.w * 1.34)
 const wh = (s: Mark) => [s.u!, s.t === 'tx' ? txH(s) : s.h! + capH(s)]
+// the points that say how far a mark reaches: the corners of a note, picture or file as it lies, else the points of its line (the live app's mbPts)
+export function pts(s: Mark): number[][] {
+  if (s.t === 'tx' || s.t === 'md') return corners(s)
+  const k = s.k ? 2 : step(s), p = s.k ? segs(s).flat() : s.p, o: number[][] = []
+  for (let i = 0; i < p.length; i += k) o.push([p[i], p[i + 1]])
+  return o
+}
+// is a point inside a closed line drawn around marks (x, y pairs)
+export function inPoly(Q: number[], x: number, y: number) {
+  let c = false
+  for (let i = 0, j = Q.length - 2; i < Q.length; j = i, i += 2) if ((Q[i + 1] > y) !== (Q[j + 1] > y) && x < (Q[j] - Q[i]) * (y - Q[i + 1]) / (Q[j + 1] - Q[i + 1]) + Q[i]) c = !c
+  return c
+}
+// the marks a line drawn around them takes, as the live app's circling does: more than half of a mark's own points are inside, a note, picture or file also counting its middle.
+// A highlight or underline on words is left out (it belongs to the words, not to the margin)
+export function circled(L: Mark[], Q: number[]) {
+  return L.filter(s => {
+    if (s.b && !s.o && s.t !== 'pen') return false
+    let q = pts(s); if (s.t === 'tx' || s.t === 'md') { const b = box(s); q = q.concat([[(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]]) }
+    return q.filter(v => inPoly(Q, v[0], v[1])).length > q.length / 2
+  })
+}
 function corners(s: Mark) { const w = wh(s); return [[0, 0], [w[0], 0], [w[0], w[1]], [0, w[1]]].map(q => { const z = rot(q[0], q[1], s.a || 0); return [s.p[0] + z[0], s.p[1] + z[1]] }) }
 const boxes = new WeakMap<Mark, number[]>()
 export function box(s: Mark): number[] {
