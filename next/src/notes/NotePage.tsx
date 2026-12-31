@@ -20,11 +20,12 @@ import { ables, AUTO, cardsOf, free, openOnes, plain, runs, setTo, type Card, ty
 import { Cards, drawerOf, LinkMenu, rowsFor, Which } from './Cards'
 import { trKey } from '../search/text'
 import { loadEnts, useEnts, type Ents } from '../study/data'
+import { AddSheet, RecordSheet, Recorder } from './Add'
 import { figure, insertFigure, list, mark, paint, quote, rule, start, style, type Now } from './editor'
 import { foldOf, path } from './folders'
 import { locked } from './html'
 import './notes.css'
-import { Chip, DateSheet, dateFor, dayOf, Ic, MoveSheet, shortDate, TagSheet, TemplateSheet, withTpl } from './parts'
+import { Chip, DateSheet, dateFor, dayOf, MoveSheet, shortDate, TagSheet, TemplateSheet, withTpl } from './parts'
 import { doc } from './plain'
 import { target, VMAP } from './refs'
 import { all, esc, has, strip, unwritten } from './tpl'
@@ -133,6 +134,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   }, [])
 
   const leave = async (done = false) => {
+    if (recNow.current) await endRec(true)
     stopInk(); ed.current?.flush()
     const h = ed.current?.html() ?? '', n = cur.current, dev = isDev(n), none = dev && !title.current.trim() && unwritten(h)
     if (dev && !old.current && none && !done) { // started now, and nothing was written: no draft is left behind
@@ -191,6 +193,11 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     }
     if (l.length && !(await keep())) toast('There isn’t enough space on this device, so this note isn’t saved yet. Remove the photo or file, or free some space.') // now, not after the usual pause: the photo and the note go in together
   }
+  // a voice note: it goes in where the cursor is. Closing the note keeps what was said so far
+  const [rec, setRec] = useState<Recorder | null>(null), recNow = useRef<Recorder | null>(null)
+  const record = async () => { setSheet(null); if (recNow.current) return; const r = await Recorder.start(); if (!r) return; if (!ed.current) { void r.end(false); return toast('The voice note stopped because the note closed.') } recNow.current = r; setRec(r) }
+  const endRec = async (keepIt: boolean) => { const r = recNow.current; if (!r) return; recNow.current = null; const f = await r.end(keepIt); flushSync(() => setRec(null)); if (f && ed.current) await add([f]) }
+  useEffect(() => () => { if (recNow.current) { void recNow.current.end(false); toast('The voice note stopped because the note closed.') } }, [])
   const show = async (f: HTMLElement) => {
     const b = await file(f.dataset.file!).catch(() => undefined); if (!(b instanceof Blob)) return toast('This file isn’t on this device.')
     const u = URL.createObjectURL(SAFE.test(b.type) ? b : new Blob([b], { type: 'application/octet-stream' })), a = document.createElement('a'); a.href = u; if (SAFE.test(b.type)) { a.target = '_blank'; a.rel = 'noopener' } else a.download = f.dataset.name || 'file'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000)
@@ -417,7 +424,8 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       {words && <WordsSheet list={words} set={(at, h) => ed.current?.setRaw(at, h)} onClose={() => setWords(null)} />}
       <input ref={pick} type="file" multiple hidden aria-hidden="true" onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; void add(l) }} />
       {sheet === 'ask' && <Sheet title="Delete this note?" onClose={() => setSheet(null)}><div className="flex flex-col gap-3 text-[.9375rem]"><p>{SWITCHED ? 'It goes to Recently deleted, for 30 days.' : 'It goes to Recently deleted in the trial, for 30 days. The note in the real Verbo stays.'}</p><button type="button" className="btn bg-primary text-on-primary" onClick={async () => { gone.current = true; dirty.current = false; await chain.current; if (had.current) { const id = cur.current.id; await bin(id, Date.now()); toast('Note deleted', { label: 'Undo', go: () => void bin(id, undefined) }) } close() }}>Delete note</button></div></Sheet>}
-      {sheet === 'add' && <Sheet title="Add to note" onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Photos and videos', 'photo', 'image/*,video/*'], ['File', 'file', '']] as const).map(([t, ic, a]) => <button key={t} type="button" className="flex min-h-14 items-center gap-3 rounded-[14px] bg-chip px-4 font-semibold" onClick={() => { const i = pick.current!; i.accept = a; i.click() }}><Ic n={ic} size={24} />{t}</button>)}<button type="button" className="flex min-h-14 items-center gap-3 rounded-[14px] bg-chip px-4 font-semibold" onClick={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }}><Icon n="note" size={24} />{wide ? 'Drawing' : 'Write on the page'}</button><p className="pt-1 text-[.8125rem] text-muted">They stay on this device, in this note. 100 MB each at most.</p></div></Sheet>}
+      {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} wide={wide} voice={() => void record()} draw={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }} pick={(a, cam, many) => { const i = pick.current!; i.accept = a; i.multiple = many; if (cam) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click() }} />}
+      {rec && <RecordSheet r={rec} end={k => void endRec(k)} />}
       {sheet === 'tplm' && <Sheet title={method.current ?? n.method ?? 'Template'} onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" className="flex min-h-13 items-center rounded-[14px] bg-chip px-4 font-semibold" onClick={f}>{t}</button>)}</div></Sheet>}
       {sheet === 'tpl' && <TemplateSheet note={{ ...n, method: method.current ?? n.method }} onClose={() => setSheet(null)} use={template} />}
       {sheet === 'date' && <DateSheet note={n} onClose={() => setSheet(null)} set={setDate} />}

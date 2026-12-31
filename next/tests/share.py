@@ -62,7 +62,8 @@ with sync_playwright() as pw:
     d.get_by_role('button', name='Done').click(); g.wait_for_timeout(500); assert not d.count()
     assert not g.locator('section[aria-label=Explore]').count() and not g.locator('[data-votd]').count(), 'Explore and the verse card are off'
     assert top(g, 'text=Devotion ·') < top(g, 'section:is([aria-label="Continue reading"], [aria-label="Start reading"])'), 'Today above Continue'
-    g.get_by_text('Question of the day').click(); toast(g, 'isn’t part of this trial yet')
+    g.get_by_text('Question of the day').click(); g.wait_for_function("() => location.hash.startsWith('#library/trivia')"); g.go_back()
+    g.get_by_role('button', name='Edit Home').wait_for()
     g.reload(); g.get_by_role('button', name='Edit Home').wait_for(); assert not g.locator('section[aria-label=Explore]').count(), 'kept after a reload'
     print('ok edit home')
 
