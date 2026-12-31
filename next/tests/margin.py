@@ -193,6 +193,25 @@ with sync_playwright() as pw:
     g.wait_for_function("() => document.querySelectorAll('section[data-page] img').length === 1")
     print('ok shapes, notes, emoji, picture, choose and change, blank pages, fonts, opened at a place', flush=True); c.close()
 
+    # --- Write big (the live app's bigOpen): a strip to write in with the whole hand, a box on the page where it lands small, moved on, turned, sized
+    c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); K = 'mb/BSB/m/42/3'
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Write big')).click()
+    st = g.get_by_role('img', name='Write here. It lands small in the box on the page.'); st.wait_for(); bxl = g.get_by_role('slider', name=re.compile('^The box the writing lands in')); bxl.wait_for()
+    for n in ('Back a little', 'On a little', 'Next line', 'Turn the box a quarter', 'Move this strip. Drag, or use the arrow keys', 'Size of this strip. Drag, or use the arrow keys', 'Done'): assert g.get_by_role('button', name=n).count() == 1, n
+    pb = g.locator('section[data-page]').first.bounding_box(); b0 = bxl.bounding_box(); assert b0['x'] > pb['x'] + pb['width'] * .62, ('the box starts in the margin', b0, pb)
+    sb = st.bounding_box(); drag(g, sb['x'] + sb['width'] * .1, sb['y'] + sb['height'] * .4, sb['x'] + sb['width'] * .45, sb['y'] + sb['height'] * .6)
+    L = saved(g, K)['ink'][0]; assert len(L) == 1 and L[0]['t'] == 'pen', L
+    xs, ys = L[0]['p'][0::2], L[0]['p'][1::2]; assert min(xs) >= 310 and max(xs) - min(xs) < 60, ('small, in the right margin', xs)
+    g.wait_for_timeout(1200); assert abs(bxl.bounding_box()['x'] - b0['x']) < 2, 'a stroke in the open part leaves the box where it is'
+    drag(g, sb['x'] + sb['width'] * .5, sb['y'] + sb['height'] * .3, sb['x'] + sb['width'] * .95, sb['y'] + sb['height'] * .5); g.wait_for_timeout(1400)
+    b1 = bxl.bounding_box(); assert b1['x'] > b0['x'] + 3 or b1['y'] > b0['y'] + 3, ('a stroke into the shaded end moves the box on', b0, b1)
+    y1 = b1['y']; g.get_by_role('button', name='Next line').click(); g.wait_for_timeout(300); assert bxl.bounding_box()['y'] > y1 + 3, 'Next line goes down'
+    x2 = bxl.bounding_box()['x']; g.get_by_role('button', name='Back a little').click(); g.wait_for_timeout(200); g.get_by_role('button', name='On a little').click(); g.wait_for_timeout(200)
+    g.get_by_role('button', name='Turn the box a quarter').click(); assert 'rotate(-90deg)' in bxl.get_attribute('style'), bxl.get_attribute('style')
+    assert len(saved(g, K)['ink'][0]) == 2; g.get_by_role('button', name='Done').click(); st.wait_for(state='detached'); assert not bxl.count()
+    assert g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Move the page').get_attribute('aria-pressed') == 'true', 'Done puts the hand in use'
+    print('ok write big', flush=True); c.close()
+
     # --- everyone: axe in the Paper and Dark looks, and no coloured edge on the page as the browser draws it
     AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()
     EDGE = """() => { const out = []; for (const e of document.querySelectorAll('[role=dialog] *')) { const s = getComputedStyle(e); const w = ['Top', 'Right', 'Bottom', 'Left'].map(k => s['border' + k + 'Style'] === 'none' ? 0 : parseFloat(s['border' + k + 'Width']) || 0); const n = w.filter(x => x > 0).length; if (n && n < 4) out.push(e.tagName + ' ' + w.join(' ')); } return out; }"""

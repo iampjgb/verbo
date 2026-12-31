@@ -11,7 +11,8 @@ import { toast } from '../ui/toast'
 import { BASE, CH, CW, circled, EMOJI, FONTS, GAP, LIGHTS, NAMES, PENS, PH, TW, WIDTHS, box, color, fileId, inside, key, lay, look, marks, newId, path, rub, token, xf, type Blank, type Line, type Look, type Mark, type Rec } from './core'
 import { useGrain } from './grain'
 import { Wb } from './Wb'
-import { keys, prefs, putFile, pw, read, save, setPrefs, type MbPrefs } from './db'
+import { Big, type BigAt } from './Big'
+import { keys, prefs, ptOf, putFile, pw, read, save, setPrefs, type MbPrefs } from './db'
 
 // Margin Bible: the chapter as a fixed page to write on, in the live app's own records. One chapter, one version, its pages in a column.
 // at: the record and the place to open, from margin/<key>@<page>,<y> (pencils in Read, the Journal and Search open it so)
@@ -52,6 +53,7 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
   const [rec0, setRec] = useState<Rec | null>(null), [k, setK] = useState(''), [forId, setFor] = useState(''), id = `${ver}/${b}/${c}`, [bad, setBad] = useState(false), [clean, setClean] = useState(false)
   const [sheet, setSheet] = useState<'' | 'set' | 'add' | 'shape' | 'emoji' | 'voice'>(''), [sel, setSel] = useState<Sel | null>(null), [edit, setEdit] = useState<{ i: number; s: Mark | null } | null>(null)
   const undo = useRef<Step[]>([]), redo = useRef<Step[]>([]), [, bump] = useState(0)
+  const [big, setBig] = useState<BigAt | null>(null) // Write big (Big.tsx): the page and the place its box starts at
   const rec = rec0 && forId === id ? rec0 : null // never the last chapter's page under this chapter's name
   const recRef = useRef<Rec | null>(null), kRef = useRef(''), dirty = useRef(false), timer = useRef(0)
   const flush = useCallback(async () => {
@@ -158,6 +160,9 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
     if (secs != null) s.l = Math.round(secs)
     addMark(s, q.i)
   }
+  // Write big: a pen in hand, and the box beside where the screen is (the live app's bigOpen)
+  const openBig = () => { setSheet(''); if (!rec || !Dm) return; if (!/^(pen|hl|ul|er)$/.test(P.tool)) pref({ tool: ptOf(P, P.pn) }); setClean(false); setSel(null); const q = place0(32); setBig({ i: q.i, x: q.x, y: q.y }) }
+  useEffect(() => { setBig(null) }, [id])
   const blank = () => { const r = recRef.current; if (!r) return; const i = here().i + 1, z: Blank = { i: newId(), p: P.bp }; did({ pg: 1, i, z, ink: [] }); page(true, i, z, []); setSheet(''); requestAnimationFrame(() => view.current?.querySelector(`section[data-page="${i}"]`)?.scrollIntoView({ block: 'start' })) }
   const unblank = (i: number) => { const r = recRef.current; if (!r) return; const z = r.bl[i]; if (!z) return; did({ pg: -1, i, z, ink: r.ink[i] }); page(false, i, z, r.ink[i]); setSel(null); toast('Blank page removed', { label: 'Undo', go: () => stepBack(-1) }) }
 
@@ -200,7 +205,8 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
         done={() => setSel(null)} />
         : <Wb P={P} pref={o => { setSel(null); pref(o) }} theme={theme} clean={clean} unclean={() => setClean(false)} can={[undo.current.length > 0, redo.current.length > 0]} step={stepBack} wide={wide} short={short} ready={!!rec} emoji={() => setSheet('emoji')} more={() => setSheet('add')} clear={clearPage} host={view} />}
       {sheet === 'set' && <Options P={P} pref={pref} ver={ver} locked={!!rec && marks(rec) > 0} mid={mid} zoom={zoom} setZoom={z => { zoomRef.current = z; setZoom(z) }} onClose={() => setSheet('')} />}
-      {sheet === 'add' && <Add onClose={() => setSheet('')} note={() => { setSheet(''); setEdit({ i: -1, s: null }) }} emoji={() => setSheet('emoji')} voice={() => setSheet('voice')} blank={blank} file={(f, d) => { setSheet(''); void addFile(f, d) }} P={P} pref={pref} />}
+      {big && rec && Dm && <Big key={big.i + ':' + id} at={big} rec={rec} D={Dm} K={K} P={P} mid={mid} theme={theme} view={view} put={put1} pref={pref} close={() => { setBig(null); pref({ tool: 'hand' }) }} />}
+      {sheet === 'add' && <Add onClose={() => setSheet('')} big={openBig} note={() => { setSheet(''); setEdit({ i: -1, s: null }) }} emoji={() => setSheet('emoji')} voice={() => setSheet('voice')} blank={blank} file={(f, d) => { setSheet(''); void addFile(f, d) }} P={P} pref={pref} />}
       {sheet === 'shape' && <Shapes P={P} pick={s => { pref({ tool: 'pen', shape: s }); setSheet('') }} onClose={() => setSheet('')} />}
       {sheet === 'emoji' && <Sheet title="Emoji" onClose={() => setSheet('')}><div role="group" aria-label="Emoji" className="grid grid-cols-6 gap-[4px]">{EMOJI.map(e => <button key={e} type="button" aria-label={e} onClick={() => { setSheet(''); addEmoji(e) }} className="grid h-[48px] place-items-center rounded-[12px] text-[28px] active:bg-chip">{e}</button>)}</div></Sheet>}
       {sheet === 'voice' && <Voice onClose={() => setSheet('')} done={(f, s) => { setSheet(''); void addFile(f, 'aud', s) }} />}
@@ -408,13 +414,14 @@ function Chosen({ L, set, drop, done, edit }: { L: Mark[]; set: (z: Mark[]) => v
 }
 
 // ---- adding things, and the page's own choices
-function Add({ onClose, note, emoji, voice, blank, file: pickFile, P, pref }: { onClose: () => void; note: () => void; emoji: () => void; voice: () => void; blank: () => void; file: (f: File, d: 'img' | 'doc') => void; P: MbPrefs; pref: (o: Partial<MbPrefs>) => void }) {
+function Add({ onClose, note, emoji, big, voice, blank, file: pickFile, P, pref }: { onClose: () => void; note: () => void; emoji: () => void; big: () => void; voice: () => void; blank: () => void; file: (f: File, d: 'img' | 'doc') => void; P: MbPrefs; pref: (o: Partial<MbPrefs>) => void }) {
   const img = useRef<HTMLInputElement>(null), doc = useRef<HTMLInputElement>(null)
   const Row = ({ name, sub, d, go }: { name: string; sub: string; d: string; go: () => void }) => <button type="button" onClick={go} className="flex min-h-[56px] w-full items-center gap-[14px] rounded-[14px] px-[6px] text-left active:bg-chip"><span className="grid h-[40px] w-[40px] flex-none place-items-center rounded-[12px] bg-chip"><Ic d={d} z={22} /></span><span className="flex flex-col"><b className="text-[.9375rem] font-semibold">{name}</b><span className="text-[.8125rem] text-muted">{sub}</span></span></button>
   return (
     <Sheet title="Add" onClose={onClose}>
       <Row name="Typed note" sub="Words in the margin" d="M5 6h14|M12 6v13|M9 19h6" go={note} />
       <Row name="Emoji" sub="A small sign beside a verse" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18|M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2|M9 10h.01|M15 10h.01" go={emoji} />
+      <Row name="Write big" sub="Write with your whole hand, and it lands small" d="M4 20l1-4L15 6l3 3L8 19z|M3 8V3h5M21 16v5h-5" go={big} />
       <Row name="Picture" sub="From your photos or files" d="M4 5h16v14H4z|M4 16l5-5 4 4 3-3 4 4|M15 9h.01" go={() => img.current?.click()} />
       <Row name="Voice note" sub="Record what you want to say" d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3|M5 11a7 7 0 0 0 14 0|M12 18v3" go={voice} />
       <Row name="File" sub="A PDF or any other file" d="M7 3h7l5 5v13H7z|M14 3v5h5" go={() => doc.current?.click()} />
