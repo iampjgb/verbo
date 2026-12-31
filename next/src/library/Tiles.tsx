@@ -17,13 +17,15 @@ const TILES: [name: string, about: string, words: string, icon: string][] = [
 export const isTile = (name: string) => TILES.some(t => t[0] === name)
 export const tilesFor = (q: string) => TILES.filter(t => !q || t[2].includes(q) || t[0].toLowerCase().includes(q))
 const Tree = () => <svg viewBox="0 0 174 92" width="100%" height="100%" fill="var(--surface)" stroke="currentColor" strokeWidth="1.6" className="text-ink2"><path d="M87 28v14M35 62V42h104v20M87 42v20" fill="none" /><rect x="64" y="10" width="46" height="18" rx="6" /><rect x="12" y="62" width="46" height="18" rx="6" /><rect x="64" y="62" width="46" height="18" rx="6" /><rect x="116" y="62" width="46" height="18" rx="6" /></svg>
+// what a screen reader says for each tile, as in the live app
+const SAY: Record<string, string> = { 'People and places': 'People and places, A to Z', Events: 'Events, in time order', 'Maps and journeys': 'Maps and journeys, 23 maps, 66 journeys', Things: 'Things: objects, animals and plants of the Bible', Genealogy: 'Genealogy: family lines of the Bible', Media: 'Media: pictures, sound and video' }
 export function Tiles({ tools, q, list }: { tools: Tool[]; q: string; list: boolean }) {
   const L = tilesFor(q); if (!L.length) return null
   const go = (t: string) => { const x = tools.find(y => y[0] === t); if (x) push(x[3]); else soon(t) }
   if (list) return <div className="card py-[4px]">{L.map(([t, s, , d]) => <LRow key={t} t={t} s={s} go={() => go(t)}>{d ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg> : <Glyph n="map" />}</LRow>)}</div>
   return (
     <div className="grid grid-cols-2 gap-[12px] wl:grid-cols-3">{L.map(([t, s]) => (
-      <button key={t} type="button" onClick={() => go(t)} className="card flex min-w-0 flex-col overflow-hidden leading-[normal] active:opacity-70">
+      <button key={t} type="button" aria-label={SAY[t]} onClick={() => go(t)} className="card flex min-w-0 flex-col overflow-hidden leading-[normal] active:opacity-70">
         <span aria-hidden="true" className="pic flex h-[92px] w-full gap-[2px] overflow-hidden bg-chip">{t === 'Genealogy' ? <Tree /> : (PICS[t] ?? ['']).map(p => <i key={p} className="flex-1 bg-cover bg-no-repeat" style={{ backgroundImage: `url("${V3}data/${p ? p + '.webp' : 'map/thumbs/library-3.jpg'}")`, backgroundPosition: t === 'People and places' ? 'center 20%' : 'center' }} />)}</span>
         <span className="flex min-w-0 flex-col gap-[2px] px-[14px] pt-[10px] pb-[13px]"><b className="text-[.9375rem] font-semibold">{t}</b><small className="text-[.8125rem] text-muted">{s}</small></span>
       </button>))}</div>
