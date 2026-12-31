@@ -1,0 +1,4 @@
+chromium|ONLY=library,functions python3 -u next/tests/home.py
+webkit|ONLY=library,functions python3 -u next/tests/home.py
+chromium|python3 -u next/tests/library.py
+webkit|python3 -u next/tests/library.py
