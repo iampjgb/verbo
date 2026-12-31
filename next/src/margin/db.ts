@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { small } from '../lib/store'
 import { step } from '../notes/db'
-import { check, files, join, marks, type Rec } from './core'
+import { check, files, join, KEY, marks, type Rec } from './core'
 
 // The Margin Bible's chapters live in the trial's own database (vnext-lib), store meta, under the live app's own names: 'mb/<version>/<look>/<book>/<chapter>'.
 // Their pictures and files are in the store files under 'mbf…'. The live app's database is never opened here.
@@ -59,6 +59,66 @@ export async function unsnapMb(was: Record<string, Rec>) {
   const now = await keys()
   await step<void>('readwrite', t => { const s = t.objectStore('meta'); for (const k of now) if (!(k in was)) s.delete(k); for (const [k, r] of Object.entries(was)) s.put(r, k) })
   wire?.postMessage(1); tell()
+}
+
+// ---- a margin taken out of a chapter (the live app's mbRemove, mbBack). It goes to Recently deleted for 30 days, as an entry of the live app's own shape
+// (its ntrash: id 'mg…', a title, words to find it by, and mg: the chapters' records by name), kept here in meta under 'mgbin'. Only the trial's own records change
+export type Gone = { id: string; title: string; ref: ''; body: string; html: ''; tags: never[]; mg: Record<string, Rec>; deletedAt: number }
+export const BIN_DAYS = 30
+const binSubs = new Set<() => void>(); let binN = 0
+const binTell = () => { binN++; binSubs.forEach(f => f()) }
+wire?.addEventListener('message', () => binTell())
+export const useBinTick = () => useSyncExternalStore(f => { binSubs.add(f); return () => { binSubs.delete(f) } }, () => binN)
+const cleanBin = (v: unknown): Gone[] => (Array.isArray(v) ? v : []).flatMap(e => {
+  if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !e.mg || typeof e.mg !== 'object') return []
+  const mg: Record<string, Rec> = {}; for (const [k, r] of Object.entries(e.mg as Record<string, unknown>)) { if (!KEY.test(k)) continue; let c: Rec | null = null; try { c = check(r) } catch { /* left out */ } if (c) mg[k] = c }
+  if (!Object.keys(mg).length) return []
+  return [{ id: e.id.slice(0, 40), title: typeof e.title === 'string' ? e.title : 'Margin', ref: '', body: typeof e.body === 'string' ? e.body : '', html: '', tags: [], mg, deletedAt: +e.deletedAt || Date.now() } as Gone]
+})
+export const bin = () => step<Gone[]>('readonly', (t, give) => { t.objectStore('meta').get('mgbin').onsuccess = e => give(cleanBin((e.target as IDBRequest<unknown>).result)) })
+// the chapters a card stands for: one older copy by its name, or every copy of a chapter in a version ('BSB/42/3')
+const isFor = (id: string, k: string) => { if (id.startsWith('mb/')) return k === id; const x = k.split('/'); return x[1] + '/' + x[3] + '/' + x[4] === id }
+// take the margin out: its records go into Recently deleted and leave the chapters, in one step, so nothing is lost on the way. Returns the entry, or null when there was nothing to take
+export async function remove(id: string, title: string, words: (r: Rec, k: string) => string): Promise<Gone | null> {
+  const got = await step<Gone | null>('readwrite', (t, give) => {
+    const s = t.objectStore('meta'), q = s.getAllKeys(LO), v = s.getAll(LO), b = s.get('mgbin')
+    give(null)
+    b.onsuccess = () => { { // asked last, so the keys and records are in by now
+      const mg: Record<string, Rec> = {}
+      q.result.forEach((k0, i) => { const k = String(k0); if (!isFor(id, k)) return; const r = check(v.result[i]); if (r && marks(r)) mg[k] = r })
+      const K = Object.keys(mg); if (!K.length) return
+      const top = K.sort((a, z) => (mg[z].at ?? 0) - (mg[a].at ?? 0))[0]
+      const e: Gone = { id: 'mg' + Date.now().toString(36), title: title + ' margin', ref: '', body: words(mg[top], top), html: '', tags: [], mg, deletedAt: Date.now() }
+      s.put([e, ...cleanBin(b.result)], 'mgbin'); for (const k of K) s.delete(k); give(e)
+    } }
+  })
+  if (got) { wire?.postMessage(1); tell(); binTell() }
+  return got
+}
+// put it back: each record joins what was written in that chapter since, and the entry leaves Recently deleted
+export async function unremove(id: string): Promise<boolean> {
+  const ok = await step<boolean>('readwrite', (t, give) => {
+    const s = t.objectStore('meta'), b = s.get('mgbin'); give(false)
+    b.onsuccess = () => {
+      const L = cleanBin(b.result), e = L.find(x => x.id === id); if (!e) return
+      for (const [k, r] of Object.entries(e.mg)) { const q = s.get(k); q.onsuccess = () => { const here = check(q.result); if (q.result !== undefined && !here) return; s.put(here ? join(here, r) : r, k) } }
+      s.put(L.filter(x => x.id !== id), 'mgbin'); give(true)
+    }
+  })
+  if (ok) { wire?.postMessage(1); tell(); binTell() }
+  return ok
+}
+// delete for good, and what is over 30 days old
+export async function forget(ids: string[] | 'old') {
+  await step<void>('readwrite', t => { const s = t.objectStore('meta'), b = s.get('mgbin'); b.onsuccess = () => { const L = cleanBin(b.result), keep = L.filter(x => ids === 'old' ? Date.now() - x.deletedAt < BIN_DAYS * 864e5 : !ids.includes(x.id)); if (keep.length !== L.length) s.put(keep, 'mgbin') } })
+  wire?.postMessage(1); binTell()
+}
+// from a backup or the live app: entries not here yet come in (their pictures and files are brought in with the backup's other files)
+export async function binIn(list: unknown): Promise<number> {
+  const L = cleanBin(list).filter(x => Date.now() - x.deletedAt < BIN_DAYS * 864e5); if (!L.length) return 0
+  const n = await step<number>('readwrite', (t, give) => { const s = t.objectStore('meta'), b = s.get('mgbin'); give(0); b.onsuccess = () => { const H = cleanBin(b.result), has = new Set(H.map(x => x.id)), add = L.filter(x => !has.has(x.id)); if (add.length) { s.put([...H, ...add].sort((a, z) => z.deletedAt - a.deletedAt), 'mgbin'); give(add.length) } } })
+  if (n) { wire?.postMessage(1); binTell() }
+  return n
 }
 
 // the reader's choices for the Margin Bible (vnext-mb), in the live app's names where it has them

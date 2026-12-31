@@ -8,7 +8,7 @@ import { crc, gather, look, type Back, type Found } from '../notes/backup'
 import { setView, view } from '../read/view'
 import { newId, readSeal, sealPart, sealText, type Seal } from './seal'
 import { check, FID, files as mbFiles, join, KEY, type Rec } from '../margin/core'
-import { bringIn, out as mbOut } from '../margin/db'
+import { bin as mbBin, binIn, bringIn, out as mbOut } from '../margin/db'
 
 // A whole backup: notes, highlights, settings, plans, memory verses, books and their files, in the live app's own shape. One saved here opens in the live app, and the other way round.
 // The Margin Bible comes into the trial's own store, with its pictures and files. What the trial has no place for yet (bookmarks, videos and so on)
@@ -72,6 +72,9 @@ export async function save(busy: () => void): Promise<Saved> {
     const ink = obj(r) && Array.isArray(r.ink) ? r.ink as unknown[] : [] // a chapter kept aside may not have the right shape: its files are still looked for, as the live app does
     for (const P of ink) for (const s of Array.isArray(P) ? P as Json[] : []) if (obj(s) && s.t === 'md' && typeof s.f === 'string' && FID.test(s.f) && !want.has(s.f)) { const id = s.f; want.set(id, [`${s.d === 'img' ? 'a picture' : s.d === 'aud' ? 'a voice note' : 'a file'} in your Margin Bible${at}`, async () => M.files.get(id) ?? await file(id)]) }
   }
+  // margins taken out of chapters, waiting in Recently deleted: in the live app's own place (ntrash), with their files
+  const mgBin = await mbBin().catch(() => [])
+  for (const e of mgBin) for (const id of JSON.stringify(e.mg).match(/mbf[\w-]+/g) ?? []) if (FID.test(id) && !want.has(id)) want.set(id, ['a file in a removed margin', () => file(id)])
   for (const id of X.files) if (!want.has(id)) want.set(id, ['a file kept for the everyday app', () => file(id)])
   const files: NonNullable<Back['files']> = {}, draws: Record<string, unknown[]> = {}, blobs = new Map<string, Blob>(), gone: (string | undefined)[] = []; let size = 0
   for (const [id, [say, read, note]] of want) { let x: Stored | undefined; try { x = await read() } catch { /* named below */ } if (!x) { miss.push(say); gone.push(note); continue } if (x instanceof Blob) { blobs.set(id, x); size += x.size } else draws[id] = x.strokes }
@@ -82,7 +85,7 @@ export async function save(busy: () => void): Promise<Saved> {
     const path = `files/${id}-${name.replace(/[^\w.-]+/g, '_').slice(-60) || 'file' + (/^[a-z]+\/([a-z0-9]{2,5})$/.test(b.type) ? '.' + b.type.split('/')[1].replace('jpeg', 'jpg') : '')}`; parts.push(await part(path, b)); files[id] = { type: b.type, name, size: b.size, path: real.get(path) ?? path }
   }
   const shelf = [...(Array.isArray(X.meta.libUser) ? X.meta.libUser as Json[] : []), ...own.filter(b => files[b.id]).map(b => ({ id: b.id, user: true, work: false, file: true, fname: b.fname, fsize: b.fsize, fsha: b.fsha ?? undefined, init: b.title.slice(0, 2), title: b.title, sub: b.sub, type: b.kind, tag: b.tag, cover: null, desc: b.desc }))]
-  const meta: Json = { ...X.meta, notes, ntrash: trash, libUser: shelf, ...(lib.tpls.length ? { ntpls: lib.tpls } : {}), ...(lib.prefs ? { ntplPrefs: lib.prefs } : {}) }, local = settings(X), works: Json = { ...X.works }; if (lib.folders.length) local[L('folders')] = JSON.stringify(lib.folders)
+  const meta: Json = { ...X.meta, notes, ntrash: [...trash, ...mgBin], libUser: shelf, ...(lib.tpls.length ? { ntpls: lib.tpls } : {}), ...(lib.prefs ? { ntplPrefs: lib.prefs } : {}) }, local = settings(X), works: Json = { ...X.works }; if (lib.folders.length) local[L('folders')] = JSON.stringify(lib.folders)
   if (heavy) for (const [id, w] of Object.entries(works)) { const path = `books/${id}.json`; parts.push(await part(path, new Blob([JSON.stringify(w)], { type: 'application/json' }))); works[id] = { title: (w as Json).title ?? '', path: real.get(path) ?? path } }
   const list = (v: unknown) => Array.isArray(v) ? v.length : 0, out = { app: 'verbo', kind: 'backup', v: heavy ? 2 : 1, at, meta, local, files, works, draws, mb, manifest: { v: 1, notes: notes.length, highlights: list(meta.hls), library: shelf.length, books: Object.keys(works).length, files: Object.keys(files).length, drawings: Object.keys(draws).length, margins: Object.keys(mb).length, missing: miss.slice(0, 50) } }
   let b: Blob
@@ -150,6 +153,7 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   // its files first, where none is here under that name yet (a chapter that is already the same here still gets the file it was missing), then the chapters
   if (mbHas.size) await step<void>('readwrite', t => { const s = t.objectStore('files'); for (const [id, b] of mbHas) { const q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(b, id) } } })
   const nMb = await bringIn(inMb)
+  await binIn((Array.isArray(m.ntrash) ? m.ntrash : []).filter(e => obj(e) && 'mg' in e)).catch(() => 0) // margins taken out, still in Recently deleted: their files came in with the others
   // settings: what was chosen on this phone stays; what is still as it comes takes the backup's
   let room = true; const set: typeof put = (k, y) => { put(k, y); if (saveFailed()) room = false }, newPhone = fresh('prefs')
   const pr = { ...get('prefs') } as Json, d0 = get('disp'); for (const [a, k] of Object.entries(SAME)) if (typeof R[a] === typeof pr[k] && pr[k] === DEF[k]) pr[k] = R[a]
