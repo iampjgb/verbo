@@ -50,7 +50,7 @@ export function Deleted({ rows, close }: { rows: Kept[]; close: () => void }) {
   const n = rows.length + mg.length, noun = (k: number, m: boolean) => m ? (k === 1 ? ' item' : ' items') : k === 1 ? ' note' : ' notes'
   const back1 = (m: GoneMargin) => void db().then(d => d.unremove(m.id)).then(ok => toast(ok ? 'Margin restored' : 'Could not bring it back. Your phone may be full.'), () => toast('Could not bring it back. Your phone may be full.'))
   const drop = (a: { r: Kept[]; m: GoneMargin[] }) => { const k = a.r.length + a.m.length, any = a.m.length > 0; setAsk(null); void Promise.all([a.r.length ? kill(a.r.map(r => r.id)) : null, a.m.length ? db().then(d => d.forget(a.m.map(m => m.id))) : null]).then(() => toast(k === 1 ? 'Deleted for good' : `Deleted ${k}${noun(k, any)} for good`), () => toast('Not deleted. Try again.')) }
-  const all = [...rows.map(r => ({ t: r.gone!, r })), ...mg.map(m => ({ t: m.deletedAt, m }))].sort((a, b) => b.t - a.t)
+  const all: { t: number; r?: Kept; m?: GoneMargin }[] = [...rows.map(r => ({ t: r.gone!, r })), ...mg.map(m => ({ t: m.deletedAt, m }))].sort((a, b) => b.t - a.t)
   const one = ask && ask.r.length + ask.m.length === 1, askT = !ask ? '' : one ? `Delete “${ask.r[0] ? ask.r[0].n.title || 'Untitled note' : ask.m[0].title}” for good?` : `Delete ${ask.r.length + ask.m.length}${noun(ask.r.length + ask.m.length, ask.m.length > 0)} for good?`
   return (
     <>
