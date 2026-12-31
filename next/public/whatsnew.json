@@ -2,7 +2,7 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "trial-18-study-pages",
+   "v": "trial-19-study-pages",
    "date": "2026-12-31",
    "title": "The study pages of the Library",
    "items": [
@@ -11,6 +11,14 @@
     "Things, food with recipes, and all the pictures and sound in one place",
     "Concordance, most used words, and the Hebrew and Greek letters",
     "Gospels side by side, money and measures, the Hebrew calendar and Bible trivia"
+    ]
+   },
+   {
+   "v": "trial-18-notes-over",
+   "date": "2026-12-31",
+   "title": "Bringing your notes over is safer",
+   "items": [
+    "A photo or video that is gone from your phone no longer stops your notes from coming over. Verbo tells you how many stayed behind"
    ]
   },
   {
