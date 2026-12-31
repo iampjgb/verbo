@@ -1,0 +1,6 @@
+chromium|python3 -u next/tests/study.py
+webkit|python3 -u next/tests/study.py
+chromium|python3 -u next/tests/study_more.py
+chromium|PAGES=study,studych python3 -u next/tests/layout.py
+chromium|python3 -u next/tests/maps.py
+chromium|python3 -u next/tests/who.py
