@@ -34,7 +34,7 @@ export function runs(d: PM): Run[] {
       const m = c.marks.find(kindOf), at = p + 1 + o, t = c.isText ? c.text! : '\uFFFC'
       if (!m) { last = null; return }
       if (last && last.to === at && mk(last).eq(m)) { last.to = at + c.nodeSize; last.text += t; if (last.kind === 'ref') last.name = last.mark.attrs.a['data-r'] ?? last.text; return }
-      last = { from: at, to: at + c.nodeSize, mark: m, kind: kindOf(m)!, name: m.attrs.a['data-name'] ?? m.attrs.a['data-r'] ?? t, text: t }; out.push(last)
+      last = { from: at, to: at + c.nodeSize, mark: m as unknown as Run['mark'], kind: kindOf(m)!, name: m.attrs.a['data-name'] ?? m.attrs.a['data-r'] ?? t, text: t }; out.push(last)
     })
     return false
   })
