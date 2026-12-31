@@ -88,7 +88,7 @@ with sync_playwright() as pw:
             a = g.evaluate("async w => { const st = { stack: ['concW'], ccW: w, ccF: 'all', ccT: 'all', ccB: null, ccMore: 0 }, rd = () => look(st).cwGroups.flatMap(x => x.lines).slice(0, 6); await wait(() => !look(st).cwWait && rd().every(l => l.segs[0].t !== 'Loading…')); return rd().map(l => [l.ref, l.segs.map(x => x.t + (x.isLink ? x.post || '' : '')).join(''), l.segs.filter(x => x.isHit).map(x => x.t), l.segs.filter(x => x.isLink).map(x => x.t)]); }", w)
             for r, t, hit, links in a:
                 bk, cv = r.rsplit(' ', 1); ch, v = cv.split(':'); z = m.evaluate("async ([w, b, c, v]) => { const t = (await need('kjv/' + b + '.json'))[c][v - 1], s = S.T.link(E, [t])[0], rx = new RegExp(S.D.hitOf(w).source, 'gi'); return [t, s.filter(x => !x.to).flatMap(x => x.t.match(rx) || []), s.filter(x => x.to).map(x => x.t), rx.test(t)]; }", [w, [x[0] for x in BK].index(bk), ch, int(v)])
-                assert re.sub(r'\s', '', t) == re.sub(r'\s', '', z[0]) and hit == z[1] and links == z[2], (w, r, hit, links, z); assert z[3], ('not in the verse', w, r); k += 1
+                assert re.sub(r'\s', '', t) == re.sub(r'\s', '', z[0]) and hit == z[1] and links == z[2], (w, r, t, hit, links, z); assert z[3], ('not in the verse', w, r); k += 1
         print('ok the words marked and the names linked in', k, 'verses')
 
     if part('orig'): # --- Hebrew and Greek: every letter, every group of numbers, and searches
