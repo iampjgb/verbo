@@ -4,6 +4,7 @@ import { PLANS } from '../lib/today'
 import type { Verse } from '../mem/core'
 import type { Opened } from './backup'
 import { homeIn, homeOut, type HomeIn } from '../home/carry'
+import { lockSaid, type LockCarried } from '../lock/carry'
 
 // Everything besides the notes, in both directions: the live app's settings (its own names, as a backup holds them) into the trial,
 // and the trial's into a backup that the live app restores. A setting changes here only while it is still the trial's own first value,
@@ -16,7 +17,7 @@ const FIRST: Prefs = { theme: 'eink', fs: 18, font: 'Literata', nums: true, lett
 const FONTS = /^[A-Za-z][A-Za-z0-9 ]{1,40}$/
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-export type Settled = { prefs: number; place: boolean; hl: number; mem: number; search: number; plan: boolean; tabs?: number; left: string[]; home?: HomeIn }
+export type Settled = { prefs: number; place: boolean; hl: number; mem: number; search: number; plan: boolean; tabs?: number; left: string[]; lock?: LockCarried; home?: HomeIn }
 const some = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
 // place: whether the place in the Bible comes too (on bringing things over, not from a backup)
@@ -131,6 +132,6 @@ export function outward(): Record<string, string> {
 export const said = (r: Settled) => [
   r.prefs ? `${some(r.prefs, 'reading setting')} taken over.` : '', r.place ? 'Your place in the Bible came over.' : '',
   r.hl > 0 ? `${some(r.hl, 'highlight')} added.` : r.hl < 0 ? 'The highlights couldn’t be saved. This device has no room left.' : '',
-  r.mem ? `${some(r.mem, 'memory verse')} added or updated.` : '', r.search ? `${some(r.search, 'search', 'searches')} added.` : '', r.plan ? 'Your reading plan came over.' : '', r.tabs ? `${some(r.tabs, 'open tab')} came over.` : '',
+  r.mem ? `${some(r.mem, 'memory verse')} added or updated.` : '', r.search ? `${some(r.search, 'search', 'searches')} added.` : '', r.plan ? 'Your reading plan came over.' : '', r.tabs ? `${some(r.tabs, 'open tab')} came over.` : '', ...lockSaid(r.lock),
   r.home?.widgets ? 'Your widgets on Home came over.' : '', r.home?.pics ? `${some(r.home.pics, 'picture')} for the verse of the day added.` : r.home?.bg ? 'The verse of the day’s background came over.' : '',
 ].filter(Boolean)
