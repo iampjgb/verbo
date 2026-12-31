@@ -85,7 +85,7 @@ with sync_playwright() as pw:
             c, g = trial(b, reduced_motion='reduce' if calm else 'no-preference'); g.evaluate(SEEN); g.wait_for_timeout(600)
             def did(): v = g.evaluate('__v.splice(0)'); a = g.evaluate('__a.splice(0)'); return v, a
             tab(g, 'Search'); a = did(); tab(g, 'Library'); z = did(); g.locator('main button', has_text='Nave’s, A to Z').first.click(); still(g); i = did(); bk(g); o = did()
-            g.evaluate("document.querySelector('main .overflow-y-auto').scrollTop = 0"); g.wait_for_timeout(250); g.locator('[aria-label="Filter library"] button, main [data-slide] button').nth(1).click(); still(g); t = did()
+            g.wait_for_timeout(750); g.evaluate("document.querySelector('main .overflow-y-auto').scrollTop = 0"); g.wait_for_timeout(250); g.locator('[aria-label="Filter library"] button, main [data-slide] button').nth(1).click(); still(g); t = did()
             if calm: assert [x[0] for x in (a, z, i, o, t)] == [[]] * 5, 'nothing moves'
             elif g.evaluate("'startViewTransition' in document"):
                 assert (a[0], z[0], i[0], o[0], t[0]) == (['rise'], ['l'], ['in'], ['out'], ['tab']), (a[0], z[0], i[0], o[0], t[0])
@@ -117,8 +117,9 @@ with sync_playwright() as pw:
             for n in ('Study', 'Note', 'Tags', 'Share'): see('verse-' + n, D, lambda: btn(g, n, '[role=toolbar]').click(), R); assert g.locator('[role=toolbar]').count() == (1 if n != 'Note' else g.locator('[role=toolbar]').count()), n; g.locator('[role=toolbar]').count() or g.locator(V).click()
             see('verse-colors', D, lambda: btn(g, 'More highlight colors').click(), R); bk(g); see('passage', D, lambda: btn(g, re.compile('go to a chapter')).click(), R); see('options', D, lambda: btn(g, 'Reading options').click(), R)
             g.evaluate("location.hash = '#margin'"); g.locator('section[data-page]').first.wait_for(); g.wait_for_timeout(500); g.screenshot(path=str(OUT / f'd-{w}-{ts}-margin.png')); M = g.get_by_role('dialog', name='Margin Bible')
-            for n in ('Add, and', 'Shapes'):
+            for n in ('Add, and',):
                 q = M.get_by_role('button', name=re.compile('^(' + n + ')')); assert q.count(), [x.get_attribute('aria-label') for x in M.get_by_role('button').all()]; see('margin-' + n[:4], D, lambda: q.first.click(), '#margin')
+            sh = M.get_by_role('button', name='Shapes', exact=True); sh.click(); M.get_by_role('button', name='Arrow', exact=True).wait_for(); g.wait_for_timeout(200); bk(g); assert not M.get_by_role('button', name='Arrow', exact=True).count() and g.evaluate(HASH) == '#margin', 'Back closes the panel of the bar'
             c.close(); print('WIDE' if wide else 'fits', w, ts, wide, flush=True); assert not wide
         print('ok every drawer closes with Back')
     if on('large'):

@@ -92,7 +92,7 @@ def trial(c, hash='#journal'):
     return g
 def sheet(g): g.get_by_role('button', name='Bring in or save notes').click()
 def shut(g): g.get_by_role('button', name='Close', exact=True).last.click(); g.wait_for_selector('dialog', state='detached')
-def status(g): return g.locator('dialog [role=status]').inner_text()
+def status(g): return g.locator('dialog [data-low-panel] [role=status]').inner_text()
 def carry(g):
     sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(); t0 = time.monotonic()
     try: g.get_by_text(re.compile('The real Verbo is just as it was.|Nothing was changed')).first.wait_for(timeout=120000)

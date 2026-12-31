@@ -1,3 +1,4 @@
+import { useHold } from '../lib/nav'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent as KE, type PointerEvent as PE, type ReactNode, type RefObject } from 'react'
 import { Grains, Ic, Line, SHAPES, SHAPES_IC, Tag, Tool } from '../ink/tools'
 import { toast } from '../ui/toast'
@@ -45,6 +46,7 @@ export function Wb(p: WbProps) {
   const { P, pref, theme, clean } = p
   const T = P.tool, edge: Edge = p.short ? (P.dks ?? (P.lefty ? 'l' : 'r')) : !p.wide ? 'b' : (P.dk ?? 'b'), vert = edge === 'l' || edge === 'r', np = !p.wide && !p.short
   const [pan, setPan] = useState<'' | 'tool' | 'pal' | 'shape' | 'er' | 'hand'>('')
+  useHold(() => setPan(''), !!pan) // Back of the phone closes the panel
   const [crh, setCrh] = useState(false), [drag, setDrag] = useState(false), [sure, setSure] = useState(false)
   const [, bump] = useReducer((n: number) => n + 1, 0)
   const root = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), cr = useRef<HTMLDivElement>(null), pnl = useRef<HTMLDivElement>(null)
