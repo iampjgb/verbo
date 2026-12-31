@@ -3,7 +3,11 @@ import app from '../gen/app.json'
 import { useAudio } from '../audio/start'
 import { BOOKS, CHAPTERS, LANG, RED, bookName, gap, label, letters, refKey, textFile, xrefFile, type Text, type Xref } from '../lib/bible'
 import { isBad, retry, useData } from '../lib/data'
-import { useStore } from '../lib/store'
+import { get, put, useStore } from '../lib/store'
+import { defOf, iso, planKey, planToday } from '../lib/today'
+import { menu } from '../lib/nav'
+import { goTo } from '../menu/go'
+import { toast } from '../ui/toast'
 import { About, Also, Names, Parallels, Pic, Picture, textIsIn, useQuiet, useExtras, useHeads, type Extra } from './extras'
 import { Pin } from '../margin/Pin'
 import { usePins } from '../margin/pins'
@@ -54,10 +58,32 @@ export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = f
       {c === 1 && <About b={b} />}
       {E.line && <Parallels x={E.line} />}
       {rows ?? (isBad(file)
-        ? <div className="card my-6 p-4 font-sans text-[.9375rem]"><p>This chapter couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => retry(file)}>Try again</button></div>
+        ? navigator.onLine === false
+          // the live app's words when the chapter isn't saved and there is no internet (noText): save it all, or go to the chapter that is always there
+          ? <div className="card my-6 flex flex-col gap-[12px] p-4 font-sans text-[.9375rem]"><p className="m-0">This chapter isn’t saved on this phone yet.</p><p className="m-0 text-muted">Open it once while you are online, or save the whole Bible on this phone.</p><div className="flex flex-wrap gap-[8px]"><button type="button" className="btn bg-primary text-on-primary" onClick={() => menu('offline')}>Save the whole Bible</button><button type="button" className="btn border border-control bg-surface" onClick={() => goTo({ b: 42, c: 3, v: 1 })}>Go to John 3</button></div></div>
+          : <div className="card my-6 p-4 font-sans text-[.9375rem]"><p>This chapter couldn’t be loaded. Check your internet, then try again.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => retry(file)}>Try again</button></div>
         : <p role="status" className="min-h-[70vh] pt-4 font-sans text-[.9375rem] text-muted">Loading…</p>)}
+      {rows && <PlanMarks b={b} c={c} />}
       {A && names && p.names && quiet && <Safe quiet><Suspense><Names box={box} i={i} ver={p.ver} all={open} sig={`${A.length} ${p.nums} ${calm}`} /></Suspense></Safe>}
       {pic && <Safe quiet><Suspense><Picture id={pic.id} name={pic.name} about={pic.ref} onClose={() => setPic(null)} /></Suspense></Safe>}
     </section>
   )
 })
+
+// at the end of a chapter that a reading plan has: mark it as read, or take the mark away (planMarks in the live app)
+function PlanMarks({ b, c }: { b: number; c: number }) {
+  const { list } = useStore('plans'), k = planKey(b, c), L = list.flatMap(pl => { const def = defOf(pl), d = def?.days.findIndex(dl => dl.some(([x, y]) => x === b && y === c)) ?? -1; return def && d >= 0 ? [{ pl, def, d, on: !!pl.read[k] }] : [] })
+  if (!L.length) return null
+  const flip = (id: string, on: boolean) => {
+    const l = get('plans').list.map(p => { if (p.id !== id) return p; const read = { ...p.read }; if (on) read[k] = iso(); else delete read[k]; return { ...p, read } }); put('plans', { list: l })
+    if (on) { const t = planToday(l.find(p => p.id === id)); toast(t?.done ? 'Today’s reading is done' : 'Marked as read') }
+  }
+  return (
+    <div className="mt-[26px] flex flex-col gap-[8px] font-sans">{L.map(({ pl, def, d, on }) => (
+      <button key={pl.id} type="button" role="switch" aria-checked={on} onClick={() => flip(pl.id, !on)} className={`flex min-h-[56px] w-full items-center gap-[12px] rounded-[14px] px-[14px] py-[10px] text-left ${on ? 'bg-ok-tint text-ok' : 'bg-chip text-ink'}`}>
+        <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-[13px] border-2 border-current">{on && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>}</span>
+        <span className="flex flex-1 flex-col leading-[normal]"><span className="text-[.9375rem] font-semibold">{on ? 'Read ✓' : `Mark ${BOOKS[b][0]} ${c} as read`}</span><span className="text-[max(11px,.78125rem)] opacity-80">{def.name} · day {d + 1}</span></span>
+      </button>))}
+    </div>
+  )
+}
