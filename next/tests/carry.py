@@ -45,7 +45,7 @@ SEED = """async ([png, big]) => {
     n('lostfile', '<p>Its photo is gone</p>' + fig('nfmissing', 'img', 'gone.png', 10, 'image/png')),
     { title: 'no id, so it can\\'t be told apart' }, 'not a note',
   ];
-  if (big) notes.push(n('big', '<p>Long</p>' + fig('nfbig001', 'vid', 'talk.mp4', 27 * 1048576, 'video/mp4')));
+  if (big) notes.push(n('big', '<p>Long</p>' + fig('nfbig001', 'vid', 'talk.mp4', big * 1048576, 'video/mp4')));
   const ntrash = [Object.assign(n('gone1', '<p>Thrown away</p>'), { deletedAt: Date.now() - 3 * day })];
   await new Promise(r => { const t = d.transaction(['meta', 'files', 'works'], 'readwrite'), m = t.objectStore('meta'), f = t.objectStore('files');
     m.put(notes, 'notes'); m.put(ntrash, 'ntrash'); m.put([{ id: 'u:mine', name: 'My own way', show: 'both', updated: 5, parts: [{ t: 'h', title: 'What I saw' }] }], 'ntpls'); m.put({ pins: ['u:mine'], hidden: ['b:coma'] }, 'ntplPrefs');
@@ -63,9 +63,9 @@ SEED = """async ([png, big]) => {
     m.put({ v: 1, lines: 'damaged', ink: [] }, 'mb/BSB/m/42/4');
     f.put(new File([bin], 'sun.png', { type: 'image/png' }), 'mbfphoto1');
     f.put(new File([bin], 'sun.png', { type: 'image/png' }), 'nfphoto1'); f.put({ strokes: [{ t: 'pen', c: 'p0', w: 2, p: [[1, 1], [9, 9]] }] }, 'nfdraw01');
-    if (big) { const b = new Uint8Array(27 * 1048576); for (let i = 0; i < b.length; i += 4) b[i] = (i >> 9) & 255; f.put(new File([b], 'talk.mp4', { type: 'video/mp4' }), 'nfbig001'); }
+    if (big) { const b = new Uint8Array(big * 1048576); for (let i = 0; i < b.length; i += 4) b[i] = (i >> 9) & 255; f.put(new File([b], 'talk.mp4', { type: 'video/mp4' }), 'nfbig001'); }
     t.oncomplete = r; });
-  if (big) { const f = await new Promise(r => { const q = d.transaction('files').objectStore('files').get('nfbig001'); q.onsuccess = () => r(q.result); }); if ((await f.arrayBuffer()).byteLength !== 27 * 1048576) throw new Error('the big file was not saved'); } // read back, so it is all written before the page closes
+  if (big) { const f = await new Promise(r => { const q = d.transaction('files').objectStore('files').get('nfbig001'); q.onsuccess = () => r(q.result); }); if ((await f.arrayBuffer()).byteLength !== big * 1048576) throw new Error('the big file was not saved'); } // read back, so it is all written before the page closes
   d.close();
   const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   S('verbo-folders', [{ id: 'fa', n: 'Church', p: null, cv: 'g' }, { id: 'fb', n: 'Sermons', p: 'fa' }]);
@@ -84,7 +84,7 @@ def seed(c, big=False):
     g.add_init_script("if (!localStorage.getItem('verbo-welcomed')) localStorage.setItem('verbo-welcomed', '1')")
     g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.wait_for_timeout(800)
     g.goto('about:blank') # the live app is closed before its data is set, so it can't write over it
-    g.goto(URL.replace('/v3/', '/next/trial.html') + '?seed'); g.evaluate(SEED, [PNG, big]); g.close()
+    g.goto(URL.replace('/v3/', '/next/trial.html') + '?seed'); g.evaluate(SEED, [PNG, 27 if big is True else big or 0]); g.close()
 said = []
 def trial(c, hash='#journal'):
     g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e))); g.on('console', lambda m: said.append(m.text[:400]) if m.type == 'error' else None); g.goto(NEXT + hash)
@@ -115,8 +115,11 @@ def restore(g, path): # the live app's own restore, with everything in it
         if x.count(): x.first.click()
     g.wait_for_function('!window.__old && window.__vbApp && __vbApp.state.notesReady', timeout=60000); g.wait_for_timeout(1500)
 
+BAD = "(() => { const was = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = function () { return this.size > 1e6 ? Promise.reject(new DOMException('no', '%s')) : was.call(this); }; })()"
 with sync_playwright() as pw:
     b = launch(pw)
+    # large files need a profile on the disk, as on a phone: a private window of Chrome keeps them in memory, and loses them with the page that made them
+    real = lambda: b.new_context(**OPT) if WEBKIT else pw.chromium.launch_persistent_context(tempfile.mkdtemp(), **OPT)
     # --- 1. straight from the live app, with a choice already made in the trial
     c = b.new_context(**OPT); seed(c)
     g = trial(c); g.evaluate("() => localStorage.setItem('vnext-prefs', JSON.stringify({ theme: 'eink', fs: 24, font: 'Literata', nums: true, letters: true, red: true, ver: 'BSB', ts: 1 }))"); g.close()
@@ -200,7 +203,7 @@ with sync_playwright() as pw:
     c.close(); print('ok full backup, both ways')
 
     # --- 5. with more than 25 MB of files the backup is a zip, read part by part, and the live app restores it
-    c = b.new_context(**OPT); seed(c, big=True); g = trial(c); say = carry(g); assert '5 notes added' in say, say
+    c = real(); seed(c, big=True); g = trial(c); say = carry(g); assert '5 notes added' in say, say
     want = g.evaluate(FILES)['nfbig001']
     sheet(g)
     with g.expect_download(timeout=120000) as d: g.get_by_role('button', name=re.compile('^Save the trial')).click()
@@ -213,7 +216,26 @@ with sync_playwright() as pw:
     assert got and got[0] == want[2] and got[1] == want[3], (got, want); c.close()
     print('ok big backup as a zip')
 
-    # --- 6. nothing of the live app on this device: the sheet doesn't offer it, and nothing is made
+    # --- 6. one file that can't be read stays behind and is counted; the notes and the other files come over, and a later carry brings it
+    for bad in ('NotReadableError', 'NotFoundError'):
+        c = real(); seed(c, big=True); x = trial(c, '#home'); before = x.evaluate(ALL); x.close()
+        g = c.new_page(); g.set_default_timeout(30000); g.add_init_script(BAD % bad); g.goto(NEXT + '#journal'); g.get_by_role('heading', name='Journal').wait_for(); say = carry(g); print(say)
+        assert '5 notes added' in say and '2 photos or files in your notes couldn’t be read' in say, say; F = g.evaluate(FILES); assert 'nfphoto1' in F and 'nfbig001' not in F, F; g.close()
+        g = trial(c); say = carry(g); F = g.evaluate(FILES); assert 'notes added' not in say and F['nfbig001'] == want, (say, F)
+        x = trial(c, '#home'); assert x.evaluate(ALL) == before; c.close(); print('ok one unreadable file,', bad)
+
+    # --- 7. a carry that is cut off halfway, at any moment: the live app is as it was, the notes are all here or none, and the next one brings everything once
+    ALLN = {'plain', 'photo', 'dev1', 'lostfile', 'big', 'gone1'}
+    for ms in (0, 60, 150, 300, 500, 800, 1400, 2500):
+        c = real(); seed(c, big=120); x = trial(c, '#home'); before = x.evaluate(ALL); x.close()
+        g = trial(c); sheet(g); g.get_by_role('button', name='Bring over my notes and settings').click(no_wait_after=True); time.sleep(ms / 1000); g.close()
+        g = trial(c); half = set(rows(g)[0]); own = len(g.evaluate(OWN)); assert half in (set(), ALLN), half; x = trial(c, '#home'); assert x.evaluate(ALL) == before, 'cut off: the live data changed'; x.close()
+        say = carry(g); T = rows(g)[0]; F = g.evaluate(FILES); assert set(T) == ALLN and {'nfphoto1', 'nfdraw01', 'nfbig001', 'mbfphoto1', 'vfile1'} <= set(F) and F['nfbig001'][2] == 120 * 1048576, (set(T), F)
+        assert inks(g.evaluate(MB)[MBK]) == [['pen1', 'hl1', 'md1']] and [v['id'] for v in g.evaluate(LS, 'vnext-videos')['list']] == ['vyt', 'vfile1'] and [v['id'] for v in g.evaluate(LS, 'vnext-bookhl')['list']] == ['h1', 'h2']
+        g.wait_for_timeout(1500); assert sorted(v[0] for v in g.evaluate(OWN)) == ['Old one.verbo.json', 'psalm.txt'], g.evaluate(OWN)
+        x = trial(c, '#home'); assert x.evaluate(ALL) == before; c.close(); print('ok cut off after', ms, 'ms, with', len(half), 'notes and', own, 'books here')
+
+    # --- 8. nothing of the live app on this device: the sheet doesn't offer it, and nothing is made
     c = b.new_context(**OPT); g = trial(c); sheet(g); g.get_by_role('button', name='Choose a backup file').wait_for(); g.wait_for_timeout(800); assert not g.get_by_text('From the real Verbo on this device').count(); shut(g)
     assert g.evaluate("async () => !indexedDB.databases || !(await indexedDB.databases()).some(d => d.name === 'verbo-lib')"), 'looking made the live database'
     c.close(); print('ok nothing to bring')
