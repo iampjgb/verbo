@@ -7,6 +7,7 @@ import { allRows, bring, fids, file, load, readLib, step, type Note, type Row, t
 import { crc, gather, look, type Back, type Found } from '../notes/backup'
 import { adopt, INWARD, inward, outward } from '../read/marks'
 import { cleanVideos, marksIn, marksSaid, metaOut } from '../marks/data'
+import { liveId, workOut, worksIn } from '../marks/work'
 import { setView, view } from '../read/view'
 import { newId, readSeal, sealPart, sealText, type Seal } from './seal'
 import { check, FID, files as mbFiles, join, KEY, type Rec } from '../margin/core'
@@ -65,7 +66,7 @@ export async function save(busy: () => void): Promise<Saved> {
   const notes = allRows().filter(r => !r.gone).map(newer), trash = allRows().filter(r => r.gone).map(r => ({ ...r.n, deletedAt: r.gone })), own = await books(), miss: string[] = []
   // every file, with the words for it when it can't be read
   const want = new Map<string, [say: string, get: () => Promise<Stored | undefined>, note?: string]>()
-  for (const b of own) want.set(b.id, [`“${b.fname || b.title}”`, async () => { const f = await bookFile(b.id); return f && new File([f], b.fname, { type: f.type }) }])
+  for (const b of own) if (!liveId(b)) want.set(b.id, [`“${b.fname || b.title}”`, async () => { const f = await bookFile(b.id); return f && new File([f], b.fname, { type: f.type }) }])
   for (const [list, bin] of [[notes, false], [trash, true]] as const) for (const n of list) for (const id of fids(n.html)) if (!want.has(id)) { const d = new Date(n.createdAt ?? n.updatedAt ?? NaN); want.set(id, [`a file in ${bin ? 'a recently deleted note ' : 'your note '}“${n.title || 'Untitled'}”${isNaN(+d) ? '' : ` (${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`}`, () => file(id), bin ? undefined : n.id]) }
   // the Margin Bible: the chapters here, joined with any kept aside before; what is here wins. Its files go in like the others
   const M = await mbOut(), mb: Json = {}
@@ -88,6 +89,8 @@ export async function save(busy: () => void): Promise<Saved> {
   }
   const shelf = [...(Array.isArray(X.meta.libUser) ? X.meta.libUser as Json[] : []), ...own.filter(b => files[b.id]).map(b => ({ id: b.id, user: true, work: false, file: true, fname: b.fname, fsize: b.fsize, fsha: b.fsha ?? undefined, init: b.title.slice(0, 2), title: b.title, sub: b.sub, type: b.kind, tag: b.tag, cover: null, desc: b.desc }))]
   const meta: Json = { ...X.meta, ...metaOut(X.meta), notes, ntrash: trash, libUser: shelf, ...(lib.tpls.length ? { ntpls: lib.tpls } : {}), ...(lib.prefs ? { ntplPrefs: lib.prefs } : {}) }, local = settings(X), works: Json = { ...X.works }; if (lib.folders.length) local[L('folders')] = JSON.stringify(lib.folders)
+  // a book that came over as the live app's converted text goes back as that text, under the live app's own id (marks/work.ts)
+  for (const b of own) { if (!liveId(b)) continue; const o = await workOut(b, await bookFile(b.id).catch(() => undefined)); if (!o) { miss.push(`“${b.title}”`); continue } works[o.id] = o.work; if (!shelf.some(q => obj(q) && q.id === o.id)) shelf.push(o.row) }
   if (heavy) for (const [id, w] of Object.entries(works)) { const path = `books/${id}.json`; parts.push(await part(path, new Blob([JSON.stringify(w)], { type: 'application/json' }))); works[id] = { title: (w as Json).title ?? '', path: real.get(path) ?? path } }
   const list = (v: unknown) => Array.isArray(v) ? v.length : 0, out = { app: 'verbo', kind: 'backup', v: heavy ? 2 : 1, at, meta, local, files, works, draws, mb, manifest: { v: 1, notes: notes.length, highlights: list(meta.hls), library: shelf.length, books: Object.keys(works).length, files: Object.keys(files).length, drawings: Object.keys(draws).length, margins: Object.keys(mb).length, missing: miss.slice(0, 50) } }
   let b: Blob
@@ -147,8 +150,10 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   const inMb: Record<string, Rec> = {}, jm = (j as { mb?: unknown }).mb
   for (const [k, v] of Object.entries(obj(jm) ? jm : {})) { if (!KEY.test(k)) continue; let r: Rec | null = null; try { r = check(v) } catch { /* damaged */ } if (r) inMb[k] = r; else bad.push('a Margin Bible page') }
   const mbIds = new Set(Object.values(inMb).flatMap(mbFiles)), mbHas = new Map([...x.files].filter((e): e is [string, Blob] => mbIds.has(e[0]) && e[1] instanceof Blob))
-  const inNotes = new Set([...x.notes, ...x.bin].flatMap(n => fids(n.html))), more = [...x.files].filter(([id]) => !inNotes.has(id) && !mbIds.has(id) && !mine.some(b => b.id === id)), rest = shelf.filter(b => W[b.id as string])
-  const merge = (a: unknown, b: unknown) => Array.isArray(a) && Array.isArray(b) ? [...a, ...b.filter(q => !a.some(z => obj(z) && obj(q) && z.id === q.id))] : a ?? b, keep: Aside = { local: { ...X.local }, meta: { ...X.meta }, mb: { ...X.mb }, works: { ...W, ...X.works }, files: [...new Set([...X.files, ...more.map(e => e[0])])] }
+  const inNotes = new Set([...x.notes, ...x.bin].flatMap(n => fids(n.html))), more = [...x.files].filter(([id]) => !inNotes.has(id) && !mbIds.has(id) && !mine.some(b => b.id === id)), rest0 = shelf.filter(b => W[b.id as string])
+  // books the live app keeps only as converted text become books here from that text (marks/work.ts); one that can't be read stays aside
+  const conv = await worksIn(rest0.map(u => ({ u, w: W[u.id as string] }))), done = new Set(Object.keys(conv.map)), rest = rest0.filter(b => !done.has(b.id as string))
+  const merge = (a: unknown, b: unknown) => Array.isArray(a) && Array.isArray(b) ? [...a, ...b.filter(q => !a.some(z => obj(z) && obj(q) && z.id === q.id))] : a ?? b, keep: Aside = { local: { ...X.local }, meta: { ...X.meta }, mb: { ...X.mb }, works: { ...Object.fromEntries(Object.entries(W).filter(([id]) => !done.has(id))), ...X.works }, files: [...new Set([...X.files, ...more.map(e => e[0])])] }
   if (m.wnotes !== undefined) keep.meta.wnotes = merge(X.meta.wnotes, m.wnotes); keep.meta.libUser = merge(X.meta.libUser ?? [], rest) // highlights and bookmarks in books come in below (marks/data.ts)
   const OURS = new Set(['read', 'videos', 'theme', 'me', 'remind', 'reading-plans', 'mem', 'days', 'disp', 'stx', 'share', 'folders', 'lastbackup', 'lastbackup-part', 'bkfiles', 'offready', ...SMALL].map(L)); for (const [k, v] of Object.entries(local)) if (!OURS.has(k)) keep.local[k] ??= v
   const rd = parse(local[L('read')]), R = obj(rd) ? rd : {}, was = parse(X.local[L('read')]); const { hl: _h, book, ch, v, ver, ...extra } = R; for (const k of [...Object.keys(SAME), ...INWARD]) delete extra[k]; keep.local[L('read')] = JSON.stringify({ ...extra, ...(obj(was) ? was : {}) })
@@ -157,7 +162,7 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   if (mbHas.size) await step<void>('readwrite', t => { const s = t.objectStore('files'); for (const [id, b] of mbHas) { const q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(b, id) } } })
   const nMb = await bringIn(inMb)
   // highlights and bookmarks in library books, and videos: into the trial's own places. A video comes when its file came, or when it is on the web
-  const ownNow = await books(), map: Record<string, string> = {}; for (const u of mine) { const f = x.files.get(u.id as string) as File, h = ownNow.find(b => b.fname === ((u.fname as string) || f.name) && b.fsize === f.size); if (h) map[u.id as string] = h.id }
+  const ownNow = await books(), map: Record<string, string> = {}; for (const u of mine) { const f = x.files.get(u.id as string) as File, h = ownNow.find(b => b.fname === ((u.fname as string) || f.name) && b.fsize === f.size); if (h) map[u.id as string] = h.id }; Object.assign(map, conv.map)
   const mk = marksIn(parse(local[L('videos')]), m, id => x.files.get(id) instanceof Blob, map)
   // settings: what was chosen on this phone stays; what is still as it comes takes the backup's
   let room = true; const set: typeof put = (k, y) => { put(k, y); if (saveFailed()) room = false }, newPhone = fresh('prefs')
@@ -187,6 +192,7 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   if (nMb) rows.push({ k: 'ok', t: 'Added marks to ' + nMb + (nMb === 1 ? ' chapter' : ' chapters') + ' in your Margin Bible', s: 'Marks already here were kept.' })
   for (const t of marksSaid(mk)) rows.push({ k: mk.failed ? 'bad' : 'ok', t: t.replace(/\.$/, ''), s: mk.failed ? 'Your notes are saved.' : 'Ones already here were kept.' })
   if (mk.vleft) rows.push({ k: 'bad', t: `${many(mk.vleft, 'video')} without ${mk.vleft === 1 ? 'its file' : 'their files'}`, s: 'The backup doesn’t hold the file, so the video stays out.' })
+  if (conv.added.length) rows.push({ k: 'ok', t: `Added ${many(conv.added.length, 'book')} as the real Verbo converted ${conv.added.length === 1 ? 'it' : 'them'}`, s: 'There was no file to convert again, so the text came over as it was.' })
   if (rest.length) rows.push({ k: 'keep', t: `Kept for the everyday app: ${many(rest.length, 'book')}`, s: 'The trial can’t show these yet. They go into every backup you save here.' })
   if (light && left) rows.push({ k: 'keep', t: `Left out: ${left}`, s: `Keep this backup file. When your phone has space, restore it again to add ${/^1 [a-z ]+$/i.test(left) ? 'it.' : 'them.'}` })
   for (const n of bad) rows.push({ k: 'bad', t: `“${n}” wasn’t restored`, s: 'This part of the backup file is damaged.' }); if (!room) rows.push({ k: 'bad', t: 'Some settings weren’t restored', s: 'There was no room for them. Your notes, highlights and books are saved.' })

@@ -47,15 +47,17 @@ SEED = """async ([png, big]) => {
   ];
   if (big) notes.push(n('big', '<p>Long</p>' + fig('nfbig001', 'vid', 'talk.mp4', 27 * 1048576, 'video/mp4')));
   const ntrash = [Object.assign(n('gone1', '<p>Thrown away</p>'), { deletedAt: Date.now() - 3 * day })];
-  await new Promise(r => { const t = d.transaction(['meta', 'files'], 'readwrite'), m = t.objectStore('meta'), f = t.objectStore('files');
+  await new Promise(r => { const t = d.transaction(['meta', 'files', 'works'], 'readwrite'), m = t.objectStore('meta'), f = t.objectStore('files');
     m.put(notes, 'notes'); m.put(ntrash, 'ntrash'); m.put([{ id: 'u:mine', name: 'My own way', show: 'both', updated: 5, parts: [{ t: 'h', title: 'What I saw' }] }], 'ntpls'); m.put({ pins: ['u:mine'], hidden: ['b:coma'] }, 'ntplPrefs');
     // bookmarks and highlights in library books, in the live app's shape, and one bookmark of an older shape that is left out
-    m.put([{ id: 'bk1', work: 'pre-confessions', sec: 3, q: 'Great art thou, O Lord', label: 'Book 1', when: 'Just now' }, { id: 'bm2', b: 'Ruth', c: 2 }], 'bms');
-    m.put([{ id: 'h1', work: 'pre-confessions', sec: 3, s: 0, e: 22, q: 'Great art thou, O Lord', c: 'gold', nid: null }], 'hls');
+    m.put([{ id: 'bk1', work: 'pre-confessions', sec: 3, q: 'Great art thou, O Lord', label: 'Book 1', when: 'Just now' }, { id: 'bk2', work: 'u1', sec: 0, q: 'The Lord is my', label: 'Part 1', when: 'Just now' }, { id: 'bm2', b: 'Ruth', c: 2 }], 'bms');
+    m.put([{ id: 'h1', work: 'pre-confessions', sec: 3, s: 0, e: 22, q: 'Great art thou, O Lord', c: 'gold', nid: null }, { id: 'h2', work: 'u1', sec: 0, s: 15, e: 26, q: 'my shepherd', c: 'green', nid: null }], 'hls');
     // the person's own books: one with its file, and one kept only as converted text, which stays behind
     m.put([{ id: 'u1', user: true, file: true, fname: 'psalm.txt', fsize: 26, title: 'My psalm', type: 'Books' }, { id: 'u2', user: true, work: true, title: 'Old one', type: 'Books' }, { id: 'pre-wars', user: true, work: true, pre: true, title: 'Wars' }], 'libUser');
     f.put(new File(['The Lord is my shepherd.\\n'.padEnd(26, ' ')], 'psalm.txt', { type: 'text/plain' }), 'u1');
     f.put(new File([bin], 'clip.mp4', { type: 'video/mp4' }), 'vfile1'); // a video kept on the phone
+    // the book kept only as converted text, with a picture in it
+    t.objectStore('works').put({ eng: 4, title: 'Old one', author: 'An Author', cover: null, secs: [{ title: 'Chapter one', parts: ['<h2>Chapter one</h2>', '<p>Old words here.</p>', '<p><img src="data:image/png;base64,' + png + '" alt="a dot"></p>'], txt: 'Old words here.', e: false }, { title: 'Empty', parts: [], txt: '', e: true }], toc: [{ t: 'Chapter one', sec: 0, id: '', lvl: 0 }], order: [0] }, 'u2');
     // the Margin Bible: one chapter with a pen stroke, a highlight and a picture in the margin, and one that is damaged
     m.put({ v: 1, lines: [[{ k: 't', s: 'John 3', y: 0, h: 34 }, { k: 'v', s: 'Now there was a man of the Pharisees named', y: 39, h: 28, v: 1, n: 1 }, { k: 'v', s: 'Nicodemus, a leader of the Jews.', y: 67, h: 28, v: 1 }]], ink: [[{ i: 'pen1', t: 'pen', c: 'blue', w: 2.1, p: [10, 40, 30, 42, 50, 41] }, { i: 'hl1', t: 'hl', c: 'yellow', w: 14, p: [0, 53, 120, 53] }, { i: 'md1', t: 'md', c: 'ink', w: 1, p: [330, 60], d: 'img', f: 'mbfphoto1', u: 80, h: 80, m: 'sun.png' }]], bl: [0], gone: {}, sd: { s: 'right', l: 128, r: 128 }, at: at }, 'mb/BSB/m/42/3');
     m.put({ v: 1, lines: 'damaged', ink: [] }, 'mb/BSB/m/42/4');
@@ -121,7 +123,7 @@ with sync_playwright() as pw:
     x = trial(c, '#home'); before = x.evaluate(ALL); x.close()
     g = trial(c); sheet(g); g.get_by_text('From the real Verbo on this device').wait_for(); g.get_by_text('4 notes can come over').wait_for(); shut(g)
     say = carry(g); print(say)
-    for t in ('4 notes added', '1 note in Recently deleted', '2 highlights added', '1 memory verse added or updated', '3 searches added', 'Your reading plan came over', 'Your place in the Bible came over', '1 saved Bible chapter', '1 photo or file in your notes couldn’t be read', '2 damaged notes couldn’t be read', '2 marks in library books added.', '2 videos added.', '1 video whose file couldn’t be read', '1 book of your own', '1 bookmark added', 'Margin Bible marks came over for 1 chapter.', '1 Margin Bible page that couldn’t be read', 'Tags added on 1 verse'): assert t in say, (t, say)
+    for t in ('4 notes added', '1 note in Recently deleted', '2 highlights added', '1 memory verse added or updated', '3 searches added', 'Your reading plan came over', 'Your place in the Bible came over', '1 saved Bible chapter', '1 photo or file in your notes couldn’t be read', '2 damaged notes couldn’t be read', '4 marks in library books added.', '2 videos added.', '1 video whose file couldn’t be read', '1 bookmark added', 'Margin Bible marks came over for 1 chapter.', '1 Margin Bible page that couldn’t be read', 'Tags added on 1 verse'): assert t in say, (t, say)
     T, lib = rows(g); assert set(T) == {'plain', 'photo', 'dev1', 'lostfile', 'gone1'}, set(T); assert T['gone1']['gone'] and T['plain']['n']['fold'] == 'fb'
     assert [f['id'] for f in lib['folders']] == ['fa', 'fb'] and lib['tpls'][0]['id'] == 'u:mine' and lib['prefs']['pins'] == ['u:mine'], lib
     F = g.evaluate(FILES); assert F['nfphoto1'][:2] == ['sun.png', 'image/png'] and 'pen' in F['nfdraw01'] and 'nfmissing' not in F, F
@@ -134,10 +136,16 @@ with sync_playwright() as pw:
     assert [x['q'] for x in g.evaluate(LS, 'vnext-search')['list']] == ['love', 'grace', 'Moses'] and g.evaluate(LS, 'vnext-plans')['list'][0]['read'] == {'John.1': '2026-12-20', 'John.2': '2026-12-21'}
     assert g.evaluate("async () => !!(await (await caches.open('vnext-audio')).match(new URL('./', location.href).href + '~audio/audio/hays/BSB_43_Jhn_001_H.mp3'))")
     # marks in books, videos and the own book, in the trial's own places
-    assert [x['id'] for x in g.evaluate(LS, 'vnext-bookhl')['list']] == ['h1'] and [x['id'] for x in g.evaluate(LS, 'vnext-bookbm')['list']] == ['bk1']
+    assert [x['id'] for x in g.evaluate(LS, 'vnext-bookhl')['list']] == ['h1', 'h2'] and [x['id'] for x in g.evaluate(LS, 'vnext-bookbm')['list']] == ['bk1', 'bk2']
+    assert 'book of your own' not in say, say
     assert [x['id'] for x in g.evaluate(LS, 'vnext-videos')['list']] == ['vyt', 'vfile1'] and F['vfile1'][:2] == ['clip.mp4', 'video/mp4'], (g.evaluate(LS, 'vnext-videos'), F.get('vfile1'))
-    g.wait_for_function(OWN.replace('r(a.result.map(b => [b.fname, b.title]))', 'r(a.result.length === 1)').replace('return r([])', 'return r(false)'), timeout=30000); assert [x[0] for x in g.evaluate(OWN)] == ['psalm.txt'], g.evaluate(OWN)
+    g.wait_for_function(OWN.replace('r(a.result.map(b => [b.fname, b.title]))', 'r(a.result.length === 2)').replace('return r([])', 'return r(false)'), timeout=30000); assert sorted(x[0] for x in g.evaluate(OWN)) == ['Old one.verbo.json', 'psalm.txt'], g.evaluate(OWN)
     g.get_by_text('Grace and peace').wait_for() # it shows in the Journal
+    # the marks in the own book show on its pages, under the book's id here; the converted book opens with its text and picture
+    ids = g.evaluate("() => JSON.parse(localStorage.getItem('vnext-bookhl')).list.map(x => x.work)"); own1 = ids[1]; assert own1 != 'u1', ids
+    o = trial(c, '#library/own/' + own1 + '/0'); o.locator('mark.bhl').first.wait_for(); assert o.locator('mark.bhl').first.inner_text() == 'my shepherd' and o.locator('.bbm').count() == 1, o.locator('mark.bhl').all_inner_texts(); o.close()
+    oid = g.evaluate("() => new Promise(r => { const q = indexedDB.open('vnext-books'); q.onsuccess = () => { const a = q.result.transaction('books').objectStore('books').getAll(); a.onsuccess = () => { q.result.close(); r(a.result.find(b => b.fsha === 'work:u2').id); }; }; })")
+    o = trial(c, '#library/own/' + oid); o.get_by_text('Old words here.').wait_for(); o.wait_for_function("() => { const i = document.querySelector('.book img'); return i && i.complete && i.naturalWidth > 0 }"); o.close()
     # Your marks in the Library shows them, and a verse opens its drawer first
     m = trial(c, '#library/marks'); m.get_by_role('heading', name='Your marks').wait_for()
     for t in ('Bookmarks', 'Tags', 'In books', 'Videos'): m.get_by_role('region', name=t).wait_for()
@@ -175,8 +183,9 @@ with sync_playwright() as pw:
     # the notes and settings file of the Journal holds no Margin Bible (mb is empty there); the whole backup from the side menu does
     k = full(g); assert set(k['mb']) == {MBK} and inks(k['mb'][MBK]) == [['pen1', 'hl1', 'md1']] and k['files']['mbfphoto1']['type'] == 'image/png' and k['manifest']['margins'] == 1, (list(k['mb']), list(k['files']), k['manifest'])
     assert {'verbo-read', 'verbo-theme', 'verbo-mem', 'verbo-memau', 'verbo-search', 'verbo-reading-plans', 'verbo-folders'} <= set(j['local']) and j['meta']['ntplPrefs']['pins'] == ['u:mine'] and json.loads(j['local']['verbo-read'])['book'] == 'Romans', j['local']
-    assert [x['id'] for x in k['meta']['hls']] == ['h1'] and [x['id'] for x in k['meta']['bms']] == ['bk1'] and [v['id'] for v in json.loads(k['local']['verbo-videos'])] == ['vyt', 'vfile1'] and k['files']['vfile1']['type'] == 'video/mp4', (k['meta'].get('bms'), k['local'].get('verbo-videos'), list(k['files']))
+    assert [x['id'] for x in k['meta']['hls']] == ['h1', 'h2'] and [x['id'] for x in k['meta']['bms']] == ['bk1', 'bk2'] and [v['id'] for v in json.loads(k['local']['verbo-videos'])] == ['vyt', 'vfile1'] and k['files']['vfile1']['type'] == 'video/mp4', (k['meta'].get('bms'), k['local'].get('verbo-videos'), list(k['files']))
     assert any(b.get('fname') == 'psalm.txt' for b in k['meta']['libUser']), k['meta']['libUser']
+    assert any(b.get('id') == 'u2' and b.get('work') for b in k['meta']['libUser']) and k['works']['u2']['secs'][0]['title'] == 'Chapter one' and not any(str(x.get('name', '')).endswith('.verbo.json') for x in k['files'].values()), (k['meta']['libUser'], list(k['works'])) # the converted book goes back as converted text, under its own id
     c.close()
     c = b.new_context(**OPT); h = c.new_page(); h.set_default_timeout(30000); h.on('pageerror', lambda e: page_errors.append(str(e))); h.add_init_script("localStorage.setItem('verbo-welcomed', '1')"); h.goto(URL); h.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); h.wait_for_timeout(1000)
     restore(h, tmp / 'full.json'); L = {n['id']: n for n in h.evaluate('__vbApp.state.notes')}; assert {'plain', 'photo', 'dev1', 'lostfile'} <= set(L), set(L)
