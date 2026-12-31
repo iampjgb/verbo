@@ -55,3 +55,6 @@ figure.nink:has(g.nk-on)::after { content: ''; position: absolute; box-sizing: b
 .ned.tdyb { padding-bottom: 12px; user-select: none; -webkit-user-select: none }
 .tdyb [data-ti] { cursor: pointer; border-radius: 8px } .tdyb li[data-ti] { padding-top: 3px; padding-bottom: 3px } .tdyb .tdys { background: var(--tint); box-shadow: 0 0 0 6px var(--tint) } .tdyb [data-ti]:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px }
 .tdyb .tdy-room { height: 48px; margin: 12px 0 !important }
+/* a devotion is set a little smaller than a note (the live app's .ned-dev) */
+.ned-page.ned-dev .ned h2 { font-size: 1rem } .ned-page.ned-dev .ned h3 { font-size: .875rem }
+.ned-page.ned-dev .ned [data-hint]::before, .ned-page.ned-dev .ned li[data-hint]::after { font-size: .84375rem }

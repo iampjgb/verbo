@@ -88,7 +88,7 @@ with sync_playwright() as pw:
     for t in ('SUNDAY SERVICE\n\nDecember 21, 2026\n\nPoints:\n1. Grace\n2. Faith\n  a. small\n  b. more\n\n“For God so loved the world” John 3:16', '- milk\n- bread\n- eggs', 'one line only', 'two\nlines', '[] buy\n[x] pay\nCall Mom:\nat noon') + tuple('\n'.join(rows()) for _ in range(12)):
         out = []
         for q in (g, h): fresh(q); q.evaluate(PASTE, [t, '']); q.wait_for_timeout(250); out.append(q.evaluate(SEEN))
-        if t == 'one line only' and not out[0]: continue # the browser pastes one line by itself, and only for a real key
+        if not out[0] and len([x for x in t.split('\n') if x.strip()]) < 2: continue # the browser pastes one line by itself, and only for a real key
         assert out[0] == out[1], (t, out)
     print('ok pasting')
     fresh(h); h.evaluate(PASTE, ['SERVICE\n\n- one\n- two', '']); h.get_by_role('button', name='Keep plain').click(); h.wait_for_timeout(300); assert [x[1:] for x in h.evaluate(SEEN)] == [['p', 'SERVICE'], ['p', '- one'], ['p', '- two']], h.evaluate(SEEN); print('ok Keep plain')
