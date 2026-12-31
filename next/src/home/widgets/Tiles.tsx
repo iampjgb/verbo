@@ -30,7 +30,7 @@ export function Explore({ go }: { go: Go }) {
   if (all.length && !L.length) return null
   return (
     <section className="flex flex-col gap-2" aria-label="Explore">
-      <div className="mt-[8px] -mb-[4px] flex items-center justify-between leading-[normal]"><h2 className="font-serif text-[1rem] font-semibold text-ink">Explore</h2><button type="button" className="min-h-[44px] min-w-[44px] px-[6px] text-[.8125rem] font-semibold text-primary" onClick={() => setOpen('edit')}>Edit</button></div>
+      <div className="mt-[8px] -mb-[4px] flex items-center justify-between leading-[normal]"><h2 className="font-serif text-[1rem] font-semibold text-ink">Explore</h2><button type="button" className="min-h-[44px] min-w-[44px] px-[6px] text-center text-[.8125rem] font-semibold text-primary" onClick={() => setOpen('edit')}>Edit</button></div>
       <div className="mt-[14px] grid grid-cols-[minmax(0,1fr)] gap-[10px]">{L.map(w => <Tile key={w.id} w={w} go={go} />)}</div>
       {!L.length && <button type="button" className="flex min-h-14 w-full items-center justify-center gap-2 rounded-[18px] bg-tint text-[1rem] font-semibold text-primary" onClick={() => setOpen('add')}><Icon n="plus" size={20} />Add a widget</button>}
     </section>

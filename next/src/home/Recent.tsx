@@ -29,7 +29,7 @@ export default function Recent({ dev: shown }: { dev: boolean }) {
   const all = [L[0], H, Q, L[1], B].filter((x): x is R => !!x).slice(0, 4)
   return (
     <div className="flex flex-col gap-[8px]">
-      <Title more={<button type="button" onClick={() => push('journal')} aria-label="See all your notes and marks" className="min-h-[44px] min-w-[44px] px-[4px] text-[.8125rem] font-semibold text-primary active:opacity-70">See all</button>}>Recent</Title>
+      <Title more={<button type="button" onClick={() => push('journal')} className="min-h-[44px] min-w-[44px] px-[4px] text-[.8125rem] leading-[normal] font-semibold text-primary active:opacity-70">See all</button>}>Recent</Title>
       <section aria-label="Recent" className="card flex flex-col overflow-hidden py-[6px] leading-[normal]">
         {all.map(r => <Swipe key={r.k} flat name={r.word} go={r.gone}>
           <button type="button" onClick={r.go} className="flex min-h-[68px] w-full items-center gap-[12px] bg-surface px-[16px] py-[9px] active:opacity-70">
