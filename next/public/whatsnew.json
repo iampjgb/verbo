@@ -2,6 +2,19 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-15-notebook",
+   "date": "2026-12-31",
+   "title": "Your notes as a notebook, and words for handwriting",
+   "items": [
+    "Open a note as a notebook: tap the open book at the top. A tablet held sideways shows two pages, a phone one page",
+    "Choose a cover for each notebook and a paper for each note: tap More, then Cover and paper. Swipe or tap the page numbers to turn pages, and after the last page comes the next note",
+    "Pages, the three lines at the top, lists the notes of the notebook and starts a new page",
+    "Add words to your handwriting or a drawing: tap More, then Words for handwriting. Search then finds it, with a picture of the writing",
+    "I write with my left hand is in the Margin Bible's Page and margins: the writing tools turn around in notes and Drawing too",
+    "Your notebook covers, papers and words come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
    "v": "trial-14-marks",
    "date": "2026-12-31",
    "title": "Marks in books, your own books and videos come over",

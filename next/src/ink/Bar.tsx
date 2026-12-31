@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExtern
 import { ALL, colorName, DEF, inkStyles, KIND, mm, nameOf, px, RANGE, widths, type Kind, type Pens } from './pal'
 import { fresh, setPens, setTool, useTool } from './pens'
 import { cv, Grains, Ic, Line, SHAPES, SHAPES_IC, Tag, Tool } from './tools'
+import { lefty as leftHand } from './pens'
 import './ink.css'
 
 // The writing tools (the live app's dpBar, clrRow, clrPlace and shpGrid): a bar of pens docked at one edge, the colors and thicknesses of the
@@ -13,6 +14,8 @@ export type BarProps = {
   clear?: () => void  // Drawing: the eraser's panel offers Clear the drawing
   hand?: boolean      // the notebook: a hand that turns pages and never writes
   flat?: boolean      // the tools stand in a column beside the note (dpBar's K.flat)
+  dk?: Edge           // the notebook keeps where its tools stand itself (dpBar's K.dk)
+  setDk?: (e: Edge) => void
 }
 
 type Edge = Pens['dk']
@@ -40,9 +43,10 @@ export function Bar(p: BarProps) {
   const wide = useWide(), side0 = useSide(), ink = !!p.done, flat = !!p.flat
   const side = !wide && side0 && !flat // dpBar's .sh: the bar fills the side of a phone turned sideways
   const hd = !!p.hand && hand0
+  const [lefty] = useState(leftHand) // I write with my left hand (the live app's verbo-mb lefty): the tools turn around, and stand at the left of a phone on its side
   const sel = sel0 && sel0.live() ? sel0 : null
   // where the bar stands: at the top when flat, at the side of a phone on its side, at the bottom of a phone, else where it was put
-  const dk: Edge = flat ? 't' : !wide && side0 ? 'r' : !wide ? 'b' : P.dk
+  const dk: Edge = flat ? 't' : p.dk ?? (!wide && side0 ? (lefty ? 'l' : 'r') : !wide ? 'b' : P.dk)
   const vert = dk === 'l' || dk === 'r'
   const [pan, setPan] = useState<'' | 'pen' | 'sel' | 'sh' | 'er'>('')
   const [crh, setCrh] = useState(false) // the colors shrink to a dot while writing on a phone
@@ -88,7 +92,7 @@ export function Bar(p: BarProps) {
     })
   }
   const setW = (w: number) => { if (sel) { sel.setW(w); setTool({ sel: { ...sel, w } }) } else setPens(Q => { Q.l[Q.i].w = w }) }
-  const dock = (e: Edge) => { shut(); setPens(Q => { Q.dk = e }) }
+  const dock = (e: Edge) => { shut(); if (p.setDk) p.setDk(e); else setPens(Q => { Q.dk = e }) }
   const more = () => setPan(sel ? 'sel' : 'pen')
 
   const onPen = (i: number) => {
@@ -126,7 +130,7 @@ export function Bar(p: BarProps) {
     const R = r.getBoundingClientRect(), B = b.getBoundingClientRect(), c = cr.current, q = pnl.current
     if (c) {
       const s = c.style, gap = flat ? 10 : 20; s.left = s.right = s.top = s.bottom = 'auto'; const w = c.offsetWidth, h = c.offsetHeight
-      if (!vert) { s.left = Math.round(crh ? Math.max(6, B.left - R.left + 4) : Math.max(6, Math.min(R.width - w - 6, B.left - R.left + B.width / 2 - w / 2))) + 'px'; if (dk === 'b') s.bottom = Math.round(R.bottom - B.top + gap) + 'px'; else s.top = Math.round(B.bottom - R.top + gap) + 'px' }
+      if (!vert) { s.left = Math.round(crh ? lefty ? Math.min(R.width - w - 6, B.right - R.left - w - 4) : Math.max(6, B.left - R.left + 4) : Math.max(6, Math.min(R.width - w - 6, B.left - R.left + B.width / 2 - w / 2))) + 'px'; if (dk === 'b') s.bottom = Math.round(R.bottom - B.top + gap) + 'px'; else s.top = Math.round(B.bottom - R.top + gap) + 'px' }
       else { s.top = Math.round(Math.max(66, B.top - R.top + B.height / 2 - h / 2)) + 'px'; if (dk === 'l') s.left = Math.round(B.right - R.left + gap) + 'px'; else s.right = Math.round(R.right - B.left + gap) + 'px' }
     }
     const a = pan === 'er' ? erB.current : pan === 'pen' ? pens.current[P.i] : shB.current
@@ -141,11 +145,11 @@ export function Bar(p: BarProps) {
   const fold = !!P.fold
   const pad = flat ? 'pl-[100px] pr-[16px] py-[4px]' : side ? 'px-[5px] py-[6px]' : !wide ? (ink ? 'px-[6px] py-[5px]' : 'pl-[14px] pr-[12px] py-[5px]') : vert ? 'px-[5px] py-[8px]' : 'px-[8px] py-[5px]'
   const barCls = cx('absolute z-[4] flex items-center box-border pointer-events-auto touch-none text-ink [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', pad,
-    flat ? 'left-0 right-0 top-0 bottom-auto h-[65px] min-h-[66px] max-w-none max-h-none overflow-x-auto overflow-y-hidden justify-start gap-[1px]'
+    flat ? cx('left-0 right-0 top-0 bottom-auto h-[65px] min-h-[66px] max-w-none max-h-none overflow-x-auto overflow-y-hidden justify-start gap-[1px]', lefty && 'flex-row-reverse')
       : cx('rounded-[32px] bg-surface border border-solid border-[color:color-mix(in_srgb,var(--ink)_26%,var(--surface))] max-w-[calc(100%-24px)] min-h-[66px] overflow-visible',
         drag ? 'opacity-[.92] shadow-[0_12px_34px_rgba(0,0,0,.28)]' : 'transition-[translate] duration-[.18s] shadow-[0_6px_22px_rgba(0,0,0,.16)]',
         '[html[data-vbt=dark]_&]:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_8px_30px_rgba(0,0,0,.5)]',
-        wide ? 'gap-[1px]' : 'gap-0', vert && 'flex-col',
+        wide ? 'gap-[1px]' : 'gap-0', vert && 'flex-col', !vert && lefty && 'flex-row-reverse',
         side ? 'top-[6px] bottom-[6px] max-h-none justify-between' : 'max-h-[calc(100%-20px)]',
         vert && !side && 'top-1/2 [transform:translateY(-50%)] [@media(max-height:700px)]:overflow-x-hidden [@media(max-height:700px)]:overflow-y-auto',
         dk === 'b' ? 'left-1/2 [transform:translateX(-50%)] bottom-[calc(18px+env(safe-area-inset-bottom))]' : dk === 't' ? 'left-1/2 [transform:translateX(-50%)] top-[14px]' : dk === 'l' ? 'left-[14px]' : 'right-[14px]'))

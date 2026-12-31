@@ -25,3 +25,5 @@ export const unpick = () => { if (read().sel) setTool({ sel: null }) }
 export function useTool(): State { return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f) }, read) }
 // when the writing starts again, the pens are as saved and the eraser and shapes are off (dpBar: P.er = 0; P.sh = '')
 export function fresh() { S = { ...read(), er: false, sh: '', hand: false, sel: null }; tell() }
+// I write with my left hand: kept with the Margin Bible's choices (vnext-mb, the live app's verbo-mb lefty), and used by every writing tool
+export const lefty = (): boolean => { try { return !!JSON.parse(small('mb') ?? 'null')?.lefty } catch { return false } }
