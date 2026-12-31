@@ -76,7 +76,7 @@ const Line = ({ r, first }: { r: RowX; first: boolean }) => {
 }
 
 export default function Offline() {
-  const s = useOffline(), [mg, setMg] = useState(false), { rows: nr } = useNotes(), hl = useStore('hl'), [seal, setSeal] = useState<boolean | null>(null), [al, setAl] = useState({ can: false, on: lock.isOn() }), [, again] = useState(0), inp = useRef<HTMLInputElement>(null), [how, setHow] = useState(false)
+  const s = useOffline(), [mg, setMg] = useState(false), { rows: nr } = useNotes(), hl = useStore('hl'), bms = Object.keys(useStore('marks').bm).length, [seal, setSeal] = useState<boolean | null>(null), [al, setAl] = useState({ can: false, on: lock.isOn() }), [, again] = useState(0), inp = useRef<HTMLInputElement>(null), [how, setHow] = useState(false)
   useEffect(() => {
     check(3000); void scan(); void askKeep(false); const see = () => { void readSeal().then(l => setSeal(!!l), () => setSeal(false)); again(n => n + 1) }, on = () => { see(); setAl({ can: true, on: lock.isOn() }) }; see(); void lock.can().then(can => setAl({ can: can || lock.isOn(), on: lock.isOn() }))
     addEventListener('vnext-backup', on); return () => removeEventListener('vnext-backup', on)
@@ -116,7 +116,7 @@ export default function Offline() {
       </div></>}
       <Lbl className="mb-[8px]">Your notes, highlights and bookmarks</Lbl>
       <div className={`${CARD} p-[16px]`}>
-        <p className={NAME}>{many(notes.length, 'note')} · {many(Object.keys(hl).length, 'highlight')} · {many(0, 'bookmark')}{mvN ? ` · ${mvN} ${mvN === 1 ? 'photo or video' : 'photos and videos'}` : ''}</p>
+        <p className={NAME}>{many(notes.length, 'note')} · {many(Object.keys(hl).length, 'highlight')} · {many(bms, 'bookmark')}{mvN ? ` · ${mvN} ${mvN === 1 ? 'photo or video' : 'photos and videos'}` : ''}</p>
         <p className={`${SUB} mb-[12px] text-muted`}>{lbd ? `Last full backup: ${long(lbd)}.` : 'No full backup yet. Save one now and then, so you can move them to a new phone.'}{lpd && (!lbd || lpd > lbd) ? ` A partial backup was saved ${long(lpd)}.` : ''}</p>
         <div className="flex gap-[8px]"><Pill pri go={() => void saveBackup()}>Save a backup</Pill><Pill go={() => inp.current?.click()}>Restore</Pill></div>
         <Big first t={seal ? 'Backups are locked' : 'Backups are not locked'} d={seal ? 'Opened with your passphrase or recovery key' : 'Anyone with the file can read your notes'} a={seal ? 'Change' : 'Lock them'} go={() => menu('offline/lock')} />
@@ -170,8 +170,8 @@ function Done({ close }: { close: () => void }) {
     <div className="mt-[18px] flex gap-[10px]">{r.pri && <Pill pri go={() => tap(r.onPri)} className="flex-1">{r.pri}</Pill>}<Pill go={() => tap(r.onSec)} className={r.pri ? 'flex-none' : 'flex-1'}>{r.sec}</Pill></div></Low>
 }
 function Erase({ two, close }: { two: boolean; close: () => void }) {
-  const { rows } = useNotes(), { books } = useBooks(), hl = useStore('hl'), [t, setT] = useState(''), notes = (rows ?? []).filter(r => !r.gone), last = day(small('lastbackup')), media = notes.reduce((a, r) => a + [...(r.n.html ?? '').matchAll(/data-kind="(?:img|vid|aud)"/g)].length, 0), shut = () => two ? menuBack(2) : close()
-  const L = ([['Notes and devotions', notes.length], ['Highlights and bookmarks', Object.keys(hl).length], ['Photos, videos and voice notes', media], ['Your own books', books?.length ?? 0], ['Memory verses', get('mem').list.length]] as const).filter(x => x[1]), late = last ? notes.filter(r => (r.n.updatedAt ?? 0) > +last).length : 0, ok = t.trim().toLowerCase() === 'erase', go = () => { if (ok) void import('./erase').then(m => m.erase()) }
+  const { rows } = useNotes(), { books } = useBooks(), hl = useStore('hl'), bms = Object.keys(useStore('marks').bm).length, [t, setT] = useState(''), notes = (rows ?? []).filter(r => !r.gone), last = day(small('lastbackup')), media = notes.reduce((a, r) => a + [...(r.n.html ?? '').matchAll(/data-kind="(?:img|vid|aud)"/g)].length, 0), shut = () => two ? menuBack(2) : close()
+  const L = ([['Notes and devotions', notes.length], ['Highlights and bookmarks', Object.keys(hl).length + bms], ['Photos, videos and voice notes', media], ['Your own books', books?.length ?? 0], ['Memory verses', get('mem').list.length]] as const).filter(x => x[1]), late = last ? notes.filter(r => (r.n.updatedAt ?? 0) > +last).length : 0, ok = t.trim().toLowerCase() === 'erase', go = () => { if (ok) void import('./erase').then(m => m.erase()) }
   const P = 'text-[.9375rem] leading-[1.5]', B = `flex flex-col gap-[12px] ${BODY} *:flex-none`, T = ({ children }: { children: ReactNode }) => <h2 className="mt-[4px] font-serif text-[calc(21px*var(--tb))] font-semibold">{children}</h2>
   return <Low name="Erase Verbo from this phone" close={shut} body={B} head={<></>} max key={two ? 2 : 1}>
     {!two ? <><T>Erase Verbo from this phone?</T>

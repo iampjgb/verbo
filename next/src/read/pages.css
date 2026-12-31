@@ -1,0 +1,8 @@
+/* One pane in pages: where a page may end */
+[data-pages] > section { padding-top: 6px } /* the title stands where v3 puts it when a chapter is opened */
+[data-pages] :is(h2, h3, section > p) { break-after: avoid; break-inside: avoid }
+[data-pages] :is(button, .pic, .card) { break-inside: avoid }
+[data-pages] > section > button { break-after: avoid }
+[data-pages] .verse { box-decoration-break: clone; -webkit-box-decoration-break: clone }
+/* Safari knows no "not after a heading": the box around a heading asks for the room of two more lines, and gives it back */
+[data-pages] .keep { break-inside: avoid; padding-bottom: 3.8em; margin-bottom: -3.8em }

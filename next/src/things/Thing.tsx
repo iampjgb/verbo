@@ -1,43 +1,20 @@
 import { useState } from 'react'
-import { BOOKS, bookName } from '../lib/bible'
-import { back, peek, push } from '../lib/nav'
-import { useStore } from '../lib/store'
+import { BOOKS } from '../lib/bible'
+import { back, peek } from '../lib/nav'
 import { Credit, Note, Page, Steps, Tabs } from '../library/parts'
 import { useFile } from '../study/data'
 import { Card, Lbl, Less, Linked, Vs } from '../study/page'
-import { Body, H, Head, Msg, VerseLine, Wait } from '../study/parts'
+import { Wait } from '../study/parts'
 import { setCounts } from '../study/text'
 import { num, refs } from '../study/words'
 import { Icon } from '../ui/Icon'
-import { FILE, credit, line, plain, refsOf, useThings, type Thing } from './data'
+import { FILE, credit, plain, refsOf, useThings, type Thing } from './data'
+import { kept, type Tab } from './open'
 import { Figure } from './parts'
 
 const VMAP = 'conc/vmap.json'
 const keys = (x: Thing) => x.q.map(q => q.split('.').map(Number))
 // what the page of a thing remembers until the app is closed; opened from a drawer or a picture it starts anew
-type Tab = 'about' | 'verses' | 'words'
-const kept = new Map<string, { tab: Tab; more: Record<string, boolean> }>()
-export function openThing(key: string) { kept.delete(key); push('library/things/' + key) }
-
-// ---------- the small drawer
-export default function ThingPeek({ id }: { id: string }) {
-  const T = useThings(), x = T?.find(t => t.key === id), at = useStore('place'), { ver } = useStore('prefs')
-  if (!x) return <><Head title={T ? 'Not found' : 'Opening…'} /><Body>{T ? <Msg>Verbo has no page for this.</Msg> : <Wait f={FILE} what="Things" />}</Body></>
-  const here = refsOf(x).filter(r => r[0] === at.b && r[1] === at.c).slice(0, 6), key = keys(x).filter(r => !(r[0] === at.b && r[1] === at.c)), first = plain((x.d ?? x.u ?? x.m ?? x.s ?? [''])[0])
-  return (
-    <>
-      <Head title={x.t} sub={line(x)} />
-      <Body>
-        {x.p[0] && <Figure p={x.p[0]} name={x.t} />}
-        <p className="text-[1rem] leading-normal">{x.l || (first.length > 320 ? first.slice(0, 320).replace(/\s+\S*$/, '') + '…' : first)}</p>
-        {here.length > 0 && <><H>In {bookName(at.b, ver)} {at.c}</H>{here.map(r => <VerseLine key={r.join()} r={r} />)}</>}
-        {key.length > 0 && <><H>Key verses</H>{key.map(r => <VerseLine key={r.join()} r={r} />)}</>}
-        <Credit>{credit(x)}</Credit>
-      </Body>
-      <div className="flex-none px-5 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom))]"><button type="button" className="btn w-full bg-primary text-on-primary" onClick={() => openThing(x.key)}>Open full page</button></div>
-    </>
-  )
-}
 
 // ---------- the page: library/things/<key>
 export function ThingPage({ id }: { id: string }) {
@@ -65,7 +42,7 @@ function Full({ x, back }: { x: Thing; back: () => void }) {
       {tab === 'words' && <div>
         <p className="mb-[6px] text-[.875rem] leading-[1.45] text-muted">The Hebrew, Aramaic and Greek words for it. Tap one to study it.</p>
         <ul>{x.w.map(([w, say, l, c, k], i) => {
-          const row = <><span lang={LANG[l][1]} dir={l === 'G' ? 'ltr' : 'rtl'} className="min-w-[96px] flex-none font-serif text-[calc(21px*var(--tb))] text-word">{w}</span><span className="min-w-0 flex-1"><span className="block text-[.96875rem] font-semibold [overflow-wrap:anywhere]">{say || w}</span><span className="block text-[.8125rem] text-muted">{LANG[l][0]} · {c.toLocaleString('en-US')} {c === 1 ? 'verse' : 'verses'}{k && ` · ${num(k)}`}</span></span></>, cls = 'flex w-full items-center gap-[12px] py-[9px]'
+          const row = <><span lang={LANG[l][1]} className="min-w-[96px] flex-none font-serif text-[calc(21px*var(--tb))] text-word">{w}</span><span className="min-w-0 flex-1"><span className="block text-[.96875rem] font-semibold [overflow-wrap:anywhere]">{say || w}</span><span className="block text-[.8125rem] text-muted">{LANG[l][0]} · {c.toLocaleString('en-US')} {c === 1 ? 'verse' : 'verses'}{k && ` · ${num(k)}`}</span></span></>, cls = 'flex w-full items-center gap-[12px] py-[9px]'
           return <li key={i}>{k ? <button type="button" className={`${cls} active:opacity-70`} onClick={() => peek({ kind: 'word', id: k })}>{row}<span className="flex-none text-muted"><Icon n="next" size={16} /></span></button> : <div className={cls}>{row}</div>}</li>
         })}</ul>
       </div>}

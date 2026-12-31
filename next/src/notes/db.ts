@@ -69,7 +69,7 @@ function drafts(): { n: Note }[] { const o: { n: Note }[] = []; for (const k of 
 const put = (r: Row) => { rows = [r, ...(rows ?? []).filter(x => x.id !== r.id)]; tell() }
 // Files a person just added wait here until the note that shows them is saved: both go in one step, so there is never one without the other
 const held = new Map<string, Stored | Raw>()
-export const hold = (id: string, b: File) => { held.set(id, b) }
+export const hold = (id: string, b: Stored) => { held.set(id, b) }
 const whole = (b: Stored | Raw | undefined): Stored | undefined => b && 'buf' in b ? new File([b.buf], b.name, { type: b.type }) : b
 // was: the time of the version this one was made from. When another window saved a different one meanwhile, that one stays and this becomes a copy
 export async function save(n: Note, was?: number): Promise<string> {
@@ -196,9 +196,17 @@ export async function unsnap(s: { rows: Row[]; lib: Lib }) {
   await load(); said()
 }
 // A file from another database, copied here as new bytes, one at a time, when nothing is here under its name yet.
-// Chrome can't always read a big file again that was stored straight from one database into another
-export async function adopt(id: string, b: Blob) {
-  if (await step<boolean>('readonly', (t, give) => { const q = t.objectStore('files').getKey(id); q.onsuccess = () => give(q.result !== undefined) })) return
-  const x = new File([await b.arrayBuffer()], (b as File).name || 'file', { type: b.type })
-  await step<void>('readwrite', t => { const s = t.objectStore('files'), q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(x, id) } })
+// Chrome can't always read a big file again that was stored straight from one database into another, and a handle to a big file
+// from another database can stop being readable: get() asks that database for it again before each try
+export async function adopt(id: string, get: () => Promise<Blob | null>): Promise<Stored | undefined> {
+  if (!await step<boolean>('readonly', (t, give) => { const q = t.objectStore('files').getKey(id); q.onsuccess = () => give(q.result !== undefined) })) {
+    let x: File | null = null
+    for (let i = 0; !x; i++) {
+      const b = await get(); if (!b) return undefined
+      try { x = new File([await b.arrayBuffer()], (b as File).name || 'file', { type: b.type }) } catch (e) { if ((e as Error)?.name !== 'NotReadableError') throw e; if (i >= 2) return undefined; await new Promise(r => setTimeout(r, 400 * (i + 1))) } // still unreadable: left where it is, and said
+    }
+    const f = x
+    await step<void>('readwrite', t => { const s = t.objectStore('files'), q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(f, id) } })
+  }
+  return file(id)
 }

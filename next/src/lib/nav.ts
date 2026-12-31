@@ -30,19 +30,24 @@ export const menuShut = (then?: () => void) => menuBack(steps() || +isMenu(), th
 export function push(path: string, quiet = false) { history.pushState({ in: 1 }, '', path ? '#' + path : location.pathname); if (quiet) tell(); else dispatchEvent(new PopStateEvent('popstate')) }
 export function back(to: string) { if (history.state?.in) history.back(); else { history.replaceState(null, '', to ? '#' + to : location.pathname); dispatchEvent(new PopStateEvent('popstate')) } }
 
-// Home's Devotion row asks the Journal to go straight to today's devotion
-export const wish = { devotion: false }
+// Home's Devotion row asks the Journal to go straight to today's devotion; the New button to begin a new one, or to choose its template first
+export const wish: { devotion: boolean | 'new' | 'pick' } = { devotion: false }
 
 // The one small drawer of the app. Lists open it first, never a page. What it shows can open another one on top; back() of the drawer returns
 export type At =
-  | { kind: 'study'; b: number; c: number; v?: number }          // Study of a verse, or of a chapter
-  | { kind: 'verse'; b: number; c: number; v: number; z?: number } // a verse with the ones around it
+  | { kind: 'study'; b: number; c: number; v?: number; tab?: string }          // Study of a verse, or of a chapter
+  | { kind: 'verse'; b: number; c: number; v: number; z?: number; walk?: Walk } // a verse with the ones around it; walk: the list it came from
   | { kind: 'person' | 'place' | 'event'; id: string }            // fp12, fl40, fe7 as in the live app
-  | { kind: 'word'; id: string }                                  // a Strong's number: G0026, H7225
+  | { kind: 'word'; id: string; at?: [b: number, c: number, v: number, i: number]; tab?: string } // a Strong's number: G0026, H7225. at: the word of a verse that was tapped
   | { kind: 'topic' | 'thing'; id: string }                                 // the number of a Nave's topic, or the key of a thing
+  | { kind: 'theme'; id: string; s?: number; r?: number }         // a topic of the Dictionary of Bible Themes, a part of it and a heading in that part
+  | { kind: 'more'; id: string }                                  // what only Study opens: plain notes, a passage of a book (study/More.tsx)
   | { kind: 'map'; id: string }                                   // a map or journey of the Atlas
-let peeks: At[] = [], n = 0, cur: { at: At; n: number; deep: boolean } | null = null
-const set = () => { cur = peeks.length ? { at: peeks[peeks.length - 1], n: ++n, deep: peeks.length > 1 } : null; tell() }
+// a list that is walked through with the arrows: cross-references, events, search results. name: what a stop is called; c2: the chapter of the last verse, when it is another one; n: how many there are in all; terms: the words that were searched
+export type Stop = { b: number; c: number; v: number; z?: number; c2?: number; name?: string }
+export type Walk = { l: Stop[]; i: number; kind: 'cross-ref' | 'event' | 'result'; n?: number; ver?: string; terms?: string[]; whole?: boolean }
+let peeks: At[] = [], n = 0, cur: { at: At; n: number; deep: boolean; under?: At } | null = null
+const set = () => { cur = peeks.length ? { at: peeks[peeks.length - 1], n: ++n, deep: peeks.length > 1, under: peeks[peeks.length - 2] } : null; tell() }
 export function peek(at: At) { peeks = [...peeks, at]; set() }
 export function peekBack() { peeks = peeks.slice(0, -1); set() }
 export function peekClose() { peeks = []; set() }

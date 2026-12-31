@@ -14,10 +14,10 @@ export function useDot(here: boolean) {
   return !!rows && !here && !seen && small('jndot') !== '0' && !rows.some(r => !r.gone && isDev(r.n) && new Date(when(r.n)).toDateString() === day)
 }
 
-// A day counts as read when a Bible chapter or a book was open for 20 seconds (Calendar)
+// A day counts as read when a Bible chapter, a book or a commentary was open for 20 seconds (Calendar)
 let t = 0, done = ''
 function look() {
-  const on = !document.hidden && !document.querySelector('dialog[open]') && /^#(read$|library\/(own|bk)\/.)/.test(location.hash)
+  const on = !document.hidden && !document.querySelector('dialog[open]') && /^#(read$|library\/(own|bk|cm)\/.)/.test(location.hash)
   if (!on) { clearTimeout(t); t = 0; return } if (t || done === iso()) return
   t = window.setTimeout(() => { t = 0; if (document.hidden) return; const d = done = iso(), { list } = get('days'); if (!list.includes(d)) put('days', { list: [...list, d].slice(-1500) }) }, 20000)
 }

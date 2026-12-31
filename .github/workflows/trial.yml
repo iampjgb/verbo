@@ -4,12 +4,20 @@ on:
   push:
     branches: [study-check]
   workflow_dispatch:
+    inputs:
+      part:
+        description: 'Only these parts, by name, with commas (empty: all of them)'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
   trial:
     name: ${{ matrix.part }}
     runs-on: ubuntu-latest
+    # by hand, only the parts named (empty: all of them)
+    env:
+      ON: ${{ !inputs.part || contains(format(',{0},', inputs.part), format(',{0},', matrix.part)) }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -19,19 +27,45 @@ jobs:
           - { part: look things, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
           - { part: look words, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
           - { part: look charts, engine: chromium, run: 'SOFT=1 LINES=60 python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
+          - { part: people, engine: chromium, run: python3 -u next/tests/who.py }
+          - { part: things, engine: chromium, pil: 1, run: python3 -u next/tests/things.py }
+          - { part: words, engine: chromium, run: python3 -u next/tests/words.py }
+          - { part: charts, engine: chromium, run: python3 -u next/tests/charts.py }
+          - { part: library, engine: chromium, run: python3 -u next/tests/library.py }
+          - { part: home, engine: chromium, pil: 1, run: 'ONLY=library,functions python3 -u next/tests/home.py' }
+          - { part: reader, engine: chromium, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
     steps:
-      - uses: actions/checkout@v4
+      - if: env.ON == 'true'
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - if: env.ON == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci && npm run build
+      - if: env.ON == 'true'
+        run: npm ci && npm run build
         working-directory: next
-      - run: python3 -m pip install -r tools/ci/requirements.txt && python3 -m playwright install --with-deps ${{ matrix.engine }}
+      - if: env.ON == 'true'
+        run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, things.py its own photos for notes, and menu.py compares pictures
-      - if: matrix.pil || matrix.part == 'things' || startsWith(matrix.part, 'menu')
+      - if: env.ON == 'true' && (matrix.pil || matrix.part == 'things' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu') || matrix.part == 'home' || matrix.part == 'sheets' || matrix.part == 'home and share' || matrix.part == 'study more')
         run: python3 -m pip install pillow reportlab python-docx
-      - run: ${{ matrix.run }}
+      - if: env.ON == 'true'
+        run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # the notebook's pictures, to look at when a check fails
+      - if: failure() && matrix.part == 'notebook'
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-pictures-${{ matrix.engine }}
+          path: /tmp/notebook
+          if-no-files-found: ignore
+      # the lock's pictures, live app beside trial, to look at when they differ
+      - if: failure() && matrix.part == 'lock'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lock-pictures-${{ matrix.engine }}
+          path: /tmp/lock
+          if-no-files-found: ignore

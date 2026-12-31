@@ -13,3 +13,14 @@
 .cm .utbl, .cm table { display: block; overflow-x: auto; max-width: 100% } .cm :is(td, th) { padding: 4px 8px 4px 0; vertical-align: top }
 .cm blockquote { padding: 8px 12px; border-radius: 10px; background: var(--chip) }
 .cm img { max-width: 100%; height: auto }
+/* the picture of cross-references */
+.xpw { cursor: pointer } .xpw svg { display: block; width: 100%; height: auto }
+.xpw rect { fill: var(--line) } .xpw rect.m, .xpw rect.l { fill: var(--primary) } .xpw rect.d { fill: color-mix(in srgb, var(--primary) 35%, transparent) }
+.xpw path { fill: none; stroke: var(--primary); stroke-linecap: round } .xpw path.d { opacity: .16 }
+.xpw path.go { stroke-dasharray: 1; animation: arcs .32s cubic-bezier(.32, .72, 0, 1) both } @keyframes arcs { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+.xpw path.ll { stroke-width: 1; stroke-linecap: butt; opacity: .45 } .xpw path.ll.d { opacity: .14 }
+.xpw text { font: 500 11.5px Inter, sans-serif; fill: var(--muted) } .xpw text.l { font-weight: 600; fill: var(--ink2) } .xpw text.o { opacity: .45 } .xpw text.b { font-weight: 700; fill: var(--ink) }
+@media (prefers-reduced-motion: reduce) { .xpw path.go { animation: none } }
+/* words that were searched, and the verse that has them */
+.hit { background: var(--uhl, rgba(255, 214, 102, .55)); color: inherit; border-radius: 3px } .hitv { background: color-mix(in srgb, var(--uhl, #FFD666) 22%, transparent) }
+html[data-theme=dark] :is(.hit, .hitv) { --uhl: rgba(255, 214, 102, .38) }

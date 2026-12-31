@@ -18,9 +18,9 @@ const family = (id: number) => peek(tellNext({ kind: 'person', id: 'fp' + id } a
 type View = 'tree' | 'list'
 
 export default function Genealogy({ back }: PageProps) {
-  const { E, bad } = useEnts(), L = useLines(), [v0, setV] = useKept<View>('gen:view', small('who-gen') === 'list' ? 'list' : 'tree'), [q, setQ] = useKept('gen:q', ''), G = E && L ? lineOf(E, L) : null, dq = q.trim().toLowerCase(), v = goal ? 'tree' : v0
+  const { E, bad } = useEnts(), L = useLines(), [v0, setV] = useKept<View>('gen:view', small('gnview') === '"list"' ? 'list' : 'tree'), [q, setQ] = useKept('gen:q', ''), G = E && L ? lineOf(E, L) : null, dq = q.trim().toLowerCase(), v = goal ? 'tree' : v0
   useEffect(() => { if (goal && v0 !== 'tree') setV('tree') })
-  const pick = (x: View) => { small('who-gen', x); setV(x); setQ('') }
+  const pick = (x: View) => { small('gnview', JSON.stringify(x)); setV(x); setQ('') }
   const tools = <div className="flex flex-none items-center gap-[8px] px-[20px] pt-[4px] pb-[10px]"><Pick on={v === 'tree'} go={() => pick('tree')}>Tree</Pick><Pick on={v === 'list'} go={() => pick('list')}>List</Pick><Find q={q} set={setQ} hint="Find a person" className="min-h-[46px] min-w-0 grow basis-0 rounded-[22px]" /></div>
   const wait = bad ? <Fail what="People and places" go={retryEnts} /> : <Wait files={[LINES]} what="The family lines" />
   if (v === 'tree' && !dq) return <Frame title="Genealogy" back={back} tools={tools}>{G && E ? <TreeView E={E} G={G} /> : <div className="px-[20px]">{wait}</div>}</Frame>

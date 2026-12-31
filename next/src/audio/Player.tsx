@@ -8,6 +8,7 @@ import { VoiceSheet } from './Voice'
 import { clock, line, meta, narName, repeat, save, seek, sleep, speed, step, to, toggle, vName } from './engine'
 import { S, listen, nar, rec, saved, set, useAudio, voice } from './start'
 import './audio.css'
+import { TabsSq } from '../tabs/Square'
 
 // Before anything was started the page shows the chapter that is open in the reader, and the first tap starts it
 const live = (f: () => void) => S.on ? f() : listen(S.b, S.c, S.v, S.ver)
@@ -24,7 +25,7 @@ export default function Player({ back }: { go: Go; back: () => void }) {
         <button type="button" className="icb" aria-label="Close the player" onClick={back}><Svg d="m6 9 6 6 6-6" /></button>
         <div className="min-w-0 flex-1 text-center"><h1 className="truncate text-[1.0625rem] font-bold">{bookName(b, ver)} {c} <span className="ml-0.5 text-[.8125rem] font-semibold text-muted">{ver}</span></h1><p className="truncate text-[.8125rem] text-muted">{line()}</p></div>
         <span className="w-11" />
-      </header>
+      <TabsSq /></header>
       <Verses key={`${b} ${c} ${ver}`} b={b} c={c} ver={ver} />
       <Controls voice={() => setPick(true)} />
       {pick && <VoiceSheet onClose={() => setPick(false)} />}
@@ -84,7 +85,7 @@ function Controls({ voice: choose }: { voice: () => void }) {
         </div>
         {none && <div role="note" className="mt-2.5 rounded-[14px] bg-white/10 px-3.5 py-3 text-[.875rem] leading-snug">
           <p>This phone has no Filipino voice, so {verName(ver)} can’t be read aloud in Filipino yet.</p>
-          <div className="mt-2.5 flex flex-wrap gap-2"><button type="button" className="min-h-11 rounded-full bg-white px-3.5 font-semibold text-[#7a1d38]" onClick={() => { const was = ver; put('prefs', { ...get('prefs'), ver: 'BSB' }); if (!S.playing) toggle(); toast('Now reading the BSB', { label: 'Back to ' + was, go: () => put('prefs', { ...get('prefs'), ver: was }) }) }}>Listen to the BSB in English</button><button type="button" aria-expanded={help} className="min-h-11 rounded-full border border-white/60 px-3.5 font-semibold" onClick={() => setHelp(!help)}>How to add a voice</button></div>
+          <div className="mt-2.5 flex flex-wrap gap-2"><button type="button" className="min-h-11 rounded-full bg-white px-3.5 font-semibold text-rose-ink" onClick={() => { const was = ver; put('prefs', { ...get('prefs'), ver: 'BSB' }); if (!S.playing) toggle(); toast('Now reading the BSB', { label: 'Back to ' + was, go: () => put('prefs', { ...get('prefs'), ver: was }) }) }}>Listen to the BSB in English</button><button type="button" aria-expanded={help} className="min-h-11 rounded-full border border-white/60 px-3.5 font-semibold" onClick={() => setHelp(!help)}>How to add a voice</button></div>
           {help && <p className="mt-2.5">Open your phone’s Settings and search for Text-to-speech. Add a Filipino voice there if your phone offers one, then come back and press play. Some phones, including iPhone, may not offer a Filipino voice.</p>}
         </div>}
       </div>

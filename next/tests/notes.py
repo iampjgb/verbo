@@ -25,7 +25,7 @@ PART = os.environ.get('PART', '')
 # --- parts 2 and 3
 def pick(g, path, want):
     g.get_by_role('button', name='Bring in or save notes').click(); g.locator('dialog input[type=file]').set_input_files(str(path)); g.get_by_text(want).wait_for(timeout=60000)
-def shut(g): g.get_by_role('button', name='Close', exact=True).last.click(); g.wait_for_selector('dialog', state='detached')
+def shut(g): g.locator('dialog[open]').last.get_by_role('button', name='Close', exact=True).click(); g.wait_for_selector('dialog', state='detached')
 def dump(g): return g.evaluate("async () => { const o = [JSON.stringify(Object.entries(localStorage))]; const d = await new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => r(q.result); }); for (const s of d.objectStoreNames) o.push(JSON.stringify(await new Promise(r => { const q = d.transaction(s).objectStore(s).getAll(); q.onsuccess = () => r(q.result); }))); d.close(); return o.join('\\n'); }")
 FILES = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const s = q.result.transaction('files').objectStore('files'), k = s.getAllKeys(), v = s.getAll(); v.onsuccess = async () => { const o = {}; for (let i = 0; i < k.result.length; i++) { const b = v.result[i]; o[k.result[i]] = b instanceof Blob ? [b.name, b.type, [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].slice(0, 8).join()] : JSON.stringify(b.strokes ?? 'raw'); } q.result.close(); r(o); }; }; })"
 LFILES = FILES.replace('vnext-lib', 'verbo-lib')
@@ -288,8 +288,8 @@ with sync_playwright() as pw:
             if th == 'eink':
                 for name, data, want in (('a.json', '{"app":"verbo","kind":"backup-locked","v":1}', 'is locked'), ('b.json', 'hello', 'isn’t a Verbo backup'), ('c.zip', 'PK\x03\x04 broken', 'is damaged')): (tmp / name).write_text(data); bring(h, tmp / name, re.compile(want))
                 assert len(rows(h)) == n
-                h.get_by_role('button', name='Read', exact=True).click(); h.wait_for_selector('.verse'); h.wait_for_timeout(4000); h.locator('[data-go="997-4"].t').click(); h.get_by_role('button', name='Write a note').click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); h.keyboard.type('Light'); h.get_by_text('Saved', exact=True).wait_for(); assert any(r['n']['ref'] == 'John 1:4' and r['n']['kind'] == 'verse' for r in rows(h).values())
-                h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('.verse')
+                h.get_by_role('button', name='Read', exact=True).click(); h.wait_for_selector('.verse'); h.wait_for_timeout(4000); h.locator('[data-go="997-4"].t').click(); h.get_by_role('toolbar').get_by_role('button', name='Note', exact=True).click(); h.get_by_label('Your note').fill('Light'); h.get_by_text('Saved', exact=True).wait_for(); assert any(r['n']['ref'] == 'John 1:4' and r['n']['kind'] == 'verse' for r in rows(h).values())
+                h.get_by_role('button', name='Full note').click(); h.wait_for_selector('.ned'); assert 'Light' in h.locator('.ned').inner_text(); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('.verse')
             t.close()
     if PART in ('', '2'): two(b)
     if PART in ('', '3'): three(b)

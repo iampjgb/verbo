@@ -26,7 +26,7 @@ export default function Trivia({ path, back }: PageProps) {
     <Page id={`triv:${v}`} title="Bible trivia" back={back} gap="gap-[16px]">
       <Seg plain name="View" list={[['p', 'Play'], ['f', 'Facts'], ['s', 'My score']]} now={v} on={setV} />
       {v === 'f' ? <ul>{FACTS.map(k => <Said key={k[1] + k[0]} t={k[0]} r={k[1]} go={() => see(k[1])} />)}</ul> : !T ? <Wait files={[FILE]} what="The questions" /> : v === 'p' ? <Front T={T} /> : <Mine T={T} />}
-      <Credit>{v === 'f' ? 'Every fact comes from the verse shown with it. Tap to read it.' : v === 's' ? 'Your score stays on this phone. The trial keeps its own, apart from the one in the Verbo you use every day.' : T && `${T.q.length} questions, each checked against its verse. ${T.src}`}</Credit>
+      <Credit>{v === 'f' ? 'Every fact comes from the verse shown with it. Tap to read it.' : v === 's' ? 'Your score stays on this phone, and is part of your Verbo backup.' : T && `${T.q.length} questions, each checked against its verse. ${T.src}`}</Credit>
     </Page>
   )
 }

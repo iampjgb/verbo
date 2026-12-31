@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { V3 } from '../lib/data'
+import type { Marks } from '../lib/store'
 import type { Answer, Ask, MyNote, Said } from './types'
 
 // The page's side of the search worker. The last answer and what was asked stay here, so coming back to Search shows it as it was left
@@ -22,7 +23,7 @@ function post(m: Said) {
 let asked: Omit<Ask, 'n'> | null = null
 export function ask(a: Omit<Ask, 'n'>) { asked = a; post({ t: 'ask', ask: { ...a, n: ++n } }) }
 export function forget() { n++; asked = null; last = null; tell() }
-export const mine = (notes: MyNote[], hl: Record<string, string>) => post({ t: 'mine', notes, hl })
+export const mine = (notes: MyNote[], hl: Record<string, string>, m: Marks) => post({ t: 'mine', notes, hl, bm: Object.keys(m.bm), tags: m.tags, names: m.names, list: m.list })
 export const ideas = (b: number, c: number, ver: string) => post({ t: 'from', b, c, ver })
 export function retry() { if (dead && asked) ask(asked); else post({ t: 'retry' }) }
 export function useSearch() { useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => t); return { A: last, from, dead } }

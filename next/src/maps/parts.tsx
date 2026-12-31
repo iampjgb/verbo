@@ -40,6 +40,6 @@ export function Small({ op, h, now = false, name, children }: { op: (w: number) 
   const svg = useMemo(() => R && o ? make({ ...o, W: w, H: h, uid, now, relief: o.relief ?? relief() }, R.D, R.P) : '', [R?.D.base, R?.D.now, R?.D.anc, R?.D.terr, R?.P, key, w, h, now])
   useLayoutEffect(() => { if (art.current) art.current.innerHTML = svg }, [svg, bad])
   if (bad) return <Fail what="The map" go={again} />
-  return <div ref={box} className="relative overflow-hidden rounded-2xl bg-chip shadow-1" style={{ height: h }}><div ref={art} role="img" aria-label={name} className="pic absolute inset-0 [&_svg]:pointer-events-none" />{!svg && <p role="status" className="absolute inset-0 flex items-center justify-center text-[.875rem] text-muted">Drawing the map…</p>}{children}</div>
+  return <div ref={box} className="relative overflow-hidden rounded-2xl shadow-1" style={{ height: h }}><div ref={art} role="img" aria-label={name} className="pic absolute inset-0 [&_svg]:pointer-events-none" />{!svg && <p role="status" className="absolute inset-0 flex items-center justify-center text-[.875rem] text-muted">Drawing the map…</p>}{children}</div>
 }
 export const FullButton = ({ go }: { go: () => void }) => <button type="button" aria-label="Open the full map" onClick={go} className="absolute top-2.5 right-2.5 z-2 flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-surface shadow-1"><Sign n="full" size={20} /></button>
