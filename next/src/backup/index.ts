@@ -27,7 +27,7 @@ const aside = () => step<Aside>('readonly', (t, give) => { t.objectStore('meta')
 const L = (n: string) => `verbo-${n}` // a name inside a backup file, never one on this phone
 // the live app's names for the reading choices, and the trial's
 export const SAME = { fs: 'fs', font: 'font', spacing: 'sp', vnums: 'nums', red: 'red', xrMarks: 'letters', pics: 'pics', mbPen: 'pen', nmLk: 'names', parLk: 'par', orig: 'orig' } as const
-export const SMALL = ['hap', 'urprog', 'jndot', 'nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast', 'npg', 'emo', 'tidy', 'triv', 'money', 'units', 'harmlink', 'gnview', 'evview', 'tlworld', 'names'] // npg: spacing and paper of new notes. emo: the emoji used last. triv to names: the study pages of the Library. nbk…: the notebook look, its cover, paper, tools, pages and the note open last in each notebook
+export const SMALL = ['hap', 'urprog', 'jndot', 'nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast', 'npg', 'emo', 'tidy', 'words', 'triv', 'money', 'units', 'harmlink', 'gnview', 'evview', 'tlworld', 'names'] // npg: spacing and paper of new notes. emo: the emoji used last. words: words that Check spelling leaves alone. triv to names: the study pages of the Library. nbk…: the notebook look, its cover, paper, tools, pages and the note open last in each notebook
 export const DEF: Partial<Prefs> = { fs: 18, font: 'Literata', sp: 'comfortable', nums: true, red: true, letters: true, pics: true, pen: true, names: true, par: true, orig: 'both' }
 export const many = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 export const isFull = (e: unknown) => (e as Error)?.name === 'QuotaExceededError' || /quota|space/i.test(String((e as Error)?.message ?? ''))

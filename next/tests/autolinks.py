@@ -30,11 +30,17 @@ with sync_playwright() as pw:
     P = h.locator('.ned > p'); P.last.click(); K.type('koinonia'); h.wait_for_timeout(800); assert not P.last.locator('span.word').count(); K.type(' x'); h.wait_for_function("() => document.querySelector('.ned > p:last-child span.word')"); K.press('Backspace'); K.press('Backspace'); K.press('Backspace'); h.wait_for_timeout(100); assert not P.last.locator('span.word').count(), 'koinoni is no word'; K.type('a '); h.wait_for_function("() => document.querySelector('.ned > p:last-child span.word')"); assert P.last.inner_text().strip() == 'koinonia'; print('ok while typing')
     # ---------- the menu at a word: the same rows as in the live app
     MENU = "() => [...document.querySelectorAll('[role=menu] [role=menuitem]')].map(b => b.innerText.replace(/\\s*\\n\\s*/g, ' / ').trim())"
+    # the live app listens for Escape a moment after its menu is there, so a key pressed at once can come too early
+    def away(q, what):
+        for _ in range(6):
+            q.keyboard.press('Escape'); q.wait_for_timeout(250)
+            if not q.locator('[role=menu]').count(): return
+        raise AssertionError(('the menu stays', q is g, what))
     def both(sel, held=False):
         out = []
         for q in (g, h):
             q.bring_to_front(); e = q.locator('.ned ' + sel).first; e.scroll_into_view_if_needed(); q.wait_for_timeout(150)
-            e.click(button='right' if held else 'left'); q.wait_for_selector('[role=menu]'); out.append(q.evaluate(MENU)); q.keyboard.press('Escape'); q.wait_for_selector('[role=menu]', state='detached')
+            e.click(button='right' if held else 'left'); q.wait_for_selector('[role=menu]'); out.append(q.evaluate(MENU)); away(q, (sel, held))
         assert out[0] == out[1], (sel, held, out); return out[0]
     for s in ('span.ent[data-name=Paul]', 'span.ent[data-name=Jerusalem]', 'span.amb', 'span.word', 'span.topic', 'span.ref'): both(s); both(s, True)
     print('ok the menus')

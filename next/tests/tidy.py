@@ -66,11 +66,13 @@ with sync_playwright() as pw:
     KEYS = [['- one', 'Enter', 'two', 'Enter', 'Enter', 'after'], ['1. first', 'Enter', 'second'], ['3. third'], ['a. letter'], ['[] box', 'Enter', 'next'], ['[x] done'], ['# Heading', 'Enter', 'text'], ['## Smaller'], ['* star'], ['-no space'], ['1.no']]
     def fresh(q):
         q.bring_to_front()
-        if q is g: q.evaluate("() => { const a = __vbApp; a._z = (a._z || 0) + 1; a.setState({ stack: [] }, () => a.push('note', { edit: { id: 'x' + a._z, title: '', body: '', html: '<p><br></p>', kind: 'note', tags: [], createdAt: 1790000000000, updatedAt: 1790000000000 }, nedStatus: '', nedAa: false, nedMenu: false })) }"); q.wait_for_timeout(400)
+        if q is g: q.evaluate("() => __vbApp.setState({ stack: [] })"); q.wait_for_timeout(350); q.evaluate("() => { const a = __vbApp; a._z = (a._z || 0) + 1; a.push('note', { edit: { id: 'x' + a._z, title: '', body: '', html: '<p><br></p>', kind: 'note', tags: [], createdAt: 1790000000000, updatedAt: 1790000000000 }, nedStatus: '', nedAa: false, nedMenu: false }) }"); q.wait_for_timeout(350)
         else:
             if q.locator('.ned').count(): q.get_by_role('button', name='Close', exact=True).click(); q.wait_for_selector('.ned', state='detached')
             q.get_by_role('button', name='New note').click()
-        q.wait_for_selector('.ned'); q.locator('.ned').click(); q.wait_for_timeout(150)
+        try: q.wait_for_selector('.ned')
+        except Exception: raise AssertionError(('no note', q is g, q.evaluate('document.body.innerText.slice(0, 600)'), page_errors))
+        q.locator('.ned').click(); q.wait_for_timeout(150)
     # what a person sees: the lines and their kind. The live app's browser commands may leave an empty line or a <div> where the trial has none
     SEEN = "() => { const o = [], go = (e, d) => { for (const c of e.children) { if (c.closest('nc-card,.nc-card')) continue; if (/^(UL|OL)$/.test(c.nodeName)) { let i = +(c.getAttribute('start') || 1); for (const li of c.children) { const own = li.cloneNode(true); own.querySelectorAll('ul,ol').forEach(x => x.remove()); o.push([d, c.classList.contains('chk') ? 'chk' + (li.dataset.done === '1' ? 1 : 0) : c.nodeName === 'OL' ? 'ol' + (c.getAttribute('type') || '1') + (+li.getAttribute('value') || i) : 'ul', own.textContent.trim()]); i++; go(li, d + 1) } } else if (/^(P|DIV|H1|H2|H3|BLOCKQUOTE)$/.test(c.nodeName) && !c.classList.contains('bare')) { if (c.textContent.trim()) o.push([d, /^H/.test(c.nodeName) ? c.nodeName : c.nodeName === 'BLOCKQUOTE' ? 'q' : 'p', c.textContent.trim()]) } else go(c, d) } }; go(document.querySelector('.ned'), 0); return o }"
     for keys in KEYS:

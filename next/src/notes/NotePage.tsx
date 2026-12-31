@@ -24,6 +24,7 @@ import { AddSheet, RecordSheet, Recorder } from './Add'
 import { AaPanel, EmojiPanel, Gl, lastPage, NoteBar, pageCls, pageOfNote, PagePanel, still, type Glyph, type Page, type Panel } from './tools'
 import { markdown } from './md'
 import { TidySheet } from './Tidy'
+import { SpellSheet, type Fixed } from './Spell'
 import { tidy } from './tidy'
 import { figure, insertFigure, list, mark, paint, quote, rule, start, style, type Now } from './editor'
 import { foldOf, path } from './folders'
@@ -285,6 +286,12 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
     try { const f = new File([md], name, { type: 'text/markdown' }); if (navigator.canShare?.({ files: [f] })) return void navigator.share({ files: [f], title: t || 'Note' }).catch(() => {}) } catch { /* saved as a file instead */ }
     const u = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Saved ' + name)
   }
+  // Check spelling: works on a copy; what was changed goes in the note as one step
+  const [sp, setSp] = useState<{ html: string; title: string } | null>(null), spDid = useRef(false)
+  const named = (t: string) => { if (t === title.current) return; title.current = t; if (ttl.current) ttl.current.value = t; change() }
+  const checkSpell = () => { setMenu(''); const h = ed.current?.html() ?? ''; if (!(title.current + (doc(h).textContent ?? '')).trim()) return toast('Write something first, then check it'); hideKb(); setPanel(''); spDid.current = false; setSp({ html: h, title: title.current }) }
+  const unspell = (words = 'Your words are back as they were') => { const e = ed.current; if (!e || !sp) return; if (spDid.current) e.put(sp.html, method.current ?? n.method ?? 'Blank'); named(sp.title); toast(words) }
+  const spelled = (x: Fixed) => { const e = ed.current; if (!e) return; if (x.html !== null) { e.put(x.html, method.current ?? n.method ?? 'Blank'); spDid.current = true } named(x.title); if (x.early) { const now = e.view.state.doc; toast(x.n === 1 ? '1 word fixed' : `${x.n} words fixed`, { label: 'Undo', go: () => { if (ed.current === e && e.view.state.doc.eq(now)) unspell(); else toast('You wrote more since then. Use Undo in the tool bar.') } }) } }
   // Tidy: shown first, then put in the note as one step that Undo takes back
   const [td, setTd] = useState<Exclude<ReturnType<typeof tidy>, '' | null> | null>(null)
   const tidyUp = () => { const h = ed.current?.html() ?? ''; if (!doc(h).textContent?.trim()) return toast('Write something first, then tidy it'); const x = tidy(h); if (!x) return toast(x === '' ? 'Nothing to tidy. This note already has its shape.' : 'This note could not be tidied safely, so nothing changed'); hideKb(); setTd(x) }
@@ -368,7 +375,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const acts1: [string, Glyph, () => void][] = [
     ...(fits ? [[nbk ? 'Plain look' : 'Notebook look', 'notebook', toggle] as [string, Glyph, () => void]] : []), ...(nbk ? [['Cover and paper', 'tpl', () => setMenu('cover')] as [string, Glyph, () => void]] : []),
     ...(dev && count[0] > 0 ? [['Hide all cards', 'close', M(() => allCards(false))], ['Show all cards', 'tpl', M(() => allCards(true))]] as [string, Glyph, () => void][] : []),
-    ['Template', 'tpl', M(() => setSheet('tpl'))], ['Share', 'share', shareAll], ['Copy text', 'copy', M(copyAll)], ['Export as Markdown', 'exp', exportMd],
+    ['Template', 'tpl', M(() => setSheet('tpl'))], ['Share', 'share', shareAll], ['Copy text', 'copy', M(copyAll)], ['Export as Markdown', 'exp', exportMd], ['Check spelling', 'spell', checkSpell],
     [fold ? `Folder: ${path(folders, fold).slice(-1)[0].n}` : 'Move to folder', 'folder', M(() => setSheet('fold'))], ...(hwCan ? [['Words for handwriting', 'words', openWords] as [string, Glyph, () => void]] : []), ['Delete note', 'trash', M(() => setSheet('ask'))]]
   const art = g ? drawBook(g, dk, cover, paper) : '', two = !!g?.two, ph = !!g?.ph, lh = lefty(), N1 = bp * (g?.c ?? 1) + 1, foldOn = nbk && fo && !inking
   const notesIn = menu === 'pages' ? notesOf(rows ?? [], folders, book) : []
@@ -481,6 +488,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       <input ref={pick} type="file" multiple hidden aria-hidden="true" onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; void add(l) }} />
       {sheet === 'ask' && <Sheet title="Delete this note?" onClose={() => setSheet(null)}><div className="flex flex-col gap-3 text-[.9375rem]"><p>{SWITCHED ? 'It goes to Recently deleted, for 30 days.' : 'It goes to Recently deleted in the trial, for 30 days. The note in the real Verbo stays.'}</p><button type="button" className="btn bg-primary text-on-primary" onClick={async () => { gone.current = true; dirty.current = false; await chain.current; if (had.current) { const id = cur.current.id; await bin(id, Date.now()); toast('Note deleted', { label: 'Undo', go: () => void bin(id, undefined) }) } close() }}>Delete note</button></div></Sheet>}
       {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} wide={wide} voice={() => void record()} draw={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }} pick={(a, cam, many) => { const i = pick.current!; i.accept = a; i.multiple = many; if (cam) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click() }} />}
+      {sp && <SpellSheet html={sp.html} title={sp.title} put={spelled} undo={unspell} onClose={() => setSp(null)} />}
       {td && <TidySheet x={td} onClose={() => setTd(null)} use={tidied} />}
       {rec && <RecordSheet r={rec} end={k => void endRec(k)} />}
       {sheet === 'tplm' && <Sheet title={method.current ?? n.method ?? 'Template'} onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" className="flex min-h-13 items-center rounded-[14px] bg-chip px-4 font-semibold" onClick={f}>{t}</button>)}</div></Sheet>}

@@ -2,8 +2,8 @@ import { useCallback, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
 // A drawer from the bottom. The browser's own <dialog> keeps the focus inside, makes the page behind it still, and closes on Escape.
-// sub: a line under its name. foot: stays at the bottom while the rest scrolls. back: a Back arrow before the title, for a page inside the drawer. done: a Done button in place of the cross (Edit Home). stay: only its own buttons close it (a recording is running). tall: as high as the screen allows, whatever is in it
-export function Sheet({ title, onClose, children, sub, pin, foot, back, done, label, stay, tall }: { title: string; sub?: ReactNode; onClose: () => void; children: ReactNode; pin?: ReactNode; foot?: ReactNode; back?: () => void; done?: boolean; label?: string; stay?: boolean; tall?: boolean }) {
+// sub: a line under its name. foot: stays at the bottom while the rest scrolls. back: a Back arrow before the title, for a page inside the drawer. done: a Done button in place of the cross (Edit Home). stay: only its own buttons close it (a recording is running). tall: as high as the screen allows, whatever is in it. end: a few words before the cross (2 of 5)
+export function Sheet({ title, onClose, children, sub, pin, foot, back, done, label, stay, tall, end }: { title: string; sub?: ReactNode; onClose: () => void; children: ReactNode; pin?: ReactNode; foot?: ReactNode; back?: () => void; done?: boolean; label?: string; stay?: boolean; tall?: boolean; end?: string }) {
   const ref = useRef<HTMLDialogElement>(null), gone = useRef(false)
   const close = useCallback(() => {
     if (gone.current) return
@@ -17,7 +17,7 @@ export function Sheet({ title, onClose, children, sub, pin, foot, back, done, la
       <header className={back || done ? `flex flex-none items-center gap-3 pt-2 ${back ? 'pl-1' : 'pl-5'} ${done ? 'pr-5' : 'pr-2'}` : 'flex flex-none items-center justify-between pt-2 pr-2 pl-5'}>
         {back && <button type="button" className="icb" aria-label="Back" onClick={back}><Icon n="back" /></button>}
         {sub ? <div className={`min-w-0 ${back || done ? 'flex-1' : ''}`}><h2 className="font-serif text-[1.1875rem] font-semibold">{title}</h2><p className="text-[.8125rem] text-muted">{sub}</p></div> : <h2 className={`font-serif text-[1.1875rem] font-semibold ${back || done ? 'min-w-0 flex-1' : ''}`}>{title}</h2>}
-        {done ? <button type="button" className="btn min-h-11 bg-primary text-on-primary" onClick={close}>Done</button> : stay ? <span className="h-11" /> : <button type="button" className="icb" aria-label="Close" onClick={close}><Icon n="close" /></button>}
+        {done ? <button type="button" className="btn min-h-11 bg-primary text-on-primary" onClick={close}>Done</button> : stay ? <span className="h-11" /> : end ? <span className="flex items-center"><span className="mr-[4px] text-[.875rem] text-muted">{end}</span><button type="button" className="icb" aria-label="Close" onClick={close}><Icon n="close" /></button></span> : <button type="button" className="icb" aria-label="Close" onClick={close}><Icon n="close" /></button>}
       </header>
       {pin && <div className="flex-none px-5 pb-3">{pin}</div>}
       <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${foot ? 'pb-4' : 'pb-[calc(24px+env(safe-area-inset-bottom))]'}`}>{children}</div>

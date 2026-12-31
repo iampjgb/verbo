@@ -153,7 +153,7 @@ def three(b):
     J = {'app': 'verbo', 'kind': 'backup', 'v': 1, 'meta': {'notes': [{'id': 'links', 'title': 'links', 'body': 'x', 'html': box, 'kind': 'note', 'tags': [], 'createdAt': 1, 'updatedAt': 2}, {'id': 'tp', 'title': '', 'autoTitle': True, 'body': '', 'html': '<p><br></p>', 'ref': 'John 3:16', 'book': 'John', 'kind': 'verse', 'method': 'Blank', 'tags': [], 'createdAt': 1790000000000, 'updatedAt': 1790000000000}]}}; (tmp / 'links.json').write_text(json.dumps(J)); bring(h, tmp / 'links.json', re.compile('2 notes added')); at(h, 'links')
     for k in ('word', 'topic'): h.locator(f'.ned span.{k}').click(); h.get_by_role('menuitem', name='Open in drawer').click(); h.wait_for_selector('dialog'); shut(h)
     for k in ('Moses', 'Bethel'): h.locator('.ned span.ent', has_text=k).click(); h.get_by_role('menuitem', name='Open in drawer').click(); h.wait_for_selector('dialog'); shut(h)
-    h.locator('.ned p').click(position={'x': 300, 'y': 8}); K.press('Control+End'); K.type('! new Mark 1:2 '); said(h); y = rows(h)['links']['n']['html']; assert y == box.replace('</p>', '! new <span class="ref" data-r="Mark 1:2">Mark 1:2</span> </p>'), 'an old line was changed: ' + y; leave(h); print('ok links open, change with their text, and old lines stay')
+    h.locator('.ned').focus(); K.press('Control+End'); K.type('! new Mark 1:2 '); said(h); y = rows(h)['links']['n']['html']; assert y == box.replace('</p>', '! new <span class="ref" data-r="Mark 1:2">Mark 1:2</span> </p>'), 'an old line was changed: ' + y; leave(h); print('ok links open, change with their text, and old lines stay')
 
     # --- templates: all of them, the same HTML as the live app writes
     g.evaluate("""() => { const a = __vbApp, n = { id: 'tp', title: '', body: '', html: '<p><br></p>', ref: 'John 3:16', book: 'John', kind: 'verse', method: 'Blank', tags: [], createdAt: 1790000000000, updatedAt: 1790000000000 }; a.setState({ notes: [n, ...(a.state.notes || [])] }); a.push('note', { edit: Object.assign({}, n), nedStatus: '', nedAa: false, nedMenu: false }); }"""); g.wait_for_selector('.ned'); g.wait_for_timeout(1500)
@@ -244,7 +244,7 @@ with sync_playwright() as pw:
         print('ok one word added, nothing else changed, in all', n)
 
         # --- a photo shows; the live app gets newer: work done here stays, and the newer one comes beside it
-        h.evaluate("() => { location.hash = '#note-files'; dispatchEvent(new PopStateEvent('popstate')); }"); h.wait_for_function("() => { const i = document.querySelector('.ned figure img'); return i && i.naturalWidth === 10; }"); assert h.locator('.ned figure svg').count() == 1; h.get_by_role('button', name='Back to Journal').click()
+        h.evaluate("() => { location.hash = '#note-files'; dispatchEvent(new PopStateEvent('popstate')); }"); h.wait_for_function("() => { const i = document.querySelector('.ned figure img'); return i && i.naturalWidth === 10; }"); assert h.locator('.ned figure.ndraw svg').count() == 1; h.get_by_role('button', name='Back to Journal').click()
         J = json.loads((tmp / 'live.json').read_text()); x = next(m for m in J['meta']['notes'] if m['id'] == 'rich'); x.update(html='<p>Newer in Verbo</p>', body='Newer in Verbo', updatedAt=2000000000000); J['meta']['notes'] = [x]; (tmp / 'newer.json').write_text(json.dumps(J)); bring(h, tmp / 'newer.json', re.compile('1 note you changed here was left'))
         V = rows(h); assert V['rich'] == U['rich'] and any('Newer in Verbo' in r['n']['html'] for r in V.values()); print('ok neither version is lost')
 

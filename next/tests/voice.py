@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright
 NEXT = URL.replace('/v3/', '/next/trial.html')
 NOTE = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { q.result.close(); r(t.result.map(x => x.n)); }; }; })"
 FILE = "([db, id]) => new Promise(r => { const q = indexedDB.open(db); q.onsuccess = () => { const t = q.result.transaction('files').objectStore('files').get(id); t.onsuccess = () => { q.result.close(); let b = t.result; if (b && !(b instanceof Blob)) b = b.b ?? b.file ?? b.data ?? b; r(b ? [b.size ?? b.byteLength ?? 0, b.type ?? ''] : null); }; }; })"
-MIC = """(() => { window.__mic = { on: 0, deny: false }; const md = navigator.mediaDevices ?? {}; if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: md, configurable: true });
- Object.defineProperty(md, 'getUserMedia', { configurable: true, value: async () => { if (window.__mic.deny) throw new Error('no'); window.__mic.on++; return { getTracks: () => [{ stop() { window.__mic.on-- } }] } } });
+MIC = """(() => { window.__mic = { on: 0, deny: false }; // a plain object in place of the browser's own: Safari's engine may drop what is put on its object
+ const md = { getUserMedia: async () => { if (window.__mic.deny) throw new Error('no'); window.__mic.on++; return { getTracks: () => [{ stop() { window.__mic.on-- } }] } }, enumerateDevices: async () => [], addEventListener() {}, removeEventListener() {} }; Object.defineProperty(Navigator.prototype, 'mediaDevices', { get: () => md, configurable: true });
  const wav = () => { const n = 8000, d = new DataView(new ArrayBuffer(44 + n)), s = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); d.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); s(36, 'data'); d.setUint32(40, n, true); for (let i = 0; i < n; i++) d.setUint8(44 + i, 128 + 60 * Math.sin(i / 3)); return new Blob([d.buffer], { type: 'audio/webm' }) };
  window.MediaRecorder = class { constructor() { this.state = 'inactive'; this.mimeType = 'audio/webm' } static isTypeSupported(t) { return t === 'audio/webm' } start() { this.state = 'recording' } stop() { if (this.state === 'inactive') return; this.state = 'inactive'; setTimeout(() => { this.ondataavailable?.({ data: wav() }); this.onstop?.() }) } } })()"""
 
@@ -33,8 +33,12 @@ with sync_playwright() as pw:
     live = [x for x in out[0] if x[0] != 'Emoji'] # the emoji picker isn't in the trial yet
     assert live == out[1], (live, out[1]); print('ok', len(live), 'tiles, the same as in the live app')
     # ---------- the recorder
+    def begun(q):
+        try: q.get_by_role('timer').wait_for()
+        except Exception: raise AssertionError(('no recording', q is g, q.evaluate("() => [JSON.stringify(__mic), [...document.querySelectorAll('[role=status],.toast,[role=alert],[role=dialog],dialog')].map(e => e.innerText.slice(0, 200))]"), page_errors))
+        q.wait_for_function("() => document.querySelector('[role=timer]').textContent.trim() === '0:01'")
     SAY = "() => [...document.querySelectorAll('[role=dialog][aria-label=\"Voice note\"], dialog[aria-label=\"Voice note\"]')].pop().innerText.replace(/\\d:\\d\\d/, 'T').replace(/\\s+/g, ' ').trim()"; out = []
-    for q in (g, h): q.bring_to_front(); q.get_by_role('button', name='Voice note', exact=True).click(); q.get_by_role('timer').wait_for(); q.wait_for_function("() => document.querySelector('[role=timer]').textContent.trim() === '0:01'"); assert q.evaluate('__mic.on') == 1; out.append(q.evaluate(SAY))
+    for q in (g, h): q.bring_to_front(); q.get_by_role('button', name='Voice note', exact=True).click(); begun(q); assert q.evaluate('__mic.on') == 1; out.append(q.evaluate(SAY))
     assert out[0] == out[1], out
     h.keyboard.press('Escape'); h.wait_for_timeout(300); assert h.get_by_role('timer').count(), 'a recording is only ended by its own buttons'
     FIG = "() => { const f = document.querySelector('.ned figure.natt').cloneNode(true); f.querySelectorAll('button,.natt-ok').forEach(x => x.remove()); f.querySelectorAll('[src]').forEach(x => x.removeAttribute('src')); f.dataset.file = 'ID'; return [f.outerHTML.replace(/ contenteditable=\"\\w+\"| draggable=\"\\w+\"/g, '').replace(/Voice note \\d+:\\d+/g, 'Voice note T').replace(/=\"\"/g, '')] }"; out = []
