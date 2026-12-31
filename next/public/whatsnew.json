@@ -2,6 +2,16 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-10-lock",
+   "date": "2026-12-31",
+   "title": "Your lock comes with you",
+   "items": [
+    "When you bring your things over from Verbo, your app lock and your backup lock come too, so the trial stays locked",
+    "The same Face ID or fingerprint, passphrase and recovery key open both",
+    "The lock screen looks just as it does in Verbo"
+   ]
+  },
+  {
    "v": "trial-9-handwriting",
    "date": "2026-12-31",
    "title": "Write by hand and draw in your notes",
