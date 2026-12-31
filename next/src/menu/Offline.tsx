@@ -12,6 +12,7 @@ import { CLASSICS, SETS, askKeep, check, missing, removeSet, retry, saveAll, sav
 import { toast } from '../ui/toast'
 import { Ic, Lbl, Low, Page, Pill, Swipe } from './frame'
 import type { On } from './Menu'
+import { SWITCHED } from '../switch/where'
 
 const many = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`, mb = (n: number) => n >= 10 ? `${Math.round(n)} MB` : `${Math.round(n * 10) / 10} MB`
 const day = (t: string | null) => { const d = new Date(t || NaN); return isNaN(+d) ? null : d }, long = (d: Date) => `${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} at ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
@@ -123,6 +124,7 @@ export default function Offline() {
         {al.can && <Big t={`Unlock with ${lock.bio}${al.on ? ' is on' : ''}`} d="Ask when Verbo opens, and after 5 minutes away" a={al.on ? 'Turn off' : 'Turn on'} go={() => void alTap()} />}
       </div>
     </section>
+    {SWITCHED && <Earlier />}
     <section className="flex-none"><Lbl className="mb-[8px]">Start over</Lbl><button type="button" onClick={() => menu('offline/erase')} className={`${CARD} flex min-h-[56px] w-full items-center gap-[12px] px-[16px] py-[14px] active:opacity-70`}><span className="min-w-0 flex-1"><b className="block text-[.9375rem] font-semibold">Erase Verbo from this phone</b><span className="block text-[.8125rem] leading-[1.45] text-muted">Your notes, books, settings and saved Bibles</span></span><Ic n="next" size={18} className="text-muted" /></button></section>
   </Page>
 }
@@ -182,4 +184,23 @@ function Erase({ two, close }: { two: boolean; close: () => void }) {
         <label className={`flex flex-col gap-[8px] ${P}`}>Type erase to go on<input {...typed} enterKeyHint="done" value={t} onChange={e => setT(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go() } }} className="box-border min-h-[48px] w-full rounded-[12px] border border-control bg-surface px-[14px] text-[max(16px,1rem)]" /></label>
         <Pill go={go} off={!ok} className={ok ? 'bg-danger! text-on-danger!' : 'bg-chip! text-muted! opacity-100!'}>Erase everything</Pill><Pill go={shut}>Cancel</Pill></>}
   </Low>
+}
+
+// At /v3/: the earlier Verbo's copy of the person's things, kept after they came over, until the person removes it here (notes/live.ts retire)
+function Earlier() {
+  const [on, setOn] = useState(false), [busy, setBusy] = useState(false)
+  useEffect(() => { void import('../notes/live').then(L => L.earlier()).then(setOn).catch(() => {}) }, [])
+  if (!on) return null
+  const go = async () => {
+    if (busy || !confirm('Remove the earlier copy from this phone? Your notes, highlights and settings stay here in Verbo.')) return
+    setBusy(true)
+    try { const r = await (await import('../notes/live')).retire(); if (r === 'moved') toast('A few newer notes came over first. Look them over, then remove the earlier copy.'); else { setOn(false); toast('The earlier copy is removed') } }
+    catch { toast('It couldn’t be removed. Close any other Verbo window, then try again.') }
+    setBusy(false)
+  }
+  return <section className="flex-none"><Lbl className="mb-[8px]">The earlier Verbo</Lbl><div className={`${CARD} p-[16px]`}>
+    <p className={NAME}>Your notes came over to this Verbo</p>
+    <p className={`${SUB} mb-[12px] text-muted`}>The earlier copy is still on this phone, as a spare. When everything looks right here, you can remove it to free space.</p>
+    <Pill go={() => void go()}>{busy ? 'Removing…' : 'Remove the earlier copy'}</Pill>
+  </div></section>
 }

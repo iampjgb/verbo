@@ -1,3 +1,4 @@
+import { HERE, SWITCHED } from '../switch/where'
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { push } from '../lib/nav'
 import { Row } from '../library/parts'
@@ -32,7 +33,7 @@ export function AddSheet({ onClose }: { onClose: () => void }) {
       <p className="text-[.875rem] text-muted">Files stay on this phone. Nothing is uploaded.</p>
       {one('Books', book, 'EPUB', 'Book', 'EPUB or PDF. The cover is read from the file.')}
       {one('Documents', doc, 'DOC', 'Document', 'Word, text or Markdown files')}
-      <p className="mt-2 text-[.78rem] leading-relaxed text-muted">Only files without copy protection will open. Use files you have the right to read. The trial keeps its own copy: the books in the real Verbo stay as they are.</p>
+      <p className="mt-2 text-[.78rem] leading-relaxed text-muted">Only files without copy protection will open. Use files you have the right to read. {SWITCHED ? 'Verbo keeps its own copy.' : 'The trial keeps its own copy: the books in the real Verbo stay as they are.'}</p>
     </div></Sheet>
   )
 }
@@ -54,7 +55,7 @@ export function OwnSheet({ b, onClose }: { b: Book; onClose: () => void }) {
   const [ask, setAsk] = useState(false)
   const go = async () => { try { await away(b); onClose(); toast(`${b.title.replace(/[.\s]+$/, '')} was removed.`) } catch { toast('This phone wouldn’t remove it. Try again in a moment.') } }
   return ask
-    ? <Sheet key="ask" title="Remove this book?" onClose={onClose}><div className="flex flex-col gap-3 text-[.9375rem] leading-relaxed"><p>“{b.title}” and your place in it go from the trial. The file you added it from isn’t touched, so you can add it again. The real Verbo stays as it is.</p><button type="button" className="btn bg-primary text-on-primary" onClick={() => void go()}>Remove from library</button><button type="button" className="btn border border-control bg-surface" onClick={() => setAsk(false)}>Keep it</button></div></Sheet>
+    ? <Sheet key="ask" title="Remove this book?" onClose={onClose}><div className="flex flex-col gap-3 text-[.9375rem] leading-relaxed"><p>“{b.title}” and your place in it go from {HERE}. The file you added it from isn’t touched, so you can add it again.{SWITCHED ? '' : ' The real Verbo stays as it is.'}</p><button type="button" className="btn bg-primary text-on-primary" onClick={() => void go()}>Remove from library</button><button type="button" className="btn border border-control bg-surface" onClick={() => setAsk(false)}>Keep it</button></div></Sheet>
     : <Sheet key="book" title={b.title} onClose={onClose}><div className="flex flex-col gap-3 text-[.9375rem] leading-relaxed"><div className="flex items-center gap-4"><Small b={b} w="w-16" /><p className="min-w-0 break-words text-muted">{b.sub}</p></div><p>{b.desc}</p><p className="text-[.8125rem] text-muted">Added {new Date(b.at).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}. Uses {size(b.use)} on this phone.</p>
       <div className="flex flex-wrap gap-2"><button type="button" className="btn bg-primary px-6 text-on-primary" onClick={() => { onClose(); open(b) }}><Icon n="read" size={20} />Open</button><button type="button" className="btn bg-chip" onClick={() => setAsk(true)}>Remove from library</button></div></div></Sheet>
 }

@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, widgets, home and share, home, sheets, notes, notes files, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, menu, tabs, reader single, reader compare, reader split, reader columns, lock]
+        part: [reader, widgets, home and share, home, sheets, notes, notes files, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: widgets, run: python3 -u next/tests/widgets.py }
@@ -50,6 +50,9 @@ jobs:
           - { part: books, run: python3 -u next/tests/books.py }
           - { part: menu, run: python3 -u next/tests/menudo.py }
           - { part: tabs, run: python3 -u next/tests/tabs.py }
+          # the app built for /v3/, taking the live app's place on the same device (tools/switch, tests/switch.py)
+          - { part: switch, run: '(cd next && VERBO_SWITCH=1 npx vite build --outDir dist-v3 --emptyOutDir) && PART=move,lock,erase,backup python3 -u next/tests/switch.py' }
+          - { part: switch offline, run: '(cd next && VERBO_SWITCH=1 npx vite build --outDir dist-v3 --emptyOutDir) && PART=offline python3 -u next/tests/switch.py' }
           - { part: reader single, run: ONLY=functions python3 -u next/tests/reader_single.py }
           - { part: reader compare, run: ONLY=functions python3 -u next/tests/reader_compare.py }
           - { part: reader split, run: ONLY=functions python3 -u next/tests/reader_split.py }

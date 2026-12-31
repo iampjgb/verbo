@@ -1,3 +1,4 @@
+import { REAL, SWITCHED } from '../switch/where'
 import { add } from '../books/add'
 import { all as books, file as bookFile } from '../books/db'
 import { BOOKS } from '../lib/bible'
@@ -6,6 +7,7 @@ import type { Verse } from '../mem/core'
 import { allRows, bring, fids, file, load, readLib, step, type Note, type Row, type Stored } from '../notes/db'
 import { crc, gather, look, type Back, type Found } from '../notes/backup'
 import { adopt, INWARD, inward, outward } from '../read/marks'
+import { outward as carryOut } from '../notes/carry'
 import { cleanVideos, marksIn, marksSaid, metaOut } from '../marks/data'
 import { liveId, workOut, worksIn } from '../marks/work'
 import { setView, view } from '../read/view'
@@ -24,16 +26,19 @@ const parse = (t: string | null | undefined): unknown => { try { return JSON.par
 const aside = () => step<Aside>('readonly', (t, give) => { t.objectStore('meta').get('aside').onsuccess = e => give({ ...NONE, ...(e.target as IDBRequest<Aside | undefined>).result }) })
 const L = (n: string) => `verbo-${n}` // a name inside a backup file, never one on this phone
 // the live app's names for the reading choices, and the trial's
-const SAME = { fs: 'fs', font: 'font', spacing: 'sp', vnums: 'nums', red: 'red', xrMarks: 'letters', pics: 'pics', mbPen: 'pen', nmLk: 'names', parLk: 'par', orig: 'orig' } as const
-const SMALL = ['hap', 'urprog', 'jndot', 'nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast'] // nbk…: the notebook look, its cover, paper, tools, pages and the note open last in each notebook
-const DEF: Partial<Prefs> = { fs: 18, font: 'Literata', sp: 'comfortable', nums: true, red: true, letters: true, pics: true, pen: true, names: true, par: true, orig: 'both' }
+export const SAME = { fs: 'fs', font: 'font', spacing: 'sp', vnums: 'nums', red: 'red', xrMarks: 'letters', pics: 'pics', mbPen: 'pen', nmLk: 'names', parLk: 'par', orig: 'orig' } as const
+export const SMALL = ['hap', 'urprog', 'jndot', 'nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast'] // nbk…: the notebook look, its cover, paper, tools, pages and the note open last in each notebook
+export const DEF: Partial<Prefs> = { fs: 18, font: 'Literata', sp: 'comfortable', nums: true, red: true, letters: true, pics: true, pen: true, names: true, par: true, orig: 'both' }
 export const many = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 export const isFull = (e: unknown) => (e as Error)?.name === 'QuotaExceededError' || /quota|space/i.test(String((e as Error)?.message ?? ''))
 export class TooBig extends Error {}
 
 // ---------- out
 function settings(from: Aside): Record<string, string> {
-  const o = { ...from.local }, p = get('prefs'), { b, c, v } = get('place'), more = parse(o[L('read')])
+  // what notes/carry.ts writes for the live app (Home and its widgets, Memorize's voice and repeats, recent searches, the notebook) and the
+  // Margin Bible's choices: the ones here, over any kept aside. The reading choices and the rest are written below
+  const { 'verbo-read': _r, ...mine } = carryOut(), mbx = small('mb')
+  const o: Record<string, string> = { ...from.local, ...mine, ...(mbx !== null ? { [L('mb')]: mbx } : {}) }, p = get('prefs'), { b, c, v } = get('place'), more = parse(o[L('read')])
   o[L('read')] = JSON.stringify({ ...(obj(more) ? more : {}), ...Object.fromEntries(Object.entries(SAME).map(([a, k]) => [a, p[k]])), ver: p.ver, hl: get('hl'), ...outward(), book: BOOKS[b][0], ch: c, v })
   // videos (marks/data.ts): the ones here, joined with any kept aside by an older trial
   const vids = [...get('videos').list, ...cleanVideos(parse(o[L('videos')])).filter(v => !get('videos').list.some(x => x.id === v.id))]; if (vids.length) o[L('videos')] = JSON.stringify(vids); else delete o[L('videos')]
@@ -181,6 +186,7 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   const Q = parse(local[L('days')]); if (Array.isArray(Q) && !get('days').list.length) set('days', { list: Q.filter((q): q is string => typeof q === 'string') })
   const V = parse(local[L('mem')]); if (Array.isArray(V)) { const o = new Map(get('mem').list.map(q => [q.id, q])); for (const q of V as (Verse & { up?: number })[]) if (obj(q) && q.id && (!o.has(q.id) || (q.up ?? 0) > ((o.get(q.id) as { up?: number }).up ?? 0))) o.set(q.id, q); set('mem', { list: [...o.values()] }) }
   for (const k of SMALL) if (local[L(k)] !== undefined && fresh(k)) small(k, local[L(k)])
+  if (typeof local[L('mb')] === 'string' && fresh('mb')) { try { const m = JSON.parse(local[L('mb')]); if (obj(m)) small('mb', JSON.stringify(m)) } catch { /* left as it is */ } } // the Margin Bible's choices
   // two columns, the lines of word by word, and the width of the split view
   if (fresh('view')) {
     const c = parse(local[L('col2')]), i = parse(local[L('ilx')]), w = +(local[L('spx')] ?? NaN)
@@ -196,8 +202,8 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   if (nMb) rows.push({ k: 'ok', t: 'Added marks to ' + nMb + (nMb === 1 ? ' chapter' : ' chapters') + ' in your Margin Bible', s: 'Marks already here were kept.' })
   for (const t of marksSaid(mk)) rows.push({ k: mk.failed ? 'bad' : 'ok', t: t.replace(/\.$/, ''), s: mk.failed ? 'Your notes are saved.' : 'Ones already here were kept.' })
   if (mk.vleft) rows.push({ k: 'bad', t: `${many(mk.vleft, 'video')} without ${mk.vleft === 1 ? 'its file' : 'their files'}`, s: 'The backup doesn’t hold the file, so the video stays out.' })
-  if (conv.added.length) rows.push({ k: 'ok', t: `Added ${many(conv.added.length, 'book')} as the real Verbo converted ${conv.added.length === 1 ? 'it' : 'them'}`, s: 'There was no file to convert again, so the text came over as it was.' })
-  if (rest.length) rows.push({ k: 'keep', t: `Kept for the everyday app: ${many(rest.length, 'book')}`, s: 'The trial can’t show these yet. They go into every backup you save here.' })
+  if (conv.added.length) rows.push({ k: 'ok', t: `Added ${many(conv.added.length, 'book')} as the ${REAL} converted ${conv.added.length === 1 ? 'it' : 'them'}`, s: 'There was no file to convert again, so the text came over as it was.' })
+  if (rest.length) rows.push({ k: 'keep', t: `Kept for the everyday app: ${many(rest.length, 'book')}`, s: `${SWITCHED ? 'Verbo' : 'The trial'} can’t show these yet. They go into every backup you save here.` })
   if (light && left) rows.push({ k: 'keep', t: `Left out: ${left}`, s: `Keep this backup file. When your phone has space, restore it again to add ${/^1 [a-z ]+$/i.test(left) ? 'it.' : 'them.'}` })
   for (const n of bad) rows.push({ k: 'bad', t: `“${n}” wasn’t restored`, s: 'This part of the backup file is damaged.' }); if (!room) rows.push({ k: 'bad', t: 'Some settings weren’t restored', s: 'There was no room for them. Your notes, highlights and books are saved.' })
   const nf = bad.length + +!room; return { title: nf ? `Restore finished with ${many(nf, 'problem')}` : 'Backup restored', rows }
