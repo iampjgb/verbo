@@ -2,7 +2,7 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "trial-14-notebook",
+   "v": "trial-15-notebook",
    "date": "2026-12-31",
    "title": "Your notes as a notebook, and words for handwriting",
    "items": [
@@ -12,6 +12,16 @@
     "Add words to your handwriting or a drawing: tap More, then Words for handwriting. Search then finds it, with a picture of the writing",
     "I write with my left hand is in the Margin Bible's Page and margins: the writing tools turn around in notes and Drawing too",
     "Your notebook covers, papers and words come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
+   "v": "trial-14-marks",
+   "date": "2026-12-31",
+   "title": "Marks in books, your own books and videos come over",
+   "items": [
+    "Bringing your things over now also brings your highlights and bookmarks in library books, your own books and your videos",
+    "Your marks in the Library lists your bookmarks, tagged verses, marks in books and videos, with a chip for each tag",
+    "Backups carry them both ways, so the everyday Verbo restores them"
    ]
   },
   {
