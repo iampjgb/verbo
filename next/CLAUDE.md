@@ -109,8 +109,9 @@ Then the owner tries it on a real iPhone and a real Android phone: sound, keyboa
 | Maps, journeys, the Atlas | works |
 | Bible audio and Memorize | works; not heard on a real iPhone |
 | Your own books | works |
+| Margin Bible | works (`src/margin/`, `tests/margin.py`, `tests/margin_read.py`, `tests/margin_same.mjs`, `tests/margin_sum.mjs`): pen, highlighter and underline on whole words, wavy underlines, eraser, shapes, typed notes, emoji, pictures, voice notes, files, the Select tool (draw around marks, then move, size, turn, recolor or remove them), blank pages, undo, Clean, margins left, right, both and center, paper, versions, fonts, size and line spacing, zoom, the margin pencils in Read, the Journal's Margins tab and margin words in Search, opened at a place by `#margin/<key>@<page>,<y>`. The live app's records, so pages match it line for line and come over with the carry and backups. Missing: the live app's five-pen wide bar, a lasso that follows each mark's own outline (it goes by the middle of each mark's box), pencils in Compare and the interlinear, and deleting a margin chapter from the Journal |
 | Tabs for any page | works: the square on every page, the switcher, pins, the hold menus, kept as `vnext-tabs` and brought over from v3 (`src/tabs/`, `tests/tabs.py`); card pictures and every page not compared dot by dot |
-| Margin Bible, bookmarks and tags, Noah's ark in 3D, harmony, money and measures | missing |
+| Bookmarks and tags, Noah's ark in 3D, harmony, money and measures | missing |
 | Side menu, Settings, plans, calendar, offline and backup, about, updates | works, the same as v3 dot by dot (`tests/menu.py`) |
 | People, places, events, things, genealogy, media, concordance, charts, letters, Hebrew calendar, food, trivia | being built on `study-pages` |
 

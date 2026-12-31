@@ -2,6 +2,7 @@ import { BOOKS } from '../lib/bible'
 import { get, put, saveFailed, small, type Place, type Plan, type Prefs, type Recent, type Theme } from '../lib/store'
 import { PLANS } from '../lib/today'
 import type { Verse } from '../mem/core'
+import { check, KEY } from '../margin/core'
 import type { Opened } from './backup'
 import { homeIn, homeOut, type HomeIn } from '../home/carry'
 import { lockSaid, type LockCarried } from '../lock/carry'
@@ -100,15 +101,16 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
   }
   small(LAST, JSON.stringify(set))
 
-  // what the trial has no place for yet: it stays in the live app, as it is
+  // what the trial has no place for yet: it stays in the live app, as it is. The Margin Bible comes over (live.ts), but a damaged chapter stays
+  const broken = (v: unknown) => { try { return !check(v) } catch { return true } }
   const M = x.meta, n = (v: unknown) => Array.isArray(v) ? v.length : obj(v) ? Object.keys(v).length : 0
-  const bms = n(M.bms), wn = n(M.wnotes), lh = n(M.hls), own = Array.isArray(M.libUser) ? M.libUser.filter(u => obj(u) && u.user && !String(u.id).startsWith('pre-')).length : 0, mb = Object.keys(M).filter(k => k.startsWith('mb/')).length
+  const bms = n(M.bms), wn = n(M.wnotes), lh = n(M.hls), own = Array.isArray(M.libUser) ? M.libUser.filter(u => obj(u) && u.user && !String(u.id).startsWith('pre-')).length : 0, mb = Object.keys(M).filter(k => KEY.test(k) && broken(M[k])).length
   const tags = n(R.vtags), marks = n(R.marks), vids = n(parse(L['verbo-videos'])), pics = out.home?.left ?? 0, here = new Set(get('plans').list.map(q => q.id)), others = Array.isArray(pls) ? pls.filter(q => !(obj(q) && here.has(q.id as string))).length : 0
   if (bms) out.left.push(some(bms, 'bookmark'))
   if (wn) out.left.push(some(wn, 'note in a library book', 'notes in library books'))
   if (lh) out.left.push(some(lh, 'highlight in a library book', 'highlights in library books'))
   if (own) out.left.push(some(own, 'book of your own', 'books of your own'))
-  if (mb) out.left.push(some(mb, 'Margin Bible page'))
+  if (mb) out.left.push(some(mb, 'Margin Bible page that couldn’t be read', 'Margin Bible pages that couldn’t be read'))
   if (tags) out.left.push(some(tags, 'verse with tags', 'verses with tags'))
   if (marks) out.left.push(some(marks, 'verse mark'))
   if (vids) out.left.push(some(vids, 'video'))

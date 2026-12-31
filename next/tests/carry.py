@@ -23,6 +23,9 @@ FILES = """async () => { const d = await new Promise(r => { const q = indexedDB.
  for (const k of keys) { const b = await ask(s().get(k)); o[k] = b instanceof Blob ? [b.name, b.type, b.size, [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].slice(0, 8).join()] : JSON.stringify(b.strokes ?? 'raw'); }
  d.close(); return o; }"""
 LS = "k => JSON.parse(localStorage.getItem(k) || 'null')"
+MB = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction('meta'), s = t.objectStore('meta'), R = IDBKeyRange.bound('mb/', 'mb0'), k = s.getAllKeys(R), v = s.getAll(R); t.oncomplete = () => { q.result.close(); r(Object.fromEntries(k.result.map((x, i) => [x, v.result[i]]))); }; }; })"
+MBK = 'mb/BSB/m/42/3'
+def inks(r): return [[x['i'] for x in P] for P in r['ink']]
 
 SEED = """async ([png, big]) => {
   const at = Date.now() - 9 * 864e5, day = 864e5, bin = Uint8Array.from(atob(png), c => c.charCodeAt(0)), d = await new Promise(r => { const q = indexedDB.open('verbo-lib'); q.onsuccess = () => r(q.result); });
@@ -39,7 +42,11 @@ SEED = """async ([png, big]) => {
   const ntrash = [Object.assign(n('gone1', '<p>Thrown away</p>'), { deletedAt: Date.now() - 3 * day })];
   await new Promise(r => { const t = d.transaction(['meta', 'files'], 'readwrite'), m = t.objectStore('meta'), f = t.objectStore('files');
     m.put(notes, 'notes'); m.put(ntrash, 'ntrash'); m.put([{ id: 'u:mine', name: 'My own way', show: 'both', updated: 5, parts: [{ t: 'h', title: 'What I saw' }] }], 'ntpls'); m.put({ pins: ['u:mine'], hidden: ['b:coma'] }, 'ntplPrefs');
-    m.put([{ id: 'bm1', b: 'John', c: 1 }, { id: 'bm2', b: 'Ruth', c: 2 }], 'bms'); m.put({ x: 1 }, 'mb/0/0/42/3');
+    m.put([{ id: 'bm1', b: 'John', c: 1 }, { id: 'bm2', b: 'Ruth', c: 2 }], 'bms');
+    // the Margin Bible: one chapter with a pen stroke, a highlight and a picture in the margin, and one that is damaged
+    m.put({ v: 1, lines: [[{ k: 't', s: 'John 3', y: 0, h: 34 }, { k: 'v', s: 'Now there was a man of the Pharisees named', y: 39, h: 28, v: 1, n: 1 }, { k: 'v', s: 'Nicodemus, a leader of the Jews.', y: 67, h: 28, v: 1 }]], ink: [[{ i: 'pen1', t: 'pen', c: 'blue', w: 2.1, p: [10, 40, 30, 42, 50, 41] }, { i: 'hl1', t: 'hl', c: 'yellow', w: 14, p: [0, 53, 120, 53] }, { i: 'md1', t: 'md', c: 'ink', w: 1, p: [330, 60], d: 'img', f: 'mbfphoto1', u: 80, h: 80, m: 'sun.png' }]], bl: [0], gone: {}, sd: { s: 'right', l: 128, r: 128 }, at: at }, 'mb/BSB/m/42/3');
+    m.put({ v: 1, lines: 'damaged', ink: [] }, 'mb/BSB/m/42/4');
+    f.put(new File([bin], 'sun.png', { type: 'image/png' }), 'mbfphoto1');
     f.put(new File([bin], 'sun.png', { type: 'image/png' }), 'nfphoto1'); f.put({ strokes: [{ t: 'pen', c: 'p0', w: 2, p: [[1, 1], [9, 9]] }] }, 'nfdraw01');
     if (big) { const b = new Uint8Array(27 * 1048576); for (let i = 0; i < b.length; i += 4) b[i] = (i >> 9) & 255; f.put(new File([b], 'talk.mp4', { type: 'video/mp4' }), 'nfbig001'); }
     t.oncomplete = r; });
@@ -48,6 +55,7 @@ SEED = """async ([png, big]) => {
   const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   S('verbo-folders', [{ id: 'fa', n: 'Church', p: null, cv: 'g' }, { id: 'fb', n: 'Sermons', p: 'fa' }]);
   S('verbo-read', { fs: 21, font: 'Literata', red: false, vnums: false, hl: { 'John 3:16': 'gold', 'Psalms 23:1': 'sage' }, vtags: { 'John 1:1': ['t1'] }, book: 'Romans', ch: 8, v: 28 });
+  S('verbo-mb', { side: 'left', paper: 'dots', size: 'l', col: { pen: 'red', hl: 'yellow', ul: 'red' } });
   S('verbo-theme', 'dark'); S('verbo-where', { rd: { book: 'Romans', ch: 8, ver: 'KJV' } }); S('verbo-disp', { ts: 1.15 });
   S('verbo-mem', [{ id: 'm1', b: 'John', c: 3, v: 16, v2: 16, ver: 'BSB', tx: 'For God so loved the world', at: at, s: 2, due: '2026-12-31', last: '2026-12-29', up: at + 9 }]);
   S('verbo-memau', { n: 3, r: 1.25 }); S('verbo-search', { recent: ['grace', 'Moses'], pins: ['love'] });
@@ -76,6 +84,11 @@ def carry(g):
     print(f'{time.monotonic() - t0:.1f} s'); s = status(g); shut(g)
     assert 'Nothing was changed' not in s, (s, said[-5:]); return s
 def rows(g): a, lib = g.evaluate(ROWS); return {r['id']: r for r in a}, lib
+def full(g): # the whole backup, from Offline and backup in the side menu
+    m = trial(g.context, '#home'); m.wait_for_selector('button[aria-label="Open menu"]'); m.wait_for_timeout(700)
+    m.get_by_role('button', name='Open menu').first.click(); m.wait_for_selector('[data-drawer]'); m.wait_for_timeout(450); m.locator('[data-drawer] button').filter(has_text=re.compile('^\\s*Offline and backup')).first.click(); m.wait_for_timeout(500)
+    with m.expect_download(timeout=60000) as d: m.locator('[data-page]').get_by_role('button', name=re.compile('^Save a backup')).last.click()
+    d.value.save_as(tmp / 'menu.json'); m.close(); return json.loads((tmp / 'menu.json').read_text())
 def restore(g, path): # the live app's own restore, with everything in it
     g.evaluate("() => { document.getElementById('qa')?.remove(); const i = document.createElement('input'); i.type = 'file'; i.id = 'qa'; i.onchange = e => void __vbApp.bkRestore(e); document.documentElement.append(i); window.confirm = () => true; window.__old = 1; }")
     g.locator('#qa').set_input_files(str(path))
@@ -94,10 +107,13 @@ with sync_playwright() as pw:
     x = trial(c, '#home'); before = x.evaluate(ALL); x.close()
     g = trial(c); sheet(g); g.get_by_text('From the real Verbo on this device').wait_for(); g.get_by_text('4 notes can come over').wait_for(); shut(g)
     say = carry(g); print(say)
-    for t in ('4 notes added', '1 note in Recently deleted', '2 highlights added', '1 memory verse added or updated', '3 searches added', 'Your reading plan came over', 'Your place in the Bible came over', '1 saved Bible chapter', '1 photo or file in your notes couldn’t be read', '2 damaged notes couldn’t be read', '2 bookmarks', '1 Margin Bible page', '1 verse with tags'): assert t in say, (t, say)
+    for t in ('4 notes added', '1 note in Recently deleted', '2 highlights added', '1 memory verse added or updated', '3 searches added', 'Your reading plan came over', 'Your place in the Bible came over', '1 saved Bible chapter', '1 photo or file in your notes couldn’t be read', '2 damaged notes couldn’t be read', '2 bookmarks', 'Margin Bible marks came over for 1 chapter.', '1 Margin Bible page that couldn’t be read', '1 verse with tags'): assert t in say, (t, say)
     T, lib = rows(g); assert set(T) == {'plain', 'photo', 'dev1', 'lostfile', 'gone1'}, set(T); assert T['gone1']['gone'] and T['plain']['n']['fold'] == 'fb'
     assert [f['id'] for f in lib['folders']] == ['fa', 'fb'] and lib['tpls'][0]['id'] == 'u:mine' and lib['prefs']['pins'] == ['u:mine'], lib
     F = g.evaluate(FILES); assert F['nfphoto1'][:2] == ['sun.png', 'image/png'] and 'pen' in F['nfdraw01'] and 'nfmissing' not in F, F
+    MB0 = g.evaluate(MB); assert set(MB0) == {MBK} and inks(MB0[MBK]) == [['pen1', 'hl1', 'md1']] and MB0[MBK]['lines'][0][1]['s'].startswith('Now there'), MB0 # the damaged one stays behind
+    assert F['mbfphoto1'][:2] == ['sun.png', 'image/png'] and F['mbfphoto1'][3] == F['nfphoto1'][3], F
+    assert g.evaluate(LS, 'vnext-mb')['side'] == 'left' and g.evaluate(LS, 'vnext-mb')['paper'] == 'dots', g.evaluate(LS, 'vnext-mb')
     P = g.evaluate(LS, 'vnext-prefs'); assert P['fs'] == 24 and P['theme'] == 'dark' and P['red'] is False and P['nums'] is False and P['ver'] == 'KJV' and P['ts'] == 1.15, P # the size chosen in the trial stays
     assert g.evaluate(LS, 'vnext-place') == {'b': 44, 'c': 8, 'v': 28} and g.evaluate(LS, 'vnext-hl') == {'John 3:16': 'gold', 'Psalms 23:1': 'sage'}
     assert [m['id'] for m in g.evaluate(LS, 'vnext-mem')['list']] == ['m1'] and g.evaluate(LS, 'vnext-memset')['au'] == {'n': 3, 'r': 1.25}
@@ -109,16 +125,17 @@ with sync_playwright() as pw:
     # --- 2. a second time changes nothing and makes no copies; a note changed here stays as it is
     g.evaluate("""() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { const t = q.result.transaction('notes', 'readwrite'), s = t.objectStore('notes'), x = s.get('plain'); x.onsuccess = () => { const v = x.result; v.n = { ...v.n, title: 'changed here', updatedAt: Date.now() }; s.put(v); }; t.oncomplete = () => { q.result.close(); r(); }; }; })"""); g.reload(); g.get_by_role('heading', name='Journal').wait_for()
     T1 = rows(g)[0]; say = carry(g); print(say); T2 = rows(g)[0]
-    assert '1 note you changed here was left as it is' in say and 'highlight' not in say and 'memory verse' not in say and 'searches' not in say and 'saved Bible' not in say, say
+    assert '1 note you changed here was left as it is' in say and 'highlight' not in say and 'memory verse' not in say and 'searches' not in say and 'saved Bible' not in say and 'Margin Bible marks came' not in say, say
     assert T1 == T2, [k for k in T2 if T1.get(k) != T2[k]]
+    assert g.evaluate(MB) == MB0, 'the Margin Bible is as it was'
     print('ok twice')
 
     # --- 3. the copy kept first puts the trial back as it was before the last carry
     sheet(g); g.get_by_role('button', name='Put the trial back as it was').click(); g.get_by_text('The trial is back as it was').wait_for(); shut(g)
-    assert rows(g)[0] == T1
+    assert rows(g)[0] == T1 and g.evaluate(MB) == MB0
     sheet(g); g.get_by_role('button', name='Put the trial back as it was').click(); g.get_by_text('The trial is back as it was').wait_for(); shut(g)
-    assert rows(g)[0] == {} and g.evaluate(LS, 'vnext-prefs')['theme'] == 'eink' and g.evaluate(LS, 'vnext-hl') in (None, {}), 'back to before the first carry'
-    say = carry(g); assert '4 notes added' in say, say
+    assert rows(g)[0] == {} and g.evaluate(LS, 'vnext-prefs')['theme'] == 'eink' and g.evaluate(LS, 'vnext-hl') in (None, {}) and g.evaluate(MB) == {} and g.evaluate(LS, 'vnext-mb') is None, 'back to before the first carry'
+    say = carry(g); assert '4 notes added' in say and 'Margin Bible marks came over for 1 chapter.' in say, say; assert inks(g.evaluate(MB)[MBK]) == [['pen1', 'hl1', 'md1']]
     x = trial(c, '#home'); after = x.evaluate(ALL); x.close(); assert before == after, 'the live app\'s data changed: ' + ', '.join(k for s in before for k in set(before[s]) | set(after[s]) if before[s].get(k) != after[s].get(k))
     print('ok undo, and the live app as it was')
 
@@ -126,11 +143,16 @@ with sync_playwright() as pw:
     sheet(g)
     with g.expect_download() as d: g.get_by_role('button', name=re.compile('^Save the trial')).click()
     d.value.save_as(tmp / 'full.json'); shut(g); j = json.loads((tmp / 'full.json').read_text())
+    # the notes and settings file of the Journal holds no Margin Bible (mb is empty there); the whole backup from the side menu does
+    k = full(g); assert set(k['mb']) == {MBK} and inks(k['mb'][MBK]) == [['pen1', 'hl1', 'md1']] and k['files']['mbfphoto1']['type'] == 'image/png' and k['manifest']['margins'] == 1, (list(k['mb']), list(k['files']), k['manifest'])
     assert {'verbo-read', 'verbo-theme', 'verbo-mem', 'verbo-memau', 'verbo-search', 'verbo-reading-plans', 'verbo-folders'} <= set(j['local']) and j['meta']['ntplPrefs']['pins'] == ['u:mine'] and json.loads(j['local']['verbo-read'])['book'] == 'Romans', j['local']
     c.close()
     c = b.new_context(**OPT); h = c.new_page(); h.set_default_timeout(30000); h.on('pageerror', lambda e: page_errors.append(str(e))); h.add_init_script("localStorage.setItem('verbo-welcomed', '1')"); h.goto(URL); h.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); h.wait_for_timeout(1000)
     restore(h, tmp / 'full.json'); L = {n['id']: n for n in h.evaluate('__vbApp.state.notes')}; assert {'plain', 'photo', 'dev1', 'lostfile'} <= set(L), set(L)
     assert 'm1' in h.evaluate("JSON.parse(localStorage.getItem('verbo-mem') || '[]').map(m => m.id)")
+    restore(h, tmp / 'menu.json') # the live app takes the trial's Margin Bible, with its picture
+    got = h.evaluate("async () => { const d = await new Promise(r => { const q = indexedDB.open('verbo-lib'); q.onsuccess = () => r(q.result); }), ask = (s, k) => new Promise(r => { const q = d.transaction(s).objectStore(s).get(k); q.onsuccess = () => r(q.result); }); const m = await ask('meta', 'mb/BSB/m/42/3'), f = await ask('files', 'mbfphoto1'); d.close(); return [m ? m.ink.map(P => P.map(s => s.i)) : null, f instanceof Blob ? f.size : f && f.buf ? f.buf.byteLength : null]; }")
+    assert got[0] == [['pen1', 'hl1', 'md1']] and got[1] == F['mbfphoto1'][2], got
     g = trial(c); sheet(g); g.locator('dialog input[type=file]').set_input_files(str(tmp / 'full.json')); g.get_by_text(re.compile('notes? added|You already have')).wait_for(timeout=60000); shut(g)
     assert {'plain', 'photo', 'dev1', 'lostfile'} <= set(rows(g)[0]) and g.evaluate(LS, 'vnext-mem')['list'][0]['id'] == 'm1'
     c.close(); print('ok full backup, both ways')

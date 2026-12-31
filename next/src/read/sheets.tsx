@@ -9,7 +9,7 @@ import { add, find, remove, useVerses } from '../mem/core'
 import type { Note } from '../notes/db'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
-import { copy, soon, toast } from '../ui/toast'
+import { copy, toast } from '../ui/toast'
 import { FONTS } from './Chapter'
 import { Low } from './low'
 import { setView, useView, view, type Layout } from './view'
@@ -93,17 +93,16 @@ const Way = ({ icon, name, note, go }: { icon: ReactNode; name: string; note: st
     <span className="flex flex-1 flex-col"><span className="text-[.9375rem] font-semibold">{name}</span><span className="text-[max(11px,.78125rem)] text-muted">{note}</span></span>
   </button>
 )
-const noMargins = () => soon('Margin Bible') // its page and its pencils are not in the trial yet
 export function LayoutSheet({ display, onClose }: { display: () => void; onClose: () => void }) {
-  const { layout, col2, ver2 } = useView(), { ver } = useStore('prefs')
-  const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return noMargins(); const other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; setView({ layout: k, ver2: other }); if (k === 'compare') toast(`Comparing ${ver} with ${other}`) }
+  const { layout, col2, ver2 } = useView(), { ver, pen } = useStore('prefs')
+  const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return push('margin'); const other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; setView({ layout: k, ver2: other }); if (k === 'compare') toast(`Comparing ${ver} with ${other}`) }
   return (
     <Low name="Reading options" onClose={onClose}>
       <div className="px-[20px] pt-[4px] pb-[6px]"><Themes /></div>
       <Lbl className="mx-[20px] my-[8px]">Layout</Lbl>
       <div role="radiogroup" aria-label="Layout" className="grid grid-cols-4 gap-[8px] px-[20px] pb-[14px]">{LAYOUTS.map(([k, t, icon]) => <button key={k} type="button" role="radio" aria-checked={layout === k} onClick={() => pick(k)} className={`flex min-h-[72px] flex-col items-center justify-center gap-[6px] rounded-[14px] px-[4px] py-[10px] text-center text-[.8125rem] font-semibold active:opacity-70 ${layout === k ? 'bg-tint text-primary' : 'bg-chip'}`}><Svg w={1.8}>{icon}</Svg><span>{t}</span></button>)}</div>
       <Sw name="Two columns" note="Like a printed Bible" on={layout === 'single' && col2} flip={() => setView({ col2: !(layout === 'single' && col2), layout: 'single' })} />
-      <Sw name="Margin pencils" note="Shows where you wrote in Margin Bible" on={false} flip={noMargins} />
+      <Sw name="Margin pencils" note="Shows where you wrote in Margin Bible" on={pen} flip={() => set({ pen: !pen })} />
       <Way icon="Aa" name="Text and display" note="Size, font, spacing and theme" go={display} />
       <Way icon={<Svg w={1.8}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></Svg>} name="Focus mode" note="One chapter with nothing else on the screen" go={() => { onClose(); push('player') }} />
     </Low>
@@ -146,7 +145,7 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
         {p.theme !== 'eink' && <Sw name="Words of Jesus in red" on={p.red} flip={() => set({ red: !p.red })} />}
         <Sw name="Cross-reference markers" on={p.letters} flip={() => set({ letters: !p.letters })} />
         <Sw name="Pictures while reading" on={p.pics} flip={() => set({ pics: !p.pics })} />
-        <Sw name="Margin pencils" on={false} flip={noMargins} />
+        <Sw name="Margin pencils" on={p.pen} flip={() => set({ pen: !p.pen })} />
       </section></>}
     </Low>
   )

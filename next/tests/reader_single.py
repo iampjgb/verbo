@@ -146,7 +146,7 @@ def functions(b):
     c, g = fresh({'b': 42, 'c': 3, 'v': 16})
     # each layout, two columns, and what isn't built
     for n, k in (('Compare', 'compare'), ('Split', 'split'), ('One pane', 'single')): options(g); g.get_by_role('radio', name=n, exact=True).click(); g.wait_for_selector('dialog', state='detached'); assert V(g)['layout'] == k
-    options(g); g.get_by_role('radio', name='Margins', exact=True).click(); g.get_by_text('Margin Bible isn’t part of this trial yet.').wait_for(); assert V(g)['layout'] == 'single'
+    options(g); g.get_by_role('radio', name='Margins', exact=True).click(); g.get_by_role('dialog', name='Margin Bible').wait_for(); assert V(g)['layout'] == 'single'; g.get_by_role('button', name='Close Margin Bible').click(); g.get_by_role('dialog', name='Margin Bible').wait_for(state='detached')
     options(g); s = g.get_by_role('switch', name='Two columns'); s.click(); assert V(g)['col2'] and s.get_attribute('aria-checked') == 'true'; s.click(); assert not V(g)['col2']
     # Focus mode opens the player, and Back returns
     g.locator('dialog button', has_text='Focus mode').click(); g.locator('section[aria-label=Player]').wait_for(); assert 'John 3' in g.locator('section[aria-label=Player] h1').inner_text(); g.go_back(); g.wait_for_selector('.verse'); print('ok layouts, focus mode')

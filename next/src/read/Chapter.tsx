@@ -5,6 +5,8 @@ import { BOOKS, CHAPTERS, LANG, RED, bookName, gap, label, letters, refKey, text
 import { isBad, retry, useData } from '../lib/data'
 import { useStore } from '../lib/store'
 import { About, Also, Names, Parallels, Pic, Picture, textIsIn, useQuiet, useExtras, useHeads, type Extra } from './extras'
+import { Pin } from '../margin/Pin'
+import { usePins } from '../margin/pins'
 import { Safe } from './safe'
 import { SPACE } from './view'
 
@@ -20,7 +22,7 @@ export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = f
   const let_ = useMemo(() => letters(X, c, A?.length ?? 0), [X, A, c]), red = p.red ? RED[`${BOOKS[b][0]} ${c}`] ?? [] : []
   const pal = app.hl[p.theme === 'dark' ? 'dark' : 'light'] as Record<string, string>
   useEffect(() => { if (A) textIsIn() }, [A])
-  const quiet = useQuiet()
+  const quiet = useQuiet(), pins = usePins(b, c, p.pen) // where the reader wrote in the Margin Bible
   let calm = '' // which verses have a colour of their own: their letters and names take it over
   const rows = A?.map((t, k) => {
     const n = k + 1, on = !!sel?.includes(n, 1), h = hl[refKey(b, c, n)], num = label(p.ver, A, k), isRed = red.includes(n), mark = flash === n && !on
@@ -39,6 +41,7 @@ export const Chapter = memo(function Chapter({ i, sel, flash, glow = 0, open = f
         <div id={`v${i}-${n}`} data-at data-v={n} data-quiet={quiet ? '' : undefined} className={`verse ${mark ? h ? 'flash own' : 'flash' : glow === n && !on ? 'glow' : ''}`} style={{ background: back, color: isRed ? h ? 'var(--redhl)' : 'var(--red)' : undefined }}>
           <span role="button" tabIndex={0} aria-pressed={on} data-go={`${i}-${n}`} className="t">{p.nums && <span className="n">{num}</span>}{t || <span className="font-sans text-[.8em] text-muted">{gap(p.ver, A, k)}</span>}</span>
           {t && let_[n] && <span role="button" tabIndex={0} data-go={`${i}-${n}`} data-x="1" aria-label={`${let_[n]}, cross-references for ${bookName(b, p.ver)} ${c}:${n}`} className="x" style={quiet ? { color: 'inherit' } : undefined}><span aria-hidden="true">{'\u2060'}{let_[n]}</span></span>}
+          {pins.has(n) && <Pin b={b} c={c} v={n} />}
         </div>
       </Fragment>
     )

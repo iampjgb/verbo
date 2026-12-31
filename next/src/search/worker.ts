@@ -114,7 +114,9 @@ async function run(q: string, whole: boolean, exact: boolean, a: Ask, vers: stri
 
   // what the person made here
   const notes: Row[] = []
-  for (const n of mine.notes) { const hw = n.says.find(x => x.toLowerCase().includes(q)); if (!hw && !n.low.includes(q)) continue; notes.push({ id: n.id, name: n.title || (n.dev ? 'Devotion' : 'Untitled note'), tag: '', sub: hw ? 'Handwriting: ' + hw.slice(0, 140) : (n.dev ? 'Devotion' : 'Note') + (n.ref ? ' · ' + n.ref : ''), ic: n.dev ? 'dv' : 'n', note: n.id }) }
+  for (const n of mine.notes) {
+    if (n.mb) { if (n.low.includes(q)) notes.push({ id: 'mb:' + n.id, name: n.title, tag: '', sub: 'Margin Bible', say: n.text.trim().slice(0, 140), ic: 'n', mb: n.mb }); continue } // words typed in the Margin Bible, after the notes
+    const hw = n.says.find(x => x.toLowerCase().includes(q)); if (!hw && !n.low.includes(q)) continue; notes.push({ id: n.id, name: n.title || (n.dev ? 'Devotion' : 'Untitled note'), tag: '', sub: hw ? 'Handwriting: ' + hw.slice(0, 140) : (n.dev ? 'Devotion' : 'Note') + (n.ref ? ' · ' + n.ref : ''), ic: n.dev ? 'dv' : 'n', note: n.id }) }
   put('notes', 'Notes', notes)
   const hls: Row[] = []
   for (const r in mine.hl) {
@@ -224,7 +226,7 @@ function suggest(ql: string, q: string, a: Ask, R: Res, A: Answer): Sug[] {
     if (tps.length) out.push({ t: 'head', k: 'topics', name: 'Topics', n: num(c('topics') || 1) }, ...tps)
     if (ow.length) out.push({ t: 'head', k: 'ow', name: 'Original words', n: pls('ow') }, ...ow)
     if (heads.length) out.push({ t: 'head', k: 'heads', name: 'Headings', n: num(c('heads')) }, ...heads)
-    const n = G('notes')?.rows[0]; if (n) out.push({ t: 'head', k: 'notes', name: 'Notes', n: num(c('notes')) }, { t: 'row', seg: [[n.name, 1]], sub: n.sub, ic: n.ic, note: n.note })
+    const n = G('notes')?.rows[0]; if (n) out.push({ t: 'head', k: 'notes', name: 'Notes', n: num(c('notes')) }, { t: 'row', seg: [[n.name, 1]], sub: n.sub, ic: n.ic, note: n.note, mb: n.mb })
   } else { if (R.ow.exact) out.push(...ow); if (ppl[0]) out.push(ppl[0]); out.push(...tps, ...ppl.slice(1)); if (!R.ow.exact) out.push(...ow); out.push(...heads) }
   if (!out.length) return out
   const nm = ({ people: 'people', places: 'places', events: 'events', topics: 'topics', heads: 'headings', ow: 'original words', tl: 'timeline' } as Record<string, string>)[a.scope] ?? 'results'

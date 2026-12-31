@@ -10,13 +10,18 @@ import { MenuButton } from '../menu/Button'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
 import { bring, fresh, isDev, load, says, useLib, useNotes, when, type Brought, type Note, type Row } from './db'
+import { MarginRow } from '../margin/Pin'
+import { useAll, where } from '../margin/pins'
+import type { Group } from '../margin/sum'
 import { TabsSq } from '../tabs/Square'
 
-const NotePage = lazy(() => import('./NotePage'))
+const NotePage = lazy(() => import('./NotePage')), Margins = lazy(() => import('../margin/Mini').then(m => ({ default: m.Margins })))
 const parts = () => import('./Folders')
 type More = Awaited<ReturnType<typeof parts>>
-type Seg = 'all' | 'dev' | 'note'
-const SEG: [Seg, string][] = [['all', 'All'], ['dev', 'Devotions'], ['note', 'Notes']]
+type Seg = 'all' | 'dev' | 'note' | 'mg'
+const SEG: [Seg, string][] = [['all', 'All'], ['dev', 'Devotions'], ['note', 'Notes'], ['mg', 'Margins']]
+// a note, or a chapter of the Margin Bible (in All and Margins), with its time
+type Entry = { t: number; r?: Row; g?: Group }
 const day = (t: number) => { const d = new Date(t), n = new Date(), k = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 864e5); return !t ? 'No date' : k === 0 ? 'Today' : k === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) }
 // what Search looks through, words added to handwriting too
 const texts = new WeakMap<Note, string>(), textOf = (n: Note) => { let t = texts.get(n); if (t === undefined) texts.set(n, t = `${n.title} ${n.ref ?? ''} ${n.body} ${(n.tags ?? []).join(' ')} ${says(n.html)}`.toLowerCase()); return t }
@@ -27,11 +32,21 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
   const path = usePath(), [spot, setSpot] = useState('journal'), at = path.startsWith('journal') ? path : spot; useEffect(() => { if (path.startsWith('journal')) setSpot(path) }, [path]) // the list stays where it was while a note is open
   const [, view = '', fold = ''] = at.split('/')
   const all = useMemo(() => (rows ?? []).filter(r => !r.gone).sort((a, b) => when(b.n) - when(a.n)), [rows]), gone = useMemo(() => (rows ?? []).filter(r => r.gone).sort((a, b) => b.gone! - a.gone!), [rows])
-  const list = useMemo(() => { const w = dq.toLowerCase().split(/\s+/).filter(Boolean); return all.filter(r => (seg === 'all' || isDev(r.n) === (seg === 'dev')) && (!w.length || (t => w.every(x => t.includes(x)))(textOf(r.n)))) }, [all, seg, dq])
-  const groups = useMemo(() => { const g: [string, Row[]][] = []; for (const r of list.slice(0, more)) { const d = day(when(r.n)); if (g.length && g[g.length - 1][0] === d) g[g.length - 1][1].push(r); else g.push([d, [r]]) } return g }, [list, more])
+  // the Margin Bible is read once the notes are in, and a moment later when a note is open, so words typed just before a reload are saved first
+  const [late, setLate] = useState(false); useEffect(() => { if (!rows || late) return; const t = setTimeout(() => setLate(true), id ? 1500 : 0); return () => clearTimeout(t) }, [rows, id, late])
+  // what was written in the Margin Bible, a card for each chapter in a version, as the live app's mbGroups
+  const { ver: rv } = useStore('prefs'), M = useAll((seg === 'all' || seg === 'mg') && late), [mf, setMf] = useState({ v: '', b: '', c: '' })
+  const mg = useMemo(() => M ? M.sum.groups(M.sum.items(M.L, b => bookName(b, rv))) : [], [M, rv])
+  const list = useMemo(() => {
+    const w = dq.toLowerCase().split(/\s+/).filter(Boolean), has = (t: string) => w.every(x => t.includes(x))
+    const L: Entry[] = seg === 'mg' ? [] : all.filter(r => (seg === 'all' || isDev(r.n) === (seg === 'dev')) && (!w.length || has(textOf(r.n)))).map(r => ({ t: when(r.n), r }))
+    if (seg === 'all' && mg.length) { for (const g of mg) if (!w.length || has(`${g.title} ${g.body}`.toLowerCase())) L.push({ t: g.date || 0, g }); L.sort((a, b) => b.t - a.t) }
+    return L
+  }, [all, seg, dq, mg])
+  const groups = useMemo(() => { const g: [string, Entry[]][] = []; for (const r of list.slice(0, more)) { const d = day(r.t); if (g.length && g[g.length - 1][0] === d) g[g.length - 1][1].push(r); else g.push([d, [r]]) } return g }, [list, more])
   const note = id ? made?.id === id ? made : all.find(r => r.id === id)?.n ?? null : null, here = view === 'folders' && fold ? { fold } : {}, dev = seg === 'dev' && !view
   // a new devotion: the verse of the day and the first favorite template, straight to writing
-  const V = verseOfDay(), { ver } = useStore('prefs'), text = useData<Text>(textFile(ver, V.b))?.[V.c]?.[V.v - 1], now = all.find(r => isDev(r.n) && day(when(r.n)) === 'Today'), T = P?.first(tpls, prefs)
+  const V = verseOfDay(), ver = rv, text = useData<Text>(textFile(ver, V.b))?.[V.c]?.[V.v - 1], now = all.find(r => isDev(r.n) && day(when(r.n)) === 'Today'), T = P?.first(tpls, prefs)
   const devotion = async (t = T) => {
     const M = P ?? await parts().catch(() => null), tp = t ?? M?.first(tpls, prefs); if (!M || !tp) return toast('This needs internet once. Try again when you’re online.')
     await want(textFile(ver, V.b)); const n = fresh({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'dev', ref: V.ref, book: BOOKS[V.b][0], quote: verses(ver, V.b, V.c)?.[V.v - 1] ?? '', method: tp.name, createdAt: Date.now(), ...here })
@@ -46,22 +61,23 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
           {view ? P ? view === 'deleted' ? <P.Deleted rows={gone} close={() => back('journal')} /> : <P.Folders rows={all} at={fold || null} id={id} open={open} close={() => back(fold ? 'journal/folders' : 'journal')} /> : <p role="status" className="text-muted">Opening…</p> : <>
           <div className="flex items-center"><h1 className="flex-1 font-serif text-[1.75rem] font-semibold">Journal</h1><button type="button" className="icb" aria-label="Folders" onClick={() => push('journal/folders')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></button><button type="button" className="icb" aria-label="Bring in or save notes" onClick={() => setCopy(true)}><Icon n="share" /></button></div>
           <div role="group" aria-label="Show" className="flex rounded-full bg-chip p-1">{SEG.map(([k, t]) => <button key={k} type="button" aria-pressed={seg === k} onClick={() => { setSeg(k); setMore(60) }} className={`min-h-11 flex-1 rounded-full text-center text-[.875rem] font-semibold ${seg === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
-          {seg !== 'note' && !dq && rows && !now?.n.completedAt && <section aria-label="Today’s verse" className="flex flex-col gap-3 rounded-[16px] bg-tint p-4.5">
+          {seg !== 'note' && seg !== 'mg' && !dq && rows && !now?.n.completedAt && <section aria-label="Today’s verse" className="flex flex-col gap-3 rounded-[16px] bg-tint p-4.5">
             <p className="text-[.875rem] font-medium">Today’s verse</p>{text && <p className="font-serif text-[1.125rem] leading-relaxed">{quote(text)}</p>}
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[.875rem] font-semibold">{bookName(V.b, ver)} {V.c}:{V.v} <span className="font-normal">{ver}</span></p>
               {now ? <button type="button" className="btn bg-primary text-on-primary" onClick={() => open(now.id)}>Continue</button> : <span className="flex"><button type="button" className="btn rounded-r-none! bg-primary pr-3! text-on-primary" onClick={() => void devotion()}>Write {T?.name ?? 'a devotion'}</button><button type="button" aria-label="Choose another template" className="btn rounded-l-none! bg-primary pr-4! pl-3! text-on-primary" onClick={() => setPick(true)}><Icon n="next" size={16} w={2.4} /></button></span>}</div>
           </section>}
-          {all.length > 0 && <input type="search" value={q} onChange={e => { setQ(e.target.value); setMore(60) }} aria-label="Search your notes" placeholder="Search your notes" autoComplete="off" className="h-12 rounded-full border border-control bg-surface px-5 text-[max(16px,1rem)]" />}
+          {(all.length > 0 || mg.length > 0) && <input type="search" value={q} onChange={e => { setQ(e.target.value); setMore(60) }} aria-label="Search your notes" placeholder="Search your notes" autoComplete="off" className="h-12 rounded-full border border-control bg-surface px-5 text-[max(16px,1rem)]" />}
           {failed && <div className="card p-4"><p>Your notes couldn’t be read. Nothing was changed.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => void load()}>Try again</button></div>}
-          {rows && !all.length && <div className="card flex flex-col gap-3 p-5"><p className="font-serif text-[1.1875rem] font-semibold">No notes in the trial yet</p><p className="text-[.9375rem] leading-relaxed text-ink2">Write one with the round button, or bring in a copy of your own notes from a Verbo backup. The real Verbo isn’t touched.</p><button type="button" className="btn bg-primary text-on-primary" onClick={() => setCopy(true)}>Bring in a copy</button></div>}
-          {rows && !!all.length && !list.length && <p className="py-4 text-muted">{dq ? `No notes with “${dq.trim()}”.` : 'Nothing here yet.'}</p>}
-          {groups.map(([d, l], i) => <section key={d + i}><h2 className="mb-1.5 px-1 text-[.875rem] font-medium text-muted">{d}</h2><div className="card overflow-hidden py-1">{l.map(r => <NoteRow key={r.id} r={r} on={r.id === id} open={open} />)}</div></section>)}
+          {seg === 'mg' && M && <Suspense><Margins groups={mg} q={dq} f={mf} setF={setMf} /></Suspense>}
+          {seg !== 'mg' && rows && !all.length && !list.length && <div className="card flex flex-col gap-3 p-5"><p className="font-serif text-[1.1875rem] font-semibold">No notes in the trial yet</p><p className="text-[.9375rem] leading-relaxed text-ink2">Write one with the round button, or bring in a copy of your own notes from a Verbo backup. The real Verbo isn’t touched.</p><button type="button" className="btn bg-primary text-on-primary" onClick={() => setCopy(true)}>Bring in a copy</button></div>}
+          {seg !== 'mg' && rows && !!all.length && !list.length && <p className="py-4 text-muted">{dq ? `No notes with “${dq.trim()}”.` : 'Nothing here yet.'}</p>}
+          {groups.map(([d, l], i) => <section key={d + i}><h2 className="mb-1.5 px-1 text-[.875rem] font-medium text-muted">{d}</h2><div className="card overflow-hidden py-1">{l.map(e => e.r ? <NoteRow key={e.r.id} r={e.r} on={e.r.id === id} open={open} /> : <MarginRow key={e.g!.id} id={e.g!.id} title={e.g!.title} vs={M!.sum.verses(e.g!.mb)} kd={M!.sum.kinds(e.g!.mb.k)} at={e.t} open={() => push(where(e.g!.id, e.g!.mb.top))} />)}</div></section>)}
           {list.length > more && <button type="button" className="btn bg-chip" onClick={() => setMore(more + 200)}>Show more ({list.length - more} left)</button>}
           {!!gone.length && !dq && <button type="button" className="flex min-h-13 items-center gap-3 px-1 text-ink2" onClick={() => push('journal/deleted')}><Icon n="trash" /><span className="flex-1">Recently deleted</span><span className="text-[.875rem] text-muted">{gone.length}</span><Icon n="next" size={18} /></button>}
           </>}
         </div>
       </div>
-      {view !== 'deleted' && <button type="button" aria-label={dev ? 'New devotion' : 'New note'} onClick={() => { if (dev) return void devotion(); const n = fresh(here); open(n.id, n) }} className={`absolute right-5 bottom-5 z-10 ${id ? 'hidden lg:flex' : 'flex'} h-15 w-15 items-center justify-center rounded-full bg-primary text-on-primary shadow-p lg:right-auto lg:left-84`}><Icon n="plus" size={26} w={2} /></button>}
+      {view !== 'deleted' && <button type="button" aria-label={seg === 'mg' && !view ? 'Write in margin' : dev ? 'New devotion' : 'New note'} onClick={() => { if (seg === 'mg' && !view) return push('margin'); if (dev) return void devotion(); const n = fresh(here); open(n.id, n) }} className={`absolute right-5 bottom-5 z-10 ${id ? 'hidden lg:flex' : 'flex'} h-15 w-15 items-center justify-center rounded-full bg-primary text-on-primary shadow-p lg:right-auto lg:left-84`}><Icon n="plus" size={26} w={2} /></button>}
       <div className={`lg:relative lg:min-w-0 lg:flex-1 ${id ? 'absolute inset-0' : 'hidden lg:block'}`}>
         {note ? <Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}><NotePage key={note.id} note={note} close={close} open={open} /></Suspense>
           : id && rows ? <div className="p-6"><p>This note isn’t in the trial.</p><button type="button" className="btn mt-3 bg-chip" onClick={close}>Back to Journal</button></div>
@@ -116,7 +132,7 @@ function CopySheet({ rows, onClose }: { rows: Row[]; onClose: () => void }) {
     try {
       const L = await import('./live'), C = await import('./carry'), r = await L.carry()
       if (!r) setSay(['There’s nothing from the real Verbo on this device.'])
-      else setSay([...told(r.brought, r.brought.added + r.brought.newer + r.brought.same + r.brought.kept, 'real'), ...C.said(r.settled), r.audio ? `${some(r.audio, 'saved Bible chapter')} to listen to without internet.` : '', r.lost ? `${some(r.lost, 'photo or file')} in your notes couldn’t be read, so ${r.lost === 1 ? 'it stays' : 'they stay'} in the real Verbo.`.replace('photo or files', 'photos or files') : '', r.damaged ? `${some(r.damaged, 'damaged note')} couldn’t be read and ${r.damaged === 1 ? 'was' : 'were'} left out.` : '', r.settled.left.length ? `Still only in the real Verbo for now: ${r.settled.left.join(', ')}.` : '', 'The real Verbo is just as it was.'].filter(Boolean))
+      else setSay([...told(r.brought, r.brought.added + r.brought.newer + r.brought.same + r.brought.kept, 'real'), ...C.said(r.settled), r.audio ? `${some(r.audio, 'saved Bible chapter')} to listen to without internet.` : '', r.margins > 0 ? `Margin Bible marks came over for ${some(r.margins, 'chapter')}.` : r.margins < 0 ? 'Your Margin Bible couldn’t be brought over. Try again.' : '', r.mbLost ? `${some(r.mbLost, 'picture or file')} in your Margin Bible couldn’t be read, so ${r.mbLost === 1 ? 'it stays' : 'they stay'} in the real Verbo.`.replace('picture or files', 'pictures or files') : '', r.lost ? `${some(r.lost, 'photo or file')} in your notes couldn’t be read, so ${r.lost === 1 ? 'it stays' : 'they stay'} in the real Verbo.`.replace('photo or files', 'photos or files') : '', r.damaged ? `${some(r.damaged, 'damaged note')} couldn’t be read and ${r.damaged === 1 ? 'was' : 'were'} left out.` : '', r.settled.left.length ? `Still only in the real Verbo for now: ${r.settled.left.join(', ')}.` : '', 'The real Verbo is just as it was.'].filter(Boolean))
       setKept(await L.lastKept())
     } catch (e) { console.error('carry', e); setSay([(e as Error)?.name === 'QuotaExceededError' ? 'There isn’t enough space on this device. Nothing was changed.' : 'Your things couldn’t be brought over. Nothing was changed. Try again.']) }
     setBusy(false)
