@@ -1,3 +1,4 @@
+import { REAL } from '../switch/where'
 // A book of the person's own that the live app keeps only as converted text (its works store), with no file it came from.
 // It becomes a book here from that text: its sections and contents as they are, its pictures moved out of the text, and all of it through the same
 // allow list as any book of one's own (books/safe.ts) when it is shown. The live app's record is kept as the book's file, so a backup gives it back
@@ -37,7 +38,7 @@ export function made(u: Json, w: unknown, id: string): { book: Book; text: { id:
   const title = (str(u.title, 200) || str(w.title, 200) || 'Untitled').trim(), author = str(w.author, 200) || '', kind: Kind = u.type === 'Documents' ? 'Documents' : 'Books'
   const file = new Blob([JSON.stringify(w)], { type: 'application/json' }), n = secs.filter(s => s.html !== null).length
   const cover = typeof w.cover === 'string' && /^data:image\/(?:png|jpeg);base64,[\w+/=]+$/.test(w.cover) ? w.cover : null
-  const book: Book = { id, title, author, kind, sub: `${author || 'Your file'} · From the real Verbo`, desc: `Brought over from the real Verbo, as it was converted there. It stays on this phone. ${n} ${n === 1 ? 'section' : 'sections'}, ${pics.length} ${pics.length === 1 ? 'image' : 'images'}.`, tag: 'Verbo', fname: title.replace(/[^\w .-]+/g, '').slice(0, 60).trim() + '.verbo.json', fsize: file.size, fsha: 'work:' + String(u.id), cover, at: Date.now(), use: file.size + secs.reduce((a, s) => a + (s.html?.length ?? 0), 0) + pics.reduce((a: number, p) => a + (typeof p === 'string' ? p.length : p.size), 0) }
+  const book: Book = { id, title, author, kind, sub: `${author || 'Your file'} · From the ${REAL}`, desc: `Brought over from the ${REAL}, as it was converted there. It stays on this phone. ${n} ${n === 1 ? 'section' : 'sections'}, ${pics.length} ${pics.length === 1 ? 'image' : 'images'}.`, tag: 'Verbo', fname: title.replace(/[^\w .-]+/g, '').slice(0, 60).trim() + '.verbo.json', fsize: file.size, fsha: 'work:' + String(u.id), cover, at: Date.now(), use: file.size + secs.reduce((a, s) => a + (s.html?.length ?? 0), 0) + pics.reduce((a: number, p) => a + (typeof p === 'string' ? p.length : p.size), 0) }
   return { book, text: { id, secs, toc }, pics, file }
 }
 

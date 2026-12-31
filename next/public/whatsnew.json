@@ -2,7 +2,7 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "trial-18-feel",
+   "v": "trial-19-feel",
    "date": "2026-12-31",
    "title": "It moves and feels like Verbo",
    "items": [
@@ -14,6 +14,14 @@
     "Your phone gives a light tap when you make a choice",
     "With very large app text, everything still fits on the screen",
     "Verbo opens with its start picture"
+   ]
+  },
+  {
+   "v": "trial-18-notes-over",
+   "date": "2026-12-31",
+   "title": "Bringing your notes over is safer",
+   "items": [
+    "A photo or video that is gone from your phone no longer stops your notes from coming over. Verbo tells you how many stayed behind"
    ]
   },
   {

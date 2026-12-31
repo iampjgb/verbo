@@ -18,9 +18,13 @@ mine = re.search(r"function vbMineKey\(k\) \{ return (/.*?/)\.test", (R / 'erase
 assert mine == '/^(verbo-|vb-|vb2-|vblock-)/', 'the live app has a new kind of name: check that the trial still stays clear of it'
 src = '\n'.join(p.read_text() for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js'))
 has = lambda pat: sorted(p.name for p in (R / 'next/src').rglob('*.ts*') if re.search(pat, p.read_text()))
-assert has('indexedDB') == ['db.ts', 'db.ts', 'live.ts'] and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases, and live.ts reads the live app\'s'
-assert has('localStorage') == ['db.ts', 'erase.ts', 'live.ts', 'store.ts'], 'only these may save, and live.ts reads the live app\'s settings'
-assert set(re.findall(r"'(vnext-[a-z]*)", src)) and has("'(verbo|vb|vb2|vblock)-(?!reminder.ics)") == ['carry.ts', 'carry.ts', 'live.ts'], 'the live app\'s names are only read, in the carry'
+assert has('indexedDB') == ['db.ts', 'db.ts', 'live.ts', 'retire.ts'] and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases, and live.ts reads the live app\'s'
+assert has('localStorage') == ['db.ts', 'erase.ts', 'live.ts', 'retire.ts', 'store.ts'], 'only these may save, and live.ts reads the live app\'s settings'
+assert set(re.findall(r"'(vnext-[a-z]*)", src)) and has("'(verbo|vb|vb2|vblock)-(?!reminder.ics)") == ['carry.ts', 'carry.ts', 'carry.ts', 'live.ts', 'retire.ts'], 'the live app\'s names are only read, in the carry'
+# the switch (switch/retire.ts) is the only place that takes the live app's things away, and only in the build for /v3/: every step of it asks first
+RET = (R / 'next/src/switch/retire.ts').read_text(); fns = re.findall(r"export (?:async )?function (\w+)\([^)]*\)[^{]*\{\n?\s*(.*)", RET)
+assert {f for f, _ in fns} == {'stopLive', 'eraseLive', 'leftLive', 'removeEarlier', 'hasEarlier'} and all(b.startswith('only()') for _, b in fns), fns
+assert "const only = () => { if (!SWITCHED) throw" in RET
 LIVE = (R / 'next/src/notes/live.ts').read_text()
 # the carry only reads the live app: its database through one read-only step, its settings and audio never written or deleted
 assert re.findall(r"\bd\.transaction\([^)]*\)", LIVE) == ["d.transaction(s, 'readonly')"] and 'indexedDB.open(LIVE)' in LIVE and not re.search(r"indexedDB\.deleteDatabase|from\.(put|delete)|caches\.delete", LIVE)

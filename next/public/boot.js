@@ -2,6 +2,8 @@
 (function () {
   var d = document.documentElement, t = 'eink', done = false, t0 = Date.now(), TH = ['eink', 'paper', 'white', 'dark'], get = function (k) { try { return JSON.parse(localStorage.getItem('vnext-' + k) || 'null') } catch (e) { return null } }
   var p = get('prefs'), q = get('disp'); if (p && TH.indexOf(p.theme) >= 0) t = p.theme
+  // the first start at /v3/, before the live app's things came over: its theme is only there yet (src/switch)
+  if (!p && location.pathname.indexOf('/next/') < 0) try { var o = localStorage.getItem('verbo-theme'); if (TH.indexOf(o) >= 0) t = o } catch (e) {}
   if (q && q.auto) {
     var mm = function (v) { v = String(v).split(':'); return +v[0] * 60 + +v[1] }, n = new Date(), x = n.getHours() * 60 + n.getMinutes(), a = mm(q.from || '18:00'), z = mm(q.to || '06:00')
     var night = q.by === 'phone' ? matchMedia('(prefers-color-scheme: dark)').matches : a === z ? false : a < z ? x >= a && x < z : x >= a || x < z, g = night ? q.night || 'dark' : q.day; if (TH.indexOf(g) >= 0) t = g

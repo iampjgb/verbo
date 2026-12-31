@@ -1,3 +1,4 @@
+import { HERE, REAL, SWITCHED } from '../switch/where'
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { BOOKS, bookName, quote, textFile, verses, type Text } from '../lib/bible'
@@ -70,7 +71,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
           {(all.length > 0 || mg.length > 0) && <input type="search" value={q} onChange={e => { setQ(e.target.value); setMore(60) }} aria-label="Search your notes" placeholder="Search your notes" autoComplete="off" className="h-12 rounded-full border border-control bg-surface px-5 text-[max(16px,1rem)]" />}
           {failed && <div className="card p-4"><p>Your notes couldn’t be read. Nothing was changed.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => void load()}>Try again</button></div>}
           {seg === 'mg' && M && <Suspense><Margins groups={mg} q={dq} f={mf} setF={setMf} /></Suspense>}
-          {seg !== 'mg' && rows && !all.length && !list.length && <div className="card flex flex-col gap-3 p-5"><p className="font-serif text-[1.1875rem] font-semibold">No notes in the trial yet</p><p className="text-[.9375rem] leading-relaxed text-ink2">Write one with the round button, or bring in a copy of your own notes from a Verbo backup. The real Verbo isn’t touched.</p><button type="button" className="btn bg-primary text-on-primary" onClick={() => setCopy(true)}>Bring in a copy</button></div>}
+          {seg !== 'mg' && rows && !all.length && !list.length && <div className="card flex flex-col gap-3 p-5"><p className="font-serif text-[1.1875rem] font-semibold">{SWITCHED ? 'No notes yet' : 'No notes in the trial yet'}</p><p className="text-[.9375rem] leading-relaxed text-ink2">Write one with the round button, or bring in a copy of your own notes from a Verbo backup. The {REAL} isn’t touched.</p><button type="button" className="btn bg-primary text-on-primary" onClick={() => setCopy(true)}>Bring in a copy</button></div>}
           {seg !== 'mg' && rows && !!all.length && !list.length && <p className="py-4 text-muted">{dq ? `No notes with “${dq.trim()}”.` : 'Nothing here yet.'}</p>}
           {groups.map(([d, l], i) => <section key={d + i}><h2 className="mb-1.5 px-1 text-[.875rem] font-medium text-muted">{d}</h2><div className="card overflow-hidden py-1">{l.map(e => e.r ? <NoteRow key={e.r.id} r={e.r} on={e.r.id === id} open={open} /> : <MarginRow key={e.g!.id} id={e.g!.id} title={e.g!.title} vs={M!.sum.verses(e.g!.mb)} kd={M!.sum.kinds(e.g!.mb.k)} at={e.t} open={() => push(where(e.g!.id, e.g!.mb.top))} />)}</div></section>)}
           {list.length > more && <button type="button" className="btn bg-chip" onClick={() => setMore(more + 200)}>Show more ({list.length - more} left)</button>}
@@ -81,7 +82,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
       {view !== 'deleted' && <button type="button" aria-label={seg === 'mg' && !view ? 'Write in margin' : dev ? 'New devotion' : 'New note'} onClick={() => { if (seg === 'mg' && !view) return push('margin'); if (dev) return void devotion(); const n = fresh(here); open(n.id, n) }} className={`absolute right-5 bottom-5 z-10 ${id ? 'hidden lg:flex' : 'flex'} h-15 w-15 items-center justify-center rounded-full bg-primary text-on-primary shadow-p lg:right-auto lg:left-84`}><Icon n="plus" size={26} w={2} /></button>}
       <div className={`lg:relative lg:min-w-0 lg:flex-1 ${id ? 'absolute inset-0' : 'hidden lg:block'}`}>
         {note ? <Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}><NotePage key={note.id} note={note} close={close} open={open} /></Suspense>
-          : id && rows ? <div className="p-6"><p>This note isn’t in the trial.</p><button type="button" className="btn mt-3 bg-chip" onClick={close}>Back to Journal</button></div>
+          : id && rows ? <div className="p-6"><p>{SWITCHED ? 'This note isn’t here.' : 'This note isn’t in the trial.'}</p><button type="button" className="btn mt-3 bg-chip" onClick={close}>Back to Journal</button></div>
             : <p className="hidden h-full items-center justify-center text-muted lg:flex">Choose a note, or write a new one.</p>}
       </div>
       {copy && <CopySheet rows={all} onClose={() => setCopy(false)} />}
@@ -102,7 +103,7 @@ export function NoteRow({ r, on, open }: { r: Row; on: boolean; open: (id: strin
 }
 
 const some = (n: number, t: string) => `${n} ${t}${n === 1 ? '' : 's'}`
-const told = (r: Brought, n: number, from: 'backup' | 'real') => [r.added + r.newer + r.kept ? `${some(r.added, 'note')} added${r.newer ? `, ${r.newer} updated` : ''}.` : n ? 'You already have all of these notes.' : from === 'backup' ? 'There are no notes in this backup.' : 'There are no notes in the real Verbo.', r.kept ? `${some(r.kept, 'note')} you changed here ${r.kept === 1 ? 'was' : 'were'} left as ${r.kept === 1 ? 'it is' : 'they are'}.` : '', r.binned ? `${some(r.binned, 'note')} in Recently deleted.` : ''].filter(Boolean)
+const told = (r: Brought, n: number, from: 'backup' | 'real') => [r.added + r.newer + r.kept ? `${some(r.added, 'note')} added${r.newer ? `, ${r.newer} updated` : ''}.` : n ? 'You already have all of these notes.' : from === 'backup' ? 'There are no notes in this backup.' : `There are no notes in the ${REAL}.`, r.kept ? `${some(r.kept, 'note')} you changed here ${r.kept === 1 ? 'was' : 'were'} left as ${r.kept === 1 ? 'it is' : 'they are'}.` : '', r.binned ? `${some(r.binned, 'note')} in Recently deleted.` : ''].filter(Boolean)
 function CopySheet({ rows, onClose }: { rows: Row[]; onClose: () => void }) {
   const inp = useRef<HTMLInputElement>(null), [busy, setBusy] = useState(false), [say, setSay] = useState<string[] | null>(null), [lock, setLock] = useState<File | null>(null), [rec, setRec] = useState(false), [show, setShow] = useState(false), word = useRef<HTMLInputElement>(null), { folders, tpls, prefs } = useLib(), [found, setFound] = useState<{ notes: number } | null | undefined>(undefined), [kept, setKept] = useState<number | null>(null)
   useEffect(() => { void import('./live').then(async L => { setFound(await L.look()); setKept(await L.lastKept()) }) }, [])
@@ -132,7 +133,7 @@ function CopySheet({ rows, onClose }: { rows: Row[]; onClose: () => void }) {
     setBusy(true); setSay(null)
     try {
       const L = await import('./live'), C = await import('./carry'), r = await L.carry()
-      if (!r) setSay(['There’s nothing from the real Verbo on this device.'])
+      if (!r) setSay([`There’s nothing from the ${REAL} on this device.`])
       else setSay([...told(r.brought, r.brought.added + r.brought.newer + r.brought.same + r.brought.kept, 'real'), ...C.said(r.settled), r.audio ? `${some(r.audio, 'saved Bible chapter')} to listen to without internet.` : '', r.margins > 0 ? `Margin Bible marks came over for ${some(r.margins, 'chapter')}.` : r.margins < 0 ? 'Your Margin Bible couldn’t be brought over. Try again.' : '', r.mbLost ? `${some(r.mbLost, 'picture or file')} in your Margin Bible couldn’t be read, so ${r.mbLost === 1 ? 'it stays' : 'they stay'} in the real Verbo.`.replace('picture or files', 'pictures or files') : '', r.lost ? `${some(r.lost, 'photo or file')} in your notes couldn’t be read, so ${r.lost === 1 ? 'it stays' : 'they stay'} in the real Verbo.`.replace('photo or files', 'photos or files') : '', r.damaged ? `${some(r.damaged, 'damaged note')} couldn’t be read and ${r.damaged === 1 ? 'was' : 'were'} left out.` : '', r.settled.left.length ? `Still only in the real Verbo for now: ${r.settled.left.join(', ')}.` : '', 'The real Verbo is just as it was.'].filter(Boolean))
       setKept(await L.lastKept())
     } catch (e) { console.error('carry', e); setSay([(e as Error)?.name === 'QuotaExceededError' ? 'There isn’t enough space on this device. Nothing was changed.' : 'Your things couldn’t be brought over. Nothing was changed. Try again.']) }
@@ -140,20 +141,20 @@ function CopySheet({ rows, onClose }: { rows: Row[]; onClose: () => void }) {
   }
   const unmove = async () => {
     setBusy(true); setSay(null)
-    try { const L = await import('./live'); setSay([await L.undo() ? 'The trial is back as it was before you last brought your things over.' : 'There’s nothing to put back.']); setKept(await L.lastKept()) } catch { setSay(['That couldn’t be done. Nothing was changed.']) }
+    try { const L = await import('./live'); setSay([await L.undo() ? `${SWITCHED ? 'Verbo' : 'The trial'} is back as it was before you last brought your things over.` : 'There’s nothing to put back.']); setKept(await L.lastKept()) } catch { setSay(['That couldn’t be done. Nothing was changed.']) }
     setBusy(false)
   }
   return (
     <Sheet title="Your notes" onClose={onClose}>
       <div className="flex flex-col gap-3 text-[.9375rem] leading-relaxed">
-        {found && <section aria-label="From the real Verbo" className="flex flex-col gap-3 rounded-[16px] bg-tint p-4">
-          <p className="font-serif text-[1.0625rem] font-semibold">From the real Verbo on this device</p>
-          <p>{found.notes ? `${some(found.notes, 'note')} can come over` : 'Your settings can come over'}, with photos, files, folders, templates, highlights, reading settings, Memorize and saved Bible audio. The real Verbo stays exactly as it is, and the trial keeps a copy of itself first.</p>
+        {found && <section aria-label={`From the ${REAL}`} className="flex flex-col gap-3 rounded-[16px] bg-tint p-4">
+          <p className="font-serif text-[1.0625rem] font-semibold">From the {REAL} on this device</p>
+          <p>{found.notes ? `${some(found.notes, 'note')} can come over` : 'Your settings can come over'}, with photos, files, folders, templates, highlights, reading settings, Memorize and saved Bible audio. The {REAL} stays exactly as it is, and {HERE} keeps a copy of itself first.</p>
           <button type="button" disabled={busy} className="btn bg-primary text-on-primary disabled:opacity-60" onClick={() => void move()}>{busy ? 'Working…' : 'Bring over my notes and settings'}</button>
-          {kept && <button type="button" disabled={busy} className="btn border border-control bg-surface disabled:opacity-60" onClick={() => void unmove()}>Put the trial back as it was</button>}
+          {kept && <button type="button" disabled={busy} className="btn border border-control bg-surface disabled:opacity-60" onClick={() => void unmove()}>Put {HERE} back as it was</button>}
         </section>}
-        <p>Or bring in a backup: open the real Verbo, save a backup in <b className="font-semibold">Offline and backup</b>, then choose that file here.</p>
-        <p>Notes come in with their photos, files, folders and templates, and your verse highlights, reading settings and Memorize verses. The real Verbo and the backup file stay as they are.</p>
+        <p>Or bring in a backup: open the {REAL}, save a backup in <b className="font-semibold">Offline and backup</b>, then choose that file here.</p>
+        <p>Notes come in with their photos, files, folders and templates, and your verse highlights, reading settings and Memorize verses. The {REAL} and the backup file stay as they are.</p>
         <input ref={inp} type="file" accept=".json,.zip,application/json,application/zip" hidden aria-hidden="true" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f) }} />
         <button type="button" disabled={busy} className="btn bg-primary text-on-primary disabled:opacity-60" onClick={() => inp.current?.click()}>{busy ? 'Working…' : 'Choose a backup file'}</button>
         {lock && <form className="flex flex-col gap-3 rounded-[16px] bg-chip p-4" onSubmit={e => { e.preventDefault(); const v = word.current?.value ?? ''; if (v.trim()) void take(lock, { v, rec }); else setSay([rec ? 'Type your recovery key.' : 'Type your passphrase.']) }}>
@@ -163,7 +164,7 @@ function CopySheet({ rows, onClose }: { rows: Row[]; onClose: () => void }) {
           <div className="flex flex-wrap gap-2"><button type="button" className="btn px-3!" onClick={() => { setRec(!rec); setSay(null) }}>{rec ? 'Use passphrase instead' : 'Use recovery key instead'}</button><button type="button" aria-pressed={show} className="btn px-3!" onClick={() => setShow(!show)}>{show ? 'Hide what I type' : 'Show what I type'}</button></div>
         </form>}
         <div role="status">{say && <div className="rounded-[14px] bg-chip px-4 py-3">{say.map(t => <p key={t}>{t}</p>)}</div>}</div>
-        {!!rows.length && <button type="button" disabled={busy} className="btn border border-control bg-surface" onClick={give}>Save the trial’s notes and settings to a file</button>}
+        {!!rows.length && <button type="button" disabled={busy} className="btn border border-control bg-surface" onClick={give}>{SWITCHED ? 'Save your notes and settings to a file' : 'Save the trial’s notes and settings to a file'}</button>}
       </div>
     </Sheet>
   )

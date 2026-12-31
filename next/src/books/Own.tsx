@@ -1,3 +1,4 @@
+import { HERE } from '../switch/where'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Go } from '../App'
 import { get, put, type Spot } from '../lib/store'
@@ -15,7 +16,7 @@ import { TabsSq } from '../tabs/Square'
 // Your own books: library/own (all of them, and what they use), library/own/<id>[/<section>] (reading one)
 export default function Own({ path, back }: { path: string; go: Go; back: (to: string) => void }) {
   const [, , id, sec] = path.split('/'), { books, failed } = useBooks(), b = id ? books?.find(x => x.id === id) : undefined, up = () => back('library')
-  if (failed) return <Page id="own" title="Your books" back={up}><p role="alert" className="card my-4 p-4 text-[.9375rem]">Your own books couldn’t be opened. Close the trial and open it again.</p></Page>
+  if (failed) return <Page id="own" title="Your books" back={up}><p role="alert" className="card my-4 p-4 text-[.9375rem]">Your own books couldn’t be opened. Close {HERE} and open it again.</p></Page>
   if (!books) return <Page id="own" title="Your books" back={up}><p role="status" className="py-6 text-muted">Loading…</p></Page>
   return b ? <One key={b.id} b={b} sec={/^\d{1,6}$/.test(sec ?? '') ? +sec : undefined} back={up} /> : <Mine books={books} gone={!!id} back={up} />
 }

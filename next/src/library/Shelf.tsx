@@ -1,3 +1,4 @@
+import { HERE, NOTYET, REAL } from '../switch/where'
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import type { Go } from '../App'
 import { VERSIONS, bookName } from '../lib/bible'
@@ -73,7 +74,7 @@ export function Shelf({ go }: { go: Go }) {
         </div>
         <div className="-mx-[4px]">
         <Adding again={() => setAdding(true)} />
-        {failed && <p role="alert" className="card mt-3 p-4 text-[.9375rem]">Your own books couldn’t be opened. Close the trial and open it again.</p>}
+        {failed && <p role="alert" className="card mt-3 p-4 text-[.9375rem]">Your own books couldn’t be opened. Close {HERE} and open it again.</p>}
         {study && <Part name="My study"><MyStudy q={dq} list={shelf.list} /></Part>}
         {f === 'My study' && !dq && <section aria-label="Continue"><H>Continue reading</H><div className="card divide-none px-4 py-1 lg:grid lg:grid-cols-2 lg:gap-x-6">
           <Row t={`${bookName(place.b, prefs.ver)} ${place.c}`} s={VERSIONS.find(v => v[0] === prefs.ver)?.[1]} onClick={() => go(get('place'))} lead={<span className="w-8 flex-none [&_.cov_.l]:hidden [&_.cov_.t]:hidden"><Cover id={prefs.ver.toLowerCase()} title="Bible" /></span>} />
@@ -86,8 +87,8 @@ export function Shelf({ go }: { go: Go }) {
         {!!list.length && <div className={`${plain} mt-[10px] ml-[4px]`}>{f === 'All' && <h2 className="text-[1.0625rem] font-semibold">Books</h2>}<span role="status" className="text-[.8125rem] text-muted">{list.length}{f === 'All' ? '' : list.length === 1 ? ' item' : ' items'}</span><button type="button" onClick={() => keep({ title: !shelf.title })} aria-label={`Sort: ${shelf.title ? 'Title' : 'Recent'}, change order`} className="ml-auto min-h-[44px] pr-[4px] pl-[12px] text-[.8125rem] text-muted">Sort: <b className="font-semibold text-ink">{shelf.title ? 'Title' : 'Recent'}</b> ▾</button></div>}
         <div className="px-[4px]">{shelves ? KINDS.filter(k => list.some(x => x.type === k)).map(k => { const l = list.filter(x => x.type === k), h = HEAD[k] ?? k; return <section key={k} aria-label={h}><div className="mt-[8px] mb-[4px] flex min-h-[44px] items-center gap-[8px] leading-[normal]"><h3 className="text-[.9375rem] font-semibold">{h}</h3><span className="text-[.8125rem] text-muted">{l.length}</span>{!shelf.list && l.length > 3 && <button type="button" onClick={() => setF(k)} aria-label={`See all ${h}`} className="ml-auto min-h-[44px] pl-[10px] text-[.875rem] font-semibold text-primary">See all</button>}</div>{books(l, true)}</section> }) : books(list)}</div>
         {nothing && <div role="status" className="px-[8px] py-[36px] text-center leading-[normal]"><p className="text-[1.0625rem] font-semibold">Nothing found</p><p className="mt-[6px] text-[.9375rem] text-muted">{dq ? 'Try another word, or choose All.' : 'Tap Add a file to add one of your own.'}</p></div>}
-        {!!not.length && <div className="card mt-5 p-4 text-[.9375rem]"><p className="font-semibold">Not in this trial yet</p><p className="mt-1 text-ink2">{not.join(', ')}. You’ll find {not.length === 1 ? 'it' : 'them'} in the real Verbo.</p></div>}
-        {!dq && tool && NOT.some(n => !isTile(n)) && <div className="card mt-6 p-4 text-[.875rem] leading-relaxed"><p className="font-semibold">Not in this trial yet</p><p className="mt-1 text-ink2">{NOT.filter(n => !isTile(n)).join(', ')}. They are in the real Verbo.</p></div>}
+        {!!not.length && <div className="card mt-5 p-4 text-[.9375rem]"><p className="font-semibold">Not {NOTYET}</p><p className="mt-1 text-ink2">{not.join(', ')}. You’ll find {not.length === 1 ? 'it' : 'them'} in the {REAL}.</p></div>}
+        {!dq && tool && NOT.some(n => !isTile(n)) && <div className="card mt-6 p-4 text-[.875rem] leading-relaxed"><p className="font-semibold">Not {NOTYET}</p><p className="mt-1 text-ink2">{NOT.filter(n => !isTile(n)).join(', ')}. They are in the {REAL}.</p></div>}
         </div>
       </div>
     </div>

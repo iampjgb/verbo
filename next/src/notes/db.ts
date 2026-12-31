@@ -1,3 +1,4 @@
+import { gone } from '../lib/gone'
 import { useSyncExternalStore } from 'react'
 import { clean, doc, text } from './plain'
 
@@ -17,6 +18,7 @@ export const fids = (h?: string) => [...(h ?? '').matchAll(NID)].map(m => m[1])
 
 let opening: Promise<IDBDatabase> | null = null
 function db() {
+  if (gone()) return Promise.reject(new Error('Verbo was erased in another window')) // lib/gone.ts
   return opening ??= new Promise((ok, no) => {
     const r = indexedDB.open(DB, 2)
     r.onupgradeneeded = () => { const d = r.result, has = (s: string) => d.objectStoreNames.contains(s); if (!has('notes')) d.createObjectStore('notes', { keyPath: 'id' }); if (!has('files')) d.createObjectStore('files'); if (!has('meta')) d.createObjectStore('meta') }
@@ -63,7 +65,7 @@ export const allRows = () => rows ?? []
 
 const DR = 'vnext-draft-'
 const drop = (id: string) => { try { localStorage.removeItem(DR + id) } catch { /* nothing to remove */ } }
-export function draft(n: Note) { try { localStorage.setItem(DR + n.id, JSON.stringify({ n })) } catch { /* the database is the real copy */ } }
+export function draft(n: Note) { if (gone()) return; try { localStorage.setItem(DR + n.id, JSON.stringify({ n })) } catch { /* the database is the real copy */ } }
 function drafts(): { n: Note }[] { const o: { n: Note }[] = []; for (const k of Object.keys(localStorage)) if (k.startsWith(DR)) try { const d = JSON.parse(localStorage.getItem(k)!); if (d?.n?.id) o.push(d) } catch { /* unreadable */ } return o }
 
 const put = (r: Row) => { rows = [r, ...(rows ?? []).filter(x => x.id !== r.id)]; tell() }
@@ -203,7 +205,7 @@ export async function adopt(id: string, get: () => Promise<Blob | null>): Promis
     let x: File | null = null
     for (let i = 0; !x; i++) {
       const b = await get(); if (!b) return undefined
-      try { x = new File([await b.arrayBuffer()], (b as File).name || 'file', { type: b.type }) } catch (e) { if ((e as Error)?.name !== 'NotReadableError') throw e; if (i >= 2) return undefined; await new Promise(r => setTimeout(r, 400 * (i + 1))) } // still unreadable: left where it is, and said
+      try { x = new File([await b.arrayBuffer()], (b as File).name || 'file', { type: b.type }) } catch (e) { if (!/^Not(Readable|Found)Error$/.test((e as Error)?.name)) throw e; if (i >= 2) return undefined; await new Promise(r => setTimeout(r, 400 * (i + 1))) } // still unreadable: left where it is, and said
     }
     const f = x
     await step<void>('readwrite', t => { const s = t.objectStore('files'), q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(f, id) } })
