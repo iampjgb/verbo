@@ -117,10 +117,12 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
   if (pics) out.left.push(some(pics, 'verse of the day picture'))
   if (others > 0) out.left.push(some(others, 'other reading plan'))
   // the notebook look, its cover, paper, tools, pages and the note open last in each notebook, while none were chosen here
-  for (const k of ['nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast']) { const v = L['verbo-' + k]; if (typeof v === 'string' && small(k) === null) small(k, v) }
+  for (const k of NBK) { const v = L['verbo-' + k]; if (typeof v === 'string' && small(k) === null) small(k, v) }
   return out
 }
 
+// the notebook look, its cover, paper, tools, pages and the note open last in each notebook (book/state.ts)
+const NBK = ['nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast']
 // the trial's settings in the live app's own names, for a backup
 export function outward(): Record<string, string> {
   const P = get('prefs'), pl = get('place'), m = get('mem'), ms = get('memset'), s = get('search').list, plans = get('plans').list, o: Record<string, string> = {}
@@ -130,6 +132,7 @@ export function outward(): Record<string, string> {
   o['verbo-memau'] = JSON.stringify(ms.au); o['verbo-memlr'] = JSON.stringify(ms.lr); if (Object.keys(ms.vo).length) o['verbo-memvo'] = JSON.stringify(ms.vo)
   if (s.length) o['verbo-search'] = JSON.stringify({ recent: s.filter(r => !r.pin).map(r => r.q), pins: s.filter(r => r.pin).map(r => r.q) })
   if (plans.length) o['verbo-reading-plans'] = JSON.stringify(plans)
+  for (const k of NBK) { const v = small(k); if (v !== null) o['verbo-' + k] = v } // the notebook's choices
   return { ...o, ...homeOut() }
 }
 
