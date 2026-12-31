@@ -1,5 +1,5 @@
-# Publishes the site. The app (v3) is on this branch, main, and goes to /v3/. The first Verbo is on the branch old-app and goes to the
-# root: its index.html opens the app, and old.html is the old app itself. v2 is off the site since December 29, 2026 (branch v2).
+# Publishes the site. /v3/ serves the app named by V3_APP below: the rebuilt app from one commit of next (the switch), or this branch, main, as before.
+# The first Verbo is on the branch old-app and goes to the root: its index.html opens the app, and old.html is the old app itself. v2 is off the site since December 29, 2026 (branch v2).
 name: Publish site
 on:
   workflow_dispatch:
@@ -12,6 +12,13 @@ permissions:
   contents: read
   pages: read
   actions: read # to see whether the trial's checks passed
+# What /v3/ serves. A full commit of the branch next: the rebuilt app (next/), built for /v3/ (the switch, next/tools/switch/README.md), from that
+# exact commit only and only if its own checks (trial.yml) passed on it. main: the live app on this branch, as before the switch.
+# To go back to the live app, set this to main and publish (Actions, Publish site, Run workflow). The live app's data on each phone was only read
+# by the rebuilt app and is still there, unless the person removed it in Offline and backup. Notes written in the rebuilt app stay in its own store;
+# a full backup saved there restores in the live app.
+env:
+  V3_APP: 684750c336753ab17dedfeefcf6bcfad6408b3a2
 concurrency:
   group: pages
   # Finish the active Pages release; GitHub may coalesce pending runs.
@@ -28,8 +35,8 @@ jobs:
     timeout-minutes: 40
     outputs:
       v3_sha: ${{ steps.v3-release.outputs.sha }}
-      v3_index_hash: ${{ steps.v3-release.outputs.index_hash }}
-      v3_sw_hash: ${{ steps.v3-release.outputs.sw_hash }}
+      v3_index_hash: ${{ steps.switch.outputs.index_hash || steps.v3-release.outputs.index_hash }}
+      v3_sw_hash: ${{ steps.switch.outputs.sw_hash || steps.v3-release.outputs.sw_hash }}
     steps:
       # The trial (branch next, folder next/) goes to /next/. It must never hold back the app: every step here may fail, has a
       # time limit, and works outside the site folder. It is left out unless its own checks passed on exactly this commit.
@@ -128,6 +135,27 @@ jobs:
           latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           test "$sha" = "$latest" || { echo "::error::main moved during build; do not deploy the stale revision."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "index_hash=$(sha256sum site/v3/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "sw_hash=$(sha256sum site/v3/sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      # The switch: /v3/ serves the rebuilt app. main's data, fonts, icons and manifests stay (next/tools/switch/keep.txt), so a Home Screen app stays
+      # the same app with the same storage; the live app's code is left out. Nothing is published when this fails: the site stays as it was.
+      - name: Put the rebuilt app at /v3/
+        id: switch
+        if: env.V3_APP != 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$V3_APP"; echo "$sha" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::V3_APP must be main or a full commit of next"; exit 1; }
+          ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trial.yml/runs?head_sha=$sha&status=success" --jq .total_count)"
+          test "$ok" -gt 0 || { echo "::error::The rebuilt app's checks have not passed on $sha"; exit 1; }
+          rm -rf "$RUNNER_TEMP/switch" && mkdir "$RUNNER_TEMP/switch" && cd "$RUNNER_TEMP/switch"
+          git init -q . && git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git sparse-checkout set next && git fetch -q --depth 1 --filter=blob:none origin "$sha" && git checkout -q FETCH_HEAD
+          cd next && npm ci && VERBO_SWITCH=1 npx vite build --outDir dist-v3
+          cd "$GITHUB_WORKSPACE"
+          bash "$RUNNER_TEMP/switch/next/tools/switch/assemble.sh" site/v3 "$RUNNER_TEMP/switch/next/dist-v3" "$RUNNER_TEMP/v3new"
+          rm -rf site/v3 && mv "$RUNNER_TEMP/v3new" site/v3
+          test -s site/v3/index.html && test -s site/v3/data/bsb/0.json && grep -q 'SWITCH = "on"' site/v3/sw.js
           echo "index_hash=$(sha256sum site/v3/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "sw_hash=$(sha256sum site/v3/sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - run: rm -rf site/.git site/.github site/v3/.git site/v3/.github site/v3/tools/ci
