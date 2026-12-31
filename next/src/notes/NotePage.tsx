@@ -27,7 +27,7 @@ import { all, esc, has, strip, unwritten } from './tpl'
 import { TabsSq } from '../tabs/Square'
 import { flip, type Leaf } from './book/flip'
 import { at as bookAt, can as bookCan, geo, vars } from './book/geo'
-import { COVERS, draw, PAPERS, pic, type Cover, type Paper } from './book/paper'
+import { COVERS, draw as drawBook, PAPERS, pic, type Cover, type Paper } from './book/paper'
 import { bookOf, coverOf, dockOf, firstPaper, isOn, lastCover, lastPaper, nameOf, notesOf, pageOf, paperOf, setDock, setLastIn, setOn, setPage } from './book/state'
 import './book/book.css'
 import { hasInk, WordsSheet, type Piece } from './Words'
@@ -121,7 +121,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const page = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const V = visualViewport; if (!V) return
-    const f = () => { const p = page.current; if (!p) return; const up = V.scale < 1.05 && innerHeight - V.height > 120; setKb(up); if (p.classList.contains('nbk-on')) return const r = p.parentElement!.getBoundingClientRect(); p.style.cssText = up ? `position:fixed;left:${r.left}px;right:auto;width:${r.width}px;top:${V.offsetTop}px;height:${V.height}px;z-index:40` : '' }
+    const f = () => { const p = page.current; if (!p) return; const up = V.scale < 1.05 && innerHeight - V.height > 120; setKb(up); if (p.classList.contains('nbk-on')) return; const r = p.parentElement!.getBoundingClientRect(); p.style.cssText = up ? `position:fixed;left:${r.left}px;right:auto;width:${r.width}px;top:${V.offsetTop}px;height:${V.height}px;z-index:40` : '' }
     V.addEventListener('resize', f); V.addEventListener('scroll', f); return () => { V.removeEventListener('resize', f); V.removeEventListener('scroll', f) }
   }, [])
 
@@ -296,7 +296,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   }, [nbk])
   // a tap on empty paper puts the cursor at the end
   const paperTap = (e: React.MouseEvent) => { if (!nbk || hand.current) return; const t = e.target as Element; if (t !== bk.current && !t.closest('.nbk')) return; ed.current?.run((s0, go) => { go?.(s0.tr.setSelection(Selection.atEnd(s0.doc))); return true }) }
-  const art = g ? draw(g, dk, cover, paper) : '', two = !!g?.two, ph = !!g?.ph, lh = lefty(), N1 = bp * (g?.c ?? 1) + 1, foldOn = nbk && fo && !inking
+  const art = g ? drawBook(g, dk, cover, paper) : '', two = !!g?.two, ph = !!g?.ph, lh = lefty(), N1 = bp * (g?.c ?? 1) + 1, foldOn = nbk && fo && !inking
   const notesIn = menu === 'pages' ? notesOf(rows ?? [], folders, book) : []
   return (
     <div ref={page} className={nbk ? cx('nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : 'absolute inset-0 flex flex-col bg-bg'} style={g ? vars(g, bp) as CSSProperties : undefined} onClick={paperTap}>
