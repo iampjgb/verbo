@@ -23,7 +23,7 @@ export default function Media({ path, back, go }: PageProps) { return /^\d{1,5}$
 function List({ back }: { back: () => void }) {
   const [tab, setTab] = useKept<Tab>('md:t', 'pics'), [c, setC] = useKept<Cat | 'all'>('md:c', 'all'), [q, setQ] = useKept('md:q', '')
   return (
-    <Page id={`media:${tab}:${tab === 'pics' ? c + q : ''}`} title="Media" back={back} body="pt-[4px]" top={<div className="flex flex-none flex-col gap-[10px] px-[20px] pt-[2px] pb-[10px]">
+    <Page id={`media:${tab}:${tab === 'pics' ? c + q : ''}`} title="Media" back={back} body="pt-[4px]" top={<div className="flex flex-none flex-col [&_svg]:[zoom:1]! gap-[10px] px-[20px] pt-[2px] pb-[10px]">
       <Chips name="Kind of media" list={[['pics', 'Pictures'], ['vid', 'Videos'], ['snd', 'Sound'], ['mine', 'From my notes']]} now={tab} on={setTab} />
       {tab === 'pics' && <><Seg name="Pictures of" list={CATS} now={c} on={setC} /><Find q={q} set={setQ} hint="Find a picture" /></>}
     </div>}>{tab === 'pics' ? <Pictures c={c} q={q} /> : <Own tab={tab} />}</Page>
@@ -33,7 +33,7 @@ function List({ back }: { back: () => void }) {
 const H2 = ({ children, first }: { children: ReactNode; first?: boolean }) => <h2 className={`mb-[8px] text-[.875rem] font-semibold text-muted ${first ? 'mt-[16px]' : 'mt-[18px]'}`}>{children}</h2>
 const MORE = 'mx-auto my-[16px]', PART = 'flex flex-col gap-[16px]'
 const tile = 'block aspect-square w-full overflow-hidden rounded-[12px] bg-chip'
-const Grid = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-3 gap-[6px]">{children}</ul>
+const Grid = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-3 gap-[6px] min-[600px]:grid-cols-5">{children}</ul>
 const Tile = memo(function Tile({ x, lost }: { x: Item; lost: () => void }) { // the browser's own waiting fetches far more than what is near
   const [ref, near] = useNear<HTMLButtonElement>()
   return <button ref={ref} type="button" aria-label={x.t + (x.r ? `, ${BOOKS[x.r[0]][0]} ${x.r[1]}` : '')} onClick={() => push(`library/media/${x.i}`)} className={tile}>{near && <img src={x.th} alt="" decoding="async" className="pic h-full w-full object-cover" onError={e => { e.currentTarget.style.visibility = 'hidden'; lost() }} />}</button>
