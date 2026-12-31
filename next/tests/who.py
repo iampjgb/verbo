@@ -133,7 +133,7 @@ with sync_playwright() as pw:
     if part('pages'): # --- the pages themselves: lists open the drawer, its button the profile, and Back returns to the same place
         # the pictures are there without a tap, and the button at the foot of the tree is one line high
         c, g = trial(b, '#library/people'); g.locator('li', has_text=re.compile('^Aaron')).locator('.pic').wait_for()
-        SEEN = "async () => { const l = [...document.querySelectorAll('main li .pic')].filter(i => i.getBoundingClientRect().top < innerHeight && getComputedStyle(i).backgroundImage.startsWith('url')); return Promise.all(l.map(e => new Promise(ok => { const i = new Image(), s = getComputedStyle(e).backgroundImage.slice(5, -2); i.onload = () => ok(i.naturalWidth > 0 ? '' : 'empty ' + s); i.onerror = () => ok('failed ' + s); setTimeout(() => ok('slow ' + s), 5000); i.src = s }))) }"
+        SEEN = "async () => { const l = [...document.querySelectorAll('main .pic')].filter(i => i.getBoundingClientRect().top < innerHeight && getComputedStyle(i).backgroundImage.startsWith('url')); return Promise.all(l.map(e => new Promise(ok => { const i = new Image(), s = getComputedStyle(e).backgroundImage.slice(5, -2); i.onload = () => ok(i.naturalWidth > 0 ? '' : 'empty ' + s); i.onerror = () => ok('failed ' + s); setTimeout(() => ok('slow ' + s), 5000); i.src = s }))) }"
         for _ in range(8): # Safari's engine fetches the pictures one after the other, so on a busy computer the first look can be too early
             r = g.evaluate(SEEN)
             if len(r) > 3 and not any(r): break

@@ -23,7 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: charts, engine: chromium, run: 'python3 -u next/tests/charts.py' }
+          - { part: people pages2, engine: chromium, run: 'python3 -u next/tests/who.py pages' }
+          - { part: people pages2 safari, engine: webkit, run: 'python3 -u next/tests/who.py pages' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
