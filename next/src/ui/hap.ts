@@ -26,7 +26,7 @@ export function feel(b: Element) {
 }
 export function hapWire() {
   document.addEventListener('click', e => {
-    const t = e.target as Element; if (!t.closest || el?.contains(t)) return
+    const t = e.target as Element; if (!e.isTrusted || !t.closest || el?.contains(t)) return
     const b = t.closest<HTMLButtonElement>('button,[role="switch"],[role="tab"],[role="option"],[role="checkbox"],[role="radio"]')
     if (b && !b.disabled && b.matches('[aria-pressed],[aria-checked],[role="tab"],[role="option"],.btn.bg-primary')) feel(b)
   })
