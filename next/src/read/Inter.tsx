@@ -2,6 +2,8 @@ import { memo } from 'react'
 import { BOOKS, CHAPTERS, LANG, bookName, letters, verses, xrefFile, type Xref } from '../lib/bible'
 import { isBad, useData } from '../lib/data'
 import { useStore } from '../lib/store'
+import { Pin } from '../margin/Pin'
+import { usePins } from '../margin/pins'
 import { Again, Head, Verse } from './cmpparts'
 import { form, gloss, grammar, isOT, language, mixed, wordFile, type Word, type Words } from './ilx'
 import { useLook, type Look } from './look'
@@ -28,7 +30,7 @@ function OneWord({ w, k, on, ot, il }: { w: Word; k: string; on: boolean; ot: bo
 
 const Verses = memo(function Verses({ i, ver, W, X, il, look, tapped, par }: { i: number; ver: string; W?: Words; X?: Xref; il: Lines; look: Look; tapped: string | null; par: boolean }) {
   const { b, c } = CHAPTERS[i], A = verses(ver, b, c)!, T = titles(useTitles(ver), b, c), ot = isOT(b), book = BOOKS[b][0], lang = language(b, c, W), file = wordFile(b), name = `${bookName(b, ver)} ${c}`
-  const p = useStore('prefs'), let_ = p.letters ? letters(X, c, A.length) : {}, { side } = il, det = side && (il.tr || il.me || il.gr), plain = !il.tr && !il.me && !il.gr
+  const p = useStore('prefs'), pins = usePins(b, c, p.pen), let_ = p.letters ? letters(X, c, A.length) : {}, { side } = il, det = side && (il.tr || il.me || il.gr), plain = !il.tr && !il.me && !il.gr
   const msg = 'pt-[6px] pb-[10px] font-sans leading-normal text-muted'
   return <>
     <Head i={i} b={b} c={c} ver={ver} par={par} />
@@ -43,7 +45,7 @@ const Verses = memo(function Verses({ i, ver, W, X, il, look, tapped, par }: { i
             {T.h[n] && <h3 className="mt-[16px] mb-[2px] font-sans text-[14px] font-bold text-muted">{T.h[n]}</h3>}
             <div data-cols className={cx('pt-[10px] pb-[12px]', side ? cx('grid items-start', det ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-[12px]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[14px]') : '[@container(min-width:620px)]:grid [@container(min-width:620px)]:grid-cols-[1fr_1.25fr] [@container(min-width:620px)]:items-start [@container(min-width:620px)]:gap-[24px]')}>
               <div id={`v${i}-${n}`} data-at data-go={`${i}-${n}`} lang={LANG[ver]} className={cx('-mx-[4px] box-content w-full rounded-[6px] px-[4px] py-[2px]', side ? cx('text-[.84em] leading-normal', tag && 'row-span-2') : 'mb-[8px] leading-[1.55] [@container(min-width:620px)]:mb-0')} style={{ background: m.bg, color: m.color }}>
-                <Verse i={i} n={n} on={m.on} num={p.nums ? n : undefined} letter={t ? let_[n] : undefined} quiet={m.quiet} name={name}>{t}</Verse>
+                <Verse i={i} n={n} on={m.on} num={p.nums ? n : undefined} letter={t ? let_[n] : undefined} quiet={m.quiet} name={name} pin={pins.has(n) ? <Pin b={b} c={c} v={n} /> : undefined}>{t}</Verse>
               </div>
               {ws?.length ? <>
                 {tag && <span className={cx('inline-block rounded-[8px] bg-chip px-[8px] py-[2px] font-sans text-[12px] leading-normal font-semibold text-ink2', side ? 'col-start-2 justify-self-start' : 'mt-[6px]')}>{mix}</span>}

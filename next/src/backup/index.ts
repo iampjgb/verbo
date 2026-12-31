@@ -11,7 +11,7 @@ import { liveId, workOut, worksIn } from '../marks/work'
 import { setView, view } from '../read/view'
 import { newId, readSeal, sealPart, sealText, type Seal } from './seal'
 import { check, FID, files as mbFiles, join, KEY, type Rec } from '../margin/core'
-import { bringIn, out as mbOut } from '../margin/db'
+import { bin as mbBin, binIn, bringIn, out as mbOut } from '../margin/db'
 
 // A whole backup: notes, highlights, settings, plans, memory verses, books and their files, in the live app's own shape. One saved here opens in the live app, and the other way round.
 // The Margin Bible comes into the trial's own store, with its pictures and files. What the trial has no place for yet (bookmarks in books, videos and so on)
@@ -77,6 +77,9 @@ export async function save(busy: () => void): Promise<Saved> {
     const ink = obj(r) && Array.isArray(r.ink) ? r.ink as unknown[] : [] // a chapter kept aside may not have the right shape: its files are still looked for, as the live app does
     for (const P of ink) for (const s of Array.isArray(P) ? P as Json[] : []) if (obj(s) && s.t === 'md' && typeof s.f === 'string' && FID.test(s.f) && !want.has(s.f)) { const id = s.f; want.set(id, [`${s.d === 'img' ? 'a picture' : s.d === 'aud' ? 'a voice note' : 'a file'} in your Margin Bible${at}`, async () => M.files.get(id) ?? await file(id)]) }
   }
+  // margins taken out of chapters, waiting in Recently deleted: in the live app's own place (ntrash), with their files
+  const mgBin = await mbBin().catch(() => [])
+  for (const e of mgBin) for (const id of JSON.stringify(e.mg).match(/mbf[\w-]+/g) ?? []) if (FID.test(id) && !want.has(id)) want.set(id, ['a file in a removed margin', () => file(id)])
   for (const v of get('videos').list) if (v.k === 'file' && !want.has(v.id)) want.set(v.id, [`the video “${v.t || 'Untitled'}”`, () => file(v.id)])
   for (const id of X.files) if (!want.has(id)) want.set(id, ['a file kept for the everyday app', () => file(id)])
   const files: NonNullable<Back['files']> = {}, draws: Record<string, unknown[]> = {}, blobs = new Map<string, Blob>(), gone: (string | undefined)[] = []; let size = 0
@@ -88,7 +91,7 @@ export async function save(busy: () => void): Promise<Saved> {
     const path = `files/${id}-${name.replace(/[^\w.-]+/g, '_').slice(-60) || 'file' + (/^[a-z]+\/([a-z0-9]{2,5})$/.test(b.type) ? '.' + b.type.split('/')[1].replace('jpeg', 'jpg') : '')}`; parts.push(await part(path, b)); files[id] = { type: b.type, name, size: b.size, path: real.get(path) ?? path }
   }
   const shelf = [...(Array.isArray(X.meta.libUser) ? X.meta.libUser as Json[] : []), ...own.filter(b => files[b.id]).map(b => ({ id: b.id, user: true, work: false, file: true, fname: b.fname, fsize: b.fsize, fsha: b.fsha ?? undefined, init: b.title.slice(0, 2), title: b.title, sub: b.sub, type: b.kind, tag: b.tag, cover: null, desc: b.desc }))]
-  const meta: Json = { ...X.meta, ...metaOut(X.meta), notes, ntrash: trash, libUser: shelf, ...(lib.tpls.length ? { ntpls: lib.tpls } : {}), ...(lib.prefs ? { ntplPrefs: lib.prefs } : {}) }, local = settings(X), works: Json = { ...X.works }; if (lib.folders.length) local[L('folders')] = JSON.stringify(lib.folders)
+  const meta: Json = { ...X.meta, ...metaOut(X.meta), notes, ntrash: [...trash, ...mgBin], libUser: shelf, ...(lib.tpls.length ? { ntpls: lib.tpls } : {}), ...(lib.prefs ? { ntplPrefs: lib.prefs } : {}) }, local = settings(X), works: Json = { ...X.works }; if (lib.folders.length) local[L('folders')] = JSON.stringify(lib.folders)
   // a book that came over as the live app's converted text goes back as that text, under the live app's own id (marks/work.ts)
   for (const b of own) { if (!liveId(b)) continue; const o = await workOut(b, await bookFile(b.id).catch(() => undefined)); if (!o) { miss.push(`“${b.title}”`); continue } works[o.id] = o.work; if (!shelf.some(q => obj(q) && q.id === o.id)) shelf.push(o.row) }
   if (heavy) for (const [id, w] of Object.entries(works)) { const path = `books/${id}.json`; parts.push(await part(path, new Blob([JSON.stringify(w)], { type: 'application/json' }))); works[id] = { title: (w as Json).title ?? '', path: real.get(path) ?? path } }
@@ -161,6 +164,7 @@ export async function restore(f: Found, light: boolean): Promise<{ title: string
   // its files first, where none is here under that name yet (a chapter that is already the same here still gets the file it was missing), then the chapters
   if (mbHas.size) await step<void>('readwrite', t => { const s = t.objectStore('files'); for (const [id, b] of mbHas) { const q = s.getKey(id); q.onsuccess = () => { if (q.result === undefined) s.put(b, id) } } })
   const nMb = await bringIn(inMb)
+  await binIn((Array.isArray(m.ntrash) ? m.ntrash : []).filter(e => obj(e) && 'mg' in e)).catch(() => 0) // margins taken out, still in Recently deleted: their files came in with the others
   // highlights and bookmarks in library books, and videos: into the trial's own places. A video comes when its file came, or when it is on the web
   const ownNow = await books(), map: Record<string, string> = {}; for (const u of mine) { const f = x.files.get(u.id as string) as File, h = ownNow.find(b => b.fname === ((u.fname as string) || f.name) && b.fsize === f.size); if (h) map[u.id as string] = h.id }; Object.assign(map, conv.map)
   const mk = marksIn(parse(local[L('videos')]), m, id => x.files.get(id) instanceof Blob, map)

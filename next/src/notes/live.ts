@@ -2,8 +2,8 @@ import { sort, type Opened } from './backup'
 import { settle, type Settled } from './carry'
 import { adopt, bring, snap, unsnap, type Brought, type Stored } from './db'
 import { small } from '../lib/store'
-import { check, files, KEY, type Rec } from '../margin/core'
-import { bringIn, snapMb, tidy, unsnapMb } from '../margin/db'
+import { check, FID, files, KEY, type Rec } from '../margin/core'
+import { binIn, bringIn, snapMb, tidy, unsnapMb } from '../margin/db'
 import { ownIn, ownOf, ownUndo, type OwnIn } from '../marks/books'
 import { videosOf } from '../marks/data'
 
@@ -129,6 +129,9 @@ async function margins(x: Opened, again: (id: string) => Promise<Blob | null>): 
   let lost = 0
   for (const id of new Set(Object.values(mb).flatMap(files))) if (!await adopt(id, () => again(id))) lost++ // a mark whose file couldn't be read still comes; the file stays in the live app
   const n = await bringIn(mb)
+  // margins taken out in the live app, still in its Recently deleted: they wait in the trial's too, with their files
+  const out = (Array.isArray(x.meta.ntrash) ? x.meta.ntrash : []).filter(e => e && typeof e === 'object' && 'mg' in e)
+  if (out.length) { for (const id of new Set(JSON.stringify(out).match(/mbf[\w-]+/g) ?? [])) if (FID.test(id) && !await adopt(id, () => again(id))) lost++; await binIn(out) }
   // the reader's choices for it, while none were made here
   if (small('mb') === null) { try { const o = JSON.parse(x.local['verbo-mb'] ?? 'null'); if (o && typeof o === 'object' && !Array.isArray(o)) small('mb', JSON.stringify(tidy(o))) } catch { /* left as it is */ } }
   return { n, lost }

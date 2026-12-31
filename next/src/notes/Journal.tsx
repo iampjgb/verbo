@@ -11,7 +11,7 @@ import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
 import { bring, fresh, isDev, load, says, useLib, useNotes, when, type Brought, type Note, type Row } from './db'
 import { MarginRow } from '../margin/Pin'
-import { useAll, where } from '../margin/pins'
+import { useAll, useGone, where } from '../margin/pins'
 import type { Group } from '../margin/sum'
 import { TabsSq } from '../tabs/Square'
 
@@ -35,6 +35,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
   // the Margin Bible is read once the notes are in, and a moment later when a note is open, so words typed just before a reload are saved first
   const [late, setLate] = useState(false); useEffect(() => { if (!rows || late) return; const t = setTimeout(() => setLate(true), id ? 1500 : 0); return () => clearTimeout(t) }, [rows, id, late])
   // what was written in the Margin Bible, a card for each chapter in a version, as the live app's mbGroups
+  const lost = useGone(late).length // margins taken out of chapters wait in Recently deleted too
   const { ver: rv } = useStore('prefs'), M = useAll((seg === 'all' || seg === 'mg') && late), [mf, setMf] = useState({ v: '', b: '', c: '' })
   const mg = useMemo(() => M ? M.sum.groups(M.sum.items(M.L, b => bookName(b, rv))) : [], [M, rv])
   const list = useMemo(() => {
@@ -73,7 +74,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
           {seg !== 'mg' && rows && !!all.length && !list.length && <p className="py-4 text-muted">{dq ? `No notes with “${dq.trim()}”.` : 'Nothing here yet.'}</p>}
           {groups.map(([d, l], i) => <section key={d + i}><h2 className="mb-1.5 px-1 text-[.875rem] font-medium text-muted">{d}</h2><div className="card overflow-hidden py-1">{l.map(e => e.r ? <NoteRow key={e.r.id} r={e.r} on={e.r.id === id} open={open} /> : <MarginRow key={e.g!.id} id={e.g!.id} title={e.g!.title} vs={M!.sum.verses(e.g!.mb)} kd={M!.sum.kinds(e.g!.mb.k)} at={e.t} open={() => push(where(e.g!.id, e.g!.mb.top))} />)}</div></section>)}
           {list.length > more && <button type="button" className="btn bg-chip" onClick={() => setMore(more + 200)}>Show more ({list.length - more} left)</button>}
-          {!!gone.length && !dq && <button type="button" className="flex min-h-13 items-center gap-3 px-1 text-ink2" onClick={() => push('journal/deleted')}><Icon n="trash" /><span className="flex-1">Recently deleted</span><span className="text-[.875rem] text-muted">{gone.length}</span><Icon n="next" size={18} /></button>}
+          {!!(gone.length + lost) && !dq && <button type="button" className="flex min-h-13 items-center gap-3 px-1 text-ink2" onClick={() => push('journal/deleted')}><Icon n="trash" /><span className="flex-1">Recently deleted</span><span className="text-[.875rem] text-muted">{gone.length + lost}</span><Icon n="next" size={18} /></button>}
           </>}
         </div>
       </div>

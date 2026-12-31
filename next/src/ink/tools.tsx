@@ -6,7 +6,7 @@ import type { Kind } from './pal'
 // A color is a name (ink, primary, ref, ent, word, gold, p0 to p44); it is drawn as a CSS variable, so it follows the look of the app by itself.
 
 // a color's name as a CSS color, the same one pal.css() reads, but live
-export const cv = (c: string) => /^p\d{1,2}$/.test(c) ? `var(--pk-${c})` : `var(--pk-${c}, var(--${c}, #222))`
+export const cv = (c: string) => /^(#|var\(|rgb|hsl|color-mix)/.test(c) ? c /* already a CSS color: the Margin Bible's pens */ : /^p\d{1,2}$/.test(c) ? `var(--pk-${c})` : `var(--pk-${c}, var(--${c}, #222))`
 const safe = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '')
 
 // a line icon of the live app: paths joined by |, drawn 1.8 thick
