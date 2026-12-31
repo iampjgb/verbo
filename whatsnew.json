@@ -2,6 +2,17 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-366-pages",
+  "date": "2026-12-31",
+  "title": "The Bible turns pages",
+  "items": [
+   "The Bible no longer scrolls up and down. Swipe left or right to turn a page, in one pane, two columns, Compare and Split",
+   "Every page holds whole lines, and going back shows the same pages again",
+   "The page and the number of pages in the chapter stand at the bottom",
+   "Turning the phone or changing the text size keeps your verse on the page"
+  ]
+ },
+ {
   "v": "v3-proto-365-listen",
   "date": "2026-12-30",
   "title": "Read on while you listen",

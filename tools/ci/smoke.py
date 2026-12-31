@@ -354,7 +354,7 @@ with sync_playwright() as pw:
  # Search, then Study: the reader behind it is at the verse too. Closing a book in the Library goes back to that book, though the list moved.
  for w in (390,1363):
   c,p=init(b,width=w);p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill('John 3:16');p.get_by_role('button',name=re.compile('^Study')).first.click()
-  p.wait_for_function("()=>{const e=document.querySelector('.rscroll .verse[data-v=\"16\"]');if(!e)return false;const t=e.getBoundingClientRect().top;return t>0&&t<innerHeight*.6}");c.close()
+  p.wait_for_function("()=>{const e=document.querySelector('.rscroll .verse[data-v=\"16\"]');if(!e)return false;const t=e.getBoundingClientRect().top;return t>0&&t<innerHeight-60}");c.close()
  c,p=init(b,width=1363);p.get_by_role('button',name='Library',exact=True).last.click();p.get_by_role('button',name=re.compile('^Dictionaries')).first.click()
  x=p.locator('[data-fid] button:not([tabindex="-1"]):visible').filter(has_text='International Standard').last;x.focus();p.keyboard.press('Enter');p.get_by_role('dialog').first.wait_for();p.wait_for_timeout(500);p.keyboard.press('Escape')
  p.wait_for_function("()=>/^International Standard/.test(document.activeElement.innerText||'')");c.close()
@@ -362,7 +362,7 @@ with sync_playwright() as pw:
  # A verse opened from Search on a fresh start is on screen, also after the chapter above it is added, and stays there. A Hebrew number shows the real count.
  for q,n in (('Romans 8:28',28),('Psalm 23:4',4),('Romans 8:31',31),('John 8:32',32)):
   c,p=init(b,fresh=True);p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill(q);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click();p.locator('.rscroll .chpv.pv').first.wait_for();p.wait_for_timeout(1500)
-  y=p.evaluate("n=>[...document.querySelectorAll('.rscroll .verse[data-v=\"'+n+'\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))",n);assert y and 60<y[0]<420,(q,y);c.close()
+  y=p.evaluate("n=>[...document.querySelectorAll('.rscroll .verse[data-v=\"'+n+'\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))",n);assert y and 60<y[0]<770,(q,y);c.close()
  c,p=init(b);p.get_by_role('button',name='Search',exact=True).last.click();i=p.locator('input:visible').first
  for q,n in (('G26','Bible 106'),('H430','Bible 2,248')): i.fill(q);p.locator('.srtop .chip',has_text=n).wait_for();p.wait_for_timeout(1500);assert p.locator('.srtop .chip',has_text='Bible').inner_text()==n,(q,p.locator('.srtop .chip',has_text='Bible').inner_text())
  c.close();print('Search lands on the verse, and counts are real',flush=True)
@@ -405,9 +405,9 @@ with sync_playwright() as pw:
   touch('touchEnd');p.wait_for_timeout(70)
  here=lambda:p.evaluate("()=>{const e=document.querySelector('.cmpsc'),t=e.getBoundingClientRect().top;let k='';e.querySelectorAll('[data-chh]').forEach(h=>{if(!k||h.getBoundingClientRect().top<t+160)k=h.dataset.chh});return k}")
  for _ in range(90):
-  swipe(740,120)
-  if here().startswith('Song'):break
- assert here().startswith('Song'),here()
+  swipe(740,120) # also from the empty rest of a chapter's last page
+  if here()=='Ecclesiastes 2':break
+ assert here()=='Ecclesiastes 2',here()
  for _ in range(90):
   swipe(200,800)
   if here().startswith('Proverbs'):break
@@ -683,7 +683,7 @@ with sync_playwright() as pw:
   except Exception as e: raise AssertionError(('Study should be at',ch,v,'and is',p.evaluate("["+P2+".state.overlay,"+P2+".state.ch,"+P2+".state.studyV,"+P2+"._stPend,__vbApp.state.ch,__vbApp._vTop]"))) from e
  F.locator('.sheet.stfp[aria-label=Study]').wait_for(timeout=30000);at(23);assert p.locator('.sbs-h2 .sbs-t').inner_text()=='Study \u00B7 Daniel 5:23' and p.evaluate(P2+'.state.studyTab')=='comm' and not F.locator('.scrim').count();z=F.locator('.sheet.stfp').bounding_box();assert abs(z['y']-44)<2 and abs(z['height']-776)<2,z;p.wait_for_timeout(1300)
  p.mouse.move(300,450);[(p.mouse.wheel(0,-250),p.wait_for_timeout(50)) for _ in range(4)];p.wait_for_timeout(900);p.wait_for_function('__vbApp._vTop.v<23&&__vbApp._vTop.v===+'+P2+'.state.studyV');p.wait_for_timeout(500);v=p.evaluate(P2+'.state.studyV');assert p.evaluate(P2+'.state.studyTab')=='comm'
- [F.get_by_role('button',name='Next verse').click() for _ in range(4)];at(v+4);p.wait_for_function("v=>Math.abs(__vbApp._vTop.v-v)<=1",arg=v+4);p.evaluate("__vbApp.openPassage('Daniel',5,30)");at(30)
+ [F.get_by_role('button',name='Next verse').click() for _ in range(4)];at(v+4);p.wait_for_function("v=>{const q=document.querySelector('.rscroll [data-v=\"'+v+'\"]:not([data-i])').getBoundingClientRect();return q.top>80&&q.top<innerHeight-40}",arg=v+4);p.evaluate("__vbApp.openPassage('Daniel',5,30)");at(30)
  # the first news of an opened chapter already names the verse: the second message (a moment later) is held back here, as on a slow phone (v351)
  p.evaluate("()=>{const a=__vbApp;a.sbStP=()=>null;a.openPassage('Daniel',6,16);setTimeout(()=>{delete a.sbStP},300)}");at(16,6);p.evaluate("__vbApp.openPassage('Daniel',5,30)");at(30);p.wait_for_timeout(900)
  F.get_by_role('button',name='Note',exact=True).click();F.locator('textarea').first.fill('Beside the Bible');p.evaluate("__vbApp.openPassage('Daniel',6,16)");p.wait_for_timeout(700);assert p.evaluate("["+P2+".state.overlay,"+P2+".state.ch]")==['qnote',5];p.wait_for_timeout(1100);p.evaluate(P2+".sbFollow('Daniel',6)");p.wait_for_timeout(400);assert p.evaluate(P2+'._stPend')[:3]==['Daniel',6,16],('late news keeps the waiting verse',p.evaluate(P2+'._stPend'));F.get_by_role('button',name='Done',exact=True).first.click();at(16,6);assert p.evaluate(P2+".state.notes.map(n=>n.ref+' '+n.body)")==['Daniel 5:30 Beside the Bible']
@@ -817,11 +817,26 @@ with sync_playwright() as pw:
   p.route(re.compile('/data/bsb/0[.]json'),lambda r:held.append(r));p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill('Exodus 1:15');p.locator('.scroll').get_by_text('midwives').first.wait_for();p.wait_for_timeout(700);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click()
   Y="s=>[...document.querySelectorAll(s+' .verse[data-v=\"15\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))[0]"
   p.locator(sel+' .verse[data-v="15"]').first.wait_for();p.wait_for_timeout(900 if lay=='One pane' else 3600);a=p.evaluate(Y,sel);assert held and not p.locator(sel+' .chpv.pv [data-nv]').count()
-  [r.continue_() for r in held];p.locator(sel+' .chpv.pv [data-nv]').first.wait_for(state='attached');p.wait_for_timeout(1500);z=p.evaluate(Y,sel);assert 50<z<430 and abs(z-a)<16,(lay,a,z);c.close()
+  [r.continue_() for r in held];p.locator(sel+' .chpv.pv [data-nv]').first.wait_for(state='attached');p.wait_for_timeout(1500);z=p.evaluate(Y,sel);assert 50<z<770 and abs(z-a)<16,(lay,a,z);c.close()
  # A slow file: the verse still opens when the book takes longer than four seconds.
  c,p=init(b);held=[];p.route(re.compile('/data/bsb/43[.]json'),lambda r:held.append(r));p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill('Acts 9:35');p.wait_for_timeout(1200);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click();p.locator('.rscroll').wait_for();p.clock.set_fixed_time(FIXED_DATE.replace(second=30));p.wait_for_timeout(300)
- [r.continue_() for r in held];p.locator('.rscroll .verse[data-v="35"]').first.wait_for();p.wait_for_timeout(1200);z=p.evaluate("()=>[...document.querySelectorAll('.rscroll .verse[data-v=\"35\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))[0]");assert held and 50<z<430,z;c.close()
+ [r.continue_() for r in held];p.locator('.rscroll .verse[data-v="35"]').first.wait_for();p.wait_for_timeout(1200);z=p.evaluate("()=>[...document.querySelectorAll('.rscroll .verse[data-v=\"35\"]')].filter(e=>!e.closest('.chpv')).map(e=>Math.round(e.getBoundingClientRect().top))[0]");assert held and 50<z<770,z;c.close()
  print('An opened verse stays put while slow chapters arrive',flush=True)
+ # The Bible turns pages and doesn't scroll (v366): every line of a chapter is whole on one of its pages, the same pages come going back, a swipe up or sideways turns one, and a turned phone or a new text size keeps the verse.
+ SEE="""()=>{const sc=document.querySelector('.rscroll,.cmpsc,.sptop'),a=__vbApp,x=a.pgBox(sc),r=sc.getBoundingClientRect(),m=/inset\\(([\\d.]+)px 0px ([\\d.]+)px/.exec(sc._cp),T=r.top+ +m[1],B=r.bottom- +m[2],k=a.state.book+' '+a.state.ch,O=a.pgOf(sc,x.T+6),h0=O.Hs[O.i].getBoundingClientRect().top,nx=O.Hs[O.i+1],h1=nx?nx.getBoundingClientRect().top:1e9,L=a.pgLines(sc,h0-1,h1-1).filter(q=>q.t>=h0-2&&q.t<h1-1).sort((p,q)=>p.t-q.t);
+  return {k:O.Hs[O.i].dataset.chh,n:O.n,of:O.M.at.length,all:L.length,see:L.map((q,j)=>[j,q]).filter(([j,q])=>q.t>=T-2&&q.b<=B+2).map(([j])=>j),v:[...sc.querySelectorAll('[data-v]:not([data-i])')].filter(e=>{const q=e.getBoundingClientRect();return q.height&&q.top>=T-2&&q.bottom<=B+2}).map(e=>+e.dataset.v)}}"""
+ for st,bk in (({'layout':'single'},('John',3)),({'layout':'compare','ver2':'KJV'},('Esther',8)),({'layout':'split'},('Jude',1))):
+  c,p=init(b);p.evaluate("s=>{__vbApp.setState(s);__vbApp.goTab('read')}",st);p.wait_for_timeout(500);p.evaluate("a=>__vbApp.openPassage(...a)",list(bk));p.wait_for_function("k=>__vbApp.state.book+' '+__vbApp.state.ch===k&&document.querySelector('.rinf')._cp",arg=bk[0]+' '+str(bk[1]));p.wait_for_timeout(2500);fw=[];got=set();q=p.evaluate(SEE);k0=q['k']
+  while q['k']==k0 and len(fw)<30: fw.append(q['n']);got|=set(q['see']);al=q['all'];p.keyboard.press('ArrowRight');p.wait_for_timeout(700);q=p.evaluate(SEE)
+  assert got==set(range(al)) and fw==list(range(len(fw))) and len(fw)>1,(st,bk,'lines never whole on a page',sorted(set(range(al))-got)[:5],fw);bw=[]
+  for _ in fw: p.keyboard.press('ArrowLeft');p.wait_for_timeout(700);q=p.evaluate(SEE);bw.append((q['k'],q['n']))
+  assert bw==[(k0,n) for n in fw[::-1]],(st,'other pages going back',fw,bw);c.close()
+ c,p=init(b);p.evaluate("__vbApp.openPassage('John',3)");p.wait_for_function("document.querySelector('.rscroll')&&document.querySelector('.rscroll')._cp");p.wait_for_timeout(2500);pn=lambda:p.evaluate(SEE)['n'];assert pn()==0 and re.match('1 of [0-9]+$',p.locator('.pgn').inner_text())
+ p.mouse.move(195,400);p.mouse.wheel(0,120);p.wait_for_timeout(1200);assert pn()==1,('one turn of the wheel is one page',pn());p.keyboard.press('ArrowRight');p.wait_for_timeout(900);q=p.evaluate(SEE);v=q['v'][1]
+ p.set_viewport_size({'width':700,'height':600});p.wait_for_timeout(1300);assert v in p.evaluate(SEE)['v'],(v,p.evaluate(SEE));p.set_viewport_size({'width':390,'height':844});p.wait_for_timeout(1300);assert p.evaluate(SEE)['v']==q['v'],(q,p.evaluate(SEE))
+ for _ in range(12): p.keyboard.press('Tab')
+ assert p.evaluate("__vbApp.state.book+' '+__vbApp.state.ch")=='John 3','Tab left the chapter';c.close()
+ print('The Bible turns pages: every line whole, the same pages going back, the place kept',flush=True)
  # The Library and Offline and backup show the same dictionaries, in the same order, and none has the Bible's cover.
  c,p=init(b);p.get_by_role('button',name='Library',exact=True).last.click();p.locator('.libpin button',has_text='Dictionaries').dispatch_event('click');p.locator('[data-fid="dbt"]').wait_for()
  lib=p.locator('[data-fid] .vti').all_inner_texts();assert len(lib)==6 and 'Bible' not in p.locator('[data-fid] .vlb').all_inner_texts(),lib
@@ -1101,7 +1116,7 @@ with sync_playwright() as pw:
  p.add_init_script("localStorage.setItem('verbo-welcomed','1');");p.goto(URL,wait_until='domcontentloaded');p.locator('.hqtab').first.wait_for()
  tab=lambda n:p.locator('.navb',has_text=n).click();mk=lambda:p.locator('.verse.vmk').evaluate_all('l=>l.map(e=>e.dataset.v)')
  tab('Search');p.locator('input:visible').first.fill('Philippians 4:6-7');p.keyboard.press('Enter');p.locator('.pill.pri:visible',has_text='Read').first.click();p.locator('.verse.vmk.e[data-v="7"]').wait_for();assert mk()==['6','7'],mk()
- p.wait_for_timeout(4200);assert mk()==['6','7'],mk();p.locator('.verse[data-v="8"]').click();p.locator('.verse.vmk').first.wait_for(state='detached');p.keyboard.press('Escape')
+ p.wait_for_timeout(4200);assert mk()==['6','7'],mk();p.mouse.click(*p.evaluate("(()=>{const e=[...document.querySelectorAll('.rscroll .verse[data-v]')].find(e=>{const q=e.getBoundingClientRect();return !['6','7'].includes(e.dataset.v)&&q.top>80&&q.bottom<740}),q=e.getBoundingClientRect();return [q.left+60,q.top+14]})()"));p.locator('.verse.vmk').first.wait_for(state='detached');p.keyboard.press('Escape')
  tab('Search');p.locator('input:visible').first.fill('angels to Abraham');p.keyboard.press('Enter');p.get_by_text(re.compile('^Luke 16:22')).first.click();p.locator('.lka',has_text='Open').click();p.locator('.verse.vmk[data-v="22"]').wait_for()
  p.wait_for_function("(h=>h&&[...h].map(r=>r.toString()).join('|')==='angels to Abraham')(CSS.highlights.get('vb-vm'))")
  print('The opened verses are marked until the text is tapped',flush=True);c.close()
