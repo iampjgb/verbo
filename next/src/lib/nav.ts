@@ -16,7 +16,9 @@ const read = (): Here => ({ p: step().p ?? 0, d: step().d ?? 0, hash: location.h
 if (step().p === undefined) swap0({ ...H.state, p: 0 }, '')
 let here = read(), goal = -1, late = 0
 H.pushState = (s, t, u) => { add0({ ...s, p: (step().p ?? 0) + 1 }, t, u); here = read() }
-H.replaceState = (s, t, u) => { const { p = 0, d } = step(); swap0({ ...s, p, ...(d ? { d } : {}) }, t, u); here = read() }
+// a page saves its place in its own step (at). For a moment the address is the next page's already while the old page still stands: what the old one says then isn't about that step
+let coming = 0
+H.replaceState = (s, t, u) => { if (coming && !u && s?.at !== step().at) return; const { p = 0, d } = step(); swap0({ ...s, p, ...(d ? { d } : {}) }, t, u); here = read() }
 
 let byBack = 0
 export const shutByBack = () => Date.now() - byBack < 500 // the phone's Back closed the last drawer
@@ -33,7 +35,7 @@ const heard = () => dispatchEvent(new PopStateEvent('popstate')) // tells everyo
 const TABS = ['', '#read', '#library', '#search', '#journal'], wide = matchMedia('(min-width: 1024px)')
 export const bare = (hash: string) => /^#(note-|library\/.|memorize)/.test(hash) // pages without the row of tabs
 const menuAt = (hash: string) => /^#menu(\/|$)/.test(hash) // the menu moves its own pages
-export const slide = (a: string, b: string, kind: Kind, run: () => void) => move(menuAt(a) || menuAt(b) ? '' : kind, run, !wide.matches && bare(a) !== bare(b))
+export const slide = (a: string, b: string, kind: Kind, run: () => void) => { coming++; move(menuAt(a) || menuAt(b) ? '' : kind, () => { coming--; run() }, !wide.matches && bare(a) !== bare(b)) }
 let touch = { x: 99, at: 0 }; addEventListener('touchstart', e => { const x = e.touches[0].clientX; touch = { x: Math.min(x, innerWidth - x), at: Date.now() } }, { passive: true })
 function land(was: Here, own: boolean) {
   clearTimeout(late); goal = -1; holds.length = 0
@@ -43,8 +45,8 @@ function land(was: Here, own: boolean) {
 addEventListener('popstate', e => {
   if (!e.isTrusted) { drop(); tell(); return }
   e.stopImmediatePropagation(); clearTimeout(late)
-  if (step().p === undefined) swap0({ ...H.state, p: here.p + 1 }, '') // an address typed by hand
-  const was = here, own = !!(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition || touch.x < 30 && Date.now() - touch.at < 1500; here = read() // own: the phone already moved the page itself
+  const typed = step().p === undefined; if (typed) swap0({ ...H.state, p: here.p + 1 }, '') // an address typed by hand: shown at once
+  const was = here, own = typed || !!(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition || touch.x < 30 && Date.now() - touch.at < 1500; here = read() // own: the phone already moved the page itself
   if (was.d && here.p === was.p - 1) {
     if (holds.length > here.d) { byBack = Date.now(); holds.pop()!.shut(); return }
     late = window.setTimeout(() => land(was, own), 500); H.go(-1); return // that drawer was closed before

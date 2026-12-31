@@ -12,7 +12,6 @@ import { fresh, type Note } from './notes/db'
 import { Reader } from './read/Reader'
 import { TrialSheet } from './ui/TrialSheet'
 import { Icon, type IconName } from './ui/Icon'
-import { move } from './ui/move'
 import { startTops, toTop, topOf } from './ui/tops'
 import { toast, Toast } from './ui/toast'
 import { bookName } from './lib/bible'
@@ -68,7 +67,7 @@ export function App({ dress }: { dress: () => void }) {
     }
     if (!root) address(KEYS[i]) // also from a page inside the same tab
     if (i === tab) { show(i); return topOf(KEYS[i]) }
-    move(i === 3 ? 'rise' : i > tab ? 'r' : 'l', () => { show(i); topOf(KEYS[i]) }, !matchMedia('(min-width: 1024px)').matches && noTabs(a))
+    slide(a, i ? '#' + KEYS[i] : '', i === 3 ? 'rise' : i > tab ? 'r' : 'l', () => { show(i); topOf(KEYS[i]) })
   }
   useEffect(() => setGo(go), [go])
   // the menu, its pages and the update notice load once the first page is up

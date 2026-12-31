@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     def title(g, t): g.locator(D + ' h2', has_text=t).first.wait_for()
     def shut(g): g.keyboard.press('Escape'); g.locator(D).wait_for(state='detached')
     if part('map'): # --- the full map: moving without a new drawing, zoom, keys, a tap, times, layers, measuring, Back
-        c, g = trial(b, f'#library/map/fl{JER}', has_touch=True); g.locator(M).wait_for(); assert 'Jerusalem' in names(g); g.evaluate(REC); box = g.locator('.mp-c').bounding_box(); X, Y = box['x'] + 190, box['y'] + 230
+        c, g = trial(b, f'#library/map/fl{JER}', has_touch=True); g.locator(M).wait_for(); g.wait_for_selector('#boot', state='detached'); assert 'Jerusalem' in names(g); g.evaluate(REC); box = g.locator('.mp-c').bounding_box(); X, Y = box['x'] + 190, box['y'] + 230
         g.mouse.move(X, Y); g.mouse.down()
         for i in range(12): g.mouse.move(X - 8 * i, Y - 6 * i); g.wait_for_timeout(16)
         g.wait_for_function("document.querySelector('.mp-l').style.transform.includes('-88')", timeout=5000); n = g.evaluate('__n'); assert n == 0, n # the picture slides; a slow computer needs more than 120 ms for the next one
