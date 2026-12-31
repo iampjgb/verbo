@@ -59,6 +59,15 @@ if not os.environ.get('VERBO_TEST_MOTION'):
   except Exception: pass
   return r
  Locator.click=_calm_click
+ _back=Page.go_back
+ def _calm_back(self,*a,**k):
+  r=_back(self,*a,**k)
+  try:
+   self.wait_for_timeout(60)
+   if self.evaluate('!!document.documentElement.dataset.mv'): self.wait_for_function('!document.documentElement.dataset.mv',timeout=3000)
+  except Exception: pass
+  return r
+ Page.go_back=_calm_back
 # VERBO_TEST_ENGINE=webkit runs the same tests in Safari's engine. Each test gets a browser of its own with a real profile, because a private window there can't keep files
 WEBKIT=os.environ.get('VERBO_TEST_ENGINE')=='webkit'
 # what that engine reports when a page closes while something is still being read: it says nothing about the app
