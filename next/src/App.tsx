@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Mini } from './audio/Mini'
 import { Home } from './home/Home'
 import { back, menu as openMenu, menuShut, push, under, useMenu, usePath, usePeek, wish } from './lib/nav'
@@ -49,13 +49,11 @@ export function App({ dress }: { dress: () => void }) {
     <div className="relative flex h-full flex-col lg:flex-row-reverse" inert={shown} data-under>
       <main className="relative min-h-0 min-w-0 flex-1"><Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}>{/^memorize/.test(path) ? <Memorize path={path.slice(9)} go={go} back={() => back('')} /> : path === 'player' ? <Player go={go} back={() => back('read')} /> : path === 'margin' || path.startsWith('margin/') ? <Margin key={path} at={decodeURIComponent(path.slice(7))} back={() => back('read')} /> : tab === 3 ? <Search go={go} /> : /^library\/maps?(\/|$)/.test(path) ? <Maps path={path} go={go} back={back} /> : /^library\/own(\/|$)/.test(path) ? <Own path={path} go={go} back={back} /> : /^library\/marks$/.test(path) ? <Marks go={go} back={back} /> : tab === 2 ? <Library go={go} path={path.replace(/^library\/?/, '')} back={back} /> : tab === 4 ? <Journal open={openNote} id={id} made={made} close={closeNote} go={go} /> : tab ? <Reader jump={jump} go={go} note={noteOn} /> : <Home go={go} read={() => open(1)} write={() => { wish.devotion = true; open(4) }} about={() => setAbout(true)} />}</Suspense></main>
       <Mini />
-      <nav aria-label="Main" className={`relative z-30 flex-none ${bare ? 'hidden lg:flex' : 'flex'} bg-surface px-[6px] pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] max-lg:wm:px-[calc((100%-560px)/2)] lg:w-[92px] lg:flex-col lg:gap-[6px] lg:px-0 lg:pt-[calc(env(safe-area-inset-top)+18px)] lg:shadow-[inset_-1px_0_0_var(--line)]`}>
-        {/* one mark that glides to the open tab, as in the live app (.npill) */}
-        <i aria-hidden="true" style={{ '--ni': tab } as CSSProperties} className="pointer-events-none absolute top-[6px] left-[6px] h-[32px] w-[calc((100%-12px)/5)] translate-x-[calc(var(--ni)*100%)] transition-transform duration-320 ease-[cubic-bezier(.32,.72,0,1)] before:absolute before:left-1/2 before:-ml-[28px] before:h-[32px] before:w-[56px] before:rounded-[16px] before:bg-tint before:content-[''] motion-reduce:transition-none max-lg:wm:left-[calc((100%-560px)/2)] max-lg:wm:w-[112px] lg:top-[calc(env(safe-area-inset-top)+23px)] lg:left-0 lg:w-[92px] lg:translate-x-0 lg:translate-y-[calc(var(--ni)*72px)]" />
+      <nav aria-label="Main" className={`relative z-30 flex-none ${bare ? 'hidden lg:flex' : 'flex'} bg-surface px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,.06)] lg:w-23 lg:flex-col lg:gap-2 lg:px-0 lg:pt-4`}>
         {TABS.map(([t, ic], i) => (
           <button key={t} type="button" aria-label={dot && i === 4 ? 'Journal, today’s devotion is waiting' : t} aria-current={i === tab ? 'page' : undefined} onClick={() => open(i)}
-            className={`relative flex min-h-[60px] flex-1 flex-col items-center justify-center gap-[3px] text-[max(11px,calc(12px*min(var(--ts),1.12)))] leading-[normal] select-none lg:h-[66px] lg:min-h-0 lg:flex-none ${i === tab ? 'font-semibold text-primary' : 'font-medium text-muted'}`}>
-            <span className={`flex transition-transform duration-320 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none ${i === tab ? '-translate-y-px scale-105' : ''}`}><Icon n={ic} size={24} /></span>{dot && i === 4 && <i aria-hidden="true" className="absolute top-[7px] left-[calc(50%+9px)] h-[9px] w-[9px] rounded-full bg-primary shadow-[0_0_0_2px_var(--surface)]" />}{t}
+            className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[.75rem] lg:flex-none ${i === tab ? 'font-semibold text-primary' : 'font-medium text-muted'}`}>
+            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-240 ${i === tab ? 'bg-tint' : ''}`}><Icon n={ic} size={24} /></span>{dot && i === 4 && <i aria-hidden="true" className="absolute top-[7px] left-[calc(50%+9px)] h-[9px] w-[9px] rounded-full bg-primary shadow-[0_0_0_2px_var(--surface)]" />}{t}
           </button>
         ))}
       </nav>

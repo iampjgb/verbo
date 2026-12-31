@@ -23,11 +23,10 @@ function useCounts(l: Lang) {
   return { D, L, A, files: l === 'or' ? [FILE.or, ...LEXF] : [FILE.en] }
 }
 // a word or a book, how often, and a bar beside it
-// kw: how wide the numbers before the words are, the same for the whole list
-function Line({ r, kw, t, s, lang, n, part, open, go }: { r: number; kw?: number; t: string; s?: string; lang?: string; n: number; part: number; open?: boolean; go: () => void }) {
+function Line({ r, t, s, lang, n, part, open, go }: { r: number; t: string; s?: string; lang?: string; n: number; part: number; open?: boolean; go: () => void }) {
   return (
     <button type="button" aria-expanded={open} onClick={go} className="flex min-h-[48px] w-full items-center gap-[10px] px-[2px] pt-[7px] pb-[6px] text-[.875rem] line-t active:opacity-70">
-      <span style={{ width: kw }} className="min-w-[22px] flex-none text-[.8125rem] font-semibold text-muted">{r}</span>
+      <span className="min-w-[22px] flex-none text-[.8125rem] font-semibold text-muted">{r}</span>
       <span className="w-[36%] flex-none text-[.9375rem] leading-[1.3] font-semibold [overflow-wrap:anywhere]"><bdi lang={lang}>{t}</bdi>{s && <small className="block text-[max(11px,.78125rem)] leading-[normal] font-normal text-muted">{s}</small>}</span>
       <Bar part={part} /><span className="min-w-[44px] flex-none text-right">{N(n)}<span className="sr-only"> {n === 1 ? 'time' : 'times'}</span></span>
     </button>
@@ -38,8 +37,7 @@ function List({ back }: { back: () => void }) {
   const [s, setS] = useKept<Scope>('tw:s', 'all'), [b, setB] = useKept('tw:b', 0), [l, setL] = useKept<Lang>('tw:l', 'en'), [o, setO] = useKept<Order>('tw:o', 'most'), [q, setQ] = useKept('tw:q', ''), [small, setSmall] = useKept('tw:small', false), [full, setFull] = useKept('tw:full', false), [open, setOpen] = useState<string | null>(null)
   const dq = useDeferredValue(q), { L, A, files } = useCounts(l), all = useMemo(() => A ? ranked(A, L, s, b, small) : NONE, [A, L, s, b, small]), rows = useMemo(() => arranged(all, L, dq, o), [all, L, dq, o])
   const few = !full && rows.length > 10, top = all[0]?.n ?? 1, id = `tw:${l}:${s}:${s === 'book' ? b : ''}:${o}:${small}:${dq.trim()}`
-  const kw = useMemo(() => Math.max(22, 6 + 8 * String((few ? rows.slice(0, 10) : rows).reduce((a, y) => Math.max(a, y.r), 1)).length), [rows, few])
-  const row = useCallback((y: Ranked) => { const w = L && word(L, y.x.w); return <li key={y.x.w}><Line r={y.r} kw={kw} t={w ? w.lem : y.x.w} s={w ? `${w.tr}, ${w.gl}` : undefined} lang={w ? y.x.w[0] === 'H' ? 'he' : 'el' : undefined} n={y.n} part={y.n / top} go={() => setOpen(y.x.w)} /></li> }, [L, top, kw])
+  const row = useCallback((y: Ranked) => { const w = L && word(L, y.x.w); return <li key={y.x.w}><Line r={y.r} t={w ? w.lem : y.x.w} s={w ? `${w.tr}, ${w.gl}` : undefined} lang={w ? y.x.w[0] === 'H' ? 'he' : 'el' : undefined} n={y.n} part={y.n / top} go={() => setOpen(y.x.w)} /></li> }, [L, top])
   // under the first ten, as in the live app; above the full list, whose end is 14,000 rows away
   const sw = <div className="mx-[2px] mt-[6px] flex items-center justify-between text-[.90625rem] font-medium"><span>Show small words like {l === 'or' ? '“to” and “in”' : '“the” and “and”'}</span><button type="button" role="switch" aria-label="Show small words" aria-checked={small} onClick={() => setSmall(!small)} className={`relative h-[44px] w-[48px] flex-none before:absolute before:top-[9px] before:left-[3px] before:h-[26px] before:w-[42px] before:rounded-full before:border before:content-[''] ${small ? 'before:border-primary before:bg-primary' : 'before:border-line before:bg-chip'}`}><i className={`absolute top-[12px] h-[20px] w-[20px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.35)] ${small ? 'left-[22px]' : 'left-[6px]'}`} /></button></div>
   return (

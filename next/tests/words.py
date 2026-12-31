@@ -8,8 +8,6 @@ from playwright.sync_api import sync_playwright
 (Path(site.name) / 'next').symlink_to(R / 'next/dist', target_is_directory=True)
 NEXT = URL.replace('/v3/', '/next/trial.html'); N = int(os.environ.get('N', 300)); ONLY = sys.argv[1:]
 seed = int(os.environ.get('SEED') or random.randrange(10 ** 6)); rnd = random.Random(seed); print('seed', seed)
-# every fault is gathered, so one run shows all of them
-BAD = []
 part = lambda k: not ONLY or k in ONLY
 DATA = R / 'data'; IX = json.loads((DATA / 'conc/en-index.json').read_text()); VM = json.loads((DATA / 'conc/vmap.json').read_text()); OT = sum(sum(b) for b in VM[:39])
 BK = json.loads((R / 'next/src/gen/app.json').read_text())['books']
@@ -169,12 +167,12 @@ with sync_playwright() as pw:
                 h.wait_for_timeout(900); r = h.evaluate("""() => { const o = [], m = document.querySelector('main'), s = m.querySelector('[data-body]'); if (s.scrollWidth > s.clientWidth + 1) o.push('wider than the page ' + s.scrollWidth);
                   const tapOf = e => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after'), on = a.content !== 'none' && a.position === 'absolute'; return [Math.max(r.width, on ? parseFloat(a.width) || 0 : 0), Math.max(r.height, on ? parseFloat(a.height) || 0 : 0)] }; // what answers a finger can be larger than what is drawn; a link in a sentence is as high as its line
                   for (const e of m.querySelectorAll('button,select,input,a')) { const r = e.getBoundingClientRect(), [w, h] = tapOf(e); if (r.width && !e.matches('.inline') /* a name inside a sentence */ && getComputedStyle(e).display !== 'inline' && (h < 43.5 || w < 40)) o.push('small ' + w + 'x' + h + ' ' + e.outerHTML.slice(0, 120)); }
-                  for (const e of m.querySelectorAll('*')) if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) { const c = getComputedStyle(e); if (parseFloat(c.fontSize) < 11) o.push('tiny ' + c.fontSize + e.textContent.slice(0, 40)); if (c.textTransform === 'uppercase') o.push('caps'); } return o.slice(0, 5); }"""); BAD.append((th, w, u, tap, r)) if r else None
-                h.evaluate(AX); r = h.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.length, v.nodes.slice(0, 2).map(n => n.html.slice(0, 200) + ' ' + (n.any[0] ? n.any[0].message : ''))]))"); BAD.append((th, w, u, tap, r)) if r else None
+                  for (const e of m.querySelectorAll('*')) if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) { const c = getComputedStyle(e); if (parseFloat(c.fontSize) < 11) o.push('tiny ' + c.fontSize + e.textContent.slice(0, 40)); if (c.textTransform === 'uppercase') o.push('caps'); } return o.slice(0, 5); }"""); assert not r, (th, w, u, tap, r)
+                h.evaluate(AX); r = h.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.length, v.nodes.slice(0, 2).map(n => n.html.slice(0, 200) + ' ' + (n.any[0] ? n.any[0].message : ''))]))"); assert not r, (th, w, u, tap, r)
             for u, tap in (('#library/conc', re.compile('^Aaron ')), ('#library/used', re.compile(r'^\d+ Lord\b'))):
-                h.goto('about:blank'); h.goto(NEXT + u); h.get_by_role('button', name=tap).first.click(); h.locator('dialog[open] li').first.wait_for(); h.wait_for_timeout(700); h.evaluate(AX); r = h.evaluate("axe.run('dialog', { resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 2).map(n => n.html.slice(0, 200))]))"); BAD.append((th, w, u, r)) if r else None
+                h.goto('about:blank'); h.goto(NEXT + u); h.get_by_role('button', name=tap).first.click(); h.locator('dialog[open] li').first.wait_for(); h.wait_for_timeout(700); h.evaluate(AX); r = h.evaluate("axe.run('dialog', { resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 2).map(n => n.html.slice(0, 200))]))"); assert not r, (th, w, u, r)
             c.close()
-        assert not BAD, '\n'.join(str(x)[:900] for x in BAD); print('ok axe, touch areas and widths')
+        print('ok axe, touch areas and widths')
 
     if part('speed') and not WEBKIT: # --- on a computer slowed down 4 times: how long a tap takes, and the longest time the page stands still
         c, h = trial(b, '#library'); h.get_by_role('heading', name='Library', exact=True).wait_for(); c.new_cdp_session(h).send('Emulation.setCPUThrottlingRate', {'rate': 4})
