@@ -23,6 +23,8 @@ function post(m: Said) {
 let asked: Omit<Ask, 'n'> | null = null
 export function ask(a: Omit<Ask, 'n'>) { asked = a; post({ t: 'ask', ask: { ...a, n: ++n } }) }
 export function forget() { n++; asked = null; last = null; tell() }
+// another page asks for a while (Add a link in a note): what Search had asked is asked again after it
+export function borrow() { const was = asked; return () => { if (was) ask(was); else forget() } }
 export const mine = (notes: MyNote[], hl: Record<string, string>, m: Marks) => post({ t: 'mine', notes, hl, bm: Object.keys(m.bm), tags: m.tags, names: m.names, list: m.list })
 export const ideas = (b: number, c: number, ver: string) => post({ t: 'from', b, c, ver })
 export function retry() { if (dead && asked) ask(asked); else post({ t: 'retry' }) }

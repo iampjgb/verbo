@@ -78,16 +78,17 @@ export const IB = 'inline-flex h-[44px] w-[44px] flex-none items-center justify-
 export const Scrim = ({ close, name = 'Close' }: { close: () => void; name?: string }) => <button type="button" aria-label={name} tabIndex={-1} onClick={close} className="pointer-events-auto absolute inset-0 z-55 h-full w-full animate-[fade_.24s_ease-out] bg-black/42 ls:fixed" />
 
 // ---------- a page: its name, Back, and the square of the tabs as the last thing
-export function Page({ title, children, more, loose }: { title: string; children: ReactNode; more?: ReactNode; loose?: boolean }) {
+// shut and act: a page where something is made has a cross that keeps nothing, and its button beside the name
+export function Page({ title, children, more, loose, shut, act, body = 'gap-[16px]' }: { shut?: string; act?: ReactNode; body?: string; title: string; children: ReactNode; more?: ReactNode; loose?: boolean }) {
   const ref = useRef<HTMLDivElement>(null); useEffect(() => { ref.current?.focus({ preventScroll: true }) }, [])
   return (
     <div ref={ref} data-page tabIndex={-1} role="region" aria-label={title} className="pointer-events-auto absolute inset-0 z-40 mx-auto flex flex-col bg-bg outline-none wm:max-w-[820px] wm:shadow-[0_0_0_100vmax_var(--bg)] wl:max-w-[820px] wl:shadow-[0_0_0_100vmax_var(--bg)] ls:px-[max(env(safe-area-inset-left),calc((100vw-760px)/2))]">
       <div className="flex min-h-[52px] flex-none items-center gap-[2px] bg-bg px-[6px] py-[8px]">
-        <button type="button" aria-label="Back" onClick={() => menuBack()} className={IB}><Ic n="back" /></button>
-        <h2 className={`flex-1 font-serif text-[calc(19px*min(var(--ts),1.45))] font-semibold ${loose ? 'truncate' : 'txl:leading-[1.2]'}`}>{title}</h2>
+        <button type="button" aria-label={shut ?? 'Back'} onClick={() => menuBack()} className={IB}><Ic n={shut ? 'close' : 'back'} /></button>
+        <h2 className={`flex-1 font-serif text-[calc(19px*min(var(--ts),1.45))] font-semibold ${loose ? 'truncate' : 'txl:leading-[1.2]'}`}>{title}</h2>{act}
         <TabsSq />
       </div>
-      <div data-body className="flex flex-1 flex-col gap-[16px] overflow-y-auto px-[20px] pt-[16px] pb-[32px]">{children}</div>{more}
+      <div data-body className={`flex flex-1 flex-col ${body} overflow-y-auto px-[20px] pt-[16px] pb-[32px]`}>{children}</div>{more}
     </div>
   )
 }

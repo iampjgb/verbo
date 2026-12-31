@@ -23,10 +23,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: words, engine: chromium, run: 'SEED=685909 python3 -u next/tests/words.py' }
-          - { part: words b, engine: chromium, run: 'python3 -u next/tests/words.py' }
-          - { part: notes w1, engine: webkit, run: 'python3 -u next/tests/notes.py' }
-          - { part: notes w2, engine: webkit, run: 'python3 -u next/tests/notes.py' }
+          - { part: notelook, engine: chromium, pil: true, run: 'SOFT=1 LOOK=eink python3 -u next/tests/note_look.py' }
+          - { part: notelook wide, engine: chromium, pil: true, run: 'SOFT=1 LOOK=paper python3 -u next/tests/note_look.py' }
+          - { part: addlink, engine: chromium, run: 'python3 -u next/tests/addlink.py' }
+          - { part: voice, engine: chromium, run: 'python3 -u next/tests/voice.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
