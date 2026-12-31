@@ -1,0 +1,5 @@
+chromium|python3 -u next/tests/layout.py
+chromium|SIZE=820x1180 python3 -u next/tests/layout.py
+chromium|python3 -u next/tests/feel.py
+webkit|python3 -u next/tests/feel.py
+chromium|python3 -u next/tests/home.py
