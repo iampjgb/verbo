@@ -23,8 +23,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: addlink, engine: chromium, run: 'python3 -u next/tests/addlink.py' }
-          - { part: links2, engine: chromium, run: 'python3 -u next/tests/autolinks.py' }
+          - { part: wide people things, engine: chromium, pil: true, run: 'LOOK=paper python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event,events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
+          - { part: wide words charts, engine: chromium, pil: true, run: 'LOOK=paper python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter,charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
+          - { part: used large, engine: chromium, pil: true, run: 'LOOK=white,large,largest python3 -u next/tests/study_look.py used,usedbook,usedgreek' }
+          - { part: things own, engine: chromium, pil: true, run: 'python3 -u next/tests/things.py own' }
+          - { part: things own webkit, engine: webkit, pil: true, run: 'python3 -u next/tests/things.py own' }
+          - { part: things axe, engine: chromium, pil: true, run: 'python3 -u next/tests/things.py axe' }
+          - { part: who axe, engine: chromium, pil: true, run: 'python3 -u next/tests/who.py axe' }
+          - { part: charts look, engine: chromium, pil: true, run: 'python3 -u next/tests/charts.py look' }
+          - { part: charts look webkit, engine: webkit, pil: true, run: 'python3 -u next/tests/charts.py look' }
+          - { part: words look, engine: chromium, pil: true, run: 'python3 -u next/tests/words.py look' }
+          - { part: home, engine: chromium, pil: true, run: 'python3 -u next/tests/home.py' }
+          - { part: words used, engine: chromium, pil: true, run: 'python3 -u next/tests/words.py used' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4

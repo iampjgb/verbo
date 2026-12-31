@@ -4,14 +4,14 @@ import { BOOKS, VERSIONS, bookName, joined, textFile, type Text } from '../lib/b
 import { useData } from '../lib/data'
 import { peek, push } from '../lib/nav'
 import { useStore } from '../lib/store'
-import { allRows, load as readNotes } from '../notes/db'
+import { useAll, where } from '../margin/pins'
+import { allRows, isDev, load as readNotes, useNotes } from '../notes/db'
 import { Pic } from '../notes/Words'
 import { Safe } from '../read/safe'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { copy } from '../ui/toast'
-import { ask, forget, ideas, mem, retry, useSearch } from './client'
-import { useMine } from './mine'
+import { ask, forget, ideas, mem, mine, retry, useSearch } from './client'
 import lists from './lists.json'
 import { Bold, Chip, Count, Dot, Drop, Ic, Idea, Marked, Pick, Section, Tile, HEAD } from './parts'
 import * as hist from './recent'
@@ -38,11 +38,12 @@ function refOf(q: string, counts?: number[][]) {
 
 export default function Search({ go }: { go: Go }) {
   const [q, setQ] = useState(mem.q), [scope, setScope] = useState(mem.scope), [range, setRange] = useState(mem.range), [sort, setSort] = useState(mem.sort), [sv, setSv] = useState(mem.sv), [sug, setSug] = useState(false), [menu, setMenu] = useState<Menu>(null)
-  const { ver } = useStore('prefs'), place = useStore('place'), { A, from, dead } = useSearch(), box = useRef<HTMLInputElement>(null), page = useRef<HTMLDivElement>(null), wait = useRef(0), held = useRef(0)
+  const { ver } = useStore('prefs'), place = useStore('place'), hl = useStore('hl'), marks = useStore('marks'), { rows, failed } = useNotes(), { A, from, dead } = useSearch(), box = useRef<HTMLInputElement>(null), page = useRef<HTMLDivElement>(null), wait = useRef(0), held = useRef(0)
   const counts = useData<number[][]>('conc/vmap.json'), R = useMemo(() => refOf(q, counts), [q, counts]), has = !!q.trim()
   Object.assign(mem, { q, scope, range, sort, sv })
 
-  const failed = useMine()
+  const MB = useAll(true) // words typed in the Margin Bible are found too, under the notes
+  useEffect(() => { mine([...(rows ?? []).filter(r => !r.gone).map(({ n }) => ({ id: n.id, title: n.title, ref: n.ref && n.ref !== 'No passage' ? n.ref : '', text: `${n.title || ''} ${n.body || ''} ${n.quote || ''}`, html: n.html?.includes('data-say="') ? n.html : '', dev: isDev(n) })), ...(MB ? MB.sum.items(MB.L, b => bookName(b, ver)).filter(x => x.mb.tx).map(x => ({ id: x.id, title: x.title, ref: '', text: x.mb.tx, html: '', dev: false, mb: where(x.id, x.mb.top) })) : [])], hl, marks) }, [rows, hl, marks, MB, ver])
   useEffect(() => { ideas(place.b, place.c, ver) }, [place.b, place.c, ver])
   // typing waits for a short rest; everything else is asked at once
   const typed = useRef(q)

@@ -70,13 +70,13 @@ export function TermPage({ id, back }: { id: string; back: () => void }) {
 }
 function Found({ v, first }: { v: Term['verses'][number]; first: boolean }) {
   const [all, setAll] = useState(false), f = textFile('BSB', v.b), A = useData<Text>(f)?.[v.c], X = seeAlso(useData<Record<string, number[][]>>(xrefFile(v.b)), `${v.c}:${v.v}`)
-  const chip = 'min-h-[44px] py-[5px] active:opacity-70', in_ = 'flex min-h-[32px] items-center rounded-[16px] bg-chip px-[11px] text-[.8125rem] font-semibold text-ref'
+  const chip = 'relative min-h-[44px] py-[5px] after:absolute after:inset-y-0 after:-inset-x-[3px] after:content-[\'\'] active:opacity-70', in_ = 'flex min-h-[32px] items-center rounded-[16px] bg-chip px-[11px] text-[.8125rem] font-semibold text-ref'
   return (
     <li className={`px-[14px] pb-[12px] ${first ? 'pt-[10px]' : 'pt-[11px] line-t'}`}>
       <button type="button" className="relative min-h-[34px] text-[.90625rem] font-semibold after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-['']" onClick={() => see(v)}>{v.ref}</button>
       <p className="mb-[8px] font-serif text-[1.03125rem] leading-[1.5]">{A ? A[v.v - 1] : isBad(f) ? <button type="button" className="min-h-[44px] font-sans text-[.875rem] underline" onClick={() => retry(f)}>The verse couldn’t be loaded. Try again</button> : 'Loading…'}</p>
       {v.a.map((t, i) => <span key={i} className="mb-[6px] block w-fit rounded-[9px] bg-tint px-[9px] py-[4px] text-[.84375rem] leading-[1.35] font-semibold text-primary">{t}</span>)}
-      {X.length > 0 && <div className="flex flex-wrap items-center gap-x-[6px] text-[.8125rem] text-muted"><span>See also</span>{(all ? X : X.slice(0, 3)).map((x, i) => <button key={i} type="button" className={chip} onClick={() => see(x)}><span className={in_}>{x.t}</span></button>)}{!all && X.length > 3 && <button type="button" className={chip} aria-label={`Show ${X.length - 3} more cross-references`} onClick={() => setAll(true)}><span className={in_}>+{X.length - 3}</span></button>}</div>}
+      {X.length > 0 && <div className="flex flex-wrap items-center gap-x-[6px] text-[.8125rem] text-muted"><span>See also</span>{(all ? X : X.slice(0, 3)).map((x, i) => <button key={i} type="button" className={chip} onClick={() => see(x)}><span className={in_}>{x.t}</span></button>)}{!all && X.length > 3 && <button type="button" className={`${chip} after:-right-[8px]`} aria-label={`Show ${X.length - 3} more cross-references`} onClick={() => setAll(true)}><span className={in_}>+{X.length - 3}</span></button>}</div>}
     </li>
   )
 }
