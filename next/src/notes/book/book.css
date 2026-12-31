@@ -1,0 +1,43 @@
+/* A note as a notebook (the live app's .ned-page.nbk-on). The note runs in columns, one for each page, over the drawing of the book (.nbk).
+   The measures come from geo.ts as CSS values on the page: --lh a line, --nf the size of the words, --px/--py where the first page's
+   lines start, --cw/--cg a column and the gap to the next, --fw/--fh all the columns, --tx how far the open spread is from the first. */
+.nbk-on { --bg: #f8f3e4; --ink: #2b2a26; --ink2: #3a3932; --muted: #676355; --chip: rgba(90, 69, 39, .1); --surface: #fffdf6; --raised: #fff; --line: rgba(90, 69, 39, .24); --control: rgba(90, 69, 39, .4); background: #5b3820; color: var(--ink); overflow: clip; touch-action: pan-y }
+.nbk-on.nbk-dk { --bg: #26241f; --ink: #ebe5d6; --ink2: #d8d2c2; --muted: #a8a292; --chip: rgba(255, 255, 255, .08); --surface: #35322b; --raised: #47433a; --line: rgba(255, 255, 255, .16); --control: rgba(255, 255, 255, .3); background: #2a190e }
+.nbk { position: absolute; inset: 0; overflow: hidden; contain: strict }
+.nbk svg { position: absolute; left: 0; top: 0; display: block }
+.nbk-on .nbk-scr { position: static; overflow: visible }
+.nbk-body {
+  position: absolute; left: var(--px); top: var(--py); width: var(--fw); height: var(--fh); box-sizing: content-box; padding: 0; margin: 0;
+  columns: auto var(--cw); column-gap: var(--cg); column-fill: auto; transform: translateX(calc(-1 * var(--tx)));
+  clip-path: inset(-60px calc(var(--fw) - var(--tx) - var(--bw)) -80px calc(var(--tx) - 90px)); line-height: var(--lh); font-family: Literata, Georgia, serif; font-size: var(--nf)
+}
+.nbk-body > * { margin-top: 0; margin-bottom: 0 }
+.nbk-body .nbk-title { display: block; width: 100%; height: var(--lh); min-height: 0; margin: 0; padding: 0; font-family: Literata, Georgia, serif; font-size: calc(var(--nf) * 1.42); line-height: var(--lh) }
+.nbk-body .nbk-src { break-inside: avoid; border-radius: 12px; margin: 0 }
+.nbk-body .ned { position: static; min-height: 0; padding: 0; font-family: Literata, Georgia, serif; font-size: var(--nf); line-height: var(--lh); orphans: 1; widows: 1; outline: none }
+.nbk-body .ned :is(p, li, h1, h2, h3, blockquote, span, mark, b, i) { line-height: var(--lh) }
+.nbk-body :is(.ned, .ned section.ntpl) > :is(p, div, ul, ol, h1, h2, h3, blockquote):not(.raw):not(.ntpl-h) { margin: 0; background: none; border: 0 }
+.nbk-body :is(.ned, .ned section.ntpl) > :is(h1, h2, h3) { padding-top: 0; break-after: avoid; font-family: Inter, system-ui, sans-serif; font-size: calc(var(--nf) * .92); font-weight: 700; color: var(--ink) }
+.nbk-body :is(.ned, .ned section.ntpl) > h1 { font: 600 calc(var(--nf) * 1.25) Literata, Georgia, serif }
+.nbk-body .ned section.ntpl { margin: 0 }
+.nbk-body .ned blockquote { padding: 0 0 0 14px; border-radius: 0; background: color-mix(in srgb, var(--muted) 12%, transparent) }
+.nbk-body .ned .ntpl-h { height: var(--lh); box-sizing: border-box; padding: 0; margin: 0; border: 0 }
+.nbk-body .ned :is(ul, ol) { padding-left: 26px } .nbk-body .ned ul.chk { padding-left: 0 }
+.nbk-body .ned hr { height: var(--lh); margin: 0; border: 0; background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat }
+.nbk-body .ned .raw { margin: 0; break-inside: avoid }
+.nbk-body .ned figure:is(.natt, .ndraw):not(.nink) { margin: 0; break-inside: avoid }
+.nbk-body .ned figure.natt :is(img, video) { max-height: calc(var(--fh) * .55); width: auto; max-width: 100% }
+.nbk-body .ned figure.ndraw:not(.nink) svg { max-height: calc(var(--fh) - 4px) }
+.nbk-body .ned figure.ndraw.nink { margin: 0; background: none; break-inside: avoid }
+.nbk-body .ned figure.ndraw.nink svg { max-height: var(--fh) }
+.nbk-body .ned figure.nink[data-w="436"][data-p="33"] svg { height: calc(var(--n) * var(--lh)); width: 100%; max-height: none }
+.nbk-body .ned:not(.inking) figure.nink-s { display: block }
+.nbk-body .ned.inking figure.ndraw.nink { background: none }
+.nbk-body .ned.inking figure.nink-t::before { content: ''; position: absolute; left: -8px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--primary); opacity: .35 }
+/* the leaf that turns, over everything, while a page is turned */
+.nbk-w { position: absolute; inset: 0; z-index: 7; pointer-events: none; perspective: 2400px; overflow: hidden }
+.nbk-h { position: absolute; top: 0; bottom: 0; transform-style: preserve-3d }
+.nbk-h > .nbk-sn { position: absolute; top: 0; height: 100%; backface-visibility: hidden }
+.nbk-h > i { position: absolute; inset: 0; pointer-events: none; opacity: 0; backface-visibility: hidden }
+.nbk-bk { position: absolute; inset: 0; backface-visibility: hidden; transform: rotateY(180deg) }
+@media (prefers-reduced-motion: reduce) { .nbk-w { display: none } }

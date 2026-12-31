@@ -116,7 +116,7 @@ async function run(q: string, whole: boolean, exact: boolean, a: Ask, vers: stri
   const notes: Row[] = []
   for (const n of mine.notes) {
     if (n.mb) { if (n.low.includes(q)) notes.push({ id: 'mb:' + n.id, name: n.title, tag: '', sub: 'Margin Bible', say: n.text.trim().slice(0, 140), ic: 'n', mb: n.mb }); continue } // words typed in the Margin Bible, after the notes
-    const hw = n.says.find(x => x.toLowerCase().includes(q)); if (!hw && !n.low.includes(q)) continue; notes.push({ id: n.id, name: n.title || (n.dev ? 'Devotion' : 'Untitled note'), tag: '', sub: hw ? 'Handwriting: ' + hw.slice(0, 140) : (n.dev ? 'Devotion' : 'Note') + (n.ref ? ' · ' + n.ref : ''), ic: n.dev ? 'dv' : 'n', note: n.id }) }
+    const hw = n.says.find(x => x.toLowerCase().includes(q)); if (!hw && !n.low.includes(q)) continue; notes.push({ id: n.id, name: n.title || (n.dev ? 'Devotion' : 'Untitled note'), tag: '', sub: hw ? 'Handwriting: ' + hw.slice(0, 140) : (n.dev ? 'Devotion' : 'Note') + (n.ref ? ' · ' + n.ref : ''), ic: n.dev ? 'dv' : 'n', note: n.id, ...(hw ? { hw } : {}) }) }
   put('notes', 'Notes', notes)
   const hls: Row[] = []
   for (const r in mine.hl) {

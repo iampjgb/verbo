@@ -5,7 +5,8 @@ import { useData } from '../lib/data'
 import { peek, push } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { useAll, where } from '../margin/pins'
-import { isDev, load as readNotes, useNotes } from '../notes/db'
+import { allRows, isDev, load as readNotes, useNotes } from '../notes/db'
+import { Pic } from '../notes/Words'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { copy } from '../ui/toast'
@@ -149,6 +150,8 @@ function GoTo({ refs, ver, go }: { refs: Ref[]; ver: string; go: Go }) {
 }
 
 const OpenRow = ({ children, go }: { children: ReactNode; go: () => void }) => <button type="button" onClick={go} className="flex min-h-12 w-full flex-col items-start gap-0.5 py-2.5">{children}</button>
+// the picture of the handwriting that was found, as the live app shows it under the row (hwPic)
+const HwPic = ({ id, say }: { id: string; say: string }) => { const h = allRows().find(r => r.id === id)?.n.html; return h ? <Pic html={h} say={say} small /> : null }
 const TAG: Record<string, string> = { p: 'Person', l: 'Place', m: 'Map', e: 'Event', t: 'Topic', w: 'Word', h: '', n: 'Note', dv: 'Devotion' }
 
 const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open, to, search, menu }: { A: Answer; scope: Scope; done: boolean; slow: boolean; sort: string; isRef: boolean; open: OpenIt; to: (k: Scope) => void; search: (t: string) => void; menu: (m: Menu) => void }) {
@@ -179,7 +182,7 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
           {g.note && <p className="mb-1.5 text-[.875rem] text-muted">{g.note}</p>}
           {l.map(r => g.k === 'topics'
             ? <button key={r.id} type="button" onClick={() => open(r, 'Topic')} className="flex min-h-13 w-full items-center gap-3 py-2"><Dot k={r.ic} /><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{r.name}</span><span className="block text-[.8125rem] text-muted">{r.sub}</span></span><span className="text-muted"><Icon n="next" size={18} /></span></button>
-            : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className={`hlc-${r.ic.slice(2)} mr-2 inline-block h-3 w-3 rounded-full border border-control`} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span>{r.say && <span className="text-[.8125rem] text-muted">{r.say}</span>}</OpenRow>)}
+            : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className={`hlc-${r.ic.slice(2)} mr-2 inline-block h-3 w-3 rounded-full border border-control`} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span>{r.say && <span className="text-[.8125rem] text-muted">{r.say}</span>}{r.hw && r.note && <HwPic id={r.note} say={r.hw} />}</OpenRow>)}
           {!all && (g.plus ? <p className="mt-1 text-[.8125rem] text-muted">There are more words like these. Type more letters to narrow it.</p> : g.n > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(g.n)}. Add a word to narrow it.</p>)}
         </Section>
       )

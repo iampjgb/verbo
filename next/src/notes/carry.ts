@@ -116,6 +116,8 @@ export function settle(x: Opened, o: { place?: boolean } = {}): Settled {
   if (vids) out.left.push(some(vids, 'video'))
   if (pics) out.left.push(some(pics, 'verse of the day picture'))
   if (others > 0) out.left.push(some(others, 'other reading plan'))
+  // the notebook look, its cover, paper, tools, pages and the note open last in each notebook, while none were chosen here
+  for (const k of ['nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast']) { const v = L['verbo-' + k]; if (typeof v === 'string' && small(k) === null) small(k, v) }
   return out
 }
 
