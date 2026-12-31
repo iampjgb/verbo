@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     open_(g); open_(h); h.get_by_text('Verses, people, maps, topics, books and notes').wait_for()
 
     for q, js in ((g, LIVE), (h, MINE)): ask(q, 'paul', js)
-    L = g.evaluate("""() => { const a = __vbApp, w = Object.values(WORKS).find(w => /Pilgrim/.test(w.title || '')); if (!w) return Object.keys(WORKS); const cl = a.urLens(w);
+    L = g.evaluate("""() => { const a = __vbApp, w = (__vbApp.nedWorks().find(x => /Pilgrim/.test(x.w.title || x.it.title || '')) || {}).w; if (!w) return __vbApp.nedWorks().map(x => x.id); const cl = a.urLens(w);
       return { ppc: a._ppc || null, order: w.order, rows: w.order.map((id, k) => { const sc = w.secs[id], H = (sc.parts || []).join(''); return [k, id, (sc.title || '').slice(0, 30), cl.cum[k], cl.len[id], H.length, (sc.txt || '').length, (sc.parts || []).length] }) } }""")
     T = h.evaluate("""() => { const t = [...__shelfGot.values()].find(x => x && /Pilgrim/.test(x.title)); if (!t) return null; let at = 0;
       return t.secs.map((s, i) => { const h = s.html() ?? '', mine = h.replace(/>\\s+</g, '><').replace(/<[^>]*>/g, '').replace(/\\s+/g, ' ').length + 450 * (h.match(/<img (?!class="uico)/g) ?? []).length + 40 * (h.match(/<(?:tr|li|h\\d)[ >]/g) ?? []).length, live = h.replace(/<[^>]*>/g, '').length + 450 * (h.match(/<img (?!class="uico)/g) ?? []).length + 40 * (h.match(/<(?:tr|li|h\\d)[ >]/g) ?? []).length, was = at; at += mine; return [i, (s.t || '').slice(0, 30), was, mine, live, h.length, (h.match(/<img/g) ?? []).length, (h.match(/&[a-z#0-9]+;/g) ?? []).length] }) }""")
@@ -48,6 +48,6 @@ with sync_playwright() as pw:
     if isinstance(L, dict):
         for r in L['rows']: print('L', r)
     for r in T or []: print('T', r)
-    G = g.evaluate("""() => { const w = Object.values(WORKS).find(w => /Pilgrim/.test(w.title || '')), id = w.order[3], H = w.secs[id].parts.join(''); return H.slice(0, 1500) }""")
+    G = g.evaluate("""() => { const w = (__vbApp.nedWorks().find(x => /Pilgrim/.test(x.w.title || x.it.title || '')) || {}).w, id = w.order[3], H = w.secs[id].parts.join(''); return H.slice(0, 1500) }""")
     M = h.evaluate("""() => { const t = [...__shelfGot.values()].find(x => x && /Pilgrim/.test(x.title)); return (t.secs[3].html() ?? '').slice(0, 1500) }""")
     print('LIVE SEC3 HTML', G); print('TRIAL SEC3 HTML', M)
