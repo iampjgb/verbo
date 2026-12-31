@@ -1,3 +1,5 @@
+import { gone } from './gone'
+import { SWITCHED } from '../switch/where'
 import { useSyncExternalStore } from 'react'
 import { wipe } from '../notes/db'
 import type { Open } from '../search/types'
@@ -66,6 +68,7 @@ function load<K extends keyof Shape>(k: K): Shape[K] {
 export const get = load
 export function put<K extends keyof Shape>(k: K, v: Shape[K]) {
   cache[k] = v
+  if (gone()) return // erased in another window (lib/gone.ts)
   try { localStorage.setItem(PRE + k, JSON.stringify(v)); failed = false } catch { failed = true }
   subs.forEach(f => f())
 }
@@ -86,19 +89,27 @@ addEventListener('storage', e => {
 })
 
 export async function eraseTrial() {
-  await wipe()
+  await wipe() // notes, drafts, vnext-lib and the copies kept before a carry (vnext-keep)
   await (await import('../books/db')).wipe() // your own books: vnext-books
-  for (const k of Object.keys(localStorage)) if (k.startsWith(PRE)) localStorage.removeItem(k)
+  for (const k of Object.keys(localStorage)) if (k.startsWith(PRE) && k !== PRE + 'gone') localStorage.removeItem(k)
   if ('caches' in window) for (const k of await caches.keys()) if (k.startsWith(PRE)) await caches.delete(k)
+  // at /v3/ (the switch) this app took the live app's place, so Erase takes away the live app's things on this device too, as its own Erase did (switch/retire.ts)
+  if (SWITCHED) await (await import('../switch/retire')).eraseLive()
   const here = new URL('./', location.href).href
   if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === here) await r.unregister()
+}
+// what is still saved after an erase: nothing, when all went
+export async function leftAfterErase(): Promise<number> {
+  let n = Object.keys(localStorage).filter(k => k.startsWith(PRE) && k !== PRE + 'gone').length
+  if ('caches' in window) n += (await caches.keys()).filter(k => k.startsWith(PRE)).length
+  return n + (SWITCHED ? await (await import('../switch/retire')).leftLive() : 0)
 }
 
 // The Library: how its page is shown, and the place in each book. kind: its filter. s: section, k: paragraph of it, f: how far into the paragraph, at: when, n: the section's name
 export type Spot = { s: number; k: number; f: number; at: number; n: string; p?: number }
 type LibraryShape = { shelf: { places: Record<string, Spot>; list: boolean; title: boolean; kind?: string } }
 // one small choice of an area, kept as plain text under the trial's prefix: small('comm') reads it, small('comm', 'mh') saves it
-export function small(k: string, v?: string): string | null { try { if (v !== undefined) localStorage.setItem(PRE + k, v); return localStorage.getItem(PRE + k) } catch { return v ?? null } }
+export function small(k: string, v?: string): string | null { try { if (v !== undefined && !gone()) localStorage.setItem(PRE + k, v); return localStorage.getItem(PRE + k) } catch { return v ?? null } }
 // Memorize: the verses, in the same shape as the live app's own list, and how they are played
 type MemShape = { mem: { list: MemVerse[] }; memset: MemOpts }
 // Home: the widgets in Explore, in the live app's own shape (its verbo-widgets), and the verse of the day's background (verbo-votdbg:

@@ -1,5 +1,8 @@
-// Offline copy of the trial. Everything it saves is in caches named vnext-, and the live app's caches are never opened.
-const VERSION = '__BUILD__', SHELL = 'vnext-shell-__VERSION__', DATA = 'vnext-data-1', FILES = "__FILES__";
+// Offline copy of the trial. Everything it saves is in caches named vnext-, and the live app's caches are only read, never changed.
+// Built for /v3/ (the switch, VERBO_SWITCH=1), it takes the place of the live app's worker there: its page is index.html, and its own files are in a cache
+// named like the live app's (verbo-v3-shell-), because the first Verbo's page at the root looks for that name before it opens /v3/.
+const SWITCH = "__SWITCH__" === "on", PRE = SWITCH ? 'verbo-v3-shell-' : 'vnext-shell-';
+const VERSION = '__BUILD__', SHELL = PRE + (SWITCH ? 'next-' : '') + '__VERSION__', DATA = 'vnext-data-1', FILES = "__FILES__", ENTRY = FILES.includes('index.html') ? 'index.html' : 'trial.html';
 // what is saved by itself, so reading works without internet from the start: the same files as in the live app
 const WARM = "__WARM__", FONTS = "__FONTS__";
 const at = self.registration.scope;
@@ -10,9 +13,14 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(SHELL); await Promise.all(got.map(([f, r]) => c.put(at + f, r)));
 })()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('vnext-shell-') && k !== SHELL) await caches.delete(k);
+  // at /v3/, the live app's own worker was here before: its pages, still open, are opened again, so they come up as this app and stop saving into the old app
+  const keys = await caches.keys(), took = SWITCH && keys.some(k => /^verbo-v3-shell-v3-/.test(k));
+  for (const k of keys) if (k.startsWith(PRE) && k !== SHELL) await caches.delete(k);
   await self.clients.claim(); warm();
+  if (took) for (const c of await self.clients.matchAll({ type: 'window' })) if (c.url.startsWith(at)) c.navigate(c.url).catch(() => {});
 })()));
+// the same file, saved by the live app before (its cache verbo-v3-data-…, under the file's own address): used, so nobody downloads the Bible again
+const before = async u => { for (const k of await caches.keys()) if (k.startsWith('verbo-v3-data-')) { const r = await (await caches.open(k)).match(u); if (r && r.ok) return r; } return null; };
 self.addEventListener('message', e => {
   const m = e.data;
   if (m === 'now' || m === 'skipWaiting') self.skipWaiting();
@@ -31,7 +39,7 @@ function warm() {
     const n = list.length, miss = {}; let done = 0, last = 0;
     for (let i = 0; i < n; i += 6) {
       if (my !== run) return;
-      const r = await Promise.all(list.slice(i, i + 6).map(async ([u, c, k, group]) => { try { if (await c.match(k)) return 1; const r = await fetch(new Request(u, { priority: 'low' })); if (r.ok && my === run) { await c.put(k, r); return 1; } } catch { /* counted below */ } miss[group] = (miss[group] || 0) + 1; return 0; }));
+      const r = await Promise.all(list.slice(i, i + 6).map(async ([u, c, k, group]) => { try { if (await c.match(k)) return 1; if (c === data) { const o = await before(u); if (o && my === run) { await c.put(k, o); return 1; } } const r = await fetch(new Request(u, { priority: 'low' })); if (r.ok && my === run) { await c.put(k, r); return 1; } } catch { /* counted below */ } miss[group] = (miss[group] || 0) + 1; return 0; }));
       done += r.reduce((a, b) => a + b, 0); if (Date.now() - last > 700) { last = Date.now(); void tell({ type: 'warm', done, total: n }); }
     }
     if (my !== run) return; void tell({ type: 'warm', done, total: n, end: true, miss }); left = n - done;
@@ -50,16 +58,21 @@ self.addEventListener('fetch', e => {
   // a chapter of the Bible recording that was saved (src/audio/keep.ts). With ?n=1 it is asked for straight from the site
   if (e.request.method === 'GET' && u.hostname === 'openbible.com' && u.pathname.startsWith('/audio/') && !u.search) return e.respondWith(caches.open('vnext-audio').then(c => c.match(at + '~audio' + u.pathname)).then(r => r ? part(r, e.request.headers.get('range')) : fetch(e.request)));
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (u.href.startsWith(at)) {
-    const name = u.pathname.slice(new URL(at).pathname.length);
-    // the list of what changed comes from the network when it can be reached, so a new version can be described before it is installed
-    if (name === 'whatsnew.json') return e.respondWith(fetch(u.href, { cache: 'no-store' }).then(r => r.ok ? r : Promise.reject()).catch(() => caches.open(SHELL).then(c => c.match(at + name))));
-    if (FILES.includes(name)) e.respondWith(caches.open(SHELL).then(c => c.match(at + name)).then(r => r || fetch(e.request)));
-  } else if (/\/v3\/(data|fonts)\//.test(u.pathname)) e.respondWith((async () => {
-    const c = await caches.open(DATA), k = key(u), css = u.pathname.endsWith('.css'), had = await c.match(k);
+  // the data and fonts come first: at /v3/ they are inside this worker's own folder
+  if (/\/v3\/(data|fonts)\//.test(u.pathname)) e.respondWith((async () => {
+    const c = await caches.open(DATA), k = key(u), css = u.pathname.endsWith('.css'); let had = await c.match(k);
+    if (!had && !css) { const o = await before(u.href); if (o) { await c.put(k, o.clone()); had = o; } }
     const net = () => fetch(e.request).then(async r => { if (r.ok) await c.put(k, r.clone()); return r; });
     if (!had) return net();
     if (css) e.waitUntil(net().catch(() => {})); // data files never change under the same name; the font list may
     return had;
   })());
+  else if (u.href.startsWith(at)) {
+    const name = u.pathname.slice(new URL(at).pathname.length);
+    // the list of what changed comes from the network when it can be reached, so a new version can be described before it is installed
+    if (name === 'whatsnew.json') return e.respondWith(fetch(u.href, { cache: 'no-store' }).then(r => r.ok ? r : Promise.reject()).catch(() => caches.open(SHELL).then(c => c.match(at + name))));
+    if (FILES.includes(name)) e.respondWith(caches.open(SHELL).then(c => c.match(at + name)).then(r => r || fetch(e.request)));
+    // the app's own address, ./ or any other page in its folder, opens the app, also offline
+    else if (e.request.mode === 'navigate' || name === '') e.respondWith(caches.open(SHELL).then(c => c.match(at + ENTRY)).then(r => r || fetch(e.request)).catch(() => fetch(e.request)));
+  }
 });
