@@ -132,21 +132,26 @@ def backup(b):
     assert json.loads(L['verbo-memau']) == {'n': 3, 'r': 1.25} and 'love' in L['verbo-search'] and json.loads(L['verbo-mb'])['paper'] == 'dots', sorted(L)
     c.close(); print('backup ok', flush=True)
 
+# a question to the offline worker that gets no answer stops the test with a reason, instead of waiting for good
+T = lambda js, ms=30000: "Promise.race([" + js + ", new Promise((_, n) => setTimeout(() => n(new Error('no answer: " + js.replace("'", '"')[:60] + "')), " + str(ms) + "))])"
 def offline(b):
     # the live app with its own offline worker first, as on a phone
     k = dict(OPT); k.pop('service_workers'); c = b.new_context(**k); phase(False)
     g = page(c, None); g.add_init_script("if (!localStorage.getItem('verbo-welcomed')) localStorage.setItem('verbo-welcomed', '1')")
-    g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.evaluate('navigator.serviceWorker.ready.then(() => 1)'); g.reload(); g.wait_for_function('!!navigator.serviceWorker.controller')
+    g.goto(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.evaluate(T('navigator.serviceWorker.ready.then(() => 1)')); g.reload(); g.wait_for_function('!!navigator.serviceWorker.controller')
     g.wait_for_function("caches.keys().then(k => k.some(n => n.startsWith('verbo-v3-shell-v3-')))", timeout=60000)
+    print('offline: the live app\'s worker is ready', flush=True)
     # the new app is published; the live app finds it and the person taps Update (the live app posts skipWaiting)
-    phase(True); g.evaluate("navigator.serviceWorker.getRegistration().then(r => r.update())")
+    phase(True); g.evaluate(T("navigator.serviceWorker.getRegistration().then(r => r.update()).then(() => 1)"))
     g.wait_for_function("navigator.serviceWorker.getRegistration().then(r => !!r.waiting)", timeout=60000)
-    with g.expect_navigation(timeout=60000): g.evaluate("navigator.serviceWorker.getRegistration().then(r => r.waiting.postMessage('skipWaiting'))")
+    with g.expect_navigation(timeout=60000): g.evaluate(T("navigator.serviceWorker.getRegistration().then(r => r.waiting.postMessage('skipWaiting'))"))
+    print('offline: took over', flush=True)
     home(g); assert g.title() == 'Verbo', 'the old page opened again as the new app'
     keys = g.evaluate('caches.keys()'); assert any(x.startswith('verbo-v3-shell-next-') for x in keys) and not any(x.startswith('verbo-v3-shell-v3-') for x in keys), keys
     # the first Verbo's page at the root looks for this before it sends people to /v3/
     assert g.evaluate("async () => { for (const k of await caches.keys()) if (k.startsWith('verbo-v3-shell-') && await (await caches.open(k)).match(new URL('index.html', location.href).href)) return true; return false }")
     g.wait_for_function("localStorage.getItem('vnext-offready') === '1'", timeout=240000)
+    print('offline: saved for offline', flush=True)
     OFF[0] = True
     for at in ['', 'index.html']:
         g.goto(URL + at); home(g)
