@@ -127,7 +127,7 @@ function Person() {
     </Feature>
   )
 }
-const Ini = ({ children, wordy, lang }: { children: ReactNode; wordy?: boolean; lang?: string }) => <span lang={lang} className={`absolute top-1/2 left-1/2 box-border flex h-[58px] min-w-[58px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[29px] bg-[#fffdf8] font-serif font-bold text-[#2b2a33] shadow-[0_4px_12px_rgba(0,0,0,.2)] ${wordy ? 'px-[6px] text-[1.0625rem]' : 'text-[calc(28px*var(--tb))]'}`}>{children}</span>
+const Ini = ({ children, wordy, lang }: { children: ReactNode; wordy?: boolean; lang?: string }) => <span lang={lang} className={`absolute top-1/2 left-1/2 box-border flex h-[58px] min-w-[58px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[29px] bg-paper font-serif font-bold text-paper-ink shadow-[0_4px_12px_rgba(0,0,0,.2)] ${wordy ? 'px-[6px] text-[1.0625rem]' : 'text-[calc(28px*var(--tb))]'}`}>{children}</span>
 function Word() {
   const w = wordOfDay()
   return <Feature id="word" kind="Word of the day" title={`${w.say} · ${w.means}`} text={w.text} meta={w.lang} aria={`Word of the day, ${w.say} · ${w.means}, Word study`} open={() => peek({ kind: 'word', id: w.id })} art="linear-gradient(160deg,#6d4f8f,#e3c9d6)" hills={['#a9788f', '#5d3550']}
