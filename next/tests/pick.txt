@@ -1,0 +1,1 @@
+webkit|python3 -u next/tests/diag_fit.py
