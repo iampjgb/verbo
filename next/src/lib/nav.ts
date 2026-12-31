@@ -35,7 +35,7 @@ export const wish = { devotion: false }
 
 // The one small drawer of the app. Lists open it first, never a page. What it shows can open another one on top; back() of the drawer returns
 export type At =
-  | { kind: 'study'; b: number; c: number; v?: number }          // Study of a verse, or of a chapter
+  | { kind: 'study'; b: number; c: number; v?: number; tab?: string }          // Study of a verse, or of a chapter
   | { kind: 'verse'; b: number; c: number; v: number; z?: number } // a verse with the ones around it
   | { kind: 'person' | 'place' | 'event'; id: string }            // fp12, fl40, fe7 as in the live app
   | { kind: 'word'; id: string }                                  // a Strong's number: G0026, H7225

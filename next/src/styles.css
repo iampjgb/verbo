@@ -8,6 +8,8 @@
   --color-bar: var(--bar); --color-on-bar: var(--on-bar); --color-white: #fff; --color-transparent: transparent; --color-current: currentColor;
   /* fixed colours of pictures, the same in every look: the verse card's sea, the word's paper, the player's rose, the map's ink, the ink on a highlight dot */
   --color-sea: #1d5a74; --color-paper: #fffdf8; --color-paper-ink: #2b2a33; --color-rose-ink: #7a1d38; --color-map-ink: #2E2618; --color-dot-ink: #222;
+  /* the red of Remove on the dark menu of a verse, the same in every look */
+  --color-remove: #FF8FA0;
   /* black for dimming and scrims (used with an opacity, as bg-black/32), the grey of a hint in a box, the red behind a note swiped away */
   /* the app lock's screen, in the live app's own fixed colours for each look (below), and the grey edge of its box */
   --color-lock-bg: var(--lock-bg); --color-lock-ink: var(--lock-ink); --color-lock-acc: var(--lock-acc); --color-lock-on: var(--lock-on); --color-lock-edge: #888;
