@@ -14,7 +14,7 @@ export function Fab({ items, label = 'New' }: { items: Make[]; label?: string })
   const btn = useRef<HTMLButtonElement>(null), [at, setAt] = useState<{ x: number; y: number; key: boolean } | null>(null)
   const open = (key: boolean) => { const r = btn.current!.getBoundingClientRect(); hap(); setAt({ x: r.right - r.width / 2, y: r.top + r.height / 2, key }) }
   return <>
-    <button ref={btn} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={!!at} onClick={e => open(!e.detail)} className={`absolute right-[16px] bottom-[16px] z-10 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-primary text-on-primary shadow-[0_6px_18px_rgba(0,0,0,.24)] active:opacity-70 lg:right-[28px] lg:bottom-[28px] ${at ? 'invisible' : ''}`}><Plus size={20} /></button>
+    <button ref={btn} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={!!at} onClick={e => open(!e.detail)} className={`absolute right-[16px] bottom-[14px] z-10 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-primary text-on-primary shadow-[0_6px_18px_rgba(0,0,0,.24)] active:opacity-70 lg:right-[28px] lg:bottom-[28px] ${at ? 'invisible' : ''}`}><Plus size={20} /></button>
     {at && <Circle at={at} items={items} label={label} end={back => { setAt(null); if (back && at.key) requestAnimationFrame(() => btn.current?.focus({ preventScroll: true })) }} />}
   </>
 }
