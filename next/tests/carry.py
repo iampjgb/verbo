@@ -153,7 +153,7 @@ with sync_playwright() as pw:
     m = trial(c, '#library/marks'); m.get_by_role('heading', name='Your marks').wait_for()
     for t in ('Bookmarks', 'Tags', 'In books', 'Videos'): m.get_by_role('region', name=t).wait_for()
     m.get_by_role('region', name='Bookmarks').get_by_role('button', name='John 1:2', exact=True).click(); m.locator('dialog, [role=dialog]').first.wait_for(); m.keyboard.press('Escape'); m.wait_for_timeout(500)
-    m.get_by_role('group', name='Show').get_by_role('button', name='hope', exact=True).click(); assert m.get_by_role('region', name='hope').get_by_role('button', name=re.compile('^John 1:1')).count() == 1
+    m.get_by_role('group', name='Show').get_by_role('button', name='hope', exact=True).click(); m.wait_for_timeout(500); assert m.get_by_role('region', name='hope').get_by_role('button', name=re.compile('^John 1:1')).count() == 1
     m.get_by_role('group', name='Show').get_by_role('button', name='Videos', exact=True).click(); m.get_by_role('button', name=re.compile('^A talk')).click(); m.get_by_role('link', name='Open on YouTube', exact=True).wait_for(); m.keyboard.press('Escape'); m.wait_for_timeout(500)
     m.get_by_role('button', name=re.compile('^Clip')).click(); m.wait_for_selector('dialog video'); m.keyboard.press('Escape'); m.wait_for_timeout(500)
     m.get_by_role('group', name='Show').get_by_role('button', name='Everything', exact=True).click(); m.get_by_role('button', name='Remove bookmark, John 1:2', exact=True).click(); assert m.evaluate(LS, 'vnext-marks')['bm'] == {}
