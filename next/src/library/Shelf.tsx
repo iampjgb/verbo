@@ -22,7 +22,7 @@ import { Tiles, isTile, tilesFor } from './Tiles'
 import { TabsSq } from '../tabs/Square'
 
 type Lib = { id: string; title: string; type: string; sub: string; desc: string; cv?: string; kw?: string; init?: string; own?: Book }
-const PAGE: Record<string, string> = { eph: 'library/rs/eph', deut: 'library/rs/deut', strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm' }
+const PAGE: Record<string, string> = { eph: 'library/rs/eph', deut: 'library/rs/deut', dbt: 'library/topics', strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm' }
 const COMM = new Set(gen.comms.map(c => c.id)), BIBLE = new Set(VERSIONS.map(v => v[0].toLowerCase()))
 const ALL: Lib[] = [...(gen.lib as Lib[]).filter(l => BIBLE.has(l.id) || COMM.has(l.id) || PAGE[l.id]), ...PRE.map(p => ({ id: p.id, title: p.title, type: 'Classics', init: p.title.slice(0, 2), sub: p.author, desc: p.desc, kw: p.author }))]
 type Tool = [name: string, about: string, icon: string, path: string, words: string]
