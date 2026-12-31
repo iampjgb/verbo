@@ -1,0 +1,6 @@
+chromium|ONLY=pictures python3 -u next/tests/home.py; true
+chromium|ONLY=pictures python3 -u next/tests/sheets.py; true
+chromium|ONLY=pictures python3 -u next/tests/versebar.py; true
+chromium|python3 -u next/tests/shots.py /tmp/out; true
+chromium|python3 -u next/tests/books.py
+webkit|python3 -u next/tests/books.py
