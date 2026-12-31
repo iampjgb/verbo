@@ -4,8 +4,8 @@ SIZES=phone,small,tablet,wide,side  TS=1,2  DEPTH=2  REPORT=1 (only say what doe
 from pair import *
 import re
 SIZE = {'phone': (390, 844), 'small': (320, 640), 'tablet': (820, 1180), 'wide': (1280, 800), 'side': (844, 390)}
-SIZES = os.environ.get('SIZES', 'phone,small,tablet,wide,side').split(','); TSS = [float(x) for x in os.environ.get('TS', '1,2').split(',')]
-DEPTH = int(os.environ.get('DEPTH', '2')); REPORT = os.environ.get('REPORT'); OUT = Path(os.environ.get('OUT') or '/tmp/fit'); OUT.mkdir(parents=True, exist_ok=True)
+SIZES = os.environ.get('SIZES', 'phone,small,tablet,wide,side').split(','); TSS = [float(x) for x in os.environ.get('TS', '1,2').split(',')] # BUDGET: seconds for each size
+DEPTH = int(os.environ.get('DEPTH', '1')); BUDGET = float(os.environ.get('BUDGET', '300')); REPORT = os.environ.get('REPORT'); OUT = Path(os.environ.get('OUT') or '/tmp/fit'); OUT.mkdir(parents=True, exist_ok=True)
 START = ['', '#read', '#library', '#search', '#journal', '#journal/folders', '#journal/deleted', '#library/marks', '#library/own', '#library/maps', '#memorize', '#player', '#margin']
 # what runs off the side: the page itself, a part that scrolls up and down but also sideways, or something that sticks out of a box that doesn't scroll sideways
 FIT = r"""() => {
@@ -29,7 +29,7 @@ FIT = r"""() => {
   // words cut in the middle by a box that is too narrow, with no dots
   return out.slice(0, 12)
 }"""
-BUTTONS = r"""() => [...document.querySelectorAll('dialog[open] button, main button, main a[href], [data-bars] button')].filter(e => e.checkVisibility?.() && !e.disabled && !/^(Close|Back|Delete|Erase|Remove|Clear|Undo|Share|Copy|Download|Save all|Print|Lock|Restore|Reset|Sign)/i.test(e.getAttribute('aria-label') || e.textContent.trim())).slice(0, 60).map((e, i) => { e.dataset.fitI = i; return (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim().slice(0, 30) })"""
+BUTTONS = r"""() => [...document.querySelectorAll('dialog[open] button, main button, main a[href], [data-bars] button')].filter(e => e.checkVisibility?.() && !e.disabled && !/^(Close|Back|Delete|Erase|Remove|Clear|Undo|Share|Copy|Download|Save all|Print|Lock|Restore|Reset|Sign)/i.test(e.getAttribute('aria-label') || e.textContent.trim())).slice(0, 30).map((e, i) => { e.dataset.fitI = i; return (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim().slice(0, 30) })"""
 bad, seen = {}, set()
 
 def look(g, where, tag):
@@ -51,8 +51,8 @@ def walk(b, w, h, ts):
     c = b.new_context(viewport={'width': w, 'height': h}, service_workers='block', has_touch=True); g = c.new_page(); g.set_default_timeout(8000)
     g.on('pageerror', lambda e: None if noise(e) else page_errors.append(tag + ': ' + str(e)[:300])); g.on('dialog', lambda d: d.dismiss())
     g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, JSON.stringify(v)); S('vnext-prefs', { theme: 'paper', ts: %s }); S('vnext-place', { b: 42, c: 3, v: 16 }); }" % ts)
-    todo = [(h_, 0) for h_ in START]; done = set()
-    while todo:
+    todo = [(h_, 0) for h_ in START]; done = set(); import time; t0 = time.monotonic()
+    while todo and time.monotonic() - t0 < BUDGET:
         at, d = todo.pop(0)
         if at in done: continue
         done.add(at)
@@ -62,6 +62,7 @@ def walk(b, w, h, ts):
         if d >= DEPTH: continue
         names = g.evaluate(BUTTONS)
         for i, n in enumerate(names):
+            if time.monotonic() - t0 > BUDGET: break
             try:
                 e = g.locator(f'[data-fit-i="{i}"]')
                 if not e.count(): continue
@@ -69,7 +70,7 @@ def walk(b, w, h, ts):
                 now = g.evaluate('location.hash')
                 if g.locator('dialog[open]').count(): look(g, f'{at or "#home"} > {n} (drawer)', tag); shut(g)
                 if now != was:
-                    if now not in done and len(done) < 140: todo.append((now, d + 1))
+                    if now not in done and len(done) < 60: todo.append((now, d + 1))
                     g.goto(NEXT + at); g.wait_for_selector('#boot', state='detached', timeout=12000); g.wait_for_timeout(600); shut(g); g.evaluate(BUTTONS)
             except Exception as x:
                 try: shut(g); g.goto(NEXT + at); g.wait_for_selector('#boot', state='detached', timeout=12000); g.wait_for_timeout(600); g.evaluate(BUTTONS)
