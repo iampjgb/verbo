@@ -1,0 +1,6 @@
+data
+fonts
+icons
+licences.txt
+manifest.webmanifest
+manifest-tablet.webmanifest

@@ -1,3 +1,4 @@
+import { gone } from '../lib/gone'
 import { useSyncExternalStore } from 'react'
 
 // A person's own books, in a database of their own. A book, its text, its pictures and the file it came from are saved in one step: all of it, or nothing.
@@ -14,6 +15,7 @@ export type Whole = { book: Book; text: Text; pics: Pic[]; file: Blob }
 
 let opening: Promise<IDBDatabase> | null = null
 function db() {
+  if (gone()) return Promise.reject(new Error('Verbo was erased in another window')) // lib/gone.ts
   return opening ??= new Promise((ok, no) => {
     const r = indexedDB.open(DB, 1)
     r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('books', { keyPath: 'id' }); d.createObjectStore('text', { keyPath: 'id' }); d.createObjectStore('pics'); d.createObjectStore('files') }

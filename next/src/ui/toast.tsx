@@ -1,3 +1,4 @@
+import { SWITCHED } from '../switch/where'
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { hapFor } from './hap'
@@ -7,7 +8,7 @@ const subs = new Set<() => void>()
 const tell = () => subs.forEach(f => f())
 const ms = (m: string) => Math.max(2400, Math.min(8000, 1000 + m.length * 65))
 export function toast(m: string, a?: Act) { hapFor(m); msg = m; act = a; n++; tell() }
-export const soon = (what: string) => toast(`${what} isn’t part of this trial yet.`)
+export const soon = (what: string) => toast(`${what} isn’t ${SWITCHED ? 'in this version of Verbo' : 'part of this trial'} yet.`)
 export async function copy(t: string, done = 'Copied') {
   try { await navigator.clipboard.writeText(t); toast(done) } catch { toast('Couldn’t copy. Select the text and copy it yourself.') }
 }

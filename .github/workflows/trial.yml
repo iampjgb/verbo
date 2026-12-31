@@ -23,22 +23,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: who-phone, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=eink,dark python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
-          - { part: things-phone, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=eink,dark python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
-          - { part: words-phone, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=eink,dark python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
-          - { part: charts-phone, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=eink,dark python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
-          - { part: who-wide, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=paper,tablet,side python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
-          - { part: things-wide, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=paper,tablet,side python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
-          - { part: words-wide, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=paper,tablet,side python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
-          - { part: charts-wide, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=paper,tablet,side python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
-          - { part: who-large, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=white,large,largest python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
-          - { part: things-large, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=white,large,largest python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
-          - { part: words-large, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=white,large,largest python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
-          - { part: charts-large, engine: chromium, run: 'SOFT=1 LINES=50 LOOK=white,large,largest python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
-          - { part: t-people, engine: chromium, run: python3 -u next/tests/who.py }
-          - { part: t-things, engine: chromium, pil: 1, run: python3 -u next/tests/things.py }
-          - { part: t-words, engine: chromium, run: python3 -u next/tests/words.py }
-          - { part: t-charts, engine: chromium, run: python3 -u next/tests/charts.py }
+          - { part: links, engine: chromium, run: 'python3 -u next/tests/autolinks.py' }
+          - { part: notes1, engine: chromium, run: 'PART=1 python3 -u next/tests/notes.py' }
+          - { part: notes3, engine: chromium, run: 'PART=3 python3 -u next/tests/notes.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4

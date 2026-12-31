@@ -6,6 +6,8 @@ import { DOMSerializer, Fragment, Slice, type Node as PM } from 'prosemirror-mod
 import { EditorState, Selection, TextSelection, type Command, type Transaction } from 'prosemirror-state'
 import { canSplit, findWrapping, insertPoint } from 'prosemirror-transform'
 import { EditorView, type NodeView } from 'prosemirror-view'
+import type { Ents } from '../study/data'
+import { auto, runAt, type Run, type Said } from './auto'
 import { file } from './db'
 import { read, schema, write } from './html'
 import { link, links, LINK } from './links'
@@ -119,6 +121,7 @@ export const insertFigure = (h: string): Command => (s, go) => { // under the li
 }
 
 // A locked part: shown as it is, with its photo or recording from this device. A photo, file or drawing can be taken out
+type Links = { E: () => Ents | null; said: () => Said; cards: () => void; link: (r: Run, held: boolean) => void }
 type Act = { gone: (what: string, back: () => void) => void; tap: (e: HTMLElement) => void }
 class Raw implements NodeView {
   dom: HTMLElement; urls: string[] = []; done = false
@@ -157,15 +160,24 @@ let copied: Slice | null = null, stamp = '', whole = false
 const out = DOMSerializer.fromSchema(schema)
 const clip = { serializeFragment: (f: Fragment, o?: object) => { const d = out.serializeFragment(f, o) as DocumentFragment; if (d.firstChild?.nodeType === 1) (d.firstChild as Element).setAttribute('data-vn', stamp); return d } } as unknown as DOMSerializer
 
-export function start(host: HTMLElement, from: string, label: string, on: Act & { change: () => void; state: (n: Now, m: string | null) => void }) {
+export function start(host: HTMLElement, from: string, label: string, on: Act & Links & { change: () => void; state: (n: Now, m: string | null) => void }) {
   const flip = (v: EditorView, li: Element) => { const p = v.posAtDOM(li, 0), $p = v.state.doc.resolve(p); for (let d = $p.depth; d > 0; d--) if ($p.node(d).type === N.item) { const n = $p.node(d); v.dispatch(v.state.tr.setNodeMarkup($p.before(d), null, { a: { ...n.attrs.a, 'data-done': n.attrs.a['data-done'] === '1' ? '0' : '1' } })); return } }
   const tick: Command = (s, go) => { const { $from } = s.selection; for (let d = $from.depth; d > 1; d--) if ($from.node(d).type === N.item && kindOf($from.node(d - 1)) === 'chk') { const n = $from.node(d); go?.(s.tr.setNodeMarkup($from.before(d), null, { a: { ...n.attrs.a, 'data-done': n.attrs.a['data-done'] === '1' ? '0' : '1' } })); return true } return false }
   const starts = (rx: RegExp, c: Command) => new InputRule(rx, (s, _m, a, b) => { let out: Transaction | null = null; const cut = s.tr.delete(a, b), t = s.apply(cut); c(t, x => { x.steps.forEach(z => cut.step(z)); out = cut.setSelection(Selection.near(cut.doc.resolve(x.selection.from))) }); return out })
   const plain = (s: EditorState) => s.selection.$from.parent.type === N.para
   let view: EditorView | null = null as EditorView | null
+  const names = auto({ E: on.E, said: on.said, busy: () => view?.composing ?? false, cards: on.cards })
+  // a touch or a click on a link, or a hair above or below it: the menu, before the cursor can move
+  const linkAt = (v: EditorView, x: number, y: number, plain = false): Run | null => {
+    let best: Element | null = null, d = 99
+    v.dom.querySelectorAll('span.ref,span.ent,span.amb,span.word,span.topic' + (plain ? ',span.nolk' : '')).forEach(e => { if (e.closest('.raw,.nc-card')) return; for (const r of e.getClientRects()) { const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom); if (dx <= 2 && dy <= 6 && dx + dy < d) { d = dx + dy; best = e } } })
+    return best ? runAt(v.state.doc, v.posAtDOM(best, 0)) : null
+  }
+  let down: { x: number; y: number; t: number } | null = null, hold = 0, held = 0
+  const drop = () => { clearTimeout(hold); hold = 0 }
   const v = view = new EditorView(host, {
     state: EditorState.create({ doc: read(from), plugins: [
-      history(), links(() => view?.composing ?? false),
+      history(), links(() => view?.composing ?? false), names.plugin,
       inputRules({ rules: [starts(/^[-*] $/, (s, g) => plain(s) && list('ul')(s, g)), starts(/^1[.)] $/, (s, g) => plain(s) && list('ol')(s, g)), starts(/^\[ ?\] $/, (s, g) => plain(s) && list('chk')(s, g))] }),
       keymap({ 'Mod-z': undo, 'Shift-Mod-z': redo, 'Mod-y': redo, 'Mod-b': mark('b'), 'Mod-i': mark('i'), 'Mod-u': mark('u'), 'Mod-Enter': tick, 'Shift-Enter': soft, Enter: chainCommands(enter, splitPlain), Backspace: back }),
       keymap(baseKeymap),
@@ -176,10 +188,17 @@ export function start(host: HTMLElement, from: string, label: string, on: Act & 
 clipboardSerializer: clip,
     handlePaste: v => { const mine = whole && copied; whole = false; if (!mine) return false; v.dispatch(v.state.tr.replaceSelection(mine).scrollIntoView().setMeta('paste', true).setMeta(LINK, 'made')); return true },
     handleDOMEvents: {
-      mousedown: (v, e) => { const li = (e.target as Element).closest?.('ul.chk > li'); if (li && e.clientX - li.getBoundingClientRect().left < 32) { e.preventDefault(); flip(v, li); return true } return false },
-      blur: v => { flush(v) },
+      mousedown: (v, e) => { const li = (e.target as Element).closest?.('ul.chk > li'); if (li && e.clientX - li.getBoundingClientRect().left < 32) { e.preventDefault(); flip(v, li); return true } if (e.button === 0 && linkAt(v, e.clientX, e.clientY)) { e.preventDefault(); return true } return false },
+      // a finger: the menu opens when it goes up, and the keyboard stays as it was. Held for half a second: the other menu
+      touchstart: (_v, e) => { const p = e.touches[0]; down = e.touches.length === 1 ? { x: p.clientX, y: p.clientY, t: Date.now() } : null; return false },
+      touchmove: (_v, e) => { const p = e.touches[0]; if (down && Math.hypot(p.clientX - down.x, p.clientY - down.y) > 10) down = null; return false },
+      touchend: (v, e) => { const s = down; down = null; if (!s || !e.cancelable || (e.target as Element).closest?.('.nc-card,.raw')) return false; if (Date.now() - held < 900) { e.preventDefault(); return true } const r = Date.now() - s.t < 500 ? linkAt(v, s.x, s.y) : null; if (!r) return false; e.preventDefault(); on.link(r, false); return true },
+      pointerdown: (v, e) => { drop(); if (!e.isPrimary || e.button > 0 || (e.target as Element).closest?.('.nc-card,.raw')) return false; const r = linkAt(v, e.clientX, e.clientY, true); if (!r) return false; const x = e.clientX, y = e.clientY, move = (q: PointerEvent) => { if (Math.hypot(q.clientX - x, q.clientY - y) > 10) end() }, end = () => { drop(); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end) }; addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); hold = window.setTimeout(() => { end(); held = Date.now(); if (!v.hasFocus()) getSelection()?.removeAllRanges(); navigator.vibrate?.(10); const now = linkAt(v, x, y, true); if (now) on.link(now, true) }, 500); return false },
+      click: (v, e) => { if ((e.target as Element).closest?.('.nc-card,.raw') || e.detail === 0) return false; const r = linkAt(v, e.clientX, e.clientY); if (!r) return false; e.preventDefault(); if (Date.now() - held > 900) on.link(r, false); return true },
+      contextmenu: (v, e) => { const r = linkAt(v, e.clientX, e.clientY, true); if (!r) return false; e.preventDefault(); if (Date.now() - held > 900) { drop(); held = Date.now(); on.link(r, true) } return true },
+      blur: v => { flush(v); setTimeout(() => { if (!v.hasFocus()) names.link(v, true) }, 0) },
     },
-    handleClick: (_v, _p, e) => { const t = (e.target as Element).closest?.<HTMLElement>('span.ref,span.ent,span.amb,span.word,span.topic,span.blink,span.ndt'); if (t) { on.tap(t); return true } return false },
+    handleClick: (_v, _p, e) => { const t = (e.target as Element).closest?.<HTMLElement>('span.blink,span.ndt'); if (t) { on.tap(t); return true } return false },
     // pasted text keeps its words, lists and simple formatting, and nothing of the page it came from
     transformPastedHTML: h => { whole = !!stamp && h.includes(`data-vn="${stamp}"`); const b = doc(clean(h)); b.querySelectorAll('svg,img,figure,video,audio,table').forEach(x => x.replaceWith(...x.tagName === 'TABLE' ? [x.textContent ?? ''] : [])); b.querySelectorAll('*').forEach(x => { for (const a of [...x.attributes]) if (!/^data-pm/.test(a.name)) x.removeAttribute(a.name) }); b.querySelectorAll('span,font').forEach(x => { if (!x.attributes.length) x.replaceWith(...x.childNodes) }); return b.innerHTML },
     clipboardParser: { parseSlice: (d: Node) => Slice.maxOpen(read((d as HTMLElement).innerHTML ?? '').content) } as never,
@@ -191,7 +210,8 @@ clipboardSerializer: clip,
   const html = () => { const h = write(v.state.doc); return h === '<p><br></p>' ? '' : h }
   return { view: v, html, run: (c: Command) => { c(v.state, v.dispatch, v); v.focus() }, undo, redo, end: () => v.destroy(), flush: () => flush(v),
     // other contents, such as another template, as one step that Undo takes back. m: the name of the template
-    put(h: string, m: string) { const d = read(h), tr = v.state.tr.replaceWith(0, v.state.doc.content.size, d.content).setDocAttribute('m', m); v.dispatch(tr.setSelection(Selection.atStart(tr.doc)).setMeta(LINK, 'off')) },
+    links: (all = true) => names.link(v, all),
+    put(h: string, m: string) { const d = read(h), tr = v.state.tr.replaceWith(0, v.state.doc.content.size, d.content).setDocAttribute('m', m); v.dispatch(tr.setSelection(Selection.atStart(tr.doc)).setMeta(LINK, 'off')); names.link(v, true) },
     // a drawing drawn again (h) or taken out (null), found by its file; one step that Undo takes back
     swap(key: string | Element, h: string | null) { let at = -1, size = 0; v.state.doc.descendants((n, p) => { if (at < 0 && n.type === N.raw && (typeof key === 'string' ? n.attrs.h.includes(`data-file="${key}"`) : !!(v.nodeDOM(p) as Element | null)?.contains(key))) { at = p; size = n.nodeSize } return at < 0 }); if (at < 0) return false; const tr = h === null ? v.state.tr.delete(at, at + size) : v.state.tr.replaceWith(at, at + size, N.raw.create({ h })); if (!tr.doc.childCount) tr.insert(0, N.para.create()); v.dispatch(tr); return true },
     // the locked parts (photos, drawings, handwriting) and where they are; one changed in its place, as one step that Undo takes back (Words for handwriting)
