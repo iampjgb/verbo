@@ -46,7 +46,7 @@ def note():
         if X.random() < .06: out.append(X.choice(['<h2>Kept heading</h2>', '<ul><li>kept</li><li>list</li></ul>', '<ol start="3"><li>three</li></ol>', '<hr>', '<blockquote>kept</blockquote>', '<figure class="natt" data-file="nf1" data-kind="img"><img alt="Photo"></figure>', '<p style="text-align: center">middle</p>', '<p>Date: <span class="ndt nolk" contenteditable="false">1 December 2026</span></p>', '<ul class="chk"><li data-done="1">done</li></ul>', '<p class="sm">small</p>']))
     h = ''.join(out)
     return f'<section class="ntpl" data-tpl="b:x"><div class="ntpl-h">SOAP</div><h2>Scripture</h2><p data-hint="Write"><br></p>{h}</section>' if X.random() < .12 else h
-RUN = "([A, l]) => l.map(([h, part]) => { const L = A.plan(h, part), b = A.build(L), ok = A.safe(L, h, b); return [b.innerHTML, ok, L.map(x => [x.k, x.lvl ?? 0, x.pre ?? '', x.t ?? '']), A.has(L)] })"
+RUN = "([_, l]) => l.map(([h, part]) => { const L = A.plan(h, part), b = A.build(L), ok = A.safe(L, h, b); return [b.innerHTML, ok, L.map(x => [x.k, x.lvl ?? 0, x.pre ?? '', x.t ?? '']), A.has(L)] })"
 
 with sync_playwright() as pw:
     b = launch(pw)
