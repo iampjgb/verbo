@@ -155,7 +155,7 @@ def use(b):
     field(g).fill('zzz yyy'); g.locator('dialog').get_by_text('No verse found yet. Try John 3:16, or a few words of the verse.').wait_for(timeout=60000); field(g).fill('john 3:99'); g.locator('dialog').get_by_text('John 3 has 36 verses.').wait_for(); field(g).fill(''); field(g).press('Enter'); g.get_by_text('Type a verse, or a few words of it.').wait_for()
     # another Bible, and a place where that Bible has no words of its own
     g.locator('dialog select').select_option('ASD'); field(g).fill('juan 3:16'); btn(g, re.compile(r'^Add Juan 3:16\s')).click(); toast(g, 'Added Juan 3:16'); assert saved(g)[-1]['ver'] == 'ASD' and saved(g)[-1]['b'] == 'John'
-    j = next((n, int(ch), i) for n in range(66) for ch, t in json.loads((R / f'data/asd/{n}.json').read_text()).items() for i in range(1, len(t)) if t[i - 1] and not t[i]); n = len(saved(g)); field(g).fill(f'{BOOKS[j[0]][0]} {j[1]}:{j[2] + 1}'); g.locator('dialog li button').first.click(); toast(g, f'Joined with verse {j[2]} in this Bible.'); assert len(saved(g)) == n
+    j = next((n, int(ch), i) for n in range(66) for ch, t in json.loads((R / f'data/asd/{n}.json').read_text()).items() for i in range(1, len(t)) if t[i - 1] and not t[i]); n = len(saved(g)); R1 = f'{BOOKS[j[0]][0]} {j[1]}:{j[2] + 1}'; field(g).fill(R1); g.locator('dialog li button', has_text=re.compile(rf'{j[1]}:{j[2] + 1}(?!\d)')).first.click(); toast(g, f'Joined with verse {j[2]} in this Bible.'); assert len(saved(g)) == n
     shut(g); g.reload(); g.get_by_text('2 verses to review today').wait_for(); g.get_by_text('Juan 3:16 · ASD').wait_for(); c.close(); print('ok adding', flush=True)
 
     # --- a book that can't be had, and a phone that is full: said in words, nothing lost

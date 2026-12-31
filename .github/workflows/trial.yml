@@ -23,12 +23,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: links, engine: chromium, run: 'python3 -u next/tests/autolinks.py' }
-          - { part: voice, engine: chromium, run: 'python3 -u next/tests/voice.py' }
-          - { part: voice, engine: webkit, run: 'python3 -u next/tests/voice.py' }
-          - { part: notes1, engine: chromium, run: 'PART=1 python3 -u next/tests/notes.py' }
-          - { part: notes2, engine: chromium, run: 'PART=2 python3 -u next/tests/notes.py' }
-          - { part: notes3, engine: chromium, run: 'PART=3 python3 -u next/tests/notes.py' }
+          - { part: stripes, engine: chromium, run: 'python3 -u next/tests/stripes.py' }
+          - { part: maps, engine: chromium, run: 'python3 -u next/tests/maps.py' }
+          - { part: share, engine: chromium, run: 'python3 -u next/tests/share.py' }
+          - { part: words, engine: chromium, run: 'python3 -u next/tests/words.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4

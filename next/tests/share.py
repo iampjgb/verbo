@@ -162,7 +162,9 @@ with sync_playwright() as pw:
     h.locator('#qa').set_input_files(str(tmp / 'back.json'))
     for _ in range(20):
         h.wait_for_timeout(600)
-        if h.evaluate('!window.__old'): break
+        try:
+            if h.evaluate('!window.__old'): break
+        except Exception: continue # asked just while the page was loading again
         x = h.get_by_role('button', name=re.compile('^Restore everything'))
         if x.count(): x.first.click()
     h.wait_for_function('!window.__old && window.__vbApp && __vbApp.state.notesReady', timeout=60000); h.wait_for_timeout(1500)

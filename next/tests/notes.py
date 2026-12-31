@@ -147,11 +147,11 @@ def three(b):
     K.press('End'); K.press('Backspace'); K.press('Backspace'); K.type('7'); h.wait_for_timeout(80); assert h.evaluate("() => { const s = document.querySelector('.ned p span.ref'); return [s.textContent, s.dataset.r]; }") == ['John 3:17', 'John 3:17']
     K.press('Home'); K.type('x'); h.wait_for_timeout(80); a = h.evaluate("() => document.querySelector('.ned p').innerHTML"); assert 'John 3:17' in a; [K.press('ArrowRight') for _ in range(2)]; K.type('q'); h.wait_for_timeout(80); assert not P.nth(0).locator('span.ref').count(), 'a word that is no reference any more'; K.press('Control+z' if not WEBKIT else 'Control+z'); h.wait_for_timeout(900)
     # tapping a link opens the small drawer
-    h.locator('.ned span.ref').nth(3).click(); h.get_by_role('menuitem', name='Open in drawer').click(); h.wait_for_selector('dialog'); shut(h); leave(h)
+    h.locator('.ned span.ref').nth(3).click(); h.wait_for_selector('dialog'); shut(h); leave(h)
     box = '<p>See <span class="word" data-k="G0026" data-name="agape">agape</span>, <span class="topic" data-t="grace" data-name="grace">grace</span>, <span class="ent" data-name="Moses" data-id="fp2094">Moses</span>, <span class="ent" data-name="Bethel" data-id="fl1">Bethel</span>, <span class="amb" data-name="John">John</span> and old John 1:1 text</p>'
     J = {'app': 'verbo', 'kind': 'backup', 'v': 1, 'meta': {'notes': [{'id': 'links', 'title': 'links', 'body': 'x', 'html': box, 'kind': 'note', 'tags': [], 'createdAt': 1, 'updatedAt': 2}, {'id': 'tp', 'title': '', 'autoTitle': True, 'body': '', 'html': '<p><br></p>', 'ref': 'John 3:16', 'book': 'John', 'kind': 'verse', 'method': 'Blank', 'tags': [], 'createdAt': 1790000000000, 'updatedAt': 1790000000000}]}}; (tmp / 'links.json').write_text(json.dumps(J)); bring(h, tmp / 'links.json', re.compile('2 notes added')); at(h, 'links')
-    for k in ('word', 'topic'): h.locator(f'.ned span.{k}').click(); h.get_by_role('menuitem', name='Open in drawer').click(); h.wait_for_selector('dialog'); shut(h)
-    for k in ('Moses', 'Bethel'): h.locator('.ned span.ent', has_text=k).click(); h.get_by_role('menuitem', name='Open in drawer').click(); h.wait_for_selector('dialog'); shut(h)
+    for k in ('word', 'topic'): h.locator(f'.ned span.{k}').click(); h.wait_for_selector('dialog'); shut(h)
+    for k in ('Moses', 'Bethel'): h.locator('.ned span.ent', has_text=k).click(); h.wait_for_selector('dialog'); shut(h)
     h.locator('.ned p').click(position={'x': 300, 'y': 8}); K.press('Control+End'); K.type('! new Mark 1:2 '); said(h); y = rows(h)['links']['n']['html']; assert y == box.replace('</p>', '! new <span class="ref" data-r="Mark 1:2">Mark 1:2</span> </p>'), 'an old line was changed: ' + y; leave(h); print('ok links open, change with their text, and old lines stay')
 
     # --- templates: all of them, the same HTML as the live app writes
@@ -168,7 +168,7 @@ def three(b):
         if n != 'Blank': sheet(h, 'Use template')
         h.wait_for_selector('dialog', state='detached')
     for n in names[1:] + names[:1]:
-        use(n); h.wait_for_timeout(620); x = rows(h)['tp']['n']; w = LT[n] if n != 'Blank' else ''; got = h.evaluate(PLAIN, x['html'])
+        use(n); h.wait_for_timeout(620); x = rows(h)['tp']['n']; w = LT[n] if n != 'Blank' else ''; got = x['html']
         if n == 'Blank': assert h.locator('.ned').inner_text().strip() == '' and not h.locator('.ned section').count() and h.get_by_label('Title').input_value() == ''; continue # an empty note is dealt with when it's closed
         assert got == w, (n, got, w); assert x['method'] == n and x['title'] == n, (n, x['title'])
     print('ok 19 templates and Blank, the same as in the live app')
