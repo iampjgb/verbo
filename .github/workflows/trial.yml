@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, widgets, home and share, home, sheets, notes, notes files, notes links, add a link, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
+        part: [reader, widgets, home and share, home, sheets, notes, notes files, notes links, add a link, templates, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: widgets, run: python3 -u next/tests/widgets.py }
@@ -32,6 +32,7 @@ jobs:
           - { part: notes files, run: PART=2 python3 -u next/tests/notes.py && PART=3 python3 -u next/tests/notes.py }
           - { part: notes links, run: python3 -u next/tests/autolinks.py }
           - { part: add a link, run: python3 -u next/tests/addlink.py }
+          - { part: templates, run: python3 -u next/tests/templates.py }
           - { part: spelling, run: python3 -u next/tests/spell.py }
           - { part: tidy, run: python3 -u next/tests/tidy.py }
           - { part: voice notes, run: python3 -u next/tests/voice.py }
