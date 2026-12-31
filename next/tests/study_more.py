@@ -114,7 +114,7 @@ with sync_playwright() as pw:
             for t in tabs(g, 'Word sections'): tab(g, t, 'Word sections'); ax('word ' + t)
             btn(g, BACK).click(); btn(g, 'Whole chapter').click()
             for t in tabs(g): tab(g, t); ax('chapter ' + t)
-            btn(g, 'Close').click(); g.locator(D).wait_for(state='detached')
+            btn(g, 'Close study').click(); g.locator(D).wait_for(state='detached')
             for p in ('library/topics', 'library/themes/0', 'library/theme/0/3'): g.evaluate("h => { history.pushState({ in: 1 }, '', '#' + h); dispatchEvent(new PopStateEvent('popstate')) }", p); g.locator('h1').wait_for(); g.wait_for_timeout(700); ax(p, 'main')
             c.close()
         print('ok accessibility, room')

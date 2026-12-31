@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         V = '[data-go="999-16"].t'; bar = g.locator('[role=toolbar]'); g.locator(V).click(); bar.wait_for(); btn(g, 'Study', '[role=toolbar]').click(); g.locator(D).wait_for(); g.wait_for_timeout(400)
         g.locator(D + ' [aria-label=Details] button').nth(2).click(); btn(g, 'Back', D).wait_for(); g.wait_for_timeout(400)
         bk(g); g.locator(D + ' h2', has_text='John 3:16').wait_for(); assert g.evaluate(HASH) == '#read'; bk(g); shut(g); assert bar.count() == 1 and g.locator('.verse:has([aria-pressed=true])').count() == 1, 'Back from Study returns to the picked verse'
-        btn(g, 'Study', '[role=toolbar]').click(); g.locator(D).wait_for(); btn(g, 'Close', D).click(); shut(g); assert not bar.count(), 'Close ends both, as in v3'
+        btn(g, 'Study', '[role=toolbar]').click(); g.locator(D).wait_for(); btn(g, 'Close study', D).click(); shut(g); assert not bar.count(), 'Close ends both, as in v3'
         g.locator(V).click(); bar.wait_for(); bk(g); assert not bar.count() and g.evaluate(HASH) == '#read', 'Back lets go of a verse'
         # nothing is left over: the next Back leaves the reader
         tab(g, 'Library'); btn(g, re.compile('^Read'), 'nav').click(); still(g); btn(g, 'Reading options').click(); g.wait_for_selector(D); btn(g, 'Close', D).click(); shut(g); bk(g); assert g.evaluate(HASH) == '#library', g.evaluate(HASH)
