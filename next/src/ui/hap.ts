@@ -10,7 +10,9 @@ export function hap(kind: Kind = 'tick') {
   if (navigator.vibrate) { navigator.vibrate(PAT[kind]); return }
   const f = document.activeElement; if (f instanceof HTMLTextAreaElement || (f as HTMLElement | null)?.isContentEditable || (f instanceof HTMLInputElement && !/^(checkbox|radio|range|button|file|color)$/.test(f.type))) return // it would take the keyboard away
   if (!el) { el = document.createElement('label'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; el.append(i); document.body.append(el) }
-  el.click(); if (kind === 'err') setTimeout(() => el!.click(), 110)
+  // clicking the label gives the hidden switch the focus in Safari: it goes back where it was, so Escape and the keys still reach the page
+  const tap = () => { const was = document.activeElement as HTMLElement | null; el!.click(); if (document.activeElement === el!.firstChild) { if (was && was !== document.body && was.isConnected) was.focus({ preventScroll: true }); else (el!.firstChild as HTMLElement).blur() } }
+  tap(); if (kind === 'err') setTimeout(tap, 110)
 }
 export function hapFor(m: string) {
   const bad = /^(Could ?n.t|Could not|Not (enough|deleted)|That file (is not|could not)|Saved reading plans could)|couldn.t be saved|out of space|did(n.t| not) (finish|start|save|play|load)|was not (added|turned)|stopped partway/i.test(m)
