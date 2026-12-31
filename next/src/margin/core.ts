@@ -300,3 +300,53 @@ export const inside = (s: Mark, x: number, y: number, pad = 0) => { const q = ro
 // a file of the Margin Bible: its name in the file store
 export const fileId = () => 'mbf' + newId()
 export const EMOJI = '\u{1F64F} \u2764\uFE0F \u271D\uFE0F \u{1F4D6} \u{1F4A1} \u2753 \u2B50 \u{1F525} \u{1F54A}\uFE0F \u{1F451} \u{1F331} \u{1F4A7} \u{1F35E} \u{1F411} \u2693 \u{1F3B5} \u{1F64C} \u2705'.split(' ')
+
+// ---- the colors to choose from (the live app's MB_PAL, mbInk, mbMax, mbName, six). A new color is kept as #rrggbb, as the live app keeps it
+const top: Record<number, number> = {}
+export const lightest = (h: number) => { h = Math.round(h); if (top[h]) return top[h]; let l = .62; while (con(hex(h, .72, l), '#ffffff') < 2.4) l -= .005; return top[h] = l }
+// a pen color is never too faint for a white page
+export const ink = (h: number, S: number, l: number) => { let c = hex(h, S, l); for (let i = 0; i < 60 && con(c, '#ffffff') < 2.4; i++) c = hex(h, S, l -= .01); return c }
+export const toHsl = (c: string) => hsl(c)
+const HUE = [350, 20, 40, 95, 150, 190, 218, 265, 315]
+export const PAL: { pen: string[][]; hl: string[][] } = {
+  pen: [0, .34, .67, 1].map(k => HUE.map(h => hex(h, .72, .22 + (lightest(h) - .22) * k))).concat([['#111111', '#3a3a3c', '#5b5b60', '#7d7d84', '#4a3426', '#6b4a2f', '#8a6a4a', '#2b3a4f', '#4d6078']]),
+  hl: [.9, .84, .77].map(l => HUE.map(h => { let v = l; while (con(hex(h, .9, v), '#1f1f22') < 7) v += .005; return hex(h, .9, v) })),
+}
+// a color's name, for a screen reader and the buttons
+export function colorName(c: string, hl: boolean): string {
+  if (NAMES[c] && (hl ? (LIGHTS as readonly string[]) : (PENS as readonly string[])).includes(c)) return NAMES[c]
+  if (!/^#[0-9a-f]{6}$/i.test(c)) return 'Color'
+  const [h, S, l] = hsl(c); if (S < .1) return l < .15 ? 'Black' : l < .4 ? 'Dark grey' : 'Grey'
+  const w = ([[12, 'red'], [32, S < .45 ? 'brown' : 'orange'], [52, 'gold'], [70, 'yellow'], [125, 'green'], [170, 'mint green'], [203, 'teal'], [240, 'blue'], [290, 'purple'], [338, 'pink'], [361, 'red']] as [number, string][]).find(x => h < x[0])![1]
+  const t = hl ? l > .87 ? 'Pale ' : l > .8 ? 'Light ' : 'Bright ' : l < .3 ? 'Dark ' : l > .54 ? 'Light ' : ''
+  return (t + w).replace(/^./, z => z.toUpperCase())
+}
+export const okColor = (c: unknown, hl: boolean): c is string => typeof c === 'string' && (/^#[0-9a-f]{6}$/i.test(c) || (hl ? (LIGHTS as readonly string[]) : (PENS as readonly string[])).includes(c))
+// the six colors of a tool, as the live app keeps them in P.six: the ones chosen before, then the first ones, and the color in use always among them
+export const SIX0 = { pen: ['ink', 'blue', 'red', 'green', 'purple', 'orange'], hl: ['yellow', 'green', 'blue', 'pink', 'orange', PAL.hl[1][7]] }
+export function sixOf(saved: unknown, T: 'pen' | 'hl' | 'ul', on: string): string[] {
+  const hl = T === 'hl', d = hl ? SIX0.hl : SIX0.pen
+  let L = Array.isArray(saved) ? saved.filter((c, i, a): c is string => okColor(c, hl) && a.indexOf(c) === i) : []
+  if (L.length !== 6) L = L.concat(d.filter(c => !L.includes(c))).slice(0, 6)
+  if (okColor(on, hl) && !L.includes(on)) L[5] = on
+  return L
+}
+
+// ---- the five pens of the writing bar (the live app's pens, PN_*): k is pen, cil (pencil) or hl (highlighter), c a color as above, w the thickness on the page
+export type PenKind = 'pen' | 'cil' | 'hl'
+export type Pen5 = { k: PenKind; c: string; w: number }
+export const PN_R: Record<PenKind, [number, number]> = { pen: [.6, 9], cil: [.6, 9], hl: [5, 34] }, PN_D: Record<PenKind, number> = { pen: 2.1, cil: 2.4, hl: 14 }, PN_N: Record<PenKind, string> = { pen: 'Pen', cil: 'Pencil', hl: 'Highlighter' }
+export const pnMm = (w: number) => (Math.round(w * 2.6) / 10).toFixed(1)
+const PN_W = { pen: [.8, 1.6, 2.8, 4.6, 7.5], hl: [7, 12, 18, 25, 33] }
+// five thicknesses to choose from, the one in use in the place of the nearest
+export const pnWs = (k: PenKind, w: number) => { const L = PN_W[k === 'hl' ? 'hl' : 'pen'].slice(); L[L.reduce((m, v, i) => Math.abs(v - w) < Math.abs(L[m] - w) ? i : m, 0)] = w; return L }
+export const pnPx = (k: PenKind, w: number, z = 1) => k === 'hl' ? w * .5 : w * z
+// the five pens as the live app makes them the first time, from the pen and highlighter chosen before; a set saved before the three pens were spread is spread the same way
+export function pensOf(saved: unknown, col: { pen: string; hl: string }, wi: { pen: number; hl: number }): Pen5[] {
+  const l = Array.isArray(saved) ? saved.map(z => z && typeof z === 'object' ? { ...z } : z) : saved
+  if (Array.isArray(l) && [0, 1, 2].every(i => l[i] && l[i].k === 'pen' && Math.abs(l[i].w - 2.1) < .001)) l.slice(0, 3).forEach((z, i) => { z.w = [1.2, 2.4, 4.6][i] })
+  const d: Pen5[] = [{ k: 'pen', c: col.pen, w: wi.pen === 0 || wi.pen === 2 ? WIDTHS.pen[wi.pen] : 1.2 }, { k: 'pen', c: col.pen === 'ink' ? 'blue' : 'ink', w: 2.4 }, { k: 'pen', c: col.pen === 'red' ? 'green' : 'red', w: 4.6 }, { k: 'cil', c: 'ink', w: 2.4 }, { k: 'hl', c: col.hl, w: WIDTHS.hl[wi.hl] || 14 }]
+  const ok = (z: Pen5) => z && PN_R[z.k] && typeof z.c === 'string' && z.c.length < 12 && typeof z.w === 'number' && isFinite(z.w)
+  return d.map((z, i) => { const q = Array.isArray(l) && ok(l[i]) ? l[i] as Pen5 : z; return { k: q.k, c: q.c, w: Math.max(PN_R[q.k][0], Math.min(PN_R[q.k][1], q.w)) } })
+}
+

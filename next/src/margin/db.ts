@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { small } from '../lib/store'
 import { step } from '../notes/db'
-import { check, files, join, KEY, marks, type Rec } from './core'
+import { check, files, join, KEY, marks, okColor, pensOf, WIDTHS, type Pen5, type Rec } from './core'
 
 // The Margin Bible's chapters live in the trial's own database (vnext-lib), store meta, under the live app's own names: 'mb/<version>/<look>/<book>/<chapter>'.
 // Their pictures and files are in the store files under 'mbf…'. The live app's database is never opened here.
@@ -124,16 +124,22 @@ export async function binIn(list: unknown): Promise<number> {
 // the reader's choices for the Margin Bible (vnext-mb), in the live app's names where it has them
 export type Pens = { tool: 'pen' | 'hl' | 'ul' | 'er' | 'hand' | 'sel'; col: { pen: string; hl: string; ul: string }; wi: { pen: number; hl: number; ul: number } }
 // f, fs, ls: the font, size and line spacing of a new page (the live app's names). shape: the pen draws this shape. wavy: underlines are wavy. bp: the paper of a new blank page
-export type MbPrefs = Pens & { side: 'left' | 'right' | 'both' | 'mid'; mw: number; ml?: number; mr?: number; paper: 'plain' | 'lines' | 'dots'; size: 's' | 'm' | 'l'; ver?: string; f: number; fs: number; ls: number; shape: string; wavy: 0 | 1; bp: 'plain' | 'lines' | 'dots' }
-export const FIRST: MbPrefs = { side: 'right', mw: 128, paper: 'plain', size: 'm', f: 0, fs: 17, ls: 162, shape: '', wavy: 0, bp: 'lines', tool: 'pen', col: { pen: 'blue', hl: 'yellow', ul: 'red' }, wi: { pen: 1, hl: 1, ul: 1 } }
+// the writing bar (the live app's names): pens, the five pens; pn, the one in hand; dk, where the bar is docked (dks on a phone held sideways); fold, folded away;
+// even, no pressure from a pen; six, the six colors of each tool
+export type Bar5 = { pens: Pen5[]; pn: number; dk?: 'b' | 't' | 'l' | 'r'; dks?: 'b' | 't' | 'l' | 'r'; fold: 0 | 1; even: 0 | 1; six: { pen?: string[]; hl?: string[]; ul?: string[] } }
+export type MbPrefs = Pens & Bar5 & { side: 'left' | 'right' | 'both' | 'mid'; mw: number; ml?: number; mr?: number; paper: 'plain' | 'lines' | 'dots'; size: 's' | 'm' | 'l'; ver?: string; f: number; fs: number; ls: number; shape: string; wavy: 0 | 1; bp: 'plain' | 'lines' | 'dots' }
+export const FIRST: MbPrefs = { side: 'right', mw: 128, paper: 'plain', size: 'm', f: 0, fs: 17, ls: 162, shape: '', wavy: 0, bp: 'lines', tool: 'pen', col: { pen: 'blue', hl: 'yellow', ul: 'red' }, wi: { pen: 1, hl: 1, ul: 1 }, pens: pensOf(null, { pen: 'blue', hl: 'yellow' }, { pen: 1, hl: 1 }), pn: 0, fold: 0, even: 0, six: {} }
 export function prefs(): MbPrefs {
   try { const o = JSON.parse(small('mb') ?? 'null'); if (o && typeof o === 'object') return tidy(o) } catch { /* the first values */ }
   return FIRST
 }
 export const setPrefs = (o: Partial<MbPrefs>) => { const p = { ...prefs(), ...o }; small('mb', JSON.stringify(p)); return p }
+// the pen or highlighter in hand is the tool for pen strokes (pen) or highlights (hl); its thickness is the pen's own, else the tool's from the three widths (the live app's pt, pw)
+export const ptOf = (P: MbPrefs, i: number) => P.pens[i]?.k === 'hl' ? 'hl' : 'pen'
+export function pw(P: MbPrefs, T: 'pen' | 'hl' | 'ul'): number { if (T !== 'ul' && ptOf(P, P.pn) === T) return P.pens[P.pn].w; return WIDTHS[T][P.wi[T] || 0] }
 // the live app's choices, cleaned: only what this page knows
 export function tidy(o: Record<string, unknown>): MbPrefs {
-  const P = { ...FIRST, col: { ...FIRST.col }, wi: { ...FIRST.wi } }
+  const P: MbPrefs = { ...FIRST, col: { ...FIRST.col }, wi: { ...FIRST.wi }, six: {} }
   if (typeof o.side === 'string' && /^(left|right|both|mid)$/.test(o.side)) P.side = o.side as MbPrefs['side']
   for (const k of ['mw', 'ml', 'mr'] as const) if (typeof o[k] === 'number' && isFinite(o[k] as number)) P[k] = Math.round(Math.max(60, Math.min(330, o[k] as number)))
   if (typeof o.paper === 'string' && /^(plain|lines|dots)$/.test(o.paper)) P.paper = o.paper as MbPrefs['paper']
@@ -148,6 +154,13 @@ export function tidy(o: Record<string, unknown>): MbPrefs {
   const c = o.col as Record<string, unknown> | undefined, w = o.wi as Record<string, unknown> | undefined
   for (const t of ['pen', 'hl', 'ul'] as const) { if (c && typeof c[t] === 'string' && (c[t] as string).length < 12) P.col[t] = c[t] as string; if (w && (w[t] === 0 || w[t] === 1 || w[t] === 2)) P.wi[t] = w[t] as number }
   if (typeof o.ver === 'string' && /^[A-Z]{3}$/.test(o.ver)) P.ver = o.ver
+  // the writing bar
+  P.pens = pensOf(o.pens, P.col, P.wi)
+  if (typeof o.pn === 'number' && o.pn >= 0 && o.pn < 5) P.pn = Math.floor(o.pn)
+  for (const k of ['dk', 'dks'] as const) if (typeof o[k] === 'string' && /^[btlr]$/.test(o[k] as string)) P[k] = o[k] as Bar5['dk']
+  if (o.fold) P.fold = 1; if (o.even) P.even = 1
+  const six = o.six as Record<string, unknown> | undefined
+  if (six && typeof six === 'object') for (const t of ['pen', 'hl', 'ul'] as const) if (Array.isArray(six[t])) P.six[t] = (six[t] as unknown[]).filter((c): c is string => okColor(c, t === 'hl')).slice(0, 6)
   return P
 }
 // a picture, voice note or file shown on a page: its bytes in the trial's own file store

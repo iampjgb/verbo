@@ -21,6 +21,7 @@ const WANT = [
   'function mbLay(', 'function mbShift(', 'const mbStep = ', 'const MB_PP = ', 'const MB_SH = ', 'const mbRot = ', 'function mbSegs(', 'const mbWH = ', 'const mbPts = ',
   'function mbSegs0(', 'const MB_FID = ', 'const mbTxH = ', 'function mbBox(', 'function mbRub(', 'function mbPath(', 'const MB_KR = ', 'function mbCheck(', 'function mbJoin(',
   'const mbMarks = ', 'function mbXf(', 'const mbIn = ', 'const mbHex = ', 'const mbHsl = ', 'const mbLum = ', 'const mbTone = {}; function mbDark(', 'function mbPaper(',
+  'const MB_C = ', 'const MB_W = ', 'const mbInk = ', 'const mbTop = {}', 'const MB_HUE = ', 'function mbName(', 'const PN_R = ', 'function pnWide(', 'function pnClean(', 'const PN_W = ', 'const pnWs = ', 'const pnPx = ',
 ]
 const code = WANT.map(w => {
   const i = app.findIndex(l => l.startsWith(w)); if (i < 0) throw new Error('Not found in app.js: ' + w)
@@ -30,7 +31,7 @@ const code = WANT.map(w => {
 const ctx = vm.createContext({ console })
 vm.runInContext(code + `
 Date.now = () => 1767000000000
-globalThis.V = { mbPts, mbXf, mbIn, mbLay, mbShift, mbSegs, mbBox, mbRub, mbPath, mbCheck, mbJoin, mbMarks, mbMeas, mbTk, mbTok, mbKey, mbDeg, mbRot, mbTxH, mbDark, mbPaper, MB_WT, MB_KR, MB_FID, MB_FN, MB_BL, MB_LS, MB_FS, MB_CW, MB_CH, MB_TW, MB_PH, MB_GAP, MB_PP, MB_SH }`, ctx, { filename: 'app.js (main)' })
+globalThis.V = { MB_PAL, mbName, mbInk, mbMax, pnWide, pnClean, pnWs, pnPx, MB_W, mbPts, mbXf, mbIn, mbLay, mbShift, mbSegs, mbBox, mbRub, mbPath, mbCheck, mbJoin, mbMarks, mbMeas, mbTk, mbTok, mbKey, mbDeg, mbRot, mbTxH, mbDark, mbPaper, MB_WT, MB_KR, MB_FID, MB_FN, MB_BL, MB_LS, MB_FS, MB_CW, MB_CH, MB_TW, MB_PH, MB_GAP, MB_PP, MB_SH }`, ctx, { filename: 'app.js (main)' })
 const V = ctx.V
 
 // ---- the trial's functions
@@ -130,6 +131,15 @@ for (const s of [...MARKS, ...TX, ...MD]) {
   if (s.k) { const [x, y] = both(C.segs, live(V.mbSegs), s); same(`segs ${s.k} ${s.i}`, x, y) }
   if (s.t === 'tx') { const [x, y] = both(C.txH, live(V.mbTxH), s); same('txH ' + s.i, x, y) }
 }
+// the colors to choose from, their names, and the five pens of the writing bar
+same('palette', C.PAL, V.MB_PAL)
+for (const c of [...V.MB_PAL.pen.flat(), ...V.MB_PAL.hl.flat(), 'ink', 'blue', 'red', 'green', 'purple', 'orange', 'yellow', 'pink', '#000000', '#7f7f7f', '#ffffff', '#a0522d', 'rose', ''].concat(Array.from({ length: 60 }, (_, i) => '#' + ((i * 2654435761) >>> 8 & 0xffffff).toString(16).padStart(6, '0'))))
+  for (const hl of [false, true]) same(`color name ${c} ${hl}`, C.colorName(c, hl), V.mbName(c, hl))
+for (let h = 0; h < 360; h += 7) for (const l of [.1, .3, .5, .7, .9]) { same(`ink ${h} ${l}`, C.ink(h, .72, l), V.mbInk(h, .72, l)); same(`lightest ${h}`, C.lightest(h), V.mbMax(h)) }
+for (const k of ['pen', 'cil', 'hl']) for (const w of [.6, 1, 2.1, 3.3, 7, 9, 14, 20, 34]) { same(`pnWs ${k} ${w}`, C.pnWs(k, w), V.pnWs(k, w)); same(`pnPx ${k} ${w}`, C.pnPx(k, w, 1.4), V.pnPx(k, w, 1.4)) }
+{ const livePens = (l, P) => V.pnClean(V.pnWide(structuredClone(l), 2.1, [1.2, 2.4, 4.6]), [{ k: 'pen', c: P.col.pen, w: P.wi.pen === 0 || P.wi.pen === 2 ? V.MB_W.pen[P.wi.pen] : 1.2 }, { k: 'pen', c: P.col.pen === 'ink' ? 'blue' : 'ink', w: 2.4 }, { k: 'pen', c: P.col.pen === 'red' ? 'green' : 'red', w: 4.6 }, { k: 'cil', c: 'ink', w: 2.4 }, { k: 'hl', c: P.col.hl, w: V.MB_W.hl[P.wi.hl] || 14 }])
+  const sets = [undefined, null, [], 'x', [{ k: 'pen', c: 'blue', w: 2.1 }, { k: 'pen', c: 'ink', w: 2.1 }, { k: 'pen', c: 'red', w: 2.1 }], [{ k: 'hl', c: 'pink', w: 50 }, { k: 'cil', c: '#123456', w: .1 }, null, { k: 'pen', c: 'averyveryverylongname', w: 2 }, { k: 'bad', c: 'ink', w: 2 }, { k: 'pen', c: 'ink', w: 3 }], [{ k: 'pen', c: 'ink', w: NaN }, { k: 'pen', c: 'ink', w: 2.1 }, { k: 'pen', c: 'ink', w: 2.1 }, { k: 'cil', c: 'ink', w: 2.4 }, { k: 'hl', c: 'yellow', w: 14 }]]
+  for (const l of sets) for (const col of [{ pen: 'blue', hl: 'yellow' }, { pen: 'ink', hl: '#ffe58a' }, { pen: 'red', hl: 'pink' }]) for (const wi of [{ pen: 0, hl: 0 }, { pen: 1, hl: 2 }, { pen: 2, hl: 1 }]) same(`pens ${JSON.stringify(l)} ${col.pen} ${wi.pen}`, C.pensOf(l, col, wi), livePens(l, { col, wi })) }
 // the points a mark reaches (what circling counts)
 for (const s of [...MARKS, ...TX, ...MD]) { const [a, b] = both(C.pts, live(V.mbPts), s); same(`pts ${s.t}${s.k ? ' ' + s.k : ''} ${s.i}`, a, b) }
 // circling marks: the live app's own rule (MarginBible's zend), word for word, beside the trial's circled(). The rule is looked for in app.js, so a change there is noticed
