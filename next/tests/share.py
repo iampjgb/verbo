@@ -39,12 +39,12 @@ with sync_playwright() as pw:
     # --- 1. Edit Home: the parts as they come, then moved with the keys and dragged, switched off, and the cards of Today
     c = b.new_context(**OPT); g = page(c)
     assert g.evaluate(LS, 'vnext-home') is None
-    assert top(g, 'section[aria-label="Continue reading"]') < top(g, '[data-votd]') < top(g, 'section[aria-label=Explore]'), 'Continue, Today, Explore'
+    assert top(g, 'section:is([aria-label="Continue reading"], [aria-label="Start reading"])') < top(g, '[data-votd]') < top(g, 'section[aria-label=Explore]'), 'Continue, Today, Explore'
     g.get_by_role('button', name='Edit Home').click(); d = dlg(g, 'Edit Home'); d.wait_for()
     d.get_by_text('Drag to reorder. Switch off what you don’t need.').wait_for()
     assert secs(g) == ['cont', 'today', 'widgets', 'recent', 'chap'], secs(g)
     assert d.get_by_role('switch', checked=True).count() == 5
-    assert d.locator('[data-sec=recent]').get_by_text('Not part of this trial yet').count() == 1 and d.locator('[data-sec=widgets]').get_by_text('Word and person of the day').count() == 1
+    assert d.locator('[data-sec=recent]').get_by_text('Notes, highlights, searches').count() == 1 and d.locator('[data-sec=widgets]').get_by_text('Word and person of the day').count() == 1
     picks = d.get_by_role('group', name='Cards in Today')
     assert [x.get_attribute('aria-label') for x in picks.get_by_role('button', pressed=True).all()] == ['Verse of the day', 'Devotion', 'Memorize', 'Question of the day']
     grip = d.get_by_role('button', name='Move Today. Use the up and down arrow keys.'); grip.focus(); g.keyboard.press('ArrowUp'); g.wait_for_timeout(200)
@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     assert picks.get_by_role('button', name='Reading plan', pressed=True).inner_text().startswith('✓')
     d.get_by_role('button', name='Done').click(); g.wait_for_timeout(500); assert not d.count()
     assert not g.locator('section[aria-label=Explore]').count() and not g.locator('[data-votd]').count(), 'Explore and the verse card are off'
-    assert top(g, 'text=Devotion ·') < top(g, 'section[aria-label="Continue reading"]'), 'Today above Continue'
+    assert top(g, 'text=Devotion ·') < top(g, 'section:is([aria-label="Continue reading"], [aria-label="Start reading"])'), 'Today above Continue'
     g.get_by_text('Question of the day').click(); toast(g, 'isn’t part of this trial yet')
     g.reload(); g.get_by_role('button', name='Edit Home').wait_for(); assert not g.locator('section[aria-label=Explore]').count(), 'kept after a reload'
     print('ok edit home')
@@ -177,7 +177,7 @@ with sync_playwright() as pw:
     assert 'Your Home layout came over.' in say and 'Your choices for sharing a verse as a picture came over.' in say, say
     H = g.evaluate(LS, 'vnext-home'); assert H['order'] == ['widgets', 'cont', 'today', 'recent', 'chap'] and H['off'] == {'recent': 1} and H['today'] == ['plan', 'votd', 'triv'], H
     assert g.evaluate(LS, 'vnext-share') == {'bg': 'c:rose', 'shape': '4:5', 'txt': 'light', 'mark': False}
-    g.goto(NEXT); g.get_by_role('button', name='Edit Home').wait_for(); assert top(g, 'section[aria-label=Explore]') < top(g, 'section[aria-label="Continue reading"]'), 'Explore first, as in the live app'
+    g.goto(NEXT); g.get_by_role('button', name='Edit Home').wait_for(); assert top(g, 'section[aria-label=Explore]') < top(g, 'section:is([aria-label="Continue reading"], [aria-label="Start reading"])'), 'Explore first, as in the live app'
     assert g.evaluate("() => [localStorage.getItem('verbo-home'), localStorage.getItem('verbo-share')]") == lv, 'the live app\'s own names stay as they were'
     c.close(); print('ok brought over')
 

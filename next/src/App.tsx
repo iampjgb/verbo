@@ -5,7 +5,7 @@ import { address, back, bare as noTabs, fromPeek, menu as openMenu, menuShut, sa
 import { get, put, useStore, type Place } from './lib/store'
 import { Journal } from './notes/Journal'
 import { startDays, useDot } from './menu/Button'
-import { setGo } from './menu/go'
+import { setGo, setNew } from './menu/go'
 import { startUpdates } from './updates'
 import { UpdateBar } from './updates/Bar'
 import { fresh, type Note } from './notes/db'
@@ -82,7 +82,7 @@ export function App({ dress }: { dress: () => void }) {
   }, [])
   const closeNote = useCallback(() => { if (history.state?.in) history.back(); else { history.replaceState(null, '', '#journal'); setId(null) } }, [])
   const path = usePath(), peek = usePeek()
-  const noteOn = useCallback((x: Partial<Note>) => { const n = fresh(x); openNote(n.id, n) }, [openNote])
+  const noteOn = useCallback((x: Partial<Note>) => { const n = fresh(x); openNote(n.id, n) }, [openNote]); useEffect(() => setNew(noteOn), [noteOn])
   const bare = noTabs('#' + path)
   return (
     <>

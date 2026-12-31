@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { CHAPTERS, LANG, VERSIONS, bookName, chapterAt, headFile, letters, textFile, verName, xrefFile, type Text, type Xref } from '../lib/bible'
+import { CHAPTERS, LANG, VER_ABOUT, VERSIONS, bookName, chapterAt, headFile, letters, textFile, verName, xrefFile, type Text, type Xref } from '../lib/bible'
 import { isBad, peek as held, retry, useData, want } from '../lib/data'
 import { peek, push, usePeek } from '../lib/nav'
 import { get, put, useStore } from '../lib/store'
@@ -75,9 +75,8 @@ const Chapter = memo(function Chapter({ i, a, b2, sel, flash, tapped, il, par }:
   )
 })
 
-const META: Record<string, string> = { BSB: 'Modern English · public domain', KJV: '1611/1769 · public domain', WEB: 'Modern English · public domain · uses God’s name, Yahweh', ADB: 'Tagalog · public domain', ASD: 'Tagalog · Biblica Open 2025, CC BY-SA 4.0', CEB: 'Cebuano · Biblica Open 2024, CC BY-SA 4.0', ILO: 'Ilocano · Door43 2019, CC BY-SA 4.0', HIL: 'Hiligaynon · Biblica Open 2022, CC BY-SA 4.0' }
 function SecondSheet({ now, onClose }: { now: string; onClose: () => void }) {
-  const list = [...VERSIONS.map(([k, n]) => [k, k, n, META[k]]), [GRK, 'Orig', FULL, 'Word by word, whole Bible, in the original languages · STEPBible.org, CC BY 4.0']]
+  const list = [...VERSIONS.map(([k, n]) => [k, k, n, VER_ABOUT[k]]), [GRK, 'Orig', FULL, 'Word by word, whole Bible, in the original languages · STEPBible.org, CC BY 4.0']]
   return (
     <Sheet title="Compare with" onClose={onClose}>
       <div className="-mx-5">{list.map(([k, ab, n, m]) => (

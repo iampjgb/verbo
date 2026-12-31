@@ -52,7 +52,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
     await want(textFile(ver, V.b)); const n = fresh({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'dev', ref: V.ref, book: BOOKS[V.b][0], quote: verses(ver, V.b, V.c)?.[V.v - 1] ?? '', method: tp.name, createdAt: Date.now(), ...here })
     n.html = M.withTpl('', tp, n, tpls).html; setPick(false); open(n.id, n)
   }
-  useEffect(() => { if (rows && wish.devotion) { wish.devotion = false; if (now) open(now.id); else void devotion() } }, [rows])
+  useEffect(() => { const w = wish.devotion; if (rows && w) { wish.devotion = false; if (w === 'pick') setPick(true); else if (now && w !== 'new') open(now.id); else void devotion() } }, [rows])
   return (
     <div className="absolute inset-0 lg:flex">
       <div className={`absolute inset-0 overflow-y-auto lg:relative lg:inset-auto lg:block lg:w-105 lg:flex-none ${id ? 'hidden' : ''}`} key={at}>

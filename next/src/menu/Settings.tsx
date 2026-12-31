@@ -1,16 +1,15 @@
 import { useRef, type ReactNode } from 'react'
-import { canPhone, dayTheme, SIZES, setDisp, setSize, setTheme } from '../lib/display'
+import { canPhone, SIZES, setSize, setTheme } from '../lib/display'
 import { menu, menuBack } from '../lib/nav'
-import { get, put, useStore, type Prefs, type Theme } from '../lib/store'
+import { get, put, useStore, type Prefs } from '../lib/store'
 import { ALL, isMine, listOf, moveTo, resetTier, setTier, shown, toggle, type Which } from '../lib/stx'
 import { FONTS } from '../read/Chapter'
 import { hap } from '../ui/hap'
-import { Chip, Choice, clock12, Ic, IB, Lbl, Low, PILL, Range, Row, Seg, SwRow, Time } from './frame'
+import { Chip, Ic, IB, Lbl, Low, PILL, Range, Row, Seg, SwRow } from './frame'
+import { AutoTheme, Brightness, PhoneSize, THEMES } from './display'
 import type { On } from './Menu'
 
 const set = (x: Partial<Prefs>) => put('prefs', { ...get('prefs'), ...x })
-const THEMES: [Theme, string, string, string][] = [['eink', 'Paper', '#D3D4CF', '#1C1D1A'], ['paper', 'Cream', '#FFFBF7', '#222222'], ['white', 'White', '#FFFFFF', '#222222'], ['dark', 'Dark', '#121212', '#F2F2F2']]
-const NAME = Object.fromEntries(THEMES.map(t => [t[0], t[1]])) as Record<Theme, string>, NAMES = THEMES.map(t => [t[0], t[1]] as [string, string])
 export function Themes({ low }: { low?: boolean }) {
   const { theme } = useStore('prefs')
   return <div role="group" aria-label="Theme" className={`flex gap-[8px] txl:flex-wrap ${low ? 'tl:flex-wrap' : ''}`}>{THEMES.map(([k, t, bg, ink]) => <button key={k} type="button" aria-pressed={k === theme} onClick={() => setTheme(k)} className={`flex min-w-0 flex-1 flex-col items-center gap-[6px] text-[max(11px,calc(12.5px*min(var(--ts),1.4)))] font-semibold active:opacity-70 txl:flex-[1_0_40%] ${low ? 'tl:flex-[1_0_40%]' : ''}`}>
@@ -22,25 +21,19 @@ const Head = ({ t, now, name, go }: { t: string; now: ReactNode; name: string; g
 const Big = ({ name, go, big, app }: { name: string; go: () => void; big?: boolean; app?: boolean }) => <button type="button" aria-label={name} onClick={go} className={`min-h-[44px] min-w-[32px] text-center font-semibold ${A} ${app ? 'font-sans' : 'px-[6px] font-serif'} ${app ? big ? 'text-[26px]' : 'text-[14px]' : big ? 'text-[calc(26px*var(--tb))]' : 'text-[.875rem]'}`}>A</button>
 
 export function Settings({ close, sub }: On) {
-  const p = useStore('prefs'), d = useStore('disp'), stx = useStore('stx'), ph = !!d.tsPh && canPhone(), phone = d.by === 'phone', day = dayTheme(), i = SIZES.reduce((a, x, k) => Math.abs(x - p.ts) < Math.abs(SIZES[a] - p.ts) ? k : a, 0)
+  const p = useStore('prefs'), d = useStore('disp'), stx = useStore('stx'), ph = !!d.tsPh && canPhone(), i = SIZES.reduce((a, x, k) => Math.abs(x - p.ts) < Math.abs(SIZES[a] - p.ts) ? k : a, 0)
   const size = (k: number) => { const x = SIZES[Math.max(0, Math.min(SIZES.length - 1, k))]; if (x === p.ts && !ph) return; setSize(x); hap() }, fs = (n: number) => set({ fs: Math.max(14, Math.min(28, n)) })
-  const inp = 'box-border h-[44px] rounded-[12px] border border-control bg-surface px-[10px] text-[max(16px,1rem)] text-ink'
   return (
     <Low name="Settings" close={close} sub={sub}>
       <button type="button" onClick={() => menu('study')} className="flex min-h-[60px] w-full items-center gap-[12px] line-t [--lc:color-mix(in_srgb,var(--ink)_8%,transparent)] px-[20px] pt-[9px] pb-[8px] active:opacity-70"><span className="flex w-[28px] justify-center"><Ic n="sliders" /></span><span className="flex flex-1 flex-col"><span className="text-[.9375rem] font-semibold">Basic or Pro</span><span className="text-[max(11px,.78125rem)] text-muted">Now: {(stx.t === 'pro' ? 'Pro' : 'Basic') + (isMine(stx, p) ? ', customized' : '')}. Choose what Verbo shows</span></span><Ic n="next" size={18} zoom /></button>
       <section className="px-[20px] pt-[14px]"><Lbl className="mb-[8px]">Theme</Lbl><Themes />
-        <SwRow bare name="Change theme by itself" on={d.auto} flip={() => setDisp({ auto: !d.auto, by: d.by ?? 'phone', day })} note={d.auto ? phone ? `${NAME[day]} when your phone is light, ${NAME[d.night]} when it’s dark` : `${NAME[day]} by day, ${NAME[d.night]} from ${clock12(d.from)}` : 'Follows your phone’s light or dark setting, or the time'} />
-        {d.auto && <><Seg name="Change theme" className="mt-[2px] mb-[10px]" now={phone ? 'phone' : 'clock'} on={by => setDisp({ by })} list={[['phone', 'With my phone'], ['clock', 'By time']]} />
-          <div className="mt-[2px] mb-[6px] grid gap-[8px]">{([['Light', 'Day', day, 'to'], ['Dark', 'Night', d.night, 'from']] as const).map(([a, b, t, k]) => <div key={a} className="flex items-center gap-[8px]"><b className="w-[46px] text-[.875rem] font-semibold">{phone ? a : b}</b><Choice label={`${b} theme`} list={NAMES} value={t} on={x => setDisp(k === 'to' ? { day: x as Theme } : { night: x as Theme })} className={inp} />{!phone && <Time label={`${b} starts at`} value={d[k]} on={x => setDisp({ [k]: x })} className={inp} />}</div>)}</div></>}
+        <AutoTheme />
       </section>
-      <section className="px-[20px] pt-[14px]"><Lbl className="mb-[8px]">Brightness</Lbl>
-        <div className="flex min-h-[44px] items-center gap-[12px]"><Ic n="sun" size={18} /><Range name="Brightness" min={30} max={100} step={5} now={d.b} on={b => setDisp({ b })} /><Ic n="sun" size={23} /></div>
-        <SwRow bare name="Dim a little at night" note={`From ${clock12(d.from)} to ${clock12(d.to)}`} on={d.dim} flip={() => setDisp({ dim: !d.dim })} />
-      </section>
+      <Brightness />
       <section className="flex flex-col gap-[10px] px-[20px] pt-[16px]"><Head t="App text" now={`${Math.round(p.ts * 100)}%`} name="Reset app text to 100%" go={() => size(1)} />
         <div className="flex items-center gap-[12px]"><Big app name="Smaller app text" go={() => size(i - 1)} /><Range name="App text size" min={0} max={6} now={i} say={`${Math.round(p.ts * 100)}%`} on={size} /><Big app big name="Larger app text" go={() => size(i + 1)} /></div>
         <p className="text-[.8125rem] leading-[1.45] text-muted">Menus, lists, cards, dictionaries and commentaries.</p>
-        {canPhone() && <SwRow bare name="Use my iPhone’s text size" note="Follows the size you set in iPhone Settings" on={ph} flip={() => { if (ph) setSize(SIZES[i]); else setDisp({ tsPh: true }) }} />}
+        <PhoneSize />
       </section>
       <section className="flex flex-col gap-[10px] px-[20px] pt-[16px]"><Head t="Bible text" now={p.fs} name="Reset text size to 18" go={() => fs(18)} />
         <div style={{ fontFamily: FONTS[p.font] ?? FONTS.Literata, fontSize: p.fs }} className="rounded-[14px] bg-chip px-[14px] py-[12px] leading-[1.55]">In the beginning was the Word, and the Word was with God.</div>

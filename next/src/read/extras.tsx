@@ -18,6 +18,7 @@ export function textIsIn() {
   if (asked) return
   asked = true
   setTimeout(() => void import('./extras.load').then(m => { mod = m; subs.forEach(f => f()) }, () => { asked = false }), 250)
+  setTimeout(() => { void import('./Passage').catch(() => {}); void import('../menu/display').catch(() => {}) }, 1500)
 }
 export const useLate = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => mod)
 

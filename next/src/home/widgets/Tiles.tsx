@@ -16,15 +16,16 @@ import { Wic, WIcon, type WIconName } from './icons'
 const Edit = lazy(() => import('./Edit'))
 export type { Open } from './defs'
 
-// a widget that repeats a card of Today stays in the list but isn't drawn twice, as in the live app; with nothing left, Explore isn't drawn
+// a widget that repeats something Home already shows (a card of Today, the chapter's people, the latest note) stays in the list but isn't drawn twice, as in the live app; with nothing left, Explore isn't drawn
 export function Explore({ go }: { go: Go }) {
   const all = clean(useStore('widgets').list) ?? FIRST, setOpen = openW, H = useHome(), P = planNow(useStore('plans').list)
-  const twice: Record<string, boolean> = H.off.today ? {} : { votd: H.today.includes('votd'), memorize: H.today.includes('mem'), plan: H.today.includes('plan') && !!P }
+  const { rows } = useNotes(), day = (k: string) => !H.off.today && H.today.includes(k)
+  const twice: Record<string, boolean> = { votd: day('votd'), memorize: day('mem'), plan: day('plan') && !!P, people: !H.off.chap, note: !H.off.recent && !!rows?.some(r => !r.gone) }
   const L = all.filter(w => !twice[w.id])
   if (all.length && !L.length) return null
   return (
     <section className="flex flex-col gap-2" aria-label="Explore">
-      <div className="-mb-1 flex items-center justify-between"><h2 className="font-serif text-[1.1875rem] font-semibold">Explore</h2><button type="button" className="min-h-11 px-1.5 text-[.9375rem] font-semibold text-primary" onClick={() => setOpen('edit')}>Edit</button></div>
+      <div className="-mb-1 flex items-center justify-between"><h2 className="font-serif text-[1rem] font-semibold">Explore</h2><button type="button" className="min-h-11 px-1.5 text-[.8125rem] font-semibold text-primary" onClick={() => setOpen('edit')}>Edit</button></div>
       <div className="flex flex-col gap-2.5">{L.map(w => <Tile key={w.id} w={w} go={go} />)}</div>
       {!L.length && <button type="button" className="flex min-h-14 w-full items-center justify-center gap-2 rounded-[18px] bg-tint text-[1rem] font-semibold text-primary" onClick={() => setOpen('add')}><Icon n="plus" size={20} />Add a widget</button>}
     </section>

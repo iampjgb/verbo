@@ -7,6 +7,11 @@ export const VERSIONS: [string, string, string][] = [
   ['ADB', 'Ang Dating Biblia (1905)', 'Tagalog'], ['ASD', 'Ang Salita ng Diyos', 'Tagalog, Biblica Open'], ['CEB', 'Ang Pulong sa Dios', 'Cebuano, Biblica Open'],
   ['ILO', 'Ti Biblia', 'Ilocano, Door43'], ['HIL', 'Ang Pulong sang Dios', 'Hiligaynon, Biblica Open'],
 ]
+// what the lists of versions say about each: its language, its year and its licence
+export const VER_ABOUT: Record<string, string> = {
+  BSB: 'Modern English · public domain', KJV: '1611/1769 · public domain', WEB: 'Modern English · public domain · uses God’s name, Yahweh', ADB: 'Tagalog · public domain', ASD: 'Tagalog · Biblica Open 2025, CC BY-SA 4.0',
+  CEB: 'Cebuano · Biblica Open 2024, CC BY-SA 4.0', ILO: 'Ilocano · Door43 2019, CC BY-SA 4.0', HIL: 'Hiligaynon · Biblica Open 2022, CC BY-SA 4.0',
+}
 export const LANG: Record<string, string> = { ADB: 'tl', ASD: 'tl', CEB: 'ceb', ILO: 'ilo', HIL: 'hil' }
 export const verName = (v: string) => VERSIONS.find(x => x[0] === v)?.[1] ?? v
 
@@ -79,5 +84,6 @@ export function readRef(q: string): { b: number; c: number; v?: number } | null 
   if (b < 0 && k.length > 2) b = BOOKS.findIndex(x => plain(x[0]).startsWith(k))
   if (b < 0) return null
   const one = BOOKS[b][1] === 1 && m[2] && !m[3], c = one ? 1 : +(m[2] ?? 1), v = one ? +m[2] : m[3] ? +m[3] : undefined
-  return c >= 1 && c <= BOOKS[b][1] ? { b, c, v } : null
+  const n = peek<number[][]>('conc/vmap.json')?.[b]?.[c - 1] ?? 0 // how many verses the chapter has, once that list is here
+  return c >= 1 && c <= BOOKS[b][1] && (v === undefined || (v >= 1 && !(n && v > n))) ? { b, c, v } : null
 }

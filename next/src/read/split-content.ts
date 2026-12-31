@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { BOOKS, VERSIONS, gap, headFile, joined, label, textFile, verName, type Heads, type Text } from '../lib/bible'
+import { BOOKS, VER_ABOUT, VERSIONS, gap, headFile, joined, label, textFile, verName, type Heads, type Text } from '../lib/bible'
 import { isBad, useFile } from '../lib/files'
 import { COMMS, commFile, type Comm } from '../library/Commentary'
 import { useNotes } from '../notes/db'
@@ -69,16 +69,12 @@ export function useBelow(res: string, b: number, c: number, ver: string): Below 
 
 // every choice of the sheet, with the heading in front of the first one of its group
 export type Choice = { res: string; name: string; sub: string; group?: string }
-const ABOUT: Record<string, string> = {
-  BSB: 'Modern English · public domain', KJV: '1611/1769 · public domain', WEB: 'Modern English · public domain · uses God’s name, Yahweh', ADB: 'Tagalog · public domain', ASD: 'Tagalog · Biblica Open 2025, CC BY-SA 4.0',
-  CEB: 'Cebuano · Biblica Open 2024, CC BY-SA 4.0', ILO: 'Ilocano · Door43 2019, CC BY-SA 4.0', HIL: 'Hiligaynon · Biblica Open 2022, CC BY-SA 4.0',
-}
 export function useChoices(b: number, c: number): Choice[] {
   const { rows } = useNotes(), key = `${BOOKS[b][0]} ${c}`, n = (rows ?? []).filter(r => !r.gone && r.n.ref?.startsWith(key + ':')).length
   return [
     ...COMMS.map((C, i) => ({ res: C.id === 'mh' ? 'comm' : `comm:${C.id}`, name: C.name, sub: (C as Comm & { sub: string }).sub, group: C.g === COMMS[i - 1]?.g ? undefined : C.g })),
     { res: 'guide', name: 'Chapter guide', sub: `Sections of ${key}`, group: 'Other' }, { res: 'notes', name: 'My notes', sub: `${n} ${n === 1 ? 'note' : 'notes'} on this chapter` },
-    ...VERSIONS.map(([k, name], i) => ({ res: `ver:${k}`, name, sub: ABOUT[k] ?? '', group: i ? undefined : 'Bibles' })),
+    ...VERSIONS.map(([k, name], i) => ({ res: `ver:${k}`, name, sub: VER_ABOUT[k], group: i ? undefined : 'Bibles' })),
     { res: `ver:${ORIGINAL}`, name: 'Hebrew, Aramaic and Greek', sub: 'Word by word, whole Bible, in the original languages · STEPBible.org, CC BY 4.0' },
   ]
 }

@@ -5,16 +5,16 @@ from pair import *
 ONLY = os.environ.get('ONLY', ''); LIMIT = .0005; bad = []
 START = [0]; [START.append(START[-1] + x[1]) for x in json.loads((R / 'next/src/gen/app.json').read_text())['books']]
 PLACES = [('John', 42, 3, 1, 'John 3'), ('Genesis', 0, 1, 1, 'Genesis 1'), ('Psalms', 18, 23, 1, 'Psalms 23'), ('Matthew', 39, 5, 1, 'Matthew 5')]
-# v3's rows the trial doesn't have: brightness, theme by itself, dimming, tap feedback, dot on Journal, Greek in word study. Two rows of the trial live in v3's Settings
+# v3's rows the trial doesn't have: tap feedback, dot on Journal, Greek in word study. Two rows of the trial live in v3's Settings
 HIDE = '.vb > div[role=status] { display: none !important }'
-DROP = """() => { const E = document.querySelector('.sheet .sbody'); E.querySelectorAll('.dsbr').forEach(e => { const s = e.closest('.dsec'); (s && s.querySelector('.dsth') ? e : s || e).remove(); }); E.querySelectorAll('.dsrow').forEach(e => e.remove());
+DROP = """() => { const E = document.querySelector('.sheet .sbody');
  for (const r of E.querySelectorAll('.row')) if (/^(Light tap feedback|Dot on Journal|Two pages side by side)/.test(r.textContent.trim())) { r.style.display = 'none'; if (/^Light/.test(r.textContent.trim()) && r.nextElementSibling?.tagName === 'P') r.nextElementSibling.style.display = 'none'; } for (const s of E.querySelectorAll('section')) if (/^Greek in word study/.test(s.textContent.trim())) s.style.display = 'none'; }"""
 def calm(A, B):
     A.add_style_tag(content=HIDE); A.evaluate("() => __vbApp.setState({ toast: null })"); B.add_style_tag(content='[role=status] { visibility: hidden !important }') # the trial's own message about the offline copy, at its own moment
 def at(A, B, name, ch, v, text):
     """opened by typing, in the trial; the same door of v3"""
     A.evaluate("([b, c, v]) => __vbApp.openPassage(b, c, v || undefined)", [name, ch, v if ':' in text else 0])
-    B.locator('[data-bars] [aria-label$="go to a chapter"]').click(); B.get_by_label('Book, chapter or verse').fill(text); B.keyboard.press('Enter'); B.wait_for_selector('dialog', state='detached')
+    B.locator('[data-bars] [aria-label$="go to a chapter"]').click(); B.get_by_label('Book or reference').fill(text); B.keyboard.press('Enter'); B.wait_for_selector('dialog', state='detached')
     for g in (A, B): settle(g, 4)
     A.evaluate("() => document.body.removeAttribute('data-bars-off')"); settle(A) # v3's bar slides away on a phone when it moves to the place; here it always stays (the owner's decision)
     B.evaluate('() => document.activeElement.blur()') # the ring around the button that opened the drawer: v3's passage was opened without the keyboard

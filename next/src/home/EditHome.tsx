@@ -7,9 +7,6 @@ import { moveSec, PICKS, resetHome, SEC, toggleSec, togglePick, useHome, type Se
 import { openW } from './widgets/defs'
 import { Wic, WIcon } from './widgets/icons'
 
-// the parts the trial doesn't draw yet say so under their name; their switch and place are kept all the same, for the live app
-const NOT_YET: Partial<Record<Sec, string>> = { recent: 'Not part of this trial yet', chap: 'Not part of this trial yet' }
-
 function Switch({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onClick} className="relative h-11 w-12 flex-none self-center rounded-xl">
@@ -43,7 +40,7 @@ export default function EditHome({ close }: { close: () => void }) {
         <p className="mb-3 text-[.875rem] leading-[1.45] text-muted">Drag to reorder. Switch off what you don’t need.</p>
         <div ref={box} className="card flex flex-col py-1">
           {H.order.map((k, i) => {
-            const [t, d0, ic, kc] = SEC[k as Sec], on = !H.off[k], d = NOT_YET[k as Sec] ?? d0, lift = drag?.i === i
+            const [t, d, ic, kc] = SEC[k as Sec], on = !H.off[k], lift = drag?.i === i
             return (
               <div key={k} data-hqi={i} data-sec={k} className={`relative grid grid-cols-[44px_36px_minmax(0,1fr)_auto] items-center gap-x-1.5 py-1.5 pr-2.5 ${lift ? 'z-2 rounded-[14px] bg-surface shadow-[0_10px_26px_rgba(0,0,0,.18)] outline-2 outline-primary' : 'transition-transform duration-160'}`} style={{ transform: lift ? `translateY(${drag!.dy}px)` : shift(i) ? `translateY(${shift(i)}px)` : undefined }}>
                 <button type="button" data-grip aria-label={`Move ${t}. Use the up and down arrow keys.`} className="flex min-h-11 w-11 cursor-grab touch-none items-center justify-center text-muted" onPointerDown={e => grab(e, i)} onKeyDown={e => key(e, i)}><WIcon n="grip" size={20} /></button>

@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     t = saved(g); assert t['list'][0]['path'] == 'read' and t['list'][0]['place']['c'] == 1 and t['list'][0]['ver'] == 'BSB', t
     t['list'][0].update(place={'b': 0, 'c': 3, 'v': 15}, ver='KJV', layout='compare'); g.evaluate("t => localStorage.setItem('vnext-tabs', JSON.stringify(t))", t); g.reload(); g.wait_for_selector('[data-tabsq]')
     switcher(g); g.locator('[data-ptid]').first.locator('button[data-open]').click(); g.get_by_role('button', name='Genesis 3, go to a chapter').wait_for()
-    g.get_by_role('button', name='KJV, change Bible version').wait_for(); assert g.evaluate("JSON.parse(localStorage.getItem('vnext-view')).layout") == 'compare'
+    g.get_by_role('button', name='Left version, KJV. Change').wait_for(); assert g.evaluate("JSON.parse(localStorage.getItem('vnext-view')).layout") == 'compare'
     g.evaluate("() => localStorage.setItem('vnext-view', JSON.stringify({ layout: 'single' }))"); g.reload(); g.wait_for_selector('.verse') # the rest reads one Bible
     print('ok each tab its own page')
 

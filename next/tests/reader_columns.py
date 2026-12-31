@@ -31,7 +31,7 @@ def swipe(g, x0, x1, y0=500, y1=None, wait=True):
 # a finger: a mouse that goes up or down would pick words, and then nothing turns
 TOUCH_ = "([x0, y0, x1, y1]) => { const s = document.querySelector('[data-columns]'), o = (t, x, y) => s.dispatchEvent(new PointerEvent(t, { bubbles: true, isPrimary: true, pointerType: 'touch', clientX: x, clientY: y })); o('pointerdown', x0, y0); for (let k = 1; k < 7; k++) o('pointermove', x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6); o('pointerup', x1, y1); }"
 def finger(g, *p): g.evaluate(TOUCH_, list(p)); g.wait_for_timeout(60); turned(g); g.wait_for_timeout(420)
-def jump(g, t): g.locator('[data-bars] [aria-label$="go to a chapter"]').click(); g.get_by_label('Book, chapter or verse').fill(t); g.keyboard.press('Enter'); g.wait_for_timeout(900)
+def jump(g, t): g.locator('[data-bars] [aria-label$="go to a chapter"]').click(); g.get_by_label('Book or reference').fill(t); g.keyboard.press('Enter'); g.wait_for_timeout(900)
 def layout(g, **x): # as another window of the trial would change it
     g.evaluate("x => { localStorage['vnext-view'] = JSON.stringify({ ...JSON.parse(localStorage['vnext-view']), ...x }); dispatchEvent(new StorageEvent('storage', { key: 'vnext-view' })); }", x); g.wait_for_timeout(900)
 

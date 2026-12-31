@@ -13,7 +13,7 @@ export type Sug = { t: 'head'; k: Scope; name: string; n: string } | { t: 'chips
 export type Answer = {
   n: number; q: string; ql: string; exact: boolean; fixed: string; total: number; plus: boolean
   vBy: Record<string, number>; sv: string; books: [number, number][]; shown: number; range: string; verses: Verse[]; phrase: boolean; vNote: string; bridge: [string, number][]; orig: boolean; terms: string[]; walk: [b: number, c: number, v: number][] // walk: the first 200 verses, for the arrows of the drawer
-  groups: Group[]; best: Best | null; aka: Aka | null; sug: Sug[]; miss: string[]
+  groups: Group[]; begins: boolean; best: Best | null; aka: Aka | null; sug: Sug[]; miss: string[]
   load: boolean; bibleLoad: boolean; pct: number; names: string; off: boolean
 }
 // what the page asks. sv: the Bible picked for the results; range: all, a part of the Bible (law), or one book (b42)

@@ -14,6 +14,8 @@
   /* the app lock's screen, in the live app's own fixed colours for each look (below), and the grey edge of its box */
   --color-lock-bg: var(--lock-bg); --color-lock-ink: var(--lock-ink); --color-lock-acc: var(--lock-acc); --color-lock-on: var(--lock-on); --color-lock-edge: #888;
   --color-black: #000; --color-hint: #757575; --color-swipe-red: #B3261E; --color-swipe-red-far: #8C1D18;
+  /* the round things of the New button and what darkens the page behind them; the marks on the covers of books: saved, being saved, not saved */
+  --color-disc: #F2F3EC; --color-disc-ink: #1C1D1A; --color-night: #0C0D0B; --color-kept: #2E7D4F; --color-keeping: #444; --color-keep: #1f1d1a;
   --font-sans: Inter, system-ui, sans-serif; --font-serif: Literata, Georgia, serif;
   --shadow-1: var(--sh1); --shadow-2: var(--sh2); --shadow-3: var(--sh3); --shadow-p: var(--shp);
   /* paddings, gaps and heights stay as they are when the app's text grows, as in the live app: only letters are in rem */

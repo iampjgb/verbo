@@ -76,7 +76,7 @@ with sync_playwright() as pw:
 
     # --- 3. what each widget does. The verse of the day and Memorize are cards of Today as Home comes, so their widgets aren't drawn twice:
     # take them out of Today for this part, as Edit Home does, and put Home back as it comes after it
-    g.evaluate("() => localStorage.setItem('vnext-home', JSON.stringify({ order: ['cont', 'today', 'widgets', 'recent', 'chap'], off: {}, today: ['dev'], v: 3 }))"); g.reload(); g.get_by_role('heading', name='Explore').wait_for()
+    g.evaluate("() => localStorage.setItem('vnext-home', JSON.stringify({ order: ['cont', 'today', 'widgets', 'recent', 'chap'], off: { recent: 1, chap: 1 }, today: ['dev'], v: 3 }))"); g.reload(); g.get_by_role('heading', name='Explore').wait_for()
     def tap(w):
         g.locator(f'main [data-widget={w}]').get_by_role('button').first.click(); g.wait_for_timeout(700)
     tap('memorize'); assert 'memorize' in g.evaluate('location.hash'), g.evaluate('location.hash'); g.go_back(); g.get_by_role('heading', name='Explore').wait_for()

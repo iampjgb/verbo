@@ -1,46 +1,40 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react'
 import type { Go } from '../App'
-import { BOOKS, CHAPTERS, LANG, VERSIONS, bookName, readRef, textFile, xrefFile, type Text, type Xref } from '../lib/bible'
-import { useData } from '../lib/data'
+import { VER_ABOUT, VERSIONS } from '../lib/bible'
+import { SIZES, setDisp, setSize, setTheme } from '../lib/display'
 import { push } from '../lib/nav'
 import { get, put, useStore, type Prefs, type Theme } from '../lib/store'
 import { Icon } from '../ui/Icon'
-import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
 import { FONTS } from './Chapter'
 import { Low } from './low'
 import { setView, useView, view, type Layout } from './view'
 
 const ColumnOptions = lazy(() => import('./ColumnOptions').then(m => ({ default: m.ColumnOptions })))
+// shared with Settings; they come a moment later
+const parts = () => import('../menu/display'), AutoTheme = lazy(() => parts().then(m => ({ default: m.AutoTheme }))), Brightness = lazy(() => parts().then(m => ({ default: m.Brightness }))), PhoneSize = lazy(() => parts().then(m => ({ default: m.PhoneSize })))
 const set = (x: Partial<Prefs>) => put('prefs', { ...get('prefs'), ...x })
 
-export function PassageSheet({ at, go, onClose }: { at: { b: number; c: number }; go: Go; onClose: () => void }) {
-  const { ver } = useStore('prefs'), [q, setQ] = useState(''), [book, setBook] = useState(at.b), here = useRef<HTMLDivElement>(null)
-  useEffect(() => { here.current?.parentElement?.parentElement && (here.current.closest('.overflow-y-auto')!.scrollTop = here.current.offsetTop - 160) }, [])
-  const ref = q.trim() ? readRef(q) : null, k = q.trim().toLowerCase(), open = (b: number, c: number, v = 1, f = false) => { onClose(); go({ b, c, v }, f, true) }
-  const list = BOOKS.map((x, i) => ({ i, t: x[2], n: bookName(i, ver), en: x[0] })).filter(x => !k || x.i === ref?.b || x.n.toLowerCase().includes(k) || x.en.toLowerCase().includes(k))
-  return (
-    <Sheet title="Go to passage" onClose={onClose} pin={
-      <form onSubmit={e => { e.preventDefault(); if (ref) open(ref.b, ref.c, ref.v, !!ref.v) }}>
-        <input value={q} onChange={e => setQ(e.target.value)} type="search" enterKeyHint="go" autoComplete="off" autoCorrect="off" aria-label="Book, chapter or verse" placeholder="John 3:16" className="h-12 w-full rounded-full border-2 border-control bg-surface px-5 text-[max(16px,1rem)]" />
-      </form>}>
-      {ref && <button type="button" className="btn mb-3 w-full bg-primary text-on-primary" onClick={() => open(ref.b, ref.c, ref.v, !!ref.v)}>Open {bookName(ref.b, ver)} {ref.c}{ref.v ? `:${ref.v}` : ''}</button>}
-      {!list.length && <p className="py-4 text-muted">No book matches “{q.trim()}”.</p>}
-      {(['ot', 'nt'] as const).map(t => { const l = list.filter(x => x.t === t); return !!l.length && (
-        <section key={t} className="mb-4"><h3 className="mb-2 font-serif text-[1.0625rem] font-semibold">{t === 'ot' ? 'Old Testament' : 'New Testament'}</h3>
-          <div className="grid grid-cols-2 gap-2">{l.map(x => { const on = x.i === book; return (
-            <div key={x.i} ref={x.i === at.b ? here : undefined} className={on ? 'col-span-2' : ''}>
-              <button type="button" aria-expanded={on} onClick={() => setBook(on ? -1 : x.i)} className={`min-h-12 w-full rounded-xl px-3.5 text-[.9375rem] font-semibold ${on ? 'bg-primary text-on-primary' : 'bg-surface shadow-1'}`}>{x.n}</button>
-              {on && <div className="mt-2 mb-1 grid grid-cols-5 gap-2 sm:grid-cols-8">{Array.from({ length: BOOKS[x.i][1] }, (_, n) => { const now = x.i === at.b && n + 1 === at.c; return <button key={n} type="button" aria-label={`${x.n} ${n + 1}`} aria-current={now || undefined} onClick={() => open(x.i, n + 1)} className={`min-h-11 rounded-xl text-center font-semibold ${now ? 'bg-ink text-bg' : 'bg-chip'}`}>{n + 1}</button> })}</div>}
-            </div>) })}</div></section>) })}
-    </Sheet>
-  )
-}
+// its page comes a moment after the first text, before anyone can ask for it (textIsIn)
+const Passage = lazy(() => import('./Passage'))
+export const PassageSheet = (p: { at: { b: number; c: number }; go: Go; onClose: () => void }) => <Suspense><Passage {...p} /></Suspense>
 
+// Bibles that can't come with Verbo: a person adds their own copy
+const OWN: [string, string][] = [['NIV', 'New International Version'], ['ESV', 'English Standard Version'], ['NKJV', 'New King James Version'], ['NLT', 'New Living Translation'], ['NASB', 'New American Standard Bible'], ['AMP', 'Amplified Bible']]
 export function VersionSheet({ onClose }: { onClose: () => void }) {
-  const { ver } = useStore('prefs')
-  return <Sheet title="Bible version" onClose={onClose}><div className="flex flex-col gap-1">{VERSIONS.map(([k, n, m]) => (
-    <button key={k} type="button" aria-pressed={k === ver} onClick={() => { if (k === view().ver2) setView({ ver2: ver }); set({ ver: k }); onClose() }} className={`flex min-h-14 items-center gap-3 rounded-2xl px-3 ${k === ver ? 'bg-chip' : ''}`}><b className="w-11 text-[.875rem]">{k}</b><span className="min-w-0 flex-1"><span className="block font-semibold">{n}</span><span className="block text-[.8125rem] text-muted">{m}</span></span>{k === ver && <Icon n="check" size={20} w={2.2} />}</button>))}</div></Sheet>
+  const { ver } = useStore('prefs'), row = 'flex min-h-[52px] w-full items-center gap-[14px] px-[20px] py-[10px] text-[1rem] active:opacity-70', ab = 'w-[48px] flex-none font-serif font-bold'
+  return (
+    <Low name="Bible version" max={80} tall body="" onClose={onClose}>
+      {VERSIONS.map(([k, n]) => (
+        <button key={k} type="button" aria-pressed={k === ver} onClick={() => { if (k === view().ver2) setView({ ver2: ver }); set({ ver: k }); toast(`Reading the ${n}`); onClose() }} className={row}>
+          <span className={`${ab} text-primary`}>{k}</span><span className="flex min-w-0 flex-1 flex-col"><span className="font-semibold">{n}</span><span className="text-[.8125rem] text-muted">{VER_ABOUT[k]}</span></span>{k === ver && <span className="text-primary"><Icon n="check" size={20} /></span>}
+        </button>))}
+      <h3 className="px-[20px] pt-[18px] pb-[4px] text-[.875rem] font-semibold text-muted">Add your own copy</h3>
+      <p className="mx-[20px] mb-[6px] text-[.8125rem] leading-[1.45] text-muted">Bibles you own as an EPUB or PDF can be added and read offline.</p>
+      {OWN.map(([k, n]) => <button key={k} type="button" onClick={() => toast(`In the app you add your own copy of the ${k} from an EPUB or PDF`)} className={`${row} text-muted`}><span className={ab}>{k}</span><span className="flex-1">{n}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></button>)}
+      <div className="px-[20px] pt-[12px] pb-[24px]"><button type="button" onClick={() => { onClose(); put('shelf', { ...get('shelf'), kind: 'Bibles' }); push('library') }} className="inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-full border border-line bg-surface px-[18px] text-[.9375rem] font-semibold shadow-[0_1px_2px_rgba(0,0,0,.04)] active:opacity-70"><Icon n="library" size={18} />Get more Bibles</button></div>
+    </Low>
+  )
 }
 
 // ---------- Reading options, and Text and display
@@ -56,11 +50,13 @@ function Themes() {
   const { theme } = useStore('prefs')
   return (
     <div role="group" aria-label="Theme" className="flex gap-[8px]">{THEMES.map(([k, t, back, ink]) => (
-      <button key={k} type="button" aria-pressed={theme === k} onClick={() => set({ theme: k })} className="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-[max(11px,min(.78125rem,17.5px))] font-semibold active:opacity-70">
+      <button key={k} type="button" aria-pressed={theme === k} onClick={() => setTheme(k)} className="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-[max(11px,min(.78125rem,17.5px))] font-semibold active:opacity-70">
         <i aria-hidden="true" style={{ background: back, color: ink }} className={`flex h-[52px] w-full items-center justify-center rounded-[14px] font-serif text-[min(1.25rem,28px)] not-italic ${theme === k ? 'border-3 border-primary' : 'border border-control'}`}>Aa</i><span>{theme === k && <i aria-hidden="true" className="not-italic">✓{'\u00a0'}</i>}{t}</span>
       </button>))}</div>
   )
 }
+const Sun = ({ size }: { size: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></svg>
+const Bright = () => <div className="flex min-h-[44px] items-center gap-[12px]"><Sun size={18} /><Slide name="Brightness" min={30} max={100} step={5} now={useStore('disp').b} on={b => setDisp({ b })} /><Sun size={23} /></div>
 const LAYOUTS: [Layout | 'margins', string, ReactNode][] = [
   ['single', 'One pane', <><rect x="6" y="3.5" width="12" height="17" rx="2" /><path d="M9 8h6M9 11.5h6M9 15h4" /></>],
   ['compare', 'Compare', <><rect x="2.5" y="4" width="8.5" height="16" rx="1.8" /><rect x="13" y="4" width="8.5" height="16" rx="1.8" /><path d="M5 8.5h3.5M5 12h3.5M15.5 8.5h3.5M15.5 12h3.5" /></>],
@@ -69,7 +65,7 @@ const LAYOUTS: [Layout | 'margins', string, ReactNode][] = [
 ]
 const Svg = ({ children, w = 2 }: { children: ReactNode; w?: number }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 const Way = ({ icon, name, note, go }: { icon: ReactNode; name: string; note: string; go: () => void }) => (
-  <button type="button" onClick={go} className="flex min-h-[60px] w-full items-center gap-[12px] line-t [--lc:color-mix(in_srgb,var(--ink)_8%,transparent)] px-[20px] py-[8px] text-left active:opacity-70">
+  <button type="button" onClick={go} className="flex min-h-[60px] w-full items-center gap-[12px] line-t [--lc:color-mix(in_srgb,var(--ink)_8%,transparent)] px-[20px] pt-[9px] pb-[8px] text-left active:opacity-70">
     <span className="flex w-[28px] justify-center font-serif text-[1.0625rem] font-semibold">{icon}</span>
     <span className="flex flex-1 flex-col"><span className="text-[.9375rem] font-semibold">{name}</span><span className="text-[max(11px,.78125rem)] text-muted">{note}</span></span>
   </button>
@@ -79,7 +75,7 @@ export function LayoutSheet({ display, onClose }: { display: () => void; onClose
   const pick = (k: Layout | 'margins') => { onClose(); if (k === 'margins') return push('margin'); const other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; setView({ layout: k, ver2: other }); if (k === 'compare') toast(`Comparing ${ver} with ${other}`) }
   return (
     <Low name="Reading options" onClose={onClose}>
-      <div className="px-[20px] pt-[4px] pb-[6px]"><Themes /></div>
+      <div className="px-[20px] pt-[4px] pb-[6px]"><Themes /><Bright /></div>
       <Lbl className="mx-[20px] my-[8px]">Layout</Lbl>
       <div role="radiogroup" aria-label="Layout" className="grid grid-cols-4 gap-[8px] px-[20px] pb-[14px]">{LAYOUTS.map(([k, t, icon]) => <button key={k} type="button" role="radio" aria-checked={layout === k} onClick={() => pick(k)} className={`flex min-h-[72px] flex-col items-center justify-center gap-[6px] rounded-[14px] px-[4px] py-[10px] text-center text-[.8125rem] font-semibold active:opacity-70 ${layout === k ? 'bg-tint text-primary' : 'bg-chip'}`}><Svg w={1.8}>{icon}</Svg><span>{t}</span></button>)}</div>
       <Sw name="Two columns" note="Like a printed Bible" on={layout === 'single' && col2} flip={() => setView({ col2: !(layout === 'single' && col2), layout: 'single' })} />
@@ -90,22 +86,23 @@ export function LayoutSheet({ display, onClose }: { display: () => void; onClose
   )
 }
 
-const SIZES = [.92, 1, 1.15, 1.3, 1.5, 1.75, 2] // of the app's text
 const AB = 'relative min-h-[44px] min-w-[32px] text-center font-semibold active:opacity-70'
-const Slide = ({ name, min, max, now, on, text }: { name: string; min: number; max: number; now: number; on: (n: number) => void; text?: string }) => <input type="range" aria-label={name} aria-valuetext={text} min={min} max={max} step={1} value={now} onChange={e => on(+e.target.value)} className="slide min-w-0 flex-1" style={{ '--p': `${Math.round((now - min) / (max - min) * 100)}%` } as CSSProperties} />
+const Slide = ({ name, min, max, step = 1, now, on, text }: { name: string; min: number; max: number; step?: number; now: number; on: (n: number) => void; text?: string }) => <input type="range" aria-label={name} aria-valuetext={text} min={min} max={max} step={step} value={now} onChange={e => on(+e.target.value)} className="slide min-w-0 flex-1" style={{ '--p': `${Math.round((now - min) / (max - min) * 100)}%` } as CSSProperties} />
 const Top = ({ name, now, reset, label }: { name: string; now: string | number; reset: () => void; label: string }) => <div className="flex items-center justify-between"><Lbl>{name}</Lbl><span className="flex items-center gap-[6px]"><output className="text-[.875rem] font-semibold text-muted">{now}</output><button type="button" aria-label={label} onClick={reset} className="relative min-h-[32px] px-[2px] text-center text-[.875rem] font-semibold text-primary after:absolute after:-inset-[6px] after:content-[''] active:opacity-70">Reset</button></span></div>
 // the books of the Library open it from their own Reading options, without the choices that are only for the Bible
 export const OptionsSheet = ({ onClose }: { onClose: () => void }) => <DisplaySheet book onClose={onClose} />
 export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () => void }) {
   const p = useStore('prefs'), v = useView(), two = !book && v.col2 && v.layout === 'single', sp = p.sp, k = SIZES.reduce((a, x, i) => Math.abs(x - p.ts) < Math.abs(SIZES[a] - p.ts) ? i : a, 0)
-  const app = (i: number) => set({ ts: SIZES[Math.max(0, Math.min(6, i))] }), fs = (n: number) => set({ fs: Math.max(14, Math.min(28, n)) })
+  const app = (i: number) => setSize(SIZES[Math.max(0, Math.min(6, i))]), fs = (n: number) => set({ fs: Math.max(14, Math.min(28, n)) })
   return (
     <Low name="Text and display" onClose={onClose}>
-      <section className="px-[20px] pt-[14px]"><Lbl className="mb-[8px]">Theme</Lbl><Themes /></section>
+      <section className="px-[20px] pt-[14px]"><Lbl className="mb-[8px]">Theme</Lbl><Themes /><Suspense><AutoTheme /></Suspense></section>
+      <Suspense><Brightness /></Suspense>
       <section className="flex flex-col gap-[10px] px-[20px] pt-[16px]">
         <Top name="App text" now={`${Math.round(p.ts * 100)}%`} reset={() => app(1)} label="Reset app text to 100%" />
         <div className="flex items-center gap-[12px]"><button type="button" aria-label="Smaller app text" onClick={() => app(k - 1)} className={`${AB} text-[14px]`}>A</button><Slide name="App text size" min={0} max={6} now={k} on={app} text={`${Math.round(p.ts * 100)}%`} /><button type="button" aria-label="Larger app text" onClick={() => app(k + 1)} className={`${AB} text-[26px]`}>A</button></div>
         <p className="text-[.8125rem] leading-[1.45] text-muted">Menus, lists, cards, dictionaries and commentaries.</p>
+        <Suspense><PhoneSize /></Suspense>
       </section>
       {/* two columns has a size and a font of its own */}
       {two ? <Suspense><ColumnOptions /></Suspense> : <>
@@ -130,14 +127,4 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
       </section></>}
     </Low>
   )
-}
-
-export function LinksSheet({ at, v, go, onClose }: { at: number; v: number; go: Go; onClose: () => void }) {
-  const { b, c } = CHAPTERS[at], { ver } = useStore('prefs'), X = useData<Xref>(xrefFile(b))?.[`${c}:${v}`] ?? []
-  return <Sheet title={`Cross-references · ${bookName(b, ver)} ${c}:${v}`} onClose={onClose}><div className="flex flex-col gap-2">{X.map((x, k) => <Link key={k} x={x} open={() => { onClose(); go({ b: x[0], c: x[1], v: x[2] }, true) }} />)}</div></Sheet>
-}
-function Link({ x, open }: { x: number[]; open: () => void }) { // [book, chapter, verse] and, for a range, [end chapter, end verse]
-  const { ver } = useStore('prefs'), [b, c, v, c2, v2] = x, T = useData<Text>(textFile(ver, b)), end = c2 === undefined ? '' : c2 === c ? `–${v2}` : `–${c2}:${v2}`
-  const t = T?.[c]?.slice(v - 1, c2 === c && v2 ? v2 : v).filter(Boolean).join(' ')
-  return <button type="button" onClick={open} className="card p-4"><span className="block text-[.9375rem] font-semibold">{bookName(b, ver)} {c}:{v}{end}</span><span lang={LANG[ver] ?? 'en'} className="mt-1 line-clamp-4 font-serif text-[1rem] leading-[1.55]">{t ?? 'Loading…'}</span></button>
 }
