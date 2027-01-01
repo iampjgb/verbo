@@ -1,7 +1,8 @@
 """Where every line of words stands in v3 and in the trial, for the same page: what is missing, what moved, what has another size or weight.
 It says it in words, so it can be read where pictures can't be seen.  PAGES=home,home2,read,library,search,journal  SIZE=390x844  LOOK=eink  TS=1"""
 from pair import *
-import re
+import base64, re
+_S = (Path(__file__).parent / 'study_look.py').read_text(); exec(_S[_S.index('\nOVER = '):_S.index('\ndef line(')]) # over(): the two pictures laid on each other
 PAGES = os.environ.get('PAGES', 'home,home2,read,library,search,journal,study,studych,menu').split(','); W, H = map(int, os.environ.get('SIZE', '390x844').split('x')); LOOK = os.environ.get('LOOK', 'eink'); TS = float(os.environ.get('TS', '1'))
 # every piece of words that can be seen, with its box and how it is written
 BOXES = r"""(sel) => {
@@ -61,5 +62,10 @@ with sync_playwright() as pw:
             settle(A, 2); settle(B, 2)
         except Exception as e: print('could not open', p, str(e)[:200], flush=True)
         R = {'ropts': ('.sheet', 'dialog[open]'), 'display': ('.sheet', 'dialog[open]'), 'passage': ('.sheet', 'dialog[open]'), 'version': ('.sheet', 'dialog[open]'), 'verse': ('.vbar', '[role=toolbar][aria-label="Verse tools"]'), 'study': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'studych': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'menu': ('.drawer', 'nav[data-drawer]')}.get(p, (None, None))
-        report(f'{p} {W}x{H} {LOOK}', A, B, *R); c1.close(); c2.close()
+        report(f'{p} {W}x{H} {LOOK}', A, B, *R)
+        o = over(A, B) if os.environ.get('OVER') else []
+        if o: print(f'OVER {p} {W}x{H} {LOOK}: {len(o)} squares differ', o[:30], flush=True)
+        if os.environ.get('PICS'):
+            for w, g in (('live', A), ('trial', B)): g.bring_to_front(); print(f'PIC {p}-{W}-{w} ' + base64.b64encode(g.screenshot(type='jpeg', quality=60, animations='disabled')).decode(), flush=True)
+        c1.close(); c2.close()
 print('ALL OK', flush=True); os._exit(0)
