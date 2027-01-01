@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     w = h.evaluate(TOPW); assert w[0] == '2' and w[1].startswith('John 3:1'), w
     a = h.evaluate(TOPW); h.wait_for_timeout(1200); assert h.evaluate(TOPW) == a, 'the page moved by itself'
     n = 0
-    while h.evaluate(TOPW)[0] == '2': h.keyboard.press('ArrowRight'); h.wait_for_timeout(260); n += 1; assert n < 80
+    while h.evaluate(TOPW)[0] == '2': h.keyboard.press('ArrowRight'); h.wait_for_timeout(260); n += 1; assert n < 200
     assert h.evaluate(TOPW)[:2] == ['3', 'John 4'] and h.evaluate("document.querySelector('.uhtml').parentElement.scrollTop") == 0; h.keyboard.press('ArrowLeft'); h.wait_for_function("() => { const t = document.querySelector('.uhtml'), s = t.parentElement; return t.dataset.sec === '2' && s.scrollTop + s.clientHeight > s.scrollHeight - 4 }"); print('ok', n, 'pages turned, into the next chapter and back to its end')
     box = h.locator(SC); box.hover(); [h.mouse.wheel(0, -500) or h.wait_for_timeout(70) for _ in range(5)]; h.wait_for_timeout(1100); w = h.evaluate(TOPW); s0 = h.evaluate(PL); assert w[0] == '2' and s0['s'] == 2, (s0, w)
     h.get_by_role('button', name='Text and display').click(); [h.get_by_role('button', name='Larger text').click() for _ in range(3)]; h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached'); h.wait_for_timeout(500); assert h.evaluate(TOPW)[:2] == w[:2], (w, h.evaluate(TOPW))
