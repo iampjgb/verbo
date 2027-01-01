@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     def det(g): return g.get_by_role('group', name='Details')
     if part('ui'):
         c, g = trial(b, '#read', has_touch=True); g.evaluate("() => { window.__said = []; const P = window.SpeechSynthesis?.prototype; if (P) { P.speak = u => __said.push([u.text, u.lang]); P.getVoices = () => [] } window.SpeechSynthesisUtterance ??= class { constructor(t) { this.text = t } } }"); study(g, 16); title(g, 'John 3:16')
-        assert tabs(g) == ['Words', 'Cross-refs', 'Trivia', 'Commentary', 'Notes', 'People', 'Events', 'Topics', 'Media', 'Library'], tabs(g)
+        assert tabs(g) == ['Words', 'Cross-refs', 'Trivia', 'Commentary', 'Compare', 'Notes', 'People', 'Events', 'Topics', 'Media', 'Library'], tabs(g)
         # cross-references: the picture, one book, and the arrows through the list
         tab(g, 'Cross-refs'); g.get_by_text('4 linked verses. All in the New Testament.').wait_for(); assert g.locator(D + ' .xpw svg rect').count() == 66 and [x for x in g.locator(D + ' .xpw text').all_text_contents()] == ['John', 'Romans', '1 John', 'Genesis']
         btn(g, 'Romans 2').click(); g.get_by_text('2 links in Romans.').wait_for(); btn(g, 'All 4').click(); btn(g, re.compile('^Romans 5:8')).click(); title(g, 'Romans 5:8'); g.get_by_text('1 of 4', exact=True).wait_for(); btn(g, 'Next cross-reference').click(); title(g, '1 John 4:9–10'); assert btn(g, 'Open 1 John 4').is_visible()
