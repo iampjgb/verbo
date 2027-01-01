@@ -239,7 +239,7 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
       <footer className="relative flex-none bg-bg px-[20px] pt-[6px] pb-[calc(8px+env(safe-area-inset-bottom))]">
         <div aria-hidden="true" className={`absolute inset-x-0 -top-px h-[2px] bg-line ${slide ? 'opacity-0' : ''}`}><i style={{ width: (pos?.pct ?? 0) + '%' }} className="block h-full bg-primary" /></div>
         {S_.bar}
-        <button type="button" aria-label={`Page slider. Tap to open or close${quiet ? `. ${quiet}` : ''}`} aria-expanded={slide} onClick={() => { hap('soft'); look(); setSlide(!slide) }} className="-mt-[6px] -mb-[8px] block min-h-[44px] w-full text-center text-[max(11px,.78125rem)] leading-[44px] text-muted active:opacity-70">{quiet}</button>
+        <button type="button" aria-label={`Page slider. Tap to open or close${quiet ? `. ${quiet}` : ''}`} aria-expanded={slide} onClick={() => { hap('soft'); look(); setSlide(!slide) }} className="-mt-[6px] -mb-[8px] block min-h-[44px] w-full text-center text-[max(11px,.78125rem)] leading-[44px] active:opacity-70">{quiet}</button>
       </footer>
     </div>
     {full && <Whole x={full} work={work} style={{ fontFamily: FONTS[prefs.font] ?? FONTS.Literata, fontSize: prefs.fs }} close={() => setFull(null)} />}

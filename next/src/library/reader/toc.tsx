@@ -30,7 +30,7 @@ export const marksOf = (work: string, hl: { work: string; nid?: string | null }[
 export function Contents({ work, sec, fid, now, cm, kept, onClose, go }: { work: Work; sec: number; fid: string; now: { cur: number; all: number; per: number }; cm?: Cm; kept: { open: Record<number, boolean>; front: boolean }; onClose: () => void; go: Go }) {
   const [tab, setTab] = useState<'toc' | 'marks'>('toc'), [mk, setMk] = useState<Mk>('all'), [q, setQ] = useState(''), [, again] = useState(0), shut = useRef<() => void>(null)
   const { list: hls } = useStore('bookhl'), { list: bms } = useStore('bookbm'), { rows } = useNotes(), notes = useMemo(() => (rows ?? []).filter(r => !r.gone).map(r => r.n), [rows]), M = marksOf(work.id, hls, bms, notes)
-  const toc = work.toc, ids = new Set(M.N.map(n => n.id)), H = hls.filter(h => h.work === work.id && !(h.nid && ids.has(h.nid))), B = bms.filter(b => b.work === work.id), find = q.trim()
+  const toc = work.toc, ids = new Set(M.N.map(n => n.id)), H = hls.filter(h => h.work === work.id && !(h.nid && ids.has(h.nid))), B = bms.filter(b => b.work === work.id), find = q.trim(), seek = find.length >= 2 // while it searches, only the tabs stand above the box
   const page = (s: number, letter = 0) => pageAt(work, s, letter, now.per).toLocaleString('en-US'), jump: Go = x => { onClose(); go(x) }
   const open = useRef<HTMLButtonElement>(null)
   useEffect(() => { const e = open.current, s = e?.closest('.overflow-y-auto'); if (!e || !s) return; const a = e.getBoundingClientRect(), b = s.getBoundingClientRect(); s.scrollTop += a.top - b.top - s.clientHeight / 2 + a.height / 2 }, [])
@@ -47,7 +47,7 @@ export function Contents({ work, sec, fid, now, cm, kept, onClose, go }: { work:
       const kids = (toc[i + 1]?.lvl ?? -1) > x.lvl, on = kids && isOpen(i), cur = i === here, n = count[x.sec] ?? 0, head = x.lvl === 0 && kids
       out.push(<div key={i} className="relative flex items-center">
         {cur && <i aria-hidden="true" className="absolute top-1/2 left-[8px] -mt-[4px] h-[8px] w-[8px] rounded-full bg-primary" />}
-        <button ref={cur ? open : undefined} type="button" aria-current={cur ? 'location' : undefined} onClick={() => jump({ sec: x.sec, id: x.id || undefined })} style={{ paddingLeft: 20 + x.lvl * 18 }} className={`flex min-h-[46px] min-w-0 flex-1 items-center gap-[12px] py-[4px] pr-[20px] text-left text-[1rem] leading-[1.3] active:bg-chip ${cur ? 'font-bold text-ink' : head ? 'font-semibold text-ink' : `font-medium text-primary ${i < here ? 'opacity-72' : ''}`}`}>
+        <button ref={cur ? open : undefined} type="button" aria-current={cur ? 'location' : undefined} onClick={() => jump({ sec: x.sec, id: x.id || undefined })} style={{ paddingLeft: 20 + x.lvl * 18 }} className={`flex min-h-[46px] min-w-0 flex-1 items-center gap-[12px] py-[4px] pr-[20px] text-left text-[1rem] leading-[1.3] active:bg-chip ${cur ? 'font-bold' : head ? 'font-semibold' : `font-medium ${i < here ? 'opacity-72' : ''}`}`}>
           <span className="min-w-0 flex-1">{x.t}{!!n && !head && <span className="ml-[8px] text-[max(11px,.71875rem)] font-semibold text-muted">{n} {n === 1 ? 'mark' : 'marks'}</span>}</span><Num>{cm && /^Verses? /.test(x.t) ? '' : work.pdf ? (/^p(\d+)$/.exec(x.id)?.[1] ?? String(work.pdf.before(x.sec) + 1)) : page(x.sec)}</Num>
         </button>
         {kids && <button type="button" className="icb active:opacity-70" aria-label={`${on ? 'Collapse' : 'Expand'} ${x.t}`} aria-expanded={on} onClick={() => { kept.open[i] = !on; again(Math.random()) }}><Down on={on} size={18} /></button>}
@@ -77,8 +77,8 @@ export function Contents({ work, sec, fid, now, cm, kept, onClose, go }: { work:
       <Swipe name="Delete" go={x.drop} flat><div className="flex items-start bg-surface">
         <button type="button" onClick={x.go} className="flex min-w-0 flex-1 gap-[12px] py-[10px] pr-[4px] pl-[20px] text-left active:bg-chip">
           <span aria-hidden="true" className="flex w-[22px] flex-none justify-center pt-[3px] text-muted"><Svg>{SIGN[x.kind]}</Svg></span>
-          <span className="min-w-0 flex-1"><span style={x.back ? { background: x.back, borderRadius: 8, padding: '4px 8px' } : undefined} className="line-clamp-2 font-serif text-[.9375rem] leading-[1.5]">{plain(x.q)}</span>
-            {x.body && <span className="mt-[4px] line-clamp-2 rounded-[8px] bg-chip px-[10px] py-[6px] text-[.875rem] text-ink2">{plain(x.body)}</span>}
+          <span className="min-w-0 flex-1"><span style={x.back ? { background: x.back, borderRadius: 8, padding: '4px 8px' } : undefined} className="block overflow-hidden font-serif text-[.9375rem] leading-[1.5]">{plain(x.q)}</span>
+            {x.body && <span className="mt-[4px] block overflow-hidden rounded-[8px] bg-chip px-[10px] py-[6px] text-[.875rem] text-ink2">{plain(x.body)}</span>}
             <span className="mt-[4px] block text-[max(11px,.78125rem)] font-semibold text-primary">{x.pg}<span className="font-normal text-muted"> · {x.when || 'Saved'}</span></span></span>
         </button>
         {x.kind === 'bm' && <button type="button" className="icb active:opacity-70" aria-label="Remove bookmark" onClick={x.drop}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>}
@@ -87,14 +87,14 @@ export function Contents({ work, sec, fid, now, cm, kept, onClose, go }: { work:
   const all = work.pdf ? { cur: work.pdf.now(), all: work.pdf.n } : now, share = Math.round(all.cur / Math.max(1, all.all) * 100)
   return (
     <Low name="Contents" max={86} tall shutRef={shut} onClose={onClose} body="pt-[4px] pb-[24px]" pin={<div className="flex-none">
-      {work.author && <p className="mx-[20px] -mt-[4px] text-[.8125rem] text-muted">{work.author}</p>}
-      <div className="px-[20px] pt-[10px]"><div aria-hidden="true" className="h-[4px] overflow-hidden rounded-[2px] bg-line"><i style={{ width: share + '%' }} className="block h-full bg-primary" /></div>
-        <div className="mt-[6px] flex justify-between text-[max(11px,.78125rem)] text-muted"><span>Page {all.cur.toLocaleString('en-US')} of {all.all.toLocaleString('en-US')}</span><span>{share}% through the book</span></div></div>
+      {!seek && work.author && <p className="mx-[20px] -mt-[4px] text-[.8125rem] text-muted">{work.author}</p>}
+      {!seek && <div className="px-[20px] pt-[10px]"><div aria-hidden="true" className="h-[4px] overflow-hidden rounded-[2px] bg-line"><i style={{ width: share + '%' }} className="block h-full bg-primary" /></div>
+        <div className="mt-[6px] flex justify-between text-[max(11px,.78125rem)] text-muted"><span>Page {all.cur.toLocaleString('en-US')} of {all.all.toLocaleString('en-US')}</span><span>{share}% through the book</span></div></div>}
       <div data-slide role="group" aria-label="Show" className="mx-[20px] mt-[12px] flex rounded-[14px] bg-chip p-[3px]">{([['toc', 'Contents', 0], ['marks', 'My marks', M.n]] as const).map(([k, t, n]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={`min-h-[40px] flex-1 rounded-[11px] text-center text-[.875rem] font-semibold active:opacity-70 ${tab === k ? 'bg-surface text-ink shadow-1' : 'text-muted'}`}>{t}{!!n && <span className="ml-[5px] text-[max(11px,.71875rem)] text-primary">{n}</span>}</button>)}</div>
       {tab === 'marks' && <Chips name="Kind of mark" list={[['all', 'All'], ['bm', 'Bookmarks'], ['notes', 'Notes'], ['hl', 'Highlights']]} now={mk} on={setMk} className="px-[20px] pt-[12px] *:min-h-[40px] *:px-[13px] *:text-[.8125rem]" />}
-      {cm && <div className="flex gap-[8px] px-[20px] pt-[12px]">{[['Go to verse', cm.pick], [cm.label, cm.read]].map(([t, f]) => <button key={t as string} type="button" onClick={() => { onClose(); (f as () => void)() }} className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-control bg-surface px-[18px] text-center text-[.9375rem] font-semibold shadow-[0_1px_2px_rgba(0,0,0,.04)] active:opacity-70">{t as string}</button>)}</div>}
+      {cm && !seek && <div className="flex gap-[8px] px-[20px] pt-[12px]">{[['Go to verse', cm.pick], [cm.label, cm.read]].map(([t, f]) => <button key={t as string} type="button" onClick={() => { onClose(); (f as () => void)() }} className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-control bg-surface px-[18px] text-center text-[.9375rem] font-semibold shadow-[0_1px_2px_rgba(0,0,0,.04)] active:opacity-70">{t as string}</button>)}</div>}
       {tab === 'toc' && <div className="mx-[20px] mt-[12px] mb-[4px] flex min-h-[46px] items-center gap-[8px] rounded-[14px] bg-chip pr-[4px] pl-[12px] has-[input:focus-visible]:shadow-[0_0_0_2px_var(--primary)]"><span className="flex text-muted"><Magnifier /></span><input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label="Search in this book" placeholder="Search in this book" autoComplete="off" className="min-h-[44px] min-w-0 flex-1 bg-transparent px-[2px] py-px text-[max(16px,1rem)] outline-none placeholder:text-hint" /></div>}
-    </div>}>{tab === 'marks' ? marks() : find.length >= 2 ? results() : tree()}</Low>
+    </div>}>{tab === 'marks' ? marks() : seek ? results() : tree()}</Low>
   )
 }
 const Num = ({ children }: { children: ReactNode }) => <span className="flex-none text-[.8125rem] font-normal text-muted tabular-nums">{children}</span>

@@ -76,7 +76,7 @@ function Glance({ d, work, show, name, say }: { d: Drag; work: Work; show: strin
   }, [d.page])
   return (
     <div aria-hidden="true" data-glance style={{ top: d.top, bottom: d.bottom }} className={`absolute inset-x-0 z-6 flex flex-col items-center justify-center overflow-hidden bg-bg transition-opacity duration-160 motion-reduce:transition-none ${on ? '' : 'pointer-events-none opacity-0'}`}>
-      <div className="mb-[10px] inline-flex min-h-[28px] flex-none items-center rounded-full border border-line bg-surface px-[12px] text-[max(11px,.78125rem)] font-semibold text-muted">Started on page {d.from.toLocaleString('en-US')}</div>
+      <div className="mb-[10px] inline-flex min-h-[30px] flex-none items-center rounded-full border border-line bg-surface px-[12px] text-[max(11px,.78125rem)] font-semibold text-muted">Started on page {d.from.toLocaleString('en-US')}</div>
       <div ref={row} style={{ width: d.wide, height: h, transform: on ? undefined : show === 'go' ? 'scale(1.04)' : 'translateY(12px) scale(.94)' }} className="relative flex-none transition-transform duration-160 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none">
         {[-1, 0, 1].map(o => <Small key={o} work={work} page={d.page + o} d={d} k={k} style={{ width: w, height: h, left: mid - w / 2 + o * (w + 12) }} side={!!o} />)}
       </div>
