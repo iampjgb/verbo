@@ -95,7 +95,7 @@ export default function Search({ go }: { go: Go }) {
             <span className="text-muted"><Icon n="search" size={20} /></span>
             <input ref={box} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label="Search" placeholder="Search verses, words, topics" value={q} onChange={e => type(e.target.value)} onKeyDown={down}
               onBlur={() => { clearTimeout(wait.current); wait.current = window.setTimeout(() => { if (Date.now() - held.current > 700 && !document.activeElement?.closest('#sr-sug')) setSug(false) }, 250) }}
-              className="min-h-11 min-w-0 flex-1 bg-transparent text-[max(16px,1rem)] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" />
+              className="min-h-11 min-w-0 flex-1 bg-transparent px-[2px] text-[max(16px,1rem)] outline-none placeholder:[color:revert] [&::-webkit-search-cancel-button]:hidden" />
             {q && <button type="button" className="icb" aria-label="Clear search" onPointerDown={e => e.preventDefault()} onClick={() => { mem.top = 0; setQ(''); reset(); box.current?.focus() }}><Icon n="close" /></button>}
           </div>
           <TabsSq />
@@ -105,7 +105,7 @@ export default function Search({ go }: { go: Go }) {
       </header>
       <div className="relative min-h-0 flex-1">
         <div ref={page} inert={list.length > 0} onScroll={e => { mem.top = e.currentTarget.scrollTop }} className="absolute inset-0 overflow-y-auto overscroll-contain">
-          <div className="mx-auto flex max-w-190 flex-col gap-4 pt-[10px] pb-10">
+          <div className="mx-auto flex max-w-190 flex-col gap-4 pt-[11px] pb-10">
             {!has ? <Empty from={from.k === `${place.b}.${place.c}.${ver}` ? from.l : []} at={`${bookName(place.b, ver)} ${place.c}`} search={search} open={open} /> : <>
               {R.refs.length > 0 && <GoTo refs={R.refs} ver={ver} go={go} />}
               {R.err && R.b != null && <section aria-label="Reference not found" className="card mx-4 flex flex-col items-start gap-2 p-4"><p className="font-semibold">{R.err}</p><button type="button" className="btn border border-control bg-surface" onClick={() => go({ b: R.b!, c: R.last!, v: 1 })}>Go to {BOOKS[R.b][0]} {R.last}</button></section>}
