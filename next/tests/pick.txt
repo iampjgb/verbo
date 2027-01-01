@@ -1,0 +1,5 @@
+chromium|PART=groups python3 -u next/tests/search.py
+webkit|PART=groups python3 -u next/tests/search.py
+chromium|LOOK=dark ONLY=notice python3 -u next/tests/menu.py
+chromium|LOOK=eink ONLY=notice python3 -u next/tests/menu.py
+chromium|python3 -u next/tests/menudo.py
