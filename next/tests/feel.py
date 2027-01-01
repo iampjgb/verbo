@@ -128,7 +128,7 @@ with sync_playwright() as pw:
         for w in (390, 320):
             c, g = trial(b, prefs={'ts': 2, 'theme': 'paper'}, viewport={'width': w, 'height': 700})
             def fit(n): g.wait_for_timeout(300); g.screenshot(path=str(OUT / f'large-{w}-{n}.png')); bad, s, m = g.evaluate(FIT); print('fits' if not bad and max(s, m) <= w else 'WIDE', w, n, bad[:5], s, m, flush=True); return bad or max(s, m) > w
-            r = [fit('home')]; r += [(tab(g, n), fit(n))[1] for n in ('Read', 'Library', 'Search', 'Journal')]; btn(g, re.compile('^New')).first.click(); g.locator('.ProseMirror').wait_for(); g.locator('.ProseMirror').click(); g.keyboard.type('x'); r.append(fit('note')); assert not any(r)
+            r = [fit('home')]; r += [(tab(g, n), fit(n))[1] for n in ('Read', 'Library', 'Search', 'Journal')]; btn(g, 'New', exact=True).click(); g.get_by_role('menuitem', name='Note', exact=True).click(); g.locator('.ProseMirror').wait_for(); g.locator('.ProseMirror').click(); g.keyboard.type('x'); r.append(fit('note')); assert not any(r)
             assert g.evaluate("document.querySelector('nav[aria-label=Main]')") is not None; c.close()
         print('ok large text')
     if on('boot'):

@@ -26,7 +26,7 @@ def run(b):
     # the groups and the lines in them, in the live app and here
     LIVE = "() => [...document.querySelectorAll('.vb .jnl, .vb .jnli, .vb .jnco, .vb .jnh2, .vb .scroll h2')].filter(e => e.offsetParent).map(e => e.innerText.replace(/\\s+/g, ' ').trim())"
     heads = lambda g: [re.sub(r'\s+', ' ', x).strip() for x in g.locator('h2:visible').all_inner_texts()]
-    names = lambda: [x.get_attribute('aria-label').split(',')[0] for x in M.locator('main button[aria-label]').filter(has=M.locator('b')).all() if re.search(', (devotion|note|margin)', x.get_attribute('aria-label') or '')]
+    names = lambda: [x.split(',')[0] for x in M.evaluate("() => [...document.querySelectorAll('main button > .sr-only')].filter(e => e.checkVisibility()).map(e => e.textContent)") if re.search(', (devotion|note|margin)', x)]
     assert names() == ['To do this week', 'He gives first', 'Psalms 23:2', 'Sunday sermon on the good shepherd and the sheep who know his voice', 'Creation', 'Be still', 'Old one'], names()
     want = {}
     for t in ('Bible book', 'Tag', 'Folder', 'Template', 'Nothing', 'Date'):
