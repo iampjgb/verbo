@@ -71,6 +71,8 @@ with sync_playwright() as pw:
             i = Image.new('RGB', (P[0].width * 2 + 12, P[0].height), 'red'); i.paste(P[0], (0, 0)); i.paste(P[1], (P[0].width + 12, 0)); i.save(OUT / f'{th}-{n}.png')
             if n in (os.environ.get('SHOW') or '').split(','): o = io.BytesIO(); i.resize((i.width * 3 // 4, i.height * 3 // 4)).save(o, 'JPEG', quality=60); print('PICTURE', f'{th}-{n}', base64.b64encode(o.getvalue()).decode(), flush=True)
             if x is None: continue
+            tall = [g.evaluate("() => { const l = [...document.querySelectorAll('.vb .scroll, main *')].filter(e => e.offsetParent && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > innerHeight / 2); return l[0]?.scrollHeight - l[0]?.clientHeight }") for g in (L, M)] # how far the page goes down
+            if not low and tall[0] and abs(tall[0] - tall[1]) > 1: print('LONG', th, n, tall); bad.setdefault(f'{th} {n}', f'{tall} long')
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
             if TS == 1:
