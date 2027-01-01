@@ -183,7 +183,7 @@ with sync_playwright() as pw:
         close(c1, c2); print('ok links, note, close')
 
         # --- parallel accounts by their number: what openBelow() of below.ts saves
-        c1, A, c2, B = split(b, 'par:44@39.14', reduced_motion='reduce', view={'link': False}); e = json.loads((R / 'data/harmony.json').read_text())[44]; t = B.locator(PANE).inner_text(); assert e['n'] in label(B) or len(e['s']) < 3, (e['n'], label(B)); assert all(g in t + label(B) for g in e['s'] if g != 'Matthew'), (e, t[:300]); assert 'Parallel account' in t
+        c1, A, c2, B = split(b, 'par:44@39.14', reduced_motion='reduce', view={'link': False}); e = json.loads((R / 'data/harmony.json').read_text())[44]; [B.wait_for_timeout(250) for _ in range(80) if e['n'] not in label(B)]; t = B.locator(PANE).inner_text(); assert e['n'] in label(B) or len(e['s']) < 3, (e['n'], label(B)); assert all(g in t + label(B) for g in e['s'] if g != 'Matthew'), (e, t[:300]); assert 'Parallel account' in t
         choose(A, B, 'par:o0@1.20'); assert 'Deuteronomy 5:6–21' in label(B) and 'I am the LORD your God' in B.locator(PANE).inner_text(), (label(B), B.locator(PANE).inner_text()[:200]); B.get_by_role('switch').click(); B.get_by_text('A parallel account scrolls on its own').wait_for(); close(c1, c2); print('ok parallels')
 
         # --- in the text: "Parallels:" and "Also in" open the account below, in one pane and in two; the X and the bar dragged shut close it, and the verse stays

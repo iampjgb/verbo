@@ -2,7 +2,7 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
-   "v": "trial-26-journal",
+   "v": "trial-27-journal",
    "date": "2027-01-01",
    "title": "The Journal, as in Verbo",
    "items": [
@@ -13,6 +13,18 @@
     "New devotion: today's verse, another verse or none, with your favorite templates on top. Drag them into the order you like, or hold one to see it first",
     "Slide a row to the left to delete it, and tap Undo to bring it back",
     "Move several notes to a folder at once"
+   ]
+  },
+  {
+   "v": "trial-26-look",
+   "date": "2027-01-01",
+   "title": "Notes, Home and Search look like Verbo",
+   "items": [
+    "A template shows all its hints in the preview, and a hint in a checklist stands beside its box",
+    "Note date, Templates, Add to note and the verse drawer have the sizes and spaces of Verbo, and the calendar marks the day you wrote the note",
+    "The note page fills a phone held sideways",
+    "Emoji, line spacing, links and highlight colors in notes look as in Verbo, also in Dark",
+    "The search box, the icons of Home and the My study strip are measured to Verbo"
    ]
   },
   {

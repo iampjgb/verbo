@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     assert ' 10 items' in pg.locator('[aria-expanded=true]').inner_text(); pg.get_by_role('button', name='Fewer items').click(); [pg.get_by_role('button', name='Fewer items').click() for _ in range(7)]; pg.get_by_role('button', name='Sub-part').click(); assert pg.get_by_role('button', name='Sub-part').get_attribute('aria-pressed') == 'true'
     pg.get_by_role('button', name='Move up').click(); assert names()[1] == 'To do' and 'To do' in pg.locator('[aria-expanded=true]').inner_text(); pg.get_by_role('button', name='Move down').click()
     # the grip carries a part past the others
-    rows = pg.locator('.cursor-grab'); r0, r4 = rows.nth(3).bounding_box(), rows.nth(0).bounding_box(); h.mouse.move(r0['x'] + 10, r0['y'] + 20); h.mouse.down()
+    rows = pg.locator('.cursor-grab'); rows.nth(3).scroll_into_view_if_needed(); r0, r4 = rows.nth(3).bounding_box(), rows.nth(0).bounding_box(); h.mouse.move(r0['x'] + 10, r0['y'] + 20); h.mouse.down()
     for k in range(1, 30): h.mouse.move(r0['x'] + 10, r0['y'] + 20 + (r4['y'] - 12 - r0['y']) * k / 29); h.wait_for_timeout(12)
     h.mouse.up(); assert names() == ['Name', 'Passage', 'Notes', 'To do', 'Divider'], names()
     pg.get_by_role('button', name=re.compile('^Divider')).click(); pg.get_by_role('button', name='Remove', exact=True).click(); assert 'Divider' not in names(); B('Undo', exact=True).last.click(); assert names()[-1] == 'Divider'

@@ -1,5 +1,5 @@
 import { SWITCHED } from '../switch/where'
-import { flushSync } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { Bar, useWide } from '../ink/Bar'
 import type { Stroke } from '../ink/Drawing'
@@ -59,7 +59,7 @@ const HL = ['gold', 'green', 'blue', 'pink', 'purple']
 const useLarge = () => useSyncExternalStore(f => { const m = matchMedia('(min-width: 1000px) and (min-height: 560px)'); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, () => matchMedia('(min-width: 1000px) and (min-height: 560px)').matches)
 const BOOK = 'M12 6.5C10 5 7 4.5 3.5 4.8v13.5c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.7V4.8C17 4.5 14 5 12 6.5zM12 6.5V20'
 const Svg = ({ d, w = 1.8, s = 22 }: { d: string; w?: number; s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-const Dots = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+const Dots = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="12" r="2.2" /></svg>
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ')
 
 const flat = (t: string) => t.replace(/\s+/g, ' ').trim()
@@ -399,7 +399,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const art = g ? drawBook(g, dk, cover, paper) : '', two = !!g?.two, ph = !!g?.ph, lh = lefty(), N1 = bp * (g?.c ?? 1) + 1, foldOn = nbk && fo && !inking
   const notesIn = menu === 'pages' ? notesOf(rows ?? [], folders, book) : []
   return (
-    <div ref={page} className={nbk ? cx('ned-page nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : cx('ned-page absolute inset-0 mx-auto flex w-full flex-col bg-bg', side && large ? "max-w-[1080px]" : "max-w-[820px]", pageCls(n.pg), dev && 'ned-dev')} style={g ? vars(g, bp) as CSSProperties : { '--nl': pg.l, '--sb': kb ? '0px' : 'env(safe-area-inset-bottom)' } as CSSProperties} onClick={paperTap}>
+    <div ref={page} className={nbk ? cx('ned-page nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : cx('ned-page absolute inset-0 mx-auto flex w-full flex-col bg-bg [:where(&_button)]:leading-[normal]', side && large ? "max-w-[1080px]" : "max-w-[820px] ls:max-w-none", pageCls(n.pg), dev && 'ned-dev')} style={g ? vars(g, bp) as CSSProperties : { '--nl': pg.l, '--sb': kb ? '0px' : 'env(safe-area-inset-bottom)' } as CSSProperties} onClick={paperTap}>
       {nbk && <div className="nbk" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} />}
       {nbk ? <header className="absolute top-[var(--ht)] right-[calc(var(--bx)+16px)] left-[calc(var(--bx)+14px)] z-[5] flex h-[48px] items-center gap-1">
         <button type="button" className="icb" aria-label="Back to Journal" onClick={() => void leave()}><Icon n="back" /></button>
@@ -410,7 +410,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
         <button type="button" className="icb" aria-label="More" aria-expanded={menu === 'more'} onClick={() => setMenu(menu === 'more' ? '' : 'more')}><Dots /></button>
       </header> : <header className="flex min-h-[calc(60px+env(safe-area-inset-top))] flex-none items-center gap-[2px] bg-bg px-[6px] pt-[calc(4px+env(safe-area-inset-top))] pb-[4px]">
         <button type="button" className="icb" aria-label="Back to Journal" onClick={() => void leave()}><Icon n="back" /></button>
-        <div className="flex min-w-0 flex-1 flex-col pl-[4px]"><h1 className="font-serif text-[calc(19px*min(var(--ts,1),1.45))] leading-[normal] font-semibold text-ink txl:leading-[1.2]">{dev ? 'Devotion' : 'Note'}</h1><p role="status" className={cx('min-h-[16px] text-[calc(13px*min(var(--ts,1),1.45))] leading-[16px]', status === 'Saved' ? "text-ok before:mr-[6px] before:box-content before:inline-block before:h-[5px] before:w-[9px] before:translate-x-[1px] before:-translate-y-[2px] before:-rotate-45 before:[border-color:currentColor] before:[border-style:none_none_solid_solid] before:[border-width:0_0_2px_2px] before:content-['']" : status === 'Not saved' ? 'text-danger' : 'text-muted')}>{status}</p></div>
+        <div className="flex min-w-0 flex-1 flex-col pl-[4px]"><h1 className="font-serif text-[calc(19px*min(var(--ts,1),1.45))] leading-[normal] font-semibold text-ink txl:leading-[1.2]">{dev ? 'Devotion' : 'Note'}</h1><p role="status" className={cx('min-h-[16px] text-[calc(13px*min(var(--ts,1),1.45))] leading-[16px]', status === 'Saved' ? "text-ok before:mr-[6px] before:box-content before:inline-block before:h-[5px] before:w-[9px] before:[transform:rotate(-45deg)_translate(1px,-2px)] before:[border-color:currentColor] before:[border-style:none_none_solid_solid] before:[border-width:0_0_2px_2px] before:content-['']" : status === 'Not saved' ? 'text-danger' : 'text-muted')}>{status}</p></div>
         {(col || !dev) && <button type="button" className="icb disabled:opacity-35" aria-label="Undo" disabled={!st?.undo} onMouseDown={still} onClick={() => run(ed.current!.undo)}><Gl n="undo" /></button>}
         {col && <button type="button" className="icb disabled:opacity-35" aria-label="Redo" disabled={!st?.redo} onMouseDown={still} onClick={() => run(ed.current!.redo)}><Gl n="redo" /></button>}
         {fits && <button type="button" className="icb" aria-label="Open as a notebook" title="Open as a notebook" onClick={toggle}><Svg d={BOOK} /></button>}
@@ -506,7 +506,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       {linking && <Suspense fallback={null}><LinkSheet note={cur.current.id} work={(cur.current.work as { id?: string } | undefined)?.id} put={insertLink} onClose={() => { setLinking(false); ed.current?.view.focus() }} /></Suspense>}
       {lm && <LinkMenu name={lm.r.kind === 'ref' ? lm.r.text : lm.r.name} rows={rowsFor(lm.r, lm.held, E, acts(lm.r))} writing={lm.writing} close={shutMenu} near={() => page.current?.querySelector('.nctap')?.getBoundingClientRect() ?? null} />}
       {which && <Which name={which.name} now={which.mark.attrs.a['data-id'] ?? ''} near={passages()} choose={chosen} open={f => { setWhich(null); peek({ kind: f.kind, id: f.id }) }} onClose={() => setWhich(null)} />}
-      {words && <WordsSheet list={words} set={(at, h) => ed.current?.setRaw(at, h)} onClose={() => setWords(null)} />}
+      {words && createPortal(<WordsSheet list={words} set={(at, h) => ed.current?.setRaw(at, h)} onClose={() => setWords(null)} />, document.body)}
       <input ref={pick} type="file" multiple hidden aria-hidden="true" onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; void add(l) }} />
       {sheet === 'ask' && <Sheet title="Delete this note?" onClose={() => setSheet(null)}><div className="flex flex-col gap-3 text-[.9375rem]"><p>{SWITCHED ? 'It goes to Recently deleted, for 30 days.' : 'It goes to Recently deleted in the trial, for 30 days. The note in the real Verbo stays.'}</p><button type="button" className="btn bg-primary text-on-primary" onClick={async () => { gone.current = true; dirty.current = false; await chain.current; if (had.current) { const id = cur.current.id; await bin(id, Date.now()); toast('Note deleted', { label: 'Undo', go: () => void bin(id, undefined) }) } close() }}>Delete note</button></div></Sheet>}
       {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} wide={wide} emoji={() => { setSheet(null); setTimeout(() => showPanel('emo'), 30) }} voice={() => void record()} draw={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }} pick={(a, cam, many) => { const i = pick.current!; i.accept = a; i.multiple = many; if (cam) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click() }} />}
@@ -515,9 +515,10 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       {rec && <RecordSheet r={rec} end={k => void endRec(k)} />}
       {sheet === 'tplm' && <Sheet title={method.current ?? n.method ?? 'Template'} onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" className="flex min-h-13 items-center rounded-[14px] bg-chip px-4 font-semibold" onClick={f}>{t}</button>)}</div></Sheet>}
       {sheet === 'tpl' && <TemplateSheet note={{ ...n, method: method.current ?? n.method }} onClose={() => setSheet(null)} use={template} />}
-      {sheet === 'verse' && <Suspense fallback={null}><VerseSheet has={!!n.quote} set={g => void setVerse(g)} onClose={() => setSheet(null)} /></Suspense>}
+      {/* these three stand outside the page, so on Paper they keep the app's own ink, as in the live app */}
+      {sheet === 'verse' && createPortal(<Suspense fallback={null}><VerseSheet has={!!n.quote} set={g => void setVerse(g)} onClose={() => setSheet(null)} /></Suspense>, document.body)}
       {sheet === 'date' && <DateSheet note={n} onClose={() => setSheet(null)} set={setDate} />}
-      {sheet === 'fold' && <MoveSheet list={folders} notes={(rows ?? []).filter(r => !r.gone).map(r => r.n)} at={fold} onClose={() => setSheet(null)} pick={async to => { setSheet(null); if (to === fold) return; const where = to ? `“${folders.find(f => f.id === to)?.n}”` : 'no folder'; if (had.current) { try { await move([cur.current.id], to); toast('Moved to ' + where, { label: 'Undo', go: () => void move([cur.current.id], fold) }) } catch { toast('Not moved. Try again.') } } else { cur.current = { ...cur.current, fold: to ?? undefined }; draw(k => k + 1); toast(to ? `This note goes in ${where}` : 'This note is in no folder') } }} />}
+      {sheet === 'fold' && createPortal(<MoveSheet list={folders} notes={(rows ?? []).filter(r => !r.gone).map(r => r.n)} at={fold} onClose={() => setSheet(null)} pick={async to => { setSheet(null); if (to === fold) return; const where = to ? `“${folders.find(f => f.id === to)?.n}”` : 'no folder'; if (had.current) { try { await move([cur.current.id], to); toast('Moved to ' + where, { label: 'Undo', go: () => void move([cur.current.id], fold) }) } catch { toast('Not moved. Try again.') } } else { cur.current = { ...cur.current, fold: to ?? undefined }; draw(k => k + 1); toast(to ? `This note goes in ${where}` : 'This note is in no folder') } }} />, document.body)}
     </div>
   )
 }

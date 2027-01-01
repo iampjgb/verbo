@@ -10,7 +10,7 @@ const G = {
   cam: 'M4 8h3l2-3h6l2 3h3v11H4zM15.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0z',
   vid: 'M6 6h7a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM16 10l5-3v10l-5-3',
   mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
-  file: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', pen: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  file: 'M6 3h8l5 5v13H6zM14 3v5h5', pen: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   emo: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 14.500a5 5 0 0 0 8 0M9 9.200v.6M15 9.200v.6',
 }
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), tab = ios && (navigator as { standalone?: boolean }).standalone !== true && !matchMedia('(display-mode: standalone)').matches
@@ -20,14 +20,14 @@ export function AddSheet({ onClose, pick, voice, draw, emoji, wide }: { onClose:
   const keep = async () => { if (await askKeep(true)) toast('Your photos and videos are kept safe on this phone'); else toast(tab ? 'Safari said no for now. Add Verbo to your Home Screen, or save a backup to keep a copy.' : 'Your phone said no for now. Save a backup to keep a copy.', { label: 'Save a backup', go: () => void import('../menu/Offline').then(m => m.saveBackup()) }) }
   const tiles: [string, keyof typeof G, () => void][] = [['Photos and videos', 'photo', () => pick('image/*,video/*', false, true)], ['Take photo', 'cam', () => pick('image/*', true, false)], ['Record video', 'vid', () => pick('video/*', true, false)], ['Voice note', 'mic', voice], ['File', 'file', () => pick('', false, true)], [wide ? 'Drawing' : 'Write on the page', 'pen', draw], ...(wide ? [] : [['Emoji', 'emo', emoji] as [string, keyof typeof G, () => void]])]
   return (
-    <Sheet title="Add to note" onClose={onClose}>
-      <div className="-mx-[4px] grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[10px] pt-[4px] pb-[8px]">{tiles.map(([t, ic, go]) => <button key={t} type="button" onClick={go} className="flex min-h-[92px] flex-col items-center justify-center gap-[8px] rounded-[16px] bg-chip text-center text-[.875rem] active:opacity-70"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-primary"><path d={G[ic]} /></svg>{t}</button>)}</div>
-      {kept === null ? <p className="mt-[4px] text-[.8125rem] text-muted">{use ? `Verbo uses ${sizeOf(use)} on this phone. Photos are made smaller. Files over 100 MB are not added.` : 'Everything you add stays on this phone.'}</p>
-        : <div className={`-mx-[4px] mt-[4px] flex items-start gap-[12px] rounded-[14px] px-[14px] py-[12px] ${kept ? 'bg-ok-tint' : 'bg-chip'}`}>
+    <Sheet live="" title="Add to note" onClose={onClose}>
+      <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[10px] px-[16px] pt-[4px] pb-[8px]">{tiles.map(([t, ic, go]) => <button key={t} type="button" onClick={go} className="inh flex min-h-[92px] flex-col items-center justify-center gap-[8px] rounded-[16px] bg-chip text-center text-[.875rem] active:opacity-70"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-primary"><path d={G[ic]} /></svg>{t}</button>)}</div>
+      {kept === null ? <p className="mx-[20px] mt-[4px] mb-[calc(18px+env(safe-area-inset-bottom))] text-[.8125rem] text-muted">{use ? `Verbo uses ${sizeOf(use)} on this phone. Photos are made smaller. Files over 100 MB are not added.` : 'Everything you add stays on this phone.'}</p>
+        : <div className={`mx-[16px] mt-[4px] mb-[calc(18px+env(safe-area-inset-bottom))] flex items-start gap-[12px] rounded-[14px] px-[14px] py-[12px] ${kept ? 'bg-ok-tint' : 'bg-chip'}`}>
           <span aria-hidden="true" className={`flex h-[28px] w-[28px] flex-none items-center justify-center rounded-[14px] text-[15px] font-bold ${kept ? 'bg-ok text-white' : 'bg-surface text-warn'}`}>{kept ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg> : '!'}</span>
           <div className="min-w-0 flex-1"><p className="text-[.9375rem] font-semibold">{kept ? 'Kept safe on this phone' : 'Your phone may clear these'}</p>
             <p className="mt-[2px] text-[.875rem] leading-[1.4] text-muted">{kept ? `Photos and videos open offline. ${use ? sizeOf(use) + ' used on this phone.' : ''}` : tab ? 'Safari can clear what Verbo keeps when you haven’t opened it for a while. Adding Verbo to your Home Screen keeps it safer.' : 'When space runs low, your phone can remove what Verbo keeps.'}</p>
-            {!kept && <button type="button" onClick={() => void keep()} className="btn mt-[10px] min-h-[40px] bg-primary text-[.875rem] text-on-primary">Keep them safe</button>}</div>
+            {!kept && <button type="button" onClick={() => void keep()} className="btn mt-[10px] min-h-[40px] border border-primary bg-primary shadow-p text-[.875rem] text-on-primary">Keep them safe</button>}</div>
         </div>}
     </Sheet>
   )
