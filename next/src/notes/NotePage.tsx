@@ -399,7 +399,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const art = g ? drawBook(g, dk, cover, paper) : '', two = !!g?.two, ph = !!g?.ph, lh = lefty(), N1 = bp * (g?.c ?? 1) + 1, foldOn = nbk && fo && !inking
   const notesIn = menu === 'pages' ? notesOf(rows ?? [], folders, book) : []
   return (
-    <div ref={page} className={nbk ? cx('ned-page nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : cx('ned-page absolute inset-0 mx-auto flex w-full flex-col bg-bg', side && large ? "max-w-[1080px]" : "max-w-[820px]", pageCls(n.pg), dev && 'ned-dev')} style={g ? vars(g, bp) as CSSProperties : { '--nl': pg.l, '--sb': kb ? '0px' : 'env(safe-area-inset-bottom)' } as CSSProperties} onClick={paperTap}>
+    <div ref={page} className={nbk ? cx('ned-page nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : cx('ned-page absolute inset-0 mx-auto flex w-full flex-col bg-bg', side && large ? "max-w-[1080px]" : "max-w-[820px] ls:max-w-none", pageCls(n.pg), dev && 'ned-dev')} style={g ? vars(g, bp) as CSSProperties : { '--nl': pg.l, '--sb': kb ? '0px' : 'env(safe-area-inset-bottom)' } as CSSProperties} onClick={paperTap}>
       {nbk && <div className="nbk" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} />}
       {nbk ? <header className="absolute top-[var(--ht)] right-[calc(var(--bx)+16px)] left-[calc(var(--bx)+14px)] z-[5] flex h-[48px] items-center gap-1">
         <button type="button" className="icb" aria-label="Back to Journal" onClick={() => void leave()}><Icon n="back" /></button>
