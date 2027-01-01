@@ -50,7 +50,7 @@ jobs:
           - { part: stripes, run: python3 -u next/tests/stripes.py }
           - { part: margin bible, run: node next/tests/margin_same.mjs && node next/tests/margin_sum.mjs && python3 -u next/tests/margin.py && python3 -u next/tests/margin_read.py }
           - { part: library, run: python3 -u next/tests/library.py }
-          - { part: search, run: 'PART=refs,page,look,fast python3 -u next/tests/search.py' }
+          - { part: search, run: 'PART=refs,page,look,fast,groups python3 -u next/tests/search.py' }
           - { part: search same, run: PART=same python3 -u next/tests/search.py }
           - { part: study, run: python3 -u next/tests/study.py }
           - { part: study more, run: python3 -u next/tests/study_more.py }
