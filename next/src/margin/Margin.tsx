@@ -121,7 +121,10 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
   useLayoutEffect(() => { const v = view.current; if (!v) return; const f = () => { setVw(v.clientWidth); setVh(v.clientHeight + 56) }, o = new ResizeObserver(f); o.observe(v); f(); return () => o.disconnect() }, [])
   // a chapter opens with the margin it was written with
   const S = useMemo(() => rec?.sd && !mid ? { ...P, side: rec.sd.s, ml: rec.sd.l, mr: rec.sd.r } : P, [rec, P, mid]), L = look(k ? k.split('/')[2] : want)
-  const Dm = useMemo(() => rec ? dims(rec, S, mid) : null, [rec, S, mid]), short = vh < 520 && vw >= 560, wide = vw >= 760 || short, K0 = Dm ? Math.min(wide ? 1.75 : 1.6, (vw - (wide ? 40 : 16)) / Dm.W) : 1, K = K0 * zoom
+  const Dm = useMemo(() => rec ? dims(rec, S, mid) : null, [rec, S, mid]), short = vh < 520 && vw >= 560, wide = vw >= 760 || short, edge = short ? P.dks ?? (P.lefty ? 'l' : 'r') : !wide ? 'b' : P.dk ?? 'b'
+  // as the live app's fit(): the bar at a side takes its room, and with room two pages stand side by side
+  const cols = wide && rec && rec.lines.length > 1 && (vw >= 1000 || short) ? 2 : 1, av = vw - (wide && (edge === 'l' || edge === 'r') ? 86 : 0) - (wide ? 40 : 16)
+  const K0 = Dm ? Math.min(wide ? 1.75 : 1.6, (av - (wide ? 18 : 12) * (cols - 1)) / (Dm.W * cols)) : 1, K = K0 * zoom
   const k0 = useRef(K0); k0.current = K0
   const zoomTo = useCallback((z: number, cx: number, cy: number) => {
     const v = view.current; if (!v) return; z = Math.max(.6, Math.min(5, z)); const r = v.getBoundingClientRect(), was = k0.current * zoomRef.current, fx = (v.scrollLeft + cx - r.left) / was, fy = (v.scrollTop + cy - r.top) / was
@@ -137,6 +140,18 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
     v.addEventListener('touchstart', ts, { passive: false }); v.addEventListener('touchmove', tm, { passive: false }); v.addEventListener('touchend', te); v.addEventListener('wheel', wh, { passive: false })
     return () => { v.removeEventListener('touchstart', ts); v.removeEventListener('touchmove', tm); v.removeEventListener('touchend', te); v.removeEventListener('wheel', wh) }
   }, [zoomTo])
+  // the phone must never zoom the whole screen here: the tools would slide out of reach, and a turned phone keeps its zoom. Only the page zooms (the live app's wire)
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const vp = document.querySelector<HTMLMetaElement>('meta[name="viewport"]'), was = vp?.content, lock = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+    if (vp) vp.content = lock
+    const no = (e: Event) => { if (e.cancelable) e.preventDefault() }, many = (e: TouchEvent) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault() }, r = root.current
+    const G = ['gesturestart', 'gesturechange', 'gestureend']; G.forEach(n => document.addEventListener(n, no, { passive: false }))
+    r?.addEventListener('dblclick', no); r?.addEventListener('touchmove', many, { passive: false })
+    let t = 0; const vv = window.visualViewport, fix = () => { if (!vp || !vv || vv.scale <= 1.02 || t) return; vp.content = lock.replace('maximum-scale=1,', 'maximum-scale=1.001,'); t = window.setTimeout(() => { t = 0; vp.content = lock }, 60) }
+    vv?.addEventListener('resize', fix)
+    return () => { if (vp && was != null) vp.content = was; G.forEach(n => document.removeEventListener(n, no)); r?.removeEventListener('dblclick', no); r?.removeEventListener('touchmove', many); vv?.removeEventListener('resize', fix); clearTimeout(t) }
+  }, [])
   // opened at a place: that page and height come to the top, once
   const went = useRef(false)
   useLayoutEffect(() => { if (went.current || !rec || !Dm || !want0 || want0.i == null || k !== want0.key) return; went.current = true; const s = view.current?.querySelector<HTMLElement>(`section[data-page="${want0.i}"]`); if (s && view.current) view.current.scrollTop = s.offsetTop + (Dm.y0 + want0.y) * K - 60 })
@@ -173,15 +188,14 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
   const go = (d: -1 | 1) => { const i = chapterAt(b, c) + d, x = CHAPTERS[i]; if (!x) return; void flush(); put('place', { b: x.b, c: x.c, v: 1 }); view.current?.scrollTo({ top: 0 }) }
   const prev = CHAPTERS[chapterAt(b, c) - 1], next = CHAPTERS[chapterAt(b, c) + 1]
   // where the writing bar stands (Wb.tsx): the pages keep clear of it
-  const edge = short ? P.dks ?? (P.lefty ? 'l' : 'r') : !wide ? 'b' : P.dk ?? 'b'
   const clearPage = (() => { if (!rec || clean) return null; const h = here(), bl = rec.bl[h.i]; if (!rec.ink[h.i]?.length) return null; const no = rec.bl.slice(0, h.i + 1).filter(z => !z).length
     return { label: bl ? 'Clear the blank page' : rec.lines.length > 1 ? 'Clear page ' + no : 'Clear this page', go: () => { put1(h.i, []); setSel(null); toast('Page cleared', { label: 'Undo', go: () => stepBack(-1) }) } } })()
   const tool = P.tool, wait = !rec && (bad || !A), failed = !A && isBad(textFile(ver, b))
   const selMarks = sel && rec ? (rec.ink[sel.i] ?? []).filter(s => sel.ids.includes(s.i)) : []
 
   return (
-    <div role="dialog" aria-label="Margin Bible" className="fixed inset-0 z-70 overflow-hidden bg-[color-mix(in_srgb,var(--ink)_9%,var(--bg))] font-sans text-ink select-none">
-      <div className="absolute inset-x-0 top-0 z-3 flex h-[calc(56px+env(safe-area-inset-top))] items-center gap-[6px] bg-surface pt-[env(safe-area-inset-top)] pr-[10px] pl-[4px] shadow-[0_1px_8px_rgba(0,0,0,.08)]">
+    <div ref={root} role="dialog" aria-label="Margin Bible" className="fixed inset-0 z-70 overflow-hidden bg-[color-mix(in_srgb,var(--ink)_9%,var(--bg))] font-sans text-ink select-none">
+      <div className="absolute inset-x-0 top-0 z-3 flex h-[calc(56px+env(safe-area-inset-top))] items-center gap-[6px] bg-surface pt-[env(safe-area-inset-top)] pr-[calc(10px+env(safe-area-inset-right))] pl-[calc(4px+env(safe-area-inset-left))] shadow-[0_1px_8px_rgba(0,0,0,.08)]">
         <button type="button" aria-label="Close Margin Bible" onClick={() => { void flush(); back() }} className="grid h-[44px] w-[44px] flex-none place-items-center rounded-[12px]"><Ic d="m15 6-6 6 6 6" z={22} /></button>
         <button type="button" onClick={() => setSheet('set')} aria-label={`${bookName(b, ver)} ${c}, ${ver}. Page and margins`} className="flex h-[44px] min-w-0 items-center gap-[5px] rounded-[22px] bg-chip px-[14px] font-serif text-[1rem] font-semibold whitespace-nowrap"><span className="min-w-0 overflow-hidden text-ellipsis">{bookName(b, ver)} {c}</span><b className="flex-none font-semibold">· {ver}</b></button>
         <span className="flex-1" />
@@ -190,12 +204,12 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
         </div>
       </div>
 
-      <div ref={view} tabIndex={0} role="region" aria-label="Page" className={`absolute inset-x-0 top-[calc(56px+env(safe-area-inset-top))] bottom-0 overflow-auto overscroll-contain outline-none ${tool === 'hand' || clean ? 'touch-pan-x touch-pan-y' : 'touch-none'}`}>
+      <div ref={view} tabIndex={0} role="region" aria-label="Page" className={`absolute left-[env(safe-area-inset-left)] right-[env(safe-area-inset-right)] top-[calc(56px+env(safe-area-inset-top))] bottom-0 overflow-auto overscroll-contain outline-none ${tool === 'hand' || clean || P.pen ? 'touch-pan-x touch-pan-y' : 'touch-none'}`}>
         {wait ? <div role="status" className="flex flex-col items-center gap-[14px] px-[24px] pt-[60px] text-center text-[.9375rem] text-muted">
           {bad ? 'Your marks could not be read, so this page is not open for writing. Close Margin Bible and try again.' : failed ? <>This chapter is not on this phone yet. Connect to the internet and try again.<button type="button" className="btn bg-surface text-ink shadow-1" onClick={() => retry(textFile(ver, b))}>Try again</button></> : 'Opening the chapter…'}
-        </div> : rec && Dm && <div className={`mx-auto grid w-max min-w-full justify-center ${!wide ? 'gap-[12px] px-[8px] pt-[10px] pb-[180px]' : `gap-[18px] px-[20px] ${edge === 't' ? 'pt-[110px] pb-[60px]' : edge === 'b' ? 'pt-[18px] pb-[130px]' : edge === 'l' ? 'pt-[18px] pb-[60px] pl-[96px]' : 'pt-[18px] pb-[60px] pr-[96px]'}`}`}>
+        </div> : rec && Dm && <div className={`mx-auto grid w-max min-w-full justify-center ${!wide ? 'gap-[12px] px-[8px] pt-[10px] pb-[180px]' : `gap-[18px] px-[20px] ${edge === 't' ? 'pt-[92px] pb-[60px]' : edge === 'b' ? 'pt-[18px] pb-[118px]' : edge === 'l' ? 'pt-[18px] pb-[60px] pl-[96px]' : 'pt-[18px] pb-[60px] pr-[96px]'}`}`} style={{ gridTemplateColumns: `repeat(${cols}, ${Dm.W * K}px)` }}>
           {rec.lines.map((lines, i) => { const bl = rec.bl[i]; return <Page key={bl ? bl.i : 'p' + i} i={i} n={rec.bl.slice(0, i + 1).filter(z => !z).length} lines={lines} ink={rec.ink[i]} blank={bl || null} all={rec.lines.length} D={Dm} K={K} P={P} L={L} mid={mid} ver={ver} b={b} c={c} A={A} theme={theme} clean={clean} tool={tool}
-            sel={sel?.i === i ? sel.ids : null} pick={ids => setSel(ids.length ? { i, ids } : null)} done={z => put1(i, z)} unblank={() => unblank(i)} open={s => setEdit({ i, s })} /> })}
+            sel={sel?.i === i ? sel.ids : null} pick={ids => setSel(ids.length ? { i, ids } : null)} done={z => put1(i, z)} unblank={() => unblank(i)} open={s => setEdit({ i, s })} penFound={() => { pref({ pen: 1 }); toast('Pencil found. Your finger now moves the page.') }} /> })}
           <nav aria-label="Chapters" className="col-span-full flex flex-wrap justify-center gap-[10px] py-[10px] [contain:inline-size]">
             {prev && <button type="button" className="btn min-h-[48px] bg-surface px-[20px] text-ink shadow-1" onClick={() => go(-1)}>Back to {bookName(prev.b, ver)} {prev.c}</button>}
             {next && <button type="button" className="btn min-h-[48px] bg-surface px-[20px] text-ink shadow-1" onClick={() => go(1)}>Next: {bookName(next.b, ver)} {next.c}</button>}
@@ -221,14 +235,15 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
 }
 
 // ---- one page: the words as they were laid out, the marks over and under them, and the pen
-function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, theme, clean, tool, sel, pick, done, unblank, open }: {
+function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, theme, clean, tool, sel, pick, done, unblank, open, penFound }: {
   i: number; n: number; lines: Line[]; ink: Mark[]; blank: Blank | null; all: number; D: D; K: number; P: MbPrefs; L: Look; mid: boolean; ver: string; b: number; c: number; A?: string[]; theme: string; clean: boolean; tool: Tool
-  sel: string[] | null; pick: (ids: string[]) => void; done: (z: Mark[]) => void; unblank: () => void; open: (s: Mark) => void
+  sel: string[] | null; pick: (ids: string[]) => void; done: (z: Mark[]) => void; unblank: () => void; open: (s: Mark) => void; penFound: () => void
 }) {
   const [live, setLive] = useState<Mark[] | null>(null), [rubbed, setRubbed] = useState<Mark[] | null>(null), [eye, setEye] = useState<[number, number] | null>(null), [lasso, setLasso] = useState<number[] | null>(null), [moved, setMoved] = useState<Mark[] | null>(null)
   const ref = useRef<HTMLDivElement>(null), words = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ id: number; t: Tool; x: number; y: number; s?: Mark; h?: [number, number]; e?: [number, number]; line?: boolean; was?: Mark[]; now?: Mark[]; lasso?: number[]; mv?: Mark[] } | null>(null)
-  const pt = (cx: number, cy: number) => { const r = ref.current!.getBoundingClientRect(); return [+((cx - r.left) / K - D.x0).toFixed(1), +((cy - r.top) / K - D.y0).toFixed(1)] }
+  const drag = useRef<{ id: number; pen?: boolean; touch?: boolean; t: Tool; x: number; y: number; s?: Mark; h?: [number, number]; e?: [number, number]; line?: boolean; was?: Mark[]; now?: Mark[]; lasso?: number[]; mv?: Mark[] } | null>(null)
+  // the point on the page, from the page as the screen shows it now (right while a turned phone lays out again), and kept on the page (the live app's pt)
+  const pt = (cx: number, cy: number) => { const r = ref.current!.getBoundingClientRect(), k = r.width / D.W || K, w = 2 + pw(P, tool === 'hl' || tool === 'ul' ? tool : 'pen') / 2; return [+(Math.max(w, Math.min(D.W - w, (cx - r.left) / k)) - D.x0).toFixed(1), +(Math.max(w, Math.min(D.H - w, (cy - r.top) / k)) - D.y0).toFixed(1)] }
   // the words of a line, from the page as the browser drew it (the live app's words())
   const cache = useRef<Record<number, number[][]>>({})
   useEffect(() => { cache.current = {} }, [lines, K])
@@ -275,12 +290,18 @@ function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, the
   const R = 11 / K
   const openFile = async (s: Mark) => { if (!s.f || s.d === 'aud') return; const x = await file(s.f).catch(() => undefined); if (!(x instanceof Blob)) { toast('This file isn’t on this phone.'); return } const u = URL.createObjectURL(x), a = document.createElement('a'); a.href = u; a.download = s.m || 'file'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000) }
 
+  // a stroke that a second finger or a lost touch leaves behind is dropped, as the live app's drop()
+  const drop = () => { drag.current = null; setLive(null); setRubbed(null); setLasso(null); setMoved(null); setEye(null) }
   const down = (e: PE<HTMLDivElement>) => {
-    if (clean || e.button > 0 || drag.current || (e.pointerType === 'touch' && !e.isPrimary)) return
+    const touch = e.pointerType === 'touch'
+    if (e.pointerType === 'pen' && !P.pen) penFound()
+    if (touch && !e.isPrimary) { if (drag.current?.touch) drop(); return } // two fingers move and zoom the page
+    if (touch && drag.current?.touch && drag.current.id !== e.pointerId) drop() // the last touch ended without a word
+    if (clean || (e.button > 0 && e.pointerType !== 'pen') || drag.current || (touch && P.pen)) return
     const t: Tool = e.pointerType === 'pen' && (e.buttons & 32) ? 'er' : tool, [x, y] = pt(e.clientX, e.clientY)
     if (t === 'hand') { const s = onMark(x, y); if (s?.t === 'md' && s.d === 'doc') void openFile(s); return }
-    e.preventDefault(); ref.current!.setPointerCapture(e.pointerId)
-    const A0 = { id: e.pointerId, t, x, y }
+    e.preventDefault(); try { ref.current!.setPointerCapture(e.pointerId) } catch { /* the pointer is gone */ }
+    const A0 = { id: e.pointerId, pen: e.pointerType === 'pen', touch, t, x, y }
     if (t === 'sel') {
       if (sel?.length && ink.some(s => sel.includes(s.i) && hitBox(s, x, y, 8))) { drag.current = { ...A0, mv: ink.filter(s => sel.includes(s.i)) }; return }
       drag.current = { ...A0, lasso: [x, y] }; setLasso([x, y]); return
@@ -353,7 +374,7 @@ function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, the
   const ruled = paper === 'lines' ? { backgroundImage: `repeating-linear-gradient(transparent 0 ${lineH - 1}px, color-mix(in srgb, var(--ink) 13%, transparent) ${lineH - 1}px ${lineH}px)` } : paper === 'dots' ? { backgroundImage: 'radial-gradient(circle, color-mix(in srgb, var(--ink) 26%, transparent) .8px, transparent 1.1px)', backgroundSize: `${+(lineH * .6).toFixed(1)}px ${+(lineH * .6).toFixed(1)}px` } : undefined
   return (
     <section aria-label={label0} data-page={i} data-w={D.W} data-x0={D.x0} className="relative overflow-hidden rounded-[4px] bg-surface shadow-[0_2px_14px_rgba(0,0,0,.15)]" style={{ width: D.W * K, height: D.H * K }}>
-      <div ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { if (!drag.current) setEye(null) }} className={`absolute top-0 left-0 origin-top-left ${tool === 'hand' || clean ? 'cursor-grab' : tool === 'er' ? 'cursor-none' : tool === 'sel' ? 'cursor-default' : 'cursor-crosshair'}`} style={{ width: D.W, height: D.H, transform: `scale(${K})` }}>
+      <div ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onPointerLeave={() => { if (!drag.current) setEye(null) }} className={`absolute top-0 left-0 origin-top-left ${tool === 'hand' || clean ? 'cursor-grab' : tool === 'er' ? 'cursor-none' : tool === 'sel' ? 'cursor-default' : 'cursor-crosshair'}`} style={{ width: D.W, height: D.H, transform: `scale(${K})` }}>
         {!blank && !clean && (mid ? <i aria-hidden="true" className="absolute inset-y-0" style={{ left: D.x0 + D.X1, width: D.M, ...ruled }} /> : <>{D.L ? <i aria-hidden="true" className="absolute inset-y-0 left-0" style={{ width: D.L, ...ruled }} /> : null}{D.R ? <i aria-hidden="true" className="absolute inset-y-0" style={{ left: D.x0 + TW + GAP, width: D.R, ...ruled }} /> : null}</>)}
         {blank && <i aria-hidden="true" className="absolute inset-0" style={ruled} />}
         {svg(under)}
