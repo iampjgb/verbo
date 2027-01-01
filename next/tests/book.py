@@ -24,7 +24,7 @@ def run(b):
     def shut(): D('Close', exact=True).click(); M.wait_for_selector('dialog[open]', state='detached'); M.wait_for_timeout(250)
     def tap(x, y=400): M.mouse.click(x, y); M.wait_for_timeout(500)
     def spot(n=1): # a line of a paragraph in the middle of the page, away from links
-        return M.evaluate("""n => { const s = document.querySelector('.uhtml').parentElement, r = s.getBoundingClientRect(), x = r.left + r.width / 2; const L = [...s.querySelectorAll('.uhtml p')].filter(e => { const q = e.getBoundingClientRect(); return q.bottom > r.top + 60 && q.top < r.bottom - 120 }), e = L[Math.min(n, L.length - 1)], q = e.getBoundingClientRect(); for (let y = Math.max(q.top, r.top) + 4; y < q.bottom; y += 3) { const t = document.elementFromPoint(x, y); if (t && e.contains(t) && !t.closest('a,button,mark,sup')) return [x, y] } }""", n)
+        return M.evaluate("""n => { const s = document.querySelector('.uhtml').parentElement, r = s.getBoundingClientRect(), x = r.left + r.width / 2; const near = e => { const q = e.getBoundingClientRect(); return q.bottom > r.top + 60 && q.top < r.bottom - 120 }, A = [...s.querySelectorAll('.uhtml p')].filter(near), L = A.length ? A : [...s.querySelectorAll('.uhtml li, .uhtml h2, .uhtml h3')].filter(near), e = L[Math.min(n, L.length - 1)], q = e.getBoundingClientRect(); for (let y = Math.max(q.top, r.top) + 4; y < q.bottom; y += 3) { const t = document.elementFromPoint(x, y); if (t && e.contains(t) && !t.closest('a,button,mark,sup')) return [x, y] } }""", n)
     def pick(n=1): x, y = spot(n); tap(x, y); M.get_by_role('toolbar', name='Selected text').wait_for(); return M.evaluate("String(getSelection())")
     bar = M.get_by_role('toolbar', name='Selected text')
 
@@ -61,8 +61,8 @@ def run(b):
 
     # --- a note on the words, its sign in the text, and words added to a note that is there
     q = pick(); B('Note', exact=True).click(); d = M.locator('dialog[open]').last; x = d.get_by_role('textbox').first; x.wait_for(); M.wait_for_timeout(500); x.fill('Born again'); M.wait_for_timeout(900); D('Done', exact=True).click(); M.wait_for_selector('dialog[open]', state='detached'); M.wait_for_timeout(400)
-    h = ls('bookhl')['list']; assert len(h) == 1 and h[0]['nid'] and h[0]['c'] == 'gold'; g = M.locator('.uhtml .nsign'); g.first.wait_for(); g.first.click(); M.locator('dialog[open]').last.get_by_role('button', name=re.compile('^Born again')).click(); M.wait_for_selector('.ned'); assert 'Born again' in M.locator('.ned').inner_text(); M.go_back(); M.locator('.uhtml p').first.wait_for(); M.wait_for_timeout(700)
-    K.press('ArrowRight'); M.wait_for_timeout(500); y = top(); pick(0); B('Note', exact=True).click(); d = M.locator('dialog[open]').last; d.get_by_role('heading', name='Add to note', exact=True).wait_for(); d.get_by_role('button', name=re.compile('^Born again')).click(); M.wait_for_selector('.ned'); M.wait_for_timeout(500); assert M.locator('.ned a').count() >= 1, 'the words came as a link'; M.go_back(); M.locator('.uhtml p').first.wait_for(); M.wait_for_timeout(900); assert abs(top() - y) < 40, ('Back from the note: the same page', y, top()); print('ok notes: a new one, its sign, words added to one that is there')
+    h = ls('bookhl')['list']; assert len(h) == 1 and h[0]['nid'] and h[0]['c'] == 'gold'; g = M.locator('.uhtml .nsign'); g.first.wait_for(); g.first.click(); M.locator('dialog[open]').last.get_by_role('button', name=re.compile('Born again')).click(); M.wait_for_selector('.ned'); assert 'Born again' in M.locator('.ned').inner_text(); M.go_back(); M.locator('.uhtml p').first.wait_for(); M.wait_for_timeout(700)
+    K.press('ArrowRight'); M.wait_for_timeout(500); y = top(); pick(0); B('Note', exact=True).click(); d = M.locator('dialog[open]').last; d.get_by_role('heading', name='Add to note', exact=True).wait_for(); d.locator('button:has(span.block)').nth(1).click(); M.wait_for_selector('.ned'); M.wait_for_timeout(500); assert M.locator('.ned .blink[data-q]').count() == 1, 'the words came as a link'; M.go_back(); M.locator('.uhtml p').first.wait_for(); M.wait_for_timeout(900); assert abs(top() - y) < 40, ('Back from the note: the same page', y, top()); print('ok notes: a new one, its sign, words added to one that is there')
 
     # --- Contents: the marks, one taken away and brought back, and the search
     start(); pick(); B('Highlight pink').click(); M.wait_for_timeout(300); pick(0); B('Bookmark this page').click(); M.wait_for_timeout(300)
@@ -84,11 +84,13 @@ def run(b):
     y = top(); pick(0); B('Listen', exact=True).click(); M.wait_for_function('window.__said.length >= 3', timeout=8000); s = M.evaluate('window.__said'); assert len(s[0]) > 100 and s[0] != s[1] and top() > y; B('Back', exact=True).first.click(); M.wait_for_timeout(500); assert M.evaluate('window.__hush') >= 1; print('ok read aloud')
 
     # --- a table or a picture with the whole screen, a footnote, a verse; and every part can be read by a screen reader
+    bad = []
     for th in ('eink', 'dark'):
         M.evaluate("t => localStorage.setItem('vnext-prefs', JSON.stringify({ theme: t }))", th); start(NEXT + '#library/cm/cal/44/9'); M.evaluate(AX)
-        def ax(n): M.wait_for_timeout(400); r = M.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 2).map(n => n.html.slice(0, 200) + ' ' + (n.any[0]?.message ?? ''))]))"); r = [v for v in r if v[0] != 'heading-order']; assert not r, (th, n, r)
+        def ax(n): M.wait_for_timeout(400); r = M.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 2).map(n => n.html.slice(0, 200) + ' ' + (n.any[0]?.message ?? ''))]))"); r = [v for v in r if v[0] != 'heading-order']; r and bad.append((th, n, r))
         ax('page'); M.evaluate("document.querySelector('.uhtml a.ufn').click()"); M.locator('dialog[open][aria-label="Note"]').wait_for(); ax('footnote'); shut(); pick(0); ax('picked'); B('Close selection tools').click(); M.wait_for_timeout(300); quiet().click(); ax('slider'); quiet().click(); B(re.compile('^Contents')).click(); ax('contents'); D(re.compile('^My marks')).click(); ax('marks'); shut(); B('Text and display').click(); D(re.compile('^Reading progress')).click(); ax('progress'); K.press('Escape'); M.wait_for_timeout(300)
         if M.locator('dialog[open]').count(): shut()
+    assert not bad, bad
     print('ok screen reader')
     assert old == M.evaluate("JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith('vnext-')).sort().map(k => [k, localStorage.getItem(k)]))") or print('   the live app itself saved something in this test'); c.close()
 

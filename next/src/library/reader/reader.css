@@ -41,6 +41,7 @@
 .nsign { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 28px; height: 28px; margin-left: 4px; border-radius: 14px; vertical-align: middle; line-height: normal; cursor: pointer }
 .nsign i { width: 8px; height: 8px; border-radius: 9px; background: var(--primary) } .nsign[data-n]::after { content: attr(data-n); font: 600 11px Inter, sans-serif; color: var(--primary) }
 .uhtml ::selection { background: color-mix(in srgb, var(--primary) 24%, transparent); color: inherit }
+.uhtml sup::selection, .uhtml sup a::selection { background: color-mix(in srgb, var(--primary) 24%, transparent); color: var(--primary) }
 
 /* the small pages over the slider */
 .uhtml.small { max-width: none; margin: 0 } .uhtml.small .utb { display: none }

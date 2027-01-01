@@ -45,7 +45,7 @@ export function Drawer({ at, name, most = 64, children }: { at: At; name: string
   const [tap, setTap] = useState(() => trail.length > 1 && tapped), long = big ? !tap : tap, size = own ? {} : { grab: { name: `Make the drawer ${long ? 'shorter' : 'taller'}`, go: () => { tapped = !tap; setTap(!tap) } }, fit: !big, max: big ? tap ? 50 : 88 : tap && most === 64 ? 88 : most }
   return (
     <Here value={at}>
-      <Low key={String(dock)} name={name} box={ref} tall dock={dock ? 'right' : undefined} {...size} still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
+      <Low key={String(dock)} name={name} box={ref} tall dock={dock ? 'right' : undefined} {...size} still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-auto flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
     </Here>
   )
 }

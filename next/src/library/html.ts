@@ -40,7 +40,7 @@ export function dress(root: HTMLElement, w: Where, pre = ''): HTMLElement {
   root.querySelectorAll<HTMLElement>('a.ufn').forEach(a => { a.removeAttribute('href'); a.setAttribute('role', 'button'); a.tabIndex = 0; a.setAttribute('aria-label', 'Note ' + a.textContent) })
   root.querySelectorAll<HTMLElement>('a[data-sec]').forEach(a => { a.removeAttribute('href'); a.className = 'ulink'; a.setAttribute('role', 'button'); a.tabIndex = 0 })
   root.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => { if (/^https?:/i.test(a.getAttribute('href')!)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'uext' } else a.removeAttribute('href') })
-  root.querySelectorAll<HTMLElement>('.utw').forEach(t => { t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Table') })
+  root.querySelectorAll<HTMLElement>('.utw').forEach(t => { t.tabIndex = 0; t.setAttribute('role', 'group'); t.setAttribute('aria-label', 'Table') })
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes: Text[] = []
   for (let n; (n = walk.nextNode());) if (n.nodeValue!.length > 3 && !n.parentElement?.closest('a,button,sup,.nolk')) nodes.push(n as Text)
   let pos = 0

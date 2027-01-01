@@ -47,7 +47,7 @@ export function Look({ q }: { q: string }) {
     })(); return () => { live = false }
   }, [q, V])
   const wait = !E || !I
-  return <><Head title={q} sub="Look up" /><Body>
+  return <><Head title={q} sub="Look up" /><Body flush>
     {rows.map((r, i) => <Row key={i} {...r} />)}
     {vs.length > 0 && <><h3 className="pt-[14px] pb-[4px] text-[.875rem] font-semibold text-muted">In the Bible</h3>{vs.map(v => <Row key={v.r} verse t={v.r} s={v.t} go={() => peek({ kind: 'verse', b: v.b, c: v.c, v: v.v })} />)}</>}
     {wait && <p role="status" className="my-[8px] text-muted">Looking…</p>}
