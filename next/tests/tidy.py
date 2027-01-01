@@ -69,7 +69,7 @@ with sync_playwright() as pw:
         if q is g: q.evaluate("() => __vbApp.setState({ stack: [] })"); q.wait_for_timeout(350); q.evaluate("() => { const a = __vbApp; a._z = (a._z || 0) + 1; a.push('note', { edit: { id: 'x' + a._z, title: '', body: '', html: '<p><br></p>', kind: 'note', tags: [], createdAt: 1790000000000, updatedAt: 1790000000000 }, nedStatus: '', nedAa: false, nedMenu: false }) }"); q.wait_for_timeout(350)
         else:
             if q.locator('.ned').count(): q.get_by_role('button', name='Close', exact=True).click(); q.wait_for_selector('.ned', state='detached')
-            q.get_by_role('button', name='New note').click()
+            q.get_by_role('button', name='New', exact=True).click(); q.get_by_role('menuitem', name='Note', exact=True).click()
         try: q.wait_for_selector('.ned')
         except Exception: raise AssertionError(('no note', q is g, q.evaluate('document.body.innerText.slice(0, 600)'), page_errors))
         q.locator('.ned').click(); q.wait_for_timeout(150)

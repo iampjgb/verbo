@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     c, g = page(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.wait_for_timeout(1000)
     g.evaluate("t => { const a = __vbApp, n = { id: 'x1', title: '', body: 'x', html: t.map(x => '<p>' + x + '</p>').join(''), kind: 'note', tags: [], createdAt: 1790000000000, updatedAt: 1790000000000 }; a.push('note', { edit: n, nedStatus: '', nedAa: false, nedMenu: false }); }", TEXT)
     g.wait_for_selector('.ned'); g.wait_for_function('!!__vbApp._fx'); g.wait_for_timeout(1500); LIVE = g.evaluate(LINKS, '.ned')
-    t, h = page(NEXT + '#journal'); h.get_by_role('heading', name='Journal').wait_for(); h.get_by_role('button', name='New note').click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); K = h.keyboard
+    t, h = page(NEXT + '#journal'); h.get_by_role('heading', name='Journal').wait_for(); h.get_by_role('button', name='New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); K = h.keyboard
     for x in TEXT: K.insert_text(x); K.press('Enter')
     h.wait_for_function("() => document.querySelector('.ned span.ent')"); h.get_by_label('Title').click(); h.wait_for_timeout(900); MINE = h.evaluate(LINKS, '.ned')
     assert LIVE == MINE, ([x for x in LIVE if x not in MINE], [x for x in MINE if x not in LIVE], len(LIVE), len(MINE)); print('ok', len(LIVE), 'links, the same as in the live app')

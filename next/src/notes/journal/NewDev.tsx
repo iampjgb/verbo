@@ -22,6 +22,8 @@ export type Src = 'today' | 'none' | Span
 const USUAL = ['b:soap', 'b:ind', 'b:hear', 'b:lectio', 'b:acts', 'b:thanks', 'b:sermon', 'b:blank'], BAD = 'Enter a valid single Bible verse (e.g. John 15:5). If its book is not saved, load it first.'
 const BOX = 'flex min-h-[44px] items-center gap-[8px] rounded-[12px] border border-control bg-surface pr-[6px] pl-[12px] focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_18%,transparent)]', IN = 'min-h-[44px] min-w-0 flex-1 bg-transparent text-[max(16px,1rem)] text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden'
 
+const plain = (h: string) => h.replace(/<span class="ref"[^>]*>([^<]*)<\/span>/g, '$1') // the live app shows a reference here without its link
+
 export function NewDevotion({ day, start, onClose }: { day: number | null; start: (t: T, src: Src) => void; onClose: () => void }) {
   const { tpls, prefs } = useLib(), V = verseOfDay(), [how, setHow] = useState<'today' | 'none' | 'own'>('today'), [ref, setRef] = useState(''), [bad, setBad] = useState(''), [q, setQ] = useState(''), [every, setEvery] = useState(false), [seen, setSeen] = useState<T | null>(null)
   useData(COUNTS) // how many verses a chapter has, to tell a verse that isn't there
@@ -47,7 +49,7 @@ export function NewDevotion({ day, start, onClose }: { day: number | null; start
     paint(); addEventListener('pointermove', mv); addEventListener('pointerup', end); addEventListener('pointercancel', end)
   }
   const quote = useData<Text>(textFile(get('prefs').ver, V.b))?.[V.c]?.[V.v - 1] ?? ''
-  const html = useMemo(() => { if (!seen) return ''; const s = src(), x = s === 'today' ? { ref: V.ref, quote } : s && s !== 'none' ? { ref: `${s.b} ${s.c}:${s.v}` } : { ref: '' }; return clean(fill(seen.html, fresh(x) /* without its kind the verse shows here; a real devotion has it in its card */, reading())) }, [seen, quote]) // eslint-disable-line react-hooks/exhaustive-deps
+  const html = useMemo(() => { if (!seen) return ''; const s = src(), x = s === 'today' ? { ref: V.ref, quote } : s && s !== 'none' ? { ref: `${s.b} ${s.c}:${s.v}` } : { ref: '' }; return plain(clean(fill(seen.html, fresh(x) /* without its kind the verse shows here; a real devotion has it in its card */, reading()))) }, [seen, quote]) // eslint-disable-line react-hooks/exhaustive-deps
   const row = (t: T, i: number) => { const on = fav.includes(t.id); return (
     <div key={t.id} data-fv={t.id} className="flex flex-none items-center bg-surface pb-px line-b data-drag:relative data-drag:z-3 data-drag:rounded-[14px] data-drag:shadow-2">
       <button type="button" onContextMenu={e => e.preventDefault()} onPointerDown={() => { up(); held.current.t = window.setTimeout(() => { held.current.at = Date.now(); hap('soft'); pick(t, false) }, 480) }} onPointerUp={up} onPointerLeave={up} onPointerCancel={up} onClick={() => { if (held.current.at && Date.now() - held.current.at < 900) { held.current.at = 0; return } pick(t, true) }}

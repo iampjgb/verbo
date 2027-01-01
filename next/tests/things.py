@@ -136,7 +136,7 @@ with sync_playwright() as pw:
     if part('own'): # --- the photos and files in the person's own notes
         from PIL import Image; import io
         def png(c0): o = io.BytesIO(); Image.new('RGB', (60, 40), c0).save(o, 'PNG'); return list(o.getvalue())
-        c, g = trial(b, '#journal'); g.get_by_text('No notes in the trial yet').wait_for()
+        c, g = trial(b, '#journal'); g.get_by_text('Your devotions and notes will appear here.').wait_for()
         g.evaluate("""async ([p, q]) => { const d = await new Promise((ok, no) => { const r = indexedDB.open('vnext-lib'); r.onsuccess = () => ok(r.result); r.onerror = no }), t = d.transaction(['notes', 'files'], 'readwrite'), F = t.objectStore('files'), now = Date.now(), fig = (id, k, n, c = '') => `<figure data-file="${id}" data-kind="${k}" data-name="${n}" class="${c}"></figure>`;
           F.put({ buf: new Uint8Array(p).buffer, type: 'image/png', name: 'a.png' }, 'nfa'); F.put({ buf: new Uint8Array(q).buffer, type: 'image/png', name: 'b.png' }, 'nfb'); F.put({ strokes: [] }, 'nfd'); F.put({ buf: new Uint8Array(9).buffer, type: 'video/mp4', name: 'v.mp4' }, 'nfv');
           const N = (id, title, html, x = {}) => t.objectStore('notes').put({ id, base: 0, ...x, n: { id, title, body: title, html, kind: 'note', createdAt: now, updatedAt: now } });

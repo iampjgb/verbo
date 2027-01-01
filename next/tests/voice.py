@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         g.add_init_script("if(location.protocol!=='about:'&&!localStorage.getItem('verbo-read')){localStorage.setItem('verbo-welcomed','1');localStorage.setItem('verbo-read',JSON.stringify({book:'John',ch:3,v:16,hl:{}}))}"); g.goto(url); return g
     g = page(URL); g.wait_for_function('window.__vbApp && __vbApp.state.notesReady'); g.wait_for_timeout(1000)
     g.evaluate("() => __vbApp.push('note', { edit: { id: 'x1', title: '', body: 'Before', html: '<p>Before</p>', kind: 'note', tags: [], createdAt: 1790000000000, updatedAt: 1790000000000 }, nedStatus: '', nedAa: false, nedMenu: false })"); g.wait_for_selector('.ned')
-    h = page(NEXT + '#journal'); h.get_by_role('heading', name='Journal').wait_for(); h.get_by_role('button', name='New note').click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); h.keyboard.type('Before')
+    h = page(NEXT + '#journal'); h.get_by_role('heading', name='Journal').wait_for(); h.get_by_role('button', name='New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); h.keyboard.type('Before')
     # ---------- the drawer: the same tiles in the same places
     def opened(q):
         if q is g: q.evaluate("() => { __vbApp.setState({ nedAtt: true, nedAa: false, nedPx: null }); __vbApp.nedStoreLine() }")
@@ -51,6 +51,6 @@ with sync_playwright() as pw:
     opened(h); h.get_by_role('button', name='Voice note', exact=True).click(); h.get_by_role('timer').wait_for(); h.get_by_role('button', name='Cancel').click(); h.wait_for_selector('dialog', state='detached'); h.wait_for_timeout(300); assert h.locator('.ned figure').count() == 1 and h.evaluate('__mic.on') == 0
     opened(h); h.get_by_role('button', name='Voice note', exact=True).click(); h.get_by_role('timer').wait_for(); h.evaluate("() => document.querySelector('[aria-label=\"Back to Journal\"]').click()"); h.wait_for_selector('.ned', state='detached'); assert h.evaluate(NOTE)[0]['html'].count('<figure') == 2 and h.evaluate('__mic.on') == 0; print('ok Cancel, and Back while recording')
     # no permission
-    h.evaluate("() => { __mic.deny = true }"); h.get_by_role('button', name='New note').click(); h.wait_for_selector('.ned'); opened(h); h.get_by_role('button', name='Voice note', exact=True).click(); h.get_by_text('Verbo needs microphone access to record. You can allow it in Settings.').wait_for(); assert not h.get_by_role('timer').count(); print('ok without permission')
+    h.evaluate("() => { __mic.deny = true }"); h.get_by_role('button', name='New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned'); opened(h); h.get_by_role('button', name='Voice note', exact=True).click(); h.get_by_text('Verbo needs microphone access to record. You can allow it in Settings.').wait_for(); assert not h.get_by_role('timer').count(); print('ok without permission')
     finish(b)
 print('voice notes passed', flush=True); os._exit(0)

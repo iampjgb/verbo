@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     # ---------- making one
     B = lambda n, **k: h.get_by_role('button', name=n, **k); K = h.keyboard; LIBQ = "() => new Promise(r => { const q = indexedDB.open('vnext-lib'); q.onsuccess = () => { q.result.transaction('meta').objectStore('meta').get('lib').onsuccess = e => { q.result.close(); r(e.target.result ?? { tpls: [] }) } } })"
     lib = lambda: h.evaluate(LIBQ); said = lambda w: h.get_by_text(w).first.wait_for()
-    B('New note').click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); K.type('My own words'); h.get_by_text('Saved', exact=True).wait_for()
+    B('New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); K.type('My own words'); h.get_by_text('Saved', exact=True).wait_for()
     def sheet(): B('More', exact=True).click(); h.get_by_role('menuitem', name='Template', exact=True).click(); d = h.get_by_role('dialog', name='Templates'); d.wait_for(); return d
     sheet().get_by_role('button', name='New template').click(); pg = h.get_by_role('region', name='New template'); pg.wait_for(); h.get_by_role('dialog', name='Templates').wait_for(state='detached')
     pg.get_by_role('button', name='Save', exact=True).click(); said('Give the template a name'); pg.get_by_label('Template name').fill('Walk & talk'); pg.get_by_role('button', name='Books', exact=True).click(); pg.get_by_role('button', name='Both', exact=True).click()
@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     m.locator('[data-open]').first.click(); h.get_by_role('listbox').get_by_role('option', name='Inductive', exact=True).click(); h.wait_for_timeout(300); assert lib()['prefs']['defBible'] == 'b:ind' and lib()['prefs']['hidden'] == ['b:soap']; m.get_by_role('button', name='Back', exact=True).click(); m.wait_for(state='detached')
     d = sheet(); assert not d.get_by_role('button', name=re.compile('^SOAP')).count() and 'Default' in d.get_by_role('button', name=re.compile('^Inductive')).first.inner_text(); d.get_by_role('button', name='Close').click(); d.wait_for(state='detached')
     # a new note begins with the chosen one, as in the live app
-    B(re.compile('^Back to Journal')).click(); B('New note').click(); h.wait_for_selector('.ned section[data-tpl="b:ind"]'); assert h.get_by_label('Title').input_value() == 'Inductive'; h.get_by_text('Saved', exact=True).wait_for()
+    B(re.compile('^Back to Journal')).click(); B('New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned section[data-tpl="b:ind"]'); assert h.get_by_label('Title').input_value() == 'Inductive'; h.get_by_text('Saved', exact=True).wait_for()
     B(re.compile('^Back to Journal')).click(); h.get_by_role('heading', name='Journal').wait_for(); print('ok Manage templates')
 
     # ---------- nothing breaks for people who use a reader, light and dark

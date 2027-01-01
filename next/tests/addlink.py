@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     g.evaluate("() => { const a = __vbApp, n = { id: 'x1', title: '', body: 'Here', html: '<p>Here </p>', kind: 'note', tags: [], createdAt: 1790000000000, updatedAt: 1790000000000 }; a.push('note', { edit: n, nedStatus: '', nedAa: false, nedLk: null }); }")
     g.wait_for_selector('.ned'); g.wait_for_function('!!__vbApp._fx')
     t, h = page(NEXT + '#journal'); h.get_by_role('heading', name='Journal').wait_for(); h.wait_for_timeout(600); h.evaluate(PUT); h.reload(); h.get_by_role('heading', name='Journal').wait_for()
-    h.get_by_role('button', name='New note').click(); h.wait_for_selector('.ned')
+    h.get_by_role('button', name='New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned')
     K = h.keyboard; h.locator('.ned').click(); K.type('Here '); g.locator('.ned').click(); g.keyboard.press('End')
     BTN = 'Add a link to a verse or a book'; FIELD = 'Search everything in Verbo'
     def open_(q):
