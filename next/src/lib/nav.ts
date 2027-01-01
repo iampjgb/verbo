@@ -33,7 +33,7 @@ export function useHold(shut: () => void, on = true) { const f = useRef(shut); f
 
 const heard = () => dispatchEvent(new PopStateEvent('popstate')) // tells everyone that the address is another one
 const TABS = ['', '#read', '#library', '#search', '#journal'], wide = matchMedia('(min-width: 1024px)')
-export const bare = (hash: string) => /^#(note-|library\/.|memorize|margin(\/|$))/.test(hash) // pages without the row of tabs
+export const bare = (hash: string) => /^#(note-|library\/.|memorize|margin(\/|$)|explore|profile\/)/.test(hash) // pages without the row of tabs
 const menuAt = (hash: string) => /^#menu(\/|$)/.test(hash) // the menu moves its own pages
 export const slide = (a: string, b: string, kind: Kind, run: () => void) => { coming++; move(menuAt(a) || menuAt(b) ? '' : kind, () => { coming--; run() }, !wide.matches && bare(a) !== bare(b)) }
 let touch = { x: 99, at: 0 }; addEventListener('touchstart', e => { const x = e.touches[0].clientX; touch = { x: Math.min(x, innerWidth - x), at: Date.now() } }, { passive: true })

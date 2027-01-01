@@ -2,12 +2,12 @@ import type { At } from '../lib/nav'
 import type { Place } from '../lib/store'
 import type { Seg } from './text'
 
-export type Scope = 'all' | 'tl' | 'bible' | 'people' | 'places' | 'events' | 'maps' | 'things' | 'topics' | 'ow' | 'triv' | 'heads' | 'words' | 'comm' | 'books' | 'tools' | 'notes' | 'hls' | 'marks' | 'media'
-export type Open = { at?: At; go?: Place; note?: string; mb?: string; path?: string; act?: string; thing?: string; lib?: string; res?: string } // mb: a place in the Margin Bible, margin/<key>@<page>,<y>. path: a page to open; act: a menu or tool (tools.ts); thing: a thing's page; lib: a title of the catalog; res: what the split view shows under the passage
-export type Row = Open & { id: string; name: string; tag: string; sub: string; ic: string; say?: string; hw?: string; seg?: Seg[]; g?: number; cat?: true } // seg: the words around what was found, with it marked. g: the picture of a thing. cat: a title of the catalog, shown under Your books // say: the words found, under the row. hw: the words of a piece of handwriting found in a note
+export type Scope = 'all' | 'tl' | 'bible' | 'people' | 'places' | 'events' | 'maps' | 'things' | 'topics' | 'ow' | 'triv' | 'heads' | 'words' | 'comm' | 'books' | 'tools' | 'ref' | 'notes' | 'hls' | 'marks' | 'media'
+export type Open = { at?: At; go?: Place; note?: string; mb?: string; path?: string; act?: string; thing?: string; lib?: string; res?: string; hit?: [words: string, n: number]; kp?: [string, unknown][] } // mb: a place in the Margin Bible, margin/<key>@<page>,<y>. path: a page to open; act: a menu or tool (tools.ts); thing: a thing's page; lib: a title of the catalog; res: what the split view shows under the passage
+export type Row = Open & { id: string; name: string; tag: string; sub: string; ic: string; say?: string; hw?: string; seg?: Seg[]; g?: number; cat?: true; gl?: string; he?: true; top?: true } // seg: the words around what was found, with it marked. g: the picture of a thing. cat: a title of the catalog, shown under Your books // say: the words found, under the row. hw: the words of a piece of handwriting found in a note
 export type Verse = { b: number; c: number; v: number; ref: string; seg: Seg[]; en?: string; enRef?: string }
-export type Group = { k: Scope; name: string; n: number; plus?: boolean; rows: Row[]; note?: string }
-export type Best = Open & { id: string; kind: 'ent' | 'word'; name: string; sub: string; ic: string; facts: [string, string][] }
+export type Group = { k: Scope; name: string; n: number; plus?: boolean; rows: Row[]; note?: string; lead?: true } // lead: Reference, at the top
+export type Best = Open & { id: string; kind: 'ent' | 'word' | 'ref'; name: string; sub: string; ic: string; facts: [string, string][]; openL?: string; o2?: string; go2?: Open } // ref: a feast, month, letter, coin or measure (ref.ts)
 export type Aka = { from: string; to: string; text: string; at?: At }
 export type Sug = { t: 'head'; k: Scope; name: string; n: string } | { t: 'chips'; label: string; list: [string, number][] } | (Open & { t: 'row'; seg: Seg[]; sub: string; ic: string; scope?: Scope; verse?: true })
 export type Answer = {

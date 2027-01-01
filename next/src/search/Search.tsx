@@ -14,6 +14,7 @@ import { ask, forget, ideas, mem, retry, useSearch } from './client'
 import { useMine } from './mine'
 import lists from './lists.json'
 import { Bold, Chip, Count, Dot, Drop, Ic, Idea, Marked, Pick, Section, Tile, HEAD } from './parts'
+import { keep } from '../library/parts'
 import * as hist from './recent'
 import { hebBook, readRefs, refLabel, type Ref } from './refs'
 import { num, yearOf } from './text'
@@ -25,15 +26,16 @@ import { Thumb } from '../things/parts'
 import { openThing } from '../things/open'
 import type { Thing } from '../things/data'
 import { doTool } from './tooldo'
+import { findAt } from '../books/find'
 
 const BestMore = lazy(() => import('./BestMore'))
 type OpenIt = (o: Open, tag: string) => void
 type Menu = 'ver' | 'range' | 'sort' | null
 const TRY = [['jn 3:16', 'jn 3:16', 'Verse'], ['G26', 'G26', 'Strong’s'], ['“my shepherd”', '"my shepherd"', 'Exact words']]
 const PARTS = (lists.groups as [string, string, number, number][]).map(g => [g[0], g[0] === 'acts' ? 'History (Acts)' : g[0] === 'rev' ? 'Prophecy (Revelation)' : g[1], g[2], g[3]] as const)
-const SHOW: Partial<Record<Scope, number>> = { tl: 8, bible: 5, maps: 3, things: 3, triv: 3, events: 3, tools: 5, comm: 3, books: 3, notes: 3, hls: 3, marks: 3, media: 3 }
+const SHOW: Partial<Record<Scope, number>> = { ref: 3, tl: 8, bible: 5, maps: 3, things: 3, triv: 3, events: 3, tools: 5, comm: 3, books: 3, notes: 3, hls: 3, marks: 3, media: 3 }
 // in the live app the trivia facts come before Events on the page, though their chip comes later
-const SEEN: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'things', 'triv', 'events', 'topics', 'ow', 'heads', 'words', 'comm', 'books', 'tools', 'notes', 'hls', 'marks', 'media']
+const SEEN: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'things', 'ref', 'triv', 'events', 'topics', 'ow', 'heads', 'words', 'comm', 'books', 'tools', 'notes', 'hls', 'marks', 'media']
 
 // a reference in the box is read here, at once
 function refOf(q: string, counts?: number[][]) {
@@ -72,7 +74,8 @@ export default function Search({ go }: { go: Go }) {
   const open: OpenIt = useCallback((o, tag) => {
     hist.keep(mem.q, tag, o.at?.kind === 'verse' && o.at.walk ? { at: { ...o.at, walk: undefined } } : o); // the list itself is not kept
     setSug(false); box.current?.blur()
-    if (o.act) doTool(o.act); else if (o.thing) openThing(o.thing); else if (o.lib) { push('library'); askPage('libItem', o.lib) } else if (o.path) push(o.path); else if (o.at) peek(o.at); else if (o.go) { go(o.go, true); if (o.res) setView({ layout: 'split', res: o.res }) } else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
+    if (o.kp) for (const [k, v] of o.kp) keep(k, v)
+    if (o.act) doTool(o.act); else if (o.thing) openThing(o.thing); else if (o.lib) { push('library'); askPage('libItem', o.lib) } else if (o.path) { const m = o.hit && /^library\/own\/([^/]+)\/(\d+)$/.exec(o.path); if (m) findAt({ id: m[1], sec: +m[2], t: o.hit![0], n: o.hit![1] }); push(o.path) } else if (o.at) peek(o.at); else if (o.go) { go(o.go, true); if (o.res) setView({ layout: 'split', res: o.res }) } else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
   }, [go])
   const to = useCallback((k: Scope) => { mem.top = 0; setScope(k); setSug(false); if (page.current) page.current.scrollTop = 0 }, [])
   const send = () => { hist.keep(q); setSug(false); box.current?.blur() }
@@ -169,7 +172,7 @@ const Top = ({ A, open }: { A: Answer; open: OpenIt }) => A.top.length ? <sectio
 
 const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open, to, search, menu }: { A: Answer; scope: Scope; done: boolean; slow: boolean; sort: string; isRef: boolean; open: OpenIt; to: (k: Scope) => void; search: (t: string) => void; menu: (m: Menu) => void }) {
   const q = A.q.trim(), all = scope === 'all', B = A.best, seen = A.groups.filter(g => g.n && (all || g.k === scope)), first = A.begins || (B?.kind === 'ent' && /^fp/.test(B.id)), offBible = A.off && A.pct < 100
-  const inOrder = [...seen].sort((x, y) => SEEN.indexOf(x.k) - SEEN.indexOf(y.k)), list = first ? [...inOrder.filter(g => g.k === 'people'), ...inOrder.filter(g => g.k !== 'people')] : inOrder, here = scope === 'all' ? A.total : A.groups.find(g => g.k === scope)?.n ?? 0, bad = !!A.names || offBible
+  const at = (g: { k: Scope; lead?: true }) => g.lead ? .5 : SEEN.indexOf(g.k), inOrder = [...seen].sort((x, y) => at(x) - at(y)), list = first ? [...inOrder.filter(g => g.k === 'people'), ...inOrder.filter(g => g.k !== 'people')] : inOrder, here = scope === 'all' ? A.total : A.groups.find(g => g.k === scope)?.n ?? 0, bad = !!A.names || offBible
   if (isRef) return null
   return <>
     {A.fixed && <p className="px-5 text-[.9375rem] leading-snug">{done && !bad && <>Nothing matched “{q}”. </>}Showing results for <b className="font-semibold">{A.fixed}</b>.</p>}
@@ -177,8 +180,8 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
       <p className="text-[.875rem] font-semibold text-primary">Best match</p>
       <div className="flex items-center gap-3"><Dot k={B.ic} big /><div className="min-w-0"><p className="font-serif text-[1.5rem] leading-tight font-semibold">{B.name}</p><p className="mt-0.5 text-[.875rem] text-muted">{B.sub}</p></div></div>
       <div className="grid grid-cols-2 gap-2">{B.facts.map(([l, v]) => <div key={l} className="flex flex-col gap-0.5 rounded-xl bg-chip px-3 py-2"><small className="text-[.8125rem] text-ink2">{l}</small><span className="text-[.9375rem] font-semibold">{v}</span></div>)}</div>
-      <div className="flex flex-wrap gap-2"><button type="button" className="btn flex-auto bg-primary text-on-primary shadow-p" onClick={() => open(B, B.kind === 'word' ? 'Word' : TAG[B.ic])}>{B.kind === 'word' ? 'Open word study' : 'Open profile'}</button>
-        <Safe quiet><Suspense><BestMore key={B.id} B={B} cls="btn flex-auto border border-line bg-surface" open={o => open(o, B.kind === 'word' ? 'Word' : TAG[B.ic])} done={() => hist.keep(q, TAG[B.ic], { at: B.at })} /></Suspense></Safe></div>
+      <div className="flex flex-wrap gap-2"><button type="button" className="btn flex-auto bg-primary text-on-primary shadow-p" onClick={() => open(B, B.kind === 'word' ? 'Word' : TAG[B.ic] ?? '')}>{B.kind === 'word' ? 'Open word study' : B.kind === 'ref' ? B.openL : 'Open profile'}</button>
+        {B.kind === 'ref' ? B.o2 && B.go2 && <button type="button" className="btn flex-auto border border-line bg-surface" onClick={() => open(B.go2!, '')}>{B.o2}</button> : <Safe quiet><Suspense><BestMore key={B.id} B={B} cls="btn flex-auto border border-line bg-surface" open={o => open(o, B.kind === 'word' ? 'Word' : TAG[B.ic])} done={() => hist.keep(q, TAG[B.ic], { at: B.at })} /></Suspense></Safe>}</div>
     </section>}
     {A.aka && <section aria-label={`Did you mean ${A.aka.to}`} className="card mx-4 flex flex-col gap-2.5 p-4">
       <p className="text-[.875rem] font-semibold text-primary">Did you mean {A.aka.to}?</p><p className="text-[.9375rem] leading-normal text-ink2">{A.aka.text}</p>
@@ -199,6 +202,8 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
             ? <button key={r.id} type="button" onClick={() => open(r, '')} className="flex w-full flex-col items-start gap-0.5 py-2.5"><span className="text-[.84375rem] font-semibold text-ref">{r.name}</span><span className="text-[.9375rem] leading-normal"><Marked seg={r.seg} /></span></button>
             : g.k === 'things' || g.k === 'triv'
             ? <button key={r.id} type="button" onClick={() => open(r, '')} className="flex min-h-13 w-full items-center gap-3.5 py-2">{g.k === 'things' && <Thumb x={{ g: r.g != null && r.g >= 0 ? r.g : undefined } as Thing} />}<span className="flex min-w-0 flex-1 flex-col gap-0.5 [overflow-wrap:anywhere]"><b className={`text-[1rem] leading-[1.3] ${g.k === 'triv' ? 'font-medium leading-[1.4]' : 'font-semibold'}`}>{r.name}</b><small className="text-[.84375rem] text-muted">{r.sub}</small></span><span className="flex-none text-muted"><Icon n="next" size={16} /></span></button>
+            : g.k === 'ref'
+            ? <button key={r.id} type="button" onClick={() => open(r, '')} className="flex min-h-13 w-full items-center gap-3 py-2">{r.gl ? <span aria-hidden="true" style={{ color: 'var(--warn)', background: 'color-mix(in srgb, var(--warn) 14%, var(--surface))' }} className="flex h-9.5 w-9.5 flex-none items-center justify-center rounded-full"><bdi dir={r.he ? 'rtl' : 'ltr'} lang={r.he ? 'he' : 'el'} className="font-serif text-[1.3125rem] leading-none font-semibold">{r.gl}</bdi></span> : <Dot k={r.ic} />}<span className="flex min-w-0 flex-1 flex-col gap-0.5"><b className="text-[1rem] leading-[1.3] font-semibold">{r.name}</b><small className="text-[.84375rem] text-muted">{r.sub}</small></span><span className="flex-none text-muted"><Icon n="next" size={16} /></span></button>
             : g.k === 'topics'
             ? <button key={r.id} type="button" onClick={() => open(r, 'Topic')} className="flex min-h-13 w-full items-center gap-3 py-2"><Dot k={r.ic} /><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{r.name}</span><span className="block text-[.8125rem] text-muted">{r.sub}</span></span><span className="text-muted"><Icon n="next" size={18} /></span></button>
             : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full border border-control" style={{ background: `var(--hl-${r.ic.slice(2)})` }} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span>{r.say && <span className="text-[.8125rem] text-muted">{r.say}</span>}{r.hw && r.note && <HwPic id={r.note} say={r.hw} />}</OpenRow>)}

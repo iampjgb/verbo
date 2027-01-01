@@ -9,6 +9,7 @@ import type { Aka, Answer, Ask, Best, Group, MyBook, MyMedia, MyNote, Row, Said,
 import FACTS from './facts.json'
 import GEN from '../library/gen.json'
 import { toolHits } from './tools'
+import { refBest, refRow, refs } from './ref'
 import type { Seg } from './text'
 import { bridge, first3, scan, textOf as text, tick, want, type Hit } from './verses'
 import { dict, dictAgain, dictBad, original, place, usesText, type Found } from './words'
@@ -135,6 +136,8 @@ async function run(q: string, whole: boolean, exact: boolean, a: Ask, vers: stri
   more(q, exact, put)
   if (!exact) put('things', 'Things', things(q))
   if (!exact) put('triv', 'Trivia', trivia(q))
+  // the feasts, months, letters, money and measures, food and dictionaries: at the top when one has the very name
+  lastRef = exact ? [] : refs(q); { const seen = new Set<string>(); put('ref', 'Reference', lastRef.map(refRow).filter(r => !seen.has(r.id) && !!seen.add(r.id)), undefined, { lead: lastRef.some(e => e.sc === 0) || undefined }) }
   const bk = await books(q); if (old()) return null
   const cat = CAT.filter(l => l.title.toLowerCase().includes(q)).map((l): Row => ({ id: 'c:' + l.id, name: l.title, tag: '', sub: l.sub, ic: 'bk', lib: l.id, cat: true }))
   put('books', 'Your books', [...bk.rows, ...cat], bk.rows.length + cat.length, { plus: bk.cut })
@@ -205,11 +208,11 @@ async function books(q: string): Promise<{ rows: Row[]; cut: boolean }> {
   for (const b of mine.books) {
     const w = shelf.get(b.id); if (!w) continue; let k = 0, mo = false
     for (let i = 0; i < w.secs.length && !mo; i++) {
-      const t = w.secs[i].txt, tl = t.toLowerCase(); let p = tl.indexOf(q)
+      const t = w.secs[i].txt, tl = t.toLowerCase(); let p = tl.indexOf(q), nn = 0
       while (p >= 0) {
         if (k >= 4 || rows.length >= 20) { mo = cut = true; break }
         const seg: Seg[] = [[(p > 40 ? '…' : '') + t.slice(Math.max(0, p - 40), p), 0], [t.slice(p, p + q.length), 1], [t.slice(p + q.length, p + q.length + 60) + '…', 0]]
-        rows.push({ id: `bk${b.id}.${i}.${p}`, name: `${b.title} · ${w.secs[i].t}`, tag: '', sub: '', ic: 'bk', seg, path: `library/own/${b.id}/${i}` }); k++; p = tl.indexOf(q, p + q.length)
+        rows.push({ id: `bk${b.id}.${i}.${p}`, name: `${b.title} · ${w.secs[i].t}`, tag: '', sub: '', ic: 'bk', seg, path: `library/own/${b.id}/${i}`, hit: [t.slice(p, p + q.length), nn] }); k++; nn++; p = tl.indexOf(q, p + q.length)
       }
     }
     if (mo) break
@@ -339,8 +342,9 @@ function suggest(ql: string, q: string, a: Ask, R: Res, A: Answer): Sug[] {
   return [...out.slice(0, any ? 18 : 6), { t: 'row', seg: [[any ? `See all results for “${q.trim()}”` : `See all ${nm} for “${q.trim()}”`, 0]], sub: any ? what || 'Verses, words, notes and more' : `Showing ${nm} only · tap All to see everything`, ic: 's' }]
 }
 
-const LAB: [RegExp, string][] = [[/en-index|names-tl/, ''], [/things\.json/, 'Things'], [/triv-facts/, 'Trivia'], [/embed\.json|harmony|ot-parallels/, ''], [/topics/, 'Topics'], [/atlas/, 'Maps'], [/prof\.json/, 'The timeline'], [/heads/, 'Headings'], [/fact|who|people2|places/, 'People and places'], [/conc|lex/, 'Original words']]
-const ORDER: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'things', 'events', 'topics', 'ow', 'triv', 'heads', 'words', 'comm', 'books', 'tools', 'notes', 'hls', 'marks', 'media']
+const LAB: [RegExp, string][] = [[/money\.json|measure\.json|tyn\/|smith/, 'Reference'], [/en-index|names-tl/, ''], [/things\.json/, 'Things'], [/triv-facts/, 'Trivia'], [/embed\.json|harmony|ot-parallels/, ''], [/topics/, 'Topics'], [/atlas/, 'Maps'], [/prof\.json/, 'The timeline'], [/heads/, 'Headings'], [/fact|who|people2|places/, 'People and places'], [/conc|lex/, 'Original words']]
+let lastRef: ReturnType<typeof refs> = []
+const ORDER: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'things', 'events', 'ref', 'topics', 'ow', 'triv', 'heads', 'words', 'comm', 'books', 'tools', 'notes', 'hls', 'marks', 'media']
 
 async function go(a: Ask) {
   const old = () => cur !== a, q0 = a.q.toLowerCase(), m = q0.match(/^["\u201C\u201D](.+?)["\u201C\u201D]?$/), exact = !!m, ql = m ? m[1].trim() : q0.trim()
@@ -369,7 +373,7 @@ async function go(a: Ask) {
   const verses: Verse[] = list.slice(0, a.scope === 'bible' ? 200 : 5).map(h => { const [, b, c, v] = h, t = text(sv, b, c, v), w = tag.get(h), en = LANG[sv] && !w ? bsb(b, c, v) : ''; return { b, c, v, ref: `${bookName(b, sv)} ${c}:${v}${w ? ' · ' + w : orig ? '' : ' · ' + sv}`, seg: w ? [[t || 'Getting this verse…', 0]] : segs(t, terms, !fixed), ...(en ? { en, enRef: `BSB · ${refKey(b, c, v)}` } : {}) } })
   R.groups.set('bible', { k: 'bible', name: 'Bible', n: hits.length, rows: [] })
   if (ref) R.groups.clear()
-  const groups = ORDER.flatMap(k => { const g = R!.groups.get(k); return g && (g.n || a.scope === k) ? [g] : [] }), n = (k: Scope) => R!.groups.get(k)?.n ?? 0, total = groups.reduce((x, g) => x + g.n, 0)
+  const groups = (R.groups.get('ref')?.lead ? ['tl', 'ref', ...ORDER.filter(k => k !== 'tl' && k !== 'ref')] as Scope[] : ORDER).flatMap(k => { const g = R!.groups.get(k); return g && (g.n || a.scope === k) ? [g] : [] }), n = (k: Scope) => R!.groups.get(k)?.n ?? 0, total = groups.reduce((x, g) => x + g.n, 0)
 
   // the start of a name (Josh): people come first, unless the letters are a word of the Bible by themselves
   const begins = a.scope === 'all' && !ref && ql.length >= 2 && !!R.groups.get('people')?.rows.some(r => r.name.toLowerCase().startsWith(ql)) && !R.ow.words.some(w => w.how === 'exact' || w.how === 'loose') && !X<Kjv>(KJV)?.some(w => w[0] === ql)
@@ -393,6 +397,9 @@ async function go(a: Ask) {
     const lw = local(used.split(/\s+/), a.ver, true), nm = lw && !(ents() ?? []).some(f => f.base === used) ? lw.join(' ') : used
     if (a.scope === 'all') A.aka = akaOf(nm)
     if (!A.aka) A.best = bestOf(nm, a, R)
+    // a feast, month, letter, coin or measure of this very name; a person or a place of that name comes first
+    const e = a.scope === 'all' || a.scope === 'ref' ? lastRef.find(x => x.sc === 0 && x.f.length) : null, B = A.best
+    if (e && ql.length >= 3 && !(B && B.kind === 'ent' && B.id.charAt(1) !== 'e')) A.best = refBest(e)
     if (a.sug) A.sug = suggest(nm, a.q, a, R, A)
   } else if (R.year && a.sug) A.sug = suggest(ql, a.q, a, R, A)
   if (a.scope === 'all' && !ref && ql.length >= 3 && total && !R.year) {

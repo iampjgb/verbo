@@ -2,6 +2,20 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-24-fixes",
+   "date": "2027-01-01",
+   "title": "Search reference, steadier drawing",
+   "items": [
+    "Search has a Reference group as in Verbo: feasts, Hebrew months, Hebrew and Greek letters, numbers, Bible money and measures, food and recipes, dictionary entries and book introductions",
+    "A feast, month, letter, coin or measure with the very name you typed shows as the best match, with its page and a second button",
+    "When a match in one of your own books opens, the words found are marked on the page",
+    "Explore John 3 is back, with its people and places, and Search finds it under Menus and tools",
+    "The Margin Bible on a phone on its side: pages sized as in Verbo, two side by side, none under the writing tools",
+    "Drawing is steadier: a second finger no longer leaves a stray line, a touch that the phone lost no longer stops the page from taking ink, and the screen no longer zooms by mistake",
+    "The new version bar slides up, sits above the tab bar, and its Update button is clear in every theme"
+   ]
+  },
+  {
    "v": "trial-23-search",
    "date": "2027-01-01",
    "title": "More in Search",

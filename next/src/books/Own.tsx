@@ -1,3 +1,4 @@
+import { takeFind } from './find'
 import { HERE } from '../switch/where'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Go } from '../App'
@@ -42,6 +43,7 @@ function One({ b, sec, back }: { b: Book; sec?: number; back: () => void }) {
   const pics = useMemo(() => got && got !== 'gone' ? addresses(got.pics) : null, [got])
   useEffect(() => () => pics?.free(), [pics])
   const work = useMemo<Work | null>(() => got && got !== 'gone' && pics ? { id: b.id, title: b.title, secs: got.text.secs.map(s => ({ t: s.t, html: s.html === null ? null : () => s.html! })), toc: got.text.toc, safe: cleaner(pics.urls), credit: <p>{b.title}{b.author ? `, by ${b.author}` : ''}. Added from your files.</p> } : null, [got, pics, b.id, b.title, b.author])
+  const [found] = useState(() => sec === undefined ? null : takeFind(b.id, sec))
   const exact = useMemo(() => (history.state?.at ?? (sec === undefined ? get('shelf').places[b.id] : null) ?? null) as Spot | null, [b.id, sec])
   const [aim, setAim] = useState<Aim>({ sec: sec ?? 0 }), [jumped, setJumped] = useState(false), view = b.pdf ? b.pdf.scan ? 'page' : b.view ?? 'page' : 'text', [from, setFrom] = useState(b.pp ?? 1)
   const keepPage = useCallback((n: number) => {
@@ -64,7 +66,7 @@ function One({ b, sec, back }: { b: Book; sec?: number; back: () => void }) {
     </div>
   )
   if (!work || !(vm || isBad('conc/vmap.json'))) return <Page id="wait" title={b.title} back={back}><p role="status" className="py-6 text-muted">Opening the book…</p></Page>
-  return <Reader work={work} aim={aim} exact={jumped ? null : exact} back={back} bar={seg} />
+  return <Reader work={work} aim={aim} exact={jumped || found ? null : exact} back={back} bar={seg} find={found} />
 }
 // the page of the PDF at the top of the text
 function seen(t: Text | null): number {

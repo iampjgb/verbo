@@ -65,6 +65,8 @@ export function useScroll(key: string) {
 }
 // what a page of lists remembers until the app is closed: the words typed, the letter, the filter
 const kept = new Map<string, unknown>()
+// what a page keeps, set before it opens (Search opens a month, a letter or a number this way)
+export const keep = (key: string, x: unknown) => { kept.set(key, x) }
 export function useKept<T>(key: string, first: T): [T, (x: T) => void] { const [v, set] = useState<T>(() => (kept.get(key) as T) ?? first); return [v, x => { kept.set(key, x); set(x) }] }
 
 // a long list is drawn in parts: more rows as the end comes near

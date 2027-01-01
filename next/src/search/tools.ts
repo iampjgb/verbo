@@ -42,6 +42,7 @@ const list: Tool[] = [
   ['Margin Bible', `Read ${T} view icon`, 'write draw pen highlight annotate margins journaling handwriting underline', 'margin'],
   ['Verse quiz', 'Memory verses', 'quiz test game questions memory verses', 'go:memorize/quiz'],
   ['Memory verses', L, 'memorize memorise by heart flashcards review', 'go:memorize'],
+  ['Explore', 'Home', 'discover', 'go:explore'],
   ['Tabs', 'Bottom bar', 'tabs open pages switch tab new tab pin', 'tabs'],
   ['Focus mode', 'Read', 'listen play audio narration audio player recording read aloud bible audio', 'player'],
   ['Compare versions', `Read ${T} view icon`, 'parallel versions side by side bsb kjv', 'view:compare'],

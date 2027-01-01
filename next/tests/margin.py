@@ -103,6 +103,38 @@ with sync_playwright() as pw:
         c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}, vp=vp); g.wait_for_timeout(400)
         got = g.evaluate(SEEN % '[role=toolbar][aria-label="Writing tools"]'); assert got == want, (vp, got, want)
         print('ok the same tools', vp['width'], got, flush=True); c.close()
+    # --- a phone on its side: the pages as big as the live app's and as many side by side, none under the writing bar, and every stroke lands, to the page's edges,
+    # with a mouse and with a finger; a second finger drops the stroke, a touch that ended without a word leaves no dead page, and a phone turned while open still writes where it is touched
+    LS = {'width': 844, 'height': 390}; PG = "() => { const r = document.querySelector('%s').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] }"
+    lc, lg, _ = live_page(b, {'side': 'right', 'set': 1}, 'John', 3, LS); lg.wait_for_timeout(400); lw = lg.evaluate(PG % '.mb-pg'); lcols = lg.evaluate("getComputedStyle(document.querySelector('.mb-sheet')).gridTemplateColumns.split(' ').length"); lc.close()
+    c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}, vp=LS); g.wait_for_timeout(400); K = 'mb/BSB/m/42/3'
+    tw = g.evaluate(PG % 'section[data-page]'); tcols = g.evaluate("getComputedStyle(document.querySelector('section[data-page]').parentElement).gridTemplateColumns.split(' ').length")
+    assert abs(tw[0] - lw[0]) <= 2 and tcols == lcols, ('page size on its side', tw, lw, tcols, lcols)
+    clear = g.evaluate("""() => { const v = document.querySelector('[role=region][aria-label=Page]'), bar = document.querySelector('[role=toolbar][aria-label="Writing tools"]').getBoundingClientRect(); return { over: v.scrollWidth - v.clientWidth, under: [...document.querySelectorAll('section[data-page]')].filter(s => { const r = s.getBoundingClientRect(); return r.right > bar.left && r.left < bar.right && r.bottom > bar.top && r.top < bar.bottom }).length } }""")
+    assert clear['over'] <= 1 and clear['under'] == 0, ('a page under the writing bar, or wider than the screen', clear)
+    tool(g, 'Pen'); s = g.locator('section[data-page]').first; n = 0
+    def marks(): return sum(len(x) for x in saved(g, K)['ink'])
+    def spot(fx, fy): bx = s.bounding_box(); return bx['x'] + bx['width'] * fx, bx['y'] + fy
+    for fx in (.03, .25, .5, .75, .97):
+        for fy in (40, 150, 250):
+            x, y = spot(fx, fy); assert g.evaluate("([x, y]) => !!document.elementFromPoint(x, y)?.closest('section[data-page]')", [x, y]), ('not the page at', fx, fy)
+            drag(g, x, y, x + (-14 if fx > .5 else 14), y + 10); n += 1
+    got = marks(); assert got == n, ('strokes that did not land', n - got)
+    TOUCH = """([id, pts, prim]) => { const e0 = document.elementFromPoint(pts[0][0], pts[0][1]); const f = (t, x, y) => e0.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', isPrimary: prim, clientX: x, clientY: y, bubbles: true, cancelable: true, buttons: t === 'pointerup' ? 0 : 1, pressure: .5 }));
+      f('pointerdown', pts[0][0], pts[0][1]); pts.slice(1, -1).forEach(p => f('pointermove', p[0], p[1])); if (pts.length > 1) f(pts[pts.length - 1][2] || 'pointerup', pts[pts.length - 1][0], pts[pts.length - 1][1]) }"""
+    x, y = spot(.4, 200); line = [[x, y], [x + 20, y + 4], [x + 40, y + 8], [x + 60, y + 8]]
+    g.evaluate(TOUCH, [21, line, True]); n += 1; assert marks() == n, 'a finger did not write'
+    g.evaluate(TOUCH, [22, [[x, y + 30], [x + 30, y + 34, 'pointermove']], True]); g.evaluate(TOUCH, [23, [[x + 80, y + 30]], False])
+    g.evaluate("""([x, y]) => { const e0 = document.elementFromPoint(x, y); for (const [t, d] of [['pointermove', 20], ['pointerup', 40]]) e0.dispatchEvent(new PointerEvent(t, { pointerId: 22, pointerType: 'touch', isPrimary: true, clientX: x + d, clientY: y, bubbles: true, cancelable: true })) }""", [x + 30, y + 34])
+    assert marks() == n, 'a second finger did not drop the stroke'
+    g.evaluate(TOUCH, [24, [[x, y + 60], [x + 30, y + 62, 'pointermove']], True]) # its end never comes
+    g.evaluate(TOUCH, [25, line, True]); n += 1; assert marks() == n, 'a touch that ended without a word left the page dead'
+    c.close()
+    c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); g.wait_for_timeout(300); tool(g, 'Pen'); g.set_viewport_size(LS); g.wait_for_timeout(600)
+    s = g.locator('section[data-page]').first; bx = s.bounding_box(); w0, x00 = float(s.get_attribute('data-w')), float(s.get_attribute('data-x0'))
+    drag(g, bx['x'] + bx['width'] * .9, bx['y'] + 60, bx['x'] + bx['width'] * .9 - 20, bx['y'] + 70); p = saved(g, K)['ink'][0][-1]['p']
+    assert abs(p[0] - (w0 * .9 - x00)) < 3, ('turned, the stroke landed away from the finger', p[:2], w0 * .9 - x00)
+    print('ok a phone on its side: the same size, nothing under the bar, every stroke lands', tw, tcols, flush=True); c.close()
     # the pencil, the pen's panel (kind, thickness, pressure), all colors, docking and folding, on a wide screen
     WIDE = {'width': 1280, 'height': 800}
     c, g = trial(b, {'b': 42, 'c': 7, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}, vp=WIDE); K = 'mb/BSB/m/42/7'
