@@ -124,7 +124,8 @@ with sync_playwright() as pw:
       f('pointerdown', pts[0][0], pts[0][1]); pts.slice(1, -1).forEach(p => f('pointermove', p[0], p[1])); if (pts.length > 1) f(pts[pts.length - 1][2] || 'pointerup', pts[pts.length - 1][0], pts[pts.length - 1][1]) }"""
     x, y = spot(.4, 200); line = [[x, y], [x + 20, y + 4], [x + 40, y + 8], [x + 60, y + 8]]
     g.evaluate(TOUCH, [21, line, True]); n += 1; assert marks() == n, 'a finger did not write'
-    g.evaluate(TOUCH, [22, [[x, y + 30], [x + 30, y + 34, 'pointermove']], True]); g.evaluate(TOUCH, [23, [[x + 80, y + 30]], False]); g.evaluate(TOUCH, [22, [[x + 30, y + 34], [x + 50, y + 36, 'pointerup']], True])
+    g.evaluate(TOUCH, [22, [[x, y + 30], [x + 30, y + 34, 'pointermove']], True]); g.evaluate(TOUCH, [23, [[x + 80, y + 30]], False])
+    g.evaluate("""([x, y]) => { const e0 = document.elementFromPoint(x, y); for (const [t, d] of [['pointermove', 20], ['pointerup', 40]]) e0.dispatchEvent(new PointerEvent(t, { pointerId: 22, pointerType: 'touch', isPrimary: true, clientX: x + d, clientY: y, bubbles: true, cancelable: true })) }""", [x + 30, y + 34])
     assert marks() == n, 'a second finger did not drop the stroke'
     g.evaluate(TOUCH, [24, [[x, y + 60], [x + 30, y + 62, 'pointermove']], True]) # its end never comes
     g.evaluate(TOUCH, [25, line, True]); n += 1; assert marks() == n, 'a touch that ended without a word left the page dead'
