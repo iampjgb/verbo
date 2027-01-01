@@ -19,6 +19,10 @@ assert mine == '/^(verbo-|vb-|vb2-|vblock-)/', 'the live app has a new kind of n
 src = '\n'.join(p.read_text() for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js'))
 has = lambda pat: sorted(p.name for p in (R / 'next/src').rglob('*.ts*') if re.search(pat, p.read_text()))
 assert has('indexedDB') == ['db.ts', 'db.ts', 'live.ts', 'retire.ts', 'worker.ts'] and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases, and live.ts reads the live app\'s; the search worker reads the words of the person\'s own books (vnext-books)'
+# the update notice: its words and its Update button read in every theme (the bar's two colours, one on the other)
+def lum(h): c = [int(h[k:k + 2], 16) / 255 for k in (1, 3, 5)]; c = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in c]; return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+for name, th in json.loads((R / 'next/src/gen/app.json').read_text())['themes'].items():
+    a, z = sorted((lum(th['bar']), lum(th['on-bar']))); assert (z + .05) / (a + .05) >= 7, (name, 'the update notice', th['bar'], th['on-bar'])
 assert has('localStorage') == ['db.ts', 'erase.ts', 'live.ts', 'retire.ts', 'store.ts'], 'only these may save, and live.ts reads the live app\'s settings'
 assert set(re.findall(r"'(vnext-[a-z]*)", src)) and has("'(verbo|vb|vb2|vblock)-(?!reminder.ics)") == ['carry.ts', 'carry.ts', 'carry.ts', 'live.ts', 'retire.ts'], 'the live app\'s names are only read, in the carry'
 # the switch (switch/retire.ts) is the only place that takes the live app's things away, and only in the build for /v3/: every step of it asks first
