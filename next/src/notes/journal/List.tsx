@@ -41,10 +41,10 @@ export function List({ lines, cards, byDate, folders, ver, now, open }: { lines:
     return <div key={l.id} className="contents">
       {l.head !== undefined && !byDate && <h2 className="mt-[18px] mb-[2px] flex text-[.875rem] font-semibold text-muted"><span className="flex-1">{l.head}</span>{l.n}</h2>}
       <Swipe name="Delete" go={s.drop} flat>
-        <button type="button" data-mb={s.mb} aria-label={s.say} aria-current={!!now && l.x.r?.id === now || undefined} onClick={s.go} className="flex min-h-[84px] w-full items-center gap-[12px] bg-bg py-[14px] text-left focus-visible:-outline-offset-2 active:opacity-70 aria-[current]:bg-tint">
-          <span aria-hidden="true" className="flex w-[36px] flex-none flex-col items-center self-start">{day && <><b className="font-serif text-[1.25rem] leading-[1.2] font-bold">{d ? d.getDate() : '•'}</b><small className="text-[max(11px,.6875rem)] font-semibold text-muted">{d ? d.toLocaleDateString('en-US', { month: 'short' }) : ''}</small></>}</span>
+        <button type="button" data-mb={s.mb} aria-label={s.say} aria-current={!!now && l.x.r?.id === now || undefined} onClick={s.go} className="flex min-h-[84px] w-full items-center gap-[14px] bg-bg py-[14px] text-left focus-visible:-outline-offset-2 active:opacity-70 aria-[current]:bg-tint">
+          <span aria-hidden="true" className="flex w-[44px] flex-none flex-col items-center self-start">{day && <><b className="font-serif text-[1.375rem] leading-[1.2] font-bold">{d ? d.getDate() : '•'}</b><small className="text-[max(11px,.75rem)] font-semibold text-muted">{d ? d.toLocaleDateString('en-US', { month: 'short' }) : ''}</small></>}</span>
           <span aria-hidden="true" className="flex min-w-0 flex-1 flex-col gap-[3px]">
-            <span className="flex items-center gap-[8px]"><span className="min-w-0 text-[.9375rem] font-semibold [overflow-wrap:anywhere]">{s.title}</span>{s.draft && <span className={DRAFT}>Draft</span>}</span>
+            <span className="flex items-center gap-[8px]"><span className="min-w-0 text-[1rem] font-semibold [overflow-wrap:anywhere]">{s.title}</span>{s.draft && <span className={DRAFT}>Draft</span>}</span>
             <span className="line-clamp-2 text-[.8125rem] leading-[1.45] text-muted">{s.snip}</span>
             <span className={`mt-[3px] flex min-w-0 items-center gap-[6px] text-[.8125rem] ${s.tone}`}><G n={s.ic} size={18} /><b className="font-semibold">{s.kind}</b>{s.meta && <span className="ml-[4px] min-w-0 truncate font-medium text-muted">{s.meta}</span>}</span>
             {s.changed && <span className="mt-[2px] block text-[max(11px,.78125rem)] text-muted">{s.changed}</span>}

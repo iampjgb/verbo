@@ -143,7 +143,7 @@ export function Margins({ groups, q, f, setF }: { groups: Group[]; q: string; f:
         </label> })}
       {(F.v || F.b || F.c) && <button type="button" className="inline-flex min-h-[44px] items-center px-[14px] text-[.84375rem] font-semibold text-primary" onClick={() => { setF({ v: '', b: '', c: '' }); setOpen(''); setMax(50) }}>Clear</button>}
     </div>}
-    {!list.length && <p className="py-4 text-muted">{w ? 'Nothing in your journal matches this.' : 'Nothing here yet. What you write in Margin Bible appears here, chapter by chapter.'}</p>}
+    {!list.length && <p className="mx-[4px] my-[8px] text-[.9375rem] leading-[1.5] text-muted">{w ? 'Nothing in your journal matches this.' : 'Nothing here yet. What you write in Margin Bible appears here, chapter by chapter.'}</p>}
     {list.length > 0 && <div className="flex flex-col gap-[12px]">{rows.map(x => {
       const o = x.mb, p = o.top ?? { i: 0, y: 0 }, ds = ago(x.date), head = !!x.more, n = x.more?.length ?? 0, op = open === x.gk, vs = verses(o), kd = kinds(o.k)
       const did = head ? x.gk! : x.id, da = (head ? 'Remove the margin from ' : 'Remove this older page of ') + nameOf(x.id)
