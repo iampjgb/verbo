@@ -102,7 +102,7 @@ function FolderMenu({ f, nb, top, kids: k, onClose, see, name, move: mv, drop }:
     <Low name={f?.n ?? 'My notebook'} onClose={onClose} body="pb-[calc(20px+env(safe-area-inset-bottom))]">
       {top && <div className="px-[20px] pb-[12px]"><h3 className={`${LBL} mx-[4px] mb-[6px]`}>Cover</h3><div role="group" aria-label="Cover" className="grid grid-cols-3 gap-[6px]">{COVERS.map(([c, t]) => <button key={c} type="button" aria-pressed={cover === c} onClick={() => paint(c)} className="flex min-h-[44px] flex-col items-center gap-[8px] rounded-[16px] px-[2px] pt-[10px] pb-[8px] text-center text-[.84375rem] leading-[1.25] font-semibold aria-pressed:bg-[color-mix(in_srgb,var(--primary)_8%,transparent)] aria-pressed:shadow-[inset_0_0_0_2.5px_var(--primary)]"><i aria-hidden="true" dangerouslySetInnerHTML={{ __html: pic(c, false, false) }} />{t}</button>)}</div></div>}
       {nb && <Line ic={<G n="lines" size={24} className="text-ink2" />} t="See all notes in a list" onClick={see} />}
-      {f && <><Line ic={<G n="pen" size={24} className="text-ink2" />} t="Rename" onClick={name} /><Line ic={<G n="folder" size={24} w={1.7} className="text-ink2" />} t={nb ? 'Move into another notebook' : 'Move folder'} onClick={mv} />
+      {f && <><Line ic={<G n="pen" size={24} className="text-ink2" />} t="Rename" onClick={name} /><Line ic={<G n="folder" size={24} className="text-ink2" />} t={nb ? 'Move into another notebook' : 'Move folder'} onClick={mv} />
         <Line ic={<G n="trash" size={24} className="text-ink2" />} t={nb ? 'Delete notebook' : 'Delete folder'} s={nb ? `Its notes move to My notebook${k ? ', and its folders become notebooks' : ''}. No note is deleted.` : 'What is inside moves up one level. No note is deleted.'} onClick={drop} /></>}
     </Low>)
 }

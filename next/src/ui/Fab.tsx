@@ -8,7 +8,7 @@ import { hap } from './hap'
 export type Make = { k: string; name: string; icon: ReactNode; go: () => void; hold?: () => void }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, SPAN = 320, SOFT = 'cubic-bezier(.32,.72,0,1)'
 const Svg = ({ children, size = 24, w = 1.8 }: { children: ReactNode; size?: number; w?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
-const Plus = ({ size }: { size: number }) => <Svg size={size} w={1.8}><path d="M12 5v14M5 12h14" /></Svg>
+const Plus = ({ size, w = 1.8 }: { size: number; w?: number }) => <Svg size={size} w={w}><path d="M12 5v14M5 12h14" /></Svg>
 
 export function Fab({ items, label = 'New' }: { items: Make[]; label?: string }) {
   const btn = useRef<HTMLButtonElement>(null), [at, setAt] = useState<{ x: number; y: number; key: boolean } | null>(null)
@@ -54,6 +54,6 @@ function Circle({ at, items, label, end }: { at: { x: number; y: number; key: bo
           className="group absolute -mt-[27px] -ml-[46px] flex w-[92px] touch-manipulation flex-col items-center gap-[5px] text-center text-[.8125rem] leading-[1.2] font-semibold text-white outline-none select-none [-webkit-touch-callout:none]">
           <i className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-disc text-disc-ink shadow-[0_3px_12px_rgba(0,0,0,.3)] group-focus-visible:outline-3 group-focus-visible:outline-offset-3 group-focus-visible:outline-white group-active:scale-94"><Svg>{m.icon}</Svg></i><span>{m.name}</span>
         </button>))}
-      <button type="button" role="menuitem" data-x aria-label="Close" onClick={shut} style={{ left: at.x, top: at.y }} className="absolute -mt-[27px] -ml-[27px] flex h-[54px] w-[54px] items-center justify-center rounded-full bg-disc text-disc-ink shadow-[0_3px_12px_rgba(0,0,0,.3)] outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white"><span className="rotate-[135deg]"><Plus size={22} /></span></button>
+      <button type="button" role="menuitem" data-x aria-label="Close" onClick={shut} style={{ left: at.x, top: at.y }} className="absolute -mt-[27px] -ml-[27px] flex h-[54px] w-[54px] items-center justify-center rounded-full bg-disc text-disc-ink shadow-[0_3px_12px_rgba(0,0,0,.3)] outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white"><span className="rotate-[135deg]"><Plus size={22} w={2.2} /></span></button>
     </div>, document.body)
 }

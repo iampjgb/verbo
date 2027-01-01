@@ -77,8 +77,8 @@ export function NameSheet({ list, p, of, nb, onClose, done }: { list: Folder[]; 
   const [v, setV] = useState(of?.n ?? ''), [err, setErr] = useState(''), w = nb ? 'notebook' : 'folder', L = nb ? 'Notebook name' : 'Folder name'
   return (
     <Sheet live title={`${of ? 'Rename' : 'New'} ${w}`} onClose={onClose}>
-      <form className="flex flex-col gap-[14px] pt-[4px]" onSubmit={e => { e.preventDefault(); const n = v.replace(/\s+/g, ' ').trim(); if (!n) setErr(`Give the ${w} a name.`); else if (taken(list, p, n, of?.id)) setErr(`There is already a ${w} with this name${nb ? '.' : ' here.'}`); else done(n) }}>
-        <input autoFocus aria-label={L} placeholder={L} value={v} maxLength={60} onFocus={e => e.target.select()} onChange={e => { setV(e.target.value); setErr('') }} autoComplete="off" enterKeyHint="done" className="min-h-[50px] w-full rounded-[14px] border-[1.5px] border-control bg-surface px-[14px] text-[1.0625rem] font-medium text-ink" />
+      <form className="flex flex-col gap-[14px] pt-[4px] leading-[normal]" onSubmit={e => { e.preventDefault(); const n = v.replace(/\s+/g, ' ').trim(); if (!n) setErr(`Give the ${w} a name.`); else if (taken(list, p, n, of?.id)) setErr(`There is already a ${w} with this name${nb ? '.' : ' here.'}`); else done(n) }}>
+        <input autoFocus aria-label={L} placeholder={L} value={v} maxLength={60} onFocus={e => e.target.select()} onChange={e => { setV(e.target.value); setErr('') }} autoComplete="off" enterKeyHint="done" className="min-h-[50px] w-full rounded-[14px] border-[1.5px] border-control bg-surface px-[14px] text-[1.0625rem] font-medium text-ink placeholder:[color:revert]" />
         {err && <p role="alert" className="text-[.875rem] text-danger">{err}</p>}
         <Pill pri submit>{of ? 'Save' : 'Create ' + w}</Pill>
       </form>
@@ -86,8 +86,8 @@ export function NameSheet({ list, p, of, nb, onClose, done }: { list: Folder[]; 
 }
 export const words = (l: Note[]) => { const d = l.filter(isDev).length, n = l.length - d; return [n ? `${n} note${n === 1 ? '' : 's'}` : '', d ? `${d} devotion${d === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'Empty' }
 // where a note, several notes or a folder goes
-const FOLD = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true" className="flex-none text-ink2 tl:[zoom:1.15] txl:[zoom:1.3]"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
-export const Line = ({ ic, t, s, onClick, end, on, off, pad = 16, danger }: { ic: ReactNode; t: ReactNode; s?: string; onClick: () => void; end?: ReactNode; on?: boolean; off?: boolean; pad?: number; danger?: boolean }) => <button type="button" aria-pressed={on} disabled={off} onClick={onClick} style={{ paddingLeft: pad }} className={`flex min-h-[56px] w-full items-center gap-[14px] py-[8px] pr-[16px] text-left focus-visible:-outline-offset-3 active:opacity-70 disabled:opacity-45 ${danger ? 'text-danger' : ''}`}>{ic}<span className="flex min-w-0 flex-1 flex-col gap-px"><b className="text-[1rem] leading-[1.3] font-semibold [overflow-wrap:anywhere]">{t}</b>{s && <small className="text-[.8125rem] leading-[1.35] text-muted">{s}</small>}</span>{end}</button>
+const FOLD = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none text-ink2 tl:[zoom:1.15] txl:[zoom:1.3]"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+export const Line = ({ ic, t, s, onClick, end, on, off, pad = 16, danger }: { ic: ReactNode; t: ReactNode; s?: string; onClick: () => void; end?: ReactNode; on?: boolean; off?: boolean; pad?: number; danger?: boolean }) => <button type="button" aria-pressed={on} disabled={off} onClick={onClick} style={{ paddingLeft: pad }} className={`flex min-h-[56px] w-full items-center gap-[14px] py-[8px] pr-[16px] text-left focus-visible:-outline-offset-3 active:opacity-70 disabled:opacity-45 ${danger ? 'text-danger' : ''}`}>{ic}<span className="flex min-w-0 flex-1 flex-col gap-px"><b className="text-[1rem] leading-[1.3] font-semibold [overflow-wrap:anywhere]">{t}</b>{s !== undefined && <small className="text-[.8125rem] leading-[1.35] text-muted">{s}</small>}</span>{end}</button>
 export function MoveSheet({ list, notes, at, folder, onClose, pick }: { list: Folder[]; notes: Note[]; at: string | null; folder?: Folder; onClose: () => void; pick: (to: string | null) => void }) {
   const [to, setTo] = useState(at), [make, setMake] = useState(false), bad = folder ? down(list, folder.id) : [], high = folder ? tall(list, folder.id) : 0
   const tick = (on: boolean) => on && <span className="text-ink2 tl:[zoom:1.15] txl:[zoom:1.3]"><Icon n="check" size={22} /></span>
@@ -95,8 +95,8 @@ export function MoveSheet({ list, notes, at, folder, onClose, pick }: { list: Fo
   if (make) return <NameSheet list={list} p={to} onClose={() => setMake(false)} done={async n => { const f = made(n, to); try { await setFolders(l => [...l, f]); setTo(f.id) } finally { setMake(false) } }} />
   return (
     <Low name="Move to folder" title={folder ? `Move “${folder.n}”` : 'Move to folder'} high="72%" onClose={onClose} body="pb-[12px]" foot={<div className="flex-none px-[20px] pt-[10px] pb-[calc(16px+env(safe-area-inset-bottom))]"><Pill pri className="w-full" go={() => pick(to)}>Move here</Pill></div>}>
-      <Line on={to === null} ic={FOLD} t={folder ? 'Top level' : 'No folder'} onClick={() => setTo(null)} end={tick(to === null)} />
+      <Line on={to === null} ic={FOLD} t={folder ? 'Top level' : 'No folder'} s="" onClick={() => setTo(null)} end={tick(to === null)} />
       {rows(null, 1)}
-      {(to === null || path(list, to).length + high < 3) && <Line ic={<span className="text-ink2 tl:[zoom:1.15] txl:[zoom:1.3]"><Icon n="plus" size={24} w={1.9} /></span>} t="New folder" onClick={() => setMake(true)} />}
+      {(to === null || path(list, to).length + high < 3) && <Line ic={<span className="text-ink2 tl:[zoom:1.15] txl:[zoom:1.3]"><Icon n="plus" size={24} /></span>} t="New folder" onClick={() => setMake(true)} />}
     </Low>)
 }

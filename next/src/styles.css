@@ -113,7 +113,7 @@ html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a
 .ned span:is(.ref, .ent, .word, .topic) { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer } .ned span.ref { color: var(--ref) } .ned mark span { color: inherit !important }
 .ned [data-hint]:has(> br:only-child)::before { content: attr(data-hint); color: var(--muted); font-style: italic; float: left; height: 0; pointer-events: none }
 .ned ul.chk li[data-hint]::before { float: none; height: 20px }
-.ned.tplv { min-height: 0; pointer-events: none }
+.ned.tplv { min-height: 0; pointer-events: none; font-variant-ligatures: normal }
 /* a template shown before it is chosen: nothing is typed here, so a hint takes its own lines */
 .ned.tplv :not(li)[data-hint]:has(> br:only-child)::before { float: none; height: auto }
 .ned.tplv :not(li)[data-hint] > br:only-child { display: none }
