@@ -7,7 +7,9 @@ One area, one owner, one folder. Only change files in your own folder, plus the 
 | Study and small drawers | `src/study/` (`Peek.tsx` is the entry), and the Study button in `src/read/VerseBar.tsx` | `tests/study.py` |
 | The menu of a picked verse | `src/read/VerseBar.tsx`, `VerseTools.tsx` (colors, tags, quick note), `Share.tsx`, `marks.ts` (what is saved) | `tests/versebar.py` |
 | Search | `src/search/` | `tests/search.py` |
-| Library, book reader, commentaries, dictionaries | `src/library/` | `tests/library.py` |
+| Library, commentaries, dictionaries | `src/library/` | `tests/library.py` |
+| The book reader (commentaries, classics, your own books) | `src/library/reader/` (`Reader.tsx` is the page, `text.tsx` puts a section on it, `measure.ts` counts pages, `marks.ts` paints highlights) | `tests/book.py`, `tests/book_look.py` beside the live app |
+| The Journal page: lists, cards, calendar, filters, notebook shelf, New | `src/notes/journal/`, `src/notes/Journal.tsx`, `src/notes/Folders.tsx` | `tests/journal.py`, `tests/journal_look.py` beside the live app |
 | Notes | `src/notes/` | `tests/notes.py` |
 | Maps, the Atlas and journeys | `src/maps/` (`Maps.tsx` is the entry) | `tests/maps.py` |
 | Bible audio and the player | `src/audio/` (`Player.tsx`, `Mini.tsx`) | `tests/audio.py` |

@@ -2,6 +2,20 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-28-books",
+   "date": "2027-01-02",
+   "title": "Books and commentaries, as in Verbo",
+   "items": [
+    "A commentary or a book turns a page at a time: tap the right or left side, swipe, or use the arrow keys",
+    "The line under the page says how far you are. Tap it for the page slider, with small pictures of the pages while you slide and a way back",
+    "Tap a paragraph or hold a word to highlight it in five colors, write a note, look it up, copy, share or hear it",
+    "Contents shows your place, your marks and a search of the whole book",
+    "Reading progress can show the page, the percent, the pages left, or nothing. It is in Text and display",
+    "A table or a picture opens on the whole screen",
+    "Small drawers are only as tall as what they hold. Tap the top of one to make it taller"
+   ]
+  },
+  {
    "v": "trial-27-journal",
    "date": "2027-01-01",
    "title": "The Journal, as in Verbo",

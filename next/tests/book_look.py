@@ -63,7 +63,7 @@ def both(L, M, page):
     if bk.startswith('pre-'): L.wait_for_function("() => (__vbApp.state.libUser || []).some(x => x.id === 'pre-confessions') && !__vbApp.state.libImp", timeout=60000); L.evaluate("k => __vbApp.clsGet(k)", bk)
     L.evaluate("() => { __vbApp.setState({ hls: [], bms: [], notes: [], libUser: (__vbApp.state.libUser || []).map(x => ({ ...x, pos: null })) }) }"); L.evaluate("([k, s, f]) => __vbApp.openWork(k, s, f)", [bk, sec, fid[0] if fid else None]); L.wait_for_function("() => document.querySelector('#ur-html')?.dataset.nm === '1'", timeout=60000); L.wait_for_timeout(900)
     M.bring_to_front(); M.goto('about:blank'); M.goto(NEXT); M.wait_for_timeout(300); M.evaluate("() => { for (const k of ['bookhl', 'bookbm', 'shelf', 'urprog']) localStorage.removeItem('vnext-' + k) }")
-    M.goto('about:blank'); M.goto(NEXT + '#library/' + (f"bk/{bk}/{sec}" if bk.startswith('pre-') else 'cm/{1}/{2}/{0}'.format(sec + 1, *bk.split('-')[1:]) + (f'/{fid[0][1:]}' if fid else ''))); M.locator('.uhtml > *').first.wait_for(timeout=60000); M.wait_for_timeout(1800)
+    M.goto('about:blank'); M.goto(NEXT + '#library/' + (f"bk/{bk}/{sec}" if bk.startswith('pre-') else 'cm/{1}/{2}/{0}'.format(sec + 1, *bk.split('-')[1:]) + (f'/{fid[0][1:]}' if fid else ''))); M.locator('.uhtml > *').first.wait_for(state='attached', timeout=60000); M.wait_for_timeout(1800)
     for f in page[2]: step(f, L, M)
     for g in (L, M): g.evaluate("() => { if (!document.querySelector('.ubar[role=toolbar], [role=toolbar][aria-label=\"Selected text\"]')) getSelection().removeAllRanges() }"); g.wait_for_timeout(300)
 bad = {}

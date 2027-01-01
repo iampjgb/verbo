@@ -19,7 +19,7 @@ export const SelBar = ({ q, hl, saved, low, go }: { q: string; hl: BookHl | unde
       <button type="button" aria-label="Close selection tools" onClick={go.close} className={IB}><Pic n="close" /></button>
     </div>
     <div className="flex items-center justify-between px-[6px]">{Object.entries(COLORS).map(([k, c]) => (
-      <button key={k} type="button" aria-label={`Highlight ${k}`} onClick={() => go.color(k)} className="inline-flex h-[44px] w-[44px] flex-none items-center justify-center active:opacity-70"><span style={{ background: c }} className={`h-[28px] w-[28px] rounded-[14px] border border-white/35 ink:[filter:saturate(.62)_brightness(.97)] ${hl?.c === k ? 'shadow-[0_0_0_3px_var(--on-bar)]' : ''}`} /></button>))}</div>
+      <button key={k} type="button" aria-label={`Highlight ${k}`} onClick={() => go.color(k)} className="inline-flex h-[44px] w-[44px] flex-none items-center justify-center active:opacity-70"><span style={{ background: c }} className={`h-[30px] w-[30px] rounded-[15px] border border-white/35 ink:[filter:saturate(.62)_brightness(.97)] ${hl?.c === k ? 'shadow-[0_0_0_3px_var(--on-bar)]' : ''}`} /></button>))}</div>
     <div className="mt-[2px] flex txl:flex-wrap">
       <Act ic="note" go={go.note}>{hl?.nid ? 'Open note' : 'Note'}</Act>
       {q.length <= 40 && q.split(' ').length <= 3 && <Act ic="look" go={go.look}>Look up</Act>}
