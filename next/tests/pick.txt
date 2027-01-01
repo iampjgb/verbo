@@ -1,0 +1,7 @@
+chromium|PART=1 python3 -u next/tests/notes.py
+chromium|PART=3 python3 -u next/tests/notes.py
+chromium|python3 -u next/tests/feel.py
+chromium|python3 -u next/tests/journal.py
+chromium|python3 -u next/tests/margin_read.py
+chromium|SOFT=1 LOOK=eink SHOW=list,cards,filter,calendar,day,shelf,newdev,newin python3 -u next/tests/journal_look.py
+chromium|SOFT=1 LOOK=dark,small SHOW=list,newdev python3 -u next/tests/journal_look.py
