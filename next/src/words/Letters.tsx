@@ -75,7 +75,7 @@ function inBible(he: boolean, i: number, name: string): [string, string, { b: nu
 }
 function Letter({ he, i, back }: { he: boolean; i: number; back: () => void }) {
   const L = he ? HE : GR, x = L[i], end = he ? x[6] : x[7], X = useLex(), R = useFile<Roots>(ROOTS), W = useMemo(() => R && X ? begins(R, X, he, x[0]) : null, [R, X, he, x]), key = he ? 'h' : 'g'
-  const step = (d: number, n: string) => <button type="button" className={IB} aria-label={n} onClick={() => swap(`library/letters/${key}${(i + d + L.length) % L.length}`)}><Ic n={d < 0 ? 'back' : 'next'} /></button>
+  const step = (d: number, n: string) => <button type="button" className={IB} aria-label={n} onClick={() => swap(`library/letters/${key}${(i + d + L.length) % L.length}`)}><Ic n={d < 0 ? 'back' : 'next'} w={2.2} /></button>
   const facts: [string, string, string][] = [['Place', '', `${i + 1} of ${L.length}`], ['As a number', '', x[3]], ...(end ? [['Ends a word', end, 'its shape at the end of a word'] as [string, string, string]] : []), ...(x[5] ? [[/also s/.test(x[5]) ? 'Sounds like' : 'Compare', x[5][0], x[5].slice(1)] as [string, string, string]] : [])], B = inBible(he, i, x[1])
   return (
     <Page id={`al:${key}${i}`} title={x[1]} back={back} gap="gap-[16px]" tool={<>{step(-1, 'Letter before')}{step(1, 'Next letter')}</>}>
