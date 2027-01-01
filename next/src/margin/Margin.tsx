@@ -140,17 +140,13 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
     v.addEventListener('touchstart', ts, { passive: false }); v.addEventListener('touchmove', tm, { passive: false }); v.addEventListener('touchend', te); v.addEventListener('wheel', wh, { passive: false })
     return () => { v.removeEventListener('touchstart', ts); v.removeEventListener('touchmove', tm); v.removeEventListener('touchend', te); v.removeEventListener('wheel', wh) }
   }, [zoomTo])
-  // the phone must never zoom the whole screen here: the tools would slide out of reach, and a turned phone keeps its zoom. Only the page zooms (the live app's wire)
+  // the phone must never zoom the whole screen here: the tools would slide out of reach. Only the page zooms (the live app's wire, without its viewport lock, which shuts out zoom for people who need it)
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const vp = document.querySelector<HTMLMetaElement>('meta[name="viewport"]'), was = vp?.content, lock = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
-    if (vp) vp.content = lock
     const no = (e: Event) => { if (e.cancelable) e.preventDefault() }, many = (e: TouchEvent) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault() }, r = root.current
     const G = ['gesturestart', 'gesturechange', 'gestureend']; G.forEach(n => document.addEventListener(n, no, { passive: false }))
     r?.addEventListener('dblclick', no); r?.addEventListener('touchmove', many, { passive: false })
-    let t = 0; const vv = window.visualViewport, fix = () => { if (!vp || !vv || vv.scale <= 1.02 || t) return; vp.content = lock.replace('maximum-scale=1,', 'maximum-scale=1.001,'); t = window.setTimeout(() => { t = 0; vp.content = lock }, 60) }
-    vv?.addEventListener('resize', fix)
-    return () => { if (vp && was != null) vp.content = was; G.forEach(n => document.removeEventListener(n, no)); r?.removeEventListener('dblclick', no); r?.removeEventListener('touchmove', many); vv?.removeEventListener('resize', fix); clearTimeout(t) }
+    return () => { G.forEach(n => document.removeEventListener(n, no)); r?.removeEventListener('dblclick', no); r?.removeEventListener('touchmove', many) }
   }, [])
   // opened at a place: that page and height come to the top, once
   const went = useRef(false)
