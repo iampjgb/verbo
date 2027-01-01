@@ -12,7 +12,7 @@ export const LinkBtn = ({ go, children, open }: { go: () => void; children: Reac
 export const Strong = ({ go, children }: { go: () => void; children: ReactNode }) => <button type="button" onClick={go} className={`py-[6px] text-[.9375rem] leading-[1.4] font-semibold ${GROW}`}>{children}</button>
 // the one main button, always in view at the bottom of a drawer
 export const Foot = ({ children }: { children: ReactNode }) => <footer className="flex-none px-5 pt-[14px] pb-[calc(24px+env(safe-area-inset-bottom))]">{children}</footer>
-export const Main = ({ go, children }: { go: () => void; children: ReactNode }) => <button type="button" onClick={go} className="btn w-full bg-primary text-on-primary shadow-p">{children}</button>
+export const Main = ({ go, children }: { go: () => void; children: ReactNode }) => <button type="button" onClick={go} className="btn w-full border border-primary bg-primary text-on-primary shadow-p">{children}</button>
 
 // a row of pills that scrolls sideways, with an arrow on the side that has more. hold: what stands at its right end
 export function Rail({ name, children, now, className = '', pad = 20, plain }: { plain?: boolean; name: string; children: ReactNode; now?: unknown; className?: string; pad?: number }) {
