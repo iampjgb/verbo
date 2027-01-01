@@ -27,7 +27,7 @@ export function AddSheet({ onClose, pick, voice, draw, emoji, wide }: { onClose:
           <span aria-hidden="true" className={`flex h-[28px] w-[28px] flex-none items-center justify-center rounded-[14px] text-[15px] font-bold ${kept ? 'bg-ok text-white' : 'bg-surface text-warn'}`}>{kept ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg> : '!'}</span>
           <div className="min-w-0 flex-1"><p className="text-[.9375rem] font-semibold">{kept ? 'Kept safe on this phone' : 'Your phone may clear these'}</p>
             <p className="mt-[2px] text-[.875rem] leading-[1.4] text-muted">{kept ? `Photos and videos open offline. ${use ? sizeOf(use) + ' used on this phone.' : ''}` : tab ? 'Safari can clear what Verbo keeps when you haven’t opened it for a while. Adding Verbo to your Home Screen keeps it safer.' : 'When space runs low, your phone can remove what Verbo keeps.'}</p>
-            {!kept && <button type="button" onClick={() => void keep()} className="btn mt-[10px] min-h-[40px] bg-primary text-[.875rem] text-on-primary">Keep them safe</button>}</div>
+            {!kept && <button type="button" onClick={() => void keep()} className="btn mt-[10px] min-h-[40px] border border-primary bg-primary shadow-p text-[.875rem] text-on-primary">Keep them safe</button>}</div>
         </div>}
     </Sheet>
   )
