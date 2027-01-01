@@ -19,21 +19,13 @@ import { hebBook, readRefs, refLabel, type Ref } from './refs'
 import { num, yearOf } from './text'
 import type { Answer, Open, Scope, Sug } from './types'
 import { TabsSq } from '../tabs/Square'
-import { ask as askPage } from '../lib/ask'
-import { setView } from '../read/view'
-import { Thumb } from '../things/parts'
-import { openThing } from '../things/open'
-import type { Thing } from '../things/data'
-import { doTool } from './tooldo'
 
 const BestMore = lazy(() => import('./BestMore'))
 type OpenIt = (o: Open, tag: string) => void
 type Menu = 'ver' | 'range' | 'sort' | null
 const TRY = [['jn 3:16', 'jn 3:16', 'Verse'], ['G26', 'G26', 'Strong’s'], ['“my shepherd”', '"my shepherd"', 'Exact words']]
 const PARTS = (lists.groups as [string, string, number, number][]).map(g => [g[0], g[0] === 'acts' ? 'History (Acts)' : g[0] === 'rev' ? 'Prophecy (Revelation)' : g[1], g[2], g[3]] as const)
-const SHOW: Partial<Record<Scope, number>> = { tl: 8, bible: 5, maps: 3, things: 3, triv: 3, events: 3, tools: 5, comm: 3, books: 3, notes: 3, hls: 3, marks: 3, media: 3 }
-// in the live app the trivia facts come before Events on the page, though their chip comes later
-const SEEN: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'things', 'triv', 'events', 'topics', 'ow', 'heads', 'words', 'comm', 'books', 'tools', 'notes', 'hls', 'marks', 'media']
+const SHOW: Partial<Record<Scope, number>> = { tl: 8, bible: 5, events: 3, notes: 3, hls: 3, marks: 3 }
 
 // a reference in the box is read here, at once
 function refOf(q: string, counts?: number[][]) {
@@ -72,7 +64,7 @@ export default function Search({ go }: { go: Go }) {
   const open: OpenIt = useCallback((o, tag) => {
     hist.keep(mem.q, tag, o.at?.kind === 'verse' && o.at.walk ? { at: { ...o.at, walk: undefined } } : o); // the list itself is not kept
     setSug(false); box.current?.blur()
-    if (o.act) doTool(o.act); else if (o.thing) openThing(o.thing); else if (o.lib) { push('library'); askPage('libItem', o.lib) } else if (o.path) push(o.path); else if (o.at) peek(o.at); else if (o.go) { go(o.go, true); if (o.res) setView({ layout: 'split', res: o.res }) } else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
+    if (o.at) peek(o.at); else if (o.go) go(o.go, true); else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
   }, [go])
   const to = useCallback((k: Scope) => { mem.top = 0; setScope(k); setSug(false); if (page.current) page.current.scrollTop = 0 }, [])
   const send = () => { hist.keep(q); setSug(false); box.current?.blur() }
@@ -132,7 +124,7 @@ function useSlow(on: boolean) {
 const Bad = ({ text, go = retry }: { text: string; go?: () => void }) => <div className="mx-4 flex items-center gap-3 rounded-xl bg-chip px-3.5 py-3 text-[.875rem] leading-snug text-ink2"><span className="flex-1">{text}</span><button type="button" className="btn border border-control bg-surface" onClick={go}>Try again</button></div>
 
 const Scopes = memo(function Scopes({ A, scope, to }: { A: Answer; scope: Scope; to: (k: Scope) => void }) {
-  const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls' || g.k === 'marks' || g.k === 'media')
+  const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls' || g.k === 'marks')
   useEffect(() => { const b = bar.current, c = b?.querySelector<HTMLElement>('[aria-pressed=true]'); if (b && c) b.scrollTo({ left: c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [scope])
   return (
     <div ref={bar} data-slide role="group" aria-label="Search in" className="relative mx-auto flex max-w-182 gap-2 overflow-x-auto overflow-y-hidden px-4 pt-1 pb-2.5 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">
@@ -164,12 +156,9 @@ const OpenRow = ({ children, go }: { children: ReactNode; go: () => void }) => <
 const HwPic = ({ id, say }: { id: string; say: string }) => { const h = allRows().find(r => r.id === id)?.n.html; return h ? <Pic html={h} say={say} small /> : null }
 const TAG: Record<string, string> = { p: 'Person', l: 'Place', m: 'Map', e: 'Event', t: 'Topic', w: 'Word', h: '', n: 'Note', dv: 'Devotion' }
 
-// at the top, as the live app's gsTop: a menu or tool whose name has the words, and parallel stories
-const Top = ({ A, open }: { A: Answer; open: OpenIt }) => A.top.length ? <section aria-label="Best match" className="px-5">{A.top.map(r => <OpenRow key={r.id} go={() => open(r, '')}><span className="text-[.9375rem] font-semibold">{r.name}</span><span className="text-[.8125rem] text-muted">{r.sub}</span></OpenRow>)}</section> : null
-
 const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open, to, search, menu }: { A: Answer; scope: Scope; done: boolean; slow: boolean; sort: string; isRef: boolean; open: OpenIt; to: (k: Scope) => void; search: (t: string) => void; menu: (m: Menu) => void }) {
   const q = A.q.trim(), all = scope === 'all', B = A.best, seen = A.groups.filter(g => g.n && (all || g.k === scope)), first = A.begins || (B?.kind === 'ent' && /^fp/.test(B.id)), offBible = A.off && A.pct < 100
-  const inOrder = [...seen].sort((x, y) => SEEN.indexOf(x.k) - SEEN.indexOf(y.k)), list = first ? [...inOrder.filter(g => g.k === 'people'), ...inOrder.filter(g => g.k !== 'people')] : inOrder, here = scope === 'all' ? A.total : A.groups.find(g => g.k === scope)?.n ?? 0, bad = !!A.names || offBible
+  const list = first ? [...seen.filter(g => g.k === 'people'), ...seen.filter(g => g.k !== 'people')] : seen, here = scope === 'all' ? A.total : A.groups.find(g => g.k === scope)?.n ?? 0, bad = !!A.names || offBible
   if (isRef) return null
   return <>
     {A.fixed && <p className="px-5 text-[.9375rem] leading-snug">{done && !bad && <>Nothing matched “{q}”. </>}Showing results for <b className="font-semibold">{A.fixed}</b>.</p>}
@@ -187,26 +176,19 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
     {(offBible ? !A.load : A.bibleLoad && slow) && <p className="mx-4 rounded-xl bg-chip px-3.5 py-2.5 text-[.875rem] leading-snug text-ink2">{A.off ? 'You’re offline. Searched only the Bible books saved on this device.' : `Getting the rest of the Bible versions… ${A.pct}% searched so far.`}</p>}
     {A.names && !A.load && <Bad text={`${A.names} couldn’t load. Check your connection.`} />}
     {!all && !here && A.total > 0 && done && !bad && <p className="px-5 text-[.8125rem] text-muted">Nothing here for this search. Tap All to see the rest.</p>}
-    {!first && <Top A={A} open={open} />}
     {list.map(g => {
-      const n = num(g.n) + (g.plus ? '+' : ''), max = all ? SHOW[g.k] ?? 4 : 60, more = all && g.n > max ? () => to(g.k) : undefined, after = first && g.k === 'people' ? <Top key="top" A={A} open={open} /> : null
+      const n = num(g.n) + (g.plus ? '+' : ''), max = all ? SHOW[g.k] ?? 4 : 60, more = all && g.n > max ? () => to(g.k) : undefined
       if (g.k === 'bible') return <Bible key="bible" A={A} n={n} all={all} max={max} more={more} sort={sort} open={open} search={search} menu={menu} />
-      const rows = g.rows.filter(r => (!all || !B || r.id !== B.id) && !r.cat), l = rows.slice(0, max), cat = g.k === 'books' ? g.rows.filter(r => r.cat) : []; if (!l.length && !cat.length) return after
-      return (<span key={g.k} className="contents">
-        <Section k={g.k} name={g.name} n={n} all={more}>
+      const rows = g.rows.filter(r => !all || !B || r.id !== B.id), l = rows.slice(0, max); if (!l.length) return null
+      return (
+        <Section key={g.k} k={g.k} name={g.name} n={n} all={more}>
           {g.note && <p className="mb-1.5 text-[.875rem] text-muted">{g.note}</p>}
-          {l.map(r => r.seg
-            ? <button key={r.id} type="button" onClick={() => open(r, '')} className="flex w-full flex-col items-start gap-0.5 py-2.5"><span className="text-[.84375rem] font-semibold text-ref">{r.name}</span><span className="text-[.9375rem] leading-normal"><Marked seg={r.seg} /></span></button>
-            : g.k === 'things' || g.k === 'triv'
-            ? <button key={r.id} type="button" onClick={() => open(r, '')} className="flex min-h-13 w-full items-center gap-3.5 py-2">{g.k === 'things' && <Thumb x={{ g: r.g != null && r.g >= 0 ? r.g : undefined } as Thing} />}<span className="flex min-w-0 flex-1 flex-col gap-0.5 [overflow-wrap:anywhere]"><b className={`text-[1rem] leading-[1.3] ${g.k === 'triv' ? 'font-medium leading-[1.4]' : 'font-semibold'}`}>{r.name}</b><small className="text-[.84375rem] text-muted">{r.sub}</small></span><span className="flex-none text-muted"><Icon n="next" size={16} /></span></button>
-            : g.k === 'topics'
+          {l.map(r => g.k === 'topics'
             ? <button key={r.id} type="button" onClick={() => open(r, 'Topic')} className="flex min-h-13 w-full items-center gap-3 py-2"><Dot k={r.ic} /><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{r.name}</span><span className="block text-[.8125rem] text-muted">{r.sub}</span></span><span className="text-muted"><Icon n="next" size={18} /></span></button>
             : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full border border-control" style={{ background: `var(--hl-${r.ic.slice(2)})` }} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span>{r.say && <span className="text-[.8125rem] text-muted">{r.say}</span>}{r.hw && r.note && <HwPic id={r.note} say={r.hw} />}</OpenRow>)}
-          {!all && (g.k === 'books' ? g.plus && <p className="mt-1 text-[.8125rem] text-muted">Showing the first ones in each book. Open a book to search all of it.</p> : g.plus ? <p className="mt-1 text-[.8125rem] text-muted">There are more words like these. Type more letters to narrow it.</p> : g.n > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(g.n)}. Add a word to narrow it.</p>)}
+          {!all && (g.plus ? <p className="mt-1 text-[.8125rem] text-muted">There are more words like these. Type more letters to narrow it.</p> : g.n > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(g.n)}. Add a word to narrow it.</p>)}
         </Section>
-        {!!cat.length && <section aria-label="In the catalog" className="px-5"><h2 className="mb-1 text-[.875rem] font-semibold text-muted">In the catalog</h2>{cat.map(r => <OpenRow key={r.id} go={() => open(r, '')}><span className="text-[.9375rem] font-semibold">{r.name}</span><span className="text-[.8125rem] text-muted">{r.sub}</span></OpenRow>)}</section>}
-        {after}
-      </span>)
+      )
     })}
     {!here && slow && !A.bibleLoad && <p className="px-5 text-[.875rem] text-muted">Searching…</p>}
     {done && bad && !A.total && A.ql.length > 1 && <section className="card mx-4 flex flex-col gap-2 p-4.5"><p className="text-[1.0625rem] font-semibold">Nothing found for “{q}” so far</p><p className="text-[.875rem] text-muted">{A.off ? 'Some parts aren’t saved on this device.' : 'Some parts couldn’t be searched.'}</p></section>}
