@@ -30,6 +30,6 @@ export function NewMenu({ favs, verse, use, note, every, onClose }: { favs: T[];
         <Item ic={<G n="nt" fixed />} tone="text-link" t="Blank note" s="Just start writing" go={then(note)} />
         <Item ic={<G n="tpl" fixed />} tone="text-muted" t="All templates" s="Choose a verse, star your favorites" go={then(every)} />
       </div>
-      <button type="button" role="menuitem" onClick={onClose} className="absolute right-[16px] bottom-[calc(74px+max(4px,env(safe-area-inset-bottom)))] flex h-[54px] min-w-[54px] items-center justify-center rounded-[27px] bg-primary px-[22px] text-[1rem] font-semibold text-on-primary shadow-[0_6px_18px_rgba(0,0,0,.24)] active:opacity-70 lg:right-[28px] lg:bottom-[28px]">Close</button>
+      <button type="button" role="menuitem" onClick={onClose} className="absolute right-[16px] bottom-[calc(74px+max(4px,env(safe-area-inset-bottom)))] flex h-[54px] min-w-[54px] items-center justify-center rounded-[27px] bg-primary px-[22px] text-[calc(16px*min(var(--ts),1.3))] font-semibold text-on-primary shadow-[0_6px_18px_rgba(0,0,0,.24)] active:opacity-70 lg:right-[28px] lg:bottom-[28px]">Close</button>
     </div>, document.body)
 }
