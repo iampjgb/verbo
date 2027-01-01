@@ -25,6 +25,7 @@ import { Thumb } from '../things/parts'
 import { openThing } from '../things/open'
 import type { Thing } from '../things/data'
 import { doTool } from './tooldo'
+import { findAt } from '../books/find'
 
 const BestMore = lazy(() => import('./BestMore'))
 type OpenIt = (o: Open, tag: string) => void
@@ -72,7 +73,7 @@ export default function Search({ go }: { go: Go }) {
   const open: OpenIt = useCallback((o, tag) => {
     hist.keep(mem.q, tag, o.at?.kind === 'verse' && o.at.walk ? { at: { ...o.at, walk: undefined } } : o); // the list itself is not kept
     setSug(false); box.current?.blur()
-    if (o.act) doTool(o.act); else if (o.thing) openThing(o.thing); else if (o.lib) { push('library'); askPage('libItem', o.lib) } else if (o.path) push(o.path); else if (o.at) peek(o.at); else if (o.go) { go(o.go, true); if (o.res) setView({ layout: 'split', res: o.res }) } else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
+    if (o.act) doTool(o.act); else if (o.thing) openThing(o.thing); else if (o.lib) { push('library'); askPage('libItem', o.lib) } else if (o.path) { const m = o.hit && /^library\/own\/([^/]+)\/(\d+)$/.exec(o.path); if (m) findAt({ id: m[1], sec: +m[2], t: o.hit![0], n: o.hit![1] }); push(o.path) } else if (o.at) peek(o.at); else if (o.go) { go(o.go, true); if (o.res) setView({ layout: 'split', res: o.res }) } else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
   }, [go])
   const to = useCallback((k: Scope) => { mem.top = 0; setScope(k); setSug(false); if (page.current) page.current.scrollTop = 0 }, [])
   const send = () => { hist.keep(q); setSug(false); box.current?.blur() }

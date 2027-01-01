@@ -205,11 +205,11 @@ async function books(q: string): Promise<{ rows: Row[]; cut: boolean }> {
   for (const b of mine.books) {
     const w = shelf.get(b.id); if (!w) continue; let k = 0, mo = false
     for (let i = 0; i < w.secs.length && !mo; i++) {
-      const t = w.secs[i].txt, tl = t.toLowerCase(); let p = tl.indexOf(q)
+      const t = w.secs[i].txt, tl = t.toLowerCase(); let p = tl.indexOf(q), nn = 0
       while (p >= 0) {
         if (k >= 4 || rows.length >= 20) { mo = cut = true; break }
         const seg: Seg[] = [[(p > 40 ? '…' : '') + t.slice(Math.max(0, p - 40), p), 0], [t.slice(p, p + q.length), 1], [t.slice(p + q.length, p + q.length + 60) + '…', 0]]
-        rows.push({ id: `bk${b.id}.${i}.${p}`, name: `${b.title} · ${w.secs[i].t}`, tag: '', sub: '', ic: 'bk', seg, path: `library/own/${b.id}/${i}` }); k++; p = tl.indexOf(q, p + q.length)
+        rows.push({ id: `bk${b.id}.${i}.${p}`, name: `${b.title} · ${w.secs[i].t}`, tag: '', sub: '', ic: 'bk', seg, path: `library/own/${b.id}/${i}`, hit: [t.slice(p, p + q.length), nn] }); k++; nn++; p = tl.indexOf(q, p + q.length)
       }
     }
     if (mo) break

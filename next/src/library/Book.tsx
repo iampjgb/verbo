@@ -1,3 +1,4 @@
+import { rangeOf, type Find } from '../books/find'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FONTS } from '../read/Chapter'
 import { OptionsSheet } from '../read/sheets'
@@ -34,7 +35,7 @@ const Part = memo(function Part({ work, i }: { work: Work; i: number }) {
   return <section data-sec={i} data-n={work.secs[i].t} className="pb-10"><div ref={ref} className="book" /></section>
 })
 
-export function Book({ work, aim, exact, back, foot, pick, bar }: { work: Work; aim: Aim; exact: Spot | null; back: () => void; foot?: (sec: number) => ReactNode; pick?: () => void; bar?: ReactNode }) {
+export function Book({ work, aim, exact, back, foot, pick, bar, find }: { work: Work; aim: Aim; exact: Spot | null; back: () => void; foot?: (sec: number) => ReactNode; pick?: () => void; bar?: ReactNode; find?: Find | null }) {
   const prefs = useStore('prefs'), order = work.secs.flatMap((s, i) => s.html ? [i] : []), last = order.length - 1
   const near = (sec: number) => { const k = order.findIndex(i => i >= sec); return k < 0 ? last : k }
   const at0 = near(exact?.s ?? aim.sec), [win, setWin] = useState<[number, number]>([at0, Math.min(at0 + 1, last)]), [cur, setCur] = useState(at0)
@@ -111,6 +112,20 @@ export function Book({ work, aim, exact, back, foot, pick, bar }: { work: Work; 
     history.replaceState({ ...history.state, at: p }, '') // Back from a verse opens the page right here
   }, [work, mark])
   const first = useRef(true)
+  // words found by Search: shown marked, a little below the top, once their section is on the page
+  useEffect(() => {
+    if (!find) return
+    let tries = 0, t = 0; const hl = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, H = (window as unknown as { Highlight?: new (r: Range) => unknown }).Highlight
+    const look = () => {
+      const s = sc.current, box = body.current?.querySelector(`section[data-sec="${find.sec}"]`), r = box ? rangeOf(box, find.t, find.n) : null
+      if (!s || !r) { if (tries++ < 40) t = window.setTimeout(look, 80); return }
+      clearTimeout(aimed.current); goal.current = null
+      s.scrollTop += r.getBoundingClientRect().top - s.getBoundingClientRect().top - TOP - Math.min(140, s.clientHeight * .25); anchor.current = mark()
+      if (hl && H) hl.set('found', new H(r))
+    }
+    t = window.setTimeout(look, 60)
+    return () => { clearTimeout(t); hl?.delete('found') }
+  }, [find, mark])
   useLayoutEffect(() => { open(first.current && exact ? { sec: exact.s, k: exact.k, f: exact.f } : aim); first.current = false }, [aim, open])
 
   useEffect(() => {

@@ -158,3 +158,5 @@ html[data-theme=eink] { --mb-pen-ink: #202021; --mb-pen-blue: #4a6081; --mb-pen-
 :root[data-vbt=white] { --lock-bg: #fff }
 :root[data-vbt=eink] { --lock-bg: #D3D4CF; --lock-acc: #262823 }
 :root[data-vbt=dark] { --lock-bg: #121212; --lock-ink: #F2F2F2; --lock-acc: #FF8FAB; --lock-on: #121212 }
+/* words found by Search in a book: marked where they are (CSS highlights) */
+::highlight(found) { background-color: var(--uhl, rgba(255, 214, 102, .55)); color: inherit }
