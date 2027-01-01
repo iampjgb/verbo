@@ -118,10 +118,12 @@ export function Book({ work, aim, exact, back, foot, pick, bar, find }: { work: 
     let tries = 0, t = 0; const hl = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, H = (window as unknown as { Highlight?: new (r: Range) => unknown }).Highlight
     const look = () => {
       const s = sc.current, box = body.current?.querySelector(`section[data-sec="${find.sec}"]`), r = box ? rangeOf(box, find.t, find.n) : null
-      if (!s || !r) { if (tries++ < 40) t = window.setTimeout(look, 80); return }
+      if (!s || !r) { if (tries++ < 150) t = window.setTimeout(look, 80); return }
       clearTimeout(aimed.current); goal.current = null
-      s.scrollTop += r.getBoundingClientRect().top - s.getBoundingClientRect().top - TOP - Math.min(140, s.clientHeight * .25); anchor.current = mark()
-      if (hl && H) hl.set('found', new H(r))
+      const aim = () => { const q = r.getBoundingClientRect(), v = s.getBoundingClientRect(); if (q.top < v.top + TOP || q.bottom > v.bottom) { s.scrollTop += q.top - v.top - TOP - Math.min(140, s.clientHeight * .25); anchor.current = mark() } }
+      aim(); if (hl && H) hl.set('found', new H(r))
+      // the fonts and pictures that come late move the words: look again, twice
+      t = window.setTimeout(() => { aim(); t = window.setTimeout(aim, 900) }, 500)
     }
     t = window.setTimeout(look, 60)
     return () => { clearTimeout(t); hl?.delete('found') }
