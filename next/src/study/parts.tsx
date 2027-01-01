@@ -57,14 +57,14 @@ export function Head({ title, sub, big, name, way, children }: { title: ReactNod
     <header className="flex-none touch-none select-none">
       {(way || p?.deep) && <button type="button" className="relative mb-[-4px] ml-[8px] flex min-h-[36px] max-w-[calc(100%-16px)] items-center gap-[2px] px-[12px] text-[.875rem] font-semibold text-link after:absolute after:inset-x-0 after:-top-[4px] after:-bottom-[4px] after:content-['']" aria-label={`Back to ${to}`} onClick={way?.go ?? peekBack}><Icon n="back" size={20} w={2} /><span className="truncate">{to}</span></button>}
       <div className="flex min-h-[48px] items-center pr-[8px] pl-[20px]">
-        <div className="min-w-0 flex-1 py-[2px]"><h2 className={big ? 'flex flex-wrap items-baseline gap-x-[12px]' : 'font-serif text-[1.25rem] font-semibold [overflow-wrap:anywhere]'}>{big ?? title}</h2>{sub && <p className="mt-[1px] text-[.84375rem] text-muted">{sub}</p>}</div>
+        <div className={`min-w-0 flex-1 ${at.kind === 'study' ? 'py-[2px]' : ''}`}><h2 className={big ? 'flex flex-wrap items-baseline gap-x-[12px]' : 'font-serif text-[1.25rem] font-semibold [overflow-wrap:anywhere]'}>{big ?? title}</h2>{sub && <p className="mt-[1px] text-[.84375rem] text-muted">{sub}</p>}</div>
         {children}<button type="button" className="icb" aria-label={name === 'Study' ? 'Close study' : 'Close'} onClick={close}><Icon n="close" /></button>
       </div>
     </header>
   )
 }
-// the part that scrolls; Back brings it to where it was. k: what it shows, so another tab starts at its top
-export function Body({ children, k = '', flush }: { children: ReactNode; k?: string; flush?: boolean }) {
+// the part that scrolls; Back brings it to where it was. k: what it shows, so another tab starts at its top. flush: no space above it. pinned: a button stays under it
+export function Body({ children, k = '', flush, pinned }: { children: ReactNode; k?: string; flush?: boolean; pinned?: boolean }) {
   const ref = useRef<HTMLDivElement>(null), at = useContext(Here)
   useLayoutEffect(() => {
     const e = ref.current!, key = 'top' + k, d = e.closest('dialog')!
@@ -73,7 +73,7 @@ export function Body({ children, k = '', flush }: { children: ReactNode; k?: str
     const on = () => { kept.set(at, { ...kept.get(at), [key]: e.scrollTop }) }
     e.addEventListener('scroll', on, { passive: true }); return () => e.removeEventListener('scroll', on)
   }, [at, k])
-  return <div ref={ref} tabIndex={0} role="group" aria-label="Details" className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${flush ? '' : 'pt-1'} pb-[calc(24px+env(safe-area-inset-bottom))] outline-none`}>{children}</div>
+  return <div ref={ref} tabIndex={0} role="group" aria-label="Details" className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${flush ? '' : 'pt-1'} ${pinned ? '' : 'pb-[calc(24px+env(safe-area-inset-bottom))]'} outline-none`}>{children}</div>
 }
 // the row of tabs, as in the live app (.tbw): a fade and an arrow on each side that has more tabs, and the chosen tab kept in view
 export function Tabs<T extends string>({ list, now, on, name }: { list: [T, string][]; now: T; on: (k: T) => void; name: string }) {

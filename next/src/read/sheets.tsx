@@ -94,12 +94,12 @@ const Top = ({ name, now, reset, label }: { name: string; now: string | number; 
 const WAYS = [['page', 'Page'], ['pct', 'Percent'], ['left', 'Pages left'], ['off', 'Off']]
 function Progress() {
   const [open, setOpen] = useState(false), [now, setNow] = useState(() => small('urprog') ?? 'page')
-  return <section className="relative pt-[10px]">
+  return <section className="pt-[10px]"><div className="relative">
     <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)} className={`${ROW} active:opacity-70`}><span>Reading progress</span><span className="text-[.875rem] text-muted">{WAYS.find(w => w[0] === now)?.[1]} ›</span></button>
-    {open && <div className="absolute right-[16px] bottom-full z-5 w-[210px] rounded-[14px] border border-line bg-surface p-[6px] shadow-2">
+    {open && <div className="absolute right-[16px] bottom-full z-5 w-[224px] rounded-[14px] border border-line bg-surface p-[6px] shadow-2">
       <div role="listbox" aria-label="Reading progress">{WAYS.map(([k, t]) => <button key={k} type="button" role="option" aria-selected={now === k} onClick={() => { small('urprog', k); setNow(k); setOpen(false) }} className={`min-h-[46px] w-full rounded-[10px] px-[12px] text-left text-[.9375rem] active:opacity-70 ${now === k ? 'bg-tint font-bold text-primary' : ''}`}>{t}</button>)}</div>
       <p className="mx-[12px] mt-[4px] mb-[6px] text-[max(11px,.75rem)] text-muted">Shown at the bottom of the page. Tap it to open the slider.</p></div>}
-  </section>
+  </div></section>
 }
 // the books of the Library open it from their own Reading options, without the choices that are only for the Bible
 export const OptionsSheet = ({ onClose }: { onClose: () => void }) => <DisplaySheet book onClose={onClose} />
@@ -129,7 +129,7 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
       </section>
       </>}
       <section className="flex flex-col gap-[10px] pt-[16px]"><Lbl className="px-[20px]">Line spacing</Lbl>
-        <div role="group" aria-label="Line spacing" className="flex gap-[8px] overflow-x-auto overflow-y-hidden px-[20px] py-[2px] [scrollbar-width:none]">{([['compact', 'Compact'], ['comfortable', 'Comfortable'], ['airy', 'Airy']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={sp === k} onClick={() => set({ sp: k })} className={`min-h-[44px] flex-none rounded-full border px-[16px] text-[.875rem] whitespace-nowrap active:opacity-70 ${sp === k ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium text-ink2'}`}>{t}</button>)}</div>
+        <div role="group" aria-label="Line spacing" className="flex gap-[8px] overflow-x-auto overflow-y-hidden px-[20px] py-[2px] [scrollbar-width:none]">{([['compact', 'Compact'], ['comfortable', 'Comfortable'], ['airy', 'Airy']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={sp === k} onClick={() => set({ sp: k })} className={`min-h-[44px] flex-none rounded-full border px-[16px] text-[.875rem] whitespace-nowrap active:opacity-70 ${sp === k ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium text-ink'}`}>{t}</button>)}</div>
       </section>
       {book && <Progress />}
       <section>

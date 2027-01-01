@@ -74,7 +74,7 @@ export function Contents({ work, sec, fid, now, cm, kept, onClose, go }: { work:
     items.sort((a, b) => a.pos - b.pos); let was = -2
     return items.map(x => { const head = x.k !== was; was = x.k; return <div key={x.kind + x.id}>
       {head && <h3 className="mx-[20px] mt-[16px] mb-[2px] text-[.875rem] font-semibold text-muted">{work.secs[L.order[x.k]]?.t || 'Section'}</h3>}
-      <Swipe name="Delete" go={x.drop} flat><div className="flex items-start bg-surface">
+      <Swipe name="Delete" go={x.drop} flat><div className="flex items-start">
         <button type="button" onClick={x.go} className="flex min-w-0 flex-1 gap-[12px] py-[10px] pr-[4px] pl-[20px] text-left active:bg-chip">
           <span aria-hidden="true" className="flex w-[22px] flex-none justify-center pt-[3px] text-muted"><Svg>{SIGN[x.kind]}</Svg></span>
           <span className="min-w-0 flex-1"><span style={x.back ? { background: x.back, borderRadius: 8, padding: '4px 8px' } : undefined} className="block overflow-hidden font-serif text-[.9375rem] leading-[1.5]">{plain(x.q)}</span>
