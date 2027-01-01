@@ -1,0 +1,5 @@
+chromium|SOFT=1 LINES=16 SHOW=look,foot,who,ref,marks,tocfind LOOK=eink python3 -u next/tests/book_look.py picked,held,marks,tocpp,tocshut,tocfind,found,aa,progress,foot,look,note,ref,refverse,refmore,who,whomore,where,whosverse,title
+chromium|SOFT=1 LINES=16 LOOK=eink python3 -u next/tests/book_look.py cm,verse,pp,cal,sco,mh,tdv,slider,jumped,word,green,again,marked
+chromium|python3 -u next/tests/book.py
+chromium|python3 -u next/tests/library.py
+chromium|PART=3 python3 -u next/tests/books.py
