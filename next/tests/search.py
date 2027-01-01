@@ -58,7 +58,7 @@ def same(b):
         L, M = pair(ver, q, x); bad = []
         if L['late']: bad.append('the live app did not finish')
         if M['names']: bad.append(M['names'])
-        for k in ('Timeline', 'Bible', 'People', 'Places', 'Maps and journeys', 'Events', 'Topics', 'Original words', 'Headings', 'Notes'):
+        for k in ('Timeline', 'Bible', 'People', 'Places', 'Maps and journeys', 'Things', 'Events', 'Topics', 'Original words', 'Trivia', 'Headings', 'KJV words', 'Commentary', 'Menus and tools', 'Notes'):
             if L['n'].get(k, 0) != M['n'].get(k, 0) and not (x and k != 'Bible'): bad.append((k, L['n'].get(k, 0), M['n'].get(k, 0)))
         if L['n'].get('Reference') and not L['fixed'] and M['fixed'] and not any(v for k, v in L['n'].items() if k != 'Reference'): n += 1; other += 1; print('  a dictionary entry in the live app, a spelling fix here:', q, '->', M['fixed']); continue # the trial has no Reference group
         # the live app also counts in Bibles that were read earlier, so only those the trial searched are compared
@@ -130,6 +130,20 @@ def look(b):
         for th, W, H, tag in (('eink', 390, 844, 'e'), ('dark', 390, 844, 'd'), ('eink', 1366, 1024, 'w')):
             t, h = trial(b, {'theme': th}, more=HL, viewport={'width': W, 'height': H}, reduced_motion='reduce'); S = lambda n: (h.wait_for_timeout(500), h.screenshot(path=f'{SHOTS}/{tag}_{n}.png'))
             h.get_by_text('From John 1').wait_for(); S('empty'); h.get_by_role('searchbox').click(); h.keyboard.type('moses'); h.get_by_role('group', name='Suggestions').wait_for(timeout=60000); ready(h, 'moses'); S('sug'); h.keyboard.press('Enter'); S('moses'); h.get_by_role('button', name=re.compile('^Bible 8')).click(); S('bible'); h.get_by_role('button', name=re.compile('^Books')).click(); S('books'); h.keyboard.press('Escape'); h.locator('dialog').wait_for(state='detached'); put(h, 'jn 3:16-18; 4:2'); S('ref'); put(h, 'agape'); S('agape'); put(h, 'asawa'); S('asawa'); t.close()
+
+# the other groups of the live app: menus and tools, KJV words, Matthew Henry, things, trivia and the catalog, each opening where the live app goes
+def groups(b):
+    t, h = trial(b)
+    def sec(name): r = h.get_by_role('region', name=name, exact=True); r.wait_for(timeout=60000); return r
+    put(h, 'dark mode'); top = h.get_by_role('region', name='Best match'); top.get_by_role('button', name=re.compile('^Dark mode')).wait_for(timeout=60000)
+    sec('Menus and tools').get_by_role('button', name=re.compile('^Dark mode.*Switch on')).click(); h.get_by_text('Dark theme on').wait_for(); assert json.loads(h.evaluate("localStorage.getItem('vnext-prefs')"))['theme'] == 'dark'
+    put(h, 'line spacing'); sec('Menus and tools').get_by_role('button', name=re.compile('^Line spacing')).click(); h.wait_for_function("location.hash === '#read'"); h.get_by_role('dialog', name='Text and display').wait_for(); h.keyboard.press('Escape'); h.get_by_role('dialog', name='Text and display').wait_for(state='detached'); print('ok menus and tools', flush=True)
+    h.get_by_role('button', name='Search', exact=True).click(); put(h, 'bread'); w = sec('KJV words'); row = lambda r: r.locator('button:not([aria-label^="See all"])').first; assert row(w).inner_text().startswith('Bread'), w.inner_text(); sec('Things'); sec('Trivia')
+    row(w).click(); h.wait_for_function("location.hash === '#library/conc/bread'"); h.go_back(); row(sec('Things')).click(); h.wait_for_function("location.hash.startsWith('#library/things/')"); h.go_back(); print('ok KJV words and things', flush=True)
+    put(h, 'shortest psalm'); sec('Trivia').get_by_role('button', name=re.compile('shortest psalm has only two verses')).click(); h.locator('dialog.sheet').wait_for(); h.keyboard.press('Escape'); h.locator('dialog.sheet').wait_for(state='detached'); print('ok trivia', flush=True)
+    put(h, 'plainest reason'); c = sec('Commentary'); c.get_by_text('John 1:1', exact=False).first.wait_for(); c.locator('button:not([aria-label^="See all"])').first.click(); h.wait_for_function("location.hash === '#read'"); assert json.loads(h.evaluate("localStorage.getItem('vnext-view')") or '{}').get('layout') == 'split'; print('ok commentary', flush=True)
+    h.get_by_role('button', name='Search', exact=True).click(); put(h, 'matthew henry'); k = sec('In the catalog'); k.get_by_role('button').first.click(); h.wait_for_function("location.hash === '#library'"); h.locator('dialog').first.wait_for(); print('ok the catalog', flush=True)
+    t.close()
 
 # a letter typed must never wait: measured from the key to the next picture on the screen, on a computer slowed down four times
 def fast(b):

@@ -2,6 +2,18 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-23-search",
+   "date": "2027-01-01",
+   "title": "More in Search",
+   "items": [
+    "Search finds the app's own menus and tools by name, like Dark mode, Line spacing or Reading plans, and a tap opens them",
+    "KJV words, Matthew Henry on John, Things and Bible trivia facts have their own groups in Search, as in Verbo",
+    "Words in your own books are found, with the titles of the Library's catalog",
+    "Photos, recordings, drawings and files in your notes are found by their name",
+    "A menu or tool whose name matches, and parallel stories, show at the top"
+   ]
+  },
+  {
    "v": "trial-22-videos",
    "date": "2027-01-01",
    "title": "Your own videos, and Write big",

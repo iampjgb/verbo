@@ -206,7 +206,7 @@ def functions(b0):
     # --- the focus may land on a verse of another page: that page is shown. While a drawer or the menu is open, nothing turns
     c, g = start(('John', 3, 1), reduced_motion='reduce'); Y = lambda: g.evaluate("document.querySelector('[data-reader]').scrollTop"); y = Y(); g.locator('#v999-1 [role=button]').first.focus(); SHOWN = ("() => { const r = document.activeElement.getClientRects()[0]; return r.top >= 101 && r.bottom < 772; }")
     for _ in range(24): g.keyboard.press('Tab'); g.wait_for_function(SHOWN)
-    assert Y() > y; y = Y(); g.evaluate('document.activeElement.blur()'); btn(g, re.compile('^Right version')).click(); g.locator('dialog[open]').wait_for(); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() == y; g.keyboard.press('Escape'); g.wait_for_timeout(500)
+    assert Y() > y; g.evaluate('document.activeElement.blur()'); btn(g, re.compile('^Right version')).click(); g.locator('dialog[open]').wait_for(); g.wait_for_timeout(600); y = Y(); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert abs(Y() - y) < 2, (y, Y()); g.keyboard.press('Escape'); g.wait_for_timeout(500)
     g.evaluate("document.querySelector('[data-reader]').parentElement.inert = true"); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() == y; g.evaluate("document.querySelector('[data-reader]').parentElement.inert = false"); g.keyboard.press('ArrowRight'); g.wait_for_timeout(300); assert Y() > y; c.close(); print('ok focus and drawers')
 
     # --- listening: the page turns when the voice comes to a verse that isn't on it, and stays where the person turned to

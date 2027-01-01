@@ -18,7 +18,7 @@ mine = re.search(r"function vbMineKey\(k\) \{ return (/.*?/)\.test", (R / 'erase
 assert mine == '/^(verbo-|vb-|vb2-|vblock-)/', 'the live app has a new kind of name: check that the trial still stays clear of it'
 src = '\n'.join(p.read_text() for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js'))
 has = lambda pat: sorted(p.name for p in (R / 'next/src').rglob('*.ts*') if re.search(pat, p.read_text()))
-assert has('indexedDB') == ['db.ts', 'db.ts', 'live.ts', 'retire.ts'] and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases, and live.ts reads the live app\'s'
+assert has('indexedDB') == ['db.ts', 'db.ts', 'live.ts', 'retire.ts', 'worker.ts'] and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases, and live.ts reads the live app\'s; the search worker reads the words of the person\'s own books (vnext-books)'
 assert has('localStorage') == ['db.ts', 'erase.ts', 'live.ts', 'retire.ts', 'store.ts'], 'only these may save, and live.ts reads the live app\'s settings'
 assert set(re.findall(r"'(vnext-[a-z]*)", src)) and has("'(verbo|vb|vb2|vblock)-(?!reminder.ics)") == ['carry.ts', 'carry.ts', 'carry.ts', 'live.ts', 'retire.ts'], 'the live app\'s names are only read, in the carry'
 # the switch (switch/retire.ts) is the only place that takes the live app's things away, and only in the build for /v3/: every step of it asks first

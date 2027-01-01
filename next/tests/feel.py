@@ -111,7 +111,7 @@ with sync_playwright() as pw:
             hold = lambda l: (l.scroll_into_view_if_needed(), l.hover(), g.mouse.down(), g.wait_for_timeout(700), g.mouse.up())
             SQ = g.locator('[data-tabsq]').first; N = lambda t: btn(g, t).last.click()
             see('edit-home', D, lambda: btn(g, re.compile('^Edit Home')).click()); see('edit-widgets', D, lambda: btn(g, re.compile('^Edit( widgets)?$')).first.click())
-            see('new', '[role=menu]', lambda: btn(g, 'New').click()); see('tabs', '[data-tabs][role=dialog]', lambda: SQ.click()); see('square', '[data-tabs][role=menu]', lambda: hold(SQ)); see('hold', '[data-tabs][role=dialog]', lambda: hold(btn(g, re.compile('^Continue$')).first))
+            see('new', '[role=menu]', lambda: btn(g, 'New', exact=True).click()); see('tabs', '[data-tabs][role=dialog]', lambda: SQ.click()); see('square', '[data-tabs][role=menu]', lambda: hold(SQ)); see('hold', '[data-tabs][role=dialog]', lambda: hold(btn(g, re.compile('^Continue$')).first))
             see('verse-of-day', D, lambda: btn(g, re.compile('^More')).first.click()); see('votd-share', D, lambda: btn(g, re.compile('^Share')).first.click())
             tab(g, 'Read'); g.locator('.verse').first.wait_for(); g.wait_for_timeout(500); R = '#read'; V = '[data-go="999-16"].t'; T = '[role=toolbar][aria-label="Verse tools"] >> '
             g.locator(V).click(); g.locator('[role=toolbar]').wait_for(); g.wait_for_timeout(250); g.screenshot(path=str(OUT / f'd-{w}-{ts}-verse.png'))

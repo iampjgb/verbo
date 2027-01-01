@@ -5,13 +5,17 @@ import lists from './lists.json'
 import { TOPICS, ent, ents, profs, span, tagOf, topicIx, topicKind, topicOf, whoOf, year, type Ent } from './people'
 import { hebBook, readRefs } from './refs'
 import { cap, edit, line, num, segs, yearOf } from './text'
-import type { Aka, Answer, Ask, Best, Group, MyNote, Row, Said, Scope, Sug, Verse } from './types'
+import type { Aka, Answer, Ask, Best, Group, MyBook, MyMedia, MyNote, Row, Said, Scope, Sug, Verse } from './types'
+import FACTS from './facts.json'
+import GEN from '../library/gen.json'
+import { toolHits } from './tools'
+import type { Seg } from './text'
 import { bridge, first3, scan, textOf as text, tick, want, type Hit } from './verses'
 import { dict, dictAgain, dictBad, original, place, usesText, type Found } from './words'
 
 // The whole search, away from the page, so typing never waits for it. The same rules as xRunQ, xSearch and xSearchMore in the live app
 const say = (m: unknown) => (self as unknown as { postMessage(m: unknown): void }).postMessage(m)
-let mine: { notes: (MyNote & { low: string; says: string[] })[]; hl: Record<string, string>; bm: string[]; tags: Record<string, string[]>; names: Record<string, string>; list: string[] } = { notes: [], hl: {}, bm: [], tags: {}, names: {}, list: [] }
+let mine: { notes: (MyNote & { low: string; says: string[] })[]; hl: Record<string, string>; bm: string[]; tags: Record<string, string[]>; names: Record<string, string>; list: string[]; media: MyMedia[]; books: MyBook[] } = { notes: [], hl: {}, bm: [], tags: {}, names: {}, list: [], media: [], books: [] }
 let cur: Ask | null = null, extra = new Set<string>(), timer = 0, last = 0
 
 const bsb = (b: number, c: number, v: number) => text('BSB', b, c, v)
@@ -37,7 +41,7 @@ function local(terms: string[], ver: string, whole = false): string[] | null {
   return any ? o : null
 }
 
-type Res = { groups: Map<Scope, Group>; ow: Found; vBy: Record<string, number>; hits: Record<string, Hit[]>; alias: Set<string>; ents: Ent[]; year: { label: string; exact: boolean } | null }
+type Res = { groups: Map<Scope, Group>; ow: Found; vBy: Record<string, number>; hits: Record<string, Hit[]>; alias: Set<string>; ents: Ent[]; year: { label: string; exact: boolean } | null; top?: Row[] }
 const none = (): Found => ({ words: [], cut: new Set(), verses: [], exact: false })
 
 async function run(q: string, whole: boolean, exact: boolean, a: Ask, vers: string[], old: () => boolean): Promise<Res | null> {
@@ -128,7 +132,105 @@ async function run(q: string, whole: boolean, exact: boolean, a: Ask, vers: stri
   }
   put('hls', 'Highlights', Object.entries(mine.hl).flatMap(([r, k]) => { const c = (lists.colors as Record<string, string>)[k] ?? '', n = mine.names[k]; return verse(r, `${n ? n + ' · ' : ''}${c} highlight`, 'c:' + k, c) }))
   put('marks', 'Bookmarks', mine.bm.flatMap(r => verse(r, '', 'bm')))
+  more(q, exact, put)
+  if (!exact) put('things', 'Things', things(q))
+  if (!exact) put('triv', 'Trivia', trivia(q))
+  const bk = await books(q); if (old()) return null
+  const cat = CAT.filter(l => l.title.toLowerCase().includes(q)).map((l): Row => ({ id: 'c:' + l.id, name: l.title, tag: '', sub: l.sub, ic: 'bk', lib: l.id, cat: true }))
+  put('books', 'Your books', [...bk.rows, ...cat], bk.rows.length + cat.length, { plus: bk.cut })
+  put('media', 'Media', mine.media.filter(m => m.name.toLowerCase().includes(q) || m.low.includes(q)).map((m, i): Row => ({ id: 'md' + i + m.id, name: m.name, tag: '', sub: m.sub, ic: 'md', note: m.note })))
   return R
+}
+
+// the titles of the catalog that this app has (as the Library's shelf lists them)
+const HAS = new Set(['eph', 'deut', 'dbt', 'strongs', 'easton', 'tynd', 'smith', 'isbe', ...VERSIONS.map(v => v[0].toLowerCase()), ...GEN.comms.map(c => c.id)])
+const CAT = GEN.lib.filter(l => HAS.has(l.id))
+
+// KJV words, Matthew Henry on John, and the menus and tools of the app (xRunQ in the live app)
+function more(q: string, exact: boolean, put: (k: Scope, name: string, rows: Row[], n?: number, x?: Partial<Group>) => void) {
+  if (!exact) put('tools', 'Menus and tools', toolHits(q).map((t, i): Row => ({ id: 'x' + i, name: t[0], tag: '', sub: (t[4] ? t[4] + ' · ' : '') + t[1], ic: 'x', act: t[3] })))
+  const W = !exact ? X<Kjv>(KJV) : null
+  if (W) { const one = q.split(/\s+/)[0]; put('words', 'KJV words', W.filter(w => w[0] === one || (one.length >= 4 && w[0].startsWith(one))).sort((a, b) => +(b[0] === one) - +(a[0] === one) || b[1] - a[1]).map((w): Row => ({ id: 'k' + w[0], name: cap(w[0]), tag: `{${num(w[1])}}`, sub: 'KJV concordance', ic: 'kw', path: 'library/conc/' + w[0] }))) }
+  const E = X<{ L: { mh: Record<string, [number, number, string[]][]> } }>('embed.json'), MH = E?.L.mh, jn = BOOKS.findIndex(x => x[0] === 'John'), out: Row[] = []
+  if (MH) for (const ch of Object.keys(MH)) for (const [a, z, ps] of MH[ch] ?? []) {
+    const t = (ps ?? []).join(' '), p = t.toLowerCase().indexOf(q); if (p < 0) continue
+    out.push({ id: `mh${ch}.${a}`, name: `John ${ch}:${a}${z !== a ? '\u2013' + z : ''}`, tag: '', sub: '', ic: 'cm', seg: [[(p > 50 ? '…' : '') + t.slice(Math.max(0, p - 50), p), 0], [t.slice(p, p + q.length), 1], [t.slice(p + q.length, p + q.length + 70) + '…', 0]], go: { b: jn, c: +ch, v: a }, res: 'comm' })
+  }
+  put('comm', 'Commentary', out)
+}
+
+// things: by name first, then by their one-line summary
+type Th = { key: string; t: string; c: string; l: string; n: number; g?: number }
+function things(q: string): Row[] {
+  const T = q.length >= 3 ? X<{ l: Th[] }>('things.json') : null; if (!T) return []
+  const w = new RegExp('(^|[^a-z])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), l: [number, Row][] = []
+  for (const x of T.l) { const a = w.test(x.t) ? x.t.toLowerCase().split(/[,(]/)[0].trim() === q ? 0 : 1 : w.test(x.l) ? 2 : 9; if (a < 9) l.push([a, { id: 'th' + x.key, name: x.t.split(/[,(]/)[0].trim(), tag: '', sub: `${x.c} · ${s(x.n, 'verse')}`, ic: 'th', thing: x.key, g: x.g ?? -1 }]) }
+  return l.sort((x, y) => x[0] - y[0]).map(x => x[1])
+}
+
+// trivia facts that have all the words: the few the app always has, then those of every chapter
+let facts: [string, string, string][] | null = null
+function trivia(q: string): Row[] {
+  const T = q.toLowerCase().split(/\s+/).filter(w => w.length > 2); if (!T.length || q.length < 3) return []
+  if (!facts) {
+    const d = X<(string | number)[][][]>('triv-facts3.json'), L: [string, string, string][] = [], seen = new Set<string>(), add = (t: string, r: string) => { if (seen.has(t)) return; seen.add(t); L.push([t, r, ' ' + `${t} ${r}`.toLowerCase().replace(/[^a-z0-9]+/g, ' ')]) }
+    for (const f of FACTS as [string, string][]) add(f[0], f[1])
+    d?.forEach((b, i) => b.forEach(x => { if (x[2] === 'd' && x[1]) add(String(x[3]), `${BOOKS[i][0]} ${x[0]}:${x[1]}`) }))
+    if (!d) return L.filter(f => T.every(w => f[2].includes(' ' + w))).map(row)
+    facts = L
+  }
+  return facts.filter(f => T.every(w => f[2].includes(' ' + w))).map(row)
+}
+function row(f: [string, string, string], i: number): Row {
+  const m = /^(.*\S)\s+(\d+):(\d+)$/.exec(f[1]), b = m ? BOOKS.findIndex(x => x[0] === m[1]) : -1
+  return { id: 'f' + i, name: f[0], tag: '', sub: f[1], ic: 'tv', ...(b >= 0 ? { at: { kind: 'verse' as const, b, c: +m![2], v: +m![3] } } : {}) }
+}
+
+// the words of the person's own books, kept in this phone's database: four places at most in a book, twenty in all
+const shelf = new Map<string, { at: number; secs: { t: string; txt: string }[] }>()
+const plain = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/\s+/g, ' ').trim()
+function texts(ids: string[]): Promise<Map<string, { t: string; html: string | null }[]>> {
+  return new Promise(ok => {
+    const out = new Map<string, { t: string; html: string | null }[]>(); if (!ids.length) return ok(out)
+    let r: IDBOpenDBRequest; try { r = indexedDB.open('vnext-books', 1) } catch { return ok(out) }
+    r.onupgradeneeded = () => { r.transaction?.abort() } // no books here yet: nothing is made by Search
+    r.onerror = () => ok(out)
+    r.onsuccess = () => { const d = r.result; try { const t = d.transaction('text', 'readonly'), st = t.objectStore('text'); for (const id of ids) { const g = st.get(id); g.onsuccess = () => { if (g.result) out.set(id, g.result.secs) } } t.oncomplete = () => { d.close(); ok(out) }; t.onerror = () => { d.close(); ok(out) } } catch { d.close(); ok(out) } }
+  })
+}
+async function books(q: string): Promise<{ rows: Row[]; cut: boolean }> {
+  const need = mine.books.filter(b => shelf.get(b.id)?.at !== b.at).map(b => b.id)
+  if (need.length) { const T = await texts(need); for (const b of mine.books) { const x = T.get(b.id); if (x) shelf.set(b.id, { at: b.at, secs: x.map(s => ({ t: s.t, txt: s.html ? plain(s.html) : '' })) }) } }
+  const rows: Row[] = []; let cut = false
+  for (const b of mine.books) {
+    const w = shelf.get(b.id); if (!w) continue; let k = 0, mo = false
+    for (let i = 0; i < w.secs.length && !mo; i++) {
+      const t = w.secs[i].txt, tl = t.toLowerCase(); let p = tl.indexOf(q)
+      while (p >= 0) {
+        if (k >= 4 || rows.length >= 20) { mo = cut = true; break }
+        const seg: Seg[] = [[(p > 40 ? '…' : '') + t.slice(Math.max(0, p - 40), p), 0], [t.slice(p, p + q.length), 1], [t.slice(p + q.length, p + q.length + 60) + '…', 0]]
+        rows.push({ id: `bk${b.id}.${i}.${p}`, name: `${b.title} · ${w.secs[i].t}`, tag: '', sub: '', ic: 'bk', seg, path: `library/own/${b.id}/${i}` }); k++; p = tl.indexOf(q, p + q.length)
+      }
+    }
+    if (mo) break
+  }
+  return { rows, cut }
+}
+
+// at the top: the menus and tools whose name has every word, and the parallel stories that do
+type Harm = { n: string; g: Record<string, string> }
+type OtPar = { n: string; a: [string, number[][]][] }
+const GOS = ['Matthew', 'Mark', 'Luke', 'John']
+function topOf(q: string): Row[] {
+  const tm = q.split(/\s+/).filter(Boolean), hit = (n: string) => { const w = String(n).toLowerCase().replace(/[\u2019']s\b/g, '').split(/[^a-z0-9]+/); return tm.every(t => w.some(x => x.startsWith(t))) }, top: Row[] = []
+  toolHits(q).filter(t => hit(t[0])).sort((a, b) => +!a[0].toLowerCase().startsWith(q) - +!b[0].toLowerCase().startsWith(q)).slice(0, 3).forEach((t, i) => top.push({ id: 'tx' + i, name: t[0], tag: '', sub: t[1], ic: 'x', act: t[3] }))
+  if (tm.length > 1) {
+    const st: Row[] = []
+    X<Harm[]>('harmony.json')?.forEach((e, i) => { if (Object.keys(e.g).length > 1 && hit(e.n)) st.push({ id: 'h' + i, name: e.n, tag: '', sub: 'Parallel story · ' + GOS.filter(g => e.g[g]).map(g => g + ' ' + e.g[g].split(/[,\u2013]/)[0]).join(', '), ic: 'x', path: 'library/charts/event/' + i }) })
+    X<OtPar[]>('ot-parallels.json')?.forEach((e, i) => { if (hit(e.n)) st.push({ id: 'o' + i, name: e.n, tag: '', sub: 'Parallel story · ' + e.a.map(a => a[0] + ' ' + a[1][0][0]).join(', '), ic: 'x', path: 'library/charts/event/o' + i }) })
+    top.push(...st.slice(0, 3))
+  }
+  return top.slice(0, 5)
 }
 
 // a year such as 30 BC: events and people of that time
@@ -237,8 +339,8 @@ function suggest(ql: string, q: string, a: Ask, R: Res, A: Answer): Sug[] {
   return [...out.slice(0, any ? 18 : 6), { t: 'row', seg: [[any ? `See all results for “${q.trim()}”` : `See all ${nm} for “${q.trim()}”`, 0]], sub: any ? what || 'Verses, words, notes and more' : `Showing ${nm} only · tap All to see everything`, ic: 's' }]
 }
 
-const LAB: [RegExp, string][] = [[/en-index|names-tl/, ''], [/topics/, 'Topics'], [/atlas/, 'Maps'], [/prof\.json/, 'The timeline'], [/heads/, 'Headings'], [/fact|who|people2|places/, 'People and places'], [/conc|lex/, 'Original words']]
-const ORDER: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'events', 'topics', 'ow', 'heads', 'notes', 'hls', 'marks']
+const LAB: [RegExp, string][] = [[/en-index|names-tl/, ''], [/things\.json/, 'Things'], [/triv-facts/, 'Trivia'], [/embed\.json|harmony|ot-parallels/, ''], [/topics/, 'Topics'], [/atlas/, 'Maps'], [/prof\.json/, 'The timeline'], [/heads/, 'Headings'], [/fact|who|people2|places/, 'People and places'], [/conc|lex/, 'Original words']]
+const ORDER: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'things', 'events', 'topics', 'ow', 'triv', 'heads', 'words', 'comm', 'books', 'tools', 'notes', 'hls', 'marks', 'media']
 
 async function go(a: Ask) {
   const old = () => cur !== a, q0 = a.q.toLowerCase(), m = q0.match(/^["\u201C\u201D](.+?)["\u201C\u201D]?$/), exact = !!m, ql = m ? m[1].trim() : q0.trim()
@@ -284,7 +386,7 @@ async function go(a: Ask) {
   const A: Answer = {
     n: a.n, q: a.q, ql, exact, fixed, total, plus: groups.some(g => g.plus), vBy, sv, books: [...by].sort((x, y) => x[0] - y[0]), shown: list.length, range, verses, phrase: a.sort !== 'order' && !fixed && terms.length > 1 && list[0]?.[0] >= 100,
     vNote: orig || vBy[a.ver] || sv === a.ver || !vBy[sv] ? '' : LANG[sv] && !LANG[a.ver] ? `${{ tl: 'Tagalog', ceb: 'Cebuano', ilo: 'Ilocano', hil: 'Hiligaynon' }[LANG[sv]]} words, found in ${verName(sv).replace(/\s*\(\d+\)$/, '')}. The BSB wording is under each verse.` : `No results in ${a.ver}. ${num(vBy[sv])} in ${verName(sv).replace(/\s*\(\d+\)$/, '')}.`,
-    bridge: br, orig, terms, walk: orig ? [] : list.slice(0, 200).map(h => [h[1], h[2], h[3]]), groups, begins, best: null, aka: null, sug: [], miss: [], load, bibleLoad: !short && W.have < W.of && !W.bad, pct: Math.floor(W.have / W.of * 100), off,
+    bridge: br, orig, terms, walk: orig ? [] : list.slice(0, 200).map(h => [h[1], h[2], h[3]]), groups, top: a.scope === 'all' && !ref && !exact && ql.length >= 3 && !R.year ? topOf(ql) : [], begins, best: null, aka: null, sug: [], miss: [], load, bibleLoad: !short && W.have < W.of && !W.bad, pct: Math.floor(W.have / W.of * 100), off,
     names: l.length > 3 ? 'Some parts of Search' : l.map((x, i) => i ? x.replace(/^The /, 'the ') : x).join(', ').replace(/, ([^,]*)$/, ' and $1'),
   }
   if (!ref && !exact && ql.length >= 2 && !R.year) {
@@ -321,7 +423,7 @@ const later = () => { if (!timer) timer = self.setTimeout(ask, Math.max(30, last
 self.addEventListener('message', e => {
   const m = (e as MessageEvent<Said>).data
   if (m.t === 'init') start(m.v3, later)
-  else if (m.t === 'mine') { mine = { hl: m.hl, bm: m.bm, tags: m.tags, names: m.names, list: m.list, notes: m.notes.map(n => ({ ...n, low: n.text.toLowerCase(), says: words(n.html) })) }; if (cur) later() }
+  else if (m.t === 'mine') { mine = { hl: m.hl, bm: m.bm, tags: m.tags, names: m.names, list: m.list, media: m.media, books: m.books, notes: m.notes.map(n => ({ ...n, low: n.text.toLowerCase(), says: words(n.html) })) }; if (cur) later() }
   else if (m.t === 'from') { where = { b: m.b, c: m.c, ver: m.ver }; ideas() }
   else if (m.t === 'ask') { cur = m.ask; void go(cur) }
   else { again(); dictAgain(); ask() }

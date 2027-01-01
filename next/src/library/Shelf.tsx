@@ -20,6 +20,7 @@ import { MyNotes, MyStudy } from './MyStudy'
 import { Chips, Cover, Glyph, Row, useKept, useScroll } from './parts'
 import { Tiles, isTile, tilesFor } from './Tiles'
 import { TabsSq } from '../tabs/Square'
+import { useAsk } from '../lib/ask'
 
 type Lib = { id: string; title: string; type: string; sub: string; desc: string; cv?: string; kw?: string; init?: string; own?: Book }
 const PAGE: Record<string, string> = { eph: 'library/rs/eph', deut: 'library/rs/deut', dbt: 'library/topics', strongs: 'library/words', easton: 'library/dict/ea', tynd: 'library/dict/ty', smith: 'library/dict/sm', isbe: 'library/dict/is' }
@@ -47,6 +48,7 @@ export function Shelf({ go }: { go: Go }) {
   const shelf = useStore('shelf'), place = useStore('place'), prefs = useStore('prefs'), [q, setQ] = useKept('lib:q', ''), dq = useDeferredValue(q).trim().toLowerCase(), [item, setItem] = useState<Lib | null>(null), sc = useScroll('shelf'), { books: mine, failed } = useBooks(), [adding, setAdding] = useState(false), read = useRead(), kept = useKeeps()
   const f: Filter = FILTERS.find(x => x === shelf.kind) ?? 'All', keep = (x: Partial<typeof shelf>) => put('shelf', { ...get('shelf'), ...x }), setF = (k: Filter) => { keep({ kind: k }); if (sc.current) sc.current.scrollTop = 0 }
   const LIBS = useMemo<Lib[]>(() => [...ALL, ...(mine ?? []).map(b => ({ id: b.id, title: b.title, type: b.kind, sub: b.sub, desc: b.desc, kw: `${b.author} ${b.fname}`, own: b }))], [mine]), saved = (l: Lib) => !!l.own || kept(l.id).on
+  useAsk('libItem', id => { const l = LIBS.find(x => x.id === id); if (l) setItem(l) }) // a title found in Search opens its sheet
   const found = useMemo(() => LIBS.filter(x => !dq || `${x.title} ${x.sub} ${x.type} ${x.kw ?? ''}`.toLowerCase().includes(dq)), [LIBS, dq]), list = useMemo(() => {
     const rank = (id: string) => { const i = read.findIndex(r => r.id === id); return i < 0 ? 99 : i }, l = f === 'My study' || f === 'Tools' ? [] : found.filter(x => f === 'All' || f === 'Saved' || x.type === f)
     return shelf.title ? l.sort((a, b) => a.title.localeCompare(b.title)) : l.sort((a, b) => rank(a.id) - rank(b.id))
