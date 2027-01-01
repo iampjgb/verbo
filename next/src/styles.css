@@ -44,7 +44,6 @@
   html[data-theme=eink] body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: url(/grain.png) 0 0/180px; opacity: .6 }
   html[data-theme=eink] body:has(.ned-page)::after { opacity: .38 } /* a page to write on is lighter paper, with less grain and darker ink */
   html[data-theme=eink] .ned-page { --bg: #E7E9E2; --ink: #11120F; --ink2: #22241F; --muted: #454741 }
-  html[data-theme=eink] .ned-page dialog :is(.icb:not(.text-primary), .inh) { color: #1C1D1A } /* its drawers' signs keep the app's own ink */
   html[data-theme=eink] .pic { filter: grayscale(1) contrast(.94) }
 }
 @utility card { background: var(--surface); border-radius: 16px; box-shadow: var(--sh1) }
@@ -78,6 +77,7 @@ html[data-theme=eink] { --vmk: #F3F5EE; --vml: #5F615B } html[data-theme=dark] {
 ::highlight(vnext-ent) { color: var(--ent); text-decoration: underline dashed; text-decoration-color: var(--ent); text-underline-offset: 3px }
 ::highlight(vnext-entx) { text-decoration: underline dashed; text-decoration-color: var(--ent); text-underline-offset: 3px }
 /* the reader's drawers (read/low.tsx): the paper grain lies over them once, not over the page behind them again */
+html[data-theme=eink] .ned-page dialog :is(.icb:not(.text-primary), .inh) { color: #1C1D1A } /* its drawers' signs keep the app's own ink */
 html[data-theme=eink]:has(dialog.low[open]) body::after { display: none }
 dialog.low > [data-low-panel] { overflow: clip }
 html[data-theme=eink] dialog.low::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(/grain.png) 0 0/180px; opacity: .6 }
