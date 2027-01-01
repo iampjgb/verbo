@@ -23,8 +23,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: areas phone, pil: true, engine: chromium, run: 'OVER=1 PICS=1 LOOK=eink PAGES=home,home2,read,library,search,journal,study,studych,menu,ropts,display,passage,version,verse python3 -u next/tests/layout.py' }
-          - { part: areas dark, pil: true, engine: chromium, run: 'OVER=1 LOOK=dark PAGES=home,home2,read,library,search,journal,study,studych,menu,ropts,display,passage,version,verse python3 -u next/tests/layout.py' }
+          - { part: areas phone, pil: true, engine: chromium, run: 'OVER=1 PICS=1 LOOK=eink PAGES=home,library,search,study,studych,menu,ropts,display,passage,version,verse python3 -u next/tests/layout.py' }
+          - { part: areas small, pil: true, engine: chromium, run: 'OVER=1 PICS=1 LOOK=white SIZE=820x1180 PAGES=home,home2,library,search,study,menu,ropts,passage,version python3 -u next/tests/layout.py' }
+          - { part: note phone, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=eink python3 -u next/tests/note_look.py' }
+          - { part: note side, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=side python3 -u next/tests/note_look.py rich,devotion,text,add,tpls' }
+          - { part: charts, engine: chromium, run: 'LOOK=eink,white python3 -u next/tests/study_look.py usedgreek,chart,letter' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4

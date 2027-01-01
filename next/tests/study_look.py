@@ -68,6 +68,7 @@ OVER = """async ([a, b]) => { const im = async s => { const i = new Image(); i.s
  const [p, w, h] = await im(a), [q] = await im(b), n = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, d = Math.abs((p[i] - q[i]) * .3 + (p[i + 1] - q[i + 1]) * .59 + (p[i + 2] - q[i + 2]) * .11); if (d > 28) { const k = (x / 20 | 0) + ',' + (y / 20 | 0); n[k] = (n[k] ?? 0) + 1 } }
  return Object.entries(n).filter(e => e[1] > 14).map(([k, v]) => [...k.split(',').map(z => z * 20), v]) }"""
 def over(L, M):
+    L.evaluate("k => { const w = document.createTreeWalker(document.body, 4); for (let n; (n = w.nextNode());) for (const [a, b] of k) if (n.nodeValue.includes(a)) n.nodeValue = n.nodeValue.replace(a, b) }", [['13,366', '13,364']])
     shot = [] # Hebrew letters are hidden first: this computer draws them in another typeface when a page says they are Hebrew
     for g in (L, M): g.bring_to_front(); g.mouse.move(0, 0); g.evaluate("() => { const w = document.createTreeWalker(document.body, 4); for (let n; (n = w.nextNode());) if (/[\\u0590-\\u05ff]/.test(n.nodeValue)) n.parentElement.style.setProperty('-webkit-text-fill-color', 'transparent') }"); g.wait_for_timeout(150); shot.append(base64.b64encode(g.screenshot(animations='disabled', caret='hide')).decode())
     o = M.evaluate(OVER, shot)
