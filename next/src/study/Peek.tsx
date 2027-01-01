@@ -14,7 +14,7 @@ const NAME: Record<At['kind'], string> = { study: 'Study', verse: 'Verse', perso
 export default function Peek({ at, go, note }: { at: At; go: Go; note: (x: Partial<Note>) => void }) {
   return (
     <Acts value={{ go, note }}>
-      <Drawer at={at} name={NAME[at.kind]} fit={at.kind === 'look' ? 80 : at.kind === 'fn' ? 70 : undefined}>
+      <Drawer at={at} name={NAME[at.kind]} most={at.kind === 'look' ? 80 : at.kind === 'fn' ? 70 : undefined}>
         {at.kind === 'study' ? <Study at={at} /> : at.kind === 'verse' ? <Verse at={at} /> : at.kind === 'word' ? <Suspense><Word at={at} /></Suspense> : at.kind === 'topic' ? <Topic id={at.id} /> : at.kind === 'map' ? <Suspense><MapPeek id={at.id} /></Suspense> : at.kind === 'thing' ? <Suspense><ThingPeek id={at.id} /></Suspense> : at.kind === 'theme' ? <Suspense><ThemePeek at={at} /></Suspense> : at.kind === 'look' ? <Suspense><Look q={at.id} /></Suspense> : at.kind === 'fn' ? <Suspense><Foot at={at} /></Suspense> : at.kind === 'more' ? <Suspense><MorePeek at={at} /></Suspense> : <Entity id={at.id} />}
       </Drawer>
     </Acts>

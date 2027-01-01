@@ -54,7 +54,7 @@ export function scan(text: string): Ref[] {
   }
   return out.sort((a, b) => a.i - b.i)
 }
-export const refAt = (r: { b: number; c: number; v: number | null; z: number | null }): At => ({ kind: 'verse', b: r.b, c: r.c, v: r.v ?? 1, ...(r.v == null ? { z: 3 } : r.z && r.z > r.v ? { z: r.z } : {}) }) // a whole chapter: its first verses
+export const refAt = (r: { b: number; c: number; v: number | null; z: number | null }): At => ({ kind: 'verse', b: r.b, c: r.c, v: r.v ?? 1, ...(r.v == null ? { chap: true } : r.z && r.z > r.v ? { z: r.z } : {}) }) // a whole chapter: its first verses
 export const parse = (q: string): At | null => { const r = scan(q.replace(/\u2013/g, '-'))[0]; return r ? refAt(r) : null }
 
 // ---------- text with links. In the Tyndale texts \ue000 shown \ue001 reference \ue002 is a verse and \ue003 another article

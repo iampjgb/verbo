@@ -14,7 +14,7 @@ import SPELLED from './spelled.json'
 // Greek and Hebrew words written in our letters: a link where the word is well known, stands in italics or in quotation marks, or the text says what it is (scanWords in app.js)
 const spelled = new Map(SPELLED.map(x => x.split(' ') as [string, string]))
 const KNOWN = new Set('agapao,agape,aionios,aletheia,anothen,baptizo,basileia,christos,didaskalos,kosmos,monogenes,pisteuo,pneuma,rhabbi,semeion,pharisaios,martyria,logos,ekklesia,charis,shalom,hesed,chesed,sarx,zoe,psyche'.split(','))
-function ours(t: string, lean: boolean): Name[] {
+export function ours(t: string, lean: boolean): Name[] {
   const out: Name[] = []
   for (const m of t.matchAll(/[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]{4,}/g)) {
     const n = m[0].normalize('NFD').replace(/[^A-Za-z]/g, '').toLowerCase(), id = spelled.get(n), i = m.index; if (!id) continue

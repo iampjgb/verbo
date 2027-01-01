@@ -127,7 +127,7 @@ export function QuickNote({ name, quote, note, onClose, first, saved }: QuickP &
     <Low name={`Note on ${name}`} max={90} closeable={false} shutRef={done} leaving={leave} onClose={end} body="px-[20px] pb-[24px]"
       right={<span role="status" className="mr-[8px] min-w-[60px] text-right text-[.8125rem] font-semibold text-ok">{say}</span>}>
       <div className="flex flex-col gap-[12px] pb-[20px]">
-        {quote && <p tabIndex={0} className="max-h-[min(32vh,232px)] flex-none overflow-y-auto overscroll-contain rounded-[12px] bg-chip px-[14px] py-[12px] font-serif text-[.9375rem] leading-[1.55] text-ink2">{quote}</p>}
+        {quote && <p tabIndex={0} className="max-h-[calc(min(32vh,232px)+24px)] flex-none overflow-y-auto overscroll-contain rounded-[12px] bg-chip px-[14px] py-[12px] font-serif text-[.9375rem] leading-[1.55] text-ink2">{quote}</p>}
         <textarea ref={box} defaultValue={first.body} onInput={type} aria-label="Your note" placeholder="Write a note…" className="block min-h-[120px] w-full resize-y rounded-[14px] bg-chip px-[14px] py-[12px] text-[max(16px,min(1rem,25.6px))] leading-[1.5] placeholder:text-hint" />
         <div className="flex flex-wrap items-center gap-[6px]">
           {tags.map(x => <button key={x} type="button" aria-label={`Remove tag ${x}`} onClick={() => setT(tags.filter(q => q !== x))} className="min-h-[44px] flex-none rounded-full border border-primary bg-primary px-[16px] text-center text-[.875rem] font-semibold whitespace-nowrap text-on-primary active:opacity-70">{x}<Small d="M18 6 6 18M6 6l12 12" /></button>)}

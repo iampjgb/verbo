@@ -61,5 +61,5 @@ export function dress(root: HTMLElement, w: Where, pre = ''): HTMLElement {
   }
   return root
 }
-export const openRef = (r: Ref) => peek({ kind: 'verse', b: r.b, c: r.c, v: r.v ?? 1, z: r.z })
+export const openRef = (r: Ref) => peek({ kind: 'verse', b: r.b, c: r.c, ...(r.v ? { v: r.v, z: r.z } : { v: 1, chap: true }) })
 export function openCode(s: string) { const [b, c, v, z] = s.split('.'); openRef({ b: +b, c: +c, v: v ? +v : undefined, z: z ? +z : undefined }) }

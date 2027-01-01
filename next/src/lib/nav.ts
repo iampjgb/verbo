@@ -89,7 +89,7 @@ export const wish: { devotion: boolean | 'new' | 'pick' } = { devotion: false }
 // The one small drawer of the app. Lists open it first, never a page. What it shows can open another one on top; back() of the drawer returns
 export type At =
   | { kind: 'study'; b: number; c: number; v?: number; tab?: string }          // Study of a verse, or of a chapter
-  | { kind: 'verse'; b: number; c: number; v: number; z?: number; walk?: Walk } // a verse with the ones around it; walk: the list it came from
+  | { kind: 'verse'; b: number; c: number; v: number; z?: number; walk?: Walk; chap?: boolean } // a verse with the ones around it; walk: the list it came from; chap: a whole chapter, shown by its first verses
   | { kind: 'person' | 'place' | 'event'; id: string }            // fp12, fl40, fe7 as in the live app
   | { kind: 'word'; id: string; at?: [b: number, c: number, v: number, i: number]; tab?: string } // a Strong's number: G0026, H7225. at: the word of a verse that was tapped
   | { kind: 'topic' | 'thing'; id: string }                                 // the number of a Nave's topic, or the key of a thing

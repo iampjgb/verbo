@@ -15,7 +15,7 @@ import { link, parse, type Para, type Seg } from './text'
 export type Do = { go: Go; note: (x: Partial<Note>) => void }
 export const Acts = createContext<Do>({ go: () => {}, note: () => {} })
 // open the Bible at a passage: the drawer goes first
-export function useGo() { const { go } = useContext(Acts); return useCallback((b: number, c: number, v = 1) => { peekClose(true); go({ b, c, v }, true) }, [go]) }
+export function useGo() { const { go } = useContext(Acts); return useCallback((b: number, c: number, v = 1, flash = true) => { peekClose(true); go({ b, c, v }, flash) }, [go]) }
 export function useNote() { const { note } = useContext(Acts); return useCallback((b: number, c: number, v?: number | string) => { peekClose(true); note({ ref: `${BOOKS[b][0]} ${c}${v ? `:${v}` : ''}`, book: BOOKS[b][0], kind: 'verse', method: 'Verse note' }) }, [note]) }
 
 // What a drawer remembers while another one stands on top of it: its tab, what was opened, where it was scrolled to
@@ -31,15 +31,18 @@ export function useKept<T>(k: string, first: T): [T, (x: T) => void] {
 let up = 0, trail: At[] = []
 const Grip = ({ shut, children }: { shut: () => void; children: ReactNode }) => { useEffect(() => shuts(shut), [shut]); return <Shut value={shut}>{children}</Shut> }
 const gone = () => peekClose()
-// fit: no taller than what it holds, and never more than this part of the screen
-export function Drawer({ at, name, fit, children }: { at: At; name: string; fit?: number; children: ReactNode }) {
+// From Study, and with a word or a list of verses in it, a drawer stands at 88% of the screen, or at half of it after a tap on its top; any other is as tall as what it holds, up to most, and up to 88% after that tap (lkView in the live app)
+let tapped = false
+export function Drawer({ at, name, most = 64, children }: { at: At; name: string; most?: number; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null)
   const [dir] = useState(() => { if (!up) { trail = [...opened()]; return 0 } const i = trail.indexOf(at); if (i >= 0) { trail.length = i + 1; return -1 } trail.push(at); return 1 })
   // counted as long as it stands: the one that follows it slides in, only the first rises
   useLayoutEffect(() => { up++; if (dir && !calm()) body.current!.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); return () => { up-- } }, [dir])
+  const own = at.kind === 'study', [big] = useState(() => opened().some(x => x.kind === 'study' || x.kind === 'more' || x.kind === 'word' || (x.kind === 'verse' && !!x.walk && x.walk.kind !== 'result')))
+  const [tap, setTap] = useState(() => trail.length > 1 && tapped), long = big ? !tap : tap, size = own ? {} : { grab: { name: `Make the drawer ${long ? 'shorter' : 'taller'}`, go: () => { tapped = !tap; setTap(!tap) } }, fit: !big, max: big ? tap ? 50 : 88 : tap && most === 64 ? 88 : most }
   return (
     <Here value={at}>
-      <Low name={name} box={ref} tall fit={!!fit} max={fit} still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
+      <Low name={name} box={ref} tall {...size} still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
     </Here>
   )
 }
@@ -61,7 +64,7 @@ export function Head({ title, sub, big, name, way, children }: { title: ReactNod
   )
 }
 // the part that scrolls; Back brings it to where it was. k: what it shows, so another tab starts at its top
-export function Body({ children, k = '' }: { children: ReactNode; k?: string }) {
+export function Body({ children, k = '', flush }: { children: ReactNode; k?: string; flush?: boolean }) {
   const ref = useRef<HTMLDivElement>(null), at = useContext(Here)
   useLayoutEffect(() => {
     const e = ref.current!, key = 'top' + k, d = e.closest('dialog')!
@@ -70,7 +73,7 @@ export function Body({ children, k = '' }: { children: ReactNode; k?: string }) 
     const on = () => { kept.set(at, { ...kept.get(at), [key]: e.scrollTop }) }
     e.addEventListener('scroll', on, { passive: true }); return () => e.removeEventListener('scroll', on)
   }, [at, k])
-  return <div ref={ref} tabIndex={0} role="group" aria-label="Details" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-[calc(24px+env(safe-area-inset-bottom))] outline-none">{children}</div>
+  return <div ref={ref} tabIndex={0} role="group" aria-label="Details" className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${flush ? '' : 'pt-1'} pb-[calc(24px+env(safe-area-inset-bottom))] outline-none`}>{children}</div>
 }
 // the row of tabs, as in the live app (.tbw): a fade and an arrow on each side that has more tabs, and the chosen tab kept in view
 export function Tabs<T extends string>({ list, now, on, name }: { list: [T, string][]; now: T; on: (k: T) => void; name: string }) {

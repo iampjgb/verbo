@@ -34,6 +34,9 @@ def para(n=1):
 def link(sel, n=0):
     def f(g): g.evaluate("([s, n]) => [...document.querySelectorAll(s.split('|').map(x => '#ur-html ' + x + ', .uhtml ' + x).join())].filter(e => !e.closest('#ur-scv'))[n].click()", [sel, n]); g.wait_for_timeout(900)
     return f
+def named(t): # the first link of these words
+    def f(g): g.evaluate("t => [...document.querySelectorAll('#ur-html a, .uhtml a')].filter(e => !e.closest('#ur-scv') && e.textContent.trim() === t)[0].click()", t); g.wait_for_timeout(1500)
+    return f
 def key(k, n=1): return lambda g: [(g.keyboard.press(k), g.wait_for_timeout(450)) for _ in range(n)]
 quiet = '^(Page slider|Page \\d)'
 def slide(f, up=False): # the thumb is held at a part of the way
@@ -49,8 +52,10 @@ CM, PP, CO, WA = ('cm-mhc-42', 2), ('pre-pilgrims-progress', 2), ('pre-confessio
 PAGES = [('cm', CM, [], 0), ('cm2', CM, [key('ArrowRight', 2)], 0), ('cm3', CM, [key('ArrowRight', 3), key('ArrowLeft')], 0), ('verse', CM + ('v16',), [], 0), ('pp', PP, [], 0), ('pp2', PP, [key('ArrowRight', 2)], 0), ('title', ('pre-pilgrims-progress', 0), [], 0), ('co', CO, [], 0), ('wa', WA, [key('ArrowRight', 1)], 0), ('cal', ('cm-cal-44', 8), [], 0), ('sco', ('cm-sco-42', 0), [], 0), ('mh', ('cm-mh-42', 2), [], 0), ('tdv', ('cm-tdv-18', 22), [], 0),
     ('slider', CM, [quiet], 0), ('held', CM, [quiet, slide(.4)], 0), ('heldpp', PP, [quiet, slide(.7)], 0), ('jumped', PP, [quiet, slide(.6, True)], 0), ('jumpback', PP, [quiet, slide(.6, True), '^Back to page'], 0),
     ('picked', CM, [para()], 0), ('pickedslider', CM, [para(), quiet], 0), ('word', CM, [word], 0), ('green', CM, [para(), 'Highlight green'], 0), ('again', CM, [para(), 'Highlight green', link('mark.uhx')], 0), ('marked', CM, [para(), 'Bookmark this page', para()], 0),
-    ('toc', CM, ['^Contents'], 1), ('tocpp', PP, ['^Contents'], 1), ('tocopen', CM, ['^Contents', ('^Expand ', 0)], 1), ('tocshut', PP, ['^Contents', ('^Collapse ', 0)], 1), ('tocfind', PP, ['^Contents', typed('Search in this book', 'burden'), blur], 1), ('tocnone', PP, ['^Contents', typed('Search in this book', 'xyzzy'), blur], 1), ('tocmarks', CM, ['^Contents', '^My marks'], 1), ('marks', CM, [para(), 'Highlight pink', para(0), 'Bookmark this page', '^Contents', '^My marks'], 1), ('marksbm', CM, [para(), 'Highlight pink', '^Contents', '^My marks', 'Bookmarks'], 1), ('toccount', CM, [para(), 'Highlight pink', '^Contents'], 1), ('found', PP, ['^Contents', typed('Search in this book', 'burden'), ('burden', 2)], 0),
-    ('aa', CM, ['Text and display'], 1), ('progress', CM, ['Text and display', '^Reading progress'], 1), ('foot', ('cm-cal-44', 8), [link('a.ufn')], 1), ('look', CM, [word, 'Look up'], 1), ('note', CM, [para(), 'Note', blur], 1), ('ref', CM, [link('a.uref')], 1)]
+    ('toc', CM, ['^Contents'], 1), ('tocpp', PP, ['^Contents'], 1), ('tocopen', CM, ['^Contents', ('^Expand ', 0)], 1), ('tocshut', PP, ['^Contents', ('^Collapse ', 0)], 1), ('tocfind', PP, ['^Contents', typed('Search in this book', 'burden'), blur], 1), ('tocnone', PP, ['^Contents', typed('Search in this book', 'xyzzy'), blur], 1), ('tocmarks', CM, ['^Contents', '^My marks'], 1), ('marks', CM, [para(), 'Highlight pink', para(0), 'Bookmark this page', '^Contents', '^My marks'], 1), ('marksbm', CM, [para(), 'Highlight pink', '^Contents', '^My marks', 'Bookmarks'], 1), ('toccount', CM, [para(), 'Highlight pink', '^Contents'], 1), ('found', PP, ['^Contents', typed('Search in this book', 'burden'), '^The First Part'], 0),
+    ('aa', CM, ['Text and display'], 1), ('progress', CM, ['Text and display', '^Reading progress'], 1), ('foot', ('cm-cal-44', 8), [link('a.ufn')], 1), ('look', CM, [word, 'Look up'], 1), ('note', CM, [para(), 'Note', blur], 1), ('ref', CM, [link('a.uref')], 1),
+    # the small drawers that open from a book: only as tall as what they hold, and taller after a tap on their top
+    ('refverse', CM, [named('ver. 1-21')], 1), ('refmore', CM, [named('ver. 1-21'), '^Make the drawer'], 1), ('who', CM, [named('Nicodemus')], 1), ('whomore', CM, [named('Nicodemus'), '^Make the drawer'], 1), ('where', WA, [key('ArrowRight', 1), named('Jerusalem')], 1), ('whosverse', CM, [named('Nicodemus'), '^John 3:1'], 1)]
 def shown(g): g.wait_for_timeout(200)
 def both(L, M, page):
     bk, sec, *fid = page[1]

@@ -41,8 +41,8 @@ export function VersionSheet({ onClose }: { onClose: () => void }) {
 // ---------- Reading options, and Text and display
 const Lbl = ({ children, className = '' }: { children: ReactNode; className?: string }) => <h3 className={`text-[.875rem] font-semibold text-muted ${className}`}>{children}</h3>
 const ROW = 'flex min-h-[52px] w-full items-center justify-between gap-[14px] px-[20px] py-[10px] text-[1rem]'
-const Sw = ({ name, on, flip, note, text = name }: { name: string; text?: string; on: boolean; flip: () => void; note?: string }) => (
-  <div className={ROW}><span>{text}{note && <small className="mt-[2px] block text-[.8125rem] text-muted">{note}</small>}</span>
+const Sw = ({ name, on, flip, note, near, text = name }: { near?: boolean; name: string; text?: string; on: boolean; flip: () => void; note?: string }) => (
+  <div className={ROW}><span>{text}{note && <small className={`${near ? '' : 'mt-[2px]'} block text-[.8125rem] text-muted`}>{note}</small>}</span>
     <button type="button" role="switch" aria-label={name} aria-checked={on} onClick={flip} className={`relative h-[26px] w-[46px] flex-none rounded-[13px] shadow-[inset_0_0_0_1px_var(--control)] after:absolute after:-inset-x-[4px] after:-inset-y-[10px] after:content-[''] active:opacity-70 ${on ? 'bg-primary' : 'bg-line'}`}><span className={`absolute top-[2px] h-[22px] w-[22px] rounded-[11px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.3)] transition-[left] duration-160 ${on ? 'left-[22px]' : 'left-[2px]'}`} /></button>
   </div>
 )
@@ -52,7 +52,7 @@ function Themes() {
   return (
     <div role="group" aria-label="Theme" className="flex gap-[8px]">{THEMES.map(([k, t, back, ink]) => (
       <button key={k} type="button" aria-pressed={theme === k} onClick={() => setTheme(k)} className="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-[max(11px,min(.78125rem,17.5px))] font-semibold active:opacity-70">
-        <i aria-hidden="true" style={{ background: back, color: ink }} className={`flex h-[52px] w-full items-center justify-center rounded-[14px] font-serif text-[min(1.25rem,28px)] not-italic ${theme === k ? 'border-3 border-primary' : 'border border-control'}`}>Aa</i><span>{theme === k && <i aria-hidden="true" className="not-italic">✓{'\u00a0'}</i>}{t}</span>
+        <i aria-hidden="true" style={{ background: back, color: ink }} className={`flex h-[52px] w-full items-center justify-center rounded-[14px] font-serif text-[min(1.25rem,28px)] not-italic ${theme === k ? 'border-3 border-primary' : 'border border-control'}`}>Aa</i><span className={theme === k ? 'before:content-["✓_"]' : ''}>{t}</span>
       </button>))}</div>
   )
 }
@@ -87,7 +87,7 @@ export function LayoutSheet({ display, onClose }: { display: () => void; onClose
   )
 }
 
-const AB = 'relative min-h-[44px] min-w-[32px] text-center font-semibold active:opacity-70'
+const AB = 'relative min-h-[44px] min-w-[32px] px-[6px] text-center font-semibold active:opacity-70'
 const Slide = ({ name, min, max, step = 1, now, on, text }: { name: string; min: number; max: number; step?: number; now: number; on: (n: number) => void; text?: string }) => <input type="range" aria-label={name} aria-valuetext={text} min={min} max={max} step={step} value={now} onChange={e => on(+e.target.value)} className="slide min-w-0 flex-1" style={{ '--p': `${Math.round((now - min) / (max - min) * 100)}%` } as CSSProperties} />
 const Top = ({ name, now, reset, label }: { name: string; now: string | number; reset: () => void; label: string }) => <div className="flex items-center justify-between"><Lbl>{name}</Lbl><span className="flex items-center gap-[6px]"><output className="text-[.875rem] font-semibold text-muted">{now}</output><button type="button" aria-label={label} onClick={reset} className="relative min-h-[32px] px-[2px] text-center text-[.875rem] font-semibold text-primary after:absolute after:-inset-[6px] after:content-[''] active:opacity-70">Reset</button></span></div>
 // what stands at the foot of a book's page
@@ -135,7 +135,7 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
       <section>
         <Sw name="Light tap feedback" on={small('hap') !== '0'} flip={() => { const on = small('hap') === '0'; small('hap', on ? '1' : '0'); again({}); if (on) hap() }} />
         {matchMedia('(prefers-reduced-motion: reduce)').matches && <p className="px-[20px] pb-[6px] text-[max(11px,.78125rem)] text-muted">Off while Reduce Motion is on.</p>}
-        <Sw name="Dot on Journal" note="Shows while today’s devotion is waiting" on={small('jndot') !== '0'} flip={() => { small('jndot', small('jndot') === '0' ? '1' : '0'); again({}) }} />
+        <Sw near name="Dot on Journal" note="Shows while today’s devotion is waiting" on={small('jndot') !== '0'} flip={() => { small('jndot', small('jndot') === '0' ? '1' : '0'); again({}) }} />
       </section>
       {!book && <><section className="pt-[12px]">
         <Sw name="Verse numbers" on={p.nums} flip={() => set({ nums: !p.nums })} />

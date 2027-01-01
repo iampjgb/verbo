@@ -89,7 +89,7 @@ with sync_playwright() as pw:
         for s in (secs if secs is not None else a['order'])[:8]:
             if s not in a['order']: continue
             x = g.evaluate("([s, id]) => { const w = window.__lib.w.secs[s], e = window.__lib.page(w.parts.join(''), null, id); return { ...e, n: w.title }; }", [s, bk])
-            at(h, f'library/bk/{bk}/{s}'); h.wait_for_selector(f'.uhtml[data-sec="{s}"]', timeout=60000); z = h.evaluate(READ, s); assert flat(x['t']) == flat(z['t']), (bk, s, x['t'][:300], z['t'][:300]); d = same(x['l'], z['l']); assert not d, (bk, s, d[:5]); assert flat(x['n']) in flat(h.locator('h1 + p').inner_text()) or not x['n']; n += 1
+            at(h, f'library/bk/{bk}/{s}'); h.wait_for_selector(f'.uhtml[data-sec="{s}"]', timeout=60000); z = h.evaluate(READ, s); assert flat(x['t']) == flat(z['t']), (bk, s, x['t'][:300], z['t'][:300]); d = same(x['l'], z['l']); assert not d, (bk, s, d[:5]); q = h.locator('h1 + p').inner_text(); assert flat(q).lower() == flat(x['n']).lower() or re.match(r'Section \d+ of \d+$', q), (bk, s, x['n'], q); n += 1
         h.get_by_role('button', name=re.compile('^Contents')).click(); got = h.locator('dialog button').count(); assert got >= min(40, len([y for y in a['toc'] if y[3] == 0])), (bk, got); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached')
     print('ok', n, 'sections of classics the same')
     # --- words and topics: the same rows in the same order
