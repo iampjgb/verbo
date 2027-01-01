@@ -1,0 +1,1 @@
+chromium|SOFT=1 LINES=14 SHOW=cm,slider,held,picked,toc LOOK=eink python3 -u next/tests/book_look.py
