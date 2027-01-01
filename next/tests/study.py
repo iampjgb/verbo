@@ -145,18 +145,22 @@ with sync_playwright() as pw:
         # The version picker changes only this Study drawer; the reader keeps its translation.
         btn(g, re.compile('^Bible version:')).click()
         picker = g.get_by_role('dialog', name='Bible version for Study')
+        shots = Path(os.environ['STUDY_SHOTS']) if os.environ.get('STUDY_SHOTS') else None
+        if shots: shots.mkdir(parents=True, exist_ok=True); g.screenshot(path=shots/'01-picker.png', animations='disabled')
         picker.get_by_role('searchbox').fill('King James')
         picker.get_by_role('button', name=re.compile('KJV.*King James')).click()
         picker.wait_for(state='detached')
         btn(g, re.compile('^Bible version: King James')).wait_for()
         g.locator(D + ' p.font-serif', has_text='trained servants').first.wait_for()
         assert g.locator('[aria-label="Study sections"] [aria-pressed=true]').inner_text() == 'Words'
+        if shots: g.screenshot(path=shots/'02-selected-translation.png', animations='disabled')
         btn(g, 'Next verse').click(); title(g, 'Genesis 14:15'); btn(g, re.compile('^Bible version: King James')).wait_for()
         btn(g, 'Previous verse').click(); title(g, 'Genesis 14:14')
         tab(g, 'Compare')
         g.locator('[data-compare-version=KJV] p.font-serif').wait_for()
         g.locator('[data-compare-version=BSB] p.font-serif').wait_for()
         assert g.locator('[data-compare-version]').first.get_attribute('data-compare-version') == 'KJV'
+        if shots: g.screenshot(path=shots/'03-compare.png', animations='disabled')
         btn(g, re.compile('^Bible version:')).click()
         picker = g.get_by_role('dialog', name='Bible version for Study')
         picker.get_by_role('button', name='Close', exact=True).click()
