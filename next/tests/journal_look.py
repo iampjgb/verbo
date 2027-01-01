@@ -73,6 +73,9 @@ with sync_playwright() as pw:
             if x is None: continue
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
+            if TS == 1:
+                o = over(L, M)
+                if o: print(f'OVER {th} {n}: {len(o)} squares differ', o[:12], flush=True); bad.setdefault(f'{th} {n}', f'{len(o)} squares')
         c.close()
     print('different:', bad); errs = [e for e in page_errors if not noise(e)]; print(errs[:5])
 if not os.environ.get('SOFT'): assert not bad and not errs, bad

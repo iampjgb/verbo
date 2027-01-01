@@ -16,6 +16,16 @@
    ]
   },
   {
+   "v": "trial-25-look",
+   "date": "2027-01-01",
+   "title": "Study pages look like Verbo",
+   "items": [
+    "The pictures of Things no longer have a grey square behind them",
+    "The dots of a person's life, the arrows between letters, months, pictures and moments, and the units, link and full map signs are as thick as in Verbo",
+    "The line under the tabs of a profile is as thick as in Verbo"
+   ]
+  },
+  {
    "v": "trial-24-fixes",
    "date": "2027-01-01",
    "title": "Search reference, steadier drawing",
