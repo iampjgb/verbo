@@ -19,7 +19,7 @@ export default function Single(p: PaneProps) {
   })
   return (
     // on wide screens the player of Read aloud lies over the reader: the page ends above it
-    <div {...pane} className={`absolute inset-x-0 top-[env(safe-area-inset-top)] touch-pinch-zoom overflow-hidden outline-none ${listening ? 'bottom-0 lg:bottom-[68px]' : 'bottom-0'}`}>
+    <div {...pane} className={`absolute inset-x-0 top-[env(safe-area-inset-top)] touch-pinch-zoom overflow-hidden outline-none ${listening ? 'bottom-0 wl:bottom-[68px]' : 'bottom-0'}`}>
       {/* only the page being read shows: the ones beside it lie outside this box */}
       <div className="relative mx-auto h-full max-w-[704px] overflow-clip leading-[normal] [@media(min-width:560px)_and_(max-height:559.98px)]:max-w-[684px] [@media(min-width:640px)_and_(min-height:760px)]:max-w-[720px]">
         <div ref={body} data-pages style={{ translate: lift ? `0px ${-lift}px` : undefined }}

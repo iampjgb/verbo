@@ -32,7 +32,7 @@ export function hold(shut: () => void): () => void {
 export function useHold(shut: () => void, on = true) { const f = useRef(shut); f.current = shut; useEffect(() => on ? hold(() => f.current()) : undefined, [on]) }
 
 const heard = () => dispatchEvent(new PopStateEvent('popstate')) // tells everyone that the address is another one
-const TABS = ['', '#read', '#library', '#search', '#journal'], wide = matchMedia('(min-width: 1024px)')
+const TABS = ['', '#read', '#library', '#search', '#journal'], wide = matchMedia('(min-width: 1000px) and (min-height: 560px)')
 export const bare = (hash: string) => /^#(note-|library\/.|memorize|margin(\/|$)|explore|profile\/)/.test(hash) // pages without the row of tabs
 const menuAt = (hash: string) => /^#menu(\/|$)/.test(hash) // the menu moves its own pages
 export const slide = (a: string, b: string, kind: Kind, run: () => void) => { coming++; move(menuAt(a) || menuAt(b) ? '' : kind, () => { coming--; run() }, !wide.matches && bare(a) !== bare(b)) }
@@ -110,6 +110,8 @@ function drop() { frees.forEach(f => f()); frees = []; peeks = []; cur = null }
 // how the drawer that is shown closes itself, with its movement
 export const shuts = (f: () => void) => { shutter = f; return () => { if (shutter === f) shutter = null } }
 export function peek(at: At) { peeks = [...peeks, at]; frees.push(hold(() => peeks.length > 1 ? peekBack() : shutter ? shutter() : peekClose())); note(); set() }
+// the same drawer, showing something else: on a wide screen a tap on a verse moves the Study that stands beside the text
+export function peekHere(at: At) { if (!peeks.length) return peek(at); frees.splice(1).forEach(f => f()); peeks = [at]; note(); set() }
 export function peekBack() { peeks = peeks.slice(0, -1); frees.pop()?.(); note(); set() }
 // go: something is opened from the drawer, so Back shows the drawer again
 export function peekClose(go = false) { const was = peeks.length > 0; drop(); if (go && was) lately = Date.now(); else if (was) note(); tell() }

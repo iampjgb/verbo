@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { doneFind, rangeOf, type Find } from '../../books/find'
 import { useHold, peek, push, type At } from '../../lib/nav'
+import { covered } from '../../lib/wide'
 import { get, put, small, useStore, type Spot } from '../../lib/store'
 import { fresh, newId, type Note } from '../../notes/db'
 import { FONTS } from '../../read/Chapter'
@@ -137,7 +138,7 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
   })
   useEffect(() => { // the keys turn it wherever the focus is, as long as nothing is typed and no drawer is open
     const f = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || now.current.sheet || now.current.full || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || page.current?.closest('[inert]')) return
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || now.current.sheet || now.current.full || covered() || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || page.current?.closest('[inert]')) return
       if (e.key === ' ' && (e.target as HTMLElement).closest('button,a')) return
       const dir = e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) ? 1 : e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === ' ' ? -1 : 0
       if (dir) { e.preventDefault(); turning.current(dir) } else if (e.key === 'Escape' && now.current.sel) { e.preventDefault(); unpick() }

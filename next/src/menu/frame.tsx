@@ -33,7 +33,7 @@ export const Arrow = () => <Ic n="next" size={18} w={2} className="text-muted" /
 // ---------- the layer everything lies in: lists and time wheels open inside it
 export function Layer({ children }: { children: ReactNode }) {
   const [box, set] = useState<HTMLElement | null>(null)
-  return <div ref={set} id="menu" className="pointer-events-none fixed inset-y-0 right-0 left-0 z-40 mx-auto max-w-[540px] min-h-[560px] overflow-clip text-[1rem] leading-[normal] antialiased wm:max-w-none wl:max-w-none lg:left-23 ls:min-h-0 ls:max-w-none"><Box.Provider value={box}>{box && children}</Box.Provider></div>
+  return <div ref={set} id="menu" className="pointer-events-none fixed inset-y-0 right-0 left-0 z-40 mx-auto max-w-[540px] min-h-[560px] overflow-clip text-[1rem] leading-[normal] antialiased wm:max-w-none wl:max-w-none wl:left-23 ls:min-h-0 ls:max-w-none"><Box.Provider value={box}>{box && children}</Box.Provider></div>
 }
 
 // ---------- a drawer from the bottom. A pull on its top edge makes it taller, lower, or closes it

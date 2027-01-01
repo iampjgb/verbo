@@ -1,8 +1,9 @@
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BOOKS, LANG, bookName, gap, headFile, letters as marks, textFile, xrefFile, type Heads, type Text, type Xref } from '../lib/bible'
+import { BOOKS, LANG, bookName, chapterAt, gap, headFile, letters as marks, textFile, xrefFile, type Heads, type Text, type Xref } from '../lib/bible'
 import { isBad, retry as again, useData } from '../lib/data'
 import { menu, peek, push, type At, type Stop } from '../lib/nav'
 import { useStudyList } from '../lib/stx'
+import { last, setLit } from '../lib/wide'
 import { small, useStore } from '../lib/store'
 import { useNotes, type Note } from '../notes/db'
 import { clean } from '../notes/plain'
@@ -58,7 +59,8 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const want = one ? vt : ct, pk = study[one ? 'v' : 'c'], some = pk.flatMap(k => all.filter(x => x[0] === k)), base = some.length ? some : all, list = base.some(x => x[0] === want) ? base : all.some(x => x[0] === want) && !pk.includes(want) ? [...base, ...all.filter(x => x[0] === want)] : base // a tab that is switched off still opens when something leads to it
   const now = list.some(x => x[0] === want) ? want : list[0][0] // a tab that is empty here gives way to the first
   const here = useMemo(() => V && E ? namesIn(E, named(V, b, c).keys()) : undefined, [V, E, b, c])
-  const step = (d: number) => { setWay(null); setV(v + d) }, tab = (k: string) => { setWay(null); if (one) setVt(k); else setCt(k) }
+  useEffect(() => { setLit(at.v ? { i: chapterAt(b, c), v, one } : null); return () => setLit(null) }, [at, b, c, v, one])
+  const step = (d: number) => { setWay(null); setV(v + d) }, tab = (k: string) => { setWay(null); if (one) { setVt(k); last.tab = k } else setCt(k) }
   const turn = (k: 'v' | 'c') => { setWay(null); const from = k === 'c' ? vt : ct; if (BOTH.includes(from) && study[k].includes(from)) { if (k === 'c') setCt(from); else setVt(from) } setScope(k) }
   const jump = (to: number) => { setWay({ l: one ? `${eng}:${v}` : `All trivia in ${eng}`, v, one, t: want }); setV(to); setVt('trivia'); setScope('v') }
   const back = () => { const x = way!; setWay(null); setV(x.v); if (x.one) setVt(x.t); else { setCt(x.t); setScope('c') } }

@@ -138,7 +138,7 @@ const Scopes = memo(function Scopes({ A, scope, to }: { A: Answer; scope: Scope;
   const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls' || g.k === 'marks' || g.k === 'media')
   useEffect(() => { const b = bar.current, c = b?.querySelector<HTMLElement>('[aria-pressed=true]'); if (b && c) b.scrollTo({ left: c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [scope])
   return (
-    <div ref={bar} data-slide role="group" aria-label="Search in" className="relative mx-auto flex max-w-182 gap-2 overflow-x-auto overflow-y-hidden px-4 pt-1 pb-2.5 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">
+    <div ref={bar} data-slide role="group" aria-label="Search in" className="relative mx-auto flex max-w-182 gap-2 overflow-x-auto overflow-y-hidden px-4 pt-1 pb-2.5 [scrollbar-width:none] wl:flex-wrap wl:overflow-visible">
       <Chip on={scope === 'all'} go={() => to('all')}>All</Chip>
       {A.groups.map((g, i) => <span key={g.k} className="contents">{i === own && i > 0 && <span aria-hidden="true" className="my-2 w-0.5 flex-none rounded bg-line" />}<Chip on={scope === g.k} go={() => to(g.k)}>{g.name.replace(/ · .*/, '')} {num(g.n)}{g.plus ? '+' : ''}</Chip></span>)}
     </div>

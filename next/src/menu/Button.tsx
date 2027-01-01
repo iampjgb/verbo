@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { menu } from '../lib/nav'
+import { covered } from '../lib/wide'
 import { get, put, small, subscribe } from '../lib/store'
 import { iso } from '../lib/today'
 import { isDev, useNotes, when } from '../notes/db'
@@ -18,7 +19,7 @@ export function useDot(here: boolean) {
 // A day counts as read when a Bible chapter, a book or a commentary was open for 20 seconds (Calendar)
 let t = 0, done = ''
 function look() {
-  const on = !document.hidden && !document.querySelector('dialog[open]') && /^#(read$|library\/(own|bk|cm)\/.)/.test(location.hash)
+  const on = !document.hidden && !covered() && /^#(read$|library\/(own|bk|cm)\/.)/.test(location.hash)
   if (!on) { clearTimeout(t); t = 0; return } if (t || done === iso()) return
   t = window.setTimeout(() => { t = 0; if (document.hidden) return; const d = done = iso(), { list } = get('days'); if (!list.includes(d)) put('days', { list: [...list, d].slice(-1500) }) }, 20000)
 }

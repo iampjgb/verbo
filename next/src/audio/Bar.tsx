@@ -18,7 +18,7 @@ export default function Bar() {
   if (path === 'player') return <>{mark}</>
   const pct = Math.round(rec() && dur ? pos / dur * 100 : S.v / count() * 100), sub = rec() ? `Recording · ${narName(nar())}` : none ? 'No Filipino voice' : line().split(' · ')[0]
   return (
-    <section aria-label="Read aloud" className="relative z-20 mx-2 my-2 flex flex-none items-center overflow-hidden rounded-2xl bg-surface pr-1 shadow-2 lg:absolute lg:right-0 lg:bottom-2 lg:left-23 lg:mx-auto lg:my-0 lg:max-w-170">
+    <section aria-label="Read aloud" className="relative z-20 mx-2 my-2 flex flex-none items-center overflow-hidden rounded-2xl bg-surface pr-1 shadow-2 wl:absolute wl:right-0 dk:right-(--dock) wl:bottom-2 wl:left-23 wl:mx-auto wl:my-0 wl:max-w-170">
       {mark}
       <span className="absolute bottom-0 left-0 h-[3px] bg-primary" style={{ width: pct + '%' }} />
       <button type="button" aria-label={`Open player. ${playing ? '' : 'Paused · '}${bookName(S.b, S.ver)} ${S.c}:${S.v} ${sub} · ${rate}×`} onClick={() => push('player')} className="flex min-h-13 min-w-0 flex-1 flex-col justify-center pl-3.5">

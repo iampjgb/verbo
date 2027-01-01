@@ -2,8 +2,9 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { Listen } from '../audio/Listen'
 import { CHAPTERS, bookName, chapterAt, verName } from '../lib/bible'
-import { peek, shutByBack, useFrom, useHold, usePeek } from '../lib/nav'
+import { peek, peekClose, peekHere, shutByBack, useFrom, useHold, usePeek } from '../lib/nav'
 import { get, useStore } from '../lib/store'
+import { last, useDock, useLit, useWide } from '../lib/wide'
 import type { Note } from '../notes/db'
 import { Icon } from '../ui/Icon'
 import type { Anchor, Jump } from './endless'
@@ -26,13 +27,21 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
   const [sheet, setSheet] = useState<null | 'passage' | 'version' | 'options' | 'display'>(null)
   useAsk('display', () => setSheet('display')); useAsk('version', () => setSheet('version')) // from Search's Menus and tools
   const top = useRef<(() => Anchor) | null>(null), mark = useCallback(() => top.current?.() ?? null, []), links = useCallback((at: number, v: number) => peek({ kind: 'study', ...CHAPTERS[at], v, tab: 'refs' }), [])
-  const study = !!usePeek(), pane: PaneProps = { jump, go, sel: covered || study ? null : sel, setSel, bars, setBars, cur: setCur, top, links }, Pane = layout === 'compare' ? Compare : layout === 'split' ? Split : col2 ? Columns : Single
+  // on a wide screen a tap on a verse opens its Study beside the text, and another tap moves it there. The same verse again shows the menu instead (wdStudy in app.js)
+  const open = usePeek(), study = !!open, wide = useWide(), dock = useDock(), at = useLit(), lit = dock && open?.at.kind === 'study' ? at : null
+  const beside = (i: number, v: number) => {
+    if (!wide || sel && !study) return false
+    if (lit?.one && lit.i === i && lit.v === v) { over.current = false; peekClose(); setSel([i, v]) } else { setSel(null); peekHere({ kind: 'study', ...CHAPTERS[i], v, ...(last.tab ? { tab: last.tab } : {}) }) }
+    return true
+  }
+  useEffect(() => { if (sheet && dock) peekClose() }, [sheet, dock])
+  const pane: PaneProps = { jump, go, sel: covered || study ? null : sel, lit: lit && [lit.i, lit.v], beside, setSel, bars, setBars, cur: setCur, top, links }, Pane = layout === 'compare' ? Compare : layout === 'split' ? Split : col2 ? Columns : Single
   const { b, c } = CHAPTERS[cur], from = useFrom()
   // Back lets go of the picked verse. It stays picked under its Study, and Back from Study returns to it; Close ends both
   useHold(() => setSel(null), !!sel)
   const over = useRef(false); useEffect(() => { if (study) over.current = !!sel; else if (over.current) { over.current = false; if (!shutByBack()) setSel(null) } }, [study]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div className={`absolute inset-0 overflow-hidden ${dock ? 'right-(--dock)' : ''}`}>
       <h1 className="sr-only">Read the Bible</h1>
       {/* the letters of the bar grow with the app's text, but only to 112%. the square of the tabs is the last item, as in the live app */}
       <div data-bars={bars ? 'on' : 'off'} className={`@container absolute inset-x-0 top-0 z-6 flex items-center gap-[2px] bg-bg px-[6px] pt-[calc(6px+env(safe-area-inset-top))] pb-[6px] leading-[normal] shadow-[0_1px_0_color-mix(in_srgb,var(--ink)_11%,transparent)] transition-transform duration-240 ease-[ease] [@media(min-width:640px)_and_(min-height:760px)]:px-[12px] [@media(min-width:1000px)_and_(min-height:560px)]:px-[12px] ${bars ? '' : '-translate-y-full'}`}>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useAudio } from '../audio/start'
 import { CHAPTERS, chapterAt } from '../lib/bible'
+import { covered } from '../lib/wide'
 import type { useEndless } from './endless'
 import { useTurn, type Dir } from './turn'
 
@@ -145,7 +146,7 @@ export function usePaged({ E, inset, still }: {
     const x = sec.previousElementSibling; return x?.querySelector('h2') ? head(x) + grid(x).at(-1)! : null
   }, [T, grid, page, secAt])
   const step = (dir: Dir) => { const y = beside(dir); if (y === null) return null; const d = y - T(); return { go: () => to(T() + d), undo: () => to(T() - d) } }
-  const ready = useCallback(() => over.current() && !sc.current?.closest('[inert]') && !document.querySelector('dialog[open]') && !(sc.current && room(sc.current))?.querySelector(':scope > [role="toolbar"]'), [sc])
+  const ready = useCallback(() => over.current() && !sc.current?.closest('[inert]') && !covered() && !(sc.current && room(sc.current))?.querySelector(':scope > [role="toolbar"]'), [sc])
   const turn = useTurn({
     sc, updown: true, step, still: ready,
     copy: s => copy(s, body.current!, T(), end.current, shape.current),

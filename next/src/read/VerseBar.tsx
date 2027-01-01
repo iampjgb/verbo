@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type Reac
 import { BOOKS, CHAPTERS, textFile, verses } from '../lib/bible'
 import { useData } from '../lib/data'
 import { peek } from '../lib/nav'
+import { covered as hidden } from '../lib/wide'
 import { useStore } from '../lib/store'
 import { add, find, remove, useVerses } from '../mem/core'
 import type { Note } from '../notes/db'
@@ -46,7 +47,7 @@ export function VerseBar({ sel, setSel, note, covered }: { sel: number[]; setSel
   const high = box.current?.offsetHeight ?? 0, was = useRef(high)
   useLayoutEffect(() => { const h = box.current?.offsetHeight ?? 0; if (h && was.current && h !== was.current) setSel([...here.current.sel]); if (h) was.current = h })
   useEffect(() => { // Escape closes it, unless something lies over the page
-    const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !here.current.tool && !document.querySelector('dialog[open]') && !box.current?.closest('[inert]')) { e.preventDefault(); setSel(null) } }
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !here.current.tool && !hidden() && !box.current?.closest('[inert]')) { e.preventDefault(); setSel(null) } }
     addEventListener('keydown', f); return () => removeEventListener('keydown', f)
   }, [setSel])
 
@@ -58,7 +59,7 @@ export function VerseBar({ sel, setSel, note, covered }: { sel: number[]; setSel
   const devote = async () => { close(); try { note(await (await devotion()).devotionOn(b, c, v, end, ver)) } catch { toast('This needs internet once. Try again when you’re online.') } }
 
   return <>
-    {(!tool || (out && (tool === 'colors' || tool === 'tags'))) && <div ref={box} role="toolbar" aria-label="Verse tools" className="absolute inset-x-[8px] bottom-[8px] z-20 animate-[lift_.16s_ease-out] rounded-[18px] bg-bar px-[6px] pt-[6px] pb-[4px] text-[1rem] leading-[normal] text-on-bar shadow-2 wm:mx-auto wm:max-w-[572px] wl:mx-auto wl:max-w-[572px] ls:bottom-[10px] lg:bottom-[20px]">
+    {(!tool || (out && (tool === 'colors' || tool === 'tags'))) && <div ref={box} role="toolbar" aria-label="Verse tools" className="absolute inset-x-[8px] bottom-[8px] z-20 animate-[lift_.16s_ease-out] rounded-[18px] bg-bar px-[6px] pt-[6px] pb-[4px] text-[1rem] leading-[normal] text-on-bar shadow-2 wm:mx-auto wm:max-w-[572px] wl:mx-auto wl:max-w-[572px] ls:bottom-[10px] wl:bottom-[20px]">
       <div className="flex items-center pl-[12px]">
         <span className="flex-1 text-[.9375rem] font-semibold">{ref}</span>
         <button type="button" aria-label={saved ? 'Bookmark, saved' : 'Bookmark'} aria-pressed={saved} onClick={bookmark} className={`${IB} ${saved ? 'gap-[6px] bg-white/12 pr-[14px] pl-[10px]' : 'w-[44px]'}`}>{saved ? <><Pic n="saved" className="text-accent" /><span className="text-[.875rem] font-semibold">Saved</span></> : <Pic n="mark" />}</button>

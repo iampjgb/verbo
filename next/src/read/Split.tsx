@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CHAPTERS, LANG, textFile } from '../lib/bible'
+import { useWide } from '../lib/wide'
 import { retry } from '../lib/files'
 import { useStore } from '../lib/store'
 import { Icon } from '../ui/Icon'
@@ -16,8 +17,7 @@ import { setView, useView, view } from './view'
 // The Bible above, and a commentary, the sections, notes, another Bible or a parallel account below. On wide screens the two stand side by side.
 // Above, pages turn and nothing scrolls; below, the text scrolls as always. Linked, a turned page brings the text below to its first verse, and scrolling below
 // turns to the page that begins with that verse (paneScrolled, spResync and spBarMount in app.js).
-const STEPS = [1 / 3, 1 / 2, 2 / 3], WIDE = matchMedia('(min-width: 1000px) and (min-height: 560px)')
-const useWide = () => useSyncExternalStore(f => { WIDE.addEventListener('change', f); return () => WIDE.removeEventListener('change', f) }, () => WIDE.matches)
+const STEPS = [1 / 3, 1 / 2, 2 / 3]
 const flexOf = (h: number, tuck: boolean) => tuck ? '1 1 auto' : `0 0 ${Math.round((1 - h) * 1000) / 10}%`
 const within = (pane: HTMLElement, e: Element) => e.getBoundingClientRect().top - pane.getBoundingClientRect().top
 // the verse at the top of the text below; above, a heading counts as the verse after it
@@ -43,7 +43,7 @@ const marksBelow = (pane: HTMLElement) => [...pane.querySelectorAll<HTMLElement>
 const none = () => {}, SCROLLS = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/
 
 export default function Split(p: PaneProps) {
-  const { ver, fs, font } = useStore('prefs'), { res, h, w, link, tuck: away } = useView(), wide = useWide(), tuck = away && !wide, { sel, setSel, setBars, top } = p
+  const { ver, fs, font } = useStore('prefs'), { res, h, w, link, tuck: away } = useView(), wide = useWide(), tuck = away && !wide, { sel, setSel, setBars, top } = p, lit = sel ?? p.lit
   const E = useEndless({ jump: p.jump, files: b => [textFile(ver, b)], top: 0, gap: 2, paged: true, bars: none, opened: useCallback(() => { setSel(null); setBars(true) }, [setSel, setBars]), cur: p.cur }), act = tap(p)
   const { show } = usePaged({ E, inset: 0, still: () => !sel && !drag.current?.on }); useLift(E, 0, sel)
   useEffect(() => { top.current = E.mark; return () => { top.current = null } }, [E.mark, top])
@@ -150,7 +150,7 @@ export default function Split(p: PaneProps) {
       <div ref={up} data-reader data-paged tabIndex={-1} onClick={act} onKeyDown={keys(act)} style={wide ? undefined : { flex: flexOf(h, tuck) }}
         className={`relative min-w-0 touch-pinch-zoom overflow-hidden outline-none transition-[flex-basis] duration-240 ease-out [overflow-anchor:none] has-[+[data-drag]]:transition-none ${wide ? 'col-start-1 row-span-2 row-start-1' : ''}`}>
         <div ref={E.body} className="px-[22px] pt-[14px] pb-[100vh] [&>section]:pb-[60px] split-up">
-          {E.list.map(i => <Chapter key={i} i={i} sel={sel && sel[0] === i ? sel : null} flash={flash.startsWith(i + '-') ? +flash.split('-')[1] : E.flash(i)} names={false} />)}
+          {E.list.map(i => <Chapter key={i} i={i} sel={lit && lit[0] === i ? lit : null} flash={flash.startsWith(i + '-') ? +flash.split('-')[1] : E.flash(i)} names={false} />)}
         </div>
       </div>
       <div ref={bar} onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClickCapture={e => { if (performance.now() - dragged.current < 350) { e.stopPropagation(); e.preventDefault() } }}

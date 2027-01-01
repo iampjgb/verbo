@@ -4,10 +4,11 @@ import { BOOKS, LANG, bookName, gap, textFile, type Text } from '../lib/bible'
 import { isBad, useData } from '../lib/data'
 import { opened, peek, peekBack, peekClose, shuts, usePeek, type At } from '../lib/nav'
 import { useStore } from '../lib/store'
+import { useDock } from '../lib/wide'
 import { doc } from '../notes/plain'
 import type { Note } from '../notes/db'
 import { Icon } from '../ui/Icon'
-import { Low } from '../ui/Low'
+import { beside, Low } from '../ui/Low'
 import { calm } from '../ui/move'
 import { ART_FILES, artOf, failed, licence, retry, useFile, type Art, type Ent, type Ents } from './data'
 import { link, parse, type Para, type Seg } from './text'
@@ -21,6 +22,8 @@ export function useNote() { const { note } = useContext(Acts); return useCallbac
 // What a drawer remembers while another one stands on top of it: its tab, what was opened, where it was scrolled to
 const kept = new WeakMap<At, Record<string, unknown>>()
 export const Here = createContext<At>({ kind: 'study', b: 0, c: 1 })
+// what a drawer has open now: the verse and the tab of Study
+export const keptOf = (at: At) => kept.get(at) ?? {}
 export function tellNext(at: At, x: Record<string, unknown>): At { kept.set(at, x); return at }
 export function useKept<T>(k: string, first: T): [T, (x: T) => void] {
   const at = useContext(Here), bag = kept.get(at) ?? {}, [v, set] = useState<T>(() => k in bag ? bag[k] as T : first)
@@ -34,7 +37,7 @@ const gone = () => peekClose()
 // From Study, and with a word or a list of verses in it, a drawer stands at 88% of the screen, or at half of it after a tap on its top; any other is as tall as what it holds, up to most, and up to 88% after that tap (lkView in the live app)
 let tapped = false
 export function Drawer({ at, name, most = 64, children }: { at: At; name: string; most?: number; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null), dock = useDock()
   const [dir] = useState(() => { if (!up) { trail = [...opened()]; return 0 } const i = trail.indexOf(at); if (i >= 0) { trail.length = i + 1; return -1 } trail.push(at); return 1 })
   // counted as long as it stands: the one that follows it slides in, only the first rises
   useLayoutEffect(() => { up++; if (dir && !calm()) body.current!.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); return () => { up-- } }, [dir])
@@ -42,7 +45,7 @@ export function Drawer({ at, name, most = 64, children }: { at: At; name: string
   const [tap, setTap] = useState(() => trail.length > 1 && tapped), long = big ? !tap : tap, size = own ? {} : { grab: { name: `Make the drawer ${long ? 'shorter' : 'taller'}`, go: () => { tapped = !tap; setTap(!tap) } }, fit: !big, max: big ? tap ? 50 : 88 : tap && most === 64 ? 88 : most }
   return (
     <Here value={at}>
-      <Low name={name} box={ref} tall {...size} still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
+      <Low key={String(dock)} name={name} box={ref} tall dock={dock} {...size} still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
     </Here>
   )
 }
@@ -68,7 +71,7 @@ export function Body({ children, k = '', flush, pinned }: { children: ReactNode;
   const ref = useRef<HTMLDivElement>(null), at = useContext(Here)
   useLayoutEffect(() => {
     const e = ref.current!, key = 'top' + k, d = e.closest('dialog')!
-    if (!d.open) d.showModal() // a closed drawer can't be scrolled, and this runs before the drawer's own effect
+    if (!d.open) { if (d.dataset.dock) beside(d); else d.showModal() } // a closed drawer can't be scrolled, and this runs before the drawer's own effect
     e.scrollTop = (kept.get(at)?.[key] as number) ?? 0
     const on = () => { kept.set(at, { ...kept.get(at), [key]: e.scrollTop }) }
     e.addEventListener('scroll', on, { passive: true }); return () => e.removeEventListener('scroll', on)

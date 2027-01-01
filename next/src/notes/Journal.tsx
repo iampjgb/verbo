@@ -66,8 +66,8 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
   const pick = (t: Tab) => { small('jntab', t); setTab(t); setLim(50); setTpl('all') }, look = (v: View) => { keepView(v); setV(v); setLim(50) }, sift = (f: Filter) => { setF(f); setLim(50) }
   const head = !find && tab !== 'nt' && tab !== 'mg' && !!rows, bar = tab !== 'mg' && list.length > 0, home = !view
   return (
-    <div ref={setHost} className="absolute inset-0 leading-[normal] lg:flex">
-      <div className={`absolute inset-0 overflow-y-auto overflow-x-hidden ${id ? 'hidden lg:relative lg:inset-auto lg:block lg:w-[352px] lg:flex-none lg:bg-bg lg:line-r' : 'wm:px-[calc((100%-760px)/2)] lg:px-[max(0px,calc((100%-760px)/2))] ls:px-[max(0px,calc((100%-680px)/2))]'}`} key={at}>
+    <div ref={setHost} className="absolute inset-0 leading-[normal] wl:flex">
+      <div className={`absolute inset-0 overflow-y-auto overflow-x-hidden ${id ? 'hidden wl:relative wl:inset-auto wl:block wl:w-[352px] wl:flex-none wl:bg-bg wl:line-r' : 'wm:px-[calc((100%-760px)/2)] wl:px-[max(0px,calc((100%-760px)/2))] ls:px-[max(0px,calc((100%-680px)/2))]'}`} key={at}>
         {view === 'folders' ? <Suspense fallback={<Wait />}>{rows && <Folders rows={all} at={fold || null} id={id} host={id ? null : host} open={open} close={() => back(fold ? 'journal/folders' : 'journal')} />}</Suspense>
           : view === 'deleted' ? <div className="flex flex-col gap-3 px-5 pt-[calc(6px+env(safe-area-inset-top))] pb-28 leading-[1.5]"><Suspense fallback={<Wait />}><Deleted rows={gone} close={() => back('journal')} /></Suspense></div>
           : <>
@@ -98,7 +98,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
           </>}
       </div>
       {!id && (home || view === 'calendar') && (tab === 'all' ? <New onDevotion={how => how === 'pick' ? setSheet({ day: null }) : start()} /> : tab === 'mg' ? <One label="Write in margin" go={() => push('margin')} /> : tab === 'dv' ? <One label="New devotion" go={() => start()} /> : <One label="New note" go={() => { const n = fresh(); open(n.id, n) }} />)}
-      {id && <div className="absolute inset-0 lg:relative lg:inset-auto lg:min-w-0 lg:flex-1">
+      {id && <div className="absolute inset-0 wl:relative wl:inset-auto wl:min-w-0 wl:flex-1">
         {note ? <Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}><NotePage key={note.id} note={note} close={close} open={open} /></Suspense>
           : rows && <div className="p-6"><p>{SWITCHED ? 'This note isn’t here.' : 'This note isn’t in the trial.'}</p><button type="button" className="btn mt-3 bg-chip" onClick={close}>Back to Journal</button></div>}
       </div>}

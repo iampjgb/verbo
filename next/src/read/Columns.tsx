@@ -30,7 +30,7 @@ export default function Columns(p: PaneProps) {
   const calm = A?.map((_, k) => k + 1).filter(n => reds.includes(n) || hl[refKey(b, c, n)] || said === n || sel?.includes(n, 1)).join(' ') // these verses have a colour of their own, and their names take it over
   return (
     <div {...pane}
-      className={`absolute inset-x-0 top-[env(safe-area-inset-top)] bottom-0 lg:bottom-[64px] touch-pinch-zoom overflow-hidden outline-none before:absolute before:bottom-[14px] before:left-1/2 before:w-px before:bg-[color-mix(in_srgb,var(--ink)_18%,transparent)] ${lift ? 'before:top-0' : 'before:top-[92px]'}`}>
+      className={`absolute inset-x-0 top-[env(safe-area-inset-top)] bottom-0 wl:bottom-[64px] touch-pinch-zoom overflow-hidden outline-none before:absolute before:bottom-[14px] before:left-1/2 before:w-px before:bg-[color-mix(in_srgb,var(--ink)_18%,transparent)] ${lift ? 'before:top-0' : 'before:top-[92px]'}`}>
       <h2 className="sr-only">{name}</h2>
       <div aria-hidden="true" className={`absolute inset-x-[16px] top-[66px] flex justify-between gap-[12px] text-[max(11px,.75rem)] leading-[16px] font-semibold text-muted ${lift ? 'invisible' : ''}`}><span>{name}</span><span ref={range} data-range /></div>
       <div ref={body} lang={LANG[ver] ?? 'en'} data-columns style={{ fontFamily: COLUMN_FONTS[font], fontSize: fs, lineHeight: `${L}px`, translate: lift ? `0px ${-lift}px` : undefined }}

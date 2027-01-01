@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { flushSync } from 'react-dom'
 import { useAudio } from '../audio/start'
 import { CHAPTERS, chapterAt, textFile, type Text } from '../lib/bible'
+import { covered } from '../lib/wide'
 import { useData, want } from '../lib/data'
 import { get, put, useStore } from '../lib/store'
 import { newJump } from './endless'
@@ -107,7 +108,7 @@ export function usePager(how: Pages) {
 
   const open = useCallback((i: number, v: Aim['v']) => { aim.current = { i, v }; put('place', { ...CHAPTERS[i], v: 1 }); setAt(i); setSel(null) }, [setSel])
   // nothing turns while a verse is picked, or while a drawer or the menu lies over the reader
-  const free = () => !sel && !sc.current?.closest('[inert]') && !document.querySelector('dialog[open]')
+  const free = () => !sel && !sc.current?.closest('[inert]') && !covered()
   const turn = useTurn({
     sc, updown: true,
     copy: s => s.cloneNode(true) as HTMLElement,
@@ -155,7 +156,7 @@ export function usePager(how: Pages) {
     const r = [...t.getClientRects()], m = measure(); if (r.length && !r.some(q => m.of(q) === page.current)) show(m.of(r[0]))
   }
   return {
-    at, A, heads, extras, body, lift, said, sel: sel && sel[0] === at ? sel : null, mark: (mark?.i === at ? mark : null) as Mark,
+    at, A, heads, extras, body, lift, said, sel: [sel ?? p.lit ?? null].find(s => s?.[0] === at) ?? null, mark: (mark?.i === at ? mark : null) as Mark,
     pane: { ref: sc, 'data-reader': true, 'data-paged': true, tabIndex: -1, onClickCapture: () => setMark(null), onClick: act, onKeyDown: keys(act), onFocus: focus, onScroll: rest },
   }
 }

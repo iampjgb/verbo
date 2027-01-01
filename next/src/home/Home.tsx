@@ -48,14 +48,14 @@ export function Home({ go, read, write, about }: { go: Go; read: () => void; wri
         <Saving />
         <PlanBanner go={go} cont={on(H, 'cont')} />
         {/* the parts in the order chosen in Edit Home; on a wide screen Explore stands at the side */}
-        <div className="flex flex-col gap-4 lg:grid lg:grid-flow-dense lg:grid-cols-2 lg:items-start lg:gap-x-[28px] lg:gap-y-6">
-          {on(H, 'cont') && <div className="lg:col-start-1" style={o('cont')}><Continue read={read} go={go} /></div>}
-          <div className="empty:hidden lg:col-start-1" style={{ order: on(H, 'cont') ? at(H, 'cont') : 0 }}><Start /></div>
-          {on(H, 'today') && <div className="lg:col-start-1" style={o('today')}><Today go={go} write={write} picks={H.today} /></div>}
-          {on(H, 'widgets') && <div className="empty:hidden lg:col-start-2 lg:row-span-6 lg:row-start-1" style={o('widgets')}><Explore go={go} /></div>}
-          {late && on(H, 'recent') && some && <div className="lg:col-start-1" style={o('recent')}><Safe quiet><Suspense><Recent dev={on(H, 'today') && H.today.includes('dev')} /></Suspense></Safe></div>}
-          {late && on(H, 'chap') && <div className="empty:hidden lg:col-start-1" style={o('chap')}><Safe quiet><Suspense><InChapter /></Suspense></Safe></div>}
-          <button type="button" className="inline-flex min-h-11 items-center gap-2 self-center justify-self-center rounded-full bg-chip px-[18px] text-[.8125rem] font-semibold text-ink lg:col-span-2" style={{ order: 99 }} onClick={() => setEdit(true)}><GridIcon n="grid" size={18} />Edit Home</button>
+        <div className="flex flex-col gap-4 wl:grid wl:grid-flow-dense wl:grid-cols-2 wl:items-start wl:gap-x-[28px] wl:gap-y-6">
+          {on(H, 'cont') && <div className="wl:col-start-1" style={o('cont')}><Continue read={read} go={go} /></div>}
+          <div className="empty:hidden wl:col-start-1" style={{ order: on(H, 'cont') ? at(H, 'cont') : 0 }}><Start /></div>
+          {on(H, 'today') && <div className="wl:col-start-1" style={o('today')}><Today go={go} write={write} picks={H.today} /></div>}
+          {on(H, 'widgets') && <div className="empty:hidden wl:col-start-2 wl:row-span-6 wl:row-start-1" style={o('widgets')}><Explore go={go} /></div>}
+          {late && on(H, 'recent') && some && <div className="wl:col-start-1" style={o('recent')}><Safe quiet><Suspense><Recent dev={on(H, 'today') && H.today.includes('dev')} /></Suspense></Safe></div>}
+          {late && on(H, 'chap') && <div className="empty:hidden wl:col-start-1" style={o('chap')}><Safe quiet><Suspense><InChapter /></Suspense></Safe></div>}
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 self-center justify-self-center rounded-full bg-chip px-[18px] text-[.8125rem] font-semibold text-ink wl:col-span-2" style={{ order: 99 }} onClick={() => setEdit(true)}><GridIcon n="grid" size={18} />Edit Home</button>
         </div>
       </div>
       <WidgetSheets />

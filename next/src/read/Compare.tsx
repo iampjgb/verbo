@@ -108,7 +108,7 @@ const ON = 'border-[color-mix(in_srgb,var(--word)_45%,transparent)] bg-[color-mi
 
 const none = () => {}, still = () => true
 export default function Compare(p: PaneProps) {
-  const prefs = useStore('prefs'), { ver, par } = prefs, { ver2, il } = useView(), { sel, setSel, top } = p, open = usePeek()
+  const prefs = useStore('prefs'), { ver, par } = prefs, { ver2, il } = useView(), { sel, setSel, top } = p, lit = sel ?? p.lit, open = usePeek()
   const [at, setAt] = useState(() => { const q = p.jump?.p ?? get('place'); return chapterAt(q.b, q.c) }), [pick, setPick] = useState<'a' | 'b' | null>(null), [word, setWord] = useState('')
 
   // the version read at the left was chosen at the right too: the two change places
@@ -156,7 +156,7 @@ export default function Compare(p: PaneProps) {
       </div>)}
     <div ref={E.sc} data-reader data-paged tabIndex={-1} onClick={act} onKeyDown={keys(act)} className="absolute inset-x-0 top-[env(safe-area-inset-top)] bottom-0 touch-pinch-zoom overflow-hidden outline-none [overflow-anchor:none]">
       <div ref={E.body} className="mx-auto px-[14px] pb-[100vh] leading-[1.6] [@media_(min-width:640px)_and_(min-height:760px)]:max-w-[760px] [@media_(min-width:1000px)_and_(min-height:560px)]:max-w-[760px] [@media_(min-width:560px)_and_(max-height:559.98px)]:max-w-[680px]" style={{ paddingTop: head + 14, fontSize: Math.max(14, prefs.fs - 2), fontFamily: 'var(--rf)', ['--rf' as string]: FONTS[prefs.font] ?? FONTS.Literata }}>
-        {E.list.map(i => <Chapter key={i} i={i} a={a} b2={b2} sel={sel && sel[0] === i ? sel : null} flash={E.flash(i)} tapped={tapped.startsWith(i + '-') ? tapped.slice(String(i).length + 1) : null} il={il} par={par} />)}
+        {E.list.map(i => <Chapter key={i} i={i} a={a} b2={b2} sel={lit && lit[0] === i ? lit : null} flash={E.flash(i)} tapped={tapped.startsWith(i + '-') ? tapped.slice(String(i).length + 1) : null} il={il} par={par} />)}
       </div>
     </div>
     {pick === 'a' && <VersionSheet onClose={() => setPick(null)} />}
