@@ -1,0 +1,10 @@
+chromium|python3 -u next/tests/book.py
+chromium|python3 -u next/tests/library.py
+chromium|PART=3 python3 -u next/tests/books.py
+webkit|python3 -u next/tests/book.py
+chromium|SOFT=1 LINES=12 LOOK=dark python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=12 LOOK=small python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=12 LOOK=paper python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=12 LOOK=tablet python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=12 LOOK=large python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=12 LOOK=largest python3 -u next/tests/book_look.py
