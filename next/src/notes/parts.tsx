@@ -77,7 +77,7 @@ export function DateSheet({ note, onClose, set }: { note: Note; onClose: () => v
 export function NameSheet({ list, p, of, nb, onClose, done }: { list: Folder[]; p: string | null; of?: Folder; nb?: boolean; onClose: () => void; done: (n: string) => void }) {
   const [v, setV] = useState(of?.n ?? ''), [err, setErr] = useState(''), w = nb ? 'notebook' : 'folder', L = nb ? 'Notebook name' : 'Folder name'
   return (
-    <Sheet live title={`${of ? 'Rename' : 'New'} ${w}`} onClose={onClose}>
+    <Sheet title={`${of ? 'Rename' : 'New'} ${w}`} onClose={onClose}>
       <form className="flex flex-col gap-[14px] pt-[4px] leading-[normal]" onSubmit={e => { e.preventDefault(); const n = v.replace(/\s+/g, ' ').trim(); if (!n) setErr(`Give the ${w} a name.`); else if (taken(list, p, n, of?.id)) setErr(`There is already a ${w} with this name${nb ? '.' : ' here.'}`); else done(n) }}>
         <input autoFocus aria-label={L} placeholder={L} value={v} maxLength={60} onFocus={e => e.target.select()} onChange={e => { setV(e.target.value); setErr('') }} autoComplete="off" enterKeyHint="done" className="min-h-[50px] w-full rounded-[14px] border-[1.5px] border-control bg-surface px-[14px] text-[1.0625rem] font-medium text-ink placeholder:[color:revert]" />
         {err && <p role="alert" className="text-[.875rem] text-danger">{err}</p>}
