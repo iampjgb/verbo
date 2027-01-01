@@ -1,4 +1,4 @@
-import { rangeOf, type Find } from '../books/find'
+import { doneFind, rangeOf, type Find } from '../books/find'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FONTS } from '../read/Chapter'
 import { OptionsSheet } from '../read/sheets'
@@ -121,7 +121,7 @@ export function Book({ work, aim, exact, back, foot, pick, bar, find }: { work: 
       if (!s || !r) { if (tries++ < 150) t = window.setTimeout(look, 80); return }
       clearTimeout(aimed.current); goal.current = null
       const aim = () => { const q = r.getBoundingClientRect(), v = s.getBoundingClientRect(); if (q.top < v.top + TOP || q.bottom > v.bottom) { s.scrollTop += q.top - v.top - TOP - Math.min(140, s.clientHeight * .25); anchor.current = mark() } }
-      aim(); if (hl && H) hl.set('found', new H(r))
+      aim(); doneFind(); if (hl && H) hl.set('found', new H(r))
       // the fonts and pictures that come late move the words: look again, twice
       t = window.setTimeout(() => { aim(); t = window.setTimeout(aim, 900) }, 500)
     }

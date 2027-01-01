@@ -1,8 +1,10 @@
 // Search opens a book at the place it found the words: which section, the words, and which time they come in that section (the live app's openWork(id, sec, null, words, n))
 export type Find = { id: string; sec: number; t: string; n: number }
-let want: Find | null = null
-export const findAt = (f: Find) => { want = f }
-export function takeFind(id: string, sec: number): Find | null { const f = want; want = null; return f && f.id === id && f.sec === sec ? f : null }
+// it stays a few seconds, for a page that is drawn twice while its parts load, and then it is gone
+let want: Find | null = null, until = 0
+export const findAt = (f: Find) => { want = f; until = Date.now() + 8000 }
+export function takeFind(id: string, sec: number): Find | null { const f = Date.now() < until ? want : null; return f && f.id === id && f.sec === sec ? f : null }
+export const doneFind = () => { want = null }
 
 // the n-th time the words come in a section, as a range of the page, found letter by letter in its text
 export function rangeOf(box: Element, t: string, n: number): Range | null {
