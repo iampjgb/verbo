@@ -11,6 +11,7 @@ const P = {
   list: 'M9 6h11M9 12h11M9 18h11M3 6l1.500 1.500L7 5M3 12l1.500 1.500L7 11M3 18l1.500 1.500L7 17',
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0 0 12 3z',
   cal: 'M6.500 5h11a3 3 0 0 1 3 3v9.500a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3.500 10h17M8 3v4M16 3v4',
+  share: 'M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6',
   book: 'M4 5.500A2 2 0 0 1 6 4h5v16H6a2 2 0 0 0-2 1.500zM20 5.500A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 1 2 1.500z',
 }
 // dots: the grip to drag a row, and More (three dots in a row)
@@ -19,7 +20,7 @@ export type WIconName = keyof typeof P | keyof typeof DOTS
 export function WIcon({ n, size = 18, w = 1.8 }: { n: WIconName; size?: number; w?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none">
-      {n in DOTS ? DOTS[n as keyof typeof DOTS].map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r={n === 'grip' ? 1.2 : 1.3} fill="currentColor" stroke="none" />) : <path d={P[n as keyof typeof P]} />}
+      {n in DOTS ? DOTS[n as keyof typeof DOTS].map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r={n === 'grip' ? 1.2 : 1.3} fill="currentColor" />) : <path d={P[n as keyof typeof P]} />}
     </svg>
   )
 }

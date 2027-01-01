@@ -101,7 +101,7 @@ function VotdCard({ go }: { go: Go }) {
         <button type="button" className="mt-[2px] min-h-11 font-serif text-[.875rem] leading-[1.45]" onClick={() => peek({ kind: 'verse', b: V.b, c: V.c, v: V.v })}>{t ? quote(t) : '…'}<span className="sr-only">, {V.ref}, open the verse</span></button>
         <div className="flex min-h-11 items-center justify-between text-[.8125rem] font-semibold"><span>{V.ref}</span><span className="flex">
           <button type="button" className="icb" aria-label="Copy the verse" disabled={!t} onClick={() => copy(full, 'Copied ' + V.ref)}><Icon n="copy" size={18} /></button>
-          <button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => shareIt()}><Icon n="share" size={18} /></button>
+          <button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => shareIt()}><WIcon n="share" size={18} /></button>
           <button type="button" className="icb" aria-label="More for the verse of the day" onClick={() => setSheet('more')}><WIcon n="more" size={18} /></button>
         </span></div>
       </div>

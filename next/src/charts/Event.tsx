@@ -36,9 +36,9 @@ export default function Event({ id, at, go, back }: { id: string; at: { b: numbe
       <Head line title={X?.n ?? 'Event'} back={back} tool={X && X.acc.length > 1 && n > 1 ? <button type="button" aria-label="Move the accounts together" aria-pressed={linked} className={`${IB} ${linked ? 'bg-primary text-on-primary' : ''}`} onClick={() => { save('harmlink', linked ? 0 : null); toast(linked ? 'Each account scrolls by itself' : 'The accounts move together') }}><Chain /></button> : undefined} />
       <div className="flex min-h-0 flex-1 flex-col px-[14px] pt-[2px] pb-[calc(12px+env(safe-area-inset-bottom))]">
         {n > 1 && <div className="mb-[9px] flex flex-none items-center gap-[8px]">
-          <button type="button" className={ROUND} aria-label="Previous moment" disabled={now <= 0} onClick={() => setM(now - 1)}><Ic n="back" /></button>
+          <button type="button" className={ROUND} aria-label="Previous moment" disabled={now <= 0} onClick={() => setM(now - 1)}><Ic n="back" w={2} /></button>
           <div aria-live="polite" className="min-w-0 flex-1 text-center"><b className="block font-serif text-[1.125rem] leading-[1.25] font-semibold">{X!.ms[now][0]}</b><small className="mt-px block text-[.8125rem] font-medium text-muted">{X!.checked ? 'Moment ' : 'Matched automatically · '}{now + 1} of {n}</small></div>
-          <button type="button" className={ROUND} aria-label="Next moment" disabled={now >= n - 1} onClick={() => setM(now + 1)}><Ic n="next" /></button>
+          <button type="button" className={ROUND} aria-label="Next moment" disabled={now >= n - 1} onClick={() => setM(now + 1)}><Ic n="next" w={2} /></button>
         </div>}
         {X === null ? <Note>There is no such event.</Note> : (!X || !ready) && <Wait files={X ? files : wait} what="This event" />}
         <div ref={box} className={X && ready ? 'hvw' : 'hidden'} />

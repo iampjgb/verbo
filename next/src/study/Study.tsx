@@ -108,7 +108,7 @@ function Words({ b, c, v }: { b: number; c: number; v: number }) {
   const he = b < 39
   return <>
     <p className="mt-[6px] mb-[2px] text-[.8125rem] text-muted">Tap a word for its meaning and all its verses.</p>
-    {L.map((w, i) => { const id = w[3] || '', s = num(id), text = <><span className="w-28 flex-none"><span lang={he ? 'he' : 'el'} dir={he ? 'rtl' : 'ltr'} className="block text-left font-serif text-[1.1875rem] text-word">{w[0].replace(/[\u00B7\u0387;:,.\u05C3\u05BE]+$/, '')}</span><span className="block text-[.8125rem] text-muted italic">{letters(w[1])}</span></span><span className="min-w-0 flex-1 text-[.9375rem]">{(w[2] || '').replace(/<([^>]*)>/g, '($1)')}</span></>
+    {L.map((w, i) => { const id = w[3] || '', s = num(id), text = <><span className="min-w-[110px]"><span lang={he ? 'he' : 'el'} dir={he ? 'rtl' : 'ltr'} className="block text-left font-serif text-[1.1875rem] text-word">{w[0].replace(/[\u00B7\u0387;:,.\u05C3\u05BE]+$/, '')}</span><span className="block text-[.8125rem] text-muted italic">{letters(w[1])}</span></span><span className="min-w-0 flex-1 text-[.9375rem]">{(w[2] || '').replace(/<([^>]*)>/g, '($1)')}</span></>
       return /^[GH]\d/.test(id)
         ? <button key={i} type="button" onClick={() => peek({ kind: 'word', id, at: [b, c, v, i] })} className="-mx-2 flex min-h-[52px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-[8px]">{text}<span className="-mr-[6px] text-[max(11px,.78125rem)] font-medium text-muted">{s}</span><Arrow /></button>
         : <div key={i} className="flex min-h-[52px] items-center gap-3 py-[8px]">{text}</div> })}

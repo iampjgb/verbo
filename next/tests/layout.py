@@ -62,7 +62,8 @@ with sync_playwright() as pw:
             settle(A, 2); settle(B, 2)
         except Exception as e: print('could not open', p, str(e)[:200], flush=True)
         R = {'ropts': ('.sheet', 'dialog[open]'), 'display': ('.sheet', 'dialog[open]'), 'passage': ('.sheet', 'dialog[open]'), 'version': ('.sheet', 'dialog[open]'), 'verse': ('.vbar', '[role=toolbar][aria-label="Verse tools"]'), 'study': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'studych': ('.sheet[aria-label="Study"]', 'dialog[open]'), 'menu': ('.drawer', 'nav[data-drawer]')}.get(p, (None, None))
-        report(f'{p} {W}x{H} {LOOK}', A, B, *R)
+        for g in (A, B): g.evaluate("() => { document.activeElement?.blur(); window.__vbApp?.setState({ toast: null }) }")
+        settle(A); settle(B); report(f'{p} {W}x{H} {LOOK}', A, B, *R)
         o = over(A, B) if os.environ.get('OVER') else []
         if o: print(f'OVER {p} {W}x{H} {LOOK}: {len(o)} squares differ', o[:30], flush=True)
         if os.environ.get('PICS'):
