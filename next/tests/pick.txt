@@ -1,0 +1,8 @@
+chromium|LINES=10 LOOK=large,largest python3 -u next/tests/journal_look.py
+webkit|SOFT=1 LINES=6 LOOK=eink,large,tablet python3 -u next/tests/journal_look.py
+chromium|PART=1 python3 -u next/tests/notes.py
+chromium|PART=3 python3 -u next/tests/notes.py
+chromium|python3 -u next/tests/stripes.py
+chromium|python3 -u next/tests/feel.py
+chromium|LOOK=eink SHOW=list,cards,filter,calendar,day,shelf,newdev,newin python3 -u next/tests/journal_look.py list,cards,filter,calendar,day,shelf,newdev,newin
+chromium|python3 -u next/tests/note_look.py
