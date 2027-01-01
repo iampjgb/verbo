@@ -1,0 +1,4 @@
+chromium|SOFT=1 LINES=14 LOOK=wide SHOW=study,crossref,word,booktoc,home python3 -u next/tests/wide_look.py
+chromium|SOFT=1 LINES=14 LOOK=side SHOW=read,home,library,study,journal python3 -u next/tests/wide_look.py read,study,home,library,search,journal,book,booktoc
+chromium|SOFT=1 LINES=10 LOOK=just SHOW=study python3 -u next/tests/wide_look.py
+chromium|SOFT=1 LINES=10 LOOK=upright python3 -u next/tests/wide_look.py read,study,home,library,search,journal
