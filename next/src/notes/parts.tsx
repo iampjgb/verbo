@@ -86,17 +86,17 @@ export function NameSheet({ list, p, of, nb, onClose, done }: { list: Folder[]; 
 }
 export const words = (l: Note[]) => { const d = l.filter(isDev).length, n = l.length - d; return [n ? `${n} note${n === 1 ? '' : 's'}` : '', d ? `${d} devotion${d === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'Empty' }
 // where a note, several notes or a folder goes
-const FOLD = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true" className="flex-none text-ink2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+const FOLD = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true" className="flex-none text-ink2 tl:[zoom:1.15] txl:[zoom:1.3]"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
 export const Line = ({ ic, t, s, onClick, end, on, off, pad = 16, danger }: { ic: ReactNode; t: ReactNode; s?: string; onClick: () => void; end?: ReactNode; on?: boolean; off?: boolean; pad?: number; danger?: boolean }) => <button type="button" aria-pressed={on} disabled={off} onClick={onClick} style={{ paddingLeft: pad }} className={`flex min-h-[56px] w-full items-center gap-[14px] py-[8px] pr-[16px] text-left focus-visible:-outline-offset-3 active:opacity-70 disabled:opacity-45 ${danger ? 'text-danger' : ''}`}>{ic}<span className="flex min-w-0 flex-1 flex-col gap-px"><b className="text-[1rem] leading-[1.3] font-semibold [overflow-wrap:anywhere]">{t}</b>{s && <small className="text-[.8125rem] leading-[1.35] text-muted">{s}</small>}</span>{end}</button>
 export function MoveSheet({ list, notes, at, folder, onClose, pick }: { list: Folder[]; notes: Note[]; at: string | null; folder?: Folder; onClose: () => void; pick: (to: string | null) => void }) {
   const [to, setTo] = useState(at), [make, setMake] = useState(false), bad = folder ? down(list, folder.id) : [], high = folder ? tall(list, folder.id) : 0
-  const tick = (on: boolean) => on && <span className="text-ink2"><Icon n="check" size={22} /></span>
+  const tick = (on: boolean) => on && <span className="text-ink2 tl:[zoom:1.15] txl:[zoom:1.3]"><Icon n="check" size={22} /></span>
   const rows = (p: string | null, d: number): ReactNode => kids(list, p).map(f => { const own = bad.includes(f.id), no = own || (!!folder && d + high > 3); return <div key={f.id}><Line pad={16 + (d - 1) * 28} off={no} on={to === f.id} ic={FOLD} t={f.n} s={no && !own ? 'Folders go three levels deep' : words(notes.filter(n => down(list, f.id).includes(foldOf(list, n) ?? '')))} onClick={() => setTo(f.id)} end={tick(to === f.id)} />{rows(f.id, d + 1)}</div> })
   if (make) return <NameSheet list={list} p={to} onClose={() => setMake(false)} done={async n => { const f = made(n, to); try { await setFolders(l => [...l, f]); setTo(f.id) } finally { setMake(false) } }} />
   return (
     <Low name="Move to folder" title={folder ? `Move “${folder.n}”` : 'Move to folder'} high="72%" onClose={onClose} body="pb-[12px]" foot={<div className="flex-none px-[20px] pt-[10px] pb-[calc(16px+env(safe-area-inset-bottom))]"><Pill pri className="w-full" go={() => pick(to)}>Move here</Pill></div>}>
       <Line on={to === null} ic={FOLD} t={folder ? 'Top level' : 'No folder'} onClick={() => setTo(null)} end={tick(to === null)} />
       {rows(null, 1)}
-      {(to === null || path(list, to).length + high < 3) && <Line ic={<span className="text-ink2"><Icon n="plus" size={24} w={1.9} /></span>} t="New folder" onClick={() => setMake(true)} />}
+      {(to === null || path(list, to).length + high < 3) && <Line ic={<span className="text-ink2 tl:[zoom:1.15] txl:[zoom:1.3]"><Icon n="plus" size={24} w={1.9} /></span>} t="New folder" onClick={() => setMake(true)} />}
     </Low>)
 }

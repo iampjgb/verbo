@@ -47,9 +47,9 @@ export function NewDevotion({ day, start, onClose }: { day: number | null; start
     paint(); addEventListener('pointermove', mv); addEventListener('pointerup', end); addEventListener('pointercancel', end)
   }
   const quote = useData<Text>(textFile(get('prefs').ver, V.b))?.[V.c]?.[V.v - 1] ?? ''
-  const html = useMemo(() => { if (!seen) return ''; const s = src(), x = s === 'today' ? { ref: V.ref, quote } : s && s !== 'none' ? { ref: `${s.b} ${s.c}:${s.v}` } : { ref: '' }; return clean(fill(seen.html, fresh({ kind: 'dev', ...x }), reading())) }, [seen, quote]) // eslint-disable-line react-hooks/exhaustive-deps
+  const html = useMemo(() => { if (!seen) return ''; const s = src(), x = s === 'today' ? { ref: V.ref, quote } : s && s !== 'none' ? { ref: `${s.b} ${s.c}:${s.v}` } : { ref: '' }; return clean(fill(seen.html, fresh(x) /* without its kind the verse shows here; a real devotion has it in its card */, reading())) }, [seen, quote]) // eslint-disable-line react-hooks/exhaustive-deps
   const row = (t: T, i: number) => { const on = fav.includes(t.id); return (
-    <div key={t.id} data-fv={t.id} className="flex items-center bg-surface pb-px line-b data-drag:relative data-drag:z-3 data-drag:rounded-[14px] data-drag:shadow-2">
+    <div key={t.id} data-fv={t.id} className="flex flex-none items-center bg-surface pb-px line-b data-drag:relative data-drag:z-3 data-drag:rounded-[14px] data-drag:shadow-2">
       <button type="button" onContextMenu={e => e.preventDefault()} onPointerDown={() => { up(); held.current.t = window.setTimeout(() => { held.current.at = Date.now(); hap('soft'); pick(t, false) }, 480) }} onPointerUp={up} onPointerLeave={up} onPointerCancel={up} onClick={() => { if (held.current.at && Date.now() - held.current.at < 900) { held.current.at = 0; return } pick(t, true) }}
         className="flex min-h-[64px] min-w-0 flex-1 items-center gap-[12px] py-[10px] text-left select-none [-webkit-touch-callout:none] focus-visible:rounded-[10px] active:opacity-70">
         <span aria-hidden="true" className={`flex h-[40px] w-[40px] flex-none items-center justify-center rounded-[12px] bg-[color-mix(in_srgb,currentColor_8%,transparent)] text-[max(11px,.75rem)] font-bold ${toneOf(t.name)}`}>{t.ab}</span>
@@ -59,8 +59,8 @@ export function NewDevotion({ day, start, onClose }: { day: number | null; start
     </div>) }
   const chip = (h: typeof how, t: string) => <button type="button" aria-pressed={how === h} onClick={() => { setHow(h); setBad('') }} className={`min-h-[44px] max-w-full flex-none rounded-full border px-[16px] text-center text-[.875rem] active:opacity-70 ${how === h ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium'}`}>{t}</button>
   if (seen) return (
-    <Low key="one" still name="New devotion" title={seen.name} high="86%" back={() => setSeen(null)} backName="Back to templates" onEsc={() => setSeen(null)} onClose={onClose} body="px-[20px] py-[12px]" foot={<div className="flex flex-none gap-[8px] p-[12px_20px_calc(16px+env(safe-area-inset-bottom))]"><Pill className="flex-1" go={() => setSeen(null)}>Back</Pill><Pill pri className="flex-1" go={() => pick(seen, true)}>Use template</Pill></div>}>
-      <p className="mb-[12px] text-[1rem] text-muted">{seen.desc}</p><div tabIndex={0} role="region" aria-label={`${seen.name}, how a new devotion starts`} className="ned tplv pointer-events-none rounded-[16px] border border-line bg-surface p-[14px]" dangerouslySetInnerHTML={{ __html: html }} />
+    <Low key="one" still name="New devotion" inset title={seen.name} high="86%" back={() => setSeen(null)} backName="Back to templates" onEsc={() => setSeen(null)} onClose={onClose} body="px-[20px] py-[12px]" foot={<div className="flex flex-none gap-[8px] p-[12px_20px_calc(16px+env(safe-area-inset-bottom))]"><Pill className="flex-1" go={() => setSeen(null)}>Back</Pill><Pill pri className="flex-1" go={() => pick(seen, true)}>Use template</Pill></div>}>
+      <p className="mb-[12px] text-[1rem] text-muted">{seen.desc}</p><div tabIndex={0} role="region" aria-label={`${seen.name}, how a new devotion starts`} className="ned tplv pointer-events-none rounded-[16px] border border-line bg-surface p-[14px]!" dangerouslySetInnerHTML={{ __html: html }} />
     </Low>)
   return (
     <Low key="all" name="New devotion" high="86%" onClose={onClose} body="pb-[20px]" pin={day !== null ? <p className="mx-[20px] -mt-[4px] mb-[8px] flex-none text-[.875rem] font-semibold text-primary">Dated {longDay(day)}</p> : undefined}>
@@ -70,7 +70,7 @@ export function NewDevotion({ day, start, onClose }: { day: number | null; start
         <p className="mt-[2px] text-[.84375rem] text-muted">Tap a template to start. Hold it to see it first.</p>
         <label className={BOX}><G n="search" size={18} /><input type="search" aria-label="Search templates" placeholder="Search templates" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" className={IN} /></label>
         {!k && favs.length > 0 && <><h3 className={`${LBL} mt-[6px]`}>Your favorites</h3><div ref={box}>{favs.map(row)}</div><h3 className={`${LBL} mt-[6px]`}>More templates</h3></>}
-        <div>{more.map(t => row(t, -1))}</div>
+        {more.map(t => row(t, -1))}
         {!!k && !more.length && <p className="text-muted">No matching templates.</p>}
         {!k && !every && shown.length > more.length + favs.length && <button type="button" onClick={() => setEvery(true)} className="min-h-[44px] self-start px-[6px] text-[.9375rem] font-semibold text-primary active:opacity-70">See all {shown.length} templates</button>}
       </div>

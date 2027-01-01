@@ -1,6 +1,6 @@
 """The Journal of the trial beside the live app, box against box, with the rules of study_look.py: the list and cards by every group, search, filters, the calendar and its day, notebooks, folders, and every drawer.
 python3 next/tests/journal_look.py [name,name]   LOOK=eink,dark,paper,tablet,side,large,largest   LINES=how many differences to print   OUT=a folder for pictures, live and trial side by side   SOFT=1 only tells"""
-import difflib, io, json, os, re, sys
+import base64, difflib, io, json, os, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'tools/ci')); os.environ.setdefault('VERBO_TEST_ARGS', '--disable-lcd-text')
 from testsite import *
@@ -65,9 +65,11 @@ with sync_playwright() as pw:
             if ONLY and n not in ONLY: continue
             try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .sheet:last-of-type' if low else '.vb'); M.bring_to_front(); y = M.evaluate(READ, 'dialog[open] [data-low-panel]' if low else 'body')
             except Exception as e: print('FAIL', th, n, str(e)[:500].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; x = y = None
+            if x and y: x, y = ([i for i in z if not (i[0] == 'box' and i[6].startswith('0.0.0.107'))] for z in (x, y)) # the darker page behind a small menu
             P = []
             for g in (L, M): g.bring_to_front(); P.append(Image.open(io.BytesIO(g.screenshot(animations='disabled'))).convert('RGB'))
             i = Image.new('RGB', (P[0].width * 2 + 12, P[0].height), 'red'); i.paste(P[0], (0, 0)); i.paste(P[1], (P[0].width + 12, 0)); i.save(OUT / f'{th}-{n}.png')
+            if n in (os.environ.get('SHOW') or '').split(','): o = io.BytesIO(); i.resize((i.width * 3 // 4, i.height * 3 // 4)).save(o, 'JPEG', quality=60); print('PICTURE', f'{th}-{n}', base64.b64encode(o.getvalue()).decode(), flush=True)
             if x is None: continue
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)

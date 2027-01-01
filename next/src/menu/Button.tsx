@@ -5,7 +5,8 @@ import { iso } from '../lib/today'
 import { isDev, useNotes, when } from '../notes/db'
 
 // The live app's menu button: 44 px, three lines. The menu itself loads a moment after the start
-export const MenuButton = () => <button type="button" aria-label="Open menu" onClick={() => menu()} className="icb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+// grow: on a page whose pictures grow with the words
+export const MenuButton = ({ grow }: { grow?: boolean }) => <button type="button" aria-label="Open menu" onClick={() => menu()} className="icb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={grow ? 'tl:[zoom:1.15] txl:[zoom:1.3]' : undefined}><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
 
 // The dot on Journal: today's devotion is waiting. It goes once Journal was opened, or for good in Settings
 export function useDot(here: boolean) {

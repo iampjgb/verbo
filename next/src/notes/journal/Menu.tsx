@@ -10,7 +10,7 @@ export const FAB = 'absolute right-[16px] bottom-[14px] z-10 flex h-[54px] items
 export const One = ({ label, go }: { label: string; go: () => void }) => <button type="button" aria-label={label} onClick={go} className={`${FAB} w-[54px]`}><G n="plus" size={20} fixed /></button>
 
 const HEAD = 'mx-[12px] mt-[8px] mb-[2px] text-[.84375rem] font-semibold text-muted'
-const Item = ({ ic, tone, t, s, go }: { ic: ReactNode; tone: string; t: string; s: string; go: () => void }) => <button type="button" role="menuitem" onClick={go} className="flex min-h-[64px] w-full items-center gap-[12px] rounded-[14px] px-[12px] py-[8px] text-left focus-visible:outline-offset-2 active:opacity-70"><span aria-hidden="true" className={`grid h-[40px] w-[40px] flex-none place-items-center rounded-[12px] bg-[color-mix(in_srgb,currentColor_11%,var(--surface))] text-[.84375rem] font-semibold ${tone}`}>{ic}</span><span className="min-w-0 flex-1"><b className="block text-[1rem] font-semibold">{t}</b><small className="block truncate text-[.8125rem] text-muted">{s}</small></span></button>
+const Item = ({ ic, tone, t, s, go }: { ic: ReactNode; tone: string; t: string; s: string; go: () => void }) => <button type="button" role="menuitem" onClick={go} className="flex min-h-[64px] w-full items-center gap-[12px] rounded-[14px] px-[12px] py-[8px] text-left focus-visible:outline-offset-2 active:opacity-70"><span aria-hidden="true" className={`grid h-[40px] w-[40px] flex-none place-items-center rounded-[12px] bg-[color-mix(in_srgb,currentColor_11%,var(--surface))] text-[.84375rem] font-semibold ${tone}`}>{ic}</span><span className="min-w-0 flex-1"><b className="block text-[1rem] font-semibold">{t}</b><small className="block truncate text-[.8125rem] tl:whitespace-normal txl:whitespace-normal text-muted">{s}</small></span></button>
 // favs: the first three favorite templates. verse: no devotion was written today yet, so a new one starts with today's verse
 export function NewMenu({ favs, verse, use, note, every, onClose }: { favs: T[]; verse: boolean; use: (t: T) => void; note: () => void; every: () => void; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null); useHold(onClose)
@@ -23,7 +23,7 @@ export function NewMenu({ favs, verse, use, note, every, onClose }: { favs: T[];
   return createPortal(
     <div ref={box} onKeyDown={key} className="fixed inset-0 z-55 leading-[normal] text-ink lg:left-[92px]">
       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 animate-[fade_.24s_ease-out] bg-black/42" />
-      <div role="menu" aria-label="New" tabIndex={-1} className="absolute right-[16px] bottom-[calc(140px+max(4px,env(safe-area-inset-bottom)))] max-h-[calc(100%-200px)] w-[272px] max-w-[calc(100%-32px)] animate-[lift_.16s_ease-out] overflow-y-auto rounded-[20px] bg-surface p-[6px] shadow-2 outline-none lg:right-[28px] lg:bottom-[94px]">
+      <div role="menu" aria-label="New" tabIndex={-1} className="absolute right-[16px] bottom-[calc(140px+max(4px,env(safe-area-inset-bottom)))] max-h-[calc(100%-200px)] w-[272px] max-w-[calc(100%-32px)] animate-[lift_.16s_ease-out] overflow-y-auto rounded-[20px] bg-surface p-[6px] shadow-2 outline-none lg:bottom-[144px]">
         {favs.length > 0 && <h2 className={HEAD}>Devotion · {verse ? verseOfDay().ref : 'no verse'}</h2>}
         {favs.slice(0, 3).map(t => <Item key={t.id} ic={t.ab} tone={toneOf(t.name)} t={t.name} s={t.desc || 'Your template'} go={then(() => use(t))} />)}
         <h2 className={HEAD}>Note</h2>
