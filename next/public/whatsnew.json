@@ -2,6 +2,18 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-26-look",
+   "date": "2027-01-01",
+   "title": "Notes, Home and Search look like Verbo",
+   "items": [
+    "A template shows all its hints in the preview, and a hint in a checklist stands beside its box",
+    "Note date, Templates, Add to note and the verse drawer have the sizes and spaces of Verbo, and the calendar marks the day you wrote the note",
+    "The note page fills a phone held sideways",
+    "Emoji, line spacing, links and highlight colors in notes look as in Verbo, also in Dark",
+    "The search box, the icons of Home and the My study strip are measured to Verbo"
+   ]
+  },
+  {
    "v": "trial-25-look",
    "date": "2027-01-01",
    "title": "Study pages look like Verbo",
