@@ -24,7 +24,7 @@ def run(b):
     def shut(): D('Close', exact=True).click(); M.wait_for_selector('dialog[open]', state='detached'); M.wait_for_timeout(250)
     def tap(x, y=400): M.mouse.click(x, y); M.wait_for_timeout(500)
     def spot(n=1): # a line of a paragraph in the middle of the page, away from links
-        return M.evaluate("""n => { const s = document.querySelector('.uhtml').parentElement, r = s.getBoundingClientRect(), x = r.left + r.width / 2; const L = [...s.querySelectorAll('.uhtml p')].filter(e => { const q = e.getBoundingClientRect(); return q.bottom > r.top + 60 && q.top < r.bottom - 120 }), e = L[Math.min(n, L.length - 1)], q = e.getBoundingClientRect(); for (let y = Math.max(q.top, r.top) + 4; y < q.bottom; y += 3) { const t = document.elementFromPoint(x, y); if (t && e.contains(t) && !t.closest('a,button,mark,sup')) return [x, y] } }""", n)
+        return M.evaluate("""n => { const s = document.querySelector('.uhtml').parentElement, r = s.getBoundingClientRect(), x = r.left + r.width / 2; const near = e => { const q = e.getBoundingClientRect(); return q.bottom > r.top + 60 && q.top < r.bottom - 120 }, A = [...s.querySelectorAll('.uhtml p')].filter(near), L = A.length ? A : [...s.querySelectorAll('.uhtml li, .uhtml h2, .uhtml h3')].filter(near), e = L[Math.min(n, L.length - 1)], q = e.getBoundingClientRect(); for (let y = Math.max(q.top, r.top) + 4; y < q.bottom; y += 3) { const t = document.elementFromPoint(x, y); if (t && e.contains(t) && !t.closest('a,button,mark,sup')) return [x, y] } }""", n)
     def pick(n=1): x, y = spot(n); tap(x, y); M.get_by_role('toolbar', name='Selected text').wait_for(); return M.evaluate("String(getSelection())")
     bar = M.get_by_role('toolbar', name='Selected text')
 
