@@ -1,0 +1,2 @@
+chromium|PART=groups python3 -u next/tests/search.py
+webkit|PART=groups python3 -u next/tests/search.py
