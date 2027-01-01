@@ -1,0 +1,6 @@
+chromium|LOOK=eink CUT=1 python3 -u next/tests/journal_look.py
+chromium|LOOK=dark,small CUT=1 python3 -u next/tests/journal_look.py
+chromium|LOOK=tablet CUT=1 python3 -u next/tests/journal_look.py
+chromium|LOOK=paper CUT=1 python3 -u next/tests/journal_look.py
+chromium|LOOK=large,largest python3 -u next/tests/journal_look.py
+chromium|python3 -u next/tests/home.py
