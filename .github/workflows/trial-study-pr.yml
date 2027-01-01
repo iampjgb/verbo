@@ -1,0 +1,41 @@
+name: Trial Study pull request
+on:
+  pull_request:
+    branches: [next]
+    paths:
+      - 'next/src/study/**'
+      - 'next/src/read/sheets.tsx'
+      - 'next/src/read/Share.tsx'
+      - 'next/src/lib/stx.ts'
+      - 'next/tests/study.py'
+      - '.github/workflows/trial-study-pr.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+        working-directory: next
+      - run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
+      - run: python3 -u next/tests/study.py ui && python3 -u next/tests/study.py axe
+        env:
+          VERBO_TEST_ENGINE: ${{ matrix.engine }}
+          STUDY_SHOTS: /tmp/study-shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-versions-${{ matrix.engine }}
+          path: /tmp/study-shots
+          if-no-files-found: ignore

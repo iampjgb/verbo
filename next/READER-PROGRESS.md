@@ -17,3 +17,7 @@ Not in this round: two pages side by side, because it changes `App.tsx` and `lib
 - Not tried on a real iPhone: the page turn beside the browser's own swipe from the edge, and turning while the voice reads.
 - KJV John 3:22 in v3's built-in chapter says Judea, the file `data/kjv/42.json` Judæa. Told to the owner.
 - Different from v3, on purpose: "Parallels:" and "Also in" open the account in the lower pane of Split, because the page with the accounts side by side (harmony) is not in the trial yet.
+
+## January 2, 2027
+
+- Study drawer: added a scoped Bible version selector using the reader's picker (searchable, without changing reader preferences), verse comparison and translation-aware copy/share/memorize. This does not change the reader's Compare layout. `tests/study.py ui` covers selection, navigation, cancellation and comparison; `axe` includes Compare. Awaiting CI and visual review in both engines before release.

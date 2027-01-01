@@ -142,6 +142,34 @@ with sync_playwright() as pw:
     def title(g, t): g.locator(D + ' h2', has_text=t).wait_for()
     if part('ui'):
         c, g = trial(b, '#read'); study(g); title(g, 'Genesis 14:14'); btn(g, re.compile('and he heard')).wait_for(); assert g.locator('[aria-label="Study sections"] button').all_text_contents()[:3] == ['Words', 'Cross-refs', 'Trivia']
+        # The version picker changes only this Study drawer; the reader keeps its translation.
+        btn(g, re.compile('^Bible version:')).click()
+        picker = g.get_by_role('dialog', name='Bible version for Study')
+        shots = Path(os.environ['STUDY_SHOTS']) if os.environ.get('STUDY_SHOTS') else None
+        if shots: shots.mkdir(parents=True, exist_ok=True); g.screenshot(path=shots/'01-picker.png', animations='disabled')
+        picker.get_by_role('searchbox').fill('King James')
+        picker.get_by_role('button', name=re.compile('KJV.*King James')).click()
+        picker.wait_for(state='detached')
+        btn(g, re.compile('^Bible version: KJV — King James')).wait_for()
+        g.locator(D + ' p.font-serif', has_text='trained servants').first.wait_for()
+        assert g.locator('[aria-label="Study sections"] [aria-pressed=true]').inner_text() == 'Words'
+        if shots: g.screenshot(path=shots/'02-selected-translation.png', animations='disabled')
+        btn(g, 'Next verse').click(); title(g, 'Genesis 14:15'); btn(g, re.compile('^Bible version: KJV — King James')).wait_for()
+        btn(g, 'Previous verse').click(); title(g, 'Genesis 14:14')
+        tab(g, 'Compare')
+        g.locator('[data-compare-version=KJV] p.font-serif').wait_for()
+        g.locator('[data-compare-version=BSB] p.font-serif').wait_for()
+        assert g.locator('[data-compare-version]').first.get_attribute('data-compare-version') == 'KJV'
+        if shots: g.screenshot(path=shots/'03-compare.png', animations='disabled')
+        btn(g, re.compile('^Bible version:')).click()
+        picker = g.get_by_role('dialog', name='Bible version for Study')
+        picker.get_by_role('button', name='Close', exact=True).click()
+        picker.wait_for(state='detached')
+        assert g.locator('[aria-label="Study sections"] [aria-pressed=true]').inner_text() == 'Compare'
+        btn(g, re.compile('^Bible version: KJV — King James')).wait_for()
+        g.keyboard.press('Escape'); g.locator(D).wait_for(state='detached')
+        study(g); btn(g, re.compile('^Bible version: BSB — Berean Standard')).wait_for()
+        tab(g, 'Words')
         btn(g, 'Next verse').click(); title(g, 'Genesis 14:15'); btn(g, 'Previous verse').click(); title(g, 'Genesis 14:14')
         tab(g, 'Cross-refs'); btn(g, re.compile('^Judges 18:29')).first.wait_for(); B = g.get_by_role('group', name='Details'); B.evaluate('e => { e.scrollTop = 300 }'); g.wait_for_timeout(200); y = B.evaluate('e => e.scrollTop'); r = btn(g, re.compile('^Genesis 17:27')).first; r.click(); title(g, 'Genesis 17:27')
         n = int(g.locator(D + ' [aria-live=polite]').inner_text().split(' of ')[1]); assert n > 3 and g.locator(D + ' .font-serif p').count() == 1; btn(g, 'Next cross-reference').click(); g.locator(D + ' h2', has_text='Genesis 17:27').wait_for(state='detached'); btn(g, 'Previous cross-reference').click(); title(g, 'Genesis 17:27')
@@ -175,7 +203,7 @@ with sync_playwright() as pw:
                 o = g.evaluate("[...document.querySelectorAll('dialog, dialog [aria-label=Details]')].map(e => e.scrollWidth - e.clientWidth)"); assert max(o) <= 1, (th, n, o)
                 s = g.evaluate("[...document.querySelectorAll('dialog button, dialog a[role=button], dialog a[href]')].filter(e => e.offsetHeight && !e.classList.contains('lk') && !e.closest('figcaption') && e.offsetHeight < 32).map(e => e.outerHTML.slice(0, 120))"); assert not s, (th, n, s)
             btn(g, re.compile('and he heard')).wait_for(); ax('words')
-            for t in ('Cross-refs', 'Commentary', 'Notes', 'People', 'Map', 'Trivia', 'Things', 'Topics', 'Media', 'Library'): tab(g, t); g.wait_for_timeout(500); ax(t)
+            for t in ('Cross-refs', 'Commentary', 'Compare', 'Notes', 'People', 'Map', 'Trivia', 'Things', 'Topics', 'Media', 'Library'): tab(g, t); g.wait_for_timeout(500); ax(t)
             tab(g, 'Topics'); btn(g, re.compile('^Abraham ?Defeats')).first.click(); title(g, 'Abraham'); g.wait_for_timeout(500); ax('topic'); btn(g, re.compile('^Abraham')).first.click(); btn(g, 'Read more').click(); ax('person')
             for t in ('Family', 'Life', 'Verses'): tab(g, t); ax('person ' + t)
             tab(g, 'Life'); btn(g, re.compile('^Abraham enters Canaan')).click(); title(g, 'Abraham enters Canaan'); ax('event'); btn(g, BK).click(); tab(g, 'Verses'); btn(g, re.compile('^Genesis 11:26')).click(); title(g, 'Genesis 11:26'); ax('verse')

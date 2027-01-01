@@ -1,5 +1,5 @@
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BOOKS, LANG, bookName, gap, headFile, letters as marks, textFile, xrefFile, type Heads, type Text, type Xref } from '../lib/bible'
+import { BOOKS, LANG, VERSIONS, bookName, gap, headFile, letters as marks, textFile, xrefFile, type Heads, type Text, type Xref } from '../lib/bible'
 import { isBad, retry as again, useData } from '../lib/data'
 import { menu, peek, push, type At, type Stop } from '../lib/nav'
 import { useStudyList } from '../lib/stx'
@@ -7,6 +7,7 @@ import { small, useStore } from '../lib/store'
 import { useNotes, type Note } from '../notes/db'
 import { clean } from '../notes/plain'
 import { Icon } from '../ui/Icon'
+import { VersionSheet } from '../read/sheets'
 import { Arcs } from './Arcs'
 import { ArkRow, arkHere } from './ArkRow'
 import { useCites, type Cite } from './cites'
@@ -43,8 +44,9 @@ type Way = { l: string; v: number; one: boolean; t: string }
 
 export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const { b, c } = at, study = useStudyList(), [v, setV] = useKept('v', at.v ?? 1), [scope, setScope] = useKept<'v' | 'c'>('scope', at.v ? 'v' : 'c'), one = scope === 'v'
-  const [vt, setVt] = useKept('vt', (at.v && at.tab) || (study.v[0] ?? 'words')), [ct, setCt] = useKept('ct', (!at.v && at.tab) || (study.c[0] ?? 'outline')), [way, setWay] = useKept<Way | null>('way', null), { ver, letters: small_ } = useStore('prefs')
-  const A = useData<Text>(textFile(ver, b))?.[c], ref = `${bookName(b, ver)} ${c}${one ? `:${v}` : ''}`, eng = `${BOOKS[b][0]} ${c}`
+  const [vt, setVt] = useKept('vt', (at.v && at.tab) || (study.v[0] ?? 'words')), [ct, setCt] = useKept('ct', (!at.v && at.tab) || (study.c[0] ?? 'outline')), [way, setWay] = useKept<Way | null>('way', null), { ver: readerVer, letters: small_ } = useStore('prefs'), [ver, setVer] = useKept('studyVer', readerVer), [picking, setPicking] = useState(false)
+  const file = textFile(ver, b), book = useData<Text>(file), A = book?.[c], original = useData<Text>(textFile(readerVer, b))?.[c], ref = `${bookName(b, readerVer)} ${c}${one ? `:${v}` : ''}`, eng = `${BOOKS[b][0]} ${c}`
+  const vtext = studyVerse(ver, A, v), differs = !!(original && A && original.length !== A.length)
   const V = useVix(), { E, bad } = useEnts(), X = useData<Xref>(xrefFile(b)), { rows } = useNotes(), TV = useFile<Record<string, number[]>>(`topics/v/${b}.json`), I = useFile<Index>('topics/index.json')
   const dv = useDeferredValue(v), vv = one ? dv : 0
   const tags = useMemo(() => V && E ? named(V, b, c, vv) : null, [V, E, b, c, vv]), pick = (k: string) => tags ? [...tags.keys()].filter(t => t[0] === k) : []
@@ -54,7 +56,7 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const n = { notes: notes.length, people: pick('p').length, places: pick('l').length, events: pick('e').length, topics: (tops?.length ?? 0) + (TH.T?.n ?? 0), things: things?.length ?? 0, par: par?.length ?? 0 }
   const T = (k: string, t: string, x: number, wait: boolean): [string, string][] => wait || x ? [[k, x ? `${t} ${x.toLocaleString('en-US')}` : t]] : [], w = !tags, triv: [string, string][] = empty(fx) ? [] : [['trivia', 'Trivia']]
   const shared = [['notes', n.notes ? `Notes ${n.notes}` : 'Notes'], ...T('people', 'People', n.people, w), ...T('places', 'Map', n.places, w), ...T('things', 'Things', n.things, !things), ...T('events', 'Events', n.events, w), ...T('topics', 'Topics', n.topics, !tops)]
-  const all = one ? [['words', 'Words'], ...(links.length || !X ? [['refs', 'Cross-refs']] : []), ...triv, ['comm', 'Commentary'], ...shared, ['media', 'Media'], ['lib', 'Library']] : [['outline', 'Outline'], ...triv, ...T('parallels', 'Parallels', n.par, !par), ...shared, ...(hand ? [['background', 'Background']] : []), ['media', 'Media']]
+  const all = one ? [['words', 'Words'], ...(links.length || !X ? [['refs', 'Cross-refs']] : []), ...triv, ['comm', 'Commentary'], ['compare', 'Compare'], ...shared, ['media', 'Media'], ['lib', 'Library']] : [['outline', 'Outline'], ...triv, ...T('parallels', 'Parallels', n.par, !par), ...shared, ...(hand ? [['background', 'Background']] : []), ['media', 'Media']]
   const want = one ? vt : ct, pk = study[one ? 'v' : 'c'], some = pk.flatMap(k => all.filter(x => x[0] === k)), base = some.length ? some : all, list = base.some(x => x[0] === want) ? base : all.some(x => x[0] === want) && !pk.includes(want) ? [...base, ...all.filter(x => x[0] === want)] : base // a tab that is switched off still opens when something leads to it
   const now = list.some(x => x[0] === want) ? want : list[0][0] // a tab that is empty here gives way to the first
   const here = useMemo(() => V && E ? namesIn(E, named(V, b, c).keys()) : undefined, [V, E, b, c])
@@ -67,20 +69,21 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const kn = now === 'people' ? 'p' : 'l'
   return (
     <>
-      <Head title={ref} name="Study" way={way ? { l: way.l, go: back } : undefined}>
+      <Head title={ref} name="Study" way={way ? { l: way.l, go: back } : undefined} titleAfter={<button type="button" aria-label={`Bible version: ${ver} — ${VERSIONS.find(x => x[0] === ver)?.[1] ?? ver}. Change`} onClick={() => setPicking(true)} className="flex min-h-[44px] flex-none items-center gap-[4px] rounded-full border border-line bg-surface px-[9px] text-[.8125rem] font-bold whitespace-nowrap text-ink active:opacity-70">{ver}<span aria-hidden="true" className="text-[15px] leading-none">⌄</span></button>}>
         <button type="button" className="icb" aria-label="Choose what to show" onClick={edit}><Icon n="options" /></button>
-        {one && <><button type="button" className="icb disabled:opacity-35" aria-label="Previous verse" disabled={v <= 1} onClick={() => step(-1)}><Icon n="back" /></button><button type="button" className="icb disabled:opacity-35" aria-label="Next verse" disabled={!A || v >= A.length} onClick={() => step(1)}><Icon n="next" /></button></>}
+        {one && <><button type="button" className="icb disabled:opacity-35" aria-label="Previous verse" disabled={v <= 1} onClick={() => step(-1)}><Icon n="back" /></button><button type="button" className="icb disabled:opacity-35" aria-label="Next verse" disabled={!original || v >= original.length} onClick={() => step(1)}><Icon n="next" /></button></>}
       </Head>
-      {one && <Words1 key={v} lang={LANG[ver] ?? 'en'} t={A ? A[v - 1] || gap(ver, A, v - 1) : isBad(textFile(ver, b)) ? 'This verse couldn’t be loaded.' : 'Loading…'} retry={isBad(textFile(ver, b)) ? () => again(textFile(ver, b)) : undefined} />}
+      {one && <><Words1 key={`${v}-${ver}`} lang={LANG[ver] ?? 'en'} t={A ? vtext.text || vtext.msg : isBad(file) ? 'This Bible could not be loaded. Check your connection.' : book ? 'This chapter is not available in this Bible.' : 'Loading…'} retry={isBad(file) ? () => again(file) : undefined} />{differs && <p className="mx-[20px] mb-[8px] text-[.78125rem] leading-[1.4] text-muted">Verse numbering differs in this chapter. Check the verse in context.</p>}</>}
       <div className="flex-none px-4 pb-[10px]"><Seg2 sm name="Study scope" list={[['v', 'This verse'], ['c', 'Whole chapter']]} now={scope} on={turn} /></div>
-      {one && <Tools b={b} c={c} v={v} ver={ver} text={A?.[v - 1] ?? ''} name={ref} />}
+      {one && <Tools b={b} c={c} v={v} ver={ver} text={vtext.text} name={ref} />}
       <Tabs name="Study sections" list={list as [string, string][]} now={now} on={tab} />
       <Body k={now + scope + v}>
+        {now === 'compare' && <div className="px-[20px] pt-[4px] pb-[16px]">{[ver, ...VERSIONS.map(x => x[0]).filter(k => k !== ver)].map(k => <CompareVerse key={k} ver={k} b={b} c={c} v={v} count={original?.length} />)}</div>}
         {now === 'words' && <Words b={b} c={c} v={dv} />}
         {now === 'refs' && <Refs l={links} f={xrefFile(b)} ready={!!X || links.length > 0} b={b} k={`${c}:${dv}`} mark={small_ && A ? marks(X, c, A.length)[dv] : ''} />}
         {now === 'trivia' && <Trivia b={b} c={c} v={vv} m={fx} jump={jump} />}
         {now === 'comm' && <ChapterNames value={here}><Commentary b={b} c={c} v={dv} E={E} /></ChapterNames>}
-        {now === 'outline' && <>{arkHere(b, c, 0) && <ArkRow b={b} c={c} v={0} />}<Outline b={b} c={c} /></>}
+        {now === 'outline' && <>{arkHere(b, c, 0) && <ArkRow b={b} c={c} v={0} />}<Outline b={b} c={c} ver={ver} /></>}
         {now === 'parallels' && <Parallels l={par} b={b} c={c} />}
         {now === 'notes' && <NotesTab l={notes} b={b} c={c} v={vv} />}
         {now === 'things' && <Things l={things} b={b} c={c} v={vv} />}
@@ -90,8 +93,24 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
         {now === 'topics' && (tops && I && !late ? <Topics key={vv} ids={tops} I={I} b={b} c={c} v={vv} E={E} H={TH.T} Ix={TH.I} TV={TV!} /> : <Wait f={isBadF(`topics/v/${b}.json`)} what="The topics" />)}
         {(now === 'people' || now === 'places' || now === 'events') && (bad ? <Fail what="People and places" go={retryEnts} /> : tags && E && V ? now === 'events' ? <Events ids={pick('e')} E={E} V={V} one={one} /> : <>{kn === 'l' && <Suspense><ChapterMap b={b} c={c} v={vv} ids={pick('l').sort((x, y) => tags.get(x)![0] - tags.get(y)![0])} E={E} /></Suspense>}<Named ids={pick(kn)} tags={tags} E={E} one={one} place={kn === 'l'} /></> : <Msg>Loading…</Msg>)}
       </Body>
+      {picking && <VersionSheet selected={ver} onPick={setVer} onClose={() => setPicking(false)} />}
     </>
   )
+}
+// The text is looked up by its numbered verse in each Bible. Never replace an omitted or joined verse with another version's wording.
+function studyVerse(ver: string, A: string[] | undefined, v: number) {
+  if (!A) return { text: '', msg: 'Loading…' }
+  if (v > A.length) return { text: '', msg: 'This verse is not numbered in this Bible.' }
+  return { text: A[v - 1] ?? '', msg: A[v - 1] ? '' : gap(ver, A, v - 1) }
+}
+function CompareVerse({ ver, b, c, v, count }: { ver: string; b: number; c: number; v: number; count?: number }) {
+  const file = textFile(ver, b), T = useData<Text>(file), A = T?.[c], { text, msg } = studyVerse(ver, A, v), bad = isBad(file)
+  return <section className="py-[10px]" data-compare-version={ver}>
+    <div className="flex flex-wrap items-baseline gap-[8px] text-[.8125rem]"><b className="text-primary">{ver}</b><span className="text-muted">{VERSIONS.find(x => x[0] === ver)?.[1]}</span></div>
+    {text ? <p lang={LANG[ver] ?? 'en'} className="mt-[5px] font-serif text-[.9375rem] leading-[1.6]">{text}</p> : <p role="status" className="mt-[5px] text-[.9375rem] leading-[1.6] text-muted">{bad ? 'This Bible could not be loaded. Check your connection.' : T && !A ? 'This chapter is not available in this Bible.' : msg}</p>}
+    {A && count && count !== A.length ? <p className="mt-[5px] text-[.75rem] text-muted">Verse numbering differs in this chapter. Check in context.</p> : null}
+    {bad && <button type="button" className="btn mt-[5px] border border-line bg-surface" onClick={() => again(file)}>Try again</button>}
+  </section>
 }
 // the verse itself: five lines at most, and the rest behind a tap
 function Words1({ t, lang, retry }: { t: string; lang: string; retry?: () => void }) {
@@ -170,8 +189,8 @@ function Plain({ l, b, c, v }: { l: { a: number; z: number; html: string; part: 
   </div>
 }
 
-function Outline({ b, c }: { b: number; c: number }) {
-  const { ver } = useStore('prefs'), hf = headFile(ver), O = useData<Heads>(hf), B = useData<Heads>('heads.json'), go = useGo(), A = useData<Text>(textFile(ver, b))?.[c]; useFile('scene/scenes5.json')
+function Outline({ b, c, ver }: { b: number; c: number; ver: string }) {
+  const hf = headFile(ver), O = useData<Heads>(hf), B = useData<Heads>('heads.json'), go = useGo(), A = useData<Text>(textFile(ver, b))?.[c]; useFile('scene/scenes5.json')
   // John 3 has an outline of its own in the live app, written by hand (OUTLINE)
   const main = (H: Heads | undefined) => (H?.[BOOKS[b][0]]?.[c] ?? []).filter(h => !h[2]), own = main(O), L0 = own.length || (hf && !O && !isBad(hf)) ? own : main(B), mine = own.length > 0
   const hand = b === 42 && c === 3, L = hand ? [[1, 'Jesus and Nicodemus'], [16, 'God so loved the world'], [22, 'John the Baptist points to Jesus']] as typeof L0 : L0
