@@ -140,7 +140,7 @@ def three(b):
     LV = [[[x['t'], x['q']] for x in g.evaluate("t => __vbApp.tdyApi().refs(t)", s)] for s in TXT]
     B('New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned'); h.wait_for_timeout(1500); h.locator('.ned').click()
     for i, s in enumerate(TXT): h.keyboard.type(s) if i < 2 else h.keyboard.insert_text(s); h.keyboard.press('Enter')
-    h.get_by_label('Title').click(); h.wait_for_timeout(200); GOT = h.evaluate("() => [...document.querySelectorAll('.ned > p')].map(p => [...p.querySelectorAll('span.ref')].map(s => [s.textContent, s.dataset.r]))")
+    h.get_by_label('Title', exact=True).click(); h.wait_for_timeout(200); GOT = h.evaluate("() => [...document.querySelectorAll('.ned > p')].map(p => [...p.querySelectorAll('span.ref')].map(s => [s.textContent, s.dataset.r]))")
     for s, x, y in zip(TXT, LV, GOT): assert x == y, (s, x, y)
     print('ok', sum(map(len, LV)), 'references link as in the live app')
     h.wait_for_timeout(700); x = next(iter(rows(h).values()))['n']['html']; assert x.startswith('<p><span class="ref" data-r="John 3:16">John 3:16</span>'), x[:200]
@@ -171,7 +171,7 @@ def three(b):
         h.wait_for_selector('dialog', state='detached')
     for n in names[1:] + names[:1]:
         use(n); h.wait_for_timeout(620); x = rows(h)['tp']['n']; w = LT[n] if n != 'Blank' else ''; got = h.evaluate(PLAIN, x['html'])
-        if n == 'Blank': assert h.locator('.ned').inner_text().strip() == '' and not h.locator('.ned section').count() and h.get_by_label('Title').input_value() == ''; continue # an empty note is dealt with when it's closed
+        if n == 'Blank': assert h.locator('.ned').inner_text().strip() == '' and not h.locator('.ned section').count() and h.get_by_label('Title', exact=True).input_value() == ''; continue # an empty note is dealt with when it's closed
         assert got == w, (n, got, w); assert x['method'] == n and x['title'] == n, (n, x['title'])
     print('ok 19 templates and Blank, the same as in the live app')
     # writing stays when the template changes; Undo takes back the template and its name; the headings can go and the writing stays
@@ -272,7 +272,7 @@ with sync_playwright() as pw:
         h.locator('.ned').get_by_text('The end').click(); h.get_by_role('button', name='Undo', exact=True).click(); h.wait_for_timeout(900); assert 'data-done="0">milk' in H()[0]['html']; h.get_by_role('button', name='Redo', exact=True).click()
         h.get_by_role('button', name='Text format').click(); h.locator('.ned').get_by_text('The end').click(); K.press('Home'); K.press('Shift+End'); [h.get_by_role('button', name=w, exact=True).click() for w in ('Bold', 'Highlight gold', 'Heading')]; h.wait_for_timeout(900); y = H()[0]['html']; assert re.search(r'<h2>(<mark class="h-gold"><b>|<b><mark class="h-gold">)The end', y), y
         for w, tag in (('Quote', '<blockquote>'), ('Quote', '<h2>'), ('Numbered list', '<ol><li>'), ('Checklist', 'data-done="0"'), ('Body', '<p>')): h.get_by_role('button', name=w, exact=True).last.click(); h.wait_for_timeout(750); y = H()[0]['html']; assert tag in y.split('dot</li></ul>')[1] and 'The end' in y, (w, y)
-        h.get_by_label('Title').fill('My title'); h.wait_for_timeout(900); assert H()[0]['title'] == 'My title' and not H()[0]['autoTitle']; h.reload(); h.wait_for_selector('.ned'); assert h.get_by_label('Title').input_value() == 'My title' and h.locator('.ned ul.chk li[data-done="1"]').count() == 1
+        h.get_by_label('Title', exact=True).fill('My title'); h.wait_for_timeout(900); assert H()[0]['title'] == 'My title' and not H()[0]['autoTitle']; h.reload(); h.wait_for_selector('.ned'); assert h.get_by_label('Title', exact=True).input_value() == 'My title' and h.locator('.ned ul.chk li[data-done="1"]').count() == 1
         h.get_by_role('button', name='Close', exact=True).click(); h.get_by_role('button', name='Search your journal').click(); h.get_by_role('searchbox', name='Search your journal').fill('bread title'); h.get_by_role('button', name=re.compile('^My title')).wait_for(); h.get_by_role('searchbox', name='Search your journal').fill('nothing like it'); h.get_by_text('Nothing in your journal matches this.').wait_for(); h.get_by_role('searchbox', name='Search your journal').fill('')
         h.get_by_role('button', name=re.compile('^My title')).click(); more(h, 'Delete note'); h.locator('dialog').get_by_role('button', name='Delete note').click(); h.get_by_role('button', name='Undo', exact=True).click(); h.get_by_role('button', name=re.compile('^My title')).wait_for(); print('ok writing')
         # words typed just before the app is closed

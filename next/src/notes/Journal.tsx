@@ -67,7 +67,7 @@ export function Journal({ open, id, made, close }: { open: (id: string, n?: Note
   const head = !find && tab !== 'nt' && tab !== 'mg' && !!rows, bar = tab !== 'mg' && list.length > 0, home = !view
   return (
     <div ref={setHost} className="absolute inset-0 leading-[normal] lg:flex">
-      <div className={`absolute inset-0 overflow-y-auto overflow-x-hidden ${id ? 'hidden lg:relative lg:inset-auto lg:block lg:w-[352px] lg:flex-none lg:bg-bg lg:shadow-[inset_-1px_0_0_var(--line)]' : 'wm:px-[calc((100%-760px)/2)] lg:px-[max(0px,calc((100%-760px)/2))] ls:px-[max(0px,calc((100%-680px)/2))]'}`} key={at}>
+      <div className={`absolute inset-0 overflow-y-auto overflow-x-hidden ${id ? 'hidden lg:relative lg:inset-auto lg:block lg:w-[352px] lg:flex-none lg:bg-bg lg:line-r' : 'wm:px-[calc((100%-760px)/2)] lg:px-[max(0px,calc((100%-760px)/2))] ls:px-[max(0px,calc((100%-680px)/2))]'}`} key={at}>
         {view === 'folders' ? <Suspense fallback={<Wait />}>{rows && <Folders rows={all} at={fold || null} id={id} host={id ? null : host} open={open} close={() => back(fold ? 'journal/folders' : 'journal')} />}</Suspense>
           : view === 'deleted' ? <div className="flex flex-col gap-3 px-5 pt-[calc(6px+env(safe-area-inset-top))] pb-28 leading-[1.5]"><Suspense fallback={<Wait />}><Deleted rows={gone} close={() => back('journal')} /></Suspense></div>
           : <>

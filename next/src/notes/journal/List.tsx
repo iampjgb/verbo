@@ -31,9 +31,9 @@ export function List({ lines, cards, byDate, folders, ver, now, open }: { lines:
       {l.head !== undefined && <h2 className={`mx-[4px] mb-[7px] flex text-[.875rem] font-semibold text-muted ${i ? 'mt-[16px]' : 'mt-[4px]'}`}><span className="flex-1">{l.head}</span>{l.n}</h2>}
       <Swipe name="Delete" go={s.drop} round={round}>
         <button type="button" data-mb={s.mb} aria-label={s.say} aria-current={on || undefined} onClick={s.go} className={`flex min-h-[52px] w-full items-center gap-[10px] px-[14px] py-[6px] text-left focus-visible:-outline-offset-3 active:opacity-70 ${round} ${on ? 'bg-tint' : 'bg-surface'}`}>
-          <G n={s.ic} size={18} className="text-muted" /><b className="min-w-0 flex-1 truncate text-[.96875rem] leading-[1.3] font-semibold">{s.title}</b>
-          {s.draft && <span className={DRAFT}>Draft</span>}{s.meta && <small className="max-w-[38%] flex-none truncate text-[.8125rem] text-muted">{s.meta}</small>}
-          <small className="max-w-[38%] min-w-[46px] flex-none truncate text-right text-[.8125rem] text-muted">{stamp(l.x)}</small>
+          <G n={s.ic} size={18} className="text-muted" /><b aria-hidden="true" className="min-w-0 flex-1 truncate text-[.96875rem] leading-[1.3] font-semibold">{s.title}</b>
+          {s.draft && <span aria-hidden="true" className={DRAFT}>Draft</span>}{s.meta && <small aria-hidden="true" className="max-w-[38%] flex-none truncate text-[.8125rem] text-muted">{s.meta}</small>}
+          <small aria-hidden="true" className="max-w-[38%] min-w-[46px] flex-none truncate text-right text-[.8125rem] text-muted">{stamp(l.x)}</small>
         </button>
       </Swipe></div> })}</div>
   return <div className="-mt-[8px] flex flex-col">{lines.map((l, i) => {

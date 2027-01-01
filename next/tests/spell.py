@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     # ---------- the drawer, in both: the same words on it at every step, and the same note at the end
     HTML = '<p>I <b>beleive</b> in the Lord and recieve grace. We recieve it alot.</p><blockquote>teh quoted wrod stays</blockquote><ul><li>teh <i>begin</i>ing of wisdom</li></ul><p>Nebukadnezar was a king, and Jeruselam a city. My zorvexa is new.</p>'
     g.evaluate("t => __vbApp.push('note', { edit: { id: 'sp', title: 'My frist note', body: 'x', html: t, kind: 'note', tags: [], createdAt: 1790000000000, updatedAt: 1790000000000 }, nedStatus: '', nedAa: false, nedMenu: false })", HTML); g.wait_for_selector('.ned'); g.wait_for_timeout(900)
-    h.evaluate("() => localStorage.setItem('vnext-tidy', '0')"); h.get_by_role('button', name='New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); h.get_by_label('Title').fill('My frist note'); h.locator('.ned').click()
+    h.evaluate("() => localStorage.setItem('vnext-tidy', '0')"); h.get_by_role('button', name='New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); h.get_by_label('Title', exact=True).fill('My frist note'); h.locator('.ned').click()
     h.evaluate("t => { const d = new DataTransfer(); d.setData('text/html', t); d.setData('text/plain', 'x'); const e = document.querySelector('.ned'); e.focus(); e.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })) }", HTML); h.wait_for_timeout(500)
     WORDS = "() => { const c = [...document.querySelectorAll('[role=dialog][aria-label=\"Check spelling\"], dialog[aria-label=\"Check spelling\"]')].pop().cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); return [...c.querySelectorAll('h2,p,button,s,b')].map(e => e.textContent.trim()).filter(Boolean) }"
     NOTE = "() => { const c = document.querySelector('.ned').cloneNode(true); c.querySelectorAll('nc-card,.nc-card').forEach(x => x.remove()); return [document.querySelector('input[aria-label=\"Title\"], .ned-title, [aria-label=\"Title\"]')?.value ?? '', [...c.querySelectorAll('p,li,blockquote')].map(e => e.textContent.trim()).filter(Boolean)] }"
@@ -67,12 +67,12 @@ with sync_playwright() as pw:
         seen.append(same(len(seen))); assert len(seen) < 20, seen
     print('ok', len(seen) - 1, 'words, the same drawer at each one'); assert did >= 5
     for q in (g, h): assert q.evaluate("n => JSON.parse(localStorage.getItem(n))", 'verbo-words' if q is g else 'vnext-words') == ['zorvexa']
-    x, y = g.evaluate(NOTE), h.evaluate(NOTE); assert x[1] == y[1] and y[1] != was[1][1] and 'teh quoted wrod stays' in y[1] and h.get_by_label('Title').input_value() == 'My first note', (x, y); assert h.locator('.ned b').first.inner_text() == 'believe', h.locator('.ned').inner_html()
+    x, y = g.evaluate(NOTE), h.evaluate(NOTE); assert x[1] == y[1] and y[1] != was[1][1] and 'teh quoted wrod stays' in y[1] and h.get_by_label('Title', exact=True).input_value() == 'My first note', (x, y); assert h.locator('.ned b').first.inner_text() == 'believe', h.locator('.ned').inner_html()
     tap(re.compile('^My words')); same('my words'); tap('Undo all')
     for q in (g, h): q.wait_for_timeout(500)
-    assert g.evaluate(NOTE)[1] == was[0][1] and h.evaluate(NOTE)[1] == was[1][1] and h.get_by_label('Title').input_value() == 'My frist note'; print('ok the note changes as in the live app, and comes back')
+    assert g.evaluate(NOTE)[1] == was[0][1] and h.evaluate(NOTE)[1] == was[1][1] and h.get_by_label('Title', exact=True).input_value() == 'My frist note'; print('ok the note changes as in the live app, and comes back')
     # closed halfway: what was changed stays, with Undo in the message, and one Undo step in the note
     start(h); h.get_by_role('dialog', name='Check spelling').get_by_role('button', name='first', exact=True).click(); h.wait_for_timeout(150); h.get_by_role('dialog', name='Check spelling').get_by_role('button', name='believe', exact=True).click(); h.wait_for_timeout(150); h.get_by_role('button', name='Close', exact=True).last.click(); h.get_by_text('2 words fixed').wait_for(); assert h.locator('.ned b').first.inner_text() == 'believe'
-    h.get_by_role('status').get_by_role('button', name='Undo').click(); h.wait_for_timeout(300); assert h.locator('.ned b').first.inner_text() == 'beleive' and h.get_by_label('Title').input_value() == 'My frist note'; print('ok closed halfway')
+    h.get_by_role('status').get_by_role('button', name='Undo').click(); h.wait_for_timeout(300); assert h.locator('.ned b').first.inner_text() == 'beleive' and h.get_by_label('Title', exact=True).input_value() == 'My frist note'; print('ok closed halfway')
     finish(b)
 print('spell passed', flush=True); os._exit(0)

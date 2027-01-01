@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     g.wait_for_selector('.ned'); g.wait_for_function('!!__vbApp._fx'); g.wait_for_timeout(1500); LIVE = g.evaluate(LINKS, '.ned')
     t, h = page(NEXT + '#journal'); h.get_by_role('heading', name='Journal').wait_for(); h.get_by_role('button', name='New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned'); h.locator('.ned').click(); K = h.keyboard
     for x in TEXT: K.insert_text(x); K.press('Enter')
-    h.wait_for_function("() => document.querySelector('.ned span.ent')"); h.get_by_label('Title').click(); h.wait_for_timeout(900); MINE = h.evaluate(LINKS, '.ned')
+    h.wait_for_function("() => document.querySelector('.ned span.ent')"); h.get_by_label('Title', exact=True).click(); h.wait_for_timeout(900); MINE = h.evaluate(LINKS, '.ned')
     assert LIVE == MINE, ([x for x in LIVE if x not in MINE], [x for x in MINE if x not in LIVE], len(LIVE), len(MINE)); print('ok', len(LIVE), 'links, the same as in the live app')
     # kept as the live app keeps them
     HTML = "() => [...document.querySelectorAll('.ned > p')].map(p => { const d = p.cloneNode(true); d.querySelectorAll('nc-card,.nc-card').forEach(x => x.remove()); d.querySelectorAll('span').forEach(s => { const a = [...s.attributes].map(x => x.name + '=' + x.value).sort().join(' '); s.replaceWith('{' + a + '|' + s.textContent + '}') }); return d.textContent }).filter(x => x.trim())"

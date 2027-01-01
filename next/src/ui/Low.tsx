@@ -65,7 +65,7 @@ export function Low({ name, title = name, sub, over, high, stay, backName = 'Bac
         <div data-grab className={`mx-auto h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40 ${sub ? 'mt-[12px] mb-[5px]' : 'mt-[9px] mb-[2px]'}`} />
         {head ? head(shut) : <div className={`flex min-h-[48px] flex-none touch-none items-center ${done ? 'pr-[20px]' : 'pr-[8px]'} ${back && !inset ? 'pl-[8px]' : 'pl-[20px]'} leading-[normal] select-none tl:min-h-[60px] tl:py-[6px] txl:min-h-[60px] txl:py-[6px]`}>
           {back && <button type="button" className={`icb active:opacity-70 ${inset ? '' : 'mr-[12px]'}`} aria-label={backName} onClick={back}><Icon n="back" /></button>}
-          <div className="min-w-0 flex-1">{over && <p aria-hidden="true" className="text-[.8125rem] font-semibold text-primary">{over}</p>}<h2 className={bare ? 'sr-only' : 'font-serif text-[min(1.25rem,29px)] font-semibold [overflow-wrap:anywhere]'}>{title}</h2>{sub && <p className="mt-[1px] truncate text-[.84375rem] text-muted">{sub}</p>}</div>
+          <div className="min-w-0 flex-1">{over && <p aria-hidden="true" className="text-[.8125rem] font-semibold text-primary">{over}</p>}<h2 className={bare ? 'sr-only' : 'font-serif text-[min(1.25rem,29px)] font-semibold [overflow-wrap:anywhere] tl:leading-[1.2] txl:leading-[1.2]'}>{title}</h2>{sub && <p className="mt-[1px] truncate text-[.84375rem] text-muted">{sub}</p>}</div>
           {right}{done ? <button type="button" className="btn min-h-11 bg-primary text-on-primary" onClick={shut}>Done</button> : stay ? <span className="h-11" /> : closeable && <button type="button" className="icb active:opacity-70" aria-label="Close" onClick={shut}><Icon n="close" /></button>}
         </div>}
         {pin}

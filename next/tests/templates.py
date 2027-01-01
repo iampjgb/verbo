@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     m.locator('[data-open]').first.click(); h.get_by_role('listbox').get_by_role('option', name='Inductive', exact=True).click(); h.wait_for_timeout(300); assert lib()['prefs']['defBible'] == 'b:ind' and lib()['prefs']['hidden'] == ['b:soap']; m.get_by_role('button', name='Back', exact=True).click(); m.wait_for(state='detached')
     d = sheet(); assert not d.get_by_role('button', name=re.compile('^SOAP')).count() and 'Default' in d.get_by_role('button', name=re.compile('^Inductive')).first.inner_text(); d.get_by_role('button', name='Close').click(); d.wait_for(state='detached')
     # a new note begins with the chosen one, as in the live app
-    B(re.compile('^Back to Journal')).click(); B('New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned section[data-tpl="b:ind"]'); assert h.get_by_label('Title').input_value() == 'Inductive'; h.get_by_text('Saved', exact=True).wait_for()
+    B(re.compile('^Back to Journal')).click(); B('New', exact=True).click(); h.get_by_role('menuitem', name='Note', exact=True).click(); h.wait_for_selector('.ned section[data-tpl="b:ind"]'); assert h.get_by_label('Title', exact=True).input_value() == 'Inductive'; h.get_by_text('Saved', exact=True).wait_for()
     B(re.compile('^Back to Journal')).click(); h.get_by_role('heading', name='Journal').wait_for(); print('ok Manage templates')
 
     # ---------- nothing breaks for people who use a reader, light and dark
