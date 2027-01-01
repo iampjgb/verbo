@@ -2,6 +2,16 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-28-study-versions",
+   "date": "2027-01-02",
+   "title": "Choose a Bible version in Study",
+   "items": [
+    "Tap the Bible version beside the verse reference to choose another translation without changing the reader",
+    "Open Compare to read the same verse in the available Bible versions",
+    "Copy, share or memorize the verse in the translation you chose"
+   ]
+  },
+  {
    "v": "trial-27-journal",
    "date": "2027-01-01",
    "title": "The Journal, as in Verbo",
