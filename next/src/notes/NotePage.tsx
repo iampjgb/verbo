@@ -1,5 +1,5 @@
 import { SWITCHED } from '../switch/where'
-import { flushSync } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { Bar, useWide } from '../ink/Bar'
 import type { Stroke } from '../ink/Drawing'
@@ -506,7 +506,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       {linking && <Suspense fallback={null}><LinkSheet note={cur.current.id} work={(cur.current.work as { id?: string } | undefined)?.id} put={insertLink} onClose={() => { setLinking(false); ed.current?.view.focus() }} /></Suspense>}
       {lm && <LinkMenu name={lm.r.kind === 'ref' ? lm.r.text : lm.r.name} rows={rowsFor(lm.r, lm.held, E, acts(lm.r))} writing={lm.writing} close={shutMenu} near={() => page.current?.querySelector('.nctap')?.getBoundingClientRect() ?? null} />}
       {which && <Which name={which.name} now={which.mark.attrs.a['data-id'] ?? ''} near={passages()} choose={chosen} open={f => { setWhich(null); peek({ kind: f.kind, id: f.id }) }} onClose={() => setWhich(null)} />}
-      {words && <WordsSheet list={words} set={(at, h) => ed.current?.setRaw(at, h)} onClose={() => setWords(null)} />}
+      {words && createPortal(<WordsSheet list={words} set={(at, h) => ed.current?.setRaw(at, h)} onClose={() => setWords(null)} />, document.body)}
       <input ref={pick} type="file" multiple hidden aria-hidden="true" onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; void add(l) }} />
       {sheet === 'ask' && <Sheet title="Delete this note?" onClose={() => setSheet(null)}><div className="flex flex-col gap-3 text-[.9375rem]"><p>{SWITCHED ? 'It goes to Recently deleted, for 30 days.' : 'It goes to Recently deleted in the trial, for 30 days. The note in the real Verbo stays.'}</p><button type="button" className="btn bg-primary text-on-primary" onClick={async () => { gone.current = true; dirty.current = false; await chain.current; if (had.current) { const id = cur.current.id; await bin(id, Date.now()); toast('Note deleted', { label: 'Undo', go: () => void bin(id, undefined) }) } close() }}>Delete note</button></div></Sheet>}
       {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} wide={wide} emoji={() => { setSheet(null); setTimeout(() => showPanel('emo'), 30) }} voice={() => void record()} draw={() => { setSheet(null); if (wide) void openDraw(document.createElement('figure')); else startInk(null) }} pick={(a, cam, many) => { const i = pick.current!; i.accept = a; i.multiple = many; if (cam) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click() }} />}
@@ -515,9 +515,10 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
       {rec && <RecordSheet r={rec} end={k => void endRec(k)} />}
       {sheet === 'tplm' && <Sheet title={method.current ?? n.method ?? 'Template'} onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Change template', () => setSheet('tpl')], ['Remove headings, keep my writing', () => untpl(true)], ['Remove everything', () => untpl(false)]] as const).map(([t, f]) => <button key={t} type="button" className="flex min-h-13 items-center rounded-[14px] bg-chip px-4 font-semibold" onClick={f}>{t}</button>)}</div></Sheet>}
       {sheet === 'tpl' && <TemplateSheet note={{ ...n, method: method.current ?? n.method }} onClose={() => setSheet(null)} use={template} />}
-      {sheet === 'verse' && <Suspense fallback={null}><VerseSheet has={!!n.quote} set={g => void setVerse(g)} onClose={() => setSheet(null)} /></Suspense>}
+      {/* these three stand outside the page, so on Paper they keep the app's own ink, as in the live app */}
+      {sheet === 'verse' && createPortal(<Suspense fallback={null}><VerseSheet has={!!n.quote} set={g => void setVerse(g)} onClose={() => setSheet(null)} /></Suspense>, document.body)}
       {sheet === 'date' && <DateSheet note={n} onClose={() => setSheet(null)} set={setDate} />}
-      {sheet === 'fold' && <MoveSheet list={folders} notes={(rows ?? []).filter(r => !r.gone).map(r => r.n)} at={fold} onClose={() => setSheet(null)} pick={async to => { setSheet(null); if (to === fold) return; const where = to ? `“${folders.find(f => f.id === to)?.n}”` : 'no folder'; if (had.current) { try { await move([cur.current.id], to); toast('Moved to ' + where, { label: 'Undo', go: () => void move([cur.current.id], fold) }) } catch { toast('Not moved. Try again.') } } else { cur.current = { ...cur.current, fold: to ?? undefined }; draw(k => k + 1); toast(to ? `This note goes in ${where}` : 'This note is in no folder') } }} />}
+      {sheet === 'fold' && createPortal(<MoveSheet list={folders} notes={(rows ?? []).filter(r => !r.gone).map(r => r.n)} at={fold} onClose={() => setSheet(null)} pick={async to => { setSheet(null); if (to === fold) return; const where = to ? `“${folders.find(f => f.id === to)?.n}”` : 'no folder'; if (had.current) { try { await move([cur.current.id], to); toast('Moved to ' + where, { label: 'Undo', go: () => void move([cur.current.id], fold) }) } catch { toast('Not moved. Try again.') } } else { cur.current = { ...cur.current, fold: to ?? undefined }; draw(k => k + 1); toast(to ? `This note goes in ${where}` : 'This note is in no folder') } }} />, document.body)}
     </div>
   )
 }

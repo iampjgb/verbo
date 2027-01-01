@@ -54,7 +54,7 @@ export function Edit() {
       <div ref={box} className="flex touch-pan-y flex-col gap-[8px]" onPointerMove={move} onPointerUp={end} onPointerCancel={end}>{ed.parts.map((p, i) => {
         const T = typeOf(p.t), open = ed.sel === i, l = isList(p.t), n = p.n || 1, hint = p.t === 'h' || l
         return <div key={i} className={`rounded-[12px] border bg-surface data-drag:border-primary data-drag:shadow-2 ${open ? 'border-primary' : 'border-line'} ${p.sub ? 'ml-[24px]' : ''}`}>
-          <div className="flex min-h-[60px] items-center gap-[8px] py-[4px] pr-[8px]">
+          <div className="flex min-h-[68px] items-center gap-[8px] py-[4px] pr-[8px]">
             <span aria-hidden="true" onPointerDown={e => { e.preventDefault(); drag.current = { i, el: e.currentTarget }; box.current!.setPointerCapture(e.pointerId); box.current!.children[i].toggleAttribute('data-drag', true) }} className="flex w-[36px] cursor-grab touch-none items-center justify-center self-stretch text-muted"><svg width="20" height="20" viewBox="0 0 24 24">{[7, 12, 17].flatMap(y => [9, 15].map(x => <circle key={x + '-' + y} cx={x} cy={y} r="1.2" fill="currentColor" />))}</svg></span>
             <span aria-hidden="true" className="flex h-[32px] w-[32px] flex-none items-center justify-center rounded-[8px] bg-chip text-ink2"><Gl n={T[3]} size={18} /></span>
             <button type="button" aria-expanded={open} onClick={() => put({ sel: open ? -1 : i })} className="flex min-h-[44px] min-w-0 flex-1 flex-col justify-center text-left"><span className="block text-[.9375rem] font-semibold">{p.t === 'hr' ? 'Divider' : p.title || T[1]}</span><span className={D}>{T[1] + (p.hint ? ` · “${p.hint}”` : '') + (l ? ` · ${n} ${n === 1 ? 'item' : 'items'}` : '')}</span></button>
