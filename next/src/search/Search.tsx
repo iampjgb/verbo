@@ -94,7 +94,7 @@ export default function Search({ go }: { go: Go }) {
           <div data-sr className="flex min-h-[50px] min-w-0 flex-1 items-center gap-[6px] rounded-full border border-control bg-chip pr-1 pl-3.5 has-[input:focus-visible]:shadow-[0_0_0_2px_var(--primary)]">
             <span className="text-muted"><Icon n="search" size={20} /></span>
             <input ref={box} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label="Search" placeholder="Search verses, words, topics" value={q} onChange={e => type(e.target.value)} onKeyDown={down}
-              onBlur={() => { clearTimeout(wait.current); wait.current = window.setTimeout(() => { if (Date.now() - held.current > 700 && !document.activeElement?.closest('#sr-sug')) setSug(false) }, 250) }}
+              onBlur={() => { clearTimeout(wait.current); wait.current = window.setTimeout(() => { if (Date.now() - held.current > 700 && document.activeElement !== box.current && !document.activeElement?.closest('#sr-sug')) setSug(false) }, 250) }}
               className="min-h-11 min-w-0 flex-1 bg-transparent px-[2px] text-[max(16px,1rem)] outline-none placeholder:[color:revert] [&::-webkit-search-cancel-button]:hidden" />
             {q && <button type="button" className="icb" aria-label="Clear search" onPointerDown={e => e.preventDefault()} onClick={() => { mem.top = 0; setQ(''); reset(); box.current?.focus() }}><Icon n="close" /></button>}
           </div>
