@@ -21,7 +21,7 @@ export const Rich = memo(function Rich({ html, b, c, open }: { html: string; b: 
   const box = useRef<HTMLDivElement>(null), to = useRef(new Map<string, At>())
   useLayoutEffect(() => {
     const root = dress(safe(html), { b, c, at: b < 0 ? -1e9 : 0, sure: b >= 0 }, 'below-'); to.current = new Map()
-    const f = E && V && finder(E, V, b, c); if (f || W) putNames(root, t => [...(f ? f(t) : []), ...(W ? wordsIn(W, t) : [])].sort((x, y) => x.i - y.i), to.current)
+    const f = E && V && finder(E, V, b, c); if (f || W) putNames(root, t => [...(f ? f(t, false) : []), ...(W ? wordsIn(W, t) : [])].sort((x, y) => x.i - y.i), to.current)
     box.current!.replaceChildren(...root.childNodes)
   }, [html, b, c, E, V, W, vm])
   const tap = (e: React.MouseEvent | React.KeyboardEvent) => {

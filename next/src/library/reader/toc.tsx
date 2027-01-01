@@ -8,7 +8,7 @@ import { Low } from '../../ui/Low'
 import { toast } from '../../ui/toast'
 import type { Work } from '../Book'
 import { Chips, Magnifier } from '../parts'
-import { called, lens, order, pageAt, words } from './measure'
+import { lens, order, pageAt, words } from './measure'
 import { COLORS } from './select'
 
 // The Contents of a book (ovUrToc in the live app): where you are in it, its parts with their pages, your marks in it, and a search of its words

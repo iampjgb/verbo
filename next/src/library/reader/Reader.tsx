@@ -69,7 +69,7 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
     if (g.letter !== undefined) placeLetter(s, t, g.letter, lens(work).len[now.current.at.sec])
     else if (g.words) {
       const m = t.querySelector('mark.uhl'); let r: DOMRect | undefined = m?.getBoundingClientRect()
-      if (!m) { const q = rangeOf(t, g.words, g.nth ?? 0) ?? rangeOf(t, g.words, 0); if (q) { const e = document.createElement('mark'); e.className = 'uhl'; r = q.getBoundingClientRect(); try { q.surroundContents(e) } catch { const H = (window as { Highlight?: new (r: Range) => never }).Highlight; if (H) CSS.highlights?.set('found', new H(q)) } } }
+      if (!m) { const q = rangeOf(t, g.words, g.nth ?? 0) ?? rangeOf(t, g.words, 0); if (q) { const e = document.createElement('mark'); e.className = 'uhl'; r = q.getBoundingClientRect(); try { q.surroundContents(e) } catch { const H = (window as unknown as { Highlight?: new (r: Range) => never }).Highlight; if (H) CSS.highlights?.set('found', new H(q)) } } }
       if (r) toTop(r, 24); else s.scrollTop = 0
     } else if (g.id) { const e = t.querySelector(`[id="s${now.current.at.sec}-${CSS.escape(g.id)}"]`); if (e) toTop(e.getBoundingClientRect(), 24); else s.scrollTop = 0 }
     else if (g.k !== undefined) { const e = t.children[g.k]; if (e) { const r = e.getBoundingClientRect(); s.scrollTop = Math.max(0, s.scrollTop + r.top - s.getBoundingClientRect().top - 18 + (g.f ?? 0) * r.height) } }
@@ -166,7 +166,7 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
     select(p); const n = picked(box); if (sel && n && sel.s >= n.s - 1 && sel.e <= n.e + 1) unpick()
   }
   const act = (e: React.MouseEvent | React.KeyboardEvent) => {
-    const el = e.target as HTMLElement, t = el.closest<HTMLElement>('[data-to],[data-r],a.ufn,a[data-sec],a.uext,button[data-full],.nsign,mark.uhx,img,.utbl')
+    const el = e.target as HTMLElement, t: HTMLElement | null = el.closest<HTMLElement>('[data-to],[data-r],a.ufn,a[data-sec],a.uext,button[data-full],.nsign,mark.uhx,img,.utbl')
     if (!t) { if ('clientX' in e) {
       if (String(getSelection() ?? '') && !now.current.sel || Date.now() - moved.current < 400) return
       const r = sc.current!.getBoundingClientRect(), f = (e.clientX - r.left) / r.width
@@ -178,11 +178,11 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
     if (t.matches('.nsign')) setSheet({ ids: (t.dataset.notes ?? '').split('|') })
     else if (t.dataset.to) peek(to.current.get(t.dataset.to)!)
     else if (t.dataset.r) openCode(t.dataset.r)
-    else if (t.dataset.h !== undefined && t.matches('a')) peek({ kind: 'fn', id: t.textContent ?? '', h: t.dataset.h, b: S.b, c: S.c })
+    else if (t.tagName === 'A' && t.dataset.h !== undefined) peek({ kind: 'fn', id: t.textContent ?? '', h: t.dataset.h, b: S.b, c: S.c })
     else if (t.dataset.sec !== undefined) go({ sec: +t.dataset.sec, id: t.dataset.id })
-    else if (t.matches('mark')) { const m = [...text.current!.querySelectorAll<HTMLElement>(`mark.uhx[data-h="${CSS.escape(t.dataset.h!)}"]`)]; select(m[0], m[m.length - 1], false); setHl(t.dataset.h!) }
+    else if (t.tagName === 'MARK') { const m = [...text.current!.querySelectorAll<HTMLElement>(`mark.uhx[data-h="${CSS.escape(t.dataset.h!)}"]`)]; select(m[0], m[m.length - 1], false); setHl(t.dataset.h!) }
     else if (t.dataset.full) setFull({ table: t.closest('.utbl')?.querySelector('table')?.outerHTML ?? '' })
-    else if (t instanceof HTMLImageElement) setFull({ img: t.src })
+    else if (t.tagName === 'IMG') setFull({ img: (t as HTMLImageElement).src })
   }
   const go = (x: { sec: number; id?: string; words?: string; nth?: number }) => { if (work.secs[x.sec]?.html) open(x.sec, { id: x.id, words: x.words, nth: x.nth }, from()) }
   const M = marksOf(work.id, hls.list, bms.list, notes), curHl = sel && hl ? hls.list.find(h => h.id === hl && h.sec === sec) : undefined

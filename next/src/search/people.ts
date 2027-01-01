@@ -63,7 +63,7 @@ export function span(b?: number, d?: number): string {
 }
 const short = (t: string) => { const c = t.replace(/\s*\([^)]*\)?/g, '').replace(/\s+/g, ' ').trim().split(/(?<=[.;])\s/)[0] || ''; return c.length > 90 ? c.slice(0, 88).replace(/\s+\S*$/, '') + '…' : c }
 // who or what this is, in one line; when nothing is known beyond the verse, the verse itself
-export function whoOf(f: Ent, text: (b: number, c: number, v: number) => string): string {
+export function whoOf(f: Pick<Ent, 'who' | 'desc' | 'verses'>, text: (b: number, c: number, v: number) => string): string {
   if (f.who) return f.who
   const d = short(f.desc); if (/[a-z]{4}/.test(d.replace(/^(?:\d )?[A-Z][a-z]+\.? ?/, ''))) return d
   const r = String(f.verses[0] ?? '').split('.').map(Number), t = r.length < 3 ? '' : text(r[0], r[1], r[2])
