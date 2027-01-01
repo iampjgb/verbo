@@ -41,7 +41,7 @@ READ = """root => { const out = [], r1 = v => Math.round(v * 2) / 2, P = documen
    if (some && some < 4) { if (bs[0] && !bs[2]) out.push(['line', '', r1(r.left), r1(r.top), r1(r.width), bs[0], rgb(s.borderTopColor)]); if (bs[2] && !bs[0]) out.push(['line', '', r1(r.left), r1(r.bottom - bs[2]), r1(r.width), bs[2], rgb(s.borderBottomColor)]) }
    if (flat && (!some || some < 4) && s.boxShadow === 'none' && !/^(INPUT|SELECT)$/.test(e.tagName)) continue;
    if (on && r.height <= 3 && r.width > 12) { out.push(['line', '', r1(r.left), r1(r.top), r1(r.width), r1(r.height), on]); continue }
-   if (/^(INPUT|SELECT)$/.test(e.tagName) && flat && !some) { out.push(['input', e.placeholder || '', r1(r.left), r1(r.top), r1(r.width), r1(r.height), parseFloat(s.fontSize).toFixed(1)]); continue }
+   if (/^(INPUT|SELECT)$/.test(e.tagName) && flat && !some) { out.push(['input', e.placeholder || '', r1(r.left), r1(r.top), r1(r.width), r1(r.height), e.type === 'range' ? '' : parseFloat(s.fontSize).toFixed(1)]); continue }
   }
   out.push([svg ? 'icon' : img ? 'pic' : e.tagName === 'INPUT' ? 'input' : 'box', e.tagName === 'INPUT' ? e.placeholder : '', r1(r.left), r1(r.top), r1(r.width), r1(r.height), svg ? rgb(s.color) : `${clear(s.backgroundColor) ? '-' : rgb(s.backgroundColor)} b${one ? '0000' : bs.join('')} ${!one && bs.some(x => x) ? rgb(s['border' + ['Top', 'Right', 'Bottom', 'Left'][bs.findIndex(x => x)] + 'Color']) : ''} r${Math.min(parseFloat(s.borderTopLeftRadius) || 0, r1(Math.min(r.width, r.height) / 2))}${s.boxShadow !== 'none' ? ' sh' : ''}${e.tagName === 'INPUT' ? ' ' + parseFloat(s.fontSize).toFixed(1) : ''}`]) }
  return out }"""
@@ -67,6 +67,14 @@ def compare(a, b, big=False): # big: with large text the same letters may round 
 OVER = """async ([a, b]) => { const im = async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return [g.getImageData(0, 0, c.width, c.height).data, c.width, c.height] };
  const [p, w, h] = await im(a), [q] = await im(b), n = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, d = Math.abs((p[i] - q[i]) * .3 + (p[i + 1] - q[i + 1]) * .59 + (p[i + 2] - q[i + 2]) * .11); if (d > 28) { const k = (x / 20 | 0) + ',' + (y / 20 | 0); n[k] = (n[k] ?? 0) + 1 } }
  return Object.entries(n).filter(e => e[1] > 14).map(([k, v]) => [...k.split(',').map(z => z * 20), v]) }"""
+def over(L, M):
+    shot = [] # Hebrew letters are hidden first: this computer draws them in another typeface when a page says they are Hebrew
+    for g in (L, M): g.bring_to_front(); g.mouse.move(0, 0); g.evaluate("() => { const w = document.createTreeWalker(document.body, 4); for (let n; (n = w.nextNode());) if (/[\\u0590-\\u05ff]/.test(n.nodeValue)) n.parentElement.style.setProperty('-webkit-text-fill-color', 'transparent') }"); g.wait_for_timeout(150); shot.append(base64.b64encode(g.screenshot(animations='disabled', caret='hide')).decode())
+    o = M.evaluate(OVER, shot)
+    if o and os.environ.get('CUT'): # the first places that differ, as small pictures in the log
+        for x, y, _ in o[:3]:
+            for w, g in (('live', L), ('trial', M)): print(f'CUT {x}-{y}-{w} ' + base64.b64encode(g.screenshot(animations='disabled', caret='hide', clip=dict(x=max(0, x - 40), y=max(0, y - 30), width=120, height=80))).decode())
+    return o
 def line(o):
     _, m, n = o
     if not n: return f'  only live   {m}'
@@ -89,9 +97,7 @@ with sync_playwright() as pw:
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
             if TS == 1:
-                shot = [] # Hebrew letters are hidden first: this computer draws them in another typeface when a page says they are Hebrew
-                for g in (L, M): g.bring_to_front(); g.evaluate("() => { const w = document.createTreeWalker(document.body, 4); for (let n; (n = w.nextNode());) if (/[\u0590-\u05ff]/.test(n.nodeValue)) n.parentElement.style.setProperty('-webkit-text-fill-color', 'transparent') }"); g.wait_for_timeout(150); shot.append(base64.b64encode(g.screenshot(animations='disabled', caret='hide')).decode())
-                o = M.evaluate(OVER, shot)
+                o = over(L, M)
                 if o: print(f'OVER {th} {n}: {len(o)} squares differ', o[:12], flush=True); bad.setdefault(f'{th} {n}', f'{len(o)} squares')
             if os.environ.get('PICS'):
                 for w, g in (('live', L), ('trial', M)): g.bring_to_front(); print(f'PIC {th}-{n}-{w} ' + base64.b64encode(g.screenshot(type='jpeg', quality=60, animations='disabled')).decode())

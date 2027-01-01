@@ -56,11 +56,13 @@ with sync_playwright() as pw:
         for page in PAGES:
             n = page[0]
             if ONLY and n not in ONLY: continue
-            LV, MV = ('.vb > .sheet:last-of-type', 'dialog[open]') if n in SHEETS else ('.vb > .page:last-of-type', '#menu [data-page]') if n in ('mng', 'mytpl', 'part') else ('.vb > .page:last-of-type .sheet', '#menu [data-low]') if n == 'addpart' else ('.vb > .page:last-of-type', '.ned-page')
+            LV, MV = ('.vb > .sheet:last-of-type', 'dialog[open]') if n == 'verses' else ('.vb > .page:last-of-type .sheet', 'dialog[open]') if n in SHEETS else ('.vb > .page:last-of-type', '#menu [data-page]') if n in ('mng', 'mytpl', 'part') else ('.vb > .page:last-of-type .sheet', '#menu [data-low]') if n == 'addpart' else ('.vb > .page:last-of-type', '.ned-page')
             try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, LV) + (L.evaluate(READ, '.rnav') if W_ >= 1000 else []); M.bring_to_front(); y = M.evaluate(READ, MV) + (M.evaluate(READ, 'nav[aria-label=Main]') if W_ >= 1000 else [])
             except Exception as e: print('FAIL', th, n, str(e)[:400].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; continue
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
+            o = over(L, M) if TS == 1 else []
+            if o: print(f'OVER {th} {n}: {len(o)} squares differ', o[:14], flush=True); bad.setdefault(f'{th} {n}', f'{len(o)} squares')
             if os.environ.get('PICS'):
                 for w, g in (('live', L), ('trial', M)): g.bring_to_front(); print(f'PIC {th}-{n}-{w} ' + base64.b64encode(g.screenshot(type='jpeg', quality=60, animations='disabled')).decode())
         c.close()
