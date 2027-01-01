@@ -1,0 +1,3 @@
+webkit|ONLY=functions python3 -u next/tests/reader_split.py
+webkit|ONLY=functions python3 -u next/tests/reader_split.py
+webkit|ONLY=functions python3 -u next/tests/reader_split.py
