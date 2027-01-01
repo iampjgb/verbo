@@ -84,11 +84,13 @@ def run(b):
     y = top(); pick(0); B('Listen', exact=True).click(); M.wait_for_function('window.__said.length >= 3', timeout=8000); s = M.evaluate('window.__said'); assert len(s[0]) > 100 and s[0] != s[1] and top() > y; B('Back', exact=True).first.click(); M.wait_for_timeout(500); assert M.evaluate('window.__hush') >= 1; print('ok read aloud')
 
     # --- a table or a picture with the whole screen, a footnote, a verse; and every part can be read by a screen reader
+    bad = []
     for th in ('eink', 'dark'):
         M.evaluate("t => localStorage.setItem('vnext-prefs', JSON.stringify({ theme: t }))", th); start(NEXT + '#library/cm/cal/44/9'); M.evaluate(AX)
-        def ax(n): M.wait_for_timeout(400); r = M.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 2).map(n => n.html.slice(0, 200) + ' ' + (n.any[0]?.message ?? ''))]))"); r = [v for v in r if v[0] != 'heading-order']; assert not r, (th, n, r)
+        def ax(n): M.wait_for_timeout(400); r = M.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.slice(0, 2).map(n => n.html.slice(0, 200) + ' ' + (n.any[0]?.message ?? ''))]))"); r = [v for v in r if v[0] != 'heading-order']; r and bad.append((th, n, r))
         ax('page'); M.evaluate("document.querySelector('.uhtml a.ufn').click()"); M.locator('dialog[open][aria-label="Note"]').wait_for(); ax('footnote'); shut(); pick(0); ax('picked'); B('Close selection tools').click(); M.wait_for_timeout(300); quiet().click(); ax('slider'); quiet().click(); B(re.compile('^Contents')).click(); ax('contents'); D(re.compile('^My marks')).click(); ax('marks'); shut(); B('Text and display').click(); D(re.compile('^Reading progress')).click(); ax('progress'); K.press('Escape'); M.wait_for_timeout(300)
         if M.locator('dialog[open]').count(): shut()
+    assert not bad, bad
     print('ok screen reader')
     assert old == M.evaluate("JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith('vnext-')).sort().map(k => [k, localStorage.getItem(k)]))") or print('   the live app itself saved something in this test'); c.close()
 
