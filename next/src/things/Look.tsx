@@ -30,7 +30,7 @@ export function Look({ i, go }: { i: number; go: Go }) {
     <Page id="look" title="Picture" back={up} gap="gap-[14px]">
       {bad ? <Fail what="The pictures" go={retryEnts} /> : !all ? <Wait files={FILES} what="The list of pictures" /> : !x ? <Note>Verbo has no picture with this address.</Note> : <>
         <Stage list={list} k={k} step={step} />
-        <div className="flex items-center justify-between"><button type="button" className={`${IB} disabled:opacity-35`} aria-label="Previous picture" disabled={k <= 0} onClick={() => step(-1)}><Ic n="back" size={24} zoom /></button><span role="status" className="text-[.84375rem] text-muted">{(k + 1).toLocaleString('en-US')} of {list.length.toLocaleString('en-US')}</span><button type="button" className={`${IB} disabled:opacity-35`} aria-label="Next picture" disabled={k >= list.length - 1} onClick={() => step(1)}><Ic n="next" size={24} zoom /></button></div>
+        <div className="flex items-center justify-between"><button type="button" className={IB} aria-label="Previous picture" disabled={k <= 0} onClick={() => step(-1)}><Ic n="back" size={24} zoom /></button><span role="status" className="text-[.84375rem] text-muted">{(k + 1).toLocaleString('en-US')} of {list.length.toLocaleString('en-US')}</span><button type="button" className={IB} aria-label="Next picture" disabled={k >= list.length - 1} onClick={() => step(1)}><Ic n="next" size={24} zoom /></button></div>
         <h2 className="font-serif text-[calc(21px*var(--tb))] leading-[1.3] font-semibold">{x.t}</h2>
         {said(x) && <p className="text-[.9375rem] leading-[1.55] text-ink2">{said(x)}</p>}
         <div className="flex flex-wrap gap-[8px]">

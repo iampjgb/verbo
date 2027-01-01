@@ -8,7 +8,7 @@ export const G: Record<string, string> = {
   map: 'M9 4 3 6.500v13.500L9 17.500l6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20', ot: 'M6 4h11a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H8a2 2 0 0 1-2-2zM6 18a2 2 0 0 1 2-2h11M10 8h5M10 11h5', gospels: 'M12 3v18M7 8h10', acts: 'M3 17l2 3h14l2-3zM12 3v14M12 4l6 9h-6M12 6l-5 7h5',
   full: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', aim: 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM12 2v3M12 19v3M2 12h3M19 12h3', out: 'M7 17 17 7M9 7h8v8',
 }
-export const Sign = ({ n, size = 22 }: { n: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none"><path d={G[n]} /></svg>
+export const Sign = ({ n, size = 22, w = 1.8 }: { n: string; size?: number; w?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none"><path d={G[n]} /></svg>
 
 export function ThenNow({ now, on, className = '' }: { now: boolean; on: (x: boolean) => void; className?: string }) {
   return <div role="group" aria-label="Map view" data-over="" className={`absolute z-2 flex rounded-full bg-surface p-[3px] shadow-1 ${className}`}>{([[false, 'Then'], [true, 'Now']] as const).map(([v, t]) => <button key={t} type="button" aria-pressed={now === v} onClick={() => on(v)} className={`relative min-h-[34px] rounded-full px-[15px] text-[.8125rem] font-semibold after:absolute after:-inset-y-[5px] after:inset-x-0 ${now === v ? 'bg-primary text-on-primary' : 'text-ink'}`}>{t}</button>)}</div>
@@ -42,4 +42,4 @@ export function Small({ op, h, max = 9999, now = false, name, children }: { max?
   if (bad) return <Fail what="The map" go={again} />
   return <div ref={box} className="relative overflow-hidden rounded-[16px] shadow-1" style={{ height: h }}><div ref={art} role="img" aria-label={name} className="pic absolute inset-0 [&_svg]:pointer-events-none [&_svg]:h-full [&_svg]:w-full" />{!svg && <p role="status" className="absolute inset-0 flex items-center justify-center text-[.875rem] text-muted">Drawing the map…</p>}{children}</div>
 }
-export const FullButton = ({ go }: { go: () => void }) => <button type="button" aria-label="Open the full map" onClick={go} className="absolute top-[10px] right-[10px] z-2 flex h-[44px] w-[44px] items-center justify-center rounded-[12px] bg-surface shadow-1"><Sign n="full" size={20} /></button>
+export const FullButton = ({ go }: { go: () => void }) => <button type="button" aria-label="Open the full map" onClick={go} className="absolute top-[10px] right-[10px] z-2 flex h-[44px] w-[44px] items-center justify-center rounded-[12px] bg-surface shadow-1"><Sign n="full" size={20} w={2} /></button>

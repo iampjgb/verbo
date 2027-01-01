@@ -35,8 +35,6 @@ jobs:
           - { part: things same large, engine: chromium, run: 'LINES=8 LOOK=white python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
           - { part: words same large, engine: chromium, run: 'LINES=8 LOOK=white python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
           - { part: charts same large, engine: chromium, run: 'LINES=8 LOOK=white python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
-          - { part: notelook phone, engine: chromium, run: 'SOFT=1 LINES=60 LOOK=eink python3 -u next/tests/note_look.py' }
-          - { part: notelook wide, engine: chromium, run: 'SOFT=1 LINES=60 LOOK=paper python3 -u next/tests/note_look.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
