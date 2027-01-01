@@ -1,107 +1,115 @@
-import { useKept } from '../library/parts'
-import { HERE, REAL, SWITCHED } from '../switch/where'
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { Go } from '../App'
-import { BOOKS, bookName, quote, textFile, verses, type Text } from '../lib/bible'
-import { useData, want } from '../lib/data'
-import { back, push, usePath, wish } from '../lib/nav'
-import { get, useStore } from '../lib/store'
+import { bookName, quote, textFile, type Text } from '../lib/bible'
+import { useData } from '../lib/data'
+import { back, peek, push, usePath, wish } from '../lib/nav'
+import { get, small, useStore } from '../lib/store'
 import { verseOfDay } from '../lib/today'
+import { Chips, useKept } from '../library/parts'
+import { useAll, useGone } from '../margin/pins'
+import { Pill } from '../menu/frame'
+import { New } from '../home/New'
+import { HERE, REAL, SWITCHED } from '../switch/where'
 import { Icon } from '../ui/Icon'
-import { MenuButton } from '../menu/Button'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
+import { visiting } from './book/state'
 import { bring, fresh, isDev, load, says, useLib, useNotes, when, type Brought, type Note, type Row } from './db'
-import { MarginRow } from '../margin/Pin'
-import { useAll, useGone, where } from '../margin/pins'
-import type { Group } from '../margin/sum'
-import { TabsSq } from '../tabs/Square'
+import { G } from './journal/bits'
+import { Bar } from './journal/Filter'
+import { Name, SEG, SEGB, Top } from './journal/frame'
+import { List } from './journal/List'
+import { One } from './journal/Menu'
+import { arrange, count, keepView, NONE, TABS, tabWas, viewWas, type Entry, type Filter, type Tab, type View } from './journal/view'
+import { dayOf } from './parts'
+import { hidden, pins, all as allTpls, type T } from './tpl'
+import type { Src } from './journal/NewDev'
 
+// The Journal: devotions, notes and the Margin Bible's chapters in one list, by groups and filters, as lines or cards; its calendar; notebooks and folders; Recently deleted
+// A note opens over it, or beside it on a wide screen
 const NotePage = lazy(() => import('./NotePage')), Margins = lazy(() => import('../margin/Mini').then(m => ({ default: m.Margins })))
-const parts = () => import('./Folders')
-type More = Awaited<ReturnType<typeof parts>>
-type Seg = 'all' | 'dev' | 'note' | 'mg'
-const SEG: [Seg, string][] = [['all', 'All'], ['dev', 'Devotions'], ['note', 'Notes'], ['mg', 'Margins']]
-// a note, or a chapter of the Margin Bible (in All and Margins), with its time
-type Entry = { t: number; r?: Row; g?: Group }
-const day = (t: number) => { const d = new Date(t), n = new Date(), k = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 864e5); return !t ? 'No date' : k === 0 ? 'Today' : k === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) }
+const Folders = lazy(() => import('./Folders').then(m => ({ default: m.Folders }))), Deleted = lazy(() => import('./Folders').then(m => ({ default: m.Deleted })))
+const Calendar = lazy(() => import('./journal/Calendar').then(m => ({ default: m.Calendar }))), FilterSheet = lazy(() => import('./journal/Filter').then(m => ({ default: m.FilterSheet }))), NewDevotion = lazy(() => import('./journal/NewDev').then(m => ({ default: m.NewDevotion })))
 // what Search looks through, words added to handwriting too
-const texts = new WeakMap<Note, string>(), textOf = (n: Note) => { let t = texts.get(n); if (t === undefined) texts.set(n, t = `${n.title} ${n.ref ?? ''} ${n.body} ${(n.tags ?? []).join(' ')} ${says(n.html)}`.toLowerCase()); return t }
+const texts = new WeakMap<Note, string>(), textOf = (n: Note) => { let t = texts.get(n); if (t === undefined) texts.set(n, t = `${n.title} ${n.ref ?? ''} ${n.body} ${n.method ?? ''} ${(n.tags ?? []).join(' ')} ${says(n.html)}`.toLowerCase()); return t }
+const isToday = (t: number) => dayOf(t) === dayOf(Date.now())
 
 export function Journal({ open, id, made, close }: { open: (id: string, n?: Note) => void; id: string | null; made: Note | null; close: () => void; go: Go }) {
-  const { rows, failed } = useNotes(), { tpls, prefs } = useLib(), [seg, setSeg] = useKept<Seg>('journal:seg', 'all'), [q, setQ] = useState(''), dq = useDeferredValue(q), [more, setMore] = useState(60), [copy, setCopy] = useState(false), [pick, setPick] = useState(false)
-  const [P, setP] = useState<More | null>(null); useEffect(() => { let on = true; parts().then(m => { if (on) setP(m) }, () => {}); return () => { on = false } }, [])
+  const { rows, failed } = useNotes(), { tpls, prefs, folders } = useLib(), [tab, setTab] = useState(tabWas), [V, setV] = useState(viewWas), [F, setF] = useKept<Filter>('journal:filter', NONE)
+  const [find, setFind] = useState(false), [q, setQ] = useState(''), dq = useDeferredValue(find ? q : ''), [tpl, setTpl] = useState('all'), [lim, setLim] = useState(50), [sheet, setSheet] = useState<null | 'copy' | 'filter' | { day: number | null }>(null), [host, setHost] = useState<HTMLElement | null>(null)
   const path = usePath(), [spot, setSpot] = useState('journal'), at = path.startsWith('journal') ? path : spot; useEffect(() => { if (path.startsWith('journal')) setSpot(path) }, [path]) // the list stays where it was while a note is open
   const [, view = '', fold = ''] = at.split('/')
   const all = useMemo(() => (rows ?? []).filter(r => !r.gone).sort((a, b) => when(b.n) - when(a.n)), [rows]), gone = useMemo(() => (rows ?? []).filter(r => r.gone).sort((a, b) => b.gone! - a.gone!), [rows])
+  useEffect(() => { if (!id) visiting(false) }, [id]) // the notebook that was opened from the shelf is closed
   // the Margin Bible is read once the notes are in, and a moment later when a note is open, so words typed just before a reload are saved first
   const [late, setLate] = useState(false); useEffect(() => { if (!rows || late) return; const t = setTimeout(() => setLate(true), id ? 1500 : 0); return () => clearTimeout(t) }, [rows, id, late])
-  // what was written in the Margin Bible, a card for each chapter in a version, as the live app's mbGroups
   const lost = useGone(late).length // margins taken out of chapters wait in Recently deleted too
-  const { ver: rv } = useStore('prefs'), M = useAll((seg === 'all' || seg === 'mg') && late), [mf, setMf] = useState({ v: '', b: '', c: '' })
-  const mg = useMemo(() => M ? M.sum.groups(M.sum.items(M.L, b => bookName(b, rv))) : [], [M, rv])
+  const { ver } = useStore('prefs'), M = useAll((tab === 'all' || tab === 'mg') && late), [mf, setMf] = useState({ v: '', b: '', c: '' })
+  const mg = useMemo(() => M ? M.sum.groups(M.sum.items(M.L, b => bookName(b, ver))) : [], [M, ver])
+  const ways = useMemo(() => [...new Set(all.filter(r => isDev(r.n)).map(r => r.n.method || 'Blank'))], [all]), way = find && tab === 'dv' && ways.includes(tpl) ? tpl : 'all'
   const list = useMemo(() => {
     const w = dq.toLowerCase().split(/\s+/).filter(Boolean), has = (t: string) => w.every(x => t.includes(x))
-    const L: Entry[] = seg === 'mg' ? [] : all.filter(r => (seg === 'all' || isDev(r.n) === (seg === 'dev')) && (!w.length || has(textOf(r.n)))).map(r => ({ t: when(r.n), r }))
-    if (seg === 'all' && mg.length) { for (const g of mg) if (!w.length || has(`${g.title} ${g.body}`.toLowerCase())) L.push({ t: g.date || 0, g }); L.sort((a, b) => b.t - a.t) }
+    const L: Entry[] = tab === 'mg' ? [] : all.filter(r => (tab === 'all' || isDev(r.n) === (tab === 'dv')) && (way === 'all' || (r.n.method || 'Blank') === way) && (!w.length || has(textOf(r.n)))).map(r => ({ t: when(r.n), r }))
+    if (tab === 'all' && mg.length) { for (const g of mg) if (!w.length || has(`${g.title} ${g.body}`.toLowerCase())) L.push({ t: g.date || 0, g }); L.sort((a, b) => b.t - a.t) }
     return L
-  }, [all, seg, dq, mg])
-  const groups = useMemo(() => { const g: [string, Entry[]][] = []; for (const r of list.slice(0, more)) { const d = day(r.t); if (g.length && g[g.length - 1][0] === d) g[g.length - 1][1].push(r); else g.push([d, [r]]) } return g }, [list, more])
-  const note = id ? made?.id === id ? made : all.find(r => r.id === id)?.n ?? null : null, here = view === 'folders' && fold ? { fold } : {}, dev = seg === 'dev' && !view
-  // a new devotion: the verse of the day and the first favorite template, straight to writing
-  const V = verseOfDay(), ver = rv, text = useData<Text>(textFile(ver, V.b))?.[V.c]?.[V.v - 1], now = all.find(r => isDev(r.n) && day(when(r.n)) === 'Today'), T = P?.first(tpls, prefs)
-  const devotion = async (t = T) => {
-    const M = P ?? await parts().catch(() => null), tp = t ?? M?.first(tpls, prefs); if (!M || !tp) return toast('This needs internet once. Try again when you’re online.')
-    await want(textFile(ver, V.b)); const n = fresh({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'dev', ref: V.ref, book: BOOKS[V.b][0], quote: verses(ver, V.b, V.c)?.[V.v - 1] ?? '', method: tp.name, createdAt: Date.now(), ...here })
-    n.html = M.withTpl('', tp, n, tpls).html; setPick(false); open(n.id, n)
+  }, [all, tab, dq, mg, way])
+  const lines = useMemo(() => arrange(list, F, V, folders), [list, F, V, folders]), found = useMemo(() => new Set(lines.map(l => l.x)).size, [lines])
+  const note = id ? made?.id === id ? made : all.find(r => r.id === id)?.n ?? null : null
+  // today: a devotion written on this day, and the one with the verse of the day
+  const D = verseOfDay(), text = useData<Text>(textFile(ver, D.b))?.[D.c]?.[D.v - 1], today = all.filter(r => isDev(r.n) && isToday(when(r.n))), first = today.find(r => !r.n.completedAt) ?? today[0], done = first?.n.completedAt ? first : null, now = today.find(r => r.n.ref === D.ref && !r.n.completedAt) ?? today.find(r => r.n.ref === D.ref)
+  const favs = useMemo(() => { const l = allTpls(tpls); return pins(prefs).filter(i => !hidden(prefs).includes(i)).map(i => l.find(t => t.id === i && (!t.mine || t.show !== 'books'))).filter(t => !!t) }, [tpls, prefs]), fav = favs[0]
+  const write = async (t: T, src: Src, date: number | null = null) => {
+    try { const n = await (await import('./journal/write')).devotion(t, src, { date: date !== null && !isToday(date) ? dayOf(date) + 432e5 : undefined }, tpls); setSheet(null); open(n.id, n) } catch { toast('This needs internet once. Try again when you’re online.') }
   }
-  useEffect(() => { const w = wish.devotion; if (rows && w) { wish.devotion = false; if (w === 'pick') setPick(true); else if (now && w !== 'new') open(now.id); else void devotion() } }, [rows])
+  const start = (day: number | null = null) => void write(fav ?? allTpls([]).find(t => t.id === 'b:blank')!, 'today', day)
+  useEffect(() => { const w = wish.devotion; if (rows && w) { wish.devotion = false; if (w === 'pick') setSheet({ day: null }); else if (now && w !== 'new') open(now.id); else start() } }, [rows, path]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (t: Tab) => { small('jntab', t); setTab(t); setLim(50); setTpl('all') }, look = (v: View) => { keepView(v); setV(v); setLim(50) }, sift = (f: Filter) => { setF(f); setLim(50) }
+  const head = !find && tab !== 'nt' && tab !== 'mg' && !!rows, bar = tab !== 'mg' && list.length > 0, home = !view
   return (
-    <div className="absolute inset-0 lg:flex">
-      <div className={`absolute inset-0 overflow-y-auto lg:relative lg:inset-auto lg:block lg:w-105 lg:flex-none ${id ? 'hidden' : ''}`} key={at}>
-        <div className="mx-auto flex flex-col gap-3 px-5 wm:max-w-[760px] pt-[calc(6px+env(safe-area-inset-top))] pb-28">
-          {!view && <div className="-mx-2.5 -mb-3 flex justify-between"><MenuButton /><TabsSq /></div>}
-          {view ? P ? view === 'deleted' ? <P.Deleted rows={gone} close={() => back('journal')} /> : <P.Folders rows={all} at={fold || null} id={id} open={open} close={() => back(fold ? 'journal/folders' : 'journal')} /> : <p role="status" className="text-muted">Opening…</p> : <>
-          <div className="flex items-center"><h1 className="min-w-0 flex-1 truncate font-serif text-[1.75rem] font-semibold">Journal</h1><button type="button" className="icb" aria-label="Folders" onClick={() => push('journal/folders')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></button><button type="button" className="icb" aria-label="Bring in or save notes" onClick={() => setCopy(true)}><Icon n="share" /></button></div>
-          <div data-slide role="group" aria-label="Show" className="flex rounded-full bg-chip p-1 tm:overflow-x-auto tm:overflow-y-hidden tm:[scrollbar-width:none] tl:overflow-x-auto tl:overflow-y-hidden tl:[scrollbar-width:none] txl:overflow-x-auto txl:overflow-y-hidden txl:[scrollbar-width:none]">{SEG.map(([k, t]) => <button key={k} type="button" aria-pressed={seg === k} onClick={() => { setSeg(k); setMore(60) }} className={`min-h-11 flex-1 rounded-full text-center text-[.875rem] font-semibold tm:flex-[1_0_auto] tm:px-[12px] tm:whitespace-nowrap tl:flex-[1_0_auto] tl:px-[12px] tl:whitespace-nowrap txl:flex-[1_0_auto] txl:px-[12px] txl:whitespace-nowrap ${seg === k ? 'bg-surface shadow-1' : ''}`}>{t}</button>)}</div>
-          {seg !== 'note' && seg !== 'mg' && !dq && rows && !now?.n.completedAt && <section aria-label="Today’s verse" className="flex flex-col gap-3 rounded-[16px] bg-tint p-4.5">
-            <p className="text-[.875rem] font-medium">Today’s verse</p>{text && <p className="font-serif text-[1.125rem] leading-relaxed">{quote(text)}</p>}
-            <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[.875rem] font-semibold">{bookName(V.b, ver)} {V.c}:{V.v} <span className="font-normal">{ver}</span></p>
-              {now ? <button type="button" className="btn bg-primary text-on-primary" onClick={() => open(now.id)}>Continue</button> : <span className="flex"><button type="button" className="btn rounded-r-none! bg-primary pr-3! text-on-primary" onClick={() => void devotion()}>Write {T?.name ?? 'a devotion'}</button><button type="button" aria-label="Choose another template" className="btn rounded-l-none! bg-primary pr-4! pl-3! text-on-primary" onClick={() => setPick(true)}><Icon n="next" size={16} w={2.4} /></button></span>}</div>
-          </section>}
-          {(all.length > 0 || mg.length > 0) && <input type="search" value={q} onChange={e => { setQ(e.target.value); setMore(60) }} aria-label="Search your notes" placeholder="Search your notes" autoComplete="off" className="h-12 rounded-full border border-control bg-surface px-5 text-[max(16px,1rem)]" />}
-          {failed && <div className="card p-4"><p>Your notes couldn’t be read. Nothing was changed.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => void load()}>Try again</button></div>}
-          {seg === 'mg' && M && <Suspense><Margins groups={mg} q={dq} f={mf} setF={setMf} /></Suspense>}
-          {seg !== 'mg' && rows && !all.length && !list.length && <div className="card flex flex-col gap-3 p-5"><p className="font-serif text-[1.1875rem] font-semibold">{SWITCHED ? 'No notes yet' : 'No notes in the trial yet'}</p><p className="text-[.9375rem] leading-relaxed text-ink2">Write one with the round button, or bring in a copy of your own notes from a Verbo backup. The {REAL} isn’t touched.</p><button type="button" className="btn bg-primary text-on-primary" onClick={() => setCopy(true)}>Bring in a copy</button></div>}
-          {seg !== 'mg' && rows && !!all.length && !list.length && <p className="py-4 text-muted">{dq ? `No notes with “${dq.trim()}”.` : 'Nothing here yet.'}</p>}
-          {groups.map(([d, l], i) => <section key={d + i}><h2 className="mb-1.5 px-1 text-[.875rem] font-medium text-muted">{d}</h2><div className="card overflow-hidden py-1">{l.map(e => e.r ? <NoteRow key={e.r.id} r={e.r} on={e.r.id === id} open={open} /> : <MarginRow key={e.g!.id} id={e.g!.id} title={e.g!.title} vs={M!.sum.verses(e.g!.mb)} kd={M!.sum.kinds(e.g!.mb.k)} at={e.t} open={() => push(where(e.g!.id, e.g!.mb.top))} />)}</div></section>)}
-          {list.length > more && <button type="button" className="btn bg-chip" onClick={() => setMore(more + 200)}>Show more ({list.length - more} left)</button>}
-          {!!(gone.length + lost) && !dq && <button type="button" className="flex min-h-13 items-center gap-3 px-1 text-ink2" onClick={() => push('journal/deleted')}><Icon n="trash" /><span className="flex-1">Recently deleted</span><span className="text-[.875rem] text-muted">{gone.length + lost}</span><Icon n="next" size={18} /></button>}
+    <div ref={setHost} className="absolute inset-0 leading-[normal] lg:flex">
+      <div className={`absolute inset-0 overflow-y-auto overflow-x-hidden ${id ? 'hidden lg:relative lg:inset-auto lg:block lg:w-[352px] lg:flex-none lg:bg-bg lg:shadow-[inset_-1px_0_0_var(--line)]' : 'wm:px-[calc((100%-760px)/2)] lg:px-[max(0px,calc((100%-760px)/2))] ls:px-[max(0px,calc((100%-680px)/2))]'}`} key={at}>
+        {view === 'folders' ? <Suspense fallback={<Wait />}>{rows && <Folders rows={all} at={fold || null} id={id} host={id ? null : host} open={open} close={() => back(fold ? 'journal/folders' : 'journal')} />}</Suspense>
+          : view === 'deleted' ? <div className="flex flex-col gap-3 px-5 pt-[calc(6px+env(safe-area-inset-top))] pb-28 leading-[1.5]"><Suspense fallback={<Wait />}><Deleted rows={gone} close={() => back('journal')} /></Suspense></div>
+          : <>
+            <Top /><Name t={view === 'calendar' ? 'Calendar' : 'Journal'}>{home && <><button type="button" className="icb active:opacity-70" aria-label="Calendar" onClick={() => push('journal/calendar')}><G n="cal" /></button><button type="button" className="icb active:opacity-70" aria-label="Notebooks and folders" onClick={() => push('journal/folders', true)}><G n="folder" fixed /></button><button type="button" className="icb active:opacity-70" aria-label="Search your journal" aria-expanded={find} onClick={() => { setFind(!find); setQ(''); setTpl('all') }}><G n="search" /></button></>}</Name>
+            <div className="flex flex-col gap-[16px] px-[20px] pb-[116px]">
+              {view === 'calendar' ? <Suspense fallback={<Wait />}><Calendar rows={all} start={tab === 'dv' ? 'dev' : tab === 'nt' ? 'note' : 'all'} back={() => back('journal')} open={open} write={(dev, day) => { if (dev) start(day); else { const n = fresh(isToday(day) ? {} : { date: day + 432e5 }); open(n.id, n) } }} /></Suspense> : <>
+              <div data-slide role="group" aria-label="Show" className={SEG}>{TABS.map(([k, t]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => pick(k)} className={`${SEGB} ${tab === k ? 'bg-raised text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}</div>
+              {find && <label className="flex min-h-[44px] items-center gap-[8px] rounded-[12px] border border-control bg-surface pr-[6px] pl-[12px] focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_18%,transparent)]"><G n="search" size={18} className="text-muted" /><input type="search" autoFocus value={q} onChange={e => { setQ(e.target.value); setLim(50) }} aria-label="Search your journal" placeholder="Search your journal" autoComplete="off" className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[max(16px,1rem)] text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" /></label>}
+              {find && tab === 'dv' && ways.length > 1 && <Chips name="Filter by template" list={[['all', 'All'], ...ways.map((m): [string, string] => [m, m])]} now={way} on={m => { setTpl(m); setLim(50) }} />}
+              {head && !done && <section aria-label="Today" className="flex flex-col gap-[10px] rounded-[16px] bg-tint p-[18px]">
+                <p className="text-[.875rem] font-semibold text-primary">Today’s verse</p>
+                <button type="button" onClick={() => peek({ kind: 'verse', b: D.b, c: D.c, v: D.v })} className="min-h-[44px] text-left font-serif text-[1.125rem] leading-[1.55] focus-visible:rounded-[6px] active:opacity-70">{text ? quote(text) : 'Verse text is not available yet.'}<span className="sr-only">, {D.ref}, show the verse</span></button>
+                <div className="flex flex-wrap items-center justify-between gap-[10px]"><p aria-hidden="true" className="flex items-center gap-[6px] text-[.875rem] font-semibold text-ref">{D.ref} <span className="text-[max(11px,.75rem)] font-medium text-muted">{ver}</span></p>
+                  <span className="inline-flex overflow-hidden rounded-[23px] bg-primary text-[.9375rem] font-semibold text-on-primary shadow-1"><button type="button" onClick={() => { if (now) open(now.id); else start() }} className={`min-h-[46px] pl-[16px] text-center focus-visible:-outline-offset-5 focus-visible:outline-on-primary active:opacity-70 ${now || !fav ? 'pr-[16px]' : 'pr-[10px]'}`}>{now ? 'Continue' : fav && fav.id !== 'b:blank' && fav.name.length <= 15 ? 'Write ' + fav.name : 'Write devotion'}</button>{!now && !!fav && <button type="button" aria-label="Choose another template or verse" onClick={() => setSheet({ day: null })} className="grid min-h-[46px] w-[44px] place-items-center bg-black/13 focus-visible:-outline-offset-5 focus-visible:outline-on-primary active:opacity-70"><G n="down" size={16} w={2.4} fixed /></button>}</span></div>
+              </section>}
+              {head && done && <button type="button" onClick={() => open(done.id)} className="relative flex min-h-[60px] w-full items-center gap-[12px] overflow-hidden rounded-[16px] bg-surface px-[16px] py-[10px] text-left before:absolute before:inset-0 before:bg-ok before:opacity-11 before:content-[''] active:opacity-70"><span aria-hidden="true" className="relative grid h-[32px] w-[32px] flex-none place-items-center rounded-full bg-ok text-surface"><G n="check" size={18} w={2.6} fixed /></span><span className="relative flex min-w-0 flex-1 flex-col gap-px"><b className="text-[.9375rem] font-semibold">Today’s devotion is written</b><small className="text-[.8125rem] text-ink2">{done.n.ref || done.n.title || 'Open it to read or change it'}</small></span><em className="relative text-[.90625rem] font-semibold text-ok not-italic">Open</em></button>}
+              {failed && <div className="card p-4"><p>Your notes couldn’t be read. Nothing was changed.</p><button type="button" className="btn mt-3 bg-primary text-on-primary" onClick={() => void load()}>Try again</button></div>}
+              {tab === 'mg' && M && <Suspense><Margins groups={mg} q={dq} f={mf} setF={setMf} /></Suspense>}
+              {bar && <Bar view={V} F={F} set={look} open={() => setSheet('filter')} />}
+              {lines.length > 0 && <List lines={lines.slice(0, lim)} cards={V.v === 'cards'} byDate={V.g === 'date'} folders={folders} ver={ver} now={id} open={open} />}
+              {bar && !lines.length && count(F) > 0 && <Pill className="self-start" go={() => sift(NONE)}>Clear filters</Pill>}
+              {tab !== 'mg' && rows && !lines.length && <p className="mx-[4px] my-[8px] text-[.9375rem] leading-[1.5] text-muted">{list.length ? 'Nothing matches these filters.' : dq || way !== 'all' ? 'Nothing in your journal matches this.' : tab === 'nt' ? 'No notes yet. Tap New note, or tap a verse and choose Note.' : tab === 'dv' ? 'No devotions yet. Start with today’s verse or choose your own.' : 'Your devotions and notes will appear here.'}</p>}
+              {lines.length > lim && <Pill go={() => setLim(lim + 50)}>Show more</Pill>}
+              <div className="flex flex-col">{!!(gone.length + lost) && <button type="button" className={FOOT} onClick={() => push('journal/deleted')}><G n="trash" size={20} /><span className="flex-1">Recently deleted</span><span className="text-muted">{gone.length + lost}</span></button>}
+                {/* only here: the live app keeps this in Offline and backup */}{rows && <button type="button" className={FOOT} onClick={() => setSheet('copy')}><Icon n="share" size={20} /><span className="flex-1">Bring in or save notes</span></button>}</div>
+              </>}
+            </div>
           </>}
-        </div>
       </div>
-      {view !== 'deleted' && <button type="button" aria-label={seg === 'mg' && !view ? 'Write in margin' : dev ? 'New devotion' : 'New note'} onClick={() => { if (seg === 'mg' && !view) return push('margin'); if (dev) return void devotion(); const n = fresh(here); open(n.id, n) }} className={`absolute right-5 bottom-5 z-10 ${id ? 'hidden lg:flex' : 'flex'} h-15 w-15 items-center justify-center rounded-full bg-primary text-on-primary shadow-p lg:right-auto lg:left-84`}><Icon n="plus" size={26} w={2} /></button>}
-      <div className={`lg:relative lg:min-w-0 lg:flex-1 ${id ? 'absolute inset-0' : 'hidden lg:block'}`}>
+      {!id && (home || view === 'calendar') && (tab === 'all' ? <New onDevotion={how => how === 'pick' ? setSheet({ day: null }) : start()} /> : tab === 'mg' ? <One label="Write in margin" go={() => push('margin')} /> : tab === 'dv' ? <One label="New devotion" go={() => start()} /> : <One label="New note" go={() => { const n = fresh(); open(n.id, n) }} />)}
+      {id && <div className="absolute inset-0 lg:relative lg:inset-auto lg:min-w-0 lg:flex-1">
         {note ? <Suspense fallback={<p role="status" className="p-6 text-muted">Opening…</p>}><NotePage key={note.id} note={note} close={close} open={open} /></Suspense>
-          : id && rows ? <div className="p-6"><p>{SWITCHED ? 'This note isn’t here.' : 'This note isn’t in the trial.'}</p><button type="button" className="btn mt-3 bg-chip" onClick={close}>Back to Journal</button></div>
-            : <p className="hidden h-full items-center justify-center text-muted lg:flex">Choose a note, or write a new one.</p>}
-      </div>
-      {copy && <CopySheet rows={all} onClose={() => setCopy(false)} />}
-      {pick && P && <P.TemplateSheet note={{ ...fresh(), kind: 'dev', ref: V.ref, quote: text ?? '', method: '' }} onClose={() => setPick(false)} use={t => void devotion(t)} />}
+          : rows && <div className="p-6"><p>{SWITCHED ? 'This note isn’t here.' : 'This note isn’t in the trial.'}</p><button type="button" className="btn mt-3 bg-chip" onClick={close}>Back to Journal</button></div>}
+      </div>}
+      {sheet === 'copy' && <CopySheet rows={all} onClose={() => setSheet(null)} />}
+      {sheet === 'filter' && <Suspense><FilterSheet all={list} found={found} view={V} F={F} setView={look} setF={sift} onClose={() => setSheet(null)} /></Suspense>}
+      {typeof sheet === 'object' && sheet && <Suspense><NewDevotion day={sheet.day} start={(t, s) => void write(t, s, sheet.day)} onClose={() => setSheet(null)} /></Suspense>}
     </div>
   )
 }
-
-export function NoteRow({ r, on, open }: { r: Row; on: boolean; open: (id: string) => void }) {
-  const n = r.n, b = (n.body.startsWith(n.title) ? n.body.slice(n.title.length).trim() : n.body) || says(n.html), dev = isDev(n)
-  return (
-    <button type="button" aria-current={on || undefined} onClick={() => open(r.id)} className={`flex min-h-14 w-full items-center gap-3 px-4 py-2.5 ${on ? 'bg-chip' : ''}`}>
-      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-chip"><Icon n={dev ? 'devotion' : 'note'} size={20} /></span>
-      <span className="min-w-0 flex-1"><span className="flex items-center gap-2"><span className="truncate text-[.9375rem] font-semibold">{n.title || 'Untitled note'}</span>{dev && !n.completedAt && <span className="flex-none rounded-full bg-chip px-2 py-0.5 text-[.75rem] font-medium">Draft</span>}</span><span className="block truncate text-[.8125rem] text-muted">{[n.ref && n.ref !== 'No passage' && n.ref !== n.title ? n.ref : '', b.slice(0, 120).replace(/\n/g, ' ')].filter(Boolean).join(' · ') || 'No text'}</span></span>
-      <span className="flex-none text-[.8125rem] text-muted">{when(n) ? new Date(when(n)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</span>
-    </button>
-  )
-}
+const Wait = () => <p role="status" className="p-5 text-muted">Opening…</p>
+const FOOT = 'flex min-h-[52px] w-full items-center gap-[12px] px-[4px] text-left text-[1rem] text-ink2 active:opacity-70'
 
 const some = (n: number, t: string) => `${n} ${t}${n === 1 ? '' : 's'}`
 const told = (r: Brought, n: number, from: 'backup' | 'real') => [r.added + r.newer + r.kept ? `${some(r.added, 'note')} added${r.newer ? `, ${r.newer} updated` : ''}.` : n ? 'You already have all of these notes.' : from === 'backup' ? 'There are no notes in this backup.' : `There are no notes in the ${REAL}.`, r.kept ? `${some(r.kept, 'note')} you changed here ${r.kept === 1 ? 'was' : 'were'} left as ${r.kept === 1 ? 'it is' : 'they are'}.` : '', r.binned ? `${some(r.binned, 'note')} in Recently deleted.` : ''].filter(Boolean)

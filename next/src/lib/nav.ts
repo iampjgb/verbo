@@ -37,10 +37,11 @@ export const bare = (hash: string) => /^#(note-|library\/.|memorize|margin(\/|$)
 const menuAt = (hash: string) => /^#menu(\/|$)/.test(hash) // the menu moves its own pages
 export const slide = (a: string, b: string, kind: Kind, run: () => void) => { coming++; move(menuAt(a) || menuAt(b) ? '' : kind, () => { coming--; run() }, !wide.matches && bare(a) !== bare(b)) }
 let touch = { x: 99, at: 0 }; addEventListener('touchstart', e => { const x = e.touches[0].clientX; touch = { x: Math.min(x, innerWidth - x), at: Date.now() } }, { passive: true })
+const folds = (h: string) => /^#journal(\/folders|$)/.test(h) // the Journal and its folders take each other's place without moving, as in the live app
 function land(was: Here, own: boolean) {
   clearTimeout(late); goal = -1; holds.length = 0
   const back = here.p < was.p, i = TABS.indexOf(was.hash), k = TABS.indexOf(here.hash), again = back && here.d ? step().pk : undefined
-  slide(was.hash, here.hash, own || was.hash === here.hash && !was.from && !here.from ? '' : i >= 0 && k >= 0 && i !== k && !was.from && !here.from ? k > i ? 'r' : 'l' : back ? was.up ? 'down' : 'out' : here.up ? 'up' : 'in', () => { heard(); if (again) for (const at of recall(again)) peek(at) })
+  slide(was.hash, here.hash, own || folds(was.hash) && folds(here.hash) || was.hash === here.hash && !was.from && !here.from ? '' : i >= 0 && k >= 0 && i !== k && !was.from && !here.from ? k > i ? 'r' : 'l' : back ? was.up ? 'down' : 'out' : here.up ? 'up' : 'in', () => { heard(); if (again) for (const at of recall(again)) peek(at) })
 }
 addEventListener('popstate', e => {
   if (!e.isTrusted) { drop(); tell(); return }

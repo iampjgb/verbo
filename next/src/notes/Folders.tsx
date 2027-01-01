@@ -1,47 +1,110 @@
 import { SWITCHED } from '../switch/where'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { back, push } from '../lib/nav'
 import { useGone, type GoneMargin } from '../margin/pins'
+import { Pill, Swipe } from '../menu/frame'
 import { Icon } from '../ui/Icon'
+import { Low } from '../ui/Low'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
-import { bin, DAYS, folders, isDev, kill, move, useLib, when, type Folder, type Note, type Row as Kept } from './db'
+import { COVERS, pic, type Cover } from './book/paper'
+import { coverOf, lastCover, lastIn, nameOf, notesOf, visiting } from './book/state'
+import { bin, DAYS, folders, fresh, isDev, kill, move, useLib, when, type Folder, type Note, type Row as Kept } from './db'
 import { down, foldOf, kids, made, path, taken, without } from './folders'
-import { Ic, MoveSheet, NameSheet, Row, shortDate, words } from './parts'
+import { Dots, G, LBL, LINK, type Gl } from './journal/bits'
+import { Name, SEG, SEGB, Top } from './journal/frame'
+import { binNote } from './journal/List'
+import { NewMenu, One } from './journal/Menu'
+import { NewDevotion, type Src } from './journal/NewDev'
+import { coversOn, keepCovers, noteWords, short } from './journal/view'
+import { devotion } from './journal/write'
+import { Line, MoveSheet, NameSheet, words } from './parts'
+import { all, hidden, pins, type T } from './tpl'
 
 export { TemplateSheet, withTpl } from './parts'
 export { first } from './tpl'
 
 const Head = ({ t, label, close, children }: { t: string; label: string; close: () => void; children?: React.ReactNode }) => <div className="-ml-2 flex items-center"><button type="button" className="icb" aria-label={label} onClick={close}><Icon n="back" /></button><h1 className="min-w-0 flex-1 font-serif text-[1.75rem] leading-tight font-semibold [overflow-wrap:anywhere]">{t}</h1>{children}</div>
 
-export function Folders({ rows, at: want, id, open, close }: { rows: Kept[]; at: string | null; id: string | null; open: (id: string) => void; close: () => void }) {
-  const { folders: L } = useLib(), at = L.some(f => f.id === want) ? want : null, P = path(L, at), me = P[P.length - 1] as Folder | undefined, [sheet, setSheet] = useState<'new' | 'menu' | 'name' | 'move' | null>(null), [lim, setLim] = useState(60)
-  const notes = rows.map(r => r.n), inn = rows.filter(r => foldOf(L, r.n) === at), K = kids(L, at), to = (f: string | null) => push('journal/folders' + (f ? '/' + f : ''))
+// covers or a list, as chosen last. After "See all notes in a list" of My notebook the list stays until the app closes
+let covers: boolean | null = null
+export function Folders({ rows, at: want, id, host, open, close }: { host: HTMLElement | null; rows: Kept[]; at: string | null; id: string | null; open: (id: string, n?: Note) => void; close: () => void }) {
+  const { folders: L, tpls, prefs } = useLib(), at = L.some(f => f.id === want) ? want : null, P = path(L, at), me = P[P.length - 1] as Folder | undefined, [show, setShow] = useState(covers ?? coversOn()), shelf = !at && show, [lim, setLim] = useState(60)
+  const [sheet, setSheet] = useState<null | 'new' | 'name' | 'move' | 'some' | 'plus' | 'dev' | { of: string | null }>(null), [sel, setSel] = useState<string[] | null>(null)
+  const notes = rows.map(r => r.n), inn = rows.filter(r => foldOf(L, r.n) === at), K = kids(L, at), to = (f: string | null) => push('journal/folders' + (f ? '/' + f : ''), true), up = P.length > 1 ? P[P.length - 2].id : null
   const save = async (f: () => Promise<unknown>) => { setSheet(null); try { await f(); return true } catch { toast('Not saved. Try again.'); return false } }
-  const remove = async (f: Folder) => {
+  const covered = (on: boolean, keep = true) => { covers = on; if (keep) keepCovers(on); setShow(on); setSel(null) }
+  // on: deleted from the shelf or the list, so the page stays; else its own page closes
+  const remove = async (f: Folder, nb: boolean, here: boolean) => {
     const was = L, { list, up } = without(L, f.id), ids = rows.filter(r => r.n.fold === f.id).map(r => r.id)
-    if (await save(async () => { await move(ids, up); await folders(() => list) })) { back(up ? 'journal/folders/' + up : 'journal/folders'); toast(`Deleted the folder “${f.n}”`, { label: 'Undo', go: () => void save(async () => { await folders(l => [...was, ...l.filter(x => !was.some(y => y.id === x.id))]); await move(ids, f.id) }) }) }
+    if (await save(async () => { await move(ids, up); await folders(() => list) })) { if (here) back(up ? 'journal/folders/' + up : 'journal/folders'); toast(`Deleted ${nb ? '' : 'the folder '}“${f.n}”`, { label: 'Undo', go: () => void save(async () => { await folders(l => [...was, ...l.filter(x => !was.some(y => y.id === x.id))]); await move(ids, f.id) }) }) }
   }
+  // a notebook opens at the note that was open last in it, or at a first page while it is empty
+  const book = (f: Folder | null) => { const l = notesOf(rows, L, f), last = lastIn(f), n = l.find(x => x.id === last) ?? l[0]; visiting(true); if (n) open(n.id); else { const x = fresh(f ? { fold: f.id } : {}); open(x.id, x) } }
+  const sent = async (fold: string | null) => {
+    const ids = sel ?? [], was = ids.map(i => [i, foldOf(L, rows.find(r => r.id === i)!.n)] as const), t = fold ? `“${L.find(f => f.id === fold)?.n}”` : 'no folder'; setSel(null)
+    if (await save(() => move(ids, fold))) toast(`${ids.length === 1 ? 'Moved to' : `Moved ${ids.length} to`} ${t}`, { label: 'Undo', go: () => void save(async () => { for (const [i, f] of was) await move([i], f) }) })
+  }
+  const of = typeof sheet === 'object' && sheet ? sheet : null, menuOf = of ? L.find(f => f.id === of.of) : me, top = !menuOf || kids(L, null).some(f => f.id === menuOf.id)
+  const [act, setAct] = useState<{ f: Folder; nb: boolean } | null>(null), sheetOf = act?.f ?? me
+  const fab = me ? `New in ${me.n.length > 14 ? me.n.slice(0, 13).trim() + '…' : me.n}` : 'New', today = rows.some(r => isDev(r.n) && new Date(when(r.n)).toDateString() === new Date().toDateString()), favs = pins(prefs).filter(i => !hidden(prefs).includes(i)).map(i => all(tpls).find(t => t.id === i && (!t.mine || t.show !== 'books'))).filter(t => !!t)
+  const dv = async (t: T, src: Src) => { setSheet(null); const n = await devotion(t, src, { fold: at ?? undefined }, tpls); if (n) open(n.id, n) }
   return (
     <>
-      <Head t={me?.n ?? 'Folders'} label={me ? `Back to ${P[P.length - 2]?.n ?? 'Folders'}` : 'Back to Journal'} close={me && !history.state?.in ? () => to(me.p) : close}>{me && <button type="button" className="icb" aria-label="Folder options" onClick={() => setSheet('menu')}><Ic n="more" size={22} /></button>}</Head>
-      {me && <nav aria-label="Folder path" className="flex flex-wrap items-center text-[.875rem]">{[null, ...P].map((f, i) => <span key={f?.id ?? ''} className="flex items-center">{i > 0 && <span aria-hidden="true" className="px-1">›</span>}<button type="button" aria-current={f?.id === at ? 'page' : undefined} onClick={() => { if (f?.id !== at) to(f?.id ?? null) }} className={`min-h-11 px-1 ${f?.id === at ? 'font-semibold' : 'text-ink2'}`}>{f?.n ?? 'Folders'}</button></span>)}</nav>}
-      {!L.length && <p className="text-[.9375rem] leading-relaxed text-ink2">Folders keep your devotions and notes together, like Church or Small group.</p>}
-      <div className="card overflow-hidden py-1">
-        {K.map(f => { const k = kids(L, f.id).length; return <Row key={f.id} ic={<Ic n="folder" size={24} />} t={f.n} s={(k ? `${k} folder${k === 1 ? '' : 's'} · ` : '') + words(notes.filter(n => down(L, f.id).includes(foldOf(L, n) ?? '')))} onClick={() => to(f.id)} end={<Icon n="next" size={18} />} /> })}
-        {P.length < 3 && <Row ic={<Icon n="plus" size={24} />} t="New folder" onClick={() => setSheet('new')} />}
+      <Top back={me ? `Back to ${P[P.length - 2]?.n ?? 'Notebooks'}` : 'Back to Journal'} go={me && !history.state?.in ? () => to(up) : close} />
+      <Name t={me?.n ?? 'Notebooks'}>{me && <button type="button" className="icb active:opacity-70" aria-label="Folder options" onClick={() => { setAct(null); setSheet({ of: me.id }) }}><Dots /></button>}</Name>
+      <div className="flex flex-col px-[20px] pb-[90px]">
+        {!at && <div data-slide role="group" aria-label="Show notebooks as" className={`${SEG} mb-[20px]`}>{([[true, 'Covers'], [false, 'List']] as const).map(([v, t]) => <button key={t} type="button" aria-pressed={show === v} onClick={() => covered(v)} className={`${SEGB} ${show === v ? 'bg-raised text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}</div>}
+        {shelf ? <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-[18px] gap-y-[22px] txl:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
+          {[null, ...kids(L, null)].map(f => <div key={f?.id ?? 'my'} className="relative min-w-0">
+            <button type="button" onClick={() => book(f)} className="block w-full text-left transition-transform duration-160 focus-visible:rounded-[10px] focus-visible:outline-offset-4 active:scale-97 motion-reduce:transition-none">
+              <span className="relative mb-[10px] block aspect-[92/122] txl:max-w-[190px]"><span aria-hidden="true" className="block h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: pic(coverOf(f), false, false, 'nks' + (f?.id ?? '')) }} />
+                <b className={`absolute top-[19%] right-[14%] left-[23%] flex min-h-[29%] items-center justify-center rounded-[4px] bg-label px-[7px] py-[9px] text-center font-serif leading-[1.25] font-semibold text-label-ink shadow-[inset_0_0_0_3px_var(--color-label),inset_0_0_0_4px_rgba(90,69,39,.42),0_1px_2px_rgba(0,0,0,.4)] ${nameOf(f).length > 22 ? 'text-[min(.78125rem,17.5px)]' : 'text-[min(.9375rem,21px)]'}`}><span className="line-clamp-5 [overflow-wrap:anywhere]">{nameOf(f)}</span></b></span>
+              <small className="block min-h-[34px] pt-[4px] pr-[40px] text-[.8125rem] leading-[1.35] text-muted">{words(notesOf(rows, L, f))}</small></button>
+            <button type="button" aria-label={`Options for ${nameOf(f)}`} onClick={() => setSheet({ of: f?.id ?? null })} className="icb absolute -right-[6px] -bottom-[4px] text-muted active:opacity-70"><Dots size={20} /></button></div>)}
+          <div className="relative min-w-0"><button type="button" onClick={() => { setAct(null); setSheet('new') }} className="block w-full transition-transform duration-160 focus-visible:rounded-[10px] focus-visible:outline-offset-4 active:scale-97 motion-reduce:transition-none"><span className="mb-[10px] flex aspect-[92/122] flex-col items-center justify-center gap-[8px] rounded-[12px] bg-chip text-primary txl:max-w-[190px]"><G n="plus" size={26} /><b className="px-[8px] text-center text-[1rem] leading-[1.3] font-semibold">New notebook</b></span></button></div>
+        </div> : <>
+          {me && <nav aria-label="Folder path" className="-mt-[8px] mb-[4px] -ml-[6px] flex flex-wrap items-center gap-x-[2px] text-[.875rem] text-muted"><button type="button" className={CRUMB} onClick={() => { push('journal', true) }}>Journal</button>{[null, ...P].map(f => <span key={f?.id ?? ''} className="contents"><span aria-hidden="true">›</span><button type="button" aria-current={f?.id === at ? 'page' : undefined} onClick={() => { if (f?.id !== at) to(f?.id ?? null) }} className={`${CRUMB} ${f?.id === at ? 'font-semibold! text-ink' : ''}`}>{f?.n ?? 'Notebooks'}</button></span>)}</nav>}
+          {!sel && <>{K.map(f => { const k = kids(L, f.id).length; return <Swipe key={f.id} flat name="Delete" go={() => void remove(f, false, false)}><Item ic="folder" tone="text-warn" t={f.n} s={(k ? `${k} folder${k === 1 ? '' : 's'} · ` : '') + words(notes.filter(n => down(L, f.id).includes(foldOf(L, n) ?? '')))} onClick={() => to(f.id)} end={<G n="next" size={18} className="text-muted" />} /></Swipe> })}
+            {P.length < 3 && <Item ic="plus" tone="text-primary" t={<span className="text-primary">New folder</span>} onClick={() => { setAct(null); setSheet('new') }} />}</>}
+          {inn.length > 0 && <div className="mt-[16px] flex min-h-[44px] items-center justify-between gap-[8px]"><h2 className={LBL}>{me ? 'In ' + me.n : 'Not in a folder'} · {inn.length}</h2><button type="button" className={LINK} onClick={() => setSel(sel ? null : [])}>{sel ? 'Done' : 'Select'}</button></div>}
+          {inn.slice(0, lim).map(r => {
+            const n: Note = r.n, dev = isDev(n), t = when(n), title = noteWords(n).title, on = !!sel?.includes(r.id), line = <Item ic={dev ? 'dv' : 'nt'} tone={dev ? 'text-primary' : 'text-link'} t={title} s={[dev ? 'Devotion' : 'Note', n.ref && n.ref !== title && n.ref !== 'No passage' ? n.ref : '', t ? short(t, new Date(t).getFullYear() !== new Date().getFullYear()) : ''].filter(Boolean).join(' · ')} now={r.id === id} on={sel ? on : undefined} onClick={() => { if (sel) setSel(on ? sel.filter(x => x !== r.id) : [...sel, r.id]); else open(r.id) }} />
+            return sel ? <div key={r.id}>{line}</div> : <Swipe key={r.id} flat name="Delete" go={() => binNote(r.id)}>{line}</Swipe> })}
+          {inn.length > lim && <Pill className="mt-[12px] self-center" go={() => setLim(lim + 60)}>Show more</Pill>}
+          {!inn.length && (me ? !K.length : !L.length) && <p className="my-[14px] text-[.9375rem] leading-[1.5] text-muted">{me ? 'Nothing here yet. Tap New, or move notes here from their menu.' : 'Folders keep your devotions and notes together, like Church or Small group.'}</p>}
+        </>}
       </div>
-      <section><h2 className="mb-1.5 px-1 text-[.875rem] font-medium text-muted">{me ? 'In ' + me.n : 'Not in a folder'} · {inn.length}</h2>
-        {inn.length ? <div className="card overflow-hidden py-1">{inn.slice(0, lim).map(r => { const n: Note = r.n, d = when(n); return <button key={r.id} type="button" aria-current={r.id === id || undefined} onClick={() => open(r.id)} className={`flex min-h-14 w-full items-center gap-3 px-4 py-2 ${r.id === id ? 'bg-chip' : ''}`}><Icon n={isDev(n) ? 'devotion' : 'note'} /><span className="min-w-0 flex-1"><span className="block truncate text-[.9375rem] font-semibold">{n.title || 'Untitled note'}</span><span className="block truncate text-[.8125rem] text-muted">{[isDev(n) ? 'Devotion' : 'Note', n.ref && n.ref !== n.title && n.ref !== 'No passage' ? n.ref : '', d ? shortDate(d, new Date(d).getFullYear() !== new Date().getFullYear()) : ''].filter(Boolean).join(' · ')}</span></span></button> })}</div>
-          : <p className="px-1 text-[.9375rem] text-muted">{me ? 'Nothing here yet. Use the round button, or move notes here from the note itself.' : notes.length ? 'Every note is in a folder.' : 'No notes yet.'}</p>}
-        {inn.length > lim && <button type="button" className="btn mt-3 w-full bg-chip" onClick={() => setLim(lim + 200)}>Show more ({inn.length - lim} left)</button>}
-      </section>
-      {sheet === 'new' && <NameSheet list={L} p={at} onClose={() => setSheet(null)} done={n => void save(() => folders(l => [...l, made(n, at)]))} />}
-      {sheet === 'name' && me && <NameSheet list={L} p={P[P.length - 2]?.id ?? null} of={me} onClose={() => setSheet(null)} done={n => void save(() => folders(l => l.map(f => f.id === me.id ? { ...f, n } : f)))} />}
-      {sheet === 'move' && me && <MoveSheet list={L} notes={notes} folder={me} at={P[P.length - 2]?.id ?? null} onClose={() => setSheet(null)} pick={p => { if (taken(L, p, me.n, me.id)) { toast('There is already a folder with this name there.'); return } void save(() => folders(l => l.map(f => f.id === me.id ? { ...f, p } : f))).then(ok => { if (ok) toast('Moved the folder') }) }} />}
-      {sheet === 'menu' && me && <Sheet title={me.n} onClose={() => setSheet(null)}><div className="flex flex-col gap-2">{([['Rename', () => setSheet('name')], ['Move folder', () => setSheet('move')], ['Delete folder', () => void remove(me)]] as const).map(([t, f]) => <button key={t} type="button" className="flex min-h-13 items-center rounded-[14px] bg-chip px-4 font-semibold" onClick={f}>{t}</button>)}<p className="px-1 text-[.875rem] text-muted">Deleting a folder moves what is inside up one level. No note is deleted.</p></div></Sheet>}
+      {host && createPortal(sel ? <div role="group" aria-label="Selected" className="absolute right-[16px] bottom-[12px] left-[16px] z-7 flex items-center gap-[8px] rounded-[30px] bg-primary p-[8px_8px_8px_18px] text-[.9375rem] font-semibold text-on-primary shadow-[0_6px_18px_rgba(0,0,0,.24)]"><span role="status" className="flex-1">{sel.length ? `${sel.length} selected` : 'Tap the ones to move'}</span>{([['Move', () => setSheet('some'), !sel.length], ['Cancel', () => setSel(null), false]] as const).map(([t, f, off]) => <button key={t} type="button" disabled={off} onClick={f} className="min-h-[44px] rounded-[22px] bg-on-primary/18 px-[16px] text-center disabled:opacity-50">{t}</button>)}</div>
+        : <One label={fab} go={() => setSheet('plus')} />, host)}
+      {sheet === 'plus' && <NewMenu favs={favs} verse={!today} use={t => void dv(t, today ? 'none' : 'today')} note={() => { const n = fresh(at ? { fold: at } : {}); open(n.id, n) }} every={() => setSheet('dev')} onClose={() => setSheet(s => s === 'plus' ? null : s)} />}
+      {sheet === 'dev' && <NewDevotion day={null} onClose={() => setSheet(null)} start={(t, s) => void dv(t, s)} />}
+      {sheet === 'new' && <NameSheet list={L} p={at} nb={shelf} onClose={() => setSheet(null)} done={n => void save(() => folders(l => [...l, made(n, at)]))} />}
+      {sheet === 'name' && sheetOf && <NameSheet list={L} p={path(L, sheetOf.id).slice(-2, -1)[0]?.id ?? null} nb={act?.nb} of={sheetOf} onClose={() => setSheet(null)} done={n => void save(() => folders(l => l.map(f => f.id === sheetOf.id ? { ...f, n } : f)))} />}
+      {sheet === 'move' && sheetOf && <MoveSheet list={L} notes={notes} folder={sheetOf} at={path(L, sheetOf.id).slice(-2, -1)[0]?.id ?? null} onClose={() => setSheet(null)} pick={p => { if (taken(L, p, sheetOf.n, sheetOf.id)) { toast('There is already a folder with this name there.'); return } void save(() => folders(l => l.map(f => f.id === sheetOf.id ? { ...f, p } : f))).then(ok => { if (ok) toast('Moved the folder') }) }} />}
+      {sheet === 'some' && <MoveSheet list={L} notes={notes} at={at} onClose={() => setSheet(null)} pick={f => void sent(f)} />}
+      {of && <FolderMenu f={menuOf ?? null} nb={shelf} top={top} kids={menuOf ? kids(L, menuOf.id).length : 0} onClose={() => setSheet(null)}
+        see={() => { setSheet(null); if (menuOf) to(menuOf.id); else covered(false, false) }} name={() => { setAct(menuOf ? { f: menuOf, nb: shelf } : null); setSheet('name') }} move={() => { setAct(menuOf ? { f: menuOf, nb: shelf } : null); setSheet('move') }} drop={() => menuOf && void remove(menuOf, shelf, !shelf)} />}
     </>
   )
+}
+const CRUMB = 'min-h-[44px] px-[6px] font-medium active:opacity-70'
+const Item = ({ ic, tone, t, s, onClick, end, on, now }: { ic: Gl; tone: string; t: React.ReactNode; s?: string; onClick: () => void; end?: React.ReactNode; on?: boolean; now?: boolean }) => <button type="button" aria-pressed={on} aria-current={now || undefined} onClick={onClick} className="flex min-h-[64px] w-full items-center gap-[12px] bg-bg py-[9px] text-left line-b focus-visible:-outline-offset-2 active:opacity-70 aria-[current]:bg-tint">
+  {on !== undefined && <span aria-hidden="true" className={`flex h-[24px] w-[24px] flex-none items-center justify-center rounded-[12px] border-2 ${on ? 'border-primary bg-primary text-on-primary' : 'border-control'}`}>{on && <G n="check" size={15} />}</span>}
+  <span aria-hidden="true" className={`relative grid h-[40px] w-[40px] flex-none place-items-center overflow-hidden rounded-[12px] bg-surface before:absolute before:inset-0 before:bg-current before:opacity-10 before:content-[''] ${tone}`}><G n={ic} size={ic === 'folder' ? 22 : 20} /></span>
+  <span className="flex min-w-0 flex-1 flex-col gap-[2px]"><b className="text-[1rem] font-semibold [overflow-wrap:anywhere]">{t}</b>{s && <small className="text-[.8125rem] text-muted">{s}</small>}</span>{end}</button>
+// the options of a notebook (from its cover) or of an open folder. top: a notebook, so it has a cover
+function FolderMenu({ f, nb, top, kids: k, onClose, see, name, move: mv, drop }: { f: Folder | null; nb: boolean; top: boolean; kids: number; onClose: () => void; see: () => void; name: () => void; move: () => void; drop: () => void }) {
+  const [cover, setCover] = useState(coverOf(f))
+  const paint = (c: Cover) => { if (c === cover) return; setCover(c); if (f) void folders(l => l.map(x => x.id === f.id ? { ...x, cv: c } : x)).catch(() => toast('Not saved. Try again.')); else lastCover(c) }
+  return (
+    <Low name={f?.n ?? 'My notebook'} onClose={onClose} body="pb-[calc(20px+env(safe-area-inset-bottom))]">
+      {top && <div className="px-[20px] pb-[12px]"><h3 className={`${LBL} mx-[4px] mb-[6px]`}>Cover</h3><div role="group" aria-label="Cover" className="grid grid-cols-3 gap-[6px]">{COVERS.map(([c, t]) => <button key={c} type="button" aria-pressed={cover === c} onClick={() => paint(c)} className="flex min-h-[44px] flex-col items-center gap-[8px] rounded-[16px] px-[2px] pt-[10px] pb-[8px] text-center text-[.84375rem] leading-[1.25] font-semibold aria-pressed:bg-primary/8 aria-pressed:shadow-[inset_0_0_0_2.5px_var(--primary)]"><i aria-hidden="true" dangerouslySetInnerHTML={{ __html: pic(c, false, false) }} />{t}</button>)}</div></div>}
+      {nb && <Line ic={<G n="lines" size={24} className="text-ink2" />} t="See all notes in a list" onClick={see} />}
+      {f && <><Line ic={<G n="pen" size={24} className="text-ink2" />} t="Rename" onClick={name} /><Line ic={<G n="folder" size={24} w={1.7} className="text-ink2" />} t={nb ? 'Move into another notebook' : 'Move folder'} onClick={mv} />
+        <Line ic={<G n="trash" size={24} className="text-ink2" />} t={nb ? 'Delete notebook' : 'Delete folder'} s={nb ? `Its notes move to My notebook${k ? ', and its folders become notebooks' : ''}. No note is deleted.` : 'What is inside moves up one level. No note is deleted.'} onClick={drop} /></>}
+    </Low>)
 }
 
 export function Deleted({ rows, close }: { rows: Kept[]; close: () => void }) {

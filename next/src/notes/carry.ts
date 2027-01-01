@@ -126,7 +126,7 @@ export function settle(x: Opened, o: { place?: boolean; files?: (id: string) => 
 
 // the notebook look, its cover, paper, tools, pages and the note open last in each notebook (book/state.ts)
 // and what the study pages keep: the trivia score, money and measures, the harmony's linked columns, the views of Genealogy and Events, the meaning of names
-const NBK = ['nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast', 'triv', 'money', 'units', 'harmlink', 'gnview', 'evview', 'tlworld', 'names']
+const NBK = ['nbk', 'nbkc', 'nbkpp', 'nbkd', 'nbkp', 'nblast', 'jnview', 'jntab', 'nbsh', 'triv', 'money', 'units', 'harmlink', 'gnview', 'evview', 'tlworld', 'names']
 // the trial's settings in the live app's own names, for a backup
 export function outward(): Record<string, string> {
   const P = get('prefs'), pl = get('place'), m = get('mem'), ms = get('memset'), s = get('search').list, plans = get('plans').list, o: Record<string, string> = {}

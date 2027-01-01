@@ -13,6 +13,8 @@
   /* black for dimming and scrims (used with an opacity, as bg-black/32), the grey of a hint in a box, the red behind a note swiped away */
   /* the app lock's screen, in the live app's own fixed colours for each look (below), and the grey edge of its box */
   --color-lock-bg: var(--lock-bg); --color-lock-ink: var(--lock-ink); --color-lock-acc: var(--lock-acc); --color-lock-on: var(--lock-on); --color-lock-edge: #888;
+  /* the paper label on a notebook's cover, on the shelf of the Journal */
+  --color-label: #f7f0dd; --color-label-ink: #2b2622;
   --color-black: #000; --color-hint: #757575; --color-swipe-red: #B3261E; --color-swipe-red-far: #8C1D18;
   /* the round things of the New button and what darkens the page behind them; the marks on the covers of books: saved, being saved, not saved */
   --color-disc: #F2F3EC; --color-disc-ink: #1C1D1A; --color-night: #0C0D0B; --color-kept: #2E7D4F; --color-keeping: #444; --color-keep: #1f1d1a;

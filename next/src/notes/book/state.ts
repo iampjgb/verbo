@@ -10,8 +10,11 @@ import type { Cover, Paper } from './paper'
 const read = (k: string): unknown => { try { return JSON.parse(small(k) ?? 'null') } catch { return null } }
 const json = <T,>(k: string, d: T): T => { const o = read(k); return o && typeof o === 'object' ? o as T : d }
 const put = (k: string, v: unknown) => { small(k, JSON.stringify(v ?? 0)) }
-export const isOn = () => !!read('nbk')
-export const setOn = (v: boolean) => put('nbk', v ? 1 : 0)
+// visit: a notebook opened from the shelf shows its notes as a book, also when that look is off; it ends back in the Journal (the live app's nbsOpen)
+let visit = false
+export const visiting = (v: boolean) => { visit = v }
+export const isOn = () => visit || !!read('nbk')
+export const setOn = (v: boolean) => { visit = false; put('nbk', v ? 1 : 0) }
 export const bookOf = (l: Folder[], n: Note | null | undefined): Folder | null => (n?.fold ? path(l, n.fold)[0] : null) ?? null
 export const nameOf = (b: Folder | null) => b ? b.n : 'My notebook'
 export const coverOf = (b: Folder | null): Cover => { const c = (b?.cv as string | undefined) || read('nbkc'); return c === 'k' || c === 'g' ? c : 'b' }

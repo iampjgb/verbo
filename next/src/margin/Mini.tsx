@@ -4,13 +4,14 @@ import { push } from '../lib/nav'
 import { useStore } from '../lib/store'
 import { file } from '../notes/db'
 import { FONTS as FACES } from '../read/Chapter'
+import { Swipe } from '../menu/frame'
 import { Sheet } from '../ui/Sheet'
-import { toast } from '../ui/toast'
 import { FONTS, GAP, TW, box, color, look, path, type Line, type Mark, type Rec } from './core'
-import { prefs, read, remove, unremove, type MbPrefs } from './db'
+import { prefs, read, type MbPrefs } from './db'
 import { useGrain } from './grain'
 import { useChapter, where } from './pins'
-import { around, kinds, name, sum, title as mbTitle, verses, type Group, type Item } from './sum'
+import { marginName, takeOut } from './out'
+import { around, kinds, name, verses, type Group, type Item } from './sum'
 
 // A small picture of a part of a Margin Bible page, drawn from its record, as the live app's mbMini does: for the drawer "Your margin" and the Journal's Margins.
 // It is read when it comes near the screen. Nothing on it can be touched.
@@ -120,9 +121,8 @@ export function Margins({ groups, q, f, setF }: { groups: Group[]; q: string; f:
   const { ver } = useStore('prefs'), [open, setOpen] = useState(''), [max, setMax] = useState(50)
   // taking a margin out: asked first, then it goes to Recently deleted for 30 days, with Undo (the live app's mbAsk, mbRemove, mbBack)
   const [ask, setAsk] = useState<{ id: string; t: string; one: boolean } | null>(null)
-  const nameOf = (id: string) => { const q = id.split('/'), one = q[0] === 'mb'; return one ? mbTitle(q[1], q[3], q[4], b => bookName(b, ver)) : mbTitle(q[0], q[1], q[2], b => bookName(b, ver)) }
-  const back = (id: string) => void unremove(id).then(ok => toast(ok ? 'Margin restored' : 'Could not bring it back. Your phone may be full.'), () => toast('Could not bring it back. Your phone may be full.'))
-  const take = (id: string) => { const t = nameOf(id); setAsk(null); void remove(id, t, (r, k) => { const o = sum(r, k); return [verses(o), kinds(o.k), o.tx].filter(Boolean).join('. ') }).then(e => { if (!e) { toast('There is nothing to remove'); return } toast('Removed the margin from ' + t, { label: 'Undo', go: () => back(e.id) }) }, () => toast('Not removed. Please try again.')) }
+  const nameOf = (id: string) => marginName(id, ver)
+  const take = (id: string) => { setAsk(null); takeOut(id, ver) }
   const F = filtered(groups, f), num = (o: Record<string, number>) => Object.keys(o).map(Number).sort((x, y) => x - y), nm = (i: number) => bookName(i, ver)
   const w = q.toLowerCase(), list = F.list.filter(x => !w || `${x.title} ${x.body}`.toLowerCase().includes(w))
   const pick = (k: keyof Filter, v: string) => { setF(k === 'v' ? { ...f, v } : k === 'b' ? { ...f, b: v, c: '' } : { ...f, c: v }); setOpen(''); setMax(50) }
@@ -149,7 +149,7 @@ export function Margins({ groups, q, f, setF }: { groups: Group[]; q: string; f:
       const did = head ? x.gk! : x.id, da = (head ? 'Remove the margin from ' : 'Remove this older page of ') + nameOf(x.id)
       return <div key={x.id} className="contents">
         <div className={`relative ${head ? '' : 'ml-[24px]'}`}>
-          <button type="button" data-mb={x.id} onClick={() => push(where(o.key, p))}
+          <Swipe name="Delete" go={() => takeOut(did, ver)}><button type="button" data-mb={x.id} onClick={() => push(where(o.key, p))}
             className={`flex w-full cursor-pointer items-center gap-[14px] rounded-[20px] p-[12px] pr-[46px] text-left text-ink ${head ? 'bg-surface shadow-1' : 'bg-chip'}`}>
             <span className="sr-only">{[x.title, vs, kd, name(o.key), ds].filter(Boolean).join('. ')}</span>
             <span aria-hidden="true" className="block h-[92px] w-[124px] flex-none overflow-hidden rounded-[12px] bg-chip ring-1 ring-line"><Picture key={o.key + o.at} k={o.key} at={{ i: p.i, a: Math.max(-24, p.y - 60) }} /></span>
@@ -157,7 +157,7 @@ export function Margins({ groups, q, f, setF }: { groups: Group[]; q: string; f:
               <b className="font-serif text-[1.09375rem] leading-[1.25] font-semibold [overflow-wrap:anywhere] text-ink">{x.title}</b>
               {vs && <span>{vs}</span>}<span>{kd}</span><small className="mt-[2px] text-[.8125rem] text-muted">{[name(o.key), ds].filter(Boolean).join(', ')}</small>
             </span>
-          </button>
+          </button></Swipe>
           <button type="button" aria-label={da} onClick={() => setAsk({ id: did, t: nameOf(x.id), one: !head })} className="absolute top-[4px] right-[4px] grid h-[44px] w-[44px] place-items-center rounded-full text-muted">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
           </button>

@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { get as pref } from '../lib/store'
 import { bookName } from '../lib/bible'
 import { Icon } from '../ui/Icon'
+import { Low } from '../ui/Low'
 import { Sheet } from '../ui/Sheet'
 import { folders as setFolders, isDev, useLib, type Folder, type Note } from './db'
 import { down, foldOf, kids, made, path, taken, tall } from './folders'
@@ -72,28 +73,31 @@ export function DateSheet({ note, onClose, set }: { note: Note; onClose: () => v
 }
 
 // --- folders
-export function NameSheet({ list, p, of, onClose, done }: { list: Folder[]; p: string | null; of?: Folder; onClose: () => void; done: (n: string) => void }) {
-  const [v, setV] = useState(of?.n ?? ''), [err, setErr] = useState('')
+// nb: a notebook, which is a folder at the top
+export function NameSheet({ list, p, of, nb, onClose, done }: { list: Folder[]; p: string | null; of?: Folder; nb?: boolean; onClose: () => void; done: (n: string) => void }) {
+  const [v, setV] = useState(of?.n ?? ''), [err, setErr] = useState(''), w = nb ? 'notebook' : 'folder', L = nb ? 'Notebook name' : 'Folder name'
   return (
-    <Sheet title={of ? 'Rename folder' : 'New folder'} onClose={onClose}>
-      <form className="flex flex-col gap-3" onSubmit={e => { e.preventDefault(); const n = v.replace(/\s+/g, ' ').trim(); if (!n) setErr('Give the folder a name.'); else if (taken(list, p, n, of?.id)) setErr('There is already a folder with this name here.'); else done(n) }}>
-        <label className="text-[.875rem] font-medium">Folder name<input autoFocus value={v} maxLength={60} onChange={e => { setV(e.target.value); setErr('') }} autoComplete="off" className={field + ' mt-1 font-normal'} /></label>
-        {err && <p role="alert" className="text-[.875rem] font-medium">{err}</p>}
-        <button type="submit" className="btn bg-primary text-on-primary">{of ? 'Save' : 'Create folder'}</button>
+    <Sheet live title={`${of ? 'Rename' : 'New'} ${w}`} onClose={onClose}>
+      <form className="flex flex-col gap-[14px] pt-[4px]" onSubmit={e => { e.preventDefault(); const n = v.replace(/\s+/g, ' ').trim(); if (!n) setErr(`Give the ${w} a name.`); else if (taken(list, p, n, of?.id)) setErr(`There is already a ${w} with this name${nb ? '.' : ' here.'}`); else done(n) }}>
+        <input autoFocus aria-label={L} placeholder={L} value={v} maxLength={60} onFocus={e => e.target.select()} onChange={e => { setV(e.target.value); setErr('') }} autoComplete="off" enterKeyHint="done" className="min-h-[50px] w-full rounded-[14px] border-[1.5px] border-control bg-surface px-[14px] text-[1.0625rem] font-medium text-ink" />
+        {err && <p role="alert" className="text-[.875rem] text-danger">{err}</p>}
+        <Pill pri submit>{of ? 'Save' : 'Create ' + w}</Pill>
       </form>
     </Sheet>)
 }
 export const words = (l: Note[]) => { const d = l.filter(isDev).length, n = l.length - d; return [n ? `${n} note${n === 1 ? '' : 's'}` : '', d ? `${d} devotion${d === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'Empty' }
+// where a note, several notes or a folder goes
+const FOLD = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true" className="flex-none text-ink2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+export const Line = ({ ic, t, s, onClick, end, on, off, pad = 16, danger }: { ic: ReactNode; t: ReactNode; s?: string; onClick: () => void; end?: ReactNode; on?: boolean; off?: boolean; pad?: number; danger?: boolean }) => <button type="button" aria-pressed={on} disabled={off} onClick={onClick} style={{ paddingLeft: pad }} className={`flex min-h-[56px] w-full items-center gap-[14px] py-[8px] pr-[16px] text-left focus-visible:-outline-offset-3 active:opacity-70 disabled:opacity-45 ${danger ? 'text-danger' : ''}`}>{ic}<span className="flex min-w-0 flex-1 flex-col gap-px"><b className="text-[1rem] leading-[1.3] font-semibold [overflow-wrap:anywhere]">{t}</b>{s && <small className="text-[.8125rem] leading-[1.35] text-muted">{s}</small>}</span>{end}</button>
 export function MoveSheet({ list, notes, at, folder, onClose, pick }: { list: Folder[]; notes: Note[]; at: string | null; folder?: Folder; onClose: () => void; pick: (to: string | null) => void }) {
   const [to, setTo] = useState(at), [make, setMake] = useState(false), bad = folder ? down(list, folder.id) : [], high = folder ? tall(list, folder.id) : 0
-  const dot = (on: boolean) => <span aria-hidden="true" className={`h-6 w-6 flex-none rounded-full ${on ? 'border-7 border-primary' : 'border-2 border-control'}`} />
-  const rows = (p: string | null, d: number): ReactNode => kids(list, p).map(f => { const own = bad.includes(f.id), no = own || (!!folder && d + high > 3); return <div key={f.id}><Row pad={4 + (d - 1) * 28} off={no} on={to === f.id} ic={dot(to === f.id)} t={f.n} s={no && !own ? 'Folders go three levels deep' : words(notes.filter(n => down(list, f.id).includes(foldOf(list, n) ?? '')))} onClick={() => setTo(f.id)} />{rows(f.id, d + 1)}</div> })
+  const tick = (on: boolean) => on && <Icon n="check" size={22} />
+  const rows = (p: string | null, d: number): ReactNode => kids(list, p).map(f => { const own = bad.includes(f.id), no = own || (!!folder && d + high > 3); return <div key={f.id}><Line pad={16 + (d - 1) * 28} off={no} on={to === f.id} ic={FOLD} t={f.n} s={no && !own ? 'Folders go three levels deep' : words(notes.filter(n => down(list, f.id).includes(foldOf(list, n) ?? '')))} onClick={() => setTo(f.id)} end={tick(to === f.id)} />{rows(f.id, d + 1)}</div> })
   if (make) return <NameSheet list={list} p={to} onClose={() => setMake(false)} done={async n => { const f = made(n, to); try { await setFolders(l => [...l, f]); setTo(f.id) } finally { setMake(false) } }} />
   return (
-    <Sheet title={folder ? `Move “${folder.n}”` : 'Move to folder'} onClose={onClose}>
-      <Row pad={4} on={to === null} ic={dot(to === null)} t={folder ? 'Top level' : 'No folder'} onClick={() => setTo(null)} />
+    <Low name="Move to folder" title={folder ? `Move “${folder.n}”` : 'Move to folder'} high="72%" onClose={onClose} body="pb-[12px]" foot={<div className="flex-none px-[20px] pt-[10px] pb-[calc(16px+env(safe-area-inset-bottom))]"><Pill pri className="w-full" go={() => pick(to)}>Move here</Pill></div>}>
+      <Line on={to === null} ic={FOLD} t={folder ? 'Top level' : 'No folder'} onClick={() => setTo(null)} end={tick(to === null)} />
       {rows(null, 1)}
-      {(to === null || path(list, to).length + high < 3) && <Row pad={4} ic={<Icon n="plus" size={24} />} t="New folder" onClick={() => setMake(true)} />}
-      <div className="sticky bottom-0 bg-bg pt-2"><button type="button" className="btn w-full bg-primary text-on-primary" onClick={() => pick(to)}>Move</button></div>
-    </Sheet>)
+      {(to === null || path(list, to).length + high < 3) && <Line ic={<Icon n="plus" size={24} w={1.9} />} t="New folder" onClick={() => setMake(true)} />}
+    </Low>)
 }
