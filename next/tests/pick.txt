@@ -1,0 +1,3 @@
+chromium|LOOK=small,eink python3 -u next/tests/journal_look.py
+chromium|LOOK=paper,tablet python3 -u next/tests/journal_look.py
+chromium|LOOK=large,largest python3 -u next/tests/journal_look.py
