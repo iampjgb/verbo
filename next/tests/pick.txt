@@ -1,0 +1,9 @@
+chromium|SOFT=1 LINES=14 LOOK=eink SHOW=refverse,who,found,note python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=14 LOOK=large python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=14 LOOK=largest python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=14 LOOK=small python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=14 LOOK=paper python3 -u next/tests/book_look.py
+chromium|python3 -u next/tests/book.py
+webkit|python3 -u next/tests/book.py
+chromium|python3 -u next/tests/library.py
+chromium|PART=3 python3 -u next/tests/books.py
