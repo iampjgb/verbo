@@ -30,7 +30,7 @@ export function Low({ name, title = name, sub, over, high, stay, backName = 'Bac
   }, [box])
   useHold(() => shut(0, true), hold && !stay)
   useLayoutEffect(() => { if (shutRef) shutRef.current = () => shut() })
-  useLayoutEffect(() => { const e = box.current!; if (!e.open) e.showModal(); setAt(e); return () => e.close() }, [box]) // closing it gives the focus back to what opened it
+  useLayoutEffect(() => { const e = box.current!; if (!e.open) e.showModal(); if (document.activeElement?.matches('button[data-grab]')) e.focus(); setAt(e); return () => e.close() }, [box]) // closing it gives the focus back to what opened it
   useEffect(() => { // a page can't be pulled along with the drawer, and only a listener that isn't passive can say so
     const e = low.current!, still = (x: TouchEvent) => { if (d.current && x.cancelable) x.preventDefault() }
     e.addEventListener('touchmove', still, { passive: false }); return () => e.removeEventListener('touchmove', still)
@@ -61,7 +61,7 @@ export function Low({ name, title = name, sub, over, high, stay, backName = 'Bac
   }
   const inner = <Box value={at}>{typeof children === 'function' ? children(() => shut()) : children}</Box>
   return (
-    <dialog ref={box} aria-label={name} onCancel={e => { e.preventDefault(); if (stay) return; if (esc) esc(); else shut(0, true) }} onClick={e => { if (e.target === box.current && !stay) shut() }} className="low sheet group fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-clip border-0 bg-transparent p-0 font-sans text-[1rem] leading-[normal] text-ink">
+    <dialog ref={box} tabIndex={-1} aria-label={name} onCancel={e => { e.preventDefault(); if (stay) return; if (esc) esc(); else shut(0, true) }} onClick={e => { if (e.target === box.current && !stay) shut() }} className="low sheet group outline-none fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-clip border-0 bg-transparent p-0 font-sans text-[1rem] leading-[normal] text-ink">
       <div data-scrim onClick={stay ? undefined : shut} className={`absolute inset-0 lg:left-[92px] ${still ? '' : 'animate-[fade_.24s_ease-out]'} bg-black/42 transition-opacity duration-240 group-[.gone]:opacity-0`} />
       <div ref={low} data-low-panel onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ maxHeight: high ?? max + '%', height: high ?? (tall && !fit ? max + '%' : undefined) }} className={`absolute inset-x-0 bottom-0 mx-auto flex lg:left-[92px] ${still ? '' : 'animate-[up_.32s_cubic-bezier(.32,.72,0,1)]'} flex-col overscroll-contain rounded-t-[24px] bg-surface shadow-3 [@media(min-width:560px)_and_(max-height:559.98px)]:max-w-[600px] [@media(min-width:640px)_and_(min-height:760px)]:max-w-[640px] [@media(min-width:1000px)_and_(min-height:560px)]:max-w-[640px]`}>
         {grab ? <button type="button" data-grab aria-label={grab.name} onClick={() => { Object.assign(low.current!.style, { height: '', maxHeight: '' }); grab.go() }} className="block h-[22px] w-full flex-none cursor-grab touch-none focus-visible:outline-offset-[-3px]"><span className="mx-auto mt-[9px] mb-[2px] block h-[5px] w-[44px] rounded-[3px] bg-muted opacity-40" /></button> : <div data-grab className={`mx-auto h-[5px] w-[44px] flex-none cursor-grab touch-none rounded-[3px] bg-muted opacity-40 ${sub ? 'mt-[12px] mb-[5px]' : 'mt-[9px] mb-[2px]'}`} />}

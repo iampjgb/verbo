@@ -50,8 +50,8 @@ const THEMES: [Theme, string, string, string][] = [['eink', 'Paper', '#D3D4CF', 
 function Themes() {
   const { theme } = useStore('prefs')
   return (
-    <div role="group" aria-label="Theme" className="flex gap-[8px]">{THEMES.map(([k, t, back, ink]) => (
-      <button key={k} type="button" aria-pressed={theme === k} onClick={() => setTheme(k)} className="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-[max(11px,min(.78125rem,17.5px))] font-semibold active:opacity-70">
+    <div role="group" aria-label="Theme" className="flex gap-[8px] txl:flex-wrap">{THEMES.map(([k, t, back, ink]) => (
+      <button key={k} type="button" aria-pressed={theme === k} onClick={() => setTheme(k)} className="flex min-w-0 flex-1 flex-col items-center txl:flex-[1_0_40%] gap-[6px] text-[max(11px,min(.78125rem,17.5px))] font-semibold active:opacity-70">
         <i aria-hidden="true" style={{ background: back, color: ink }} className={`flex h-[52px] w-full items-center justify-center rounded-[14px] font-serif text-[min(1.25rem,28px)] not-italic ${theme === k ? 'border-3 border-primary' : 'border border-control'}`}>Aa</i><span className={theme === k ? 'before:content-["✓_"]' : ''}>{t}</span>
       </button>))}</div>
   )
@@ -125,7 +125,7 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
         <div className="flex items-center gap-[12px]"><button type="button" aria-label="Smaller text" onClick={() => fs(p.fs - 1)} className={`${AB} font-serif text-[.875rem]`}>A</button><Slide name="Text size" min={14} max={28} now={p.fs} on={fs} /><button type="button" aria-label="Larger text" onClick={() => fs(p.fs + 1)} className={`${AB} font-serif text-[calc(13px+.8125rem)]`}>A</button></div>
       </section>
       <section className="px-[20px] pt-[14px]"><Lbl className="mb-[8px]">Font</Lbl>
-        <div role="group" aria-label="Font" className="grid grid-cols-4 gap-[8px]">{Object.keys(FONTS).map(f => <button key={f} type="button" aria-pressed={p.font === f} onClick={() => set({ font: f })} className={`flex min-w-0 flex-col items-center gap-[3px] rounded-[14px] px-[2px] py-[8px] text-[max(11px,min(.71875rem,16.1px))] font-semibold active:opacity-70 ${p.font === f ? 'bg-primary text-on-primary' : 'bg-chip'}`}><em aria-hidden="true" className="text-[23px] leading-[30px] font-normal not-italic" style={{ fontFamily: FONTS[f] }}>Ag</em><span>{f}</span></button>)}</div>
+        <div role="group" aria-label="Font" className="grid grid-cols-4 gap-[8px] tm:grid-cols-3 tl:grid-cols-3 txl:grid-cols-2">{Object.keys(FONTS).map(f => <button key={f} type="button" aria-pressed={p.font === f} onClick={() => set({ font: f })} className={`flex min-w-0 flex-col items-center gap-[3px] rounded-[14px] px-[2px] py-[8px] text-[max(11px,min(.71875rem,16.1px))] font-semibold active:opacity-70 ${p.font === f ? 'bg-primary text-on-primary' : 'bg-chip'}`}><em aria-hidden="true" className="text-[calc(23px*min(var(--tb),1.1))] leading-[30px] font-normal not-italic" style={{ fontFamily: FONTS[f] }}>Ag</em><span>{f}</span></button>)}</div>
       </section>
       </>}
       <section className="flex flex-col gap-[10px] pt-[16px]"><Lbl className="px-[20px]">Line spacing</Lbl>
