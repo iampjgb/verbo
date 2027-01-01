@@ -2,6 +2,16 @@
  "note": "What changed in each version, newest first. Add an entry here whenever VERSION in sw.js changes. Write it in plain words for the person using the app.",
  "versions": [
  {
+  "v": "v3-proto-367-study-versions",
+  "date": "2027-01-02",
+  "title": "Choose a Bible in Study",
+  "items": [
+   "Change the Bible version in Study without changing the one you are reading",
+   "Compare the same numbered verse in the available Bibles",
+   "Copy, share and memorize with the Bible you chose in Study"
+  ]
+ },
+ {
   "v": "v3-proto-366-pages",
   "date": "2026-12-31",
   "title": "The Bible turns pages",
