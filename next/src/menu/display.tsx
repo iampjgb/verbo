@@ -28,3 +28,4 @@ export function PhoneSize() {
   const p = useStore('prefs'), d = useStore('disp'), ph = !!d.tsPh && canPhone(), i = SIZES.reduce((a, x, k) => Math.abs(x - p.ts) < Math.abs(SIZES[a] - p.ts) ? k : a, 0)
   return canPhone() ? <SwRow bare name="Use my iPhone’s text size" note="Follows the size you set in iPhone Settings" on={ph} flip={() => { if (ph) setSize(SIZES[i]); else setDisp({ tsPh: true }) }} /> : null
 }
+export const Greek = ({ now, on }: { now: 'original' | 'translit' | 'both'; on: (k: 'original' | 'translit' | 'both') => void }) => <section className="flex flex-col gap-[10px] px-[20px] pt-[16px]"><Lbl>Greek in word study</Lbl><Seg name="Greek display" now={now} on={on} list={[['original', 'Original'], ['translit', 'Transliteration'], ['both', 'Both']]} /></section>

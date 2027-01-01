@@ -31,14 +31,15 @@ export function useKept<T>(k: string, first: T): [T, (x: T) => void] {
 let up = 0, trail: At[] = []
 const Grip = ({ shut, children }: { shut: () => void; children: ReactNode }) => { useEffect(() => shuts(shut), [shut]); return <Shut value={shut}>{children}</Shut> }
 const gone = () => peekClose()
-export function Drawer({ at, name, children }: { at: At; name: string; children: ReactNode }) {
+// fit: no taller than what it holds, and never more than this part of the screen
+export function Drawer({ at, name, fit, children }: { at: At; name: string; fit?: number; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null)
   const [dir] = useState(() => { if (!up) { trail = [...opened()]; return 0 } const i = trail.indexOf(at); if (i >= 0) { trail.length = i + 1; return -1 } trail.push(at); return 1 })
   // counted as long as it stands: the one that follows it slides in, only the first rises
   useLayoutEffect(() => { up++; if (dir && !calm()) body.current!.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); return () => { up-- } }, [dir])
   return (
     <Here value={at}>
-      <Low name={name} box={ref} tall still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
+      <Low name={name} box={ref} tall fit={!!fit} max={fit} still={!!dir} hold={false} esc={trail.length > 1 ? peekBack : undefined} onClose={gone} head={shut => <div ref={body} className="flex min-h-0 flex-1 flex-col leading-[normal]"><Grip shut={shut}>{children}</Grip></div>}>{null}</Low>
     </Here>
   )
 }

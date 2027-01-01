@@ -3,7 +3,8 @@ import { HERE } from '../switch/where'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Go } from '../App'
 import { get, put, type Spot } from '../lib/store'
-import { Book as Reader, type Aim, type Work } from '../library/Book'
+import type { Aim, Work } from '../library/Book'
+import { Reader } from '../library/reader/Reader'
 import { isBad, useFile } from '../library/files'
 import { Page } from '../library/parts'
 import { Icon } from '../ui/Icon'
@@ -42,7 +43,7 @@ function One({ b, sec, back }: { b: Book; sec?: number; back: () => void }) {
   useEffect(() => { let on = true; read(b.id).then(x => { if (on) setGot(x ?? 'gone') }, () => { if (on) setGot('gone') }); return () => { on = false } }, [b.id])
   const pics = useMemo(() => got && got !== 'gone' ? addresses(got.pics) : null, [got])
   useEffect(() => () => pics?.free(), [pics])
-  const work = useMemo<Work | null>(() => got && got !== 'gone' && pics ? { id: b.id, title: b.title, secs: got.text.secs.map(s => ({ t: s.t, html: s.html === null ? null : () => s.html! })), toc: got.text.toc, safe: cleaner(pics.urls), credit: <p>{b.title}{b.author ? `, by ${b.author}` : ''}. Added from your files.</p> } : null, [got, pics, b.id, b.title, b.author])
+  const work = useMemo<Work | null>(() => got && got !== 'gone' && pics ? { id: b.id, title: b.title, secs: got.text.secs.map(s => ({ t: s.t, html: s.html === null ? null : () => s.html! })), toc: got.text.toc, safe: cleaner(pics.urls), author: b.author, pdf: b.pdf && { n: b.pdf.n, before: i => got.text.secs[i]?.p0 ?? 0, now: () => seen(got.text) } } : null, [got, pics, b.id, b.title, b.author, b.pdf])
   const [found] = useState(() => sec === undefined ? null : takeFind(b.id, sec))
   const exact = useMemo(() => (history.state?.at ?? (sec === undefined ? get('shelf').places[b.id] : null) ?? null) as Spot | null, [b.id, sec])
   const [aim, setAim] = useState<Aim>({ sec: sec ?? 0 }), [jumped, setJumped] = useState(false), view = b.pdf ? b.pdf.scan ? 'page' : b.view ?? 'page' : 'text', [from, setFrom] = useState(b.pp ?? 1)
@@ -66,13 +67,12 @@ function One({ b, sec, back }: { b: Book; sec?: number; back: () => void }) {
     </div>
   )
   if (!work || !(vm || isBad('conc/vmap.json'))) return <Page id="wait" title={b.title} back={back}><p role="status" className="py-6 text-muted">Opening the book…</p></Page>
-  return <Reader work={work} aim={aim} exact={jumped || found ? null : exact} back={back} bar={seg} find={found} />
+  return <Reader key={b.id} work={work} aim={aim} exact={jumped || found ? null : exact} back={back} bar={seg} find={found} />
 }
 // the page of the PDF at the top of the text
 function seen(t: Text | null): number {
-  const box = document.querySelector('[role=region][tabindex]'); if (!box) return 1
+  const box = document.querySelector('.uhtml')?.parentElement; if (!box) return 1
   const y = box.getBoundingClientRect().top + 60; let n = 0
   for (const e of box.querySelectorAll('.upg')) if (!n || e.getBoundingClientRect().top <= y) n = +(/p(\d+)$/.exec(e.id)?.[1] ?? 1)
-  const s = [...box.querySelectorAll<HTMLElement>('section[data-sec]')].find(x => x.getBoundingClientRect().bottom > y)
-  return Math.max(n, (t?.secs[+(s?.dataset.sec ?? 0)]?.p0 ?? 0) + 1)
+  return Math.max(n, (t?.secs[+(box.querySelector<HTMLElement>('[data-sec]')?.dataset.sec ?? 0)]?.p0 ?? 0) + 1)
 }

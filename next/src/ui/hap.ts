@@ -1,8 +1,8 @@
 import { small } from '../lib/store'
 
 // A light tap felt in the hand, as in the live app: phones that can shake, and on iPhones a hidden switch
-type Kind = 'tick' | 'soft' | 'snap' | 'done' | 'err'
-const PAT: Record<Kind, number | number[]> = { tick: 10, soft: 8, snap: 14, done: [10, 60, 18], err: [22, 50, 22, 50, 22] }
+type Kind = 'tick' | 'soft' | 'snap' | 'done' | 'err' | 'jump'
+const PAT: Record<Kind, number | number[]> = { tick: 10, soft: 8, snap: 14, done: [10, 60, 18], err: [22, 50, 22, 50, 22], jump: [18, 40, 18] }
 let el: HTMLLabelElement | null = null, last = 0
 export function hap(kind: Kind = 'tick') {
   if (small('hap') === '0' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -12,7 +12,7 @@ export function hap(kind: Kind = 'tick') {
   if (!el) { el = document.createElement('label'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; el.append(i); document.body.append(el) }
   // clicking the label gives the hidden switch the focus in Safari: it goes back where it was, so Escape and the keys still reach the page
   const tap = () => { const was = document.activeElement as HTMLElement | null; el!.click(); if (document.activeElement === el!.firstChild) { if (was && was !== document.body && was.isConnected) was.focus({ preventScroll: true }); else (el!.firstChild as HTMLElement).blur() } }
-  tap(); if (kind === 'err') setTimeout(tap, 110)
+  tap(); if (kind === 'err' || kind === 'jump') setTimeout(tap, kind === 'err' ? 110 : 60)
 }
 export function hapFor(m: string) {
   const bad = /^(Could ?n.t|Could not|Not (enough|deleted)|That file (is not|could not)|Saved reading plans could)|couldn.t be saved|out of space|did(n.t| not) (finish|start|save|play|load)|was not (added|turned)|stopped partway/i.test(m)

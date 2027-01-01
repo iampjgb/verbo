@@ -97,7 +97,7 @@ function Quick(p: QuickP) {
   }, [rows, failed])
   return first && <QuickNote {...p} first={first.n} saved={first.saved} />
 }
-function QuickNote({ name, quote, note, onClose, first, saved }: QuickP & { first: Note; saved: boolean }) {
+export function QuickNote({ name, quote, note, onClose, first, saved }: QuickP & { first: Note; saved: boolean }) {
   const box = useRef<HTMLTextAreaElement>(null), n = useRef(first), at = useRef<number | undefined>(saved ? first.updatedAt : undefined), here = useRef(saved), gone = useRef(false), line = useRef<Promise<unknown>>(Promise.resolve()), t = useRef(0), full = useRef(false), done = useRef<() => void>(null), over = useRef(false)
   const [say, setSay] = useState(''), [tags, setTags] = useState(first.tags ?? []), [typing, setTyping] = useState(false), tag = useRef<HTMLInputElement>(null)
   useEffect(() => { const f = setTimeout(() => box.current?.focus(), 280); return () => clearTimeout(f) }, [])

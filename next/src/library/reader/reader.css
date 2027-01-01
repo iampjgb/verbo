@@ -1,0 +1,55 @@
+/* The text of a book in its reader. It comes as HTML from the data, so its tags are dressed here; the live app's .uhtml.
+   Boxes in px, letters in em: the text has a size of its own and doesn't follow the size of the app's text */
+.uhtml { max-width: 640px; margin: 0 auto; overflow-wrap: break-word }
+.uhtml :is(p, dl, pre) { margin: 0 0 1em }
+.uhtml :is(h1, h2, h3, h4, h5, h6) { margin: 1.4em 0 .6em; font: 600 1em/1.25 Literata, Georgia, serif; color: var(--ink) }
+.uhtml h1 { font-size: 1.5em } .uhtml h2 { font-size: 1.3em } .uhtml h3 { font-size: 1.15em }
+.uhtml h4 { margin: 1em 0 .3em; font-weight: 700 }
+.uhtml h3.cvh { margin: 1.6em 0 .3em; font: 600 14px Inter, sans-serif } .uhtml h3.cvh span { color: var(--muted); font-weight: 500 } .uhtml h3.cvh span::before { content: ' · ' }
+.uhtml h2 + h3.cvh { margin-top: .6em }
+.uhtml blockquote { margin: 1em 0; padding-left: 14px }
+.uhtml :is(ul, ol) { margin: 0 0 1em; padding-left: 1.4em } .uhtml ul { list-style: disc } .uhtml ul ul { list-style: circle } .uhtml ol { list-style: decimal } .uhtml li { margin-bottom: .4em }
+.uhtml ol[type=a] { list-style: lower-alpha } .uhtml ol[type=A] { list-style: upper-alpha } .uhtml ol[type=i] { list-style: lower-roman } .uhtml ol[type=I] { list-style: upper-roman }
+.uhtml dd { margin-left: 40px }
+.uhtml :is(b, strong) { font-weight: 700 } .uhtml :is(i, em, cite) { font-style: italic } .uhtml small { font-size: .8333em }
+.uhtml :is(sup, sub) { position: static } .uhtml sup { font-size: .7em; line-height: 0; vertical-align: super } .uhtml sub { font-size: .8333em; line-height: normal; vertical-align: sub }
+.uhtml figure { margin: 1em 0 } .uhtml figcaption { font-size: .85em; color: var(--muted); text-align: center }
+.uhtml img { display: block; max-width: 100%; height: auto; margin: 12px auto; border-radius: 6px }
+.uhtml img.uico { display: inline; width: auto; height: 1.2em; margin: 0; vertical-align: -.2em } .uhtml img.udraw { margin: 1em auto; border-radius: 8px; background: #fff } .uhtml td img { max-width: 220px }
+.uhtml pre { white-space: pre-wrap; font-size: .85em }
+.uhtml hr { width: 54px; height: 6px; margin: 1.6em auto; border: 0; background: radial-gradient(circle, var(--muted) 1.6px, transparent 2px) center/18px 6px repeat-x; opacity: .6 }
+.uhtml .uctr { text-align: center } .uhtml .urgt { text-align: right } .uhtml .usc { font-variant-caps: small-caps } .uhtml p.uln { margin: 0 0 0 1.2em }
+.uhtml .pnw { margin: .7em 0; padding: 12px 14px; border-radius: 14px; background: var(--chip) }
+.uhtml .pnv { margin: 0 0 .6em; font: 500 18px/1.5 Literata, Georgia, serif } .uhtml :is(.pnw, .pnv) + p { margin-top: .7em }
+.uhtml :is(.uref, .uent, .uword) { cursor: pointer; text-underline-offset: 3px }
+.uhtml .uref { color: var(--ref); text-decoration: underline dotted 1.5px var(--ref) } .uhtml .uent { color: var(--ent); text-decoration: underline dashed 1.5px var(--ent) } .uhtml .uword { color: var(--word); text-decoration: underline double 1.5px var(--word) }
+.uhtml .ulink { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer } .uhtml sup .ulink { font: 600 1em/0 Inter, sans-serif; text-decoration: none }
+.uhtml .uext { color: var(--link); text-decoration: underline; text-underline-offset: 3px }
+.uhtml .ufn { position: relative; margin: -4px -2px; padding: 4px 5px; color: var(--primary); cursor: pointer }
+.uhtml .utbl { margin: 1em 0 } .uhtml .utw { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--line); border-radius: 12px }
+.uhtml table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: .9em; line-height: 1.45 }
+.uhtml :is(td, th) { min-width: 96px; max-width: 240px; padding: 8px 12px; text-align: left; vertical-align: top } .uhtml th { background: var(--chip); font-weight: 600 }
+.uhtml .utb { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font: 13px Inter, sans-serif; color: var(--muted) }
+.uhtml .utb button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: 600 13px Inter, sans-serif; color: var(--primary) }
+/* a table or a picture on a page of its own */
+.uhtml.full { max-width: none } .uhtml.full table { font-size: .95em } .uhtml.full :is(td, th) { min-width: 110px; max-width: 320px; padding: 10px 12px; border: 1px solid var(--line) } .uhtml.full img { width: 100%; max-width: none }
+
+/* highlights, words that were found, and the sign of a note */
+.uhx { border-radius: 3px; color: inherit } .uhx.c-gold { background: rgba(255, 214, 102, .5) } .uhx.c-green { background: rgba(110, 200, 130, .42) } .uhx.c-blue { background: rgba(110, 160, 255, .4) } .uhx.c-pink { background: rgba(255, 130, 170, .4) } .uhx.c-purple { background: rgba(170, 140, 230, .42) }
+.uhtml mark.uhx :is(.uref, .uent, .uword) { color: inherit } .uhtml :is(.uref, .uent, .uword):has(mark.uhx) { color: var(--ink) }
+.uhl { border-radius: 3px; background: var(--uhl, rgba(255, 214, 102, .55)); color: inherit } mark.uhl:empty { display: none }
+.nsign { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 28px; height: 28px; margin-left: 4px; border-radius: 14px; vertical-align: middle; line-height: normal; cursor: pointer }
+.nsign i { width: 8px; height: 8px; border-radius: 9px; background: var(--primary) } .nsign[data-n]::after { content: attr(data-n); font: 600 11px Inter, sans-serif; color: var(--primary) }
+.uhtml ::selection { background: color-mix(in srgb, var(--primary) 24%, transparent); color: inherit }
+
+/* the small pages over the slider */
+.uhtml.small { max-width: none; margin: 0 } .uhtml.small .utb { display: none }
+.uhtml.small .blank { display: flex; align-items: center; justify-content: center; gap: 8px; height: 140px; margin: 12px 0; border-radius: 8px; background: var(--chip); font: 600 14px Inter, sans-serif; color: var(--muted) }
+
+/* the slider: its thumb is 14 px to see and 44 px to hold */
+.pager { --pf: 0; width: 100%; height: 44px; margin: 0; padding: 0; appearance: none; background: transparent; touch-action: none; outline: none }
+.pager::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary) calc(22px + (100% - 44px) * var(--pf)), var(--line) calc(22px + (100% - 44px) * var(--pf))) }
+.pager::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary) calc(22px + (100% - 44px) * var(--pf)), var(--line) calc(22px + (100% - 44px) * var(--pf))) }
+.pager::-webkit-slider-thumb { width: 44px; height: 44px; margin-top: -20px; border: 0; border-radius: 50%; appearance: none; background: radial-gradient(circle, var(--primary) 0 7px, transparent 8px) }
+.pager::-moz-range-thumb { width: 44px; height: 44px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--primary) 0 7px, transparent 8px) }
+.held .pager { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .28)) } .pager:focus-visible { border-radius: 22px; outline: 2px solid var(--primary); outline-offset: -3px }

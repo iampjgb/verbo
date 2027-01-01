@@ -95,6 +95,8 @@ export type At =
   | { kind: 'topic' | 'thing'; id: string }                                 // the number of a Nave's topic, or the key of a thing
   | { kind: 'theme'; id: string; s?: number; r?: number }         // a topic of the Dictionary of Bible Themes, a part of it and a heading in that part
   | { kind: 'more'; id: string }                                  // what only Study opens: plain notes, a passage of a book (study/More.tsx)
+  | { kind: 'look'; id: string }                                  // a word held in a book: everything by that name, and verses that use it
+  | { kind: 'fn'; id: string; h: string; b?: number; c?: number } // a footnote of a book: its number, its text, the chapter it is about
   | { kind: 'map'; id: string }                                   // a map or journey of the Atlas
 // a list that is walked through with the arrows: cross-references, events, search results. name: what a stop is called; c2: the chapter of the last verse, when it is another one; n: how many there are in all; terms: the words that were searched
 export type Stop = { b: number; c: number; v: number; z?: number; c2?: number; name?: string }

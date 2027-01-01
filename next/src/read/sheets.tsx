@@ -1,9 +1,10 @@
-import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Go } from '../App'
 import { VER_ABOUT, VERSIONS } from '../lib/bible'
 import { SIZES, setDisp, setSize, setTheme } from '../lib/display'
 import { push } from '../lib/nav'
-import { get, put, useStore, type Prefs, type Theme } from '../lib/store'
+import { get, put, small, useStore, type Prefs, type Theme } from '../lib/store'
+import { hap } from '../ui/hap'
 import { Icon } from '../ui/Icon'
 import { toast } from '../ui/toast'
 import { FONTS } from './Chapter'
@@ -12,7 +13,7 @@ import { setView, useView, view, type Layout } from './view'
 
 const ColumnOptions = lazy(() => import('./ColumnOptions').then(m => ({ default: m.ColumnOptions })))
 // shared with Settings; they come a moment later
-const parts = () => import('../menu/display'), AutoTheme = lazy(() => parts().then(m => ({ default: m.AutoTheme }))), Brightness = lazy(() => parts().then(m => ({ default: m.Brightness }))), PhoneSize = lazy(() => parts().then(m => ({ default: m.PhoneSize })))
+const parts = () => import('../menu/display'), AutoTheme = lazy(() => parts().then(m => ({ default: m.AutoTheme }))), Brightness = lazy(() => parts().then(m => ({ default: m.Brightness }))), PhoneSize = lazy(() => parts().then(m => ({ default: m.PhoneSize }))), Greek = lazy(() => parts().then(m => ({ default: m.Greek })))
 const set = (x: Partial<Prefs>) => put('prefs', { ...get('prefs'), ...x })
 
 // its page comes a moment after the first text, before anyone can ask for it (textIsIn)
@@ -89,9 +90,21 @@ export function LayoutSheet({ display, onClose }: { display: () => void; onClose
 const AB = 'relative min-h-[44px] min-w-[32px] text-center font-semibold active:opacity-70'
 const Slide = ({ name, min, max, step = 1, now, on, text }: { name: string; min: number; max: number; step?: number; now: number; on: (n: number) => void; text?: string }) => <input type="range" aria-label={name} aria-valuetext={text} min={min} max={max} step={step} value={now} onChange={e => on(+e.target.value)} className="slide min-w-0 flex-1" style={{ '--p': `${Math.round((now - min) / (max - min) * 100)}%` } as CSSProperties} />
 const Top = ({ name, now, reset, label }: { name: string; now: string | number; reset: () => void; label: string }) => <div className="flex items-center justify-between"><Lbl>{name}</Lbl><span className="flex items-center gap-[6px]"><output className="text-[.875rem] font-semibold text-muted">{now}</output><button type="button" aria-label={label} onClick={reset} className="relative min-h-[32px] px-[2px] text-center text-[.875rem] font-semibold text-primary after:absolute after:-inset-[6px] after:content-[''] active:opacity-70">Reset</button></span></div>
+// what stands at the foot of a book's page
+const WAYS = [['page', 'Page'], ['pct', 'Percent'], ['left', 'Pages left'], ['off', 'Off']]
+function Progress() {
+  const [open, setOpen] = useState(false), [now, setNow] = useState(() => small('urprog') ?? 'page')
+  return <section className="relative pt-[10px]">
+    <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)} className={`${ROW} active:opacity-70`}><span>Reading progress</span><span className="text-[.875rem] text-muted">{WAYS.find(w => w[0] === now)?.[1]} ›</span></button>
+    {open && <div className="absolute right-[16px] bottom-full z-5 w-[210px] rounded-[14px] border border-line bg-surface p-[6px] shadow-2">
+      <div role="listbox" aria-label="Reading progress">{WAYS.map(([k, t]) => <button key={k} type="button" role="option" aria-selected={now === k} onClick={() => { small('urprog', k); setNow(k); setOpen(false) }} className={`min-h-[46px] w-full rounded-[10px] px-[12px] text-left text-[.9375rem] active:opacity-70 ${now === k ? 'bg-tint font-bold text-primary' : ''}`}>{t}</button>)}</div>
+      <p className="mx-[12px] mt-[4px] mb-[6px] text-[max(11px,.75rem)] text-muted">Shown at the bottom of the page. Tap it to open the slider.</p></div>}
+  </section>
+}
 // the books of the Library open it from their own Reading options, without the choices that are only for the Bible
 export const OptionsSheet = ({ onClose }: { onClose: () => void }) => <DisplaySheet book onClose={onClose} />
 export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () => void }) {
+  const [, again] = useState({})
   const p = useStore('prefs'), v = useView(), two = !book && v.col2 && v.layout === 'single', sp = p.sp, k = SIZES.reduce((a, x, i) => Math.abs(x - p.ts) < Math.abs(SIZES[a] - p.ts) ? i : a, 0)
   const app = (i: number) => setSize(SIZES[Math.max(0, Math.min(6, i))]), fs = (n: number) => set({ fs: Math.max(14, Math.min(28, n)) })
   return (
@@ -118,13 +131,20 @@ export function DisplaySheet({ book, onClose }: { book?: boolean; onClose: () =>
       <section className="flex flex-col gap-[10px] pt-[16px]"><Lbl className="px-[20px]">Line spacing</Lbl>
         <div role="group" aria-label="Line spacing" className="flex gap-[8px] overflow-x-auto overflow-y-hidden px-[20px] py-[2px] [scrollbar-width:none]">{([['compact', 'Compact'], ['comfortable', 'Comfortable'], ['airy', 'Airy']] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={sp === k} onClick={() => set({ sp: k })} className={`min-h-[44px] flex-none rounded-full border px-[16px] text-[.875rem] whitespace-nowrap active:opacity-70 ${sp === k ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-control bg-surface font-medium text-ink2'}`}>{t}</button>)}</div>
       </section>
+      {book && <Progress />}
+      <section>
+        <Sw name="Light tap feedback" on={small('hap') !== '0'} flip={() => { const on = small('hap') === '0'; small('hap', on ? '1' : '0'); again({}); if (on) hap() }} />
+        {matchMedia('(prefers-reduced-motion: reduce)').matches && <p className="px-[20px] pb-[6px] text-[max(11px,.78125rem)] text-muted">Off while Reduce Motion is on.</p>}
+        <Sw name="Dot on Journal" note="Shows while today’s devotion is waiting" on={small('jndot') !== '0'} flip={() => { small('jndot', small('jndot') === '0' ? '1' : '0'); again({}) }} />
+      </section>
       {!book && <><section className="pt-[12px]">
         <Sw name="Verse numbers" on={p.nums} flip={() => set({ nums: !p.nums })} />
         {p.theme !== 'eink' && <Sw name="Words of Jesus in red" on={p.red} flip={() => set({ red: !p.red })} />}
         <Sw name="Cross-reference markers" on={p.letters} flip={() => set({ letters: !p.letters })} />
         <Sw name="Pictures while reading" on={p.pics} flip={() => set({ pics: !p.pics })} />
         <Sw name="Margin pencils" on={p.pen} flip={() => set({ pen: !p.pen })} />
-      </section></>}
+      </section>
+      <Suspense><Greek now={p.orig} on={orig => set({ orig })} /></Suspense></>}
     </Low>
   )
 }

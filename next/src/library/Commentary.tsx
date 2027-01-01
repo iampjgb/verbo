@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Go } from '../App'
 import { BOOKS } from '../lib/bible'
 import { get, useStore, type Spot } from '../lib/store'
-import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { toast } from '../ui/toast'
-import { Book, type Work } from './Book'
+import type { Work } from './Book'
+import { Reader, type Pill } from './reader/Reader'
 import { isBad, useFile } from './files'
 import gen from './gen.json'
 import { esc } from './html'
@@ -21,12 +21,12 @@ export const Source = ({ id }: { id: string }) => { const s = SRC[id]; return s 
 
 // One Bible book of a commentary, as a book: its chapters are the sections (cmBuild in app.js)
 function build(C: Comm, b: number, M: Record<string, unknown>): Work {
-  const name = BOOKS[b][0], secs: Work['secs'] = [], toc: Work['toc'] = []
+  const name = BOOKS[b][0], secs: Work['secs'] = [], toc: Work['toc'] = [], long: number[] = [] // long: as the live app counts it, without making the chapter's text
   for (let c = 1; c <= BOOKS[b][1]; c++) {
     const e = M[c], raw: Raw[] = C.dir ? (e as Raw[]) ?? [] : ((e as { s?: [number, number, string[], string?][] })?.s ?? []).map(x => [x[0], x[1], x[2].map(t => `<p>${esc(t)}</p>`).join(''), x[3]])
     const t = `${name} ${c}`, i = c - 1
     if (!raw.length) { secs.push({ t, html: null }); continue }
-    const had = new Set<number>()
+    const had = new Set<number>(); long[i] = Math.round(raw.reduce((a, x) => a + x[2].length + 30, 0) * .88)
     secs.push({ t, b, c, html: () => `<h2>${t}</h2>` + raw.map(x => {
       const id = x[0] > 0 && !had.has(x[0]) ? ` id="v${x[0]}"` : ''; had.add(x[0])
       return (x[0] > 0 ? `<h3 class="cvh"${id}>${name} ${c}:${x[0]}${x[1] > x[0] ? `–${x[1]}` : ''}${x[3] ? `<span>${esc(x[3])}</span>` : ''}</h3>` : `<h3 class="cvh">${x[3] ? esc(x[3]) : x[0] < 0 ? `Introduction to ${name}` : `About ${t}`}</h3>`) + x[2]
@@ -35,7 +35,7 @@ function build(C: Comm, b: number, M: Record<string, unknown>): Work {
     const got = new Set<number>()
     for (const x of raw) if (x[0] > 0 && !got.has(x[0])) { got.add(x[0]); toc.push({ t: `${x[1] > x[0] ? 'Verses' : 'Verse'} ${x[0]}${x[1] > x[0] ? `–${x[1]}` : ''}`, sec: i, id: `v${x[0]}`, lvl: 1 }) }
   }
-  return { id: `cm-${C.id}-${b}`, title: `${C.short} on ${name}`, secs, toc, credit: <><p>{C.full}, by {C.by}.</p><Source id={C.id} /></> }
+  return { id: `cm-${C.id}-${b}`, title: `${C.short} on ${name}`, author: C.by, secs, toc, long: i => long[i] ?? 0 }
 }
 
 // library/cm/mhc            where you last read in it, or the chapter that is open in the Bible
@@ -64,17 +64,13 @@ export function Commentary({ id, at, go, back }: { id: string; at: string[]; go:
   }, [work, to, miss])
   const [here, setHere] = useState<{ b: number; c: number } | null>(null)
   useEffect(() => { setHere('here' in to ? to.here ?? null : null) }, [to])
+  const pill: Pill = here && { label: `Go to ${BOOKS[here.b][0]} ${here.c}`, go: () => { setHere(null); swap(`library/cm/${id}/${here.b}/${here.c}`); setN(n + 1) }, x: () => setHere(null) }
   const sheet = (b1: number, c1: number) => pick && <Passage C={C} b={b1} c={c1} onClose={() => setPick(false)} go={(x, y) => { swap(`library/cm/${id}/${x}/${y}`); setN(n + 1) }} />
   if (!work || !(vm || isBad('conc/vmap.json'))) return <Page id="wait" title={C.name} back={back}><Wait files={[file]} what="This commentary" /></Page>
   return <>
-    <Book key={work.id} work={work} aim={aim} exact={miss ? null : to.exact} back={back}
-      pick={() => setPick(true)}
-      foot={sec => <button type="button" className="-mr-2 flex min-h-11 items-center gap-1.5 rounded-full px-2 font-semibold" onClick={() => go({ b, c: sec + 1, v: 1 })}><Icon n="read" size={18} />Read {work.secs[sec].t}</button>} />
+    <Reader key={work.id} work={work} aim={aim} exact={miss ? null : to.exact} back={back} pill={pill}
+      cm={sec => ({ pick: () => setPick(true), read: () => go({ b, c: sec + 1, v: 1 }), label: `Read ${work.secs[sec].t}` })} />
     {sheet(b, get('shelf').places[work.id]?.s + 1 || to.c)}
-    {here && <div role="group" aria-label="Your Bible passage" className="fixed bottom-[calc(74px+env(safe-area-inset-bottom))] left-1/2 z-5 flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center rounded-full bg-keep text-[.9375rem] leading-[normal] font-semibold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(0,0,0,.4)]">
-      <button type="button" className="flex min-h-[44px] min-w-0 items-center truncate pr-[6px] pl-[18px]" onClick={() => { const x = here; setHere(null); swap(`library/cm/${id}/${x.b}/${x.c}`); setN(n + 1) }}>Go to {BOOKS[here.b][0]} {here.c}</button>
-      <span aria-hidden="true" className="h-[22px] w-px flex-none bg-current opacity-30" />
-      <button type="button" aria-label="Dismiss" className="flex min-h-[44px] w-[44px] flex-none items-center justify-center" onClick={() => setHere(null)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>}
   </>
 }
 

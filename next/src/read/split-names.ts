@@ -28,7 +28,7 @@ function index(E: Ents): Index {
 }
 const only = (s?: Set<string>) => !s ? undefined : s.size === 1 ? [...s][0] : null
 
-// gives the function that finds the names of a text of this chapter
+// gives the function that finds the names of a text of this chapter; b -1: a book that isn't about one chapter
 export function namer(E: Ents, V: Vix, b: number, c: number): (t: string) => Name[] {
   const X = index(E), near = (chapters: number[]) => { const m = new Map<string, Set<string>>(); for (const q of chapters) for (const l of Object.values(V.v[`${b}.${q}`] ?? {})) for (const k of l.split(' ')) for (const n of X.of[k] ?? []) { const s = m.get(n); if (s) s.add(k); else m.set(n, new Set([k])) } return m }
   const here = near([c]); let book: Map<string, Set<string>> | null = null
@@ -36,8 +36,9 @@ export function namer(E: Ents, V: Vix, b: number, c: number): (t: string) => Nam
   const count = (k: string) => E.get('f' + k)?.count ?? 0, known = new Map<string, string>()
   const who = (n: string): string => {
     const had = known.get(n); if (had !== undefined) return had
-    let r = only(here.get(n))
-    if (/^Judah?$/.test(n) && !r) r = 'l668'
+    let r = b < 0 ? null : only(here.get(n))
+    if (b < 0) { /* only what the name nearly always means */ }
+    else if (/^Judah?$/.test(n) && !r) r = 'l668'
     else if (r === undefined) { const pl = X.by[n].filter(k => k[0] === 'l'); r = pl.length ? pl.length === 1 ? pl[0] : inBook(n) : inBook(n); if (r === undefined && !pl.length) r = X.by[n].length === 1 ? X.by[n][0] : null }
     if (!r) { const l = [...X.by[n]].sort((p, q) => count(q) - count(p)); r = USUAL[n] ?? (l.length === 1 || (count(l[0]) >= 5 && count(l[0]) >= 4 * count(l[1])) ? l[0] : '') }
     known.set(n, r); return r
