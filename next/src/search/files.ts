@@ -5,11 +5,17 @@ export const missed = new Set<string>()
 let later = () => {}
 export function start(v3: string, f: () => void) { base = v3; later = f }
 
+// a packed file, unless the server unpacked it already
+async function unpack(r: Response): Promise<unknown> {
+  const b = new Uint8Array(await r.arrayBuffer())
+  if (b[0] !== 31 || b[1] !== 139) return JSON.parse(new TextDecoder().decode(b))
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+}
 async function net(rel: string): Promise<unknown> {
   for (let k = 0; ; k++) {
     try {
       const r = await fetch(base + 'data/' + rel)
-      if (r.ok) return await r.json()
+      if (r.ok) return rel.endsWith('.gz') ? await unpack(r) : await r.json()
       if (r.status === 404 || k > 1) throw r.status
     } catch (e) { if (typeof e === 'number' || k > 1 || !navigator.onLine) throw e }
     await new Promise(r => setTimeout(r, k ? 3000 : 1200))

@@ -18,7 +18,7 @@ const JAR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
 // the small picture: one of a hundred on a sheet
 export function Thumb({ x }: { x: Thing }) {
   const [ref, near] = useNear<HTMLSpanElement>(), g = x.g, k = (g ?? 0) % 100
-  return <span ref={ref} aria-hidden="true" className={`pic flex h-[60px] w-[60px] flex-none items-center justify-center overflow-hidden rounded-[12px] bg-chip bg-no-repeat before:h-[24px] before:w-[24px] before:bg-muted before:opacity-55 before:[mask:var(--jar)_center/contain_no-repeat] ${g == null ? "before:content-['']" : ''}`} style={g != null && near ? { backgroundImage: `url(${D}things/sheet${Math.floor(g / 100)}.webp)`, backgroundSize: '600px auto', backgroundPosition: `-${k % 10 * 60}px -${Math.floor(k / 10) * 60}px` } : g == null ? { '--jar': JAR } as React.CSSProperties : undefined}></span>
+  return <span ref={ref} aria-hidden="true" className={`pic flex h-[60px] w-[60px] flex-none items-center justify-center overflow-hidden rounded-[12px] bg-chip bg-no-repeat ${g == null ? "before:h-[24px] before:w-[24px] before:bg-muted before:opacity-55 before:content-[''] before:[mask:var(--jar)_center/contain_no-repeat]" : ''}`} style={g != null && near ? { backgroundImage: `url(${D}things/sheet${Math.floor(g / 100)}.webp)`, backgroundSize: '600px auto', backgroundPosition: `-${k % 10 * 60}px -${Math.floor(k / 10) * 60}px` } : g == null ? { '--jar': JAR } as React.CSSProperties : undefined}></span>
 }
 export const ThingRow = ({ x, sub }: { x: Thing; sub?: string }) => (
   <button type="button" onClick={() => peek({ kind: 'thing', id: x.key })} className="flex w-full items-center gap-[14px] py-[8px] active:opacity-70">

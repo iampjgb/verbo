@@ -148,7 +148,7 @@ export default function Compare(p: PaneProps) {
       <button type="button" aria-label={`Right version, ${right}. Change`} onClick={() => setPick('b')} className={`justify-self-end ${VER} min-h-[40px]`}>{right}<Down /></button>
     </div>
     {words && (
-      <div role="group" aria-label={`Lines to show under each ${lang} word`} className={`@container absolute inset-x-0 top-[calc(101px+env(safe-area-inset-top))] z-6 flex items-center gap-[6px] bg-bg px-[10px] py-[6px]`}>
+      <div role="group" aria-label={`Lines to show under each ${lang} word`} className={`@container absolute inset-x-0 top-[calc(101px+env(safe-area-inset-top))] z-6 flex h-[56px] items-center gap-[6px] bg-bg px-[10px] py-[6px]`}>
         <Chip on={il.tr} name="Transliteration" short="Translit." say="each word in English letters" tap={() => set({ tr: !il.tr })} />
         <Chip on={il.me} name="Meaning" say="English for each word" tap={() => set({ me: !il.me })} />
         <Chip on={il.gr} name="Grammar" say="short grammar tag for each word" tap={() => set({ gr: !il.gr })} />

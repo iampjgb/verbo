@@ -3,8 +3,9 @@ import { dimNow } from './display'
 import { get } from './store'
 
 // The colours and the size of the app's text, on the whole page
-export function dress() {
-  const { theme, ts } = get('prefs'), h = document.documentElement, T = (app.themes as Record<string, Record<string, string>>)[theme] ?? app.themes.eink
+// first: the look to begin with, when the person's own choices aren't here yet
+export function dress(first?: string) {
+  const { theme: own, ts } = get('prefs'), theme = first || own, h = document.documentElement, T = (app.themes as Record<string, Record<string, string>>)[theme] ?? app.themes.eink
   h.dataset.theme = h.dataset.vbt = theme
   h.style.fontSize = `${16 * ts}px`
   h.style.setProperty('--ts', String(ts)); h.style.setProperty('--tb', String(1 + (ts - 1) / 2)); h.dataset.ts = ts >= 1.45 ? 'xl' : ts >= 1.25 ? 'l' : ts > 1 ? 'm' : ts < 1 ? 's' : '' // headings grow half as much; the live app's names for the sizes

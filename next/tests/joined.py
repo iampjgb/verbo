@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         def shut(): g.keyboard.press('Escape'); g.locator(D).first.wait_for(state='detached')
         g.goto(NEXT); pic('home')
         # Home: the person and the word of the day, today's devotion begun and then continued, not begun twice
-        for k in ('Person of the day', 'Word of the day'): g.locator('main button', has_text=k).click(); dr().locator('h2').wait_for(); g.wait_for_timeout(500); assert not dr().locator('text=/no such|isn’t in/').count(); shut()
+        for k in ('Person of the day', 'Word of the day'): g.locator(f'main button[aria-label^="{k}"]').click(); dr().locator('h2').wait_for(); g.wait_for_timeout(500); assert not dr().locator('text=/no such|isn’t in/').count(); shut()
         g.locator('main button', has_text='Devotion · ').click(); g.locator('.ProseMirror').wait_for(); g.locator('.ProseMirror').click(); g.keyboard.type('Thankful'); pic('devotion'); g.wait_for_timeout(1200); g.go_back(); g.wait_for_timeout(500)
         g.locator('nav button', has_text='Home').click(); g.locator('main button', has_text='Devotion · ').click(); g.locator('.ProseMirror', has_text='Thankful').wait_for(); g.go_back(); g.wait_for_timeout(500)
         # Read: Study of the chapter, by a verse as in v3: the top bar has no Study
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         # a verse in a commentary of the Library
         g.locator('nav button', has_text='Library').click(); pic('library')
         ask('John 3:16'); g.locator('main button', has_text=re.compile('^Study$')).first.click(); g.locator('[aria-label="Study sections"] button', has_text='Commentary').click(); dr().get_by_role('button', name='Matthew Henry', exact=True).or_(dr().get_by_role('button', name=re.compile('^MH( Complete)?$'))).first.click(); dr().locator('article').first.wait_for(); dr().locator('button', has_text=re.compile('^Open Matthew Henry')).click(); g.locator(D).first.wait_for(state='detached'); g.wait_for_selector('section[data-sec]'); a = g.locator('main section a', has_text=re.compile(r'\d+[:.]\s?\d+')).first; a.wait_for(); pic('book'); a.click(); dr().locator('h2').wait_for(); pic('verse')
-        t = dr().locator('h2').inner_text(); dr().locator('button', has_text=re.compile('^Open (in Bible|[1-3A-Z].* \\d+)$')).last.click(); g.locator(D).first.wait_for(state='detached'); g.wait_for_timeout(1500); assert t.split(':')[0] in g.locator('[data-bars] button').first.get_attribute('aria-label'), t
+        t = dr().locator('h2').inner_text(); dr().locator('button', has_text=re.compile('^Open (in Bible|[1-3A-Z].* \\d+)$')).last.click(); g.locator(D).first.wait_for(state='detached'); g.wait_for_timeout(1500); assert t.split(':')[0] in g.locator('[data-bars] [aria-label$="go to a chapter"]').get_attribute('aria-label'), t
         # a note with a typed reference
         g.locator('nav button', has_text='Journal').click(); pic('journal'); c.close(); print('ok', th)
     # the newer parts: from Home, the Library and the verse bar, and the small player with every page

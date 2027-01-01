@@ -23,7 +23,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: templates, engine: chromium, run: 'python3 -u next/tests/templates.py' }
+          - { part: people same phone, run: 'LINES=8 LOOK=eink,dark python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
+          - { part: things same phone, run: 'LINES=8 LOOK=eink,dark python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
+          - { part: words same phone, run: 'LINES=8 LOOK=eink,dark python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
+          - { part: charts same phone, run: 'LINES=8 LOOK=eink,dark python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
+          - { part: people same wide, run: 'LINES=8 LOOK=paper,tablet,side python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
+          - { part: things same wide, run: 'LINES=8 LOOK=paper,tablet,side python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
+          - { part: words same wide, run: 'LINES=8 LOOK=paper,tablet,side python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
+          - { part: charts same wide, run: 'LINES=8 LOOK=paper,tablet,side python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
+          - { part: people same large, run: 'LINES=8 LOOK=white python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
+          - { part: things same large, run: 'LINES=8 LOOK=white python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
+          - { part: words same large, run: 'LINES=8 LOOK=white python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
+          - { part: charts same large, run: 'LINES=8 LOOK=white python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
+          - { part: notelook phone, run: 'SOFT=1 LINES=60 LOOK=eink python3 -u next/tests/note_look.py' }
+          - { part: notelook wide, run: 'SOFT=1 LINES=60 LOOK=paper python3 -u next/tests/note_look.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
@@ -39,12 +52,19 @@ jobs:
       - if: env.ON == 'true'
         run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
       # books.py makes its own pictures and PDFs to add as books, things.py its own photos for notes, and menu.py compares pictures
-      - if: env.ON == 'true' && (matrix.pil || matrix.part == 'things' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu') || matrix.part == 'home' || matrix.part == 'sheets' || matrix.part == 'home and share' || matrix.part == 'study more')
+      - if: env.ON == 'true' && (matrix.pil || matrix.part == 'things' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu') || matrix.part == 'home' || matrix.part == 'feel' || startsWith(matrix.part, 'fit') || matrix.part == 'sheets' || matrix.part == 'home and share' || matrix.part == 'study more')
         run: python3 -m pip install pillow reportlab python-docx
       - if: env.ON == 'true'
         run: ${{ matrix.run }}
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # what doesn't fit, with pictures
+      - if: always() && env.ON == 'true' && startsWith(matrix.part, 'fit')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.part }}-${{ matrix.engine }}
+          path: /tmp/fit
+          if-no-files-found: ignore
       # the notebook's pictures, to look at when a check fails
       - if: failure() && matrix.part == 'notebook'
         uses: actions/upload-artifact@v4

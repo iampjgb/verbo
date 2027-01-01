@@ -52,7 +52,7 @@ export function VerseBar({ sel, setSel, note, covered }: { sel: number[]; setSel
 
   const saved = all(r => !!M.bm[r]), pal = dots(theme === 'dark'), one = { b: book, c, v, v2: end }, known = find(useVerses(), one, ver)
   const bookmark = () => { hap(); const bm = { ...M.bm }; for (const r of refs) if (saved) delete bm[r]; else bm[r] = true; setMarks({ bm }); toast(saved ? 'Bookmark removed' : `Bookmarked ${ref}`) }
-  const study = (tab?: string) => { close(); peek({ kind: 'study', b, c, v, ...(tab ? { tab } : {}) }) }
+  const study = (tab?: string) => { peek({ kind: 'study', b, c, v, ...(tab ? { tab } : {}) }) }
   const copyIt = () => { const t = words().filter(Boolean).join(' '); if (!t) return toast('No verse text to copy'); void copy(`${t}\n— ${ref} (${ver})`, `Copied ${ref}`); close() }
   const compare = () => { const { ver2 } = view(), other = ver !== ver2 ? ver2 : ver === 'KJV' ? 'BSB' : 'KJV'; close(); setView({ layout: 'compare', ver2: other }); toast(`Comparing ${ver} with ${other}`) }
   const devote = async () => { close(); try { note(await (await devotion()).devotionOn(b, c, v, end, ver)) } catch { toast('This needs internet once. Try again when you’re online.') } }

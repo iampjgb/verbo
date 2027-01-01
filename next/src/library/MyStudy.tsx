@@ -5,7 +5,6 @@ import { planToday } from '../lib/today'
 import { dueToday, useVerses } from '../mem/core'
 import { isDev, says, useLib, useNotes, when, type Note } from '../notes/db'
 import { allTags } from '../read/marks'
-import { soon } from '../ui/toast'
 import { LRow } from './Tiles'
 
 // My study: everything a person makes or keeps, with how much there is of it
@@ -22,11 +21,11 @@ export function MyStudy({ q, list }: { q: string; list: boolean }) {
   const { rows } = useNotes(), { folders } = useLib(), hl = Object.keys(useStore('hl')).length, l = useVerses(), due = dueToday(l).length, plans = useStore('plans').list
   const all = (rows ?? []).filter(r => !r.gone).map(r => r.n), dv = all.filter(isDev), nt = all.length - dv.length, last = [...all].sort((a, b) => at(b) - at(a))[0], marks = useStore('marks'), bms = Object.keys(marks.bm).length, tags = allTags(marks, rows).length, plan = plans.map(p => planToday(p)).find(p => p && !p.whole), drafts = dv.filter(n => !n.completedAt).length
   const has = (w: string) => studyHas(q, w), J = () => push('journal'), name = last?.title || 'Untitled'
-  type T = { k: keyof typeof D; t: string; short?: string; words: string; c: string; s: string; go: () => void }
+  type T = { k: keyof typeof D; t: string; short?: string; words: string; c: string; s: string; go: () => void; a: string } // a: what the live app gives screen readers. Not used: its words differ from the words shown, which a screen reader check counts as a fault
   const L: T[] = [
-    { k: 'hl', t: 'Highlights', words: 'highlights highlight marks colors colours', c: String(hl), s: hl ? hl.toLocaleString('en-US') : 'None yet', go: () => soon('The list of highlights') }, { k: 'bm', t: 'Bookmarks', words: 'bookmarks bookmark marks', c: String(bms), s: bms ? bms.toLocaleString('en-US') : 'None yet', go: () => push('library/marks') },
-    { k: 'tg', t: 'Tags', words: 'tags tag', c: String(tags), s: tags ? String(tags) : 'None yet', go: () => push('library/marks') }, { k: 'mm', t: 'Memory verses', short: 'Memory', words: 'memory verses memorize memorise by heart', c: l.length ? due ? `${due} due` : String(l.length) : 'Start', s: l.length ? n0(l.length, 'verse') + (due ? ` · ${due} to review today` : '') : 'None yet', go: () => push('memorize') },
-    { k: 'pl', t: 'Reading plan', short: 'Plan', words: 'reading plan plans', c: plan ? `Day ${plan.i + 1}` : 'Start', s: plan ? `Day ${plan.i + 1} of ${plan.def.days.length}` : 'Start one', go: () => menu('plans') },
+    { k: 'hl', t: 'Highlights', words: 'highlights highlight marks colors colours', c: String(hl), s: hl ? hl.toLocaleString('en-US') : 'None yet', go: () => push('library/all/hl'), a: `Highlights, ${hl}` }, { k: 'bm', t: 'Bookmarks', words: 'bookmarks bookmark marks', c: String(bms), s: bms ? bms.toLocaleString('en-US') : 'None yet', go: () => push('library/marks'), a: `Bookmarks, ${bms}` },
+    { k: 'tg', t: 'Tags', words: 'tags tag', c: String(tags), s: tags ? String(tags) : 'None yet', go: () => push('library/marks'), a: `Tags, ${tags}` }, { k: 'mm', t: 'Memory verses', short: 'Memory', words: 'memory verses memorize memorise by heart', c: l.length ? due ? `${due} due` : String(l.length) : 'Start', s: l.length ? n0(l.length, 'verse') + (due ? ` · ${due} to review today` : '') : 'None yet', go: () => push('memorize'), a: `Memory verses, ${l.length ? `${l.length}, ${due} to review today` : 'none yet'}` },
+    { k: 'pl', t: 'Reading plan', short: 'Plan', words: 'reading plan plans', c: plan ? `Day ${plan.i + 1}` : 'Start', s: plan ? `Day ${plan.i + 1} of ${plan.def.days.length}` : 'Start one', go: () => menu('plans'), a: `Reading plan, ${plan ? `Day ${plan.i + 1} of ${plan.def.days.length}` : 'Start one'}` },
   ], see = L.filter(x => has(x.words)), dvOn = has('devotions devotion journal prayer'), ntOn = has('notes note folders folder')
   if (!dvOn && !ntOn && !see.length) return null
   if (list) return (
@@ -44,8 +43,8 @@ export function MyStudy({ q, list }: { q: string; list: boolean }) {
           {last && <button type="button" onClick={() => open(last)} aria-label={`Continue ${name}`} className="min-h-[44px] pr-[2px] pl-[8px] text-[.90625rem] font-semibold text-primary active:opacity-70">Continue</button>}</div>
         <div className="grid grid-cols-2 gap-[10px] txl:grid-cols-1">{count('Devotions', dv.length, D.dv, 'text-primary')}{count('Notes', nt, D.nt, 'text-link')}</div>
       </div>}
-      {!!see.length && <div className="card flex overflow-hidden tm:flex-col tl:flex-col txl:flex-col">{see.map((x, i) => <button key={x.k} type="button" onClick={x.go} className={`flex min-h-[76px] min-w-0 flex-1 flex-col items-center gap-[5px] px-[2px] pt-[12px] pb-[11px] active:opacity-70 tm:min-h-[52px] tm:flex-row tm:gap-[14px] tm:px-[16px] tm:py-[8px] tl:min-h-[52px] tl:flex-row tl:gap-[14px] tl:px-[16px] tl:py-[8px] txl:min-h-[52px] txl:flex-row txl:gap-[14px] txl:px-[16px] txl:py-[8px] ${i ? 'line-l tm:bg-none tl:bg-none txl:bg-none' : ''}`}>
-        <span className="text-primary"><Ic d={D[x.k]} size={21} /></span><b className="text-[max(11px,.78125rem)] font-semibold whitespace-nowrap">{x.short ?? x.t}</b><small className="text-[max(11px,.75rem)] font-medium text-muted tm:ml-auto tl:ml-auto txl:ml-auto">{x.c}</small></button>)}</div>}
+      {!!see.length && <div className="card flex overflow-hidden tm:flex-col tl:flex-col txl:flex-col">{see.map((x, i) => <button key={x.k} type="button" onClick={x.go} className={`flex min-h-[76px] min-w-0 flex-1 flex-col items-center gap-[5px] px-[2px] pt-[12px] max-[359px]:px-0 pb-[11px] active:opacity-70 tm:min-h-[52px] tm:flex-row tm:gap-[14px] tm:px-[16px] tm:py-[8px] tl:min-h-[52px] tl:flex-row tl:gap-[14px] tl:px-[16px] tl:py-[8px] txl:min-h-[52px] txl:flex-row txl:gap-[14px] txl:px-[16px] txl:py-[8px] ${i ? 'line-l tm:bg-none tl:bg-none txl:bg-none' : ''}`}>
+        <span className="text-primary"><Ic d={D[x.k]} size={21} /></span><b className="max-w-full truncate text-[max(11px,.78125rem)] font-semibold max-[359px]:text-[11px]">{x.short ?? x.t}</b><small className="text-[max(11px,.75rem)] font-medium text-muted tm:ml-auto tl:ml-auto txl:ml-auto">{x.c}</small></button>)}</div>}
     </div>
   )
 }

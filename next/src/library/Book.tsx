@@ -1,3 +1,4 @@
+import { doneFind, rangeOf, type Find } from '../books/find'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FONTS } from '../read/Chapter'
 import { OptionsSheet } from '../read/sheets'
@@ -12,7 +13,7 @@ import { TabsSq } from '../tabs/Square'
 import { paint } from '../marks/inbook'
 
 // A book: its sections stand one after the other, and reading goes on without an end, in both directions, by the rules of the Bible reader (read/Reader.tsx).
-export type Section = { t: string; html: (() => string) | null; b?: number; c?: number } // b, c: the Bible chapter a commentary's section is about
+export type Section = { t: string; html: (() => string) | null; b?: number; c?: number; txt?: string } // b, c: the Bible chapter a commentary's section is about; txt: the chapter's own words, as the live app keeps them for page numbers
 export type Work = { id: string; title: string; secs: Section[]; toc: { t: string; sec: number; id: string; lvl: number }[]; credit: ReactNode; safe?: (html: string) => HTMLElement } // safe: how a person's own book is made safe (books/safe.ts)
 export type Aim = { sec: number; id?: string }
 const TOP = 8, AHEAD = 1600, KEEP = 7
@@ -34,7 +35,7 @@ const Part = memo(function Part({ work, i }: { work: Work; i: number }) {
   return <section data-sec={i} data-n={work.secs[i].t} className="pb-10"><div ref={ref} className="book" /></section>
 })
 
-export function Book({ work, aim, exact, back, foot, pick, bar }: { work: Work; aim: Aim; exact: Spot | null; back: () => void; foot?: (sec: number) => ReactNode; pick?: () => void; bar?: ReactNode }) {
+export function Book({ work, aim, exact, back, foot, pick, bar, find }: { work: Work; aim: Aim; exact: Spot | null; back: () => void; foot?: (sec: number) => ReactNode; pick?: () => void; bar?: ReactNode; find?: Find | null }) {
   const prefs = useStore('prefs'), order = work.secs.flatMap((s, i) => s.html ? [i] : []), last = order.length - 1
   const near = (sec: number) => { const k = order.findIndex(i => i >= sec); return k < 0 ? last : k }
   const at0 = near(exact?.s ?? aim.sec), [win, setWin] = useState<[number, number]>([at0, Math.min(at0 + 1, last)]), [cur, setCur] = useState(at0)
@@ -111,6 +112,22 @@ export function Book({ work, aim, exact, back, foot, pick, bar }: { work: Work; 
     history.replaceState({ ...history.state, at: p }, '') // Back from a verse opens the page right here
   }, [work, mark])
   const first = useRef(true)
+  // words found by Search: shown marked, a little below the top, once their section is on the page
+  useEffect(() => {
+    if (!find) return
+    let tries = 0, t = 0; const hl = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, H = (window as unknown as { Highlight?: new (r: Range) => unknown }).Highlight
+    const look = () => {
+      const s = sc.current, box = body.current?.querySelector(`section[data-sec="${find.sec}"]`), r = box ? rangeOf(box, find.t, find.n) : null
+      if (!s || !r) { if (tries++ < 150) t = window.setTimeout(look, 80); return }
+      clearTimeout(aimed.current); goal.current = null
+      const aim = () => { const q = r.getBoundingClientRect(), v = s.getBoundingClientRect(); if (q.top < v.top + TOP || q.bottom > v.bottom) { s.scrollTop += q.top - v.top - TOP - Math.min(140, s.clientHeight * .25); anchor.current = mark() } }
+      aim(); doneFind(); if (hl && H) hl.set('found', new H(r))
+      // the fonts and pictures that come late move the words: look again, twice
+      t = window.setTimeout(() => { aim(); t = window.setTimeout(aim, 900) }, 500)
+    }
+    t = window.setTimeout(look, 60)
+    return () => { clearTimeout(t); hl?.delete('found') }
+  }, [find, mark])
   useLayoutEffect(() => { open(first.current && exact ? { sec: exact.s, k: exact.k, f: exact.f } : aim); first.current = false }, [aim, open])
 
   useEffect(() => {

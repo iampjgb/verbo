@@ -125,6 +125,7 @@ with sync_playwright() as pw:
     row = g.locator(f'button[data-mb="{K}"]'); row.wait_for(timeout=20000)
     assert g.get_by_role('button', name=allM[0], exact=True).count() == 1, (row.inner_text(), allM[0]) # its name for a screen reader, in the live app's words
     g.get_by_role('group', name='Show').get_by_role('button', name='Margins').click()
+    g.get_by_role('group', name='Show').get_by_role('button', name='Margins', pressed=True).wait_for(); g.wait_for_function('!document.documentElement.dataset.mv'); g.wait_for_timeout(400) # the list slides to its side first
     card = g.locator(f'button[data-mb="{K}"]'); card.wait_for(timeout=20000)
     assert g.get_by_role('button', name=mg[0]['a'], exact=True).count() == 1, (card.inner_text(), mg[0]['a'])
     t = card.locator('[data-words]').inner_text().split('\n'); assert t == [x for x in (mg[0]['t'], mg[0]['v'], mg[0]['k'], mg[0]['m']) if x], (t, mg[0])

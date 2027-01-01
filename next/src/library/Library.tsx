@@ -10,13 +10,16 @@ import { Shelf } from './Shelf'
 import { Topics } from './Topics'
 import { Words } from './Words'
 
+const Research = lazy(() => import('./Research')), NotesAll = lazy(() => import('../marks/All'))
 const Themes = lazy(() => import('./Theme').then(m => ({ default: m.Themes }))), ThemePage = lazy(() => import('./Theme').then(m => ({ default: m.ThemePage }))), Ark = lazy(() => import('./Ark').then(m => ({ default: m.Ark })))
 
 export default function Library({ path, go, back }: { path: string; go: Go; back: (to: string) => void }) {
   const [a, b, ...c] = path.split('/'), up = () => back('library'), n = (x?: string) => /^\d{1,6}$/.test(x ?? '')
   if (a === 'cm' && COMMS.some(x => x.id === b) && c.every((x, i) => n(x) || (i === 1 && x === 'at')) && (!c.length || +c[0] < 66)) return <Commentary key={b} id={b} at={c} go={go} back={up} />
-  if (a === 'bk' && PRE.some(x => x.id === b)) return <Classic key={b} id={b} sec={n(c[0]) ? c[0] : undefined} back={up} />
+  if (a === 'rs' && (b === 'eph' || b === 'deut')) return <Suspense><Research key={b} id={b} ch={n(c[0]) ? c[0] : undefined} back={up} /></Suspense>
+  if (a === 'bk' && PRE.some(x => x.id === b)) return <Classic key={b} id={b} sec={n(c[0]) || c[0] === 'today' ? c[0] : undefined} back={up} />
   if (a === 'dict' && DICTS.some(x => x[0] === b)) return n(c[0]) ? <Article kind={b as Kind} i={+c[0]} back={up} /> : <Dictionary kind={b as Kind} back={up} />
+  if (a === 'all') return <Suspense><NotesAll key={b ?? ''} back={up} kind={b} /></Suspense>
   if (a === 'words') return <Words back={up} />
   if (a === 'topics') return <Topics back={up} />
   if (a === 'theme' && n(b)) return <Suspense><ThemePage key={path} i={+b} part={n(c[0]) ? +c[0] : undefined} /></Suspense>

@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
-import { askKeep, CLASSICS, saveClassic, saveSets, scan, SETS, useOffline } from '../offline'
+import { askKeep, CLASSICS, MORE_SETS, saveClassic, saveSets, scan, SETS, useOffline } from '../offline'
 
 // Whether a book of the Library is on this phone, and the round marks that say so and save it
 export type Kept = { on: boolean; busy: boolean; say: string; part: string; get: () => void }
-const setOf = (id: string) => SETS.find(s => s.id === (id === 'strongs' ? 'lex' : id))
+const setOf = (id: string) => [...SETS, ...MORE_SETS].find(s => s.id === (id === 'strongs' ? 'lex' : id))
 // a function that answers for any book; the count of the files is asked for when the first page wants it
 export function useKeeps(): (id: string) => Kept {
   const s = useOffline()
@@ -32,11 +32,11 @@ export const RowSave = ({ k, title, more }: { k: Kept; title: string; more: () =
   ? <button type="button" className="icb text-muted" aria-label={`More about ${title}`} onClick={more}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg></button>
   : !k.busy && k.say ? <button type="button" className="icb text-primary" aria-label={`Save ${title} to this phone`} onClick={k.get}><Line d={DOWN} w={1.8} size={22} /></button> : null
 // in the drawer of a book
-export const SaveLine = ({ k, title, open }: { k: Kept; title: string; open: () => void }) => {
+export const SaveLine = ({ k, title, open, note }: { k: Kept; title: string; open?: () => void; note?: string }) => {
   const pill = 'inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-full border px-[18px] text-[.9375rem] font-semibold active:opacity-70'
   return <>
-    <div className="flex flex-wrap gap-[8px]"><button type="button" className={`${pill} border-primary bg-primary text-on-primary shadow-p`} onClick={open}>Open</button>
+    <div className="flex flex-wrap gap-[8px]">{open && <button type="button" className={`${pill} border-primary bg-primary text-on-primary shadow-p`} onClick={open}>Open</button>}
       {!k.on && !k.busy && k.say && <button type="button" className={`${pill} border-line bg-surface`} onClick={k.get}><Line d={DOWN} w={1.8} size={18} />Save to this phone</button>}</div>
-    {k.busy ? <p role="status" className="text-muted">{k.say}</p> : !k.on && k.say && <p className="text-[.875rem] text-muted">{k.part ? `Only part of it is on this phone: ${k.part}. You can still open it with internet.` : CLASSICS.some(c => c.title === title) ? 'Verbo gets it from the internet the first time. After that it opens offline too.' : 'You can open it with internet. Save it to read it offline too.'}</p>}
+    {k.busy ? <p role="status" className="text-muted">{k.say}</p> : !k.on && k.say && <p className="text-[.875rem] text-muted">{note ?? (k.part ? `Only part of it is on this phone: ${k.part}. You can still open it with internet.` : CLASSICS.some(c => c.title === title) ? 'Verbo gets it from the internet the first time. After that it opens offline too.' : 'You can open it with internet. Save it to read it offline too.')}</p>}
   </>
 }

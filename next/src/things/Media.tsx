@@ -14,11 +14,12 @@ import { FILES, show, useAll, type Cat, type Item } from './data'
 import { day, film, nameOf, useMine, type Own } from './mine'
 import { useNear } from './parts'
 import { Look } from './Look'
+import { VideoPage, Videos } from './Videos'
 
 // Media: library/media, and library/media/<number> for one picture
 type Tab = 'pics' | 'vid' | 'snd' | 'mine'
 const CATS: [Cat | 'all', string][] = [['all', 'All'], ['p', 'People'], ['e', 'Events'], ['l', 'Places'], ['t', 'Things']]
-export default function Media({ path, back, go }: PageProps) { return /^\d{1,5}$/.test(path) ? <Look i={+path} go={go} /> : <List back={back} /> }
+export default function Media({ path, back, go }: PageProps) { return /^\d{1,5}$/.test(path) ? <Look i={+path} go={go} /> : /^v\/[\w-]{1,64}$/.test(path) ? <VideoPage id={path.slice(2)} back={back} go={go} /> : <List back={back} /> }
 
 function List({ back }: { back: () => void }) {
   const [tab, setTab] = useKept<Tab>('md:t', 'pics'), [c, setC] = useKept<Cat | 'all'>('md:c', 'all'), [q, setQ] = useKept('md:q', '')
@@ -26,7 +27,7 @@ function List({ back }: { back: () => void }) {
     <Page id={`media:${tab}:${tab === 'pics' ? c + q : ''}`} title="Media" back={back} body="pt-[4px]" top={<div className="flex flex-none flex-col [&_svg]:[zoom:1]! gap-[10px] px-[20px] pt-[2px] pb-[10px]">
       <Chips name="Kind of media" list={[['pics', 'Pictures'], ['vid', 'Videos'], ['snd', 'Sound'], ['mine', 'From my notes']]} now={tab} on={setTab} />
       {tab === 'pics' && <><Seg name="Pictures of" list={CATS} now={c} on={setC} /><Find q={q} set={setQ} hint="Find a picture" /></>}
-    </div>}>{tab === 'pics' ? <Pictures c={c} q={q} /> : <Own tab={tab} />}</Page>
+    </div>}>{tab === 'pics' ? <Pictures c={c} q={q} /> : tab === 'vid' ? <Videos /> : <Own tab={tab} />}</Page>
   )
 }
 
@@ -59,17 +60,15 @@ const Row = ({ t, s, on, a }: { t: string; s: string; on: () => void; a?: string
 const Rows = ({ t, l, d }: { t: string; l: Own[]; d: string }) => l.length ? <section aria-label={t} className={PART}><H2>{t}</H2><Card>{l.map((x, i) => <Row key={x.id + i} t={nameOf(x, d)} s={[`In “${x.t}”`, day(x.n)].filter(Boolean).join(' · ')} on={() => openNote(x)} />)}</Card></section> : null
 function Own({ tab }: { tab: Tab }) {
   const { M, failed } = useMine(), [film, setFilm] = useState<Own | null>(null), [n, setN] = useKept('md:own', 120)
-  const none = M && (tab === 'vid' ? !M.vid.length : tab === 'mine' && !Object.values(M).some(l => l.length))
+  const none = M && tab === 'mine' && !Object.values(M).some(l => l.length)
   return <>
     {tab === 'snd' && <Bible />}
     {failed ? <p role="alert" className="py-4">Your notes couldn’t be read. Nothing was changed.</p> : !M ? <p role="status" className="py-4 text-muted">Loading…</p> : <>
       {tab === 'mine' && M.img.length > 0 && <section aria-label="Photos" className={PART}><H2>Photos</H2><Grid>{M.img.slice(0, n).map((x, i) => <li key={x.id + i}><Photo x={x} /></li>)}</Grid>{M.img.length > n && <div className="flex"><Pill className={MORE} go={() => setN(n + 120)}>Show more photos</Pill></div>}</section>}
-      {tab === 'vid' && M.vid.length > 0 && <Films t="Videos in your notes" l={M.vid} on={setFilm} />}
       {tab === 'mine' && M.vid.length > 0 && <Films t="Videos" l={M.vid} on={setFilm} />}
       {tab === 'snd' && <Rows t="Recordings in your notes" l={M.aud} d="Voice recording" />}
       {tab === 'mine' && <><Rows t="Recordings" l={M.aud} d="Voice recording" /><Rows t="Drawings" l={M.draw} d="Drawing" /><Rows t="Files" l={M.file} d="File" /></>}
-      {none && <p className="mx-[4px] my-[18px] leading-[1.5] text-muted">{tab === 'vid' ? 'No videos yet. Videos in your notes show here.' : 'Photos, recordings, videos and drawings you add to a note show here.'}</p>}
-      {tab === 'vid' && <p className="mt-[12px] text-[.875rem] leading-[1.45] text-muted">Adding a video of its own, or a YouTube link, isn’t part of this trial yet.</p>}
+      {none && <p className="mx-[4px] my-[18px] leading-[1.5] text-muted">Photos, recordings, videos and drawings you add to a note show here.</p>}
     </>}
     {film && <Film x={film} onClose={() => setFilm(null)} />}
   </>

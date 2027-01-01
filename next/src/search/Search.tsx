@@ -1,31 +1,41 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as PE, type ReactNode } from 'react'
 import type { Go } from '../App'
 import { BOOKS, VERSIONS, bookName, joined, textFile, type Text } from '../lib/bible'
 import { useData } from '../lib/data'
 import { peek, push } from '../lib/nav'
-import { useStore } from '../lib/store'
+import { get, put, useStore, type Recent } from '../lib/store'
 import { allRows, load as readNotes } from '../notes/db'
 import { Pic } from '../notes/Words'
 import { Safe } from '../read/safe'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
-import { copy } from '../ui/toast'
+import { copy, toast } from '../ui/toast'
 import { ask, forget, ideas, mem, retry, useSearch } from './client'
 import { useMine } from './mine'
 import lists from './lists.json'
 import { Bold, Chip, Count, Dot, Drop, Ic, Idea, Marked, Pick, Section, Tile, HEAD } from './parts'
+import { keep } from '../library/parts'
 import * as hist from './recent'
 import { hebBook, readRefs, refLabel, type Ref } from './refs'
 import { num, yearOf } from './text'
 import type { Answer, Open, Scope, Sug } from './types'
 import { TabsSq } from '../tabs/Square'
+import { ask as askPage } from '../lib/ask'
+import { setView } from '../read/view'
+import { Thumb } from '../things/parts'
+import { openThing } from '../things/open'
+import type { Thing } from '../things/data'
+import { doTool } from './tooldo'
+import { findAt } from '../books/find'
 
 const BestMore = lazy(() => import('./BestMore'))
 type OpenIt = (o: Open, tag: string) => void
 type Menu = 'ver' | 'range' | 'sort' | null
 const TRY = [['jn 3:16', 'jn 3:16', 'Verse'], ['G26', 'G26', 'Strong’s'], ['“my shepherd”', '"my shepherd"', 'Exact words']]
 const PARTS = (lists.groups as [string, string, number, number][]).map(g => [g[0], g[0] === 'acts' ? 'History (Acts)' : g[0] === 'rev' ? 'Prophecy (Revelation)' : g[1], g[2], g[3]] as const)
-const SHOW: Partial<Record<Scope, number>> = { tl: 8, bible: 5, events: 3, notes: 3, hls: 3, marks: 3 }
+const SHOW: Partial<Record<Scope, number>> = { ref: 3, tl: 8, bible: 5, maps: 3, things: 3, triv: 3, events: 3, tools: 5, comm: 3, books: 3, notes: 3, hls: 3, marks: 3, media: 3 }
+// in the live app the trivia facts come before Events on the page, though their chip comes later
+const SEEN: Scope[] = ['tl', 'bible', 'people', 'places', 'maps', 'things', 'ref', 'triv', 'events', 'topics', 'ow', 'heads', 'words', 'comm', 'books', 'tools', 'notes', 'hls', 'marks', 'media']
 
 // a reference in the box is read here, at once
 function refOf(q: string, counts?: number[][]) {
@@ -64,7 +74,8 @@ export default function Search({ go }: { go: Go }) {
   const open: OpenIt = useCallback((o, tag) => {
     hist.keep(mem.q, tag, o.at?.kind === 'verse' && o.at.walk ? { at: { ...o.at, walk: undefined } } : o); // the list itself is not kept
     setSug(false); box.current?.blur()
-    if (o.at) peek(o.at); else if (o.go) go(o.go, true); else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
+    if (o.kp) for (const [k, v] of o.kp) keep(k, v)
+    if (o.act) doTool(o.act); else if (o.thing) openThing(o.thing); else if (o.lib) { push('library'); askPage('libItem', o.lib) } else if (o.path) { const m = o.hit && /^library\/own\/([^/]+)\/(\d+)$/.exec(o.path); if (m) findAt({ id: m[1], sec: +m[2], t: o.hit![0], n: o.hit![1] }); push(o.path) } else if (o.at) peek(o.at); else if (o.go) { go(o.go, true); if (o.res) setView({ layout: 'split', res: o.res }) } else if (o.note) push('note-' + o.note); else if (o.mb) push(o.mb)
   }, [go])
   const to = useCallback((k: Scope) => { mem.top = 0; setScope(k); setSug(false); if (page.current) page.current.scrollTop = 0 }, [])
   const send = () => { hist.keep(q); setSug(false); box.current?.blur() }
@@ -79,8 +90,8 @@ export default function Search({ go }: { go: Go }) {
   return (
     <div className="absolute inset-0 flex flex-col bg-bg">
       <header className="z-10 flex-none pt-[env(safe-area-inset-top)]">
-        <form role="search" onSubmit={e => { e.preventDefault(); send() }} className="mx-auto flex max-w-182 items-center gap-1 pt-2.5 pr-1.5 pb-2.5 pl-4">
-          <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-chip pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
+        <form role="search" onSubmit={e => { e.preventDefault(); send() }} className="mx-auto flex max-w-182 items-center gap-1 px-[16px] py-[10px]">
+          <div data-sr className="flex min-h-12 min-w-0 flex-1 items-center gap-[6px] rounded-full bg-chip pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
             <span className="text-muted"><Icon n="search" size={20} /></span>
             <input ref={box} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label="Search" placeholder="Search verses, words, topics" value={q} onChange={e => type(e.target.value)} onKeyDown={down}
               onBlur={() => { clearTimeout(wait.current); wait.current = window.setTimeout(() => { if (Date.now() - held.current > 700 && !document.activeElement?.closest('#sr-sug')) setSug(false) }, 250) }}
@@ -124,10 +135,10 @@ function useSlow(on: boolean) {
 const Bad = ({ text, go = retry }: { text: string; go?: () => void }) => <div className="mx-4 flex items-center gap-3 rounded-xl bg-chip px-3.5 py-3 text-[.875rem] leading-snug text-ink2"><span className="flex-1">{text}</span><button type="button" className="btn border border-control bg-surface" onClick={go}>Try again</button></div>
 
 const Scopes = memo(function Scopes({ A, scope, to }: { A: Answer; scope: Scope; to: (k: Scope) => void }) {
-  const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls' || g.k === 'marks')
+  const bar = useRef<HTMLDivElement>(null), own = A.groups.findIndex(g => g.k === 'notes' || g.k === 'hls' || g.k === 'marks' || g.k === 'media')
   useEffect(() => { const b = bar.current, c = b?.querySelector<HTMLElement>('[aria-pressed=true]'); if (b && c) b.scrollTo({ left: c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [scope])
   return (
-    <div ref={bar} role="group" aria-label="Search in" className="relative mx-auto flex max-w-182 gap-2 overflow-x-auto overflow-y-hidden px-4 pt-1 pb-2.5 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">
+    <div ref={bar} data-slide role="group" aria-label="Search in" className="relative mx-auto flex max-w-182 gap-2 overflow-x-auto overflow-y-hidden px-4 pt-1 pb-2.5 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">
       <Chip on={scope === 'all'} go={() => to('all')}>All</Chip>
       {A.groups.map((g, i) => <span key={g.k} className="contents">{i === own && i > 0 && <span aria-hidden="true" className="my-2 w-0.5 flex-none rounded bg-line" />}<Chip on={scope === g.k} go={() => to(g.k)}>{g.name.replace(/ · .*/, '')} {num(g.n)}{g.plus ? '+' : ''}</Chip></span>)}
     </div>
@@ -156,9 +167,12 @@ const OpenRow = ({ children, go }: { children: ReactNode; go: () => void }) => <
 const HwPic = ({ id, say }: { id: string; say: string }) => { const h = allRows().find(r => r.id === id)?.n.html; return h ? <Pic html={h} say={say} small /> : null }
 const TAG: Record<string, string> = { p: 'Person', l: 'Place', m: 'Map', e: 'Event', t: 'Topic', w: 'Word', h: '', n: 'Note', dv: 'Devotion' }
 
+// at the top, as the live app's gsTop: a menu or tool whose name has the words, and parallel stories
+const Top = ({ A, open }: { A: Answer; open: OpenIt }) => A.top.length ? <section aria-label="Best match" className="px-5">{A.top.map(r => <OpenRow key={r.id} go={() => open(r, '')}><span className="text-[.9375rem] font-semibold">{r.name}</span><span className="text-[.8125rem] text-muted">{r.sub}</span></OpenRow>)}</section> : null
+
 const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open, to, search, menu }: { A: Answer; scope: Scope; done: boolean; slow: boolean; sort: string; isRef: boolean; open: OpenIt; to: (k: Scope) => void; search: (t: string) => void; menu: (m: Menu) => void }) {
   const q = A.q.trim(), all = scope === 'all', B = A.best, seen = A.groups.filter(g => g.n && (all || g.k === scope)), first = A.begins || (B?.kind === 'ent' && /^fp/.test(B.id)), offBible = A.off && A.pct < 100
-  const list = first ? [...seen.filter(g => g.k === 'people'), ...seen.filter(g => g.k !== 'people')] : seen, here = scope === 'all' ? A.total : A.groups.find(g => g.k === scope)?.n ?? 0, bad = !!A.names || offBible
+  const at = (g: { k: Scope; lead?: true }) => g.lead ? .5 : SEEN.indexOf(g.k), inOrder = [...seen].sort((x, y) => at(x) - at(y)), list = first ? [...inOrder.filter(g => g.k === 'people'), ...inOrder.filter(g => g.k !== 'people')] : inOrder, here = scope === 'all' ? A.total : A.groups.find(g => g.k === scope)?.n ?? 0, bad = !!A.names || offBible
   if (isRef) return null
   return <>
     {A.fixed && <p className="px-5 text-[.9375rem] leading-snug">{done && !bad && <>Nothing matched “{q}”. </>}Showing results for <b className="font-semibold">{A.fixed}</b>.</p>}
@@ -166,8 +180,8 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
       <p className="text-[.875rem] font-semibold text-primary">Best match</p>
       <div className="flex items-center gap-3"><Dot k={B.ic} big /><div className="min-w-0"><p className="font-serif text-[1.5rem] leading-tight font-semibold">{B.name}</p><p className="mt-0.5 text-[.875rem] text-muted">{B.sub}</p></div></div>
       <div className="grid grid-cols-2 gap-2">{B.facts.map(([l, v]) => <div key={l} className="flex flex-col gap-0.5 rounded-xl bg-chip px-3 py-2"><small className="text-[.8125rem] text-ink2">{l}</small><span className="text-[.9375rem] font-semibold">{v}</span></div>)}</div>
-      <div className="flex flex-wrap gap-2"><button type="button" className="btn flex-auto bg-primary text-on-primary shadow-p" onClick={() => open(B, B.kind === 'word' ? 'Word' : TAG[B.ic])}>{B.kind === 'word' ? 'Open word study' : 'Open profile'}</button>
-        <Safe quiet><Suspense><BestMore key={B.id} B={B} cls="btn flex-auto border border-line bg-surface" open={o => open(o, B.kind === 'word' ? 'Word' : TAG[B.ic])} done={() => hist.keep(q, TAG[B.ic], { at: B.at })} /></Suspense></Safe></div>
+      <div className="flex flex-wrap gap-2"><button type="button" className="btn flex-auto bg-primary text-on-primary shadow-p" onClick={() => open(B, B.kind === 'word' ? 'Word' : TAG[B.ic] ?? '')}>{B.kind === 'word' ? 'Open word study' : B.kind === 'ref' ? B.openL : 'Open profile'}</button>
+        {B.kind === 'ref' ? B.o2 && B.go2 && <button type="button" className="btn flex-auto border border-line bg-surface" onClick={() => open(B.go2!, '')}>{B.o2}</button> : <Safe quiet><Suspense><BestMore key={B.id} B={B} cls="btn flex-auto border border-line bg-surface" open={o => open(o, B.kind === 'word' ? 'Word' : TAG[B.ic])} done={() => hist.keep(q, TAG[B.ic], { at: B.at })} /></Suspense></Safe>}</div>
     </section>}
     {A.aka && <section aria-label={`Did you mean ${A.aka.to}`} className="card mx-4 flex flex-col gap-2.5 p-4">
       <p className="text-[.875rem] font-semibold text-primary">Did you mean {A.aka.to}?</p><p className="text-[.9375rem] leading-normal text-ink2">{A.aka.text}</p>
@@ -176,19 +190,28 @@ const Results = memo(function Results({ A, scope, done, slow, sort, isRef, open,
     {(offBible ? !A.load : A.bibleLoad && slow) && <p className="mx-4 rounded-xl bg-chip px-3.5 py-2.5 text-[.875rem] leading-snug text-ink2">{A.off ? 'You’re offline. Searched only the Bible books saved on this device.' : `Getting the rest of the Bible versions… ${A.pct}% searched so far.`}</p>}
     {A.names && !A.load && <Bad text={`${A.names} couldn’t load. Check your connection.`} />}
     {!all && !here && A.total > 0 && done && !bad && <p className="px-5 text-[.8125rem] text-muted">Nothing here for this search. Tap All to see the rest.</p>}
+    {!first && <Top A={A} open={open} />}
     {list.map(g => {
-      const n = num(g.n) + (g.plus ? '+' : ''), max = all ? SHOW[g.k] ?? 4 : 60, more = all && g.n > max ? () => to(g.k) : undefined
+      const n = num(g.n) + (g.plus ? '+' : ''), max = all ? SHOW[g.k] ?? 4 : 60, more = all && g.n > max ? () => to(g.k) : undefined, after = first && g.k === 'people' ? <Top key="top" A={A} open={open} /> : null
       if (g.k === 'bible') return <Bible key="bible" A={A} n={n} all={all} max={max} more={more} sort={sort} open={open} search={search} menu={menu} />
-      const rows = g.rows.filter(r => !all || !B || r.id !== B.id), l = rows.slice(0, max); if (!l.length) return null
-      return (
-        <Section key={g.k} k={g.k} name={g.name} n={n} all={more}>
+      const rows = g.rows.filter(r => (!all || !B || r.id !== B.id) && !r.cat), l = rows.slice(0, max), cat = g.k === 'books' ? g.rows.filter(r => r.cat) : []; if (!l.length && !cat.length) return after
+      return (<span key={g.k} className="contents">
+        <Section k={g.k} name={g.name} n={n} all={more}>
           {g.note && <p className="mb-1.5 text-[.875rem] text-muted">{g.note}</p>}
-          {l.map(r => g.k === 'topics'
+          {l.map(r => r.seg
+            ? <button key={r.id} type="button" onClick={() => open(r, '')} className="flex w-full flex-col items-start gap-0.5 py-2.5"><span className="text-[.84375rem] font-semibold text-ref">{r.name}</span><span className="text-[.9375rem] leading-normal"><Marked seg={r.seg} /></span></button>
+            : g.k === 'things' || g.k === 'triv'
+            ? <button key={r.id} type="button" onClick={() => open(r, '')} className="flex min-h-13 w-full items-center gap-3.5 py-2">{g.k === 'things' && <Thumb x={{ g: r.g != null && r.g >= 0 ? r.g : undefined } as Thing} />}<span className="flex min-w-0 flex-1 flex-col gap-0.5 [overflow-wrap:anywhere]"><b className={`text-[1rem] leading-[1.3] ${g.k === 'triv' ? 'font-medium leading-[1.4]' : 'font-semibold'}`}>{r.name}</b><small className="text-[.84375rem] text-muted">{r.sub}</small></span><span className="flex-none text-muted"><Icon n="next" size={16} /></span></button>
+            : g.k === 'ref'
+            ? <button key={r.id} type="button" onClick={() => open(r, '')} className="flex min-h-13 w-full items-center gap-3 py-2">{r.gl ? <span aria-hidden="true" style={{ color: 'var(--warn)', background: 'color-mix(in srgb, var(--warn) 14%, var(--surface))' }} className="flex h-9.5 w-9.5 flex-none items-center justify-center rounded-full"><bdi dir={r.he ? 'rtl' : 'ltr'} lang={r.he ? 'he' : 'el'} className="font-serif text-[1.3125rem] leading-none font-semibold">{r.gl}</bdi></span> : <Dot k={r.ic} />}<span className="flex min-w-0 flex-1 flex-col gap-0.5"><b className="text-[1rem] leading-[1.3] font-semibold">{r.name}</b><small className="text-[.84375rem] text-muted">{r.sub}</small></span><span className="flex-none text-muted"><Icon n="next" size={16} /></span></button>
+            : g.k === 'topics'
             ? <button key={r.id} type="button" onClick={() => open(r, 'Topic')} className="flex min-h-13 w-full items-center gap-3 py-2"><Dot k={r.ic} /><span className="min-w-0 flex-1"><span className="block text-[.9375rem] font-semibold">{r.name}</span><span className="block text-[.8125rem] text-muted">{r.sub}</span></span><span className="text-muted"><Icon n="next" size={18} /></span></button>
             : <OpenRow key={r.id} go={() => open(r, r.go ? r.sub && g.k === 'heads' ? r.sub : r.name.replace(/ · .*/, '') : TAG[r.ic] ?? '')}><span className="text-[.9375rem] font-semibold">{r.ic.startsWith('c:') && <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full border border-control" style={{ background: `var(--hl-${r.ic.slice(2)})` }} />}{r.name}{r.tag && <span className="ml-1.5 text-[.8125rem] font-normal text-muted">{r.tag}</span>}</span><span className="text-[.8125rem] text-muted">{r.sub}</span>{r.say && <span className="text-[.8125rem] text-muted">{r.say}</span>}{r.hw && r.note && <HwPic id={r.note} say={r.hw} />}</OpenRow>)}
-          {!all && (g.plus ? <p className="mt-1 text-[.8125rem] text-muted">There are more words like these. Type more letters to narrow it.</p> : g.n > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(g.n)}. Add a word to narrow it.</p>)}
+          {!all && (g.k === 'books' ? g.plus && <p className="mt-1 text-[.8125rem] text-muted">Showing the first ones in each book. Open a book to search all of it.</p> : g.plus ? <p className="mt-1 text-[.8125rem] text-muted">There are more words like these. Type more letters to narrow it.</p> : g.n > l.length && <p className="mt-1 text-[.8125rem] text-muted">Showing the first {num(l.length)} of {num(g.n)}. Add a word to narrow it.</p>)}
         </Section>
-      )
+        {!!cat.length && <section aria-label="In the catalog" className="px-5"><h2 className="mb-1 text-[.875rem] font-semibold text-muted">In the catalog</h2>{cat.map(r => <OpenRow key={r.id} go={() => open(r, '')}><span className="text-[.9375rem] font-semibold">{r.name}</span><span className="text-[.8125rem] text-muted">{r.sub}</span></OpenRow>)}</section>}
+        {after}
+      </span>)
     })}
     {!here && slow && !A.bibleLoad && <p className="px-5 text-[.875rem] text-muted">Searching…</p>}
     {done && bad && !A.total && A.ql.length > 1 && <section className="card mx-4 flex flex-col gap-2 p-4.5"><p className="text-[1.0625rem] font-semibold">Nothing found for “{q}” so far</p><p className="text-[.875rem] text-muted">{A.off ? 'Some parts aren’t saved on this device.' : 'Some parts couldn’t be searched.'}</p></section>}
@@ -258,20 +281,34 @@ const Suggest = memo(function Suggest({ list, open, to, search, send, hold, up }
   )
 })
 
+// a recent search swiped left is removed, with Undo; swiped right it is pinned, or unpinned (xRecSwipe in the live app)
+let swiped = 0
+function swipe(ev: PE, r: Recent) {
+  const el = ev.currentTarget as HTMLElement, x0 = ev.clientX, y0 = ev.clientY; let dx = 0, on = false
+  const mv = (e: PointerEvent) => { dx = e.clientX - x0; if (!on && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - y0)) on = true; if (on) el.style.transform = `translateX(${Math.max(-120, Math.min(120, dx))}px)` }
+  const up = () => {
+    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
+    el.style.transition = 'transform .18s'; el.style.transform = ''; setTimeout(() => { el.style.transition = '' }, 200)
+    if (!on) return; swiped = Date.now()
+    if (dx < -70) { const was = get('search'); hist.drop(r.q); toast(`Removed “${r.q}”`, { label: 'Undo', go: () => put('search', was) }) }
+    else if (dx > 70) { hist.pin(r); toast(r.pin ? 'Unpinned' : 'Pinned to the top') }
+  }
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up)
+}
 const Empty = memo(function Empty({ from, at, search, open }: { from: string[]; at: string; search: (t: string) => void; open: OpenIt }) {
   const { list } = useStore('search'), [edit, setEdit] = useState(false), [every, setEvery] = useState(false), l = hist.shown(list), some = every || edit ? l : l.slice(0, 4)
-  const row = 'flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-[5px] [scrollbar-width:none]', h = 'px-5 text-[.875rem] font-semibold text-muted'
+  const row = 'flex gap-2 overflow-x-auto overflow-y-hidden px-5 py-[5px] -my-[5px] [scrollbar-width:none]', h = 'px-5 text-[.875rem] leading-[normal] font-semibold text-muted'
   return <>
     {!!l.length && <section aria-label="Recent searches">
       <div className="flex items-center justify-between px-5"><h2 className="text-[.875rem] font-semibold text-muted">Recent</h2><span className="flex gap-4">{edit && <button type="button" className="min-h-11 text-[.875rem] font-semibold text-primary" onClick={hist.clear}>Clear all</button>}<button type="button" className="min-h-11 text-[.875rem] font-semibold text-primary" onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Edit'}</button></span></div>
-      {some.map(r => <div key={r.q} className="flex items-center pr-2 pl-5">
-        <button type="button" onClick={() => { if (r.o) { mem.q = r.q; open(r.o, r.t ?? ''); mem.q = '' } else search(r.q) }} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-[.96875rem]">
+      {some.map(r => <div key={r.q} className="flex items-center bg-bg pr-2 pl-5" onPointerDown={e => { if (!edit) swipe(e, r) }}>
+        <button type="button" onClick={() => { if (Date.now() - swiped < 400) return; if (r.o) { mem.q = r.q; open(r.o, r.t ?? ''); mem.q = '' } else search(r.q) }} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-[.96875rem]">
           <span className="text-muted"><Ic k="d" size={18} /></span><span className="min-w-0 flex-1 truncate">{r.q}</span>{r.t && <span className="max-w-[42%] flex-none truncate text-[.8125rem] text-muted">{r.t}</span>}{r.pin && !edit && <span className="text-muted"><Ic k="pin" size={16} /><span className="sr-only">Pinned</span></span>}</button>
         {edit && <><button type="button" className={`icb ${r.pin ? 'text-primary' : 'text-muted'}`} aria-label={`${r.pin ? 'Unpin' : 'Pin'} ${r.q}`} onClick={() => hist.pin(r)}><Ic k="pin" /></button><button type="button" className="icb" aria-label={`Remove ${r.q}`} onClick={() => hist.drop(r.q)}><Icon n="close" size={20} /></button></>}
       </div>)}
       {!every && !edit && l.length > 4 && <button type="button" className="mx-5 min-h-11 text-[.875rem] font-semibold text-primary" onClick={() => setEvery(true)}>See all {l.length}</button>}
     </section>}
-    {!!from.length && <section className="flex flex-col gap-1.5"><h2 className={h}>From {at}</h2><div className={row}>{from.map(t => <Idea key={t} go={() => search(t)}>{t}</Idea>)}</div></section>}
-    <section className="flex flex-col gap-1.5"><h2 className={h}>Try</h2><div className={row}>{TRY.map(([t, s, k]) => <Idea key={k} go={() => search(s)}>{t}<span className="text-[.8125rem] text-ink2">{k}</span></Idea>)}</div></section>
+    {!!from.length && <section className="flex flex-col gap-[10px]"><h2 className={h}>From {at}</h2><div className={row}>{from.map(t => <Idea key={t} go={() => search(t)}>{t}</Idea>)}</div></section>}
+    <section className="flex flex-col gap-[10px]"><h2 className={h}>Try</h2><div className={row}>{TRY.map(([t, s, k]) => <Idea key={k} go={() => search(s)}>{t}<span>{k}</span></Idea>)}</div></section>
   </>
 })

@@ -34,7 +34,7 @@ export function TemplateSheet({ note, onClose, use }: { note: Note; onClose: () 
     <Sheet key="one" live high="86%" title={seen.name} label="Templates" onClose={onClose} back={() => setSeen(null)} backName="Back to templates" acts={PIN(seen, P.includes(seen.id), () => pin(seen.id, prefs))}
       pin={<p className="mx-[20px] -mt-[6px] mb-[8px] text-[.8125rem] text-muted">Grey lines are hints. They never become note text.</p>}
       foot={<div className="flex flex-none gap-[10px] px-[20px] pt-[12px] pb-[calc(16px+env(safe-area-inset-bottom))]"><Pill className="flex-1" go={() => leave(() => seen.mine ? change(tpls.find(u => u.id === seen.id)!) : copyOf(seen))}>{seen.mine ? 'Edit' : 'Duplicate'}</Pill><Pill pri className="flex-1" go={() => use(seen)}>Use template</Pill></div>}>
-      <div className="px-[20px] pt-[4px]"><div className="ned tplv" dangerouslySetInnerHTML={{ __html: html }} /></div>
+      <div className="px-[20px] pt-[4px]"><div tabIndex={0} role="region" aria-label={`${seen.name}, how a new note starts`} className="ned tplv" dangerouslySetInnerHTML={{ __html: html }} /></div>
     </Sheet>)
   return (
     <Sheet key="all" live high="86%" title="Templates" onClose={onClose} acts={<button type="button" className="icb" aria-label="Manage templates" onClick={() => leave(() => menu('templates'))}><Ic n="more" size={22} /></button>}

@@ -10,7 +10,7 @@ import { clean } from './plain'
 import { Selection, type Command } from 'prosemirror-state'
 import { bookName, readRef } from '../lib/bible'
 import { want } from '../lib/data'
-import { peek, type At } from '../lib/nav'
+import { peek, useHold, type At } from '../lib/nav'
 import { small, useStore } from '../lib/store'
 import { Icon, type IconName } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
@@ -92,6 +92,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const fits = useSyncExternalStore(f => { addEventListener('resize', f); return () => removeEventListener('resize', f) }, () => bookCan())
   const [nb, setNb] = useState(isOn), nbk = nb && fits, [, resized] = useState(0), [bp, setBp] = useState(() => pageOf(note.id)), bpR = useRef(bp)
   const [menu, setMenu] = useState<'' | 'more' | 'pages' | 'cover' | 'tplm'>(''), [fo, setFo] = useState(() => innerWidth < 500), [words, setWords] = useState<Piece[] | null>(null)
+  useHold(() => setMenu(''), !!menu) // Back of the phone closes these menus
   // links that appear by themselves (auto.ts): their cards under the lines, the menu at a word, and Which John?
   const { E } = useEnts(), EN = useRef<Ents | null>(null), [cards, setCards] = useState<Card[]>([]), [count, setCount] = useState([0, 0]), [lm, setLm] = useState<{ r: Run; held: boolean; writing: boolean } | null>(null), [which, setWhich] = useState<Run | null>(null), [chip, setChip] = useState<Run | null>(null), [linking, setLinking] = useState(false)
   EN.current = E
@@ -428,7 +429,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
             </button>
             {dev && n.quote && !inside && <div className="flex justify-end px-2.5 pb-2.5"><button type="button" onClick={markUp} className="btn min-h-10! bg-surface px-4! text-[.8125rem]!">Mark up in note</button></div>}
           </div> : <div className="ned-lft flex flex-none flex-col">
-            <button type="button" disabled={!R} aria-label={R ? `Open the verse: ${src}` : undefined} onClick={() => R && peek(at(R))} className={cx('flex w-full flex-col gap-[6px] bg-chip px-[14px] py-[12px] text-left', dev && n.quote && !inside ? 'rounded-t-[14px]' : 'rounded-[16px]')}>
+            <button type="button" disabled={!R} onClick={() => R && peek(at(R))} className={cx('flex w-full flex-col gap-[6px] bg-chip px-[14px] py-[12px] text-left', dev && n.quote && !inside ? 'rounded-t-[14px]' : 'rounded-[16px]')}>
               <span className="flex w-full min-w-0 items-center gap-[8px] text-[.8125rem] leading-[normal] font-semibold text-ink2"><Gl n="book" size={18} /><span className="max-w-[60%] flex-none truncate text-ref">{src || 'Source'}</span><span className="flex-1" />{R && <span className="flex flex-none items-center gap-[2px] text-ref">Open<Gl n="next" size={16} /></span>}</span>
               {n.quote && !(dev && inside) && <span className={cx('font-serif text-ink2', dev ? 'text-[.875rem] leading-[1.5]' : 'line-clamp-3 text-[.9375rem] leading-[1.55]')}>{n.quote}</span>}
             </button>

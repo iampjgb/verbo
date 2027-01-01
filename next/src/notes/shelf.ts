@@ -9,7 +9,7 @@ import { doc } from './plain'
 const PRE = ALL as (Pre & { dl?: boolean })[] // dl: only on the phone once the person asked for it
 
 // The books a note can link to: the person's own, and the classics that come with the app. A link keeps the book, its section and the words of the paragraph
-export type Tome = { id: string; title: string; author: string; own?: Book; secs: { t: string; html: () => string | null }[]; to: (sec: number) => string }
+export type Tome = { id: string; title: string; author: string; own?: Book; secs: { t: string; html: () => string | null; txt?: string }[]; to: (sec: number) => string }
 const got = new Map<string, Tome | null>(), busy = new Map<string, Promise<void>>(), subs = new Set<() => void>()
 let n = 0
 const tell = () => { n++; subs.forEach(f => f()) }
@@ -18,7 +18,7 @@ export function openBook(id: string): Promise<void> {
   let p = busy.get(id); if (p) return p
   const P = PRE.find(x => x.id === id)
   p = (async () => {
-    if (P) { const m = await once(P.file); got.set(id, { id, title: P.title, author: P.author, secs: m.secs.map(s => ({ t: s.t, html: () => s.html?.() ?? null })), to: k => `library/bk/${id}/${k}` }); return }
+    if (P) { const m = await once(P.file); got.set(id, { id, title: P.title, author: P.author, secs: m.secs.map(s => ({ t: s.t, html: () => s.html?.() ?? null, txt: s.txt })), to: k => `library/bk/${id}/${k}` }); return }
     const b = (await all()).find(x => x.id === id || liveId(x) === id), x = b && await readOwn(b.id)
     got.set(id, b && x ? { id: b.id, title: b.title, author: b.author, own: b, secs: x.text.secs.map(s => ({ t: s.t, html: () => s.html })), to: k => `library/own/${b.id}/${k}` } : null)
   })().catch(() => { if (!P) got.set(id, null) }).finally(() => { busy.delete(id); tell() })
@@ -55,9 +55,9 @@ export function parts(w: Tome, sec: number): string[] {
 const caps = (s: string) => s !== s.toUpperCase() ? s : s.toLowerCase().replace(/(^|[\s\-\u2019'(])([a-z\u00e0-\u024f])/g, (_m, a: string, b: string) => a + b.toUpperCase()).replace(/\b(Of|The|And|On|In)\b/g, (_m, w: string, i: number) => i ? w.toLowerCase() : w)
 export const secName = (w: Tome, sec: number) => w.secs[sec]?.t ? caps(w.secs[sec].t) : `Section ${sec + 1}`
 export function pageOf(w: Tome, sec: number, q: string): string {
-  let c = sizes.get(w); if (!c) { let at = 0; c = w.secs.map(s => { const was = at, h = s.html() ?? ''; at += h.replace(/>\s+</g, '><').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').length + 450 * (h.match(/<img (?!class="uico)/g) ?? []).length + 40 * (h.match(/<(?:tr|li|h\d)[ >]/g) ?? []).length /* pictures and rows take room too */; return was }); c.push(at); sizes.set(w, c) }
+  let c = sizes.get(w); if (!c) { let at = 0; c = w.secs.map(s => { const was = at, h = s.html() ?? ''; at += h.replace(/<[^>]*>/g, '').length + /* letters as the live app counts them (urLens) */ 450 * (h.match(/<img (?!class="uico)/g) ?? []).length + 40 * (h.match(/<(?:tr|li|h\d)[ >]/g) ?? []).length /* pictures and rows take room too */; return was }); c.push(at); sizes.set(w, c) }
   if (!(sec in w.secs)) return ''
-  let m = texts.get(w); if (!m) texts.set(w, m = new Map()); let t = m.get(sec); if (t === undefined) m.set(sec, t = flat(doc((w.secs[sec].html() ?? '').replace(/<\/(?:p|h\d|td|th|li|tr|pre|figcaption|div)>|<br[^>]*>/gi, ' ')).textContent ?? '').toLowerCase())
+  let m = texts.get(w); if (!m) texts.set(w, m = new Map()); let t = m.get(sec); if (t === undefined) m.set(sec, t = w.secs[sec].txt !== undefined ? w.secs[sec].txt!.toLowerCase() /* the chapter's own words, as the live app keeps them */ : flat(doc((w.secs[sec].html() ?? '').replace(/<\/(?:p|h\d|td|th|li|tr|pre|figcaption|div)>|<br[^>]*>/gi, ' ')).textContent ?? '').toLowerCase())
   const at = Math.max(0, t.indexOf(q.slice(0, 40).toLowerCase())); return String(Math.round((c[sec] + at) * .0006) + 1)
 }
 export const pages = (w: Tome) => { pageOf(w, 0, ''); const c = sizes.get(w)!; return Math.round(c[c.length - 1] * .0006) + 1 }

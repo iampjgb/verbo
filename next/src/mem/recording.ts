@@ -10,7 +10,7 @@ export const RECORDED: boolean = true
 type Times = Record<string, number[]>
 const bad = new Set<string>(); let A: HTMLAudioElement | undefined, saved = new Set<string>(), run = 0, iv = 0
 // what can play without internet has to be known before the tap
-const look = () => { if (!('caches' in window)) return; void (async () => { try { if (await caches.has('vnext-audio')) saved = new Set((await (await caches.open('vnext-audio')).keys()).map(q => new URL(q.url).pathname.split('~audio')[1])) } catch { /* nothing saved */ } })() }
+export const look = () => { if (!('caches' in window)) return; void (async () => { try { if (await caches.has('vnext-audio')) saved = new Set((await (await caches.open('vnext-audio')).keys()).map(q => new URL(q.url).pathname.split('~audio')[1])) } catch { /* nothing saved */ } })() }
 look()
 
 export function recording(x: Verse, rate: number, on: On & { lost: () => void }): Playing | null {

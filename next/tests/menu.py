@@ -96,6 +96,8 @@ def notice(b, theme, size, ts, k): # the update notice above the tabs, and over 
                 if at == 'page': tap(g, '^Privacy')
                 else: g.go_back(); settle(g); g.go_back(); settle(g); g.go_back(); settle(g)
                 settle(g)
+            for g in (A, B): # on purpose: the trial's Update button is the bar's own light colour, so it reads in the dark theme too (Zee, Jan 1); in the light themes that is the live app's colour
+                if not getattr(g, '_trial', 0): g.locator('.updbar button').last.evaluate("e => Object.assign(e.style, { background: 'var(--on-bar)', color: 'var(--bar)', borderColor: 'var(--on-bar)' })")
             boxes = [{n: round(v, 1) for n, v in g.locator(S(g, '.updbar')).last.bounding_box().items()} for g in (A, B)]
             if boxes[0] != boxes[1]: print('DIFF', k, at, *boxes); most = 1.
             most = max(most, compare(f'{k}-{at}', A, B, '.updbar', DOTS))

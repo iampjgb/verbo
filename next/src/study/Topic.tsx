@@ -11,10 +11,25 @@ const Theme = lazy(() => import('./Theme'))
 // from anywhere but Study's own list, a topic that the Dictionary of Bible Themes has too opens there (xTopPeek)
 export default function Topic({ id }: { id: string }) {
   const [here] = useKept<number[] | null>('here', null), X = useThemes(), I = useFile<Index>('topics/index.json'), { E, bad } = useEnts()
+  const [only] = useKept<number[] | null>('only', null)
+  if (only) return <Only id={id} at={only} />
   if (here) return <Nave id={id} />
   if ((!X && !failed('dbt/ix1.gz')) || (!E && !bad) || (!I && !failed('topics/index.json'))) return <><Head title="Opening…" /><Body><Msg>Loading…</Msg></Body></>
   const th = I && X && kindOf(E, I, +id) === 't' ? themeOf(X, +id) : -1
   return th >= 0 ? <Suspense fallback={<><Head title="Opening…" /><Body><Msg>Loading…</Msg></Body></>}><Theme at={{ kind: 'theme', id: String(th) }} /></Suspense> : <Nave id={id} />
+}
+// the verses of one chapter that a topic names: [book, chapter, verse, verse…], from Home's In this chapter
+function Only({ id, at }: { id: string; at: number[] }) {
+  const I = useFile<Index>('topics/index.json'), t = I?.[+id], [b, c, ...vs] = at
+  return (
+    <>
+      <Head title={t?.[0] ?? 'Topic'} />
+      <Body>
+        {!I ? <Wait f="topics/index.json" what="The topics" /> : vs.length ? vs.slice(0, 80).map(v => <VerseLine key={v} r={[b, c, v]} />) : <VerseLine r={[b, c, 0]} />}
+        {vs.length > 80 && <Msg>and {vs.length - 80} more</Msg>}
+      </Body>
+    </>
+  )
 }
 function Nave({ id }: { id: string }) {
   const n = +id, I = useFile<Index>('topics/index.json'), N = useFile<Names>('topics/name.json'), t = I?.[n], f = I && t ? topicFile(I, n) : null, F = useFile<Record<string, Sub[]>>(f), { E } = useEnts()

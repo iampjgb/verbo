@@ -4,7 +4,6 @@ import { isBad, retry, useData } from '../lib/data'
 import { useStore } from '../lib/store'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
-import { Toast } from '../ui/toast'
 import { add, at, dueToday, find, inDays, name, spanName, useVerses, when, type Span } from './core'
 import { Glyph } from './parts'
 import { COUNTS, KNOWN, inText, index, prepare, progress, suggest } from './refs'
@@ -34,7 +33,6 @@ export function AddSheet({ onClose }: { onClose: () => void }) {
         {sugg.length > 0 && <section><h3 className={head}>{typed ? 'Tap to add' : 'Good ones to start with'}</h3><ul>{sugg.map(g => <Found key={spanName(g, 'BSB')} g={g} ver={ver} words={G.words} have={!!find(l, g, ver)} busy={busy === spanName(g, ver)} pick={() => void pick(g)} />)}</ul></section>}
         {l.length > 0 && <section><h3 className={head}>Your memory verses · {l.length}</h3><ul>{mineL.slice(0, 60).map(x => <li key={x.id}><button type="button" className={row} onClick={() => { onClose(); practice([x.id], true) }}><Words t={name(x) + (x.ver !== 'BSB' ? ` · ${x.ver}` : '')} lang={LANG[x.ver]}>{x.tx}</Words><span className={side}>{when(inDays(x.due))}</span></button></li>)}</ul></section>}
       </div>
-      <Toast />{/* the page's own message would stay behind this drawer */}
     </Sheet>
   )
 }

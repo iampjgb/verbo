@@ -11,7 +11,9 @@ import { toast } from '../ui/toast'
 import { BASE, CH, CW, circled, EMOJI, FONTS, GAP, LIGHTS, NAMES, PENS, PH, TW, WIDTHS, box, color, fileId, inside, key, lay, look, marks, newId, path, rub, token, xf, type Blank, type Line, type Look, type Mark, type Rec } from './core'
 import { useGrain } from './grain'
 import { Wb } from './Wb'
-import { keys, prefs, putFile, pw, read, save, setPrefs, type MbPrefs } from './db'
+import { Big, type BigAt } from './Big'
+import { Full, type FullAt } from './Full'
+import { keys, prefs, ptOf, putFile, pw, read, save, setPrefs, type MbPrefs } from './db'
 
 // Margin Bible: the chapter as a fixed page to write on, in the live app's own records. One chapter, one version, its pages in a column.
 // at: the record and the place to open, from margin/<key>@<page>,<y> (pencils in Read, the Journal and Search open it so)
@@ -52,6 +54,7 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
   const [rec0, setRec] = useState<Rec | null>(null), [k, setK] = useState(''), [forId, setFor] = useState(''), id = `${ver}/${b}/${c}`, [bad, setBad] = useState(false), [clean, setClean] = useState(false)
   const [sheet, setSheet] = useState<'' | 'set' | 'add' | 'shape' | 'emoji' | 'voice'>(''), [sel, setSel] = useState<Sel | null>(null), [edit, setEdit] = useState<{ i: number; s: Mark | null } | null>(null)
   const undo = useRef<Step[]>([]), redo = useRef<Step[]>([]), [, bump] = useState(0)
+  const [big, setBig] = useState<BigAt | null>(null), [full, setFull] = useState<FullAt | null>(null) // Write big (Big.tsx), and full height (Full.tsx)
   const rec = rec0 && forId === id ? rec0 : null // never the last chapter's page under this chapter's name
   const recRef = useRef<Rec | null>(null), kRef = useRef(''), dirty = useRef(false), timer = useRef(0)
   const flush = useCallback(async () => {
@@ -118,7 +121,10 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
   useLayoutEffect(() => { const v = view.current; if (!v) return; const f = () => { setVw(v.clientWidth); setVh(v.clientHeight + 56) }, o = new ResizeObserver(f); o.observe(v); f(); return () => o.disconnect() }, [])
   // a chapter opens with the margin it was written with
   const S = useMemo(() => rec?.sd && !mid ? { ...P, side: rec.sd.s, ml: rec.sd.l, mr: rec.sd.r } : P, [rec, P, mid]), L = look(k ? k.split('/')[2] : want)
-  const Dm = useMemo(() => rec ? dims(rec, S, mid) : null, [rec, S, mid]), short = vh < 520 && vw >= 560, wide = vw >= 760 || short, K0 = Dm ? Math.min(wide ? 1.75 : 1.6, (vw - (wide ? 40 : 16)) / Dm.W) : 1, K = K0 * zoom
+  const Dm = useMemo(() => rec ? dims(rec, S, mid) : null, [rec, S, mid]), short = vh < 520 && vw >= 560, wide = vw >= 760 || short, edge = short ? P.dks ?? (P.lefty ? 'l' : 'r') : !wide ? 'b' : P.dk ?? 'b'
+  // as the live app's fit(): the bar at a side takes its room, and with room two pages stand side by side
+  const cols = wide && rec && rec.lines.length > 1 && (vw >= 1000 || short) ? 2 : 1, av = vw - (wide && (edge === 'l' || edge === 'r') ? 86 : 0) - (wide ? 40 : 16)
+  const K0 = Dm ? Math.min(wide ? 1.75 : 1.6, (av - (wide ? 18 : 12) * (cols - 1)) / (Dm.W * cols)) : 1, K = K0 * zoom
   const k0 = useRef(K0); k0.current = K0
   const zoomTo = useCallback((z: number, cx: number, cy: number) => {
     const v = view.current; if (!v) return; z = Math.max(.6, Math.min(5, z)); const r = v.getBoundingClientRect(), was = k0.current * zoomRef.current, fx = (v.scrollLeft + cx - r.left) / was, fy = (v.scrollTop + cy - r.top) / was
@@ -134,6 +140,14 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
     v.addEventListener('touchstart', ts, { passive: false }); v.addEventListener('touchmove', tm, { passive: false }); v.addEventListener('touchend', te); v.addEventListener('wheel', wh, { passive: false })
     return () => { v.removeEventListener('touchstart', ts); v.removeEventListener('touchmove', tm); v.removeEventListener('touchend', te); v.removeEventListener('wheel', wh) }
   }, [zoomTo])
+  // the phone must never zoom the whole screen here: the tools would slide out of reach. Only the page zooms (the live app's wire, without its viewport lock, which shuts out zoom for people who need it)
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const no = (e: Event) => { if (e.cancelable) e.preventDefault() }, many = (e: TouchEvent) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault() }, r = root.current
+    const G = ['gesturestart', 'gesturechange', 'gestureend']; G.forEach(n => document.addEventListener(n, no, { passive: false }))
+    r?.addEventListener('dblclick', no); r?.addEventListener('touchmove', many, { passive: false })
+    return () => { G.forEach(n => document.removeEventListener(n, no)); r?.removeEventListener('dblclick', no); r?.removeEventListener('touchmove', many) }
+  }, [])
   // opened at a place: that page and height come to the top, once
   const went = useRef(false)
   useLayoutEffect(() => { if (went.current || !rec || !Dm || !want0 || want0.i == null || k !== want0.key) return; went.current = true; const s = view.current?.querySelector<HTMLElement>(`section[data-page="${want0.i}"]`); if (s && view.current) view.current.scrollTop = s.offsetTop + (Dm.y0 + want0.y) * K - 60 })
@@ -158,36 +172,41 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
     if (secs != null) s.l = Math.round(secs)
     addMark(s, q.i)
   }
+  // Write big: a pen in hand, and the box beside where the screen is (the live app's bigOpen)
+  const openBig = () => { setSheet(''); if (!rec || !Dm) return; if (!/^(pen|hl|ul|er)$/.test(P.tool)) pref({ tool: ptOf(P, P.pn) }); setClean(false); setSel(null); const q = place0(32); if (P.bf) setFull({ i: q.i, y: q.y, lf: P.side === 'left' }); else setBig({ i: q.i, x: q.x, y: q.y }) }
+  const openFull = (i: number, y: number, lf: boolean) => { setBig(null); pref({ bf: 1 }); if (!/^(pen|hl|ul|er)$/.test(P.tool)) pref({ tool: ptOf(P, P.pn) }); setFull({ i, y, lf }) }
+  // Done in full height: the hand in use, and the page where the writing was on the screen
+  const fullDone = (i: number, y: number) => { setFull(null); pref({ tool: 'hand' }); requestAnimationFrame(() => { const v = view.current, s = v?.querySelector<HTMLElement>(`section[data-page="${i}"]`); if (!v || !s || !Dm) return; const r = s.getBoundingClientRect(), q = v.getBoundingClientRect(), yy = r.top + (y + Dm.y0) * K; if (yy < q.top + 40 || yy > q.bottom - 160) v.scrollTop += yy - q.top - q.height * .35 }) }
+  useEffect(() => { setBig(null); setFull(null) }, [id])
   const blank = () => { const r = recRef.current; if (!r) return; const i = here().i + 1, z: Blank = { i: newId(), p: P.bp }; did({ pg: 1, i, z, ink: [] }); page(true, i, z, []); setSheet(''); requestAnimationFrame(() => view.current?.querySelector(`section[data-page="${i}"]`)?.scrollIntoView({ block: 'start' })) }
   const unblank = (i: number) => { const r = recRef.current; if (!r) return; const z = r.bl[i]; if (!z) return; did({ pg: -1, i, z, ink: r.ink[i] }); page(false, i, z, r.ink[i]); setSel(null); toast('Blank page removed', { label: 'Undo', go: () => stepBack(-1) }) }
 
   const go = (d: -1 | 1) => { const i = chapterAt(b, c) + d, x = CHAPTERS[i]; if (!x) return; void flush(); put('place', { b: x.b, c: x.c, v: 1 }); view.current?.scrollTo({ top: 0 }) }
   const prev = CHAPTERS[chapterAt(b, c) - 1], next = CHAPTERS[chapterAt(b, c) + 1]
   // where the writing bar stands (Wb.tsx): the pages keep clear of it
-  const edge = short ? P.dks ?? (P.lefty ? 'l' : 'r') : !wide ? 'b' : P.dk ?? 'b'
   const clearPage = (() => { if (!rec || clean) return null; const h = here(), bl = rec.bl[h.i]; if (!rec.ink[h.i]?.length) return null; const no = rec.bl.slice(0, h.i + 1).filter(z => !z).length
     return { label: bl ? 'Clear the blank page' : rec.lines.length > 1 ? 'Clear page ' + no : 'Clear this page', go: () => { put1(h.i, []); setSel(null); toast('Page cleared', { label: 'Undo', go: () => stepBack(-1) }) } } })()
   const tool = P.tool, wait = !rec && (bad || !A), failed = !A && isBad(textFile(ver, b))
   const selMarks = sel && rec ? (rec.ink[sel.i] ?? []).filter(s => sel.ids.includes(s.i)) : []
 
   return (
-    <div role="dialog" aria-label="Margin Bible" className="fixed inset-0 z-70 overflow-hidden bg-[color-mix(in_srgb,var(--ink)_9%,var(--bg))] font-sans text-ink select-none">
-      <div className="absolute inset-x-0 top-0 z-3 flex h-[calc(56px+env(safe-area-inset-top))] items-center gap-[6px] bg-surface pt-[env(safe-area-inset-top)] pr-[10px] pl-[4px] shadow-[0_1px_8px_rgba(0,0,0,.08)]">
+    <div ref={root} role="dialog" aria-label="Margin Bible" className="fixed inset-0 z-70 overflow-hidden bg-[color-mix(in_srgb,var(--ink)_9%,var(--bg))] font-sans text-ink select-none">
+      <div className="absolute inset-x-0 top-0 z-3 flex h-[calc(56px+env(safe-area-inset-top))] items-center gap-[6px] bg-surface pt-[env(safe-area-inset-top)] pr-[calc(10px+env(safe-area-inset-right))] pl-[calc(4px+env(safe-area-inset-left))] shadow-[0_1px_8px_rgba(0,0,0,.08)]">
         <button type="button" aria-label="Close Margin Bible" onClick={() => { void flush(); back() }} className="grid h-[44px] w-[44px] flex-none place-items-center rounded-[12px]"><Ic d="m15 6-6 6 6 6" z={22} /></button>
         <button type="button" onClick={() => setSheet('set')} aria-label={`${bookName(b, ver)} ${c}, ${ver}. Page and margins`} className="flex h-[44px] min-w-0 items-center gap-[5px] rounded-[22px] bg-chip px-[14px] font-serif text-[1rem] font-semibold whitespace-nowrap"><span className="min-w-0 overflow-hidden text-ellipsis">{bookName(b, ver)} {c}</span><b className="flex-none font-semibold">· {ver}</b></button>
         <span className="flex-1" />
         <div role="group" aria-label="View" className="flex flex-none rounded-[22px] bg-chip p-[3px]">
-          {([['Clean', true], ['Marked', false]] as const).map(([t, v]) => <button key={t} type="button" aria-pressed={clean === v} onClick={() => { setClean(v); setSel(null) }} className={`min-h-[38px] rounded-[19px] px-[12px] text-[.84375rem] font-semibold ${clean === v ? 'bg-raised text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}
+          {([['Clean', true], ['Marked', false]] as const).map(([t, v]) => <button key={t} type="button" aria-pressed={clean === v} onClick={() => { setClean(v); setSel(null) }} className={`min-h-[38px] rounded-[19px] px-[12px] text-[calc(13.5px*min(var(--ts),1.3))] font-semibold ${clean === v ? 'bg-raised text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}
         </div>
       </div>
 
-      <div ref={view} tabIndex={0} role="region" aria-label="Page" className={`absolute inset-x-0 top-[calc(56px+env(safe-area-inset-top))] bottom-0 overflow-auto overscroll-contain outline-none ${tool === 'hand' || clean ? 'touch-pan-x touch-pan-y' : 'touch-none'}`}>
+      <div ref={view} tabIndex={0} role="region" aria-label="Page" className={`absolute left-[env(safe-area-inset-left)] right-[env(safe-area-inset-right)] top-[calc(56px+env(safe-area-inset-top))] bottom-0 overflow-auto overscroll-contain outline-none ${tool === 'hand' || clean || P.pen ? 'touch-pan-x touch-pan-y' : 'touch-none'}`}>
         {wait ? <div role="status" className="flex flex-col items-center gap-[14px] px-[24px] pt-[60px] text-center text-[.9375rem] text-muted">
           {bad ? 'Your marks could not be read, so this page is not open for writing. Close Margin Bible and try again.' : failed ? <>This chapter is not on this phone yet. Connect to the internet and try again.<button type="button" className="btn bg-surface text-ink shadow-1" onClick={() => retry(textFile(ver, b))}>Try again</button></> : 'Opening the chapter…'}
-        </div> : rec && Dm && <div className={`mx-auto grid w-max min-w-full justify-center ${!wide ? 'gap-[12px] px-[8px] pt-[10px] pb-[180px]' : `gap-[18px] px-[20px] ${edge === 't' ? 'pt-[110px] pb-[60px]' : edge === 'b' ? 'pt-[18px] pb-[130px]' : edge === 'l' ? 'pt-[18px] pb-[60px] pl-[96px]' : 'pt-[18px] pb-[60px] pr-[96px]'}`}`}>
+        </div> : rec && Dm && <div className={`mx-auto grid w-max min-w-full justify-center ${!wide ? 'gap-[12px] px-[8px] pt-[10px] pb-[180px]' : `gap-[18px] px-[20px] ${edge === 't' ? 'pt-[92px] pb-[60px]' : edge === 'b' ? 'pt-[18px] pb-[118px]' : edge === 'l' ? 'pt-[18px] pb-[60px] pl-[96px]' : 'pt-[18px] pb-[60px] pr-[96px]'}`}`} style={{ gridTemplateColumns: `repeat(${cols}, ${Dm.W * K}px)` }}>
           {rec.lines.map((lines, i) => { const bl = rec.bl[i]; return <Page key={bl ? bl.i : 'p' + i} i={i} n={rec.bl.slice(0, i + 1).filter(z => !z).length} lines={lines} ink={rec.ink[i]} blank={bl || null} all={rec.lines.length} D={Dm} K={K} P={P} L={L} mid={mid} ver={ver} b={b} c={c} A={A} theme={theme} clean={clean} tool={tool}
-            sel={sel?.i === i ? sel.ids : null} pick={ids => setSel(ids.length ? { i, ids } : null)} done={z => put1(i, z)} unblank={() => unblank(i)} open={s => setEdit({ i, s })} /> })}
-          <nav aria-label="Chapters" className="col-span-full flex flex-wrap justify-center gap-[10px] py-[10px]">
+            sel={sel?.i === i ? sel.ids : null} pick={ids => setSel(ids.length ? { i, ids } : null)} done={z => put1(i, z)} unblank={() => unblank(i)} open={s => setEdit({ i, s })} penFound={() => { pref({ pen: 1 }); toast('Pencil found. Your finger now moves the page.') }} /> })}
+          <nav aria-label="Chapters" className="col-span-full flex flex-wrap justify-center gap-[10px] py-[10px] [contain:inline-size]">
             {prev && <button type="button" className="btn min-h-[48px] bg-surface px-[20px] text-ink shadow-1" onClick={() => go(-1)}>Back to {bookName(prev.b, ver)} {prev.c}</button>}
             {next && <button type="button" className="btn min-h-[48px] bg-surface px-[20px] text-ink shadow-1" onClick={() => go(1)}>Next: {bookName(next.b, ver)} {next.c}</button>}
           </nav>
@@ -200,7 +219,9 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
         done={() => setSel(null)} />
         : <Wb P={P} pref={o => { setSel(null); pref(o) }} theme={theme} clean={clean} unclean={() => setClean(false)} can={[undo.current.length > 0, redo.current.length > 0]} step={stepBack} wide={wide} short={short} ready={!!rec} emoji={() => setSheet('emoji')} more={() => setSheet('add')} clear={clearPage} host={view} />}
       {sheet === 'set' && <Options P={P} pref={pref} ver={ver} locked={!!rec && marks(rec) > 0} mid={mid} zoom={zoom} setZoom={z => { zoomRef.current = z; setZoom(z) }} onClose={() => setSheet('')} />}
-      {sheet === 'add' && <Add onClose={() => setSheet('')} note={() => { setSheet(''); setEdit({ i: -1, s: null }) }} emoji={() => setSheet('emoji')} voice={() => setSheet('voice')} blank={blank} file={(f, d) => { setSheet(''); void addFile(f, d) }} P={P} pref={pref} />}
+      {big && rec && Dm && <Big key={big.i + ':' + big.x + ':' + id} at={big} rec={rec} D={Dm} K={K} P={P} mid={mid} theme={theme} view={view} put={put1} pref={pref} close={() => { setBig(null); pref({ tool: 'hand' }) }} full={openFull} />}
+      {full && rec && Dm && <Full key={id} at={full} rec={rec} D={Dm} P={P} mid={mid} theme={theme} title={`${bookName(b, ver)} ${c}`} edge={edge} short={short} put={put1} pref={pref} smaller={(i, x, y) => { setFull(null); setBig({ i, x, y }) }} done={fullDone} />}
+      {sheet === 'add' && <Add onClose={() => setSheet('')} big={openBig} note={() => { setSheet(''); setEdit({ i: -1, s: null }) }} emoji={() => setSheet('emoji')} voice={() => setSheet('voice')} blank={blank} file={(f, d) => { setSheet(''); void addFile(f, d) }} P={P} pref={pref} />}
       {sheet === 'shape' && <Shapes P={P} pick={s => { pref({ tool: 'pen', shape: s }); setSheet('') }} onClose={() => setSheet('')} />}
       {sheet === 'emoji' && <Sheet title="Emoji" onClose={() => setSheet('')}><div role="group" aria-label="Emoji" className="grid grid-cols-6 gap-[4px]">{EMOJI.map(e => <button key={e} type="button" aria-label={e} onClick={() => { setSheet(''); addEmoji(e) }} className="grid h-[48px] place-items-center rounded-[12px] text-[28px] active:bg-chip">{e}</button>)}</div></Sheet>}
       {sheet === 'voice' && <Voice onClose={() => setSheet('')} done={(f, s) => { setSheet(''); void addFile(f, 'aud', s) }} />}
@@ -210,14 +231,15 @@ export default function Margin({ back, at: open0 = '' }: { back: () => void; at?
 }
 
 // ---- one page: the words as they were laid out, the marks over and under them, and the pen
-function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, theme, clean, tool, sel, pick, done, unblank, open }: {
+function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, theme, clean, tool, sel, pick, done, unblank, open, penFound }: {
   i: number; n: number; lines: Line[]; ink: Mark[]; blank: Blank | null; all: number; D: D; K: number; P: MbPrefs; L: Look; mid: boolean; ver: string; b: number; c: number; A?: string[]; theme: string; clean: boolean; tool: Tool
-  sel: string[] | null; pick: (ids: string[]) => void; done: (z: Mark[]) => void; unblank: () => void; open: (s: Mark) => void
+  sel: string[] | null; pick: (ids: string[]) => void; done: (z: Mark[]) => void; unblank: () => void; open: (s: Mark) => void; penFound: () => void
 }) {
   const [live, setLive] = useState<Mark[] | null>(null), [rubbed, setRubbed] = useState<Mark[] | null>(null), [eye, setEye] = useState<[number, number] | null>(null), [lasso, setLasso] = useState<number[] | null>(null), [moved, setMoved] = useState<Mark[] | null>(null)
   const ref = useRef<HTMLDivElement>(null), words = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ id: number; t: Tool; x: number; y: number; s?: Mark; h?: [number, number]; e?: [number, number]; line?: boolean; was?: Mark[]; now?: Mark[]; lasso?: number[]; mv?: Mark[] } | null>(null)
-  const pt = (cx: number, cy: number) => { const r = ref.current!.getBoundingClientRect(); return [+((cx - r.left) / K - D.x0).toFixed(1), +((cy - r.top) / K - D.y0).toFixed(1)] }
+  const drag = useRef<{ id: number; pen?: boolean; touch?: boolean; t: Tool; x: number; y: number; s?: Mark; h?: [number, number]; e?: [number, number]; line?: boolean; was?: Mark[]; now?: Mark[]; lasso?: number[]; mv?: Mark[] } | null>(null)
+  // the point on the page, from the page as the screen shows it now (right while a turned phone lays out again), and kept on the page (the live app's pt)
+  const pt = (cx: number, cy: number) => { const r = ref.current!.getBoundingClientRect(), k = r.width / D.W || K, w = 2 + pw(P, tool === 'hl' || tool === 'ul' ? tool : 'pen') / 2; return [+(Math.max(w, Math.min(D.W - w, (cx - r.left) / k)) - D.x0).toFixed(1), +(Math.max(w, Math.min(D.H - w, (cy - r.top) / k)) - D.y0).toFixed(1)] }
   // the words of a line, from the page as the browser drew it (the live app's words())
   const cache = useRef<Record<number, number[][]>>({})
   useEffect(() => { cache.current = {} }, [lines, K])
@@ -264,12 +286,18 @@ function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, the
   const R = 11 / K
   const openFile = async (s: Mark) => { if (!s.f || s.d === 'aud') return; const x = await file(s.f).catch(() => undefined); if (!(x instanceof Blob)) { toast('This file isn’t on this phone.'); return } const u = URL.createObjectURL(x), a = document.createElement('a'); a.href = u; a.download = s.m || 'file'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000) }
 
+  // a stroke that a second finger or a lost touch leaves behind is dropped, as the live app's drop()
+  const drop = () => { drag.current = null; setLive(null); setRubbed(null); setLasso(null); setMoved(null); setEye(null) }
   const down = (e: PE<HTMLDivElement>) => {
-    if (clean || e.button > 0 || drag.current || (e.pointerType === 'touch' && !e.isPrimary)) return
+    const touch = e.pointerType === 'touch'
+    if (e.pointerType === 'pen' && !P.pen) penFound()
+    if (touch && !e.isPrimary) { if (drag.current?.touch) drop(); return } // two fingers move and zoom the page
+    if (touch && drag.current?.touch && drag.current.id !== e.pointerId) drop() // the last touch ended without a word
+    if (clean || (e.button > 0 && e.pointerType !== 'pen') || drag.current || (touch && P.pen)) return
     const t: Tool = e.pointerType === 'pen' && (e.buttons & 32) ? 'er' : tool, [x, y] = pt(e.clientX, e.clientY)
     if (t === 'hand') { const s = onMark(x, y); if (s?.t === 'md' && s.d === 'doc') void openFile(s); return }
-    e.preventDefault(); ref.current!.setPointerCapture(e.pointerId)
-    const A0 = { id: e.pointerId, t, x, y }
+    e.preventDefault(); try { ref.current!.setPointerCapture(e.pointerId) } catch { /* the pointer is gone */ }
+    const A0 = { id: e.pointerId, pen: e.pointerType === 'pen', touch, t, x, y }
     if (t === 'sel') {
       if (sel?.length && ink.some(s => sel.includes(s.i) && hitBox(s, x, y, 8))) { drag.current = { ...A0, mv: ink.filter(s => sel.includes(s.i)) }; return }
       drag.current = { ...A0, lasso: [x, y] }; setLasso([x, y]); return
@@ -342,7 +370,7 @@ function Page({ i, n, lines, ink, blank, all, D, K, P, L, mid, ver, b, c, A, the
   const ruled = paper === 'lines' ? { backgroundImage: `repeating-linear-gradient(transparent 0 ${lineH - 1}px, color-mix(in srgb, var(--ink) 13%, transparent) ${lineH - 1}px ${lineH}px)` } : paper === 'dots' ? { backgroundImage: 'radial-gradient(circle, color-mix(in srgb, var(--ink) 26%, transparent) .8px, transparent 1.1px)', backgroundSize: `${+(lineH * .6).toFixed(1)}px ${+(lineH * .6).toFixed(1)}px` } : undefined
   return (
     <section aria-label={label0} data-page={i} data-w={D.W} data-x0={D.x0} className="relative overflow-hidden rounded-[4px] bg-surface shadow-[0_2px_14px_rgba(0,0,0,.15)]" style={{ width: D.W * K, height: D.H * K }}>
-      <div ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { if (!drag.current) setEye(null) }} className={`absolute top-0 left-0 origin-top-left ${tool === 'hand' || clean ? 'cursor-grab' : tool === 'er' ? 'cursor-none' : tool === 'sel' ? 'cursor-default' : 'cursor-crosshair'}`} style={{ width: D.W, height: D.H, transform: `scale(${K})` }}>
+      <div ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onPointerLeave={() => { if (!drag.current) setEye(null) }} className={`absolute top-0 left-0 origin-top-left ${tool === 'hand' || clean ? 'cursor-grab' : tool === 'er' ? 'cursor-none' : tool === 'sel' ? 'cursor-default' : 'cursor-crosshair'}`} style={{ width: D.W, height: D.H, transform: `scale(${K})` }}>
         {!blank && !clean && (mid ? <i aria-hidden="true" className="absolute inset-y-0" style={{ left: D.x0 + D.X1, width: D.M, ...ruled }} /> : <>{D.L ? <i aria-hidden="true" className="absolute inset-y-0 left-0" style={{ width: D.L, ...ruled }} /> : null}{D.R ? <i aria-hidden="true" className="absolute inset-y-0" style={{ left: D.x0 + TW + GAP, width: D.R, ...ruled }} /> : null}</>)}
         {blank && <i aria-hidden="true" className="absolute inset-0" style={ruled} />}
         {svg(under)}
@@ -408,13 +436,14 @@ function Chosen({ L, set, drop, done, edit }: { L: Mark[]; set: (z: Mark[]) => v
 }
 
 // ---- adding things, and the page's own choices
-function Add({ onClose, note, emoji, voice, blank, file: pickFile, P, pref }: { onClose: () => void; note: () => void; emoji: () => void; voice: () => void; blank: () => void; file: (f: File, d: 'img' | 'doc') => void; P: MbPrefs; pref: (o: Partial<MbPrefs>) => void }) {
+function Add({ onClose, note, emoji, big, voice, blank, file: pickFile, P, pref }: { onClose: () => void; note: () => void; emoji: () => void; big: () => void; voice: () => void; blank: () => void; file: (f: File, d: 'img' | 'doc') => void; P: MbPrefs; pref: (o: Partial<MbPrefs>) => void }) {
   const img = useRef<HTMLInputElement>(null), doc = useRef<HTMLInputElement>(null)
   const Row = ({ name, sub, d, go }: { name: string; sub: string; d: string; go: () => void }) => <button type="button" onClick={go} className="flex min-h-[56px] w-full items-center gap-[14px] rounded-[14px] px-[6px] text-left active:bg-chip"><span className="grid h-[40px] w-[40px] flex-none place-items-center rounded-[12px] bg-chip"><Ic d={d} z={22} /></span><span className="flex flex-col"><b className="text-[.9375rem] font-semibold">{name}</b><span className="text-[.8125rem] text-muted">{sub}</span></span></button>
   return (
     <Sheet title="Add" onClose={onClose}>
       <Row name="Typed note" sub="Words in the margin" d="M5 6h14|M12 6v13|M9 19h6" go={note} />
       <Row name="Emoji" sub="A small sign beside a verse" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18|M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2|M9 10h.01|M15 10h.01" go={emoji} />
+      <Row name="Write big" sub="Write with your whole hand, and it lands small" d="M4 20l1-4L15 6l3 3L8 19z|M3 8V3h5M21 16v5h-5" go={big} />
       <Row name="Picture" sub="From your photos or files" d="M4 5h16v14H4z|M4 16l5-5 4 4 3-3 4 4|M15 9h.01" go={() => img.current?.click()} />
       <Row name="Voice note" sub="Record what you want to say" d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3|M5 11a7 7 0 0 0 14 0|M12 18v3" go={voice} />
       <Row name="File" sub="A PDF or any other file" d="M7 3h7l5 5v13H7z|M14 3v5h5" go={() => doc.current?.click()} />

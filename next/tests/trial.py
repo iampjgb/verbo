@@ -18,7 +18,11 @@ mine = re.search(r"function vbMineKey\(k\) \{ return (/.*?/)\.test", (R / 'erase
 assert mine == '/^(verbo-|vb-|vb2-|vblock-)/', 'the live app has a new kind of name: check that the trial still stays clear of it'
 src = '\n'.join(p.read_text() for p in (R / 'next/src').rglob('*') if p.suffix in ('.ts', '.tsx', '.js'))
 has = lambda pat: sorted(p.name for p in (R / 'next/src').rglob('*.ts*') if re.search(pat, p.read_text()))
-assert has('indexedDB') == ['db.ts', 'db.ts', 'live.ts', 'retire.ts'] and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases, and live.ts reads the live app\'s'
+assert has('indexedDB') == ['db.ts', 'db.ts', 'live.ts', 'retire.ts', 'worker.ts'] and sorted(re.findall(r"DB = '([^']+)'", src)) == ['vnext-books', 'vnext-lib'], 'only its own databases, and live.ts reads the live app\'s; the search worker reads the words of the person\'s own books (vnext-books)'
+# the update notice: its words and its Update button read in every theme (the bar's two colours, one on the other)
+def lum(h): c = [int(h[k:k + 2], 16) / 255 for k in (1, 3, 5)]; c = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in c]; return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+for name, th in json.loads((R / 'next/src/gen/app.json').read_text())['themes'].items():
+    a, z = sorted((lum(th['bar']), lum(th['on-bar']))); assert (z + .05) / (a + .05) >= 7, (name, 'the update notice', th['bar'], th['on-bar'])
 assert has('localStorage') == ['db.ts', 'erase.ts', 'live.ts', 'retire.ts', 'store.ts'], 'only these may save, and live.ts reads the live app\'s settings'
 assert set(re.findall(r"'(vnext-[a-z]*)", src)) and has("'(verbo|vb|vb2|vblock)-(?!reminder.ics)") == ['carry.ts', 'carry.ts', 'carry.ts', 'live.ts', 'retire.ts'], 'the live app\'s names are only read, in the carry'
 # the switch (switch/retire.ts) is the only place that takes the live app's things away, and only in the build for /v3/: every step of it asks first
@@ -90,14 +94,14 @@ with sync_playwright() as pw:
     # --- the place is kept over a reload, a new version and a new text size
     reader(g, {'b': 18, 'c': 119, 'v': 100}); on = lambda: any(x.endswith('-100') for x in g.evaluate(ON)); assert on(), g.evaluate(ON)
     g.get_by_role('button', name=re.compile('change Bible version')).click(); g.get_by_role('button', name=re.compile('^ASD')).click(); g.wait_for_timeout(2500)
-    assert on(), g.evaluate(ON); assert g.locator('[aria-label^="Mga Salmo 119"], [aria-label^="Salmo 119"]').count(), g.evaluate("document.querySelector('[data-bars] button').ariaLabel")
+    assert on(), g.evaluate(ON); assert g.locator('[aria-label^="Mga Salmo 119"], [aria-label^="Salmo 119"]').count(), g.evaluate("document.querySelector('[data-bars] [aria-label$=\"go to a chapter\"]').ariaLabel")
     g.get_by_role('button', name='Reading options', exact=True).click(); g.locator('dialog button', has_text='Text and display').click(); [g.get_by_role('button', name='Larger text', exact=True).click() for _ in range(6)]; g.get_by_role('button', name='Close', exact=True).click(); g.wait_for_timeout(700)
     assert on(), g.evaluate(ON); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1500); assert on(), g.evaluate(ON); print('ok place kept')
 
     # --- go to a passage by typing, cross-references, highlight and copy, Home and Back
-    reader(g, {'b': 42, 'c': 3, 'v': 1}); g.locator('[data-bars] button').first.click(); g.get_by_label('Book or reference').fill('1 cor 13:4'); g.keyboard.press('Enter'); g.wait_for_timeout(1500)
-    assert g.locator('.verse.flash').count() == 1 and '1 Corinthians 13' in g.locator('[data-bars] button').first.get_attribute('aria-label'); g.locator('.verse .x').first.wait_for()
-    g.evaluate("document.querySelector('.verse.flash .x').click()"); g.locator('[aria-label="Study sections"] [aria-pressed=true]', has_text='Cross-refs').wait_for(); g.locator('dialog button', has_text=re.compile(r'^\S.* \d+:\d+')).first.click(); g.get_by_role('button', name=re.compile(r'^Open .*\d$')).click(); g.wait_for_timeout(1200); assert '1 Corinthians 13' not in g.locator('[data-bars] button').first.get_attribute('aria-label')
+    reader(g, {'b': 42, 'c': 3, 'v': 1}); g.locator('[data-bars] [aria-label$="go to a chapter"]').click(); g.get_by_label('Book or reference').fill('1 cor 13:4'); g.keyboard.press('Enter'); g.wait_for_timeout(1500)
+    assert g.locator('.verse.flash').count() == 1 and '1 Corinthians 13' in g.locator('[data-bars] [aria-label$="go to a chapter"]').get_attribute('aria-label'); g.locator('.verse .x').first.wait_for()
+    g.evaluate("document.querySelector('.verse.flash .x').click()"); g.locator('[aria-label="Study sections"] [aria-pressed=true]', has_text='Cross-refs').wait_for(); g.locator('dialog button', has_text=re.compile(r'^\S.* \d+:\d+')).first.click(); g.get_by_role('button', name=re.compile(r'^Open .*\d$')).click(); g.wait_for_timeout(1200); assert '1 Corinthians 13' not in g.locator('[data-bars] [aria-label$="go to a chapter"]').get_attribute('aria-label')
     id = g.evaluate("document.querySelector('.verse.flash').id"); g.evaluate("document.querySelector('.verse.flash .t').click()"); g.wait_for_timeout(200); assert not g.locator('.verse.flash').count(), 'as in v3, a tap takes the mark away'; g.get_by_role('button', name='Highlight Blue', exact=True).click(); g.reload(); g.wait_for_selector('.verse'); g.wait_for_timeout(1200)
     assert g.evaluate("i => getComputedStyle(document.getElementById(i)).backgroundColor", id) not in ('rgba(0, 0, 0, 0)', 'transparent'); g.get_by_role('button', name='Home', exact=True).click(); g.get_by_text('Continue reading').wait_for(); g.go_back(); g.wait_for_selector('.verse'); print('ok passage, links, highlight, back'); c.close()
 

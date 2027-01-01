@@ -26,7 +26,7 @@ def trial(b, place, mb=None, theme='eink', vp=None):
     c = b.new_context(**{**OPT, **({'viewport': vp} if vp else {})}); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
     g.goto(URL + 'licences.txt'); g.evaluate("([p, mb, th]) => { localStorage.setItem('vnext-place', JSON.stringify(p)); const q = JSON.parse(localStorage.getItem('vnext-prefs') || '{}'); localStorage.setItem('vnext-prefs', JSON.stringify({ ...q, theme: th, ver: 'BSB' })); if (mb) localStorage.setItem('vnext-mb', JSON.stringify(mb)); }", [place, mb, theme])
     g.goto(NEXT + '#margin') # straight on the Margin Bible, with its settings set before the trial starts: the reader would move the place as it scrolls
-    g.get_by_role('dialog', name='Margin Bible').wait_for(); g.locator('section[data-page]').first.wait_for()
+    g.get_by_role('dialog', name='Margin Bible').wait_for(); g.locator('section[data-page]').first.wait_for(); g.wait_for_selector('#boot', state='detached')
     return c, g
 
 def drag(g, x, y, x2, y2): g.mouse.move(x, y); g.mouse.down(); g.mouse.move((x + x2) / 2, (y + y2) / 2, steps=5); g.mouse.move(x2, y2, steps=5); g.mouse.up(); g.wait_for_timeout(120)
@@ -103,6 +103,38 @@ with sync_playwright() as pw:
         c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}, vp=vp); g.wait_for_timeout(400)
         got = g.evaluate(SEEN % '[role=toolbar][aria-label="Writing tools"]'); assert got == want, (vp, got, want)
         print('ok the same tools', vp['width'], got, flush=True); c.close()
+    # --- a phone on its side: the pages as big as the live app's and as many side by side, none under the writing bar, and every stroke lands, to the page's edges,
+    # with a mouse and with a finger; a second finger drops the stroke, a touch that ended without a word leaves no dead page, and a phone turned while open still writes where it is touched
+    LS = {'width': 844, 'height': 390}; PG = "() => { const r = document.querySelector('%s').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] }"
+    lc, lg, _ = live_page(b, {'side': 'right', 'set': 1}, 'John', 3, LS); lg.wait_for_timeout(400); lw = lg.evaluate(PG % '.mb-pg'); lcols = lg.evaluate("getComputedStyle(document.querySelector('.mb-sheet')).gridTemplateColumns.split(' ').length"); lc.close()
+    c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}, vp=LS); g.wait_for_timeout(400); K = 'mb/BSB/m/42/3'
+    tw = g.evaluate(PG % 'section[data-page]'); tcols = g.evaluate("getComputedStyle(document.querySelector('section[data-page]').parentElement).gridTemplateColumns.split(' ').length")
+    assert abs(tw[0] - lw[0]) <= 2 and tcols == lcols, ('page size on its side', tw, lw, tcols, lcols)
+    clear = g.evaluate("""() => { const v = document.querySelector('[role=region][aria-label=Page]'), bar = document.querySelector('[role=toolbar][aria-label="Writing tools"]').getBoundingClientRect(); return { over: v.scrollWidth - v.clientWidth, under: [...document.querySelectorAll('section[data-page]')].filter(s => { const r = s.getBoundingClientRect(); return r.right > bar.left && r.left < bar.right && r.bottom > bar.top && r.top < bar.bottom }).length } }""")
+    assert clear['over'] <= 1 and clear['under'] == 0, ('a page under the writing bar, or wider than the screen', clear)
+    tool(g, 'Pen'); s = g.locator('section[data-page]').first; n = 0
+    def marks(): return sum(len(x) for x in saved(g, K)['ink'])
+    def spot(fx, fy): bx = s.bounding_box(); return bx['x'] + bx['width'] * fx, bx['y'] + fy
+    for fx in (.03, .25, .5, .75, .97):
+        for fy in (40, 150, 250):
+            x, y = spot(fx, fy); assert g.evaluate("([x, y]) => !!document.elementFromPoint(x, y)?.closest('section[data-page]')", [x, y]), ('not the page at', fx, fy)
+            drag(g, x, y, x + (-14 if fx > .5 else 14), y + 10); n += 1
+    got = marks(); assert got == n, ('strokes that did not land', n - got)
+    TOUCH = """([id, pts, prim]) => { const e0 = document.elementFromPoint(pts[0][0], pts[0][1]); const f = (t, x, y) => e0.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', isPrimary: prim, clientX: x, clientY: y, bubbles: true, cancelable: true, buttons: t === 'pointerup' ? 0 : 1, pressure: .5 }));
+      f('pointerdown', pts[0][0], pts[0][1]); pts.slice(1, -1).forEach(p => f('pointermove', p[0], p[1])); if (pts.length > 1) f(pts[pts.length - 1][2] || 'pointerup', pts[pts.length - 1][0], pts[pts.length - 1][1]) }"""
+    x, y = spot(.4, 200); line = [[x, y], [x + 20, y + 4], [x + 40, y + 8], [x + 60, y + 8]]
+    g.evaluate(TOUCH, [21, line, True]); n += 1; assert marks() == n, 'a finger did not write'
+    g.evaluate(TOUCH, [22, [[x, y + 30], [x + 30, y + 34, 'pointermove']], True]); g.evaluate(TOUCH, [23, [[x + 80, y + 30]], False])
+    g.evaluate("""([x, y]) => { const e0 = document.elementFromPoint(x, y); for (const [t, d] of [['pointermove', 20], ['pointerup', 40]]) e0.dispatchEvent(new PointerEvent(t, { pointerId: 22, pointerType: 'touch', isPrimary: true, clientX: x + d, clientY: y, bubbles: true, cancelable: true })) }""", [x + 30, y + 34])
+    assert marks() == n, 'a second finger did not drop the stroke'
+    g.evaluate(TOUCH, [24, [[x, y + 60], [x + 30, y + 62, 'pointermove']], True]) # its end never comes
+    g.evaluate(TOUCH, [25, line, True]); n += 1; assert marks() == n, 'a touch that ended without a word left the page dead'
+    c.close()
+    c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); g.wait_for_timeout(300); tool(g, 'Pen'); g.set_viewport_size(LS); g.wait_for_timeout(600)
+    s = g.locator('section[data-page]').first; bx = s.bounding_box(); w0, x00 = float(s.get_attribute('data-w')), float(s.get_attribute('data-x0'))
+    drag(g, bx['x'] + bx['width'] * .9, bx['y'] + 60, bx['x'] + bx['width'] * .9 - 20, bx['y'] + 70); p = saved(g, K)['ink'][0][-1]['p']
+    assert abs(p[0] - (w0 * .9 - x00)) < 3, ('turned, the stroke landed away from the finger', p[:2], w0 * .9 - x00)
+    print('ok a phone on its side: the same size, nothing under the bar, every stroke lands', tw, tcols, flush=True); c.close()
     # the pencil, the pen's panel (kind, thickness, pressure), all colors, docking and folding, on a wide screen
     WIDE = {'width': 1280, 'height': 800}
     c, g = trial(b, {'b': 42, 'c': 7, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}, vp=WIDE); K = 'mb/BSB/m/42/7'
@@ -192,6 +224,37 @@ with sync_playwright() as pw:
     g.wait_for_function("() => /John 5, page 1/.test(document.querySelector('section[data-page]')?.getAttribute('aria-label') || '')")
     g.wait_for_function("() => document.querySelectorAll('section[data-page] img').length === 1")
     print('ok shapes, notes, emoji, picture, choose and change, blank pages, fonts, opened at a place', flush=True); c.close()
+
+    # --- Write big (the live app's bigOpen): a strip to write in with the whole hand, a box on the page where it lands small, moved on, turned, sized
+    c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); K = 'mb/BSB/m/42/3'
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Write big')).click()
+    st = g.get_by_role('img', name='Write here. It lands small in the box on the page.'); st.wait_for(); bxl = g.get_by_role('slider', name=re.compile('^The box the writing lands in')); bxl.wait_for()
+    for n in ('Back a little', 'On a little', 'Next line', 'Turn the box a quarter', 'Move this strip. Drag, or use the arrow keys', 'Size of this strip. Drag, or use the arrow keys', 'Done'): assert g.get_by_role('button', name=n).count() == 1, n
+    pb = g.locator('section[data-page]').first.bounding_box(); b0 = bxl.bounding_box(); assert b0['x'] > pb['x'] + pb['width'] * .62, ('the box starts in the margin', b0, pb)
+    sb = st.bounding_box(); drag(g, sb['x'] + sb['width'] * .1, sb['y'] + sb['height'] * .4, sb['x'] + sb['width'] * .45, sb['y'] + sb['height'] * .6)
+    L = saved(g, K)['ink'][0]; assert len(L) == 1 and L[0]['t'] == 'pen', L
+    xs, ys = L[0]['p'][0::2], L[0]['p'][1::2]; assert min(xs) >= 310 and max(xs) - min(xs) < 60, ('small, in the right margin', xs)
+    g.wait_for_timeout(1200); assert abs(bxl.bounding_box()['x'] - b0['x']) < 2, 'a stroke in the open part leaves the box where it is'
+    drag(g, sb['x'] + sb['width'] * .5, sb['y'] + sb['height'] * .3, sb['x'] + sb['width'] * .95, sb['y'] + sb['height'] * .5); g.wait_for_timeout(1400)
+    b1 = bxl.bounding_box(); assert b1['x'] > b0['x'] + 3 or b1['y'] > b0['y'] + 3, ('a stroke into the shaded end moves the box on', b0, b1)
+    y1 = b1['y']; g.get_by_role('button', name='Next line').click(); g.wait_for_timeout(300); assert bxl.bounding_box()['y'] > y1 + 3, 'Next line goes down'
+    x2 = bxl.bounding_box()['x']; g.get_by_role('button', name='Back a little').click(); g.wait_for_timeout(200); g.get_by_role('button', name='On a little').click(); g.wait_for_timeout(200)
+    g.get_by_role('button', name='Turn the box a quarter').click(); assert 'rotate(-90deg)' in bxl.get_attribute('style'), bxl.get_attribute('style')
+    assert len(saved(g, K)['ink'][0]) == 2; g.get_by_role('button', name='Done').click(); st.wait_for(state='detached'); assert not bxl.count()
+    assert g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Move the page').get_attribute('aria-pressed') == 'true', 'Done puts the hand in use'
+    # full height: the margin as wide as the screen, the verse beside the place above it; Smaller goes back to the strip, and Write big opens full height next time
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Write big')).click(); st.wait_for(); g.get_by_role('button', name='Full height').click()
+    fw = g.get_by_role('dialog', name='Write big'); fw.wait_for(); assert not st.count(); fp = fw.get_by_label('Write here. One finger writes, two fingers scroll'); fp.wait_for()
+    assert re.match(r'^John 3:\d+', fw.locator('b').first.inner_text()), fw.locator('b').first.inner_text()
+    was = {l['i'] for P0 in saved(g, K)['ink'] for l in P0}; fb = fp.bounding_box(); drag(g, fb['x'] + fb['width'] * .2, fb['y'] + fb['height'] * .3, fb['x'] + fb['width'] * .6, fb['y'] + fb['height'] * .34)
+    new = [l for P0 in saved(g, K)['ink'] for l in P0 if l['i'] not in was]; assert len(new) == 1 and new[0]['t'] == 'pen', new
+    assert min(new[0]['p'][0::2]) >= 322, ('in the right margin', new[0]['p'][:6])
+    fw.get_by_role('button', name='Smaller').click(); st.wait_for(); assert not fw.count(); g.get_by_role('button', name='Done').click(); st.wait_for(state='detached')
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Write big')).click(); st.wait_for() # Smaller: the strip again next time
+    g.get_by_role('button', name='Full height').click(); fw.wait_for(); g.keyboard.press('Escape'); fw.wait_for(state='detached')
+    g.get_by_role('button', name='Add, and page options').click(); g.get_by_role('button', name=re.compile('^Write big')).click(); fw.wait_for(); fw.get_by_role('button', name='Done').click(); fw.wait_for(state='detached')
+    assert g.get_by_role('toolbar', name='Writing tools').get_by_role('button', name='Move the page').get_attribute('aria-pressed') == 'true'
+    print('ok write big', flush=True); c.close()
 
     # --- everyone: axe in the Paper and Dark looks, and no coloured edge on the page as the browser draws it
     AX = (R / 'next/node_modules/axe-core/axe.min.js').read_text()

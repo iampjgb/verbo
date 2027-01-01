@@ -1,3 +1,4 @@
+import { useHold } from '../lib/nav'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent as KE, type PointerEvent as PE, type ReactNode, type RefObject } from 'react'
 import { Grains, Ic, Line, SHAPES, SHAPES_IC, Tag, Tool } from '../ink/tools'
 import { toast } from '../ui/toast'
@@ -45,6 +46,7 @@ export function Wb(p: WbProps) {
   const { P, pref, theme, clean } = p
   const T = P.tool, edge: Edge = p.short ? (P.dks ?? (P.lefty ? 'l' : 'r')) : !p.wide ? 'b' : (P.dk ?? 'b'), vert = edge === 'l' || edge === 'r', np = !p.wide && !p.short
   const [pan, setPan] = useState<'' | 'tool' | 'pal' | 'shape' | 'er' | 'hand'>('')
+  useHold(() => setPan(''), !!pan) // Back of the phone closes the panel
   const [crh, setCrh] = useState(false), [drag, setDrag] = useState(false), [sure, setSure] = useState(false)
   const [, bump] = useReducer((n: number) => n + 1, 0)
   const root = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), cr = useRef<HTMLDivElement>(null), pnl = useRef<HTMLDivElement>(null)
@@ -158,7 +160,7 @@ export function Wb(p: WbProps) {
       : cx('gap-[1px] max-w-[calc(100%-24px)]', vert ? 'flex-col px-[5px] py-[8px]' : 'px-[8px] py-[5px]',
         p.short && vert ? 'top-[calc(56px+env(safe-area-inset-top)+6px)] bottom-[6px] justify-between max-h-none' : 'max-h-[calc(100%-76px)]',
         vert && !p.short && 'top-[calc(50%+28px)] [transform:translateY(-50%)] [@media(max-height:700px)]:overflow-x-hidden [@media(max-height:700px)]:overflow-y-auto',
-        edge === 'b' ? 'left-1/2 [transform:translateX(-50%)] bottom-[calc(18px+env(safe-area-inset-bottom))]' : edge === 't' ? 'left-1/2 [transform:translateX(-50%)] top-[calc(68px+env(safe-area-inset-top))]' : edge === 'l' ? 'left-[14px]' : 'right-[14px]'))
+        edge === 'b' ? 'left-1/2 [transform:translateX(-50%)] bottom-[calc(18px+env(safe-area-inset-bottom))]' : edge === 't' ? 'left-1/2 [transform:translateX(-50%)] top-[calc(68px+env(safe-area-inset-top))]' : edge === 'l' ? 'left-[calc(14px+env(safe-area-inset-left))]' : 'right-[calc(14px+env(safe-area-inset-right))]'))
   const btn = (x?: string | false) => cx('relative border-0 bg-transparent p-0 flex items-center justify-center text-ink rounded-[14px] cursor-pointer disabled:opacity-[.32] disabled:cursor-default focus-visible:[outline-offset:-1px]',
     'aria-pressed:bg-chip aria-pressed:shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--ink)_45%,transparent)]',
     np ? 'flex-[1_1_0] min-w-0 h-[48px]' : cx(p.short && vert ? 'flex-[1_1_0] min-h-0 h-auto w-[44px]' : cx('flex-none w-[44px]', vert ? 'h-[42px]' : 'h-[48px]')), x)
