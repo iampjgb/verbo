@@ -15,7 +15,6 @@ import { Safe } from './safe'
 import Single from './Single'
 import { useView } from './view'
 import { TabsSq } from '../tabs/Square'
-import { useAsk } from '../lib/ask'
 
 const Compare = lazy(() => import('./Compare')), Split = lazy(() => import('./Split')), Columns = lazy(() => import('./Columns'))
 
@@ -24,7 +23,6 @@ export function Reader({ jump, go, note }: { note: (x: Partial<Note>) => void; j
   const prefs = useStore('prefs'), { layout, col2 } = useView()
   const [cur, setCur] = useState(() => { const p = jump?.p ?? get('place'); return chapterAt(p.b, p.c) }), [sel, setSel] = useState<Sel>(null), [bars, setBars] = useState(true), [covered, setCovered] = useState(false)
   const [sheet, setSheet] = useState<null | 'passage' | 'version' | 'options' | 'display'>(null)
-  useAsk('display', () => setSheet('display')); useAsk('version', () => setSheet('version')) // from Search's Menus and tools
   const top = useRef<(() => Anchor) | null>(null), mark = useCallback(() => top.current?.() ?? null, []), links = useCallback((at: number, v: number) => peek({ kind: 'study', ...CHAPTERS[at], v, tab: 'refs' }), [])
   const study = !!usePeek(), pane: PaneProps = { jump, go, sel: covered || study ? null : sel, setSel, bars, setBars, cur: setCur, top, links }, Pane = layout === 'compare' ? Compare : layout === 'split' ? Split : col2 ? Columns : Single
   const { b, c } = CHAPTERS[cur], from = useFrom()

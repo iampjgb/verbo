@@ -24,7 +24,6 @@ import { votdAt, whenLabel } from './widgets/defs'
 import { WIcon } from './widgets/icons'
 import { useTile } from './votd/tile'
 import { VotdSheets } from './votd/More'
-import { useAsk } from '../lib/ask'
 import { TabsSq } from '../tabs/Square'
 import { WIcon as GridIcon } from './widgets/icons'
 
@@ -33,7 +32,6 @@ const EditHome = lazy(() => import('./EditHome')), Recent = lazy(() => import('.
 
 export function Home({ go, read, write, about }: { go: Go; read: () => void; write: () => void; about: () => void }) {
   const H = useHome(), [edit, setEdit] = useState(false), o = (k: Parameters<typeof at>[1]): CSSProperties => ({ order: at(H, k) })
-  useAsk('homeEdit', () => setEdit(true)) // from Search's Menus and tools
   const [late, setLate] = useState(false), some = useSome(); useEffect(() => { const t = setTimeout(() => setLate(true), 400); return () => clearTimeout(t) }, [])
   return (
     <>
@@ -90,8 +88,7 @@ function Today({ go, write, picks }: { go: Go; write: () => void; picks: string[
 
 // the verse of the day on the background the person chose (scene, colour or their own picture), with Copy, Share and More
 function VotdCard({ go }: { go: Go }) {
-  const [off, setOff] = useState(0), [sheet, setSheet] = useState<false | 'more' | 'bg'>(false), V = votdAt(off), t = useData<Text>(textFile('BSB', V.b))?.[V.c]?.[V.v - 1]
-  useAsk('homeBg', () => setSheet('bg'))
+  const [off, setOff] = useState(0), [sheet, setSheet] = useState(false), V = votdAt(off), t = useData<Text>(textFile('BSB', V.b))?.[V.c]?.[V.v - 1]
   const { bg } = useStore('votd'), T = useTile(bg), full = t ? `${quote(t)}\n${V.ref} (BSB)` : '', open = () => go({ b: V.b, c: V.c, v: V.v }, true) // from its menu; a tap on the verse opens the drawer
   const shareIt = (shape?: '9:16') => openShare({ ref: V.ref, text: t ?? '', b: V.b, c: V.c, v1: V.v, ver: 'BSB', bg, shape })
   return (
@@ -102,10 +99,10 @@ function VotdCard({ go }: { go: Go }) {
         <div className="flex min-h-11 items-center justify-between text-[.8125rem] font-semibold"><span>{V.ref}</span><span className="flex">
           <button type="button" className="icb" aria-label="Copy the verse" disabled={!t} onClick={() => copy(full, 'Copied ' + V.ref)}><Icon n="copy" size={18} /></button>
           <button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => shareIt()}><Icon n="share" size={18} /></button>
-          <button type="button" className="icb" aria-label="More for the verse of the day" onClick={() => setSheet('more')}><WIcon n="more" size={18} /></button>
+          <button type="button" className="icb" aria-label="More for the verse of the day" onClick={() => setSheet(true)}><WIcon n="more" size={18} /></button>
         </span></div>
       </div>
-      {sheet && <VotdSheets start={sheet} v={{ ref: V.ref, text: t ?? '', quote: t ? quote(t) : '…', open, lock: () => shareIt('9:16') }} off={off} setOff={setOff} close={() => setSheet(false)} />}
+      {sheet && <VotdSheets start="more" v={{ ref: V.ref, text: t ?? '', quote: t ? quote(t) : '…', open, lock: () => shareIt('9:16') }} off={off} setOff={setOff} close={() => setSheet(false)} />}
     </>
   )
 }
