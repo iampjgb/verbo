@@ -46,14 +46,14 @@ const Shut = createContext(() => {})
 // what each open drawer is called: the way back to it says so
 const called = new WeakMap<At, string>()
 // name: what the way back to this drawer says; way: a way back inside this drawer; big: the title as it is drawn, when it is more than words
-export function Head({ title, sub, big, name, way, children }: { title: ReactNode; sub?: ReactNode; big?: ReactNode; name?: string; way?: { l: string; go: () => void }; children?: ReactNode }) {
+export function Head({ title, sub, big, name, way, children, titleAfter }: { title: ReactNode; sub?: ReactNode; big?: ReactNode; name?: string; titleAfter?: ReactNode; way?: { l: string; go: () => void }; children?: ReactNode }) {
   const p = usePeek(), at = useContext(Here), close = useContext(Shut), u = p?.under, to = way?.l ?? (!u ? '' : u.kind === 'study' ? 'Study' : called.get(u) || 'Back')
   called.set(at, name ?? (typeof title === 'string' ? title : ''))
   return (
     <header className="flex-none touch-none select-none">
       {(way || p?.deep) && <button type="button" className="relative mb-[-4px] ml-[8px] flex min-h-[36px] max-w-[calc(100%-16px)] items-center gap-[2px] px-[12px] text-[.875rem] font-semibold text-link after:absolute after:inset-x-0 after:-top-[4px] after:-bottom-[4px] after:content-['']" aria-label={`Back to ${to}`} onClick={way?.go ?? peekBack}><Icon n="back" size={20} w={2} /><span className="truncate">{to}</span></button>}
-      <div className="flex min-h-[48px] items-center pr-[8px] pl-[20px]">
-        <div className="min-w-0 flex-1 py-[2px]"><h2 className={big ? 'flex flex-wrap items-baseline gap-x-[12px]' : 'font-serif text-[1.25rem] font-semibold [overflow-wrap:anywhere]'}>{big ?? title}</h2>{sub && <p className="mt-[1px] text-[.84375rem] text-muted">{sub}</p>}</div>
+      <div className={`flex min-h-[48px] items-center pr-[8px] pl-[20px] ${titleAfter ? "max-[380px]:flex-wrap max-[380px]:justify-end" : ""}`}>
+        <div className={`min-w-0 flex-1 py-[2px] ${titleAfter ? "flex flex-wrap items-center gap-[6px] max-[380px]:basis-full" : ""}`}><h2 className={big ? 'flex flex-wrap items-baseline gap-x-[12px]' : 'font-serif text-[1.25rem] font-semibold [overflow-wrap:anywhere]'}>{big ?? title}</h2>{titleAfter}{sub && <p className="mt-[1px] text-[.84375rem] text-muted">{sub}</p>}</div>
         {children}<button type="button" className="icb" aria-label={name === 'Study' ? 'Close study' : 'Close'} onClick={close}><Icon n="close" /></button>
       </div>
     </header>

@@ -41,8 +41,8 @@ function Picture({ k, name, drag }: { k: Card; name: string; drag?: boolean }) {
 }
 
 const UP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
-export default function Share({ at: { b, c, v, end }, onClose, onEsc }: { at: { b: number; c: number; v: number; end: number }; onClose: () => void; onEsc: () => void }) {
-  const S = useStore('share'), { ver } = useStore('prefs'), A = verses(ver, b, c) ?? [], [z, setZ] = useState(end), [page, setPage] = useState<'main' | 'pick' | 'photo'>('main'), [tab, setTab] = useState<'scenes' | 'colors' | 'photo'>('scenes'), [own, keepOwn] = useState(mine), [shade, setShade] = useState(dim), inp = useRef<HTMLInputElement>(null), busy = useRef(false), done = useRef<() => void>(null)
+export default function Share({ at: { b, c, v, end }, onClose, onEsc, version }: { at: { b: number; c: number; v: number; end: number }; onClose: () => void; onEsc: () => void; version?: string }) {
+  const S = useStore('share'), { ver: readerVer } = useStore('prefs'), ver = version ?? readerVer, A = verses(ver, b, c) ?? [], [z, setZ] = useState(end), [page, setPage] = useState<'main' | 'pick' | 'photo'>('main'), [tab, setTab] = useState<'scenes' | 'colors' | 'photo'>('scenes'), [own, keepOwn] = useState(mine), [shade, setShade] = useState(dim), inp = useRef<HTMLInputElement>(null), busy = useRef(false), done = useRef<() => void>(null)
   const setOwn = (on: boolean) => { mine = on; keepOwn(on) }
   const ref = `${BOOKS[b][0]} ${c}:${v}${z > v ? `–${z}` : ''}`, text = Array.from({ length: z - v + 1 }, (_, i) => (z > v ? `⟦${v + i}⟧ ` : '') + (A[v + i - 1] ?? '')).join(' ')
   const bg = own && photo ? 'p' : valid(S.bg) ? S.bg : 's:sea', k: Card = { ...S, bg, text, ref, ver, photo, dim: shade }, long = tooLong(k), last = Math.max(v, Math.min(A.length, v + 7))

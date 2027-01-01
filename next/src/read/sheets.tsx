@@ -1,4 +1,4 @@
-import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Go } from '../App'
 import { VER_ABOUT, VERSIONS } from '../lib/bible'
 import { SIZES, setDisp, setSize, setTheme } from '../lib/display'
@@ -21,18 +21,20 @@ export const PassageSheet = (p: { at: { b: number; c: number }; go: Go; onClose:
 
 // Bibles that can't come with Verbo: a person adds their own copy
 const OWN: [string, string][] = [['NIV', 'New International Version'], ['ESV', 'English Standard Version'], ['NKJV', 'New King James Version'], ['NLT', 'New Living Translation'], ['NASB', 'New American Standard Bible'], ['AMP', 'Amplified Bible']]
-export function VersionSheet({ onClose }: { onClose: () => void }) {
-  const { ver } = useStore('prefs'), row = 'flex min-h-[52px] w-full items-center gap-[14px] px-[20px] py-[10px] text-[1rem] active:opacity-70', ab = 'w-[48px] flex-none font-serif font-bold'
+export function VersionSheet({ onClose, selected, onPick }: { onClose: () => void; selected?: string; onPick?: (ver: string) => void }) {
+  const { ver: readerVer } = useStore('prefs'), ver = selected ?? readerVer, [query, setQuery] = useState(''), scoped = !!onPick, list = VERSIONS.filter(([k, n]) => !scoped || (k + ' ' + n).toLowerCase().includes(query.trim().toLowerCase())), row = 'flex min-h-[52px] w-full items-center gap-[14px] px-[20px] py-[10px] text-[1rem] active:opacity-70', ab = 'w-[48px] flex-none font-serif font-bold'
   return (
-    <Low name="Bible version" max={80} tall body="" onClose={onClose}>
-      {VERSIONS.map(([k, n]) => (
-        <button key={k} type="button" aria-pressed={k === ver} onClick={() => { if (k === view().ver2) setView({ ver2: ver }); set({ ver: k }); toast(`Reading the ${n}`); onClose() }} className={row}>
+    <Low name={scoped ? "Bible version for Study" : "Bible version"} max={80} tall body="" onClose={onClose}>
+      {scoped && <div className="px-[20px] pt-[4px] pb-[8px]"><input type="search" aria-label="Search Bible versions" placeholder="Search Bible versions" value={query} onChange={e => setQuery(e.target.value)} className="min-h-[44px] w-full rounded-full border border-control bg-chip px-[14px] text-[max(16px,.875rem)] text-ink" /></div>}
+      {scoped && !list.length && <p className="mx-[20px] mb-[8px] text-[.78125rem] text-muted">No matching Bible versions.</p>}
+      {list.map(([k, n]) => (
+        <button key={k} type="button" aria-pressed={k === ver} onClick={() => { if (onPick) onPick(k); else { if (k === view().ver2) setView({ ver2: ver }); set({ ver: k }); toast(`Reading the ${n}`) } onClose() }} className={row}>
           <span className={`${ab} text-primary`}>{k}</span><span className="flex min-w-0 flex-1 flex-col"><span className="font-semibold">{n}</span><span className="text-[.8125rem] text-muted">{VER_ABOUT[k]}</span></span>{k === ver && <span className="text-primary"><Icon n="check" size={20} /></span>}
         </button>))}
-      <h3 className="px-[20px] pt-[18px] pb-[4px] text-[.875rem] font-semibold text-muted">Add your own copy</h3>
+      {!scoped && <><h3 className="px-[20px] pt-[18px] pb-[4px] text-[.875rem] font-semibold text-muted">Add your own copy</h3>
       <p className="mx-[20px] mb-[6px] text-[.8125rem] leading-[1.45] text-muted">Bibles you own as an EPUB or PDF can be added and read offline.</p>
       {OWN.map(([k, n]) => <button key={k} type="button" onClick={() => toast(`In the app you add your own copy of the ${k} from an EPUB or PDF`)} className={`${row} text-muted`}><span className={ab}>{k}</span><span className="flex-1">{n}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></button>)}
-      <div className="px-[20px] pt-[12px] pb-[24px]"><button type="button" onClick={() => { onClose(); put('shelf', { ...get('shelf'), kind: 'Bibles' }); push('library') }} className="inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-full border border-line bg-surface px-[18px] text-[.9375rem] font-semibold shadow-[0_1px_2px_rgba(0,0,0,.04)] active:opacity-70"><Icon n="library" size={18} />Get more Bibles</button></div>
+      <div className="px-[20px] pt-[12px] pb-[24px]"><button type="button" onClick={() => { onClose(); put('shelf', { ...get('shelf'), kind: 'Bibles' }); push('library') }} className="inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-full border border-line bg-surface px-[18px] text-[.9375rem] font-semibold shadow-[0_1px_2px_rgba(0,0,0,.04)] active:opacity-70"><Icon n="library" size={18} />Get more Bibles</button></div></>}
     </Low>
   )
 }

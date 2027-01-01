@@ -19,10 +19,10 @@ export function Tools({ b, c, v, ver, text, name }: { b: number; c: number; v: n
         <button type="button" className="icb text-primary" aria-label="Bookmark" aria-pressed={had} onClick={bookmark}><svg width="22" height="22" viewBox="0 0 24 24" fill={had ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg></button>
       </div>
       <Tool first d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4" go={() => note(b, c, v)}>Note</Tool>
-      <Tool d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z" on={!!mine} go={() => { if (mine) remove(mine); else void add(at, ver) }}>{mine ? 'Memorizing' : 'Memorize'}</Tool>
-      <Tool d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" go={() => copy(`${quote(text)}\n${name} (${ver})`)}>Copy</Tool>
-      <Tool d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" go={() => setPic(true)}>Share</Tool>
-      {pic && <Suspense><Pictures at={{ b, c, v, end: v }} onClose={() => setPic(false)} onEsc={() => setPic(false)} /></Suspense>}
+      <Tool d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z" on={!!mine} go={() => { if (mine) remove(mine); else if (text) void add(at, ver); else toast('No verse text to memorize') }}>{mine ? 'Memorizing' : 'Memorize'}</Tool>
+      <Tool d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" go={() => text ? copy(`${quote(text)}\n${name} (${ver})`) : toast('No verse text to copy')}>Copy</Tool>
+      <Tool d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" go={() => text ? setPic(true) : toast('No verse text to share')}>Share</Tool>
+      {pic && <Suspense><Pictures version={ver} at={{ b, c, v, end: v }} onClose={() => setPic(false)} onEsc={() => setPic(false)} /></Suspense>}
     </div>
   )
 }
