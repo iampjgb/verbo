@@ -124,9 +124,9 @@ with sync_playwright() as pw:
       f('pointerdown', pts[0][0], pts[0][1]); pts.slice(1, -1).forEach(p => f('pointermove', p[0], p[1])); if (pts.length > 1) f(pts[pts.length - 1][2] || 'pointerup', pts[pts.length - 1][0], pts[pts.length - 1][1]) }"""
     x, y = spot(.4, 200); line = [[x, y], [x + 20, y + 4], [x + 40, y + 8], [x + 60, y + 8]]
     g.evaluate(TOUCH, [21, line, True]); n += 1; assert marks() == n, 'a finger did not write'
-    g.evaluate(TOUCH, [22, [[x, y + 30], [x + 30, y + 34]], True]); g.evaluate(TOUCH, [23, [[x + 80, y + 30]], False]); g.evaluate(TOUCH, [22, [[x + 30, y + 34], [x + 50, y + 36, 'pointerup']], True])
+    g.evaluate(TOUCH, [22, [[x, y + 30], [x + 30, y + 34, 'pointermove']], True]); g.evaluate(TOUCH, [23, [[x + 80, y + 30]], False]); g.evaluate(TOUCH, [22, [[x + 30, y + 34], [x + 50, y + 36, 'pointerup']], True])
     assert marks() == n, 'a second finger did not drop the stroke'
-    g.evaluate(TOUCH, [24, [[x, y + 60], [x + 30, y + 62]], True]) # its end never comes
+    g.evaluate(TOUCH, [24, [[x, y + 60], [x + 30, y + 62, 'pointermove']], True]) # its end never comes
     g.evaluate(TOUCH, [25, line, True]); n += 1; assert marks() == n, 'a touch that ended without a word left the page dead'
     c.close()
     c, g = trial(b, {'b': 42, 'c': 3, 'v': 1}, {'side': 'right', 'mw': 128, 'size': 'm'}); g.wait_for_timeout(300); tool(g, 'Pen'); g.set_viewport_size(LS); g.wait_for_timeout(600)
