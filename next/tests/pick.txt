@@ -1,0 +1,2 @@
+webkit|python3 -u next/tests/books.py
+chromium|python3 -u next/tests/books.py
