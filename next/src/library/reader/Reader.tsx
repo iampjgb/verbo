@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { doneFind, rangeOf, type Find } from '../../books/find'
-import { useHold, peek, push, type At } from '../../lib/nav'
-import { covered } from '../../lib/wide'
+import { useHold, peek, push, usePeek, type At } from '../../lib/nav'
+import { covered, useWide } from '../../lib/wide'
 import { get, put, small, useStore, type Spot } from '../../lib/store'
 import { fresh, newId, type Note } from '../../notes/db'
 import { FONTS } from '../../read/Chapter'
@@ -41,7 +41,8 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
   const [at, setAt] = useState(() => ({ sec: near(exact?.s ?? aim.sec), fid: '' })), [was, setWas] = useState<Back | null>(null), [slide, setSlide] = useState(false), [sel, setSel] = useState<Pick | null>(null), [hl, setHl] = useState(''), [sheet, setSheet] = useState<Sheet>(null), [full, setFull] = useState<Full>(null)
   const [pos, setPos] = useState<{ P: Pages; pct: number; left: number; saved: boolean } | null>(null), [held, setHeld] = useState(false)
   const page = useRef<HTMLDivElement>(null), sc = useRef<HTMLDivElement>(null), text = useRef<HTMLDivElement>(null), to = useRef(new Map<string, At>()), goal = useRef<Goal | null>(null), anchor = useRef<{ k: number; f: number } | null>(null), turned = useRef(0), moved = useRef(0), kept = useRef({ open: {} as Record<number, boolean>, front: false })
-  const now = useRef({ at, sel, sheet, full, hl, was, pos }); now.current = { at, sel, sheet, full, hl, was, pos }
+  const wide = useWide(), over = wide && sheet === 'toc' ? null : sheet, now = useRef({ at, sel, sheet, over, full, hl, was, pos }); now.current = { at, sel, sheet, over, full, hl, was, pos } // over: a sheet that lies over the page; on a wide screen Contents stands beside it
+  const peeking = !!usePeek(); useEffect(() => { if (peeking) setSheet(s => s === 'toc' ? null : s) }, [peeking])
   const sec = at.sec, S = work.secs[sec], i = O.indexOf(sec)
 
   // ---------- where the page stands
@@ -120,14 +121,14 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
   const fade = (dir: 1 | -1) => { if (!calm()) text.current?.animate([{ opacity: .15, transform: `translateX(${dir * 26}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' }) }
   const beside = (dir: 1 | -1) => { const s = O[O.indexOf(now.current.at.sec) + dir]; if (s === undefined) return false; open(s, dir > 0 ? { top: 0 } : { part: 1 }); return true }
   const turn = useCallback((dir: 1 | -1): boolean => {
-    const s = sc.current; if (!s || now.current.sheet || now.current.full) return false
+    const s = sc.current; if (!s || now.current.over || now.current.full) return false
     if (now.current.sel) unpick()
     const y = pageTo(s, dir); goal.current = null; if (y === null) return beside(dir)
     setSlide(false); s.scrollTop = y; fade(dir); look(); return true
   }, [look, open])
   const turning = useRef(turn); turning.current = turn
   useTurn({
-    sc, still: () => !now.current.sheet && !now.current.full, moving: x => { if (!x) { look(); moved.current = Date.now() } },
+    sc, still: () => !now.current.over && !now.current.full, moving: x => { if (!x) { look(); moved.current = Date.now() } },
     step: dir => { const s = sc.current!, y = pageTo(s, dir), a = s.scrollTop; return y === null ? null : { go: () => { goal.current = null; if (now.current.sel) unpick(); s.scrollTop = y }, undo: () => { s.scrollTop = a } } },
     beyond: dir => { beside(dir); return false },
     copy: s => { // only what stands on the page now
@@ -138,7 +139,7 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
   })
   useEffect(() => { // the keys turn it wherever the focus is, as long as nothing is typed and no drawer is open
     const f = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || now.current.sheet || now.current.full || covered() || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || page.current?.closest('[inert]')) return
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || now.current.over || now.current.full || covered() || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || page.current?.closest('[inert]')) return
       if (e.key === ' ' && (e.target as HTMLElement).closest('button,a')) return
       const dir = e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) ? 1 : e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === ' ' ? -1 : 0
       if (dir) { e.preventDefault(); turning.current(dir) } else if (e.key === 'Escape' && now.current.sel) { e.preventDefault(); unpick() }
@@ -209,7 +210,7 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
   const lift = sel && !sheet ? '' : slide ? 'bottom-[calc(120px+env(safe-area-inset-bottom))]' : 'bottom-[calc(74px+env(safe-area-inset-bottom))]', P = was ? { label: was.page ? `Back to page ${num(was.page)}` : 'Back to the text', go: () => { hap(); open(was.sec, { top: was.top }) }, x: () => setWas(null) } : pill
   const aria = M.n ? `Contents, ${M.n} ${M.n === 1 ? 'mark' : 'marks'}` : 'Contents'
   return <>
-    <div ref={page} className={PAGE} inert={!!full}>
+    <div ref={page} className={`${PAGE} wl:max-w-[min(820px,calc(100vw-432px))]! ${wide && sheet === 'toc' ? 'wl:left-[340px]' : ''}`} inert={!!full}>
       <header className="z-6 flex min-h-[calc(60px+env(safe-area-inset-top))] flex-none items-center gap-[2px] bg-bg px-[6px] pt-[calc(4px+env(safe-area-inset-top))] pb-[4px]">
         <button type="button" className="icb active:opacity-70" aria-label="Back" onClick={back}><Icon n="back" /></button>
         <div className="min-w-0 flex-1 px-[4px] text-center"><h1 className="truncate font-serif text-[calc(15px*min(var(--ts),1.45))] font-semibold">{work.title}</h1><p className="truncate text-[max(11px,calc(12px*min(var(--ts),1.45)))] text-muted">{called(work, sec)}</p></div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { push } from '../../lib/nav'
 import { get, put, useStore } from '../../lib/store'
+import { useWide } from '../../lib/wide'
 import { Swipe } from '../../menu/frame'
 import { useNotes, type Note } from '../../notes/db'
 import { binNote } from '../../notes/journal/List'
@@ -31,7 +32,7 @@ export function Contents({ work, sec, fid, now, cm, kept, onClose, go }: { work:
   const [tab, setTab] = useState<'toc' | 'marks'>('toc'), [mk, setMk] = useState<Mk>('all'), [q, setQ] = useState(''), [, again] = useState(0), shut = useRef<() => void>(null)
   const { list: hls } = useStore('bookhl'), { list: bms } = useStore('bookbm'), { rows } = useNotes(), notes = useMemo(() => (rows ?? []).filter(r => !r.gone).map(r => r.n), [rows]), M = marksOf(work.id, hls, bms, notes)
   const toc = work.toc, ids = new Set(M.N.map(n => n.id)), H = hls.filter(h => h.work === work.id && !(h.nid && ids.has(h.nid))), B = bms.filter(b => b.work === work.id), find = q.trim(), seek = find.length >= 2 // while it searches, only the tabs stand above the box
-  const page = (s: number, letter = 0) => pageAt(work, s, letter, now.per).toLocaleString('en-US'), jump: Go = x => { onClose(); go(x) }
+  const page = (s: number, letter = 0) => pageAt(work, s, letter, now.per).toLocaleString('en-US'), wide = useWide(), jump: Go = x => { if (!wide) onClose(); else if (!x.words) setQ(''); go(x) } // beside the page it stays
   const open = useRef<HTMLButtonElement>(null)
   useEffect(() => { const e = open.current, s = e?.closest('.overflow-y-auto'); if (!e || !s) return; const a = e.getBoundingClientRect(), b = s.getBoundingClientRect(); s.scrollTop += a.top - b.top - s.clientHeight / 2 + a.height / 2 }, [])
 
@@ -86,7 +87,7 @@ export function Contents({ work, sec, fid, now, cm, kept, onClose, go }: { work:
   }
   const all = work.pdf ? { cur: work.pdf.now(), all: work.pdf.n } : now, share = Math.round(all.cur / Math.max(1, all.all) * 100)
   return (
-    <Low name="Contents" max={86} tall shutRef={shut} onClose={onClose} body="pt-[4px] pb-[24px]" pin={<div className="flex-none">
+    <Low key={String(wide)} dock={wide ? 'left' : undefined} name="Contents" max={86} tall shutRef={shut} onClose={onClose} body="pt-[4px] pb-[24px]" pin={<div className="flex-none">
       {!seek && work.author && <p className="mx-[20px] -mt-[4px] text-[.8125rem] text-muted">{work.author}</p>}
       {!seek && <div className="px-[20px] pt-[10px]"><div aria-hidden="true" className="h-[4px] overflow-hidden rounded-[2px] bg-line"><i style={{ width: share + '%' }} className="block h-full bg-primary" /></div>
         <div className="mt-[6px] flex justify-between text-[max(11px,.78125rem)] text-muted"><span>Page {all.cur.toLocaleString('en-US')} of {all.all.toLocaleString('en-US')}</span><span>{share}% through the book</span></div></div>}
