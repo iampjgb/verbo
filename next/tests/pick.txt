@@ -1,0 +1,2 @@
+chromium|SOFT=1 CUT=1 LOOK=eink python3 -u next/tests/journal_look.py cover,rename,newbook,move,newdev,newown,preview,circle,done
+chromium|SOFT=1 LOOK=dark,small,large python3 -u next/tests/journal_look.py preview,filter,newdev,rename
