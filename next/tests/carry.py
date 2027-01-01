@@ -143,7 +143,7 @@ with sync_playwright() as pw:
     assert 'book of your own' not in say, say
     assert [x['id'] for x in g.evaluate(LS, 'vnext-videos')['list']] == ['vyt', 'vfile1'] and F['vfile1'][:2] == ['clip.mp4', 'video/mp4'], (g.evaluate(LS, 'vnext-videos'), F.get('vfile1'))
     g.wait_for_function(OWN.replace('r(a.result.map(b => [b.fname, b.title]))', 'r(a.result.length === 2)').replace('return r([])', 'return r(false)'), timeout=30000); assert sorted(x[0] for x in g.evaluate(OWN)) == ['Old one.verbo.json', 'psalm.txt'], g.evaluate(OWN)
-    g.get_by_text('Grace and peace').wait_for() # it shows in the Journal
+    g.get_by_role('button', name=re.compile('^plain')).first.wait_for() # it shows in the Journal
     # the marks in the own book show on its pages, under the book's id here; the converted book opens with its text and picture
     ids = g.evaluate("() => JSON.parse(localStorage.getItem('vnext-bookhl')).list.map(x => x.work)"); own1 = ids[1]; assert own1 != 'u1', ids
     o = trial(c, '#library/own/' + own1 + '/0'); o.locator('mark.bhl').first.wait_for(); assert o.locator('mark.bhl').first.inner_text() == 'my shepherd' and o.locator('.bbm').count() == 1, o.locator('mark.bhl').all_inner_texts(); o.close()

@@ -49,7 +49,7 @@ def both(L, M, page):
     L.evaluate("x => { for (const k of ['jnview', 'jntab', 'nbsh']) localStorage.removeItem('verbo-' + k); localStorage.setItem('verbo-folders', JSON.stringify(x.folders)); __vbApp._jnV = null; __vbApp.setState({ nf: null, notes: x.notes, tab: 'notes', stack: [], jnTab: 'all', jnF: null, nbSh: 1 }) }", x); L.wait_for_timeout(1500)
     M.bring_to_front(); M.goto('about:blank'); M.goto(NEXT + '#journal'); M.get_by_role('heading', name='Journal').wait_for(); M.evaluate(PUT, x); M.evaluate("() => { for (const k of ['jnview', 'jntab', 'nbsh']) localStorage.removeItem('vnext-' + k) }"); M.reload(); M.get_by_role('heading', name='Journal').wait_for(); M.wait_for_timeout(1500)
     for f in page[1]: step(f, L, M)
-    M.evaluate("() => document.querySelectorAll('button').forEach(b => { if (b.textContent === 'Bring in or save notes') b.style.display = 'none' })") # only the trial has it here
+    M.evaluate("() => document.querySelectorAll('button').forEach(b => { if (b.textContent === 'Bring in or save notes') (b.parentElement.children.length === 1 ? b.parentElement : b).style.display = 'none' })") # only the trial has it here
     for g in (L, M): g.mouse.move(5, 5); g.wait_for_timeout(300)
 bad = {}
 with sync_playwright() as pw:
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
             if ONLY and n not in ONLY: continue
             try: both(L, M, page); L.bring_to_front(); x = L.evaluate(READ, '.vb > .sheet:last-of-type' if low else '.vb'); M.bring_to_front(); y = M.evaluate(READ, 'dialog[open] [data-low-panel]' if low else 'body')
             except Exception as e: print('FAIL', th, n, str(e)[:500].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; x = y = None
-            if x and y: x, y = ([i for i in z if not (i[0] == 'box' and i[6].startswith('0.0.0.107'))] for z in (x, y)) # the darker page behind a small menu
+            if x and y: x, y = ([i for i in z if not (i[0] == 'box' and i[6].startswith(('0.0.0.107', '12.13.11.209')))] for z in (x, y)) # the darker page behind a small menu
             P = []
             for g in (L, M): g.bring_to_front(); P.append(Image.open(io.BytesIO(g.screenshot(animations='disabled'))).convert('RGB'))
             i = Image.new('RGB', (P[0].width * 2 + 12, P[0].height), 'red'); i.paste(P[0], (0, 0)); i.paste(P[1], (P[0].width + 12, 0)); i.save(OUT / f'{th}-{n}.png')

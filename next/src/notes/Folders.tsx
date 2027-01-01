@@ -54,9 +54,9 @@ export function Folders({ rows, at: want, id, host, open, close }: { host: HTMLE
     <>
       <Top back={me ? `Back to ${P[P.length - 2]?.n ?? 'Notebooks'}` : 'Back to Journal'} go={me && !history.state?.in ? () => to(up) : close} />
       <Name t={me?.n ?? 'Notebooks'}>{me && <button type="button" className="icb active:opacity-70" aria-label="Folder options" onClick={() => { setAct(null); setSheet({ of: me.id }) }}><Dots /></button>}</Name>
-      <div className="flex flex-col px-[20px] pb-[90px]">
+      <div className="flex flex-col px-[20px] pb-[206px]">
         {!at && <div data-slide role="group" aria-label="Show notebooks as" className={`${SEG} mb-[20px]`}>{([[true, 'Covers'], [false, 'List']] as const).map(([v, t]) => <button key={t} type="button" aria-pressed={show === v} onClick={() => covered(v)} className={`${SEGB} ${show === v ? 'bg-raised text-ink shadow-1' : 'text-muted'}`}>{t}</button>)}</div>}
-        {shelf ? <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-[18px] gap-y-[22px] txl:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
+        {shelf ? <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-[18px] pb-[84px] gap-y-[22px] txl:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
           {[null, ...kids(L, null)].map(f => <div key={f?.id ?? 'my'} className="relative min-w-0">
             <button type="button" onClick={() => book(f)} className="block w-full text-left transition-transform duration-160 focus-visible:rounded-[10px] focus-visible:outline-offset-4 active:scale-97 motion-reduce:transition-none">
               <span className="relative mb-[10px] block aspect-[92/122] txl:max-w-[190px]"><span aria-hidden="true" className="block h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: pic(coverOf(f), false, false, 'nks' + (f?.id ?? '')) }} />

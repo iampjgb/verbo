@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [reader, feel, fit, fit tablet, fit wide, widgets, home and share, home, sheets, notes, notes files, notes links, add a link, templates, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
+        part: [reader, feel, fit, fit tablet, fit wide, widgets, home and share, home, sheets, notes, notes files, journal, notes links, add a link, templates, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
         include:
           - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
           - { part: feel, run: python3 -u next/tests/feel.py }
