@@ -48,7 +48,7 @@ export function Edit() {
     <Page title={ed.fresh ? 'New template' : 'Edit template'} shut="Close without saving" body="gap-[12px]" act={<Pill pri className="mr-[6px]" go={() => void keep().then(ok => { if (ok) menuBack() })}>Save</Pill>}>
       <input aria-label="Template name" placeholder="Template name" value={ed.name} onChange={e => put({ name: e.target.value })} autoComplete="off" className={BOX} />
       <Lbl className="mt-[4px]">Show for</Lbl>
-      <Seg name="Show for" list={[['bible', 'Bible'], ['books', 'Books'], ['both', 'Both']]} now={ed.show} on={show => put({ show })} />
+      <Seg lit="bg-surface" name="Show for" list={[['bible', 'Bible'], ['books', 'Books'], ['both', 'Both']]} now={ed.show} on={show => put({ show })} />
       <Lbl className="mt-[6px]">Parts</Lbl>
       <p className="-mt-[4px] text-[.8125rem] text-muted">Drag the grip to reorder. Tap a part to edit it.</p>
       <div ref={box} className="flex touch-pan-y flex-col gap-[8px]" onPointerMove={move} onPointerUp={end} onPointerCancel={end}>{ed.parts.map((p, i) => {

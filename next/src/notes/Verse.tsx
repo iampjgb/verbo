@@ -20,7 +20,7 @@ export function VerseSheet({ has, set, onClose }: { has: boolean; set: (g: Span 
       {typed && G.books.length > 0 && <div className="mt-[8px] flex flex-wrap gap-[8px]">{G.books.map(b => <button key={b} type="button" onClick={() => { setQ(bookName(at(b), ver) + ' '); box.current?.focus({ preventScroll: true }) }} className="min-h-[44px] rounded-full border border-control bg-surface px-[16px] text-[.875rem] font-medium text-ink2">{bookName(at(b), ver)}</button>)}</div>}
       {typed && q === dq && !rows.length && !G.books.length && <p role="status" className="mx-[2px] my-[14px] text-[.9375rem] text-muted">{G.err || (wait ? 'Looking through the Bible…' : 'No verse found yet. Try John 3:16, or a few words of the verse.')}</p>}
       <div className="mt-[8px] flex flex-col">{rows.map(([g, t], i) => <Row key={i + spanName(g, 'BSB')} g={g} t={t} ver={ver} go={() => set(g)} />)}</div>
-      {!typed && has && <button type="button" onClick={() => set(null)} className="btn mt-[16px] border border-control bg-surface shadow-[0_1px_2px_rgba(0,0,0,.04)]">No verse</button>}
+      {!typed && has && <button type="button" onClick={() => set(null)} className="btn mt-[16px] border border-control bg-surface leading-[normal] shadow-[0_1px_2px_rgba(0,0,0,.04)]">No verse</button>}
     </Sheet>
   )
 }

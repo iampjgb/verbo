@@ -59,7 +59,7 @@ const HL = ['gold', 'green', 'blue', 'pink', 'purple']
 const useLarge = () => useSyncExternalStore(f => { const m = matchMedia('(min-width: 1000px) and (min-height: 560px)'); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, () => matchMedia('(min-width: 1000px) and (min-height: 560px)').matches)
 const BOOK = 'M12 6.5C10 5 7 4.5 3.5 4.8v13.5c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.7V4.8C17 4.5 14 5 12 6.5zM12 6.5V20'
 const Svg = ({ d, w = 1.8, s = 22 }: { d: string; w?: number; s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-const Dots = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+const Dots = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="12" r="2.2" /></svg>
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ')
 
 const flat = (t: string) => t.replace(/\s+/g, ' ').trim()
@@ -399,7 +399,7 @@ export default function NotePage({ note, close, open }: { note: Note; close: () 
   const art = g ? drawBook(g, dk, cover, paper) : '', two = !!g?.two, ph = !!g?.ph, lh = lefty(), N1 = bp * (g?.c ?? 1) + 1, foldOn = nbk && fo && !inking
   const notesIn = menu === 'pages' ? notesOf(rows ?? [], folders, book) : []
   return (
-    <div ref={page} className={nbk ? cx('ned-page nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : cx('ned-page absolute inset-0 mx-auto flex w-full flex-col bg-bg', side && large ? "max-w-[1080px]" : "max-w-[820px]", pageCls(n.pg), dev && 'ned-dev')} style={g ? vars(g, bp) as CSSProperties : { '--nl': pg.l, '--sb': kb ? '0px' : 'env(safe-area-inset-bottom)' } as CSSProperties} onClick={paperTap}>
+    <div ref={page} className={nbk ? cx('ned-page nbk-on fixed inset-0 z-50', dk && 'nbk-dk') : cx('ned-page absolute inset-0 mx-auto flex w-full flex-col bg-bg [:where(&_button)]:leading-[normal]', side && large ? "max-w-[1080px]" : "max-w-[820px] ls:max-w-none", pageCls(n.pg), dev && 'ned-dev')} style={g ? vars(g, bp) as CSSProperties : { '--nl': pg.l, '--sb': kb ? '0px' : 'env(safe-area-inset-bottom)' } as CSSProperties} onClick={paperTap}>
       {nbk && <div className="nbk" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} />}
       {nbk ? <header className="absolute top-[var(--ht)] right-[calc(var(--bx)+16px)] left-[calc(var(--bx)+14px)] z-[5] flex h-[48px] items-center gap-1">
         <button type="button" className="icb" aria-label="Back to Journal" onClick={() => void leave()}><Icon n="back" /></button>

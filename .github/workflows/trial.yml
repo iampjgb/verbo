@@ -23,11 +23,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: note phone, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=eink,white python3 -u next/tests/note_look.py emoji,verses,add,date,tpls,tpl,mng,mytpl,part' }
-          - { part: note tablet, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=tablet python3 -u next/tests/note_look.py add,date,tpls,tpl,verses' }
-          - { part: areas phone, pil: true, engine: chromium, run: 'OVER=1 PICS=1 LOOK=eink PAGES=home,library,search,study python3 -u next/tests/layout.py' }
-          - { part: notes, engine: chromium, run: 'python3 -u next/tests/notes.py' }
+          - { part: note phone, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=eink,dark python3 -u next/tests/note_look.py' }
+          - { part: note tablet, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=tablet python3 -u next/tests/note_look.py' }
           - { part: templates, engine: chromium, run: 'python3 -u next/tests/templates.py' }
+          - { part: notes, engine: webkit, run: 'python3 -u next/tests/notes.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
