@@ -1,0 +1,1 @@
+chromium|SHOW=list,cards,calendar,shelf,newdev LOOK=eink python3 -u next/tests/journal_look.py list,cards,calendar,shelf,newdev
