@@ -359,6 +359,34 @@ with sync_playwright() as pw:
  x=p.locator('[data-fid] button:not([tabindex="-1"]):visible').filter(has_text='International Standard').last;x.focus();p.keyboard.press('Enter');p.get_by_role('dialog').first.wait_for();p.wait_for_timeout(500);p.keyboard.press('Escape')
  p.wait_for_function("()=>/^International Standard/.test(document.activeElement.innerText||'')");c.close()
  print('Study moves the reader; closing a book returns to it',flush=True)
+ # The Study version chooser is local to the drawer: search, choose, move, compare, cancel, close and reopen.
+ for theme,width in [('paper',390),('dark',320)]:
+  c,p=init(b,theme,width)
+  p.evaluate("__vbApp.openPassage('Isaiah',53,5)")
+  p.wait_for_function("__vbApp.state.book==='Isaiah'&&__vbApp.state.ch===53")
+  p.evaluate("__vbApp.setState({overlay:'study',studyScope:'verse',studyTab:'words',studyV:5})")
+  d=p.get_by_role('dialog',name='Study',exact=True);d.wait_for()
+  d.get_by_role('button',name=re.compile('^Bible version:')).click()
+  picker=p.get_by_role('dialog',name='Bible version for Study');picker.get_by_role('searchbox').fill('King James')
+  picker.get_by_role('button',name=re.compile('KJV.*King James')).click()
+  d.get_by_role('button',name=re.compile('^Bible version: KJV — King James')).wait_for()
+  expected=json.loads((ROOT/'data/kjv/22.json').read_text())['53'][4]
+  p.wait_for_function("t=>document.querySelector('.sheet[aria-label=Study] .vtxt span')?.textContent===t",arg=expected)
+  assert p.evaluate("__vbApp.state.ver")=='BSB'
+  assert d.get_by_role('tab',name='Words').get_attribute('aria-selected')=='true'
+  d.get_by_role('button',name='Next verse').click();d.get_by_text('Isaiah 53:6',exact=True).wait_for()
+  d.get_by_role('button',name='Previous verse').click();d.get_by_text('Isaiah 53:5',exact=True).wait_for()
+  d.get_by_role('tab',name='Compare').click()
+  d.locator('.stver-row',has_text='King James Version').locator('p.lit').wait_for()
+  d.locator('.stver-row',has_text='Berean Standard Bible').locator('p.lit').wait_for()
+  assert d.locator('.stver-row').first.locator('b').inner_text()=='KJV'
+  d.get_by_role('button',name=re.compile('^Bible version:')).click();picker.get_by_role('button',name='Close',exact=True).click()
+  assert d.get_by_role('tab',name='Compare').get_attribute('aria-selected')=='true'
+  d.get_by_role('button',name='Close study').click()
+  p.evaluate("__vbApp.setState({overlay:'study',studyScope:'verse',studyTab:'words',studyV:5})")
+  d.get_by_role('button',name=re.compile('^Bible version: BSB — Berean Standard')).wait_for()
+  c.close()
+ print('Study translation picker and Compare',flush=True)
  # A verse opened from Search on a fresh start is on screen, also after the chapter above it is added, and stays there. A Hebrew number shows the real count.
  for q,n in (('Romans 8:28',28),('Psalm 23:4',4),('Romans 8:31',31),('John 8:32',32)):
   c,p=init(b,fresh=True);p.get_by_role('button',name='Search',exact=True).last.click();p.locator('input:visible').first.fill(q);p.locator('.scroll button').filter(has_text=re.compile('^Read$')).first.click();p.locator('.rscroll .chpv.pv').first.wait_for();p.wait_for_timeout(1500)
