@@ -25,8 +25,8 @@ jobs:
         include:
           - { part: note phone, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=eink,dark python3 -u next/tests/note_look.py' }
           - { part: note tablet, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=tablet python3 -u next/tests/note_look.py' }
-          - { part: templates, engine: chromium, run: 'python3 -u next/tests/templates.py' }
-          - { part: notes, engine: webkit, run: 'python3 -u next/tests/notes.py' }
+          - { part: pages eink, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=eink python3 -u next/tests/study_look.py' }
+          - { part: pages dark, engine: chromium, run: 'PICS=1 SOFT=1 LINES=45 LOOK=dark python3 -u next/tests/study_look.py' }
     steps:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
