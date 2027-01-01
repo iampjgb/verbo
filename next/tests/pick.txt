@@ -1,0 +1,2 @@
+webkit|PART=refs,page,look,fast,groups python3 -u next/tests/search.py
+webkit|PART=refs,page,look,fast,groups python3 -u next/tests/search.py
