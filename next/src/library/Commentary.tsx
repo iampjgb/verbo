@@ -26,11 +26,11 @@ function build(C: Comm, b: number, M: Record<string, unknown>): Work {
     const e = M[c], raw: Raw[] = C.dir ? (e as Raw[]) ?? [] : ((e as { s?: [number, number, string[], string?][] })?.s ?? []).map(x => [x[0], x[1], x[2].map(t => `<p>${esc(t)}</p>`).join(''), x[3]])
     const t = `${name} ${c}`, i = c - 1
     if (!raw.length) { secs.push({ t, html: null }); continue }
-    const had = new Set<number>(); long[i] = Math.round(raw.reduce((a, x) => a + x[2].length + 30, 0) * .88)
-    secs.push({ t, b, c, html: () => `<h2>${t}</h2>` + raw.map(x => {
+    long[i] = Math.round(raw.reduce((a, x) => a + x[2].length + 30, 0) * .88)
+    secs.push({ t, b, c, html: () => { const had = new Set<number>(); return `<h2>${t}</h2>` + raw.map(x => {
       const id = x[0] > 0 && !had.has(x[0]) ? ` id="v${x[0]}"` : ''; had.add(x[0])
       return (x[0] > 0 ? `<h3 class="cvh"${id}>${name} ${c}:${x[0]}${x[1] > x[0] ? `–${x[1]}` : ''}${x[3] ? `<span>${esc(x[3])}</span>` : ''}</h3>` : `<h3 class="cvh">${x[3] ? esc(x[3]) : x[0] < 0 ? `Introduction to ${name}` : `About ${t}`}</h3>`) + x[2]
-    }).join('') })
+    }).join('') } })
     toc.push({ t, sec: i, id: '', lvl: 0 })
     const got = new Set<number>()
     for (const x of raw) if (x[0] > 0 && !got.has(x[0])) { got.add(x[0]); toc.push({ t: `${x[1] > x[0] ? 'Verses' : 'Verse'} ${x[0]}${x[1] > x[0] ? `–${x[1]}` : ''}`, sec: i, id: `v${x[0]}`, lvl: 1 }) }

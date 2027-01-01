@@ -18,7 +18,7 @@ import { openCode, safe } from '../html'
 import { PAGE } from '../parts'
 import { hush, readAloud } from './listen'
 import { linked, paint, picked, select, signs, type Pick } from './marks'
-import { called, findPage, lens, order, pageAt, pagesOf, pageTo, pageWords, perLetter, placeLetter, size, topLetter } from './measure'
+import { called, findPage, glimpse, lens, order, pageAt, pagesOf, pageTo, pageWords, perLetter, placeLetter, size, topLetter } from './measure'
 import { AddTo, Here, plainNote, useLive, Write } from './notes'
 import './reader.css'
 import { SelBar } from './select'
@@ -202,7 +202,7 @@ export function Reader({ work, aim, exact, back, cm, bar, find, pill }: { work: 
   const listen = () => readAloud(() => sc.current ? pageWords(sc.current) : '', () => turning.current(1))
 
   // ---------- the slider
-  const S_ = useSlider({ on: slide, work, P: pos?.P ?? null, sc, page, sliding: setHeld, jump: (p, b) => { const x = findPage(work, p, pos!.P.per), old = now.current.was; turned.current = Date.now(); open(x.sec, { letter: x.at }, !b && old?.page && Date.now() - lastKey.current < 4000 ? old : from(pos!.P.now)); lastKey.current = Date.now() } }), lastKey = useRef(0)
+  const S_ = useSlider({ on: slide, work, P: pos?.P ?? null, sc, page, sliding: setHeld, jump: (p, b) => { const x = glimpse(work, p, pos!.P.per) ?? findPage(work, p, pos!.P.per), old = now.current.was; turned.current = Date.now(); open(x.sec, { letter: x.at }, !b && old?.page && Date.now() - lastKey.current < 4000 ? old : from(pos!.P.now)); lastKey.current = Date.now() } }), lastKey = useRef(0)
   const mode = small('urprog') ?? 'page', pdf = work.pdf
   const quiet = !pos || mode === 'off' ? '' : mode === 'pct' ? `${pos.pct}% of the book` : mode === 'left' ? pos.left <= 0 ? 'Last page of this section' : `${pos.left} ${pos.left === 1 ? 'page' : 'pages'} left in this section` : pdf ? `Page ${num(pdf.now())} of ${num(pdf.n)}` : `Page ${num(pos.P.now)} of ${num(pos.P.all)}`
   const lift = sel && !sheet ? '' : slide ? 'bottom-[calc(120px+env(safe-area-inset-bottom))]' : 'bottom-[calc(74px+env(safe-area-inset-bottom))]', P = was ? { label: was.page ? `Back to page ${num(was.page)}` : 'Back to the text', go: () => { hap(); open(was.sec, { top: was.top }) }, x: () => setWas(null) } : pill

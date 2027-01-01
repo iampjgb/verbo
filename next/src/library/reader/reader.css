@@ -5,7 +5,7 @@
 .uhtml :is(h1, h2, h3, h4, h5, h6) { margin: 1.4em 0 .6em; font: 600 1em/1.25 Literata, Georgia, serif; color: var(--ink) }
 .uhtml h1 { font-size: 1.5em } .uhtml h2 { font-size: 1.3em } .uhtml h3 { font-size: 1.15em }
 .uhtml h4 { margin: 1em 0 .3em; font-weight: 700 }
-.uhtml h3.cvh { margin: 1.6em 0 .3em; font: 600 .875rem Inter, sans-serif } .uhtml h3.cvh span { color: var(--muted); font-weight: 500 } .uhtml h3.cvh span::before { content: ' ·' }
+.uhtml h3.cvh { margin: 1.6em 0 .3em; font: 600 14px Inter, sans-serif } .uhtml h3.cvh span { color: var(--muted); font-weight: 500 } .uhtml h3.cvh span::before { content: ' ·' }
 .uhtml h2 + h3.cvh { margin-top: .6em }
 .uhtml blockquote { margin: 1em 0; padding-left: 14px }
 .uhtml :is(ul, ol) { margin: 0 0 1em; padding-left: 1.4em } .uhtml ul { list-style: disc } .uhtml ul ul { list-style: circle } .uhtml ol { list-style: decimal } .uhtml li { margin-bottom: .4em }
@@ -23,7 +23,7 @@
 .uhtml .pnv { margin: 0 0 .6em; font: 500 18px/1.5 Literata, Georgia, serif } .uhtml :is(.pnw, .pnv) + p { margin-top: .7em }
 .uhtml :is(.uref, .uent, .uword) { cursor: pointer; text-underline-offset: 3px }
 .uhtml .uref { color: var(--ref); text-decoration: underline dotted 1.5px var(--ref) } .uhtml .uent { color: var(--ent); text-decoration: underline dashed 1.5px var(--ent) } .uhtml .uword { color: var(--word); text-decoration: underline double 1.5px var(--word) }
-.uhtml .ulink { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer } .uhtml sup .ulink { font: 600 1em/0 Inter, sans-serif; text-decoration: none }
+.uhtml :is(.ulink, a[data-sec]) { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer } .uhtml sup .ulink { font: 600 1em/0 Inter, sans-serif; text-decoration: none }
 .uhtml .uext { color: var(--link); text-decoration: underline; text-underline-offset: 3px }
 .uhtml .ufn { position: relative; margin: -4px -2px; padding: 4px 5px; color: var(--primary); cursor: pointer }
 .uhtml .utbl { margin: 1em 0 } .uhtml .utw { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--line); border-radius: 12px }
@@ -53,3 +53,4 @@
 .pager::-webkit-slider-thumb { width: 44px; height: 44px; margin-top: -20px; border: 0; border-radius: 50%; appearance: none; background: radial-gradient(circle, var(--primary) 0 7px, transparent 8px) }
 .pager::-moz-range-thumb { width: 44px; height: 44px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--primary) 0 7px, transparent 8px) }
 .held .pager { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .28)) } .pager:focus-visible { border-radius: 22px; outline: 2px solid var(--primary); outline-offset: -3px }
+.uhtml .utb .off { visibility: hidden }

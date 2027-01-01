@@ -58,8 +58,8 @@ export function useSlider({ on, work, P, sc, page, jump, sliding }: { on: boolea
         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${show === 'on' ? '' : 'opacity-0'}`}>{spots.map((x, i) => <i key={i} style={{ left: along(x) }} className="absolute top-[16px] -ml-px h-[12px] w-[2px] rounded-[1px] bg-muted opacity-45" />)}</div>
         <input ref={inp} type="range" min={0} max={Math.max(1, all - 1)} step={1} defaultValue={0} aria-label="Go to page" aria-valuetext={P ? `${say(shown)}, ${name(shown, P.per)}` : undefined} className="pager absolute inset-0"
           onPointerDown={start} onTouchStart={start} onInput={move} onKeyDown={() => { key.current = Date.now() }} onPointerUp={() => end(false)} onTouchEnd={() => end(false)} onPointerCancel={() => end(true)} onTouchCancel={() => end(true)} onBlur={() => end(true)} />
-        {d && show === 'on' && <i ref={dot} aria-hidden="true" style={{ left: along(at(d.from, d.P.all)) }} className="pointer-events-none absolute top-[17px] -ml-[5px] h-[10px] w-[10px] rounded-full border-2 border-primary bg-bg" />}
       </div>
+      {d && show === 'on' && <i ref={dot} aria-hidden="true" style={{ left: along(at(d.from, d.P.all)) }} className="pointer-events-none absolute top-[17px] -ml-[5px] h-[10px] w-[10px] rounded-full border-2 border-primary bg-bg" />}
     </div>
   )
   return { bar, over: d && d.room >= 170 ? <Glance d={d} work={work} show={show} name={name(d.page, d.P.per)} say={say(d.page)} /> : null }
@@ -80,7 +80,7 @@ function Glance({ d, work, show, name, say }: { d: Drag; work: Work; show: strin
       <div ref={row} style={{ width: d.wide, height: h, transform: on ? undefined : show === 'go' ? 'scale(1.04)' : 'translateY(12px) scale(.94)' }} className="relative flex-none transition-transform duration-160 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none">
         {[-1, 0, 1].map(o => <Small key={o} work={work} page={d.page + o} d={d} k={k} style={{ width: w, height: h, left: mid - w / 2 + o * (w + 12) }} side={!!o} />)}
       </div>
-      <div className="mt-[14px] min-h-[44px] flex-none text-center"><b className="block text-[1rem] font-semibold">{say}</b><span ref={line} className="mt-[2px] block text-[.8125rem] text-muted">{name}</span></div>
+      <div className="mt-[14px] min-h-[44px] flex-none text-center"><b className="block text-[1rem] font-bold">{say}</b><span ref={line} className="mt-[2px] block text-[.8125rem] text-muted">{name}</span></div>
     </div>
   )
 }

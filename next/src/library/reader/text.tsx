@@ -36,7 +36,7 @@ export const Section = memo(function Section({ work, i, text, to, done }: { work
     }
     putNames(root, find, to.current)
     text.current!.replaceChildren(...root.childNodes)
-    for (const t of text.current!.querySelectorAll<HTMLElement>('.utw')) { const b = t.parentElement!.querySelector<HTMLElement>('.utb span'); if (b && t.scrollWidth <= t.clientWidth + 2) b.style.visibility = 'hidden' } // nothing to slide sideways
+    for (const t of text.current!.querySelectorAll<HTMLElement>('.utw')) { const b = t.parentElement!.querySelector<HTMLElement>('.utb span'); if (b && t.scrollWidth <= t.clientWidth + 2) b.className = 'off' } // nothing to slide sideways
     now.current()
   }, [work, i, html, E, V, W, vm])
   return <div ref={text} data-sec={i} className="uhtml" />
