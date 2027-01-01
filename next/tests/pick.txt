@@ -1,0 +1,7 @@
+chromium|python3 -u next/tests/book.py
+webkit|python3 -u next/tests/book.py
+chromium|SOFT=1 LINES=14 LOOK=eink SHOW=ref,refverse python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=14 LOOK=large SHOW=foot,aa,ref,progress python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=14 LOOK=largest SHOW=picked,foot,aa,progress,word python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=14 LOOK=paper python3 -u next/tests/book_look.py
+chromium|SOFT=1 LINES=14 LOOK=tablet python3 -u next/tests/book_look.py
