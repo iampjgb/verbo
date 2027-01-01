@@ -89,8 +89,8 @@ with sync_playwright() as pw:
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
             if TS == 1:
-                shot = []
-                for g in (L, M): g.bring_to_front(); g.wait_for_timeout(150); shot.append(base64.b64encode(g.screenshot(animations='disabled', caret='hide')).decode())
+                shot = [] # Hebrew letters are hidden first: this computer draws them in another typeface when a page says they are Hebrew
+                for g in (L, M): g.bring_to_front(); g.evaluate("() => { const w = document.createTreeWalker(document.body, 4); for (let n; (n = w.nextNode());) if (/[\u0590-\u05ff]/.test(n.nodeValue)) n.parentElement.style.setProperty('-webkit-text-fill-color', 'transparent') }"); g.wait_for_timeout(150); shot.append(base64.b64encode(g.screenshot(animations='disabled', caret='hide')).decode())
                 o = M.evaluate(OVER, shot)
                 if o: print(f'OVER {th} {n}: {len(o)} squares differ', o[:12], flush=True); bad.setdefault(f'{th} {n}', f'{len(o)} squares')
             if os.environ.get('PICS'):
