@@ -10,10 +10,6 @@
 .ned .raw figure[data-kind=aud] .natt-ok { position: static; margin: 10px 0 0 12px }
 .ned .raw .miss { padding-right: 52px }
 .ned span.amb { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer } .ned .ndt { cursor: pointer }
-.tplv { min-height: 0; pointer-events: none }
-/* nothing is typed here, so a hint takes its own lines */
-.ned.tplv :not(li)[data-hint]:has(> br:only-child)::before { float: none; height: auto }
-.ned.tplv :not(li)[data-hint] > br:only-child { display: none }
 /* handwriting on the page (the live app's .ned figure.ndraw.nink): no box, the picture grows with its lines */
 .ned figure.ndraw.nink, .ned .raw figure.ndraw.nink { position: relative; margin: 0 0 8px; border-radius: 0; background: none; overflow: visible; --lnc: color-mix(in srgb, var(--ink) 20%, transparent) }
 .ned figure.ndraw.nink svg { display: block; width: 100%; height: auto; overflow: visible }

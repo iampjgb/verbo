@@ -113,6 +113,10 @@ html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a
 .ned span:is(.ref, .ent, .word, .topic) { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer } .ned span.ref { color: var(--ref) } .ned mark span { color: inherit !important }
 .ned [data-hint]:has(> br:only-child)::before { content: attr(data-hint); color: var(--muted); font-style: italic; float: left; height: 0; pointer-events: none }
 .ned ul.chk li[data-hint]::before { float: none; height: 20px }
+.ned.tplv { min-height: 0; pointer-events: none }
+/* a template shown before it is chosen: nothing is typed here, so a hint takes its own lines */
+.ned.tplv :not(li)[data-hint]:has(> br:only-child)::before { float: none; height: auto }
+.ned.tplv :not(li)[data-hint] > br:only-child { display: none }
 .ned .ntpl-h, .ned .ntpl-x { display: none }
 .ned .chip { white-space: normal } .ned .chip .blink { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 1px 8px 1px 6px; background: var(--tint); color: var(--primary); font-weight: 600; font-size: .875rem; line-height: 1.5; vertical-align: 1px; max-width: 100% } .ned .chip .blink .pg { font-weight: 400; color: var(--ink2); white-space: nowrap }
 .ned .ndt { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 500; line-height: 1.25; background: radial-gradient(circle, currentColor 1px, transparent 1.3px) 0 100% / 4px 2px repeat-x; padding-bottom: 2px }
