@@ -46,7 +46,7 @@ function Circle({ at, items, label, end }: { at: { x: number; y: number; key: bo
   const off = () => clearTimeout(hold.current.t)
   return createPortal(
     <div ref={box} role="menu" aria-label={label} tabIndex={-1} onKeyDown={key} className="fixed inset-0 z-75 outline-none">
-      <div data-dark aria-hidden="true" onClick={shut} className="absolute inset-0 bg-night/82" />
+      <div data-dark aria-hidden="true" onClick={shut} className="absolute inset-0 bg-night/82 lg:left-[92px]" />
       {items.map((m, i) => (
         <button key={m.k} type="button" role="menuitem" data-make style={{ left: spots[i].x, top: spots[i].y }} onContextMenu={e => e.preventDefault()}
           onPointerDown={() => { hold.current.done = false; if (m.hold) { off(); hold.current.t = window.setTimeout(() => { hold.current.done = true; pick(m.hold!) }, 480) } }} onPointerUp={off} onPointerCancel={off} onPointerLeave={off}
