@@ -1,0 +1,7 @@
+chromium|python3 -u next/tests/probe.py
+chromium|SOFT=1 LINES=14 SHOW=cal,note,title,found,look,word LOOK=eink python3 -u next/tests/book_look.py
+chromium|python3 -u next/tests/library.py
+chromium|PART=1 python3 -u next/tests/books.py
+chromium|PART=3 python3 -u next/tests/books.py
+chromium|python3 -u next/tests/carry.py
+chromium|python3 -u next/tests/joined.py
