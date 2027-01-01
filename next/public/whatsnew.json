@@ -2,6 +2,20 @@
  "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
  "versions": [
   {
+   "v": "trial-26-journal",
+   "date": "2027-01-01",
+   "title": "The Journal, as in Verbo",
+   "items": [
+    "The Journal looks and works as in Verbo: the lines for each note, devotion and margin, with the day, the verse and the folder",
+    "Group your notes by date, Bible book, tag, folder or template, and filter them by time, book, tag, drafts or photos. Show them as a list or as cards",
+    "A calendar with a dot on every day you wrote. Tap a day to see it, or to write a note or devotion for it",
+    "Notebooks on a shelf, with leather or linen covers. A tap opens the notebook where you left it",
+    "New devotion: today's verse, another verse or none, with your favorite templates on top. Drag them into the order you like, or hold one to see it first",
+    "Slide a row to the left to delete it, and tap Undo to bring it back",
+    "Move several notes to a folder at once"
+   ]
+  },
+  {
    "v": "trial-24-fixes",
    "date": "2027-01-01",
    "title": "Search reference, steadier drawing",
