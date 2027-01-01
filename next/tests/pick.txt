@@ -1,0 +1,1 @@
+chromium|SOFT=1 CUT=1 LOOK=small SHOW=newbook,day python3 -u next/tests/journal_look.py calendar,calnotes,calbefore,day,dayempty,newbook
