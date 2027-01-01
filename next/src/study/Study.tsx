@@ -69,7 +69,7 @@ export default function Study({ at }: { at: Extract<At, { kind: 'study' }> }) {
   const kn = now === 'people' ? 'p' : 'l'
   return (
     <>
-      <Head title={ref} name="Study" way={way ? { l: way.l, go: back } : undefined} titleAfter={<button type="button" aria-label={`Bible version: ${VERSIONS.find(x => x[0] === ver)?.[1] ?? ver}. Change`} onClick={() => setPicking(true)} className="flex min-h-[44px] flex-none items-center gap-[4px] rounded-full border border-line bg-surface px-[9px] text-[.8125rem] font-bold whitespace-nowrap text-ink active:opacity-70">{ver}<span aria-hidden="true" className="text-[15px] leading-none">⌄</span></button>}>
+      <Head title={ref} name="Study" way={way ? { l: way.l, go: back } : undefined} titleAfter={<button type="button" aria-label={`Bible version: ${ver} — ${VERSIONS.find(x => x[0] === ver)?.[1] ?? ver}. Change`} onClick={() => setPicking(true)} className="flex min-h-[44px] flex-none items-center gap-[4px] rounded-full border border-line bg-surface px-[9px] text-[.8125rem] font-bold whitespace-nowrap text-ink active:opacity-70">{ver}<span aria-hidden="true" className="text-[15px] leading-none">⌄</span></button>}>
         <button type="button" className="icb" aria-label="Choose what to show" onClick={edit}><Icon n="options" /></button>
         {one && <><button type="button" className="icb disabled:opacity-35" aria-label="Previous verse" disabled={v <= 1} onClick={() => step(-1)}><Icon n="back" /></button><button type="button" className="icb disabled:opacity-35" aria-label="Next verse" disabled={!original || v >= original.length} onClick={() => step(1)}><Icon n="next" /></button></>}
       </Head>
