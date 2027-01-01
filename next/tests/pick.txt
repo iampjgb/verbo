@@ -1,0 +1,4 @@
+chromium|python3 -u next/tests/stripes.py
+chromium|PART=page python3 -u next/tests/search.py
+webkit|PART=page python3 -u next/tests/search.py
+chromium|ONLY=notice python3 -u next/tests/menu.py
