@@ -17,7 +17,7 @@ flat = lambda s: re.sub(r'\s+', '', s or '')
 # commentary, book, chapter: every set, long and short, the first and last chapters, books with one chapter
 CM = [('otn', 42, 3), ('otn', 7, 1), ('otn', 64, 1), ('mhc', 0, 1), ('mhc', 18, 23), ('mhc', 42, 3), ('mhc', 44, 8), ('mh', 42, 3), ('mh', 65, 22), ('mh', 30, 1), ('jfb', 1, 20), ('jfb', 65, 1), ('cla', 26, 9), ('cla', 39, 5), ('cal', 18, 51), ('cal', 44, 9), ('kd', 22, 53), ('kd', 38, 4), ('tdv', 18, 1), ('tdv', 18, 119), ('tdv', 18, 150), ('bar', 43, 2), ('bar', 65, 20), ('cat', 39, 1), ('cat', 41, 15), ('sco', 0, 1), ('sco', 44, 3)]
 TY, SM, INTRO = [0, 8, 300, 592, 1500, 2801, 4444, 6009], [0, 5, 700, 1999, 3210, 4638], [0, 18, 42, 63, 65]
-READ = """n => { const s = document.querySelector(`section[data-sec="${n}"] .book`); return { t: s.textContent, l: [...s.querySelectorAll('[data-r]')].map(a => [a.textContent, a.dataset.r]) }; }"""
+READ = """n => { const s = document.querySelector(`.uhtml[data-sec="${n}"]`); return { t: s.textContent, l: [...s.querySelectorAll('[data-r]')].map(a => [a.textContent, a.dataset.r]) }; }"""
 
 def live(b):
     c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', bypass_csp=True); g = c.new_page(); g.set_default_timeout(30000); g.on('pageerror', lambda e: page_errors.append(str(e)))
@@ -54,16 +54,16 @@ with sync_playwright() as pw:
     assert h.url.endswith('/dict/is/2'), h.url; s = note(h); assert 'By Edward Mack' in s and 'Say it: ar’-un' not in s and "Say it: ar'-un" in s and 'Written by many authors' in s and '## ' not in s, s[:300]
     h.get_by_role('button', name='Tyndale', exact=True).wait_for(); print('ok the encyclopedia')
     # --- a commentary opens where it was left, with the chapter being read a tap away
-    at(h, 'library/cm/mhc/42/3'); h.wait_for_selector('section[data-sec="2"]'); h.wait_for_timeout(800)
-    h.evaluate("() => localStorage.setItem('vnext-place', JSON.stringify({ b: 0, c: 1, v: 1 }))"); h.reload(); at(h, 'library/cm/mhc'); h.wait_for_selector('section[data-sec="2"]')
-    p = h.get_by_role('group', name='Your Bible passage'); p.get_by_role('button', name='Go to Genesis 1').click(); h.wait_for_selector('section[data-sec="0"]'); assert '/cm/mhc/0/1' in h.url, h.url; assert not p.count(); print('ok back to the chapter being read')
+    at(h, 'library/cm/mhc/42/3'); h.wait_for_selector('.uhtml[data-sec="2"]'); h.wait_for_timeout(800)
+    h.evaluate("() => localStorage.setItem('vnext-place', JSON.stringify({ b: 0, c: 1, v: 1 }))"); h.reload(); at(h, 'library/cm/mhc'); h.wait_for_selector('.uhtml[data-sec="2"]')
+    p = h.get_by_role('group', name='Your Bible passage'); p.get_by_role('button', name='Go to Genesis 1').click(); h.wait_for_selector('.uhtml[data-sec="0"]'); assert '/cm/mhc/0/1' in h.url, h.url; assert not p.count(); print('ok back to the chapter being read')
     at(h, 'library'); h.get_by_role('button', name='All', exact=True).click()
 
     # --- commentaries: the same words, and the same links to the same verses. The data has a few links to verses that don't exist (John 2:42 for the words "ch. ii. 24", Jude 4:4 for Jud 4:4, which is Judges)
     links = 0
     for i, (k, bk, ch) in enumerate(CM):
         a = g.evaluate("async ([k, b, c]) => { const w = await __vbApp.cmWork(`cm-${k}-${b}`), s = w.secs[c - 1]; return { ...window.__lib.page(s.parts.join(''), s.bc), h: w.title, n: w.toc.length }; }", [k, bk, ch])
-        at(h, f'library/cm/{k}/{bk}/{ch}'); h.wait_for_selector(f'section[data-sec="{ch - 1}"]'); z = h.evaluate(READ, ch - 1)
+        at(h, f'library/cm/{k}/{bk}/{ch}'); h.wait_for_selector(f'.uhtml[data-sec="{ch - 1}"]'); z = h.evaluate(READ, ch - 1)
         assert flat(a['t']) == flat(z['t']) and len(a['t']) > 200, (k, bk, ch, a['t'][:200], z['t'][:200]); d = same(a['l'], z['l']); assert not d, (k, bk, ch, d[:6]); links += len(z['l'])
         assert h.get_by_role('heading', level=1).inner_text() == a['h'], a['h']
     print('ok', len(CM), 'chapters of commentary,', links, 'links the same')
@@ -89,8 +89,8 @@ with sync_playwright() as pw:
         for s in (secs if secs is not None else a['order'])[:8]:
             if s not in a['order']: continue
             x = g.evaluate("([s, id]) => { const w = window.__lib.w.secs[s], e = window.__lib.page(w.parts.join(''), null, id); return { ...e, n: w.title }; }", [s, bk])
-            at(h, f'library/bk/{bk}/{s}'); h.wait_for_selector(f'section[data-sec="{s}"]', timeout=60000); z = h.evaluate(READ, s); assert flat(x['t']) == flat(z['t']), (bk, s, x['t'][:300], z['t'][:300]); d = same(x['l'], z['l']); assert not d, (bk, s, d[:5]); assert h.locator(f'section[data-sec="{s}"]').get_attribute('data-n') == x['n']; n += 1
-        h.get_by_role('button', name='Contents').click(); got = h.locator('dialog li').count(); assert got >= len([y for y in a['toc'] if y[3] == 0]), (bk, got); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached')
+            at(h, f'library/bk/{bk}/{s}'); h.wait_for_selector(f'.uhtml[data-sec="{s}"]', timeout=60000); z = h.evaluate(READ, s); assert flat(x['t']) == flat(z['t']), (bk, s, x['t'][:300], z['t'][:300]); d = same(x['l'], z['l']); assert not d, (bk, s, d[:5]); assert flat(x['n']) in flat(h.locator('h1 + p').inner_text()) or not x['n']; n += 1
+        h.get_by_role('button', name=re.compile('^Contents')).click(); got = h.locator('dialog button').count(); assert got >= min(40, len([y for y in a['toc'] if y[3] == 0])), (bk, got); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached')
     print('ok', n, 'sections of classics the same')
     # --- words and topics: the same rows in the same order
     for l, kd in (('a', 'all'), ('m', 'G'), ('z', 'H')):
@@ -112,34 +112,34 @@ with sync_playwright() as pw:
         z = h.evaluate("() => [...document.querySelectorAll('main li button')].map(b => b.querySelector('span span').textContent)"); print('   topics J,', nm, len(a), len(z), sorted(set(a) ^ set(z))[:8]); assert len(set(a) ^ set(z)) <= 0.02 * len(a) + 2
     h.locator('main li button').first.click(); h.wait_for_selector('dialog'); print('ok topics'); c.close(); t.close()
 
-    # --- reading: opens at the verse, sections join on both sides, the place is kept, and text size keeps it
-    t, h = trial(b); at(h, 'library/cm/mhc/42/3/16'); h.wait_for_selector('section[data-sec="2"]'); h.wait_for_timeout(1500)
-    TOPW = "() => { const s = document.querySelector('[role=region][tabindex]'), y = s.getBoundingClientRect().top + 10; for (const b of s.querySelectorAll('.book > *')) { const r = b.getBoundingClientRect(); if (r.bottom > y) return [b.closest('section').dataset.sec, b.textContent.slice(0, 60), Math.round(r.top - y)]; } }"
+    # --- reading: opens at the verse, a page turns into the next section, the place is kept, and another size of the text keeps it
+    t, h = trial(b); at(h, 'library/cm/mhc/42/3/16'); h.wait_for_selector('.uhtml[data-sec="2"] p'); h.wait_for_timeout(1500)
+    SC = '[role=region]:has(> .uhtml)'
+    TOPW = "() => { const t = document.querySelector('.uhtml'), y = t.parentElement.getBoundingClientRect().top + 19; for (const b of t.children) { const r = b.getBoundingClientRect(); if (r.bottom > y + 2) return [t.dataset.sec, b.textContent.slice(0, 60), Math.round(r.top - y)]; } }"
+    PL = "() => JSON.parse(localStorage.getItem('vnext-shelf')).places['cm-mhc-42']"
+    def contents(): h.get_by_role('button', name=re.compile('^Contents')).click(); h.locator('dialog').get_by_role('button', name='Close', exact=True).wait_for(); h.wait_for_timeout(400)
+    def verse(q): contents(); h.get_by_role('button', name='Go to verse', exact=True).click(); f = h.get_by_label('Book or reference'); f.fill(q); h.wait_for_timeout(200); f.press('Enter'); h.wait_for_selector('dialog', state='detached')
     w = h.evaluate(TOPW); assert w[0] == '2' and w[1].startswith('John 3:1'), w
-    box = h.locator('[role=region][tabindex]').first; box.hover()
-    def wheel(d, n):
-        for _ in range(n): h.mouse.wheel(0, d); h.wait_for_timeout(70)
-        h.wait_for_timeout(500)
-    wheel(-900, 12); assert h.locator('section[data-sec="1"]').count(), 'the chapter before'
     a = h.evaluate(TOPW); h.wait_for_timeout(1200); assert h.evaluate(TOPW) == a, 'the page moved by itself'
-    top = lambda: h.evaluate("() => +document.querySelector('section[data-sec]').dataset.sec"); f0 = top()
-    wheel(-4000, 12); assert top() == 0, (f0, top()); wheel(3000, 25); w = h.evaluate(TOPW); assert int(w[0]) > 0, w
-    s0 = h.evaluate("() => JSON.parse(localStorage.getItem('vnext-shelf')).places['cm-mhc-42']"); assert str(s0['s']) == w[0], (s0, w)
-    h.get_by_role('button', name='Reading options').click(); [h.get_by_role('button', name='Larger text').click() for _ in range(3)]; h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached'); h.wait_for_timeout(500); assert h.evaluate(TOPW)[:2] == w[:2], (w, h.evaluate(TOPW))
-    h.reload(); h.wait_for_selector('section[data-sec]'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('after a reload', w, h.evaluate(TOPW))
+    n = 0
+    while h.evaluate(TOPW)[0] == '2': h.keyboard.press('ArrowRight'); h.wait_for_timeout(260); n += 1; assert n < 80
+    assert h.evaluate(TOPW)[:2] == ['3', 'John 4'] and h.evaluate("document.querySelector('.uhtml').parentElement.scrollTop") == 0; h.keyboard.press('ArrowLeft'); h.wait_for_function("() => { const t = document.querySelector('.uhtml'), s = t.parentElement; return t.dataset.sec === '2' && s.scrollTop + s.clientHeight > s.scrollHeight - 4 }"); print('ok', n, 'pages turned, into the next chapter and back to its end')
+    box = h.locator(SC); box.hover(); [h.mouse.wheel(0, -500) or h.wait_for_timeout(70) for _ in range(5)]; h.wait_for_timeout(1100); w = h.evaluate(TOPW); s0 = h.evaluate(PL); assert w[0] == '2' and s0['s'] == 2, (s0, w)
+    h.get_by_role('button', name='Text and display').click(); [h.get_by_role('button', name='Larger text').click() for _ in range(3)]; h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached'); h.wait_for_timeout(500); assert h.evaluate(TOPW)[:2] == w[:2], (w, h.evaluate(TOPW))
+    h.reload(); h.wait_for_selector('.uhtml p'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('after a reload', w, h.evaluate(TOPW))
     # to the Bible chapter and Back: the same words
-    h.get_by_role('button', name=re.compile('^Read John')).click(); h.wait_for_selector('.verse'); h.go_back(); h.wait_for_selector('section[data-sec]'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('after Back', w, h.evaluate(TOPW))
-    h.get_by_role('button', name='Back', exact=True).click(); h.get_by_role('heading', name='Library', exact=True).wait_for(); r = (h.get_by_role('button', name='My study', exact=True).click(), h.get_by_role('region', name='Continue'))[1].get_by_role('button', name=re.compile('^Matthew Henry')); r.click(); h.wait_for_selector('section[data-sec]'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('from Continue', w, h.evaluate(TOPW))
+    contents(); h.get_by_role('button', name='Read John 3', exact=True).click(); h.wait_for_selector('.verse'); h.go_back(); h.wait_for_selector('.uhtml p'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('after Back', w, h.evaluate(TOPW))
+    h.get_by_role('button', name='Back', exact=True).click(); h.get_by_role('heading', name='Library', exact=True).wait_for(); r = (h.get_by_role('button', name='My study', exact=True).click(), h.get_by_role('region', name='Continue'))[1].get_by_role('button', name=re.compile('^Matthew Henry')); r.click(); h.wait_for_selector('.uhtml p'); h.wait_for_timeout(1200); assert h.evaluate(TOPW)[:2] == w[:2], ('from Continue', w, h.evaluate(TOPW))
     # another chapter, another book, one the commentary doesn't have
-    h.get_by_role('button', name=re.compile('go to another chapter')).click(); h.locator('dialog').get_by_role('button', name='John 3', exact=True).click(); h.wait_for_selector('section[data-sec="2"]'); h.wait_for_timeout(900); assert h.evaluate(TOPW)[1] == 'John 3', h.evaluate(TOPW)
-    h.get_by_role('button', name=re.compile('go to another chapter')).click(); h.locator('dialog').get_by_label('Find a book').fill('ruth'); h.locator('dialog').get_by_role('button', name='Ruth', exact=True).click(); h.locator('dialog').get_by_role('button', name='Ruth 2', exact=True).click(); h.get_by_role('heading', name='Matthew Henry on Ruth').wait_for(); h.wait_for_timeout(900); assert h.evaluate(TOPW)[1] == 'Ruth 2'
+    verse('John 3'); h.wait_for_timeout(900); assert h.evaluate(TOPW)[1] == 'John 3', h.evaluate(TOPW)
+    verse('Ruth 2'); h.get_by_role('heading', name='Matthew Henry on Ruth').wait_for(); h.wait_for_selector('.uhtml[data-sec="1"]'); h.wait_for_timeout(900); assert h.evaluate(TOPW)[1] == 'Ruth 2', h.evaluate(TOPW)
     h.go_back(); h.get_by_role('heading', name='Library', exact=True).wait_for()
     at(h, 'library/cm/kd/42/3'); h.get_by_text('covers the Old Testament only').wait_for(); h.get_by_role('heading', name='Keil and Delitzsch on Genesis').wait_for()
     # verses and notes open in a small drawer; nothing in a book runs
-    at(h, 'library/cm/cal/44/9'); h.wait_for_selector('section[data-sec="8"] .uref'); h.locator('section[data-sec="8"] .uref').first.click(); h.wait_for_selector('dialog'); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached')
-    n1 = h.locator('section[data-sec="8"] .ufn').first; want = n1.get_attribute('data-h'); n1.click(); h.locator('dialog').get_by_role('heading', name='Note ').wait_for(); assert flat(re.sub('<[^>]+>', '', want))[:30] in flat(h.locator('dialog').inner_text()).replace('&', '&amp;') or '&' in want; h.keyboard.press('Escape'); h.wait_for_selector('dialog', state='detached')
+    at(h, 'library/cm/cal/44/9'); h.wait_for_selector('.uhtml[data-sec="8"] .uref'); h.locator('.uhtml[data-sec="8"] .uref').first.click(); h.wait_for_selector('dialog'); h.get_by_role('button', name='Close', exact=True).click(); h.wait_for_selector('dialog', state='detached')
+    n1 = h.locator('.uhtml[data-sec="8"] .ufn').first; want = n1.get_attribute('data-h'); n1.click(); h.locator('dialog[aria-label="Note"]').wait_for(); h.wait_for_timeout(400); assert flat(re.sub('<[^>]+>', '', want))[:30] in flat(h.locator('dialog').inner_text()).replace('&', '&amp;') or '&' in want; h.keyboard.press('Escape'); h.wait_for_selector('dialog', state='detached')
     t.close(); t, h = trial(b); h.route('**/cm/mhc2/7.gz', lambda r: r.fulfill(status=200, content_type='application/octet-stream', body=json.dumps({'1': [[1, 22, '<p onclick="window.__bad=1">one<script>window.__bad=2</script><img src=x onerror="window.__bad=3"><iframe srcdoc="<script>parent.__bad=4</script>"></iframe><a href="javascript:window.__bad=5">go</a><svg onload="window.__bad=6"><script>window.__bad=7</script></svg><style>*{display:none}</style><a class="ufn" data-h="&lt;img src=x onerror=&quot;window.__bad=8&quot;&gt;note">1</a></p>']]})))
-    at(h, 'library/cm/mhc/7/1'); h.wait_for_selector('section[data-sec="0"]'); h.locator('.book p').first.click(); h.locator('.ufn').click(); h.locator('dialog').get_by_text('note', exact=True).wait_for(); h.wait_for_timeout(400); x = h.evaluate("() => [window.__bad, document.querySelectorAll('.book script,.book iframe,.book svg,.book style,.book img,.book [onclick],.book a[href]').length]"); assert x == [None, 0], x
+    at(h, 'library/cm/mhc/7/1'); h.wait_for_selector('.uhtml[data-sec="0"]'); h.locator('.uhtml p').first.click(); h.locator('.ufn').click(); h.locator('dialog').get_by_text('note', exact=True).wait_for(); h.wait_for_timeout(400); x = h.evaluate("() => [window.__bad, document.querySelectorAll('.uhtml script,.uhtml iframe,.uhtml svg,.uhtml style,.uhtml img,.uhtml [onclick],.uhtml a[href]').length]"); assert x == [None, 0], x
     # a file that can't load says so, and Try again gets it
     h.keyboard.press('Escape'); h.wait_for_selector('dialog', state='detached'); st = {'n': 0}
     def fail(r): st['n'] += 1; r.abort() if st['n'] == 1 else r.continue_()
@@ -152,8 +152,8 @@ with sync_playwright() as pw:
         def ax(n):
             h.wait_for_timeout(500); r = h.evaluate("axe.run({ resultTypes: ['violations'] }).then(r => r.violations.map(v => [v.id, v.nodes.length, v.nodes.slice(0, 3).map(n => n.html.slice(0, 220) + ' ' + (n.any[0] ? n.any[0].message : ''))]))"); r = [v for v in r if v[0] != 'heading-order']; assert not r, (th, n, r)
             o = h.evaluate("() => { const m = document.querySelector('main').getBoundingClientRect(); return [...document.querySelectorAll('main *')].filter(e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.right <= m.right + 1 || r.left >= innerWidth + 4000) return false; for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1 && p.matches('.row0,.utw,.cov,.truncate')) return false; return !e.closest('.cov,.truncate'); }).slice(0, 3).map(e => e.outerHTML.slice(0, 160)); }"); assert not o, (th, w, n, 'too wide', o)
-        ax('shelf'); h.get_by_role('button', name='List view').click(); ax('list'); h.get_by_role('button', name=re.compile('^Adam Clarke')).click(); ax('title'); h.get_by_role('button', name='Open', exact=True).click(); h.wait_for_selector('section[data-sec]'); ax('commentary'); h.get_by_role('button', name='Contents').click(); ax('contents'); h.keyboard.press('Escape'); h.wait_for_selector('dialog', state='detached')
-        for p, q in (('dict/ty', 'li button'), ('dict/ty/300', '.art'), ('dict/ea/0', '.art'), ('words', 'li button'), ('topics', '.card'), ('intro', 'li button'), ('intro/42', '.art'), ('bk/pre-pilgrims-progress/1', 'section[data-sec]')): at(h, 'library/' + p); h.locator('main ' + q).first.wait_for(timeout=60000); ax(p)
+        ax('shelf'); h.get_by_role('button', name='List view').click(); ax('list'); h.get_by_role('button', name=re.compile('^Adam Clarke')).click(); ax('title'); h.get_by_role('button', name='Open', exact=True).click(); h.wait_for_selector('.uhtml[data-sec]'); ax('commentary'); h.get_by_role('button', name=re.compile('^Contents')).click(); ax('contents'); h.keyboard.press('Escape'); h.wait_for_selector('dialog', state='detached')
+        for p, q in (('dict/ty', 'li button'), ('dict/ty/300', '.art'), ('dict/ea/0', '.art'), ('words', 'li button'), ('topics', '.card'), ('intro', 'li button'), ('intro/42', '.art'), ('bk/pre-pilgrims-progress/1', '.uhtml[data-sec]')): at(h, 'library/' + p); h.locator('main ' + q).first.wait_for(timeout=60000); ax(p)
         t.close(); print('ok accessibility', th, w, ts)
     left = [e for e in page_errors if not noise(e)]; assert not left, left
 print('ALL OK', flush=True); os._exit(0)

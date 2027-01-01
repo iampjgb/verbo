@@ -146,9 +146,9 @@ with sync_playwright() as pw:
     g.get_by_role('button', name=re.compile('^plain')).first.wait_for() # it shows in the Journal
     # the marks in the own book show on its pages, under the book's id here; the converted book opens with its text and picture
     ids = g.evaluate("() => JSON.parse(localStorage.getItem('vnext-bookhl')).list.map(x => x.work)"); own1 = ids[1]; assert own1 != 'u1', ids
-    o = trial(c, '#library/own/' + own1 + '/0'); o.locator('mark.bhl').first.wait_for(); assert o.locator('mark.bhl').first.inner_text() == 'my shepherd' and o.locator('.bbm').count() == 1, o.locator('mark.bhl').all_inner_texts(); o.close()
+    o = trial(c, '#library/own/' + own1 + '/0'); o.locator('mark.uhx').first.wait_for(); assert o.locator('mark.uhx').first.inner_text() == 'my shepherd' and o.get_by_role('button', name=re.compile('^Contents, .* marks$')).count() == 1, o.locator('mark.uhx').all_inner_texts(); o.close()
     oid = g.evaluate("() => new Promise(r => { const q = indexedDB.open('vnext-books'); q.onsuccess = () => { const a = q.result.transaction('books').objectStore('books').getAll(); a.onsuccess = () => { q.result.close(); r(a.result.find(b => b.fsha === 'work:u2').id); }; }; })")
-    o = trial(c, '#library/own/' + oid); o.get_by_text('Old words here.').wait_for(); o.wait_for_function("() => { const i = document.querySelector('.book img'); return i && i.complete && i.naturalWidth > 0 }"); o.close()
+    o = trial(c, '#library/own/' + oid); o.get_by_text('Old words here.').wait_for(); o.wait_for_function("() => { const i = document.querySelector('.uhtml img'); return i && i.complete && i.naturalWidth > 0 }"); o.close()
     # Your marks in the Library shows them, and a verse opens its drawer first
     m = trial(c, '#library/marks'); m.get_by_role('heading', name='Your marks').wait_for()
     for t in ('Bookmarks', 'Tags', 'In books', 'Videos'): m.get_by_role('region', name=t).wait_for()

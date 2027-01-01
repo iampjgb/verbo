@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Go } from '../App'
 import { BOOKS } from '../lib/bible'
-import { get, useStore, type Spot } from '../lib/store'
-import { Sheet } from '../ui/Sheet'
+import { get, type Spot } from '../lib/store'
+import { PassageSheet } from '../read/sheets'
 import { toast } from '../ui/toast'
 import type { Work } from './Book'
 import { Reader, type Pill } from './reader/Reader'
@@ -65,26 +65,10 @@ export function Commentary({ id, at, go, back }: { id: string; at: string[]; go:
   const [here, setHere] = useState<{ b: number; c: number } | null>(null)
   useEffect(() => { setHere('here' in to ? to.here ?? null : null) }, [to])
   const pill: Pill = here && { label: `Go to ${BOOKS[here.b][0]} ${here.c}`, go: () => { setHere(null); swap(`library/cm/${id}/${here.b}/${here.c}`); setN(n + 1) }, x: () => setHere(null) }
-  const sheet = (b1: number, c1: number) => pick && <Passage C={C} b={b1} c={c1} onClose={() => setPick(false)} go={(x, y) => { swap(`library/cm/${id}/${x}/${y}`); setN(n + 1) }} />
   if (!work || !(vm || isBad('conc/vmap.json'))) return <Page id="wait" title={C.name} back={back}><Wait files={[file]} what="This commentary" /></Page>
   return <>
     <Reader key={work.id} work={work} aim={aim} exact={miss ? null : to.exact} back={back} pill={pill}
       cm={sec => ({ pick: () => setPick(true), read: () => go({ b, c: sec + 1, v: 1 }), label: `Read ${work.secs[sec].t}` })} />
-    {sheet(b, get('shelf').places[work.id]?.s + 1 || to.c)}
+    {pick && <PassageSheet at={{ b, c: get('shelf').places[work.id]?.s + 1 || to.c }} onClose={() => setPick(false)} go={x => { swap(`library/cm/${id}/${x.b}/${x.c}${(x.v ?? 1) > 1 ? `/${x.v}` : ''}`); setN(n + 1) }} />}
   </>
-}
-
-function Passage({ C, b, c, onClose, go }: { C: Comm; b: number; c: number; onClose: () => void; go: (b: number, c: number) => void }) {
-  const [q, setQ] = useState(''), [on, setOn] = useState(b), k = q.trim().toLowerCase(), list = C.bk.filter(i => !k || BOOKS[i][0].toLowerCase().includes(k)), M = useFile<Record<string, unknown>>(on >= 0 && on === b ? commFile(C, b) : null)
-  useStore('shelf')
-  return (
-    <Sheet title="Go to chapter" onClose={onClose} pin={C.bk.length > 6 && <input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a book" placeholder="Find a book" autoComplete="off" className="h-12 w-full rounded-full border-2 border-control bg-surface px-5 text-[max(16px,1rem)]" />}>
-      {!list.length && <p className="py-4 text-muted">No book matches “{q.trim()}”.</p>}
-      <div className="grid grid-cols-2 gap-2">{list.map(i => { const o = i === on; return (
-        <div key={i} className={o ? 'col-span-2' : ''}>
-          <button type="button" aria-expanded={o} onClick={() => setOn(o ? -1 : i)} className={`min-h-12 w-full rounded-xl px-3.5 text-[.9375rem] font-semibold ${o ? 'bg-primary text-on-primary' : 'bg-surface shadow-1'}`}>{BOOKS[i][0]}</button>
-          {o && <div className="mt-2 mb-1 grid grid-cols-5 gap-2 sm:grid-cols-8">{Array.from({ length: BOOKS[i][1] }, (_, n) => { const now = i === b && n + 1 === c, none = i === b && M && !M[n + 1]; return <button key={n} type="button" disabled={!!none} aria-label={`${BOOKS[i][0]} ${n + 1}`} aria-current={now || undefined} onClick={() => { onClose(); go(i, n + 1) }} className={`min-h-11 rounded-xl text-center font-semibold disabled:opacity-40 ${now ? 'bg-ink text-bg' : 'bg-chip'}`}>{n + 1}</button> })}</div>}
-        </div>) })}</div>
-    </Sheet>
-  )
 }
