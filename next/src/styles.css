@@ -44,6 +44,7 @@
   html[data-theme=eink] body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: url(/grain.png) 0 0/180px; opacity: .6 }
   html[data-theme=eink] body:has(.ned-page)::after { opacity: .38 } /* a page to write on is lighter paper, with less grain and darker ink */
   html[data-theme=eink] .ned-page { --bg: #E7E9E2; --ink: #11120F; --ink2: #22241F; --muted: #454741 }
+  html[data-theme=eink] .ned-page dialog :is(.icb:not(.text-primary), .inh) { color: #1C1D1A } /* its drawers' signs keep the app's own ink */
   html[data-theme=eink] .pic { filter: grayscale(1) contrast(.94) }
 }
 @utility card { background: var(--surface); border-radius: 16px; box-shadow: var(--sh1) }
@@ -107,7 +108,7 @@ dialog.low::backdrop { background: none }
 .ned mark { color: inherit; border-radius: 3px; background: var(--chip); padding: 0 1px }
 .ned mark.h-gold, .hlc-gold { background: var(--hg) } .ned mark.h-green, .hlc-green { background: var(--hn) } .ned mark.h-blue, .hlc-blue { background: var(--hb) } .ned mark.h-pink, .hlc-pink { background: var(--hp) } .ned mark.h-purple, .hlc-purple { background: var(--hu) }
 html { --hg: #FEF4CC; --hn: #D9F0DC; --hb: #DCE8F8; --hp: #F9DDE6; --hu: #E8DFF5 }
-html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a3d; --hu: #44316a }
+html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a3d; --hu: #44316a } html[data-theme=dark] .ned-page { --hg: #4A3F12; --hn: #1D3A24; --hb: #1D2E47; --hp: #45202D; --hu: #33264A }
 .ned span:is(.ref, .ent, .word, .topic) { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer } .ned span.ref { color: var(--ref); text-decoration-thickness: 1.5px } .ned mark span { color: inherit !important } .ned mark span.ref { text-decoration-color: var(--ref) } .ned mark span.ent { text-decoration-color: var(--ent) } .ned mark span.word { text-decoration-color: var(--word) }
 .ned [data-hint]:is(:empty, :has(> br:only-child))::before { content: attr(data-hint); color: var(--muted); font-style: italic; pointer-events: none } .ned [data-hint]:has(> br:only-child) > br { display: none }
 .ned ul.chk li[data-hint]::before { content: ''; font-style: normal } .ned ul.chk li[data-hint]:has(> br:only-child)::after { content: attr(data-hint); color: var(--muted); font-style: italic; pointer-events: none }
