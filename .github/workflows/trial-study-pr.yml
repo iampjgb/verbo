@@ -8,6 +8,7 @@ on:
       - 'next/src/read/Share.tsx'
       - 'next/src/lib/stx.ts'
       - 'next/tests/study.py'
+      - 'next/tests/study_more.py'
       - '.github/workflows/trial-study-pr.yml'
 permissions:
   contents: read
@@ -29,7 +30,8 @@ jobs:
       - run: npm ci && npm run build
         working-directory: next
       - run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
-      - run: python3 -u next/tests/study.py ui && python3 -u next/tests/study.py axe
+      - run: python3 -m pip install pillow reportlab python-docx
+      - run: python3 -u next/tests/study.py ui && python3 -u next/tests/study.py axe && python3 -u next/tests/study_more.py
         env:
           VERBO_TEST_ENGINE: ${{ matrix.engine }}
           STUDY_SHOTS: /tmp/study-shots
