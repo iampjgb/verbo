@@ -25,7 +25,7 @@ export default function Calendar({ path, back }: PageProps) {
 function Head({ t, s, children }: { t: string; s: React.ReactNode; children: React.ReactNode }) {
   return <div className="mt-[4px] ml-[4px] flex items-center gap-[2px]"><div className="min-w-0 flex-1" aria-live="polite"><h2 className="font-serif text-[calc(22px*var(--tb))] leading-[1.25] font-bold">{t}</h2><p className="mt-[2px] text-[.84375rem] leading-[1.4] text-muted">{s}</p></div>{children}</div>
 }
-const Arrow = ({ d, name, go }: { d: 'back' | 'next'; name: string; go: () => void }) => <button type="button" className={IB} aria-label={name} onClick={go}><Ic n={d} /></button>
+const Arrow = ({ d, name, go }: { d: 'back' | 'next'; name: string; go: () => void }) => <button type="button" className={IB} aria-label={name} onClick={go}><Ic n={d} w={2.2} /></button>
 function Month({ T, td, put }: { T: View; td: number; put: (x: Partial<View>) => void }) {
   const M = cal.month(T.k ?? td, T.d, td)
   return (

@@ -63,6 +63,10 @@ def compare(a, b, big=False): # big: with large text the same letters may round 
                     if any(abs(m[q] - n[q]) > (1 if m[0] in ('line', 'icon') or m[0] == 't' and big else .5) for q in (2, 3, 4, 5)) or m[6] != n[6]: out.append((m[3], m, n))
             else: out += [(m[3], m, None) for m in x[i:j]] + [(n[3], None, n) for n in y[k:l]]
     return sorted(out, key=lambda o: o[0]), len(a)
+# the two pictures laid on each other, in squares of 20: what the boxes can't say (a drawn icon, a line that is cut off, something drawn over a picture)
+OVER = """async ([a, b]) => { const im = async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return [g.getImageData(0, 0, c.width, c.height).data, c.width, c.height] };
+ const [p, w, h] = await im(a), [q] = await im(b), n = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, d = Math.abs((p[i] - q[i]) * .3 + (p[i + 1] - q[i + 1]) * .59 + (p[i + 2] - q[i + 2]) * .11); if (d > 28) { const k = (x / 20 | 0) + ',' + (y / 20 | 0); n[k] = (n[k] ?? 0) + 1 } }
+ return Object.entries(n).filter(e => e[1] > 14).map(([k, v]) => [...k.split(',').map(z => z * 20), v]) }"""
 def line(o):
     _, m, n = o
     if not n: return f'  only live   {m}'
@@ -84,6 +88,11 @@ with sync_playwright() as pw:
             except Exception as e: print('FAIL', th, n, [(w, g.url[-40:], g.evaluate("[...document.querySelectorAll('button')].filter(b => b.offsetParent).slice(0, 12).map(b => b.textContent.slice(0, 20))")) for w, g in (('live', L), ('trial', M))], str(e)[:300].replace('\n', ' '), flush=True); bad[f'{th} {n}'] = 'fail'; continue
             d, of = compare(x, y, TS != 1); print(f'{"same" if not d else "DIFF"} {th} {n}: {len(d)} of {of}', flush=True); [print(line(o)) for o in d[:LINES]]
             if d: bad[f'{th} {n}'] = len(d)
+            if TS == 1:
+                shot = []
+                for g in (L, M): g.bring_to_front(); g.wait_for_timeout(150); shot.append(base64.b64encode(g.screenshot(animations='disabled', caret='hide')).decode())
+                o = M.evaluate(OVER, shot)
+                if o: print(f'OVER {th} {n}: {len(o)} squares differ', o[:12], flush=True); bad.setdefault(f'{th} {n}', f'{len(o)} squares')
             if os.environ.get('PICS'):
                 for w, g in (('live', L), ('trial', M)): g.bring_to_front(); print(f'PIC {th}-{n}-{w} ' + base64.b64encode(g.screenshot(type='jpeg', quality=60, animations='disabled')).decode())
         c.close()
