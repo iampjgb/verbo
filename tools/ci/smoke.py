@@ -369,7 +369,7 @@ with sync_playwright() as pw:
   d.get_by_role('button',name=re.compile('^Bible version:')).click()
   picker=p.get_by_role('dialog',name='Bible version for Study');picker.get_by_role('searchbox').fill('King James')
   picker.get_by_role('button',name=re.compile('KJV.*King James')).click()
-  d.get_by_role('button',name=re.compile('^Bible version: King James')).wait_for()
+  d.get_by_role('button',name=re.compile('^Bible version: KJV — King James')).wait_for()
   expected=json.loads((ROOT/'data/kjv/22.json').read_text())['53'][4]
   p.wait_for_function("t=>document.querySelector('.sheet[aria-label=Study] .vtxt span')?.textContent===t",arg=expected)
   assert p.evaluate("__vbApp.state.ver")=='BSB'
@@ -384,7 +384,7 @@ with sync_playwright() as pw:
   assert d.get_by_role('tab',name='Compare').get_attribute('aria-selected')=='true'
   d.get_by_role('button',name='Close study').click()
   p.evaluate("__vbApp.setState({overlay:'study',studyScope:'verse',studyTab:'words',studyV:5})")
-  d.get_by_role('button',name=re.compile('^Bible version: Berean Standard')).wait_for()
+  d.get_by_role('button',name=re.compile('^Bible version: BSB — Berean Standard')).wait_for()
   c.close()
  print('Study translation picker and Compare',flush=True)
  # A verse opened from Search on a fresh start is on screen, also after the chapter above it is added, and stays there. A Hebrew number shows the real count.
