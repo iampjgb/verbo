@@ -12,7 +12,9 @@ from playwright.sync_api import Error, Page, TimeoutError
 
 # Serve the real application at its production subpath, with an ephemeral
 # loopback-only port; no external services or test user accounts.
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get('VERBO_TEST_REFERENCE') or Path(__file__).resolve().parents[2]).resolve()
+if not (ROOT / 'app.js').is_file() or not (ROOT / 'index.html').is_file():
+    raise RuntimeError(f'Invalid V3 test reference: {ROOT}')
 SWAP = {}  # file name: how to change it before it is given out (a site that is only half updated)
 class QuietHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
