@@ -27,7 +27,15 @@ LIMIT = .0005 # the edge of a letter here and there
 
 def go_live(g, at, a, b2, x):
     il = {**IL, **x.get('il', {})}
-    g.evaluate("""([at, a, b, il, fs, hl]) => new Promise(r => __vbApp.setState({ tab: 'read', stack: [], overlay: null, sel: null, toast: null, playing: false, layout: 'compare', ver: a, ver2: b, fs, hl, ilSay: il.tr, ilM: il.me, ilG: il.gr, ilSide: il.side }, () => { __vbApp.barsOn(); __vbApp.openPassage(at[0], at[1], at[2], { quiet: 1 }); r(); }))""", [list(at), a, b2, il, x.get('fs', 18), x.get('hl', {})])
+    # React's state must be committed before openPassage reads the versions.
+    # Flush the test setup synchronously rather than returning a promise whose
+    # only resolver is a callback in React's queue (Chromium can collect it).
+    g.evaluate("""([at, a, b, il, fs, hl]) => {
+      const app = window.__vbApp;
+      window.ReactDOM.flushSync(() => app.setState({ tab: 'read', stack: [], overlay: null, sel: null, toast: null, playing: false, layout: 'compare', ver: a, ver2: b, fs, hl, ilSay: il.tr, ilM: il.me, ilG: il.gr, ilSide: il.side }));
+      if (app.state.layout !== 'compare' || app.state.ver !== a || app.state.ver2 !== b || app.state.fs !== fs) throw new Error('Compare test setup did not commit');
+      app.barsOn(); app.openPassage(at[0], at[1], at[2], { quiet: 1 });
+    }""", [list(at), a, b2, il, x.get('fs', 18), x.get('hl', {})])
 def go_trial(g, at, a, b2, x, theme, **more):
     g.evaluate("""([p, q, v, hl]) => { for (const [k, o] of [['place', p], ['prefs', q], ['view', v], ['hl', hl]]) localStorage.setItem('vnext-' + k, JSON.stringify(o)); }""",
         [{'b': BK.index(at[0]), 'c': at[1], 'v': at[2]}, {'theme': theme, 'ver': a, 'fs': x.get('fs', 18), **more}, {'layout': 'compare', 'ver2': b2, 'il': {**IL, **x.get('il', {})}}, x.get('hl', {})])
