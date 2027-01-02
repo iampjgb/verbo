@@ -79,7 +79,7 @@ _get = QuietHandler.do_GET
 def _swap(self):
     n = self.path.split('?')[0]
     if PLACE[0] and n in ('/next/sw.js', '/next/whatsnew.json', '/v3/sw.js', '/v3/whatsnew.json'):
-        at = DIST if n.startswith('/next/') else R; f = n.split('/')[-1]; t = (at / f).read_text(); v = json.loads((at / 'whatsnew.json').read_text())['versions'][0]['v']; new = PLACE[0] if at == DIST else v + '-new' # the live app checks that its files carry the number in its version
+        at = DIST if n.startswith('/next/') else ROOT; f = n.split('/')[-1]; t = (at / f).read_text(); v = json.loads((at / 'whatsnew.json').read_text())['versions'][0]['v']; new = PLACE[0] if at == DIST else v + '-new' # the live app checks that its files carry the number in its version
         if f == 'sw.js': assert v in t; t = t.replace(v, new) + '\n// new'
         else: j = json.loads(t); j['versions'].insert(0, {'v': new, 'date': '2026-12-31', 'title': 'A test version', 'items': ['One thing changed']}); t = json.dumps(j)
         o = t.encode(); self.send_response(200); self.send_header('Content-Type', 'text/javascript' if f == 'sw.js' else 'application/json'); self.send_header('Cache-Control', 'no-cache'); self.send_header('Content-Length', str(len(o))); self.end_headers(); self.wfile.write(o); return

@@ -90,7 +90,7 @@ jobs:
           - { part: menu same side, engine: chromium, run: 'LOOK=side python3 -u next/tests/menu.py' }
           - { part: menu same large, engine: chromium, run: 'LOOK=large python3 -u next/tests/menu.py' }
           - { part: menu same largest, engine: chromium, run: 'LOOK=largest python3 -u next/tests/menu.py' }
-          - { part: menu same steps, engine: chromium, run: 'LOOK=way ONLY=settings,calendar,tour,reminder,share python3 -u next/tests/menu.py' }
+          - { part: menu same steps, engine: chromium, run: 'LOOK=way ONLY=settings VERBO_TEST_REFERENCE="$GITHUB_WORKSPACE/.v3-study-reference" python3 -u next/tests/menu.py && LOOK=way ONLY=calendar,tour,reminder,share python3 -u next/tests/menu.py' }
           - { part: menu same plans, engine: chromium, run: 'LOOK=way ONLY=plans,own python3 -u next/tests/menu.py' }
           - { part: menu same offline, engine: chromium, run: 'LOOK=way ONLY=offline,about python3 -u next/tests/menu.py' }
           # the Journal beside the live app, with its drawers
@@ -115,6 +115,13 @@ jobs:
       - if: env.ON == 'true'
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      # Study settings intentionally include the Compare tab introduced in v3 v367.
+      - if: env.ON == 'true' && matrix.part == 'menu same steps'
+        uses: actions/checkout@v4
+        with:
+          ref: f5f85817d29491af49d817bc83d1ac0a5b88bd73
+          path: .v3-study-reference
           persist-credentials: false
       - if: env.ON == 'true'
         uses: actions/setup-node@v4
