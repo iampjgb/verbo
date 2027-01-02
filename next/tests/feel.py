@@ -1,14 +1,15 @@
-"""How the trial feels beside v3: the phone's Back, drawers, tabs, the way back, movement, taps that are felt, large text, the start picture.  ONLY=back,drawer,drawers,tabs,way,move,hap,large,boot"""
+"""How the trial feels beside v3: the phone's Back, drawers, tabs, the way back, movement, taps that are felt, large text, the start picture.  ONLY=back,drawer,drawers,tabs,way,move,hap,votdfit,large,boot"""
 import os; os.environ['VERBO_TEST_MOTION'] = '1' # this one measures the movement itself
 from pair import *
 import re
 ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None
 D = 'dialog[open]'
 def on(k): return not ONLY or k in ONLY
-def trial(b, hash='', place=(42, 3, 16), boot=False, ls=None, **k):
+def trial(b, hash='', place=(42, 3, 16), boot=False, ls=None, fixed_date=None, **k):
     prefs = k.pop('prefs', {}); k.setdefault('viewport', {'width': 390, 'height': 844}); c = b.new_context(service_workers='block', **k); g = c.new_page(); g.set_default_timeout(12000)
     g.on('pageerror', lambda e: None if noise(e) else page_errors.append(str(e)[:600]))
     g.add_init_script(GUARD); g.add_init_script("if (!localStorage.getItem('vnext-place')) { const S = (k, v) => localStorage.setItem(k, typeof v == 'string' ? v : JSON.stringify(v)); S('vnext-prefs', %s); S('vnext-place', { b: %d, c: %d, v: %d }); for (const [k, v] of Object.entries(%s)) S(k, v); }" % (json.dumps({'theme': 'eink', **prefs}), *place, json.dumps(ls or {})))
+    if fixed_date is not None: g.clock.set_fixed_time(fixed_date)
     g.goto(NEXT + hash)
     if not boot: g.wait_for_selector('#boot', state='detached'); g.wait_for_timeout(300)
     return c, g
@@ -123,6 +124,30 @@ with sync_playwright() as pw:
             sh = M.get_by_role('button', name='Shapes', exact=True); sh.click(); M.get_by_role('button', name='Arrow', exact=True).wait_for(); g.wait_for_timeout(200); bk(g); assert not M.get_by_role('button', name='Arrow', exact=True).count() and g.evaluate(HASH) == '#margin', 'Back closes the panel of the bar'
             c.close(); print('WIDE' if wide else 'fits', w, ts, wide, flush=True); assert not wide
         print('ok every drawer closes with Back')
+    if on('votdfit'):
+        # Jan 2 has a long reference (Lamentations 3:22). At 320 px / 200% the
+        # card used to scroll sideways when More or Share took focus, cutting off
+        # the heading and verse. Fix the date so this runs on every release.
+        c, g = trial(b, prefs={'ts': 2, 'theme': 'paper'}, viewport={'width': 320, 'height': 720}, timezone_id='UTC', fixed_date=datetime(2027, 1, 2, 12, tzinfo=timezone.utc), ls={'vnext-me': {'skip': 1}})
+        card = g.locator('[data-votd]').first
+        card.get_by_text('Lamentations 3:22', exact=True).wait_for()
+        def card_fits():
+            return card.evaluate("""e => {
+              const b = e.getBoundingClientRect();
+              return {scroll: e.scrollLeft, clipped: [...e.querySelectorAll('button,p')].filter(x => {
+                const r = x.getBoundingClientRect(); return r.left < b.left-1 || r.right > b.right+1;
+              }).map(x => x.ariaLabel || x.textContent.slice(0,30))};
+            }""")
+        for action in ('More for the verse of the day', 'Share the verse'):
+            button = card.get_by_role('button', name=action, exact=True)
+            button.scroll_into_view_if_needed()
+            before = card_fits(); assert before == {'scroll': 0, 'clipped': []}, (action, before)
+            button.click(); g.locator(D).last.wait_for(); still(g)
+            after = card_fits(); assert after == {'scroll': 0, 'clipped': []}, (action, after)
+            g.screenshot(path=str(OUT / ('votd-320-' + action.split()[0] + '.png')))
+            bk(g); shut(g)
+            after = card_fits(); assert after == {'scroll': 0, 'clipped': []}, (action, after)
+        c.close(); print('ok the long daily verse fits at 200% and stays in place after focus')
     if on('large'):
         FIT = FITS
         for w in (390, 320):

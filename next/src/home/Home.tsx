@@ -96,10 +96,10 @@ function VotdCard({ go }: { go: Go }) {
   const shareIt = (shape?: '9:16') => openShare({ ref: V.ref, text: t ?? '', b: V.b, c: V.c, v1: V.v, ver: 'BSB', bg, shape })
   return (
     <>
-      <div data-votd className={`pic relative isolate flex flex-col gap-1 overflow-hidden rounded-2xl bg-sea bg-cover pt-3 pr-3 pb-2 pl-4 shadow-1 ${T.light ? 'bg-paper text-paper-ink' : 'text-white'}`} style={{ backgroundImage: T.url ? T.overlay + `url(${T.url})` : undefined, backgroundPosition: T.pos }}>
+      <div data-votd className={`pic relative isolate flex flex-col gap-1 overflow-clip rounded-2xl bg-sea bg-cover pt-3 pr-3 pb-2 pl-4 shadow-1 ${T.light ? 'bg-paper text-paper-ink' : 'text-white'}`} style={{ backgroundImage: T.url ? T.overlay + `url(${T.url})` : undefined, backgroundPosition: T.pos }}>
         <p className="text-[max(11px,.75rem)] leading-[normal] font-semibold">Verse of the day{off > 0 ? ` · ${whenLabel(off, V.day)}` : ''}</p>
         <button type="button" className="mt-[2px] min-h-11 font-serif text-[.875rem] leading-[1.45]" onClick={() => peek({ kind: 'verse', b: V.b, c: V.c, v: V.v })}>{t ? quote(t) : '…'}<span className="sr-only">, {V.ref}, open the verse</span></button>
-        <div className="flex min-h-11 items-center justify-between text-[.8125rem] font-semibold"><span>{V.ref}</span><span className="flex">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[.8125rem] font-semibold"><span className="min-w-0 [overflow-wrap:anywhere]">{V.ref}</span><span className="ml-auto flex flex-none">
           <button type="button" className="icb" aria-label="Copy the verse" disabled={!t} onClick={() => copy(full, 'Copied ' + V.ref)}><Icon n="copy" size={18} /></button>
           <button type="button" className="icb" aria-label="Share the verse" disabled={!t} onClick={() => shareIt()}><WIcon n="share" size={18} /></button>
           <button type="button" className="icb" aria-label="More for the verse of the day" onClick={() => setSheet('more')}><WIcon n="more" size={18} /></button>
