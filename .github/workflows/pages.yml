@@ -3,11 +3,11 @@
 name: Publish site
 on:
   workflow_dispatch:
-  # A push to main is published only after its checks passed. After a change on old-app, start this by hand.
+  # Successful full pushes to main or next request a deployment. After a change on old-app, start this by hand.
   workflow_run:
-    workflows: ["Verbo v3 validation"]
+    workflows: ["Verbo v3 validation", "Verbo trial"]
     types: [completed]
-    branches: [main]
+    branches: [main, next]
 permissions:
   contents: read
   pages: read
@@ -29,14 +29,18 @@ jobs:
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       ((github.event.workflow_run.name == 'Verbo v3 validation' && github.event.workflow_run.head_branch == 'main') ||
+        (github.event.workflow_run.name == 'Verbo trial' && github.event.workflow_run.head_branch == 'next')))
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
       v3_sha: ${{ steps.v3-release.outputs.sha }}
       v3_index_hash: ${{ steps.switch.outputs.index_hash || steps.v3-release.outputs.index_hash }}
       v3_sw_hash: ${{ steps.switch.outputs.sw_hash || steps.v3-release.outputs.sw_hash }}
+      trial_sha: ${{ steps.trial-release.outputs.sha }}
+      trial_index_hash: ${{ steps.trial-release.outputs.index_hash }}
+      trial_sw_hash: ${{ steps.trial-release.outputs.sw_hash }}
     steps:
       # The trial (branch next, folder next/) goes to /next/. It must never hold back the app: every step here may fail, has a
       # time limit, and works outside the site folder. It is left out unless its own checks passed on exactly this commit.
@@ -46,10 +50,12 @@ jobs:
         timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
+          TRIAL_TRIGGER_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Verbo trial' && github.event.workflow_run.head_sha || '' }}
         run: |
           rm -rf "$RUNNER_TEMP/trial" && mkdir "$RUNNER_TEMP/trial" && cd "$RUNNER_TEMP/trial"
           sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/next" --jq .object.sha)"
-          ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trial.yml/runs?head_sha=$sha&status=success" --jq .total_count)"
+          test -z "$TRIAL_TRIGGER_SHA" || test "$sha" = "$TRIAL_TRIGGER_SHA" || { echo "::error::next moved after validation; wait for the newer full run."; exit 1; }
+          ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trial.yml/runs?head_sha=$sha&branch=next&event=push&status=success" --jq .total_count)"
           test "$ok" -gt 0 || { echo "::warning::The trial's checks have not passed on $sha; publishing without it."; exit 1; }
           git init -q . && git remote add origin "https://github.com/$GITHUB_REPOSITORY"
           git sparse-checkout set next && git fetch -q --depth 1 --filter=blob:none origin "$sha" && git checkout -q FETCH_HEAD
@@ -87,16 +93,16 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
         with:
-          # For workflow_run, pin exactly the validated commit.
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'main' }}
+          # Pin the V3 validation event's exact commit; on a Trial event, verify current main below.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Verbo v3 validation' && github.event.workflow_run.head_sha || 'main' }}
           path: site/v3
           persist-credentials: false
       - uses: actions/checkout@v4
         if: steps.get-v3.outcome != 'success'
         timeout-minutes: 5
         with:
-          # For workflow_run, pin exactly the validated commit.
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'main' }}
+          # Pin the V3 validation event's exact commit; on a Trial event, verify current main below.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Verbo v3 validation' && github.event.workflow_run.head_sha || 'main' }}
           path: site/v3
           persist-credentials: false
       - name: Reject a stale v3 release before building
@@ -106,6 +112,14 @@ jobs:
           sha="$(git -C site/v3 rev-parse HEAD)"
           latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           test "$sha" = "$latest" || { echo "::error::main has moved; let the newer commit be checked and published."; exit 1; }
+      - name: Confirm current v3 passed full validation for a Trial-triggered release
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Verbo trial'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(git -C site/v3 rev-parse HEAD)"
+          ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&branch=main&event=push&status=success&per_page=100" --jq '[.workflow_runs[] | select(.name == "Verbo v3 validation")] | length')"
+          test "$ok" -gt 0 || { echo "::error::Current main has not passed V3 validation; its successful run will publish the site."; exit 1; }
       # A workflow_run publish starts only after these same checks passed on this exact commit
       # (see the job condition and the pinned ref above), so only other publishes run them here.
       - name: Revalidate v3 release (publishes started by hand)
@@ -159,11 +173,30 @@ jobs:
           echo "index_hash=$(sha256sum site/v3/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "sw_hash=$(sha256sum site/v3/sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - run: rm -rf site/.git site/.github site/v3/.git site/v3/.github site/v3/tools/ci
-      - name: Add the trial
+      - name: Add and hash the exact tested trial
+        id: trial-release
         if: steps.trial-build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIAL_SHA: ${{ steps.trial-get.outputs.sha }}
         run: |
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/next" --jq .object.sha)"
+          test "$TRIAL_SHA" = "$latest" || { echo "::warning::next moved during the build."; exit 1; }
           rm -rf site/next
-          cp -r "$RUNNER_TEMP/trial/next/dist" site/next || { rm -rf site/next; echo "::warning::The trial could not be added; publishing without it."; }
+          cp -r "$RUNNER_TEMP/trial/next/dist" site/next || { rm -rf site/next; exit 1; }
+          test -s site/next/trial.html && test -s site/next/sw.js
+          echo "sha=$TRIAL_SHA" >> "$GITHUB_OUTPUT"
+          echo "index_hash=$(sha256sum site/next/trial.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "sw_hash=$(sha256sum site/next/sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Require the Trial-triggered release to include the validated trial
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Verbo trial'
+        env:
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+          BUILT_SHA: ${{ steps.trial-release.outputs.sha }}
+          RESULT: ${{ steps.trial-release.outcome }}
+        run: |
+          test "$RESULT" = success && test -n "$BUILT_SHA" && test "$BUILT_SHA" = "$EXPECTED_SHA" || { echo "::error::Validated Trial could not be assembled. No deployment will replace the live site."; exit 1; }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -209,4 +242,34 @@ jobs:
             sleep 12
           done
           echo "::error::Live v3 files did not match the tested release."
+          exit 1
+
+  verify-trial:
+    needs: [build, deploy]
+    if: needs.build.outputs.trial_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      TRIAL_SHA: ${{ needs.build.outputs.trial_sha }}
+      INDEX_HASH: ${{ needs.build.outputs.trial_index_hash }}
+      SW_HASH: ${{ needs.build.outputs.trial_sw_hash }}
+      SITE_URL: https://iampjgb.github.io/verbo/next
+    steps:
+      - name: Verify exact Trial files on the live site
+        run: |
+          test -n "$TRIAL_SHA" && test -n "$INDEX_HASH" && test -n "$SW_HASH"
+          for attempt in $(seq 1 15); do
+            if curl --fail --location --silent --show-error --connect-timeout 8 --max-time 15 "$SITE_URL/trial.html?release=$TRIAL_SHA&attempt=$attempt" -o trial.html &&
+               curl --fail --location --silent --show-error --connect-timeout 8 --max-time 15 "$SITE_URL/sw.js?release=$TRIAL_SHA&attempt=$attempt" -o sw.js &&
+               test "$(sha256sum trial.html | cut -d' ' -f1)" = "$INDEX_HASH" &&
+               test "$(sha256sum sw.js | cut -d' ' -f1)" = "$SW_HASH"; then
+              echo "Verified live Trial commit $TRIAL_SHA (HTML and service-worker hashes match)"
+              exit 0
+            fi
+            echo "Waiting for Pages/CDN propagation ($attempt/15)"
+            sleep 12
+          done
+          echo "::error::Live Trial files did not match the tested release."
           exit 1
