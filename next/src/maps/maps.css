@@ -1,0 +1,8 @@
+.mp-c { position: absolute; inset: 0; overflow: hidden; background: #B9CFD6; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab }
+.mp-c:active { cursor: grabbing }
+.mp-c:focus-visible { outline-offset: -4px }
+.mp-c:focus-visible::after { content: ''; position: absolute; left: 50%; top: var(--mid, 50%); width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2px solid #7A1F33; border-radius: 50%; pointer-events: none }
+.mp-l { position: absolute; will-change: transform }
+.mp-s { position: absolute; left: 12px; pointer-events: none; overflow: visible }
+.mp-sheet { position: absolute; inset: auto 0 0; max-height: 44%; overflow: hidden auto; overscroll-behavior: contain; background: var(--surface); border-radius: 20px 20px 0 0; box-shadow: var(--sh3); padding: 8px 16px calc(16px + env(safe-area-inset-bottom)) }
+@media (min-width: 64rem) { .mp-c { right: 360px } .mp-sheet { inset: 0 0 0 auto; width: 360px; max-height: none; border-radius: 0; padding-top: 16px } }

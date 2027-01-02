@@ -1,0 +1,168 @@
+@import "tailwindcss";
+/* The colours are the live app's own (src/gen/app.json), set on <html> by main.tsx. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-ink: var(--ink); --color-ink2: var(--ink2); --color-muted: var(--muted);
+  --color-line: var(--line); --color-control: var(--control); --color-chip: var(--chip); --color-primary: var(--primary); --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent); --color-tint: var(--tint); --color-ok: var(--ok); --color-ok-tint: var(--ok-tint); --color-ref: var(--ref); --color-link: var(--link); --color-raised: var(--raised); --color-warn: var(--warn); --color-danger: var(--danger); --color-ent: var(--ent); --color-word: var(--word); --color-red: var(--red);
+  --color-bar: var(--bar); --color-on-bar: var(--on-bar); --color-white: #fff; --color-transparent: transparent; --color-current: currentColor;
+  /* fixed colours of pictures, the same in every look: the verse card's sea, the word's paper, the player's rose, the map's ink, the ink on a highlight dot */
+  --color-sea: #1d5a74; --color-paper: #fffdf8; --color-paper-ink: #2b2a33; --color-rose-ink: #7a1d38; --color-map-ink: #2E2618; --color-dot-ink: #222; --color-place: rgba(40,110,160,.12);
+  /* the red of Remove on the dark menu of a verse, the same in every look */
+  --color-remove: #FF8FA0;
+  /* black for dimming and scrims (used with an opacity, as bg-black/32), the grey of a hint in a box, the red behind a note swiped away */
+  /* the app lock's screen, in the live app's own fixed colours for each look (below), and the grey edge of its box */
+  --color-lock-bg: var(--lock-bg); --color-lock-ink: var(--lock-ink); --color-lock-acc: var(--lock-acc); --color-lock-on: var(--lock-on); --color-lock-edge: #888;
+  /* the paper label on a notebook's cover, on the shelf of the Journal */
+  --color-label: #f7f0dd; --color-label-ink: #2b2622;
+  --color-black: #000; --color-hint: #757575; --color-swipe-red: #B3261E; --color-swipe-red-far: #8C1D18;
+  /* the round things of the New button and what darkens the page behind them; the marks on the covers of books: saved, being saved, not saved */
+  --color-disc: #F2F3EC; --color-disc-ink: #1C1D1A; --color-night: #0C0D0B; --color-kept: #2E7D4F; --color-keeping: #444; --color-keep: #1f1d1a;
+  --font-sans: Inter, system-ui, sans-serif; --font-serif: Literata, Georgia, serif;
+  --shadow-1: var(--sh1); --shadow-2: var(--sh2); --shadow-3: var(--sh3); --shadow-p: var(--shp);
+  /* paddings, gaps and heights stay as they are when the app's text grows, as in the live app: only letters are in rem */
+  --spacing: 4px;
+  --ease-out: cubic-bezier(.32, .72, 0, 1);
+}
+/* the live app's sizes of the app's text, and its wide layouts: with room at both sides, with a rail, and a phone on its side */
+@custom-variant tl (html[data-ts=l] &);
+@custom-variant txl (html[data-ts=xl] &);
+@custom-variant tm (html[data-ts=m] &);
+@custom-variant ink (html[data-theme=eink] &);
+@custom-variant wm (@media (min-width: 640px) and (min-height: 760px));
+@custom-variant wl (@media (min-width: 1000px) and (min-height: 560px));
+@custom-variant ls (@media (min-width: 560px) and (max-height: 559.98px));
+/* the thin line between two rows, one dot high, drawn in the background: no element has a border on one side only (tests/stripes.py) */
+@utility line-t { background-image: linear-gradient(var(--lc, var(--line)), var(--lc, var(--line))); background-size: 100% 1px; background-repeat: no-repeat }
+@utility line-b { background-image: linear-gradient(var(--line), var(--line)); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat }
+@utility line-l { background-image: linear-gradient(var(--line), var(--line)); background-size: 1px 100%; background-repeat: no-repeat }
+@utility line-r { background-image: linear-gradient(var(--line), var(--line)); background-size: 1px 100%; background-position: 100% 0; background-repeat: no-repeat }
+@layer base {
+  html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none }
+  html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
+  body { font-family: Inter, system-ui, sans-serif }
+  button { cursor: pointer; text-align: inherit }
+  ::placeholder { color: revert } /* the browser's own grey, as in the live app */
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+  html[data-theme=eink] body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: url(/grain.png) 0 0/180px; opacity: .6 }
+  html[data-theme=eink] body:has(.ned-page)::after { opacity: .38 } /* a page to write on is lighter paper, with less grain and darker ink */
+  html[data-theme=eink] .ned-page { --bg: #E7E9E2; --ink: #11120F; --ink2: #22241F; --muted: #454741 }
+  html[data-theme=eink] .pic { filter: grayscale(1) contrast(.94) }
+}
+@utility card { background: var(--surface); border-radius: 16px; box-shadow: var(--sh1) }
+@utility btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: .9375rem }
+@utility icb { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: none }
+
+/* a slider, and the arrows of a list to choose from (the menu) */
+@utility slide {
+  -webkit-appearance: none; appearance: none; height: 44px; background: transparent; margin: 0;
+  &::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary) var(--p, 30%), var(--line) var(--p, 30%)) }
+  &::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--sh1); margin-top: -12px }
+  &::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line) } &::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--primary) }
+  &::-moz-range-thumb { width: 24px; height: 24px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--sh1) }
+}
+@utility arrows { padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-size: 6px 6px; background-position: right 19px top 50%, right 13px top 50%; background-repeat: no-repeat }
+
+/* the Bible text */
+.verse { padding: 3px 6px; margin: 0 -6px; border-radius: 6px }
+.verse .t { cursor: pointer }
+.verse .n { font-family: Inter, sans-serif; font-size: .6em; font-weight: 600; color: var(--muted); margin-right: 4px; vertical-align: .45em }
+.verse .x { position: relative; font: 600 .68em Inter, sans-serif; line-height: 1; vertical-align: .45em; margin-left: 2px; color: var(--ref); text-decoration: underline dotted var(--ref); text-underline-offset: 2px; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none }
+.verse .x::after { content: ''; position: absolute; width: 44px; height: 44px; left: 50%; top: 50%; transform: translate(-50%, -50%) }
+.verse :is(.t, .x):focus-visible { outline: 2px solid var(--ref); outline-offset: 2px; border-radius: 3px }
+/* a verse that was opened, marked until the next tap; and the one where reading goes on, lit for a moment */
+html { --vmk: color-mix(in srgb, #E2B33C 26%, var(--bg)); --vml: color-mix(in srgb, #B98A1B 62%, var(--bg)) }
+html[data-theme=eink] { --vmk: #F3F5EE; --vml: #5F615B } html[data-theme=dark] { --vmk: #352C14; --vml: #9A7A2C }
+.verse.flash { border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--vml) } .verse.flash:not(.own) { background: var(--vmk) }
+.verse.glow { animation: glow 3s ease-out forwards }
+@keyframes glow { 0%, 35% { box-shadow: inset 0 0 0 999px var(--flash) } 100% { box-shadow: inset 0 0 0 999px transparent } }
+/* people and places that open their drawer (read/extras.names.tsx) */
+::highlight(vnext-ent) { color: var(--ent); text-decoration: underline dashed; text-decoration-color: var(--ent); text-underline-offset: 3px }
+::highlight(vnext-entx) { text-decoration: underline dashed; text-decoration-color: var(--ent); text-underline-offset: 3px }
+/* the reader's drawers (read/low.tsx): the paper grain lies over them once, not over the page behind them again */
+html[data-theme=eink] .ned-page dialog :is(.icb:not(.text-primary), .inh) { color: #1C1D1A } /* its drawers' signs keep the app's own ink */
+html[data-theme=eink]:has(dialog.low[open]) body::after { display: none }
+dialog.low > [data-low-panel] { overflow: clip }
+html[data-theme=eink] dialog.low::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(/grain.png) 0 0/180px; opacity: .6 }
+dialog.low::backdrop { background: none }
+.slide { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; margin: 0 }
+.slide::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary) var(--p, 30%), var(--line) var(--p, 30%)) }
+.slide::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--sh1); margin-top: -12px }
+.slide::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line) } .slide::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--primary) }
+.slide::-moz-range-thumb { width: 24px; height: 24px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--sh1) }
+
+/* notes: the live app's look for the same HTML */
+.ned { position: relative; flex: 1; outline: none; color: var(--ink); font-size: 1rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; font-variant-ligatures: none; caret-color: var(--primary); user-select: text; -webkit-user-select: text; padding-bottom: 40vh }
+.ned > p:only-child:has(> br:only-child):not([data-hint])::before { content: 'Write your note'; color: var(--muted); position: absolute; pointer-events: none }
+.ned :is(p, div:not(.bare, .raw, .nc-card, .nc-card *)) { margin: 0 0 8px }
+.ned h1 { font: 600 1.375rem/1.3 Literata, Georgia, serif; margin: 14px 0 6px }
+.ned h2 { font-size: 1.0625rem; font-weight: 600; margin: 14px 0 4px; line-height: 1.35 }
+.ned h3 { font-size: .9375rem; font-weight: 600; margin: 10px 0 2px; color: var(--ink2) } .ned h3 + :is(p, ul, ol) { margin-top: 2px }
+.ned p.sm { color: var(--ink2); font-size: .8125rem }
+.ned blockquote { margin: 6px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--chip); color: var(--ink2); font-family: Literata, Georgia, serif }
+.ned hr { border: 0; height: 6px; width: 54px; margin: 14px auto; background: radial-gradient(circle, var(--muted) 1.6px, transparent 2px) center/18px 6px repeat-x; opacity: .6 }
+.ned ul, .ned ol { margin: 0 0 8px; padding-left: 24px } .ned ul { list-style: disc } .ned ul ul { list-style: circle } .ned ul ul ul { list-style: square } .ned ol { list-style: decimal } .ned li { margin: 2px 0 }
+.ned ul.chk { list-style: none; padding-left: 4px }
+.ned ul.chk > li { position: relative; padding-left: 32px; min-height: 26px }
+.ned ul.chk > li::before { content: ''; position: absolute; left: 0; top: 3px; width: 18px; height: 18px; border-radius: 6px; border: 1.8px solid var(--muted); cursor: pointer }
+.ned ul.chk > li[data-done="1"] { color: var(--muted); text-decoration: line-through }
+.ned ul.chk > li[data-done="1"]::before { background: var(--primary); border-color: var(--primary) }
+.ned ul.chk > li[data-done="1"]::after { content: ''; position: absolute; left: 6px; top: 6px; box-sizing: content-box; width: 5px; height: 9px; border: solid var(--on-primary); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg) }
+.ned mark { color: inherit; border-radius: 3px; background: var(--chip); padding: 0 1px }
+.ned mark.h-gold, .hlc-gold { background: var(--hg) } .ned mark.h-green, .hlc-green { background: var(--hn) } .ned mark.h-blue, .hlc-blue { background: var(--hb) } .ned mark.h-pink, .hlc-pink { background: var(--hp) } .ned mark.h-purple, .hlc-purple { background: var(--hu) }
+html { --hg: #FEF4CC; --hn: #D9F0DC; --hb: #DCE8F8; --hp: #F9DDE6; --hu: #E8DFF5 }
+html[data-theme=dark] { --hg: #5a4a12; --hn: #1f4a2b; --hb: #213f66; --hp: #5e2a3d; --hu: #44316a } html[data-theme=dark] .ned-page { --hg: #4A3F12; --hn: #1D3A24; --hb: #1D2E47; --hp: #45202D; --hu: #33264A }
+.ned span:is(.ref, .ent, .word, .topic) { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer } .ned span.ref { color: var(--ref); text-decoration-thickness: 1.5px } .ned mark span { color: inherit !important } .ned mark span.ref { text-decoration-color: var(--ref) } .ned mark span.ent { text-decoration-color: var(--ent) } .ned mark span.word { text-decoration-color: var(--word) }
+.ned [data-hint]:is(:empty, :has(> br:only-child))::before { content: attr(data-hint); color: var(--muted); font-style: italic; pointer-events: none } .ned [data-hint]:has(> br:only-child) > br { display: none }
+.ned ul.chk li[data-hint]::before { content: ''; font-style: normal } .ned ul.chk li[data-hint]:has(> br:only-child)::after { content: attr(data-hint); color: var(--muted); font-style: italic; pointer-events: none }
+.ned.tplv { min-height: 0; pointer-events: none; font-variant-ligatures: normal } /* a template shown before it is chosen */
+.ned .ntpl-h, .ned .ntpl-x { display: none }
+.ned .chip { white-space: normal } .ned .chip .blink { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 1px 8px 1px 6px; background: var(--tint); color: var(--primary); font-weight: 600; font-size: .875rem; line-height: 1.5; vertical-align: 1px; max-width: 100% } .ned .chip .blink .pg { font-weight: 400; color: var(--ink2); white-space: nowrap }
+.ned .ndt { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 500; line-height: 1.25; background: radial-gradient(circle, currentColor 1px, transparent 1.3px) 0 100% / 4px 2px repeat-x; padding-bottom: 2px }
+.ned .ndt::before { content: ''; width: 16px; height: 16px; flex: none; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat }
+.ned .chip svg { width: 16px; height: 16px }
+.ned .raw { white-space: normal } .ned .raw figure { margin: 8px 0 12px; border-radius: 12px; overflow: hidden; background: var(--chip) } .ned .raw :is(img, video) { display: block; width: 100%; max-height: 420px; object-fit: contain } .ned .raw audio { width: 100% } .ned .raw figure svg { display: block; width: 100%; height: auto } .ned .raw .miss { margin: 0; padding: 14px }
+.ned .ProseMirror-selectednode { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px }
+.ProseMirror-separator { display: inline !important; width: 0 !important; height: 0 !important; border: 0 !important; margin: 0 !important }
+
+@keyframes up { from { transform: translateY(100%) } }
+@keyframes right { from { transform: translateX(104%) } }
+@keyframes left { from { transform: translateX(-100%) } }
+@keyframes lift { from { transform: translateY(48px); opacity: .3 } }
+@keyframes fade { from { opacity: 0 } }
+
+/* one screen gives way to the next (ui/move.ts), with the live app's times */
+html[data-mv]:not([data-mvall], [data-mv=tab]) nav[aria-label=Main] { view-transition-name: vnav }
+html[data-mv] body::after { view-transition-name: vgrain }
+::view-transition { pointer-events: none; background: var(--bg) }
+html[data-mv=rise] [data-sr] { view-transition-name: vsr }
+::view-transition-group(root), ::view-transition-group(vnav), ::view-transition-group(vgrain), ::view-transition-old(*), ::view-transition-new(*) { animation: none; mix-blend-mode: normal }
+::view-transition-old(vnav), ::view-transition-old(vgrain), html[data-mv=tab]::view-transition-old(root) { opacity: 0 }
+html[data-mv=r]::view-transition-old(root) { animation: mv-l .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=l]::view-transition-old(root) { animation: mv-r .32s cubic-bezier(.32, .72, 0, 1) both } html[data-mv=l]::view-transition-new(root) { animation: mv-fl .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=r]::view-transition-new(root), html[data-mv=in]::view-transition-new(root) { animation: mv-fr .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=in]::view-transition-old(root) { animation: mv-back .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=out]::view-transition-old(root) { z-index: 1; animation: mv-r .32s cubic-bezier(.32, .72, 0, 1) both } html[data-mv=out]::view-transition-new(root) { animation: mv-fback .32s cubic-bezier(.32, .72, 0, 1) both }
+html[data-mv=up]::view-transition-new(root) { animation: up .32s cubic-bezier(.32, .72, 0, 1) both } html[data-mv=down]::view-transition-old(root) { z-index: 1; animation: mv-down .32s cubic-bezier(.32, .72, 0, 1) both }
+::view-transition-group(vsr) { animation-duration: .32s; animation-timing-function: cubic-bezier(.32, .72, 0, 1); background: var(--chip); border-radius: 24px; overflow: clip } ::view-transition-old(vsr) { opacity: 0 } ::view-transition-new(vsr) { animation: mv-late .32s both }
+html[data-mv=rise]::view-transition-old(root) { z-index: 1; animation: mv-sink .24s ease-out both } html[data-mv=rise]::view-transition-new(root) { animation: mv-rise .32s cubic-bezier(.32, .72, 0, 1) .09s both }
+@keyframes mv-late { 0%, 80% { opacity: 0 } } @keyframes mv-sink { to { opacity: 0; transform: scale(.97) } } @keyframes mv-rise { from { opacity: 0; transform: translateY(16px) } }
+@keyframes mv-l { to { transform: translateX(-100%) } } @keyframes mv-r { to { transform: translateX(100%) } } @keyframes mv-fr { from { transform: translateX(100%) } } @keyframes mv-fl { from { transform: translateX(-100%) } }
+@keyframes mv-back { to { transform: translateX(-28%) } } @keyframes mv-fback { from { transform: translateX(-28%) } } @keyframes mv-down { to { transform: translateY(100%) } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; transition: none !important } }
+
+/* Brightness (Settings): the layer that darkens the page lies under the browser's own drawers, so these darken themselves */
+html[data-dim] dialog { filter: brightness(var(--vdim, 1)) }
+.secret-type { -webkit-text-security: disc }
+
+/* Margin Bible: the named ink and highlighter colors, as the live app shows them in each look */
+:root { --mb-pen-ink: #1f1f22; --mb-pen-blue: #2358a8; --mb-pen-red: #c22e4c; --mb-pen-green: #2e7d4f; --mb-pen-purple: #7443a8; --mb-pen-orange: #b8590b; --mb-hl-yellow: #ffe58a; --mb-hl-green: #bfe8c8; --mb-hl-blue: #c5dcfa; --mb-hl-pink: #fbc9d6; --mb-hl-orange: #ffd3a8 }
+html[data-theme=dark] { --mb-pen-ink: #f1f1f3; --mb-pen-blue: #8ab4f8; --mb-pen-red: #ff8fa3; --mb-pen-green: #7ed3a0; --mb-pen-purple: #c9a2f2; --mb-pen-orange: #f5a55e; --mb-hl-yellow: #6b5a12; --mb-hl-green: #1f5a35; --mb-hl-blue: #254a78; --mb-hl-pink: #702a42; --mb-hl-orange: #70441a }
+html[data-theme=eink] { --mb-pen-ink: #202021; --mb-pen-blue: #4a6081; --mb-pen-red: #874f5b; --mb-pen-green: #456653; --mb-pen-purple: #6b587e; --mb-pen-orange: #865e3d; --mb-hl-yellow: #bfb8a3; --mb-hl-green: #b5c8b9; --mb-hl-blue: #bac3cf; --mb-hl-pink: #cfbabf; --mb-hl-orange: #cabeb3 }
+/* The app lock is drawn before anything else, in the colours the live app gives it (index.html, VLOCK), which are not quite the looks' own */
+:root { --lock-bg: #FFFBF7; --lock-ink: #222; --lock-acc: #C93458; --lock-on: #fff }
+:root[data-vbt=white] { --lock-bg: #fff }
+:root[data-vbt=eink] { --lock-bg: #D3D4CF; --lock-acc: #262823 }
+:root[data-vbt=dark] { --lock-bg: #121212; --lock-ink: #F2F2F2; --lock-acc: #FF8FAB; --lock-on: #121212 }
+/* words found by Search in a book: marked where they are (CSS highlights) */
+::highlight(found) { background-color: var(--uhl, rgba(255, 214, 102, .55)); color: inherit }

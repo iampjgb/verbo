@@ -1,0 +1,162 @@
+# Checks the trial in next/. It publishes nothing.
+name: Verbo trial
+on:
+  push:
+    branches: [next, study-pages]
+  workflow_dispatch:
+    inputs:
+      part:
+        description: 'Only these parts, by name, with commas (empty: all of them)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  trial:
+    name: ${{ matrix.part }} in ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    # by hand, only the parts named (empty: all of them)
+    env:
+      ON: ${{ !inputs.part || contains(format(',{0},', inputs.part), format(',{0},', matrix.part)) }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        part: [reader, feel, fit, fit tablet, fit wide, widgets, home and share, home, sheets, notes, notes files, journal, notes links, add a link, templates, voice notes, tidy, spelling, ink, notebook, carry over, stripes, margin bible, library, search, search same, study, study more, verse menu, maps, audio, memorize, books, people, things, words, charts, menu, tabs, switch, switch offline, reader single, reader compare, reader split, reader columns, lock]
+        include:
+          - { part: reader, run: python3 -u next/tests/trial.py && python3 -u next/tests/joined.py }
+          - { part: feel, run: python3 -u next/tests/feel.py }
+          # the walk through every page takes a while at each size, so the sizes are shared out over three jobs that each end within the half hour
+          - { part: fit, run: 'REPORT=1 SIZES=phone,small BUDGET=200 python3 -u next/tests/fit.py' }
+          - { part: fit tablet, run: 'REPORT=1 SIZES=tablet,side BUDGET=200 python3 -u next/tests/fit.py' }
+          - { part: fit wide, run: REPORT=1 SIZES=wide BUDGET=300 python3 -u next/tests/fit.py }
+          - { part: widgets, run: python3 -u next/tests/widgets.py }
+          - { part: home and share, run: python3 -u next/tests/share.py }
+          - { part: notes, run: PART=1 python3 -u next/tests/notes.py }
+          - { part: notes files, run: PART=2 python3 -u next/tests/notes.py && PART=3 python3 -u next/tests/notes.py }
+          - { part: journal, run: python3 -u next/tests/journal.py }
+          - { part: notes links, run: python3 -u next/tests/autolinks.py }
+          - { part: add a link, run: python3 -u next/tests/addlink.py }
+          - { part: templates, run: python3 -u next/tests/templates.py }
+          - { part: spelling, run: python3 -u next/tests/spell.py }
+          - { part: tidy, run: python3 -u next/tests/tidy.py }
+          - { part: voice notes, run: python3 -u next/tests/voice.py }
+          - { part: home, run: 'ONLY=library,functions python3 -u next/tests/home.py' }
+          - { part: sheets, run: ONLY=functions python3 -u next/tests/sheets.py }
+          - { part: ink, run: python3 -u next/tests/ink.py }
+          - { part: notebook, run: python3 -u next/tests/notebook.py }
+          - { part: carry over, run: python3 -u next/tests/carry.py }
+          - { part: lock, run: python3 -u next/tests/lock.py }
+          - { part: stripes, run: python3 -u next/tests/stripes.py }
+          - { part: margin bible, run: node next/tests/margin_same.mjs && node next/tests/margin_sum.mjs && python3 -u next/tests/margin.py && python3 -u next/tests/margin_read.py }
+          - { part: library, run: python3 -u next/tests/library.py }
+          - { part: search, run: 'PART=refs,page,look,fast,groups python3 -u next/tests/search.py' }
+          - { part: search same, run: PART=same python3 -u next/tests/search.py }
+          - { part: study, run: python3 -u next/tests/study.py }
+          - { part: study more, run: python3 -u next/tests/study_more.py }
+          - { part: verse menu, run: 'ONLY=functions,axe python3 -u next/tests/versebar.py' }
+          - { part: maps, run: python3 -u next/tests/maps.py }
+          - { part: audio, run: python3 -u next/tests/audio.py }
+          - { part: memorize, run: python3 -u next/tests/mem.py }
+          - { part: books, run: python3 -u next/tests/books.py }
+          - { part: people, run: python3 -u next/tests/who.py }
+          - { part: things, run: python3 -u next/tests/things.py }
+          - { part: words, run: python3 -u next/tests/words.py }
+          - { part: charts, run: python3 -u next/tests/charts.py }
+          - { part: menu, run: python3 -u next/tests/menudo.py }
+          - { part: tabs, run: python3 -u next/tests/tabs.py }
+          # the app built for /v3/, taking the live app's place on the same device (tools/switch, tests/switch.py)
+          - { part: switch, run: '(cd next && VERBO_SWITCH=1 npx vite build --outDir dist-v3 --emptyOutDir) && PART=move,lock,erase,backup python3 -u next/tests/switch.py' }
+          - { part: switch offline, run: '(cd next && VERBO_SWITCH=1 npx vite build --outDir dist-v3 --emptyOutDir) && PART=offline python3 -u next/tests/switch.py' }
+          - { part: reader single, run: ONLY=functions python3 -u next/tests/reader_single.py }
+          - { part: reader compare, run: ONLY=functions python3 -u next/tests/reader_compare.py }
+          - { part: reader split, run: ONLY=functions python3 -u next/tests/reader_split.py }
+          - { part: reader columns, run: ONLY=functions python3 -u next/tests/reader_columns.py }
+          # the reader beside the live app, picture against picture
+          - { part: reader same single, engine: chromium, run: ONLY=pictures,sheets python3 -u next/tests/reader_single.py }
+          - { part: reader same compare, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_compare.py }
+          - { part: reader same split, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_split.py }
+          - { part: reader same columns, engine: chromium, run: ONLY=pictures python3 -u next/tests/reader_columns.py }
+          # the menu of a picked verse and its drawers beside the live app, picture against picture
+          - { part: verse menu same phone, engine: chromium, run: 'ONLY=pictures SIZE=390 python3 -u next/tests/versebar.py' }
+          - { part: verse menu same wide, engine: chromium, run: 'ONLY=pictures SIZE=1280 python3 -u next/tests/versebar.py' }
+          # the menu and its pages beside the live app, picture against picture
+          - { part: menu same paper, engine: chromium, run: 'LOOK=eink python3 -u next/tests/menu.py' }
+          - { part: menu same dark, engine: chromium, run: 'LOOK=dark python3 -u next/tests/menu.py' }
+          - { part: menu same wide, engine: chromium, run: 'LOOK=paper python3 -u next/tests/menu.py' }
+          - { part: menu same small, engine: chromium, run: 'LOOK=white python3 -u next/tests/menu.py' }
+          - { part: menu same tablet, engine: chromium, run: 'LOOK=tablet python3 -u next/tests/menu.py' }
+          - { part: menu same side, engine: chromium, run: 'LOOK=side python3 -u next/tests/menu.py' }
+          - { part: menu same large, engine: chromium, run: 'LOOK=large python3 -u next/tests/menu.py' }
+          - { part: menu same largest, engine: chromium, run: 'LOOK=largest python3 -u next/tests/menu.py' }
+          - { part: menu same steps, engine: chromium, run: 'LOOK=way ONLY=settings VERBO_TEST_REFERENCE="$GITHUB_WORKSPACE/.v3-study-reference" python3 -u next/tests/menu.py && LOOK=way ONLY=calendar,tour,reminder,share python3 -u next/tests/menu.py' }
+          - { part: menu same plans, engine: chromium, run: 'LOOK=way ONLY=plans,own python3 -u next/tests/menu.py' }
+          - { part: menu same offline, engine: chromium, run: 'LOOK=way ONLY=offline,about python3 -u next/tests/menu.py' }
+          # the Journal beside the live app, with its drawers
+          - { part: journal same phone, engine: chromium, run: 'LOOK=eink,small python3 -u next/tests/journal_look.py' }
+          - { part: journal same dark, engine: chromium, run: 'LOOK=dark python3 -u next/tests/journal_look.py' }
+          - { part: journal same wide, engine: chromium, run: 'LOOK=paper,tablet python3 -u next/tests/journal_look.py' }
+          - { part: journal same large, engine: chromium, run: 'LOOK=large,largest python3 -u next/tests/journal_look.py' }
+          # the Library's study pages beside the live app: every word, box and picture, its place, size and color
+          - { part: people same phone, engine: chromium, run: 'LOOK=eink,dark python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
+          - { part: things same phone, engine: chromium, run: 'LOOK=eink,dark python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
+          - { part: words same phone, engine: chromium, run: 'LOOK=eink,dark python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
+          - { part: charts same phone, engine: chromium, run: 'LOOK=eink,dark python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
+          - { part: people same wide, engine: chromium, run: 'LOOK=paper,tablet,side python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
+          - { part: things same wide, engine: chromium, run: 'LOOK=paper,tablet,side python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
+          - { part: words same wide, engine: chromium, run: 'LOOK=paper,tablet,side python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
+          - { part: charts same wide, engine: chromium, run: 'LOOK=paper,tablet,side python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
+          - { part: people same large, engine: chromium, run: 'LOOK=white,large,largest python3 -u next/tests/study_look.py people,places,person,family,life,verses,topics,more,woman,place,event' }
+          - { part: things same large, engine: chromium, run: 'LOOK=white,large,largest python3 -u next/tests/study_look.py events,lives,gen,genlist,things,food,foods,facts,recipe,media,sound,picture,thing,thingverses,thingwords' }
+          - { part: words same large, engine: chromium, run: 'LOOK=white,large,largest python3 -u next/tests/study_look.py conc,concgreek,concnum,word,used,usedbook,usedgreek,letters,greekletters,numbers,seven,letter' }
+          - { part: charts same large, engine: chromium, run: 'LOOK=white,large,largest python3 -u next/tests/study_look.py charts,harmony,harmonyot,money,length,weight,coin,hcal,feasts,feast,year,trivia,quiz,answer,trivfacts,score,chart' }
+    steps:
+      - if: env.ON == 'true'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Study settings intentionally include the Compare tab introduced in v3 v367.
+      - if: env.ON == 'true' && matrix.part == 'menu same steps'
+        uses: actions/checkout@v4
+        with:
+          ref: f5f85817d29491af49d817bc83d1ac0a5b88bd73
+          path: .v3-study-reference
+          persist-credentials: false
+      - if: env.ON == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: env.ON == 'true'
+        run: npm ci && npm run build
+        working-directory: next
+      - if: env.ON == 'true'
+        run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
+      # books.py makes its own pictures and PDFs to add as books, things.py its own photos for notes, and menu.py compares pictures
+      - if: env.ON == 'true' && (matrix.part == 'books' || matrix.part == 'things' || matrix.part == 'lock' || startsWith(matrix.part, 'menu') || startsWith(matrix.part, 'journal same') || startsWith(matrix.part, 'reader') || startsWith(matrix.part, 'verse menu') || matrix.part == 'home' || matrix.part == 'feel' || startsWith(matrix.part, 'fit') || matrix.part == 'sheets' || matrix.part == 'home and share' || matrix.part == 'study more')
+        run: python3 -m pip install pillow reportlab python-docx
+      - if: env.ON == 'true'
+        run: ${{ matrix.run }}
+        env:
+          VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      # what doesn't fit, with pictures
+      - if: always() && env.ON == 'true' && startsWith(matrix.part, 'fit')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.part }}-${{ matrix.engine }}
+          path: /tmp/fit
+          if-no-files-found: ignore
+      # the notebook's pictures, to look at when a check fails
+      - if: failure() && matrix.part == 'notebook'
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-pictures-${{ matrix.engine }}
+          path: /tmp/notebook
+          if-no-files-found: ignore
+      # the lock's pictures, live app beside trial, to look at when they differ
+      - if: failure() && matrix.part == 'lock'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lock-pictures-${{ matrix.engine }}
+          path: /tmp/lock
+          if-no-files-found: ignore

@@ -1,0 +1,60 @@
+name: Trial release blockers
+on:
+  pull_request:
+    branches: [next]
+    paths:
+      - 'next/tests/engine.sh'
+      - 'next/tests/menu.py'
+      - 'next/src/home/Home.tsx'
+      - 'next/tests/feel.py'
+      - 'tools/ci/testsite.py'
+      - '.github/workflows/trial.yml'
+      - '.github/workflows/trial-release-pr.yml'
+permissions:
+  contents: read
+jobs:
+  release-regression:
+    name: ${{ matrix.part }} in ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: menu same steps, engine: chromium, run: 'LOOK=way ONLY=settings VERBO_TEST_REFERENCE="$GITHUB_WORKSPACE/.v3-study-reference" python3 -u next/tests/menu.py && LOOK=way ONLY=calendar,tour,reminder,share python3 -u next/tests/menu.py' }
+          - { part: maps, engine: webkit, run: 'python3 -u next/tests/maps.py' }
+          - { part: feel, engine: chromium, run: 'python3 -u next/tests/feel.py' }
+          - { part: feel, engine: webkit, run: 'python3 -u next/tests/feel.py' }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: matrix.part == 'menu same steps'
+        uses: actions/checkout@v4
+        with:
+          ref: f5f85817d29491af49d817bc83d1ac0a5b88bd73
+          path: .v3-study-reference
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+        working-directory: next
+      - run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
+      - if: matrix.part == 'menu same steps' || matrix.part == 'feel'
+        run: python3 -m pip install pillow reportlab python-docx
+      - run: ${{ matrix.run }}
+        env:
+          VERBO_TEST_ENGINE: ${{ matrix.engine }}
+      - if: always() && matrix.part == 'menu same steps'
+        uses: actions/upload-artifact@v4
+        with:
+          name: menu-release-reference
+          path: /tmp/menu
+          if-no-files-found: ignore
+      - if: always() && matrix.part == 'feel'
+        uses: actions/upload-artifact@v4
+        with:
+          name: feel-release-${{ matrix.engine }}
+          path: /tmp/reader
+          if-no-files-found: ignore

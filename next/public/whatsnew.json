@@ -1,0 +1,315 @@
+{
+ "note": "What changed in each version of the trial, newest first. Add an entry here with every publish: its v is the version the update notice and About show. Write it in plain words for the person using the app.",
+ "versions": [
+  {
+   "v": "trial-28-study-versions",
+   "date": "2027-01-02",
+   "title": "Choose a Bible version in Study",
+   "items": [
+    "Tap the Bible version beside the verse reference to choose another translation without changing the reader",
+    "Open Compare to read the same verse in the available Bible versions",
+    "Copy, share or memorize the verse in the translation you chose",
+    "The daily verse and its buttons fit on small phones even at the largest text size"
+   ]
+  },
+  {
+   "v": "trial-27-journal",
+   "date": "2027-01-01",
+   "title": "The Journal, as in Verbo",
+   "items": [
+    "The Journal looks and works as in Verbo: the lines for each note, devotion and margin, with the day, the verse and the folder",
+    "Group your notes by date, Bible book, tag, folder or template, and filter them by time, book, tag, drafts or photos. Show them as a list or as cards",
+    "A calendar with a dot on every day you wrote. Tap a day to see it, or to write a note or devotion for it",
+    "Notebooks on a shelf, with leather or linen covers. A tap opens the notebook where you left it",
+    "New devotion: today's verse, another verse or none, with your favorite templates on top. Drag them into the order you like, or hold one to see it first",
+    "Slide a row to the left to delete it, and tap Undo to bring it back",
+    "Move several notes to a folder at once"
+   ]
+  },
+  {
+   "v": "trial-26-look",
+   "date": "2027-01-01",
+   "title": "Notes, Home and Search look like Verbo",
+   "items": [
+    "A template shows all its hints in the preview, and a hint in a checklist stands beside its box",
+    "Note date, Templates, Add to note and the verse drawer have the sizes and spaces of Verbo, and the calendar marks the day you wrote the note",
+    "The note page fills a phone held sideways",
+    "Emoji, line spacing, links and highlight colors in notes look as in Verbo, also in Dark",
+    "The search box, the icons of Home and the My study strip are measured to Verbo"
+   ]
+  },
+  {
+   "v": "trial-25-look",
+   "date": "2027-01-01",
+   "title": "Study pages look like Verbo",
+   "items": [
+    "The pictures of Things no longer have a grey square behind them",
+    "The dots of a person's life, the arrows between letters, months, pictures and moments, and the units, link and full map signs are as thick as in Verbo",
+    "The line under the tabs of a profile is as thick as in Verbo"
+   ]
+  },
+  {
+   "v": "trial-24-fixes",
+   "date": "2027-01-01",
+   "title": "Search reference, steadier drawing",
+   "items": [
+    "Search has a Reference group as in Verbo: feasts, Hebrew months, Hebrew and Greek letters, numbers, Bible money and measures, food and recipes, dictionary entries and book introductions",
+    "A feast, month, letter, coin or measure with the very name you typed shows as the best match, with its page and a second button",
+    "When a match in one of your own books opens, the words found are marked on the page",
+    "Explore John 3 is back, with its people and places, and Search finds it under Menus and tools",
+    "The Margin Bible on a phone on its side: pages sized as in Verbo, two side by side, none under the writing tools",
+    "Drawing is steadier: a second finger no longer leaves a stray line, a touch that the phone lost no longer stops the page from taking ink, and the screen no longer zooms by mistake",
+    "The new version bar slides up, sits above the tab bar, and its Update button is clear in every theme"
+   ]
+  },
+  {
+   "v": "trial-23-search",
+   "date": "2027-01-01",
+   "title": "More in Search",
+   "items": [
+    "Search finds the app's own menus and tools by name, like Dark mode, Line spacing or Reading plans, and a tap opens them",
+    "KJV words, Matthew Henry on John, Things and Bible trivia facts have their own groups in Search, as in Verbo",
+    "Words in your own books are found, with the titles of the Library's catalog",
+    "Photos, recordings, drawings and files in your notes are found by their name",
+    "A menu or tool whose name matches, and parallel stories, show at the top"
+   ]
+  },
+  {
+   "v": "trial-22-videos",
+   "date": "2027-01-01",
+   "title": "Your own videos, and Write big",
+   "items": [
+    "Add a video in Media: one from your phone, or a YouTube link, with a title and a verse. It has its own page, with Read, Open in YouTube, Edit and Remove",
+    "Videos in your notes show in the same list",
+    "Write big in the Margin Bible: write with your whole hand in a strip, and it lands small in a box on the page. The box moves on as you write, and starts a new line at the end",
+    "Drag the box, size it by its corner, or turn it by its round handle. The strip can be moved and sized too",
+    "Full height in Write big: the margin as wide as the screen with every page under the last. One finger writes, two scroll, and the verse beside your place shows above",
+    "Library counts what is saved on this phone the way Verbo does"
+   ]
+  },
+  {
+   "v": "trial-21-closer",
+   "date": "2027-01-01",
+   "title": "Closer to Verbo, and it moves like Verbo",
+   "items": [
+    "Back on your phone closes an open drawer first and leaves the page where it was. From Study it goes back to the verse you picked",
+    "After you jump to a passage, an arrow at the top left takes you back to where you were",
+    "All drawers are the same: pull one down to half height, or further to close it",
+    "Pages and tabs slide as in Verbo. Nothing moves when your phone asks for less motion",
+    "Tap the open tab again to go to the top, or to the start of the chapter in Read. Each tab keeps its place",
+    "Your phone gives a light tap when you make a choice",
+    "With very large app text, everything still fits on the screen",
+    "Verbo opens with its start picture",
+    "Notes and marks: your devotions, notes, highlights and bookmarks in one list, from Recent’s See all on Home",
+    "The International Standard Bible Encyclopedia, “In depth”, once you save it, and the Research shelf",
+    "A commentary opens where you left it, with Go to John 3 for the chapter you are reading",
+    "Swipe a recent search away, or to the right to pin it",
+    "Save the memory verse recordings for offline in Memorize",
+    "Morning and Evening opens today’s reading, and Home shows your plan’s reading and saving for offline",
+    "The Study drawer’s tabs, buttons and words sit as in Verbo"
+   ]
+  },
+  {
+   "v": "trial-20-notes",
+   "date": "2026-12-31",
+   "title": "Writing notes as in Verbo",
+   "items": [
+    "Verses, names, topics and Greek and Hebrew words become links while you write, each with a card you can open under the line",
+    "Add a link to a verse, a person, a map, a book or another note",
+    "Voice notes, emoji, line spacing and lined or dotted paper",
+    "Tidy puts a pasted or messy note in order, and Check spelling finds mistakes",
+    "Your own templates: make one, save one from a note, pin it, share it, or let every new note start with it",
+    "Another verse for a devotion you have begun"
+   ]
+  },
+  {
+   "v": "trial-19-study-pages",
+   "date": "2026-12-31",
+   "title": "The study pages of the Library",
+   "items": [
+    "People and places, with full profiles, family trees and verses by topic",
+    "Events, a timeline of lives, and the line from Adam to Jesus as a tree",
+    "Things, food with recipes, and all the pictures and sound in one place",
+    "Concordance, most used words, and the Hebrew and Greek letters",
+    "Gospels side by side, money and measures, the Hebrew calendar and Bible trivia"
+   ]
+  },
+  {
+   "v": "trial-18-notes-over",
+   "date": "2026-12-31",
+   "title": "Bringing your notes over is safer",
+   "items": [
+    "A photo or video that is gone from your phone no longer stops your notes from coming over. Verbo tells you how many stayed behind"
+   ]
+  },
+  {
+   "v": "trial-17-home-library",
+   "date": "2026-12-31",
+   "title": "Home, Library and Go to passage as in Verbo",
+   "items": [
+    "Home shows Recent, the people, places and topics of your chapter, the question of the day, and the book you read last",
+    "A first start shows Start reading, Choose a plan and Getting started",
+    "The round New button on Home and in the Library makes a memory verse, a reading plan, a note or a devotion",
+    "Tap the verse of the day to see it with the verses around it. Your place in the Bible stays where it was",
+    "Go to passage has the two testaments, ten groups of books, the number of chapters, and each book's Hebrew or Greek title, which you can hear",
+    "Reading options has brightness. Text and display can change the theme by itself and dim the screen at night",
+    "The Library has My study, picture tiles, marks for what is saved, and Save to this phone. It remembers your filter, and your bookmarks and tags open from there",
+    "Search puts people first when you type the start of a name, and the best match opens the family, the map or all verses"
+   ]
+  },
+  {
+   "v": "trial-16-study",
+   "date": "2026-12-31",
+   "title": "Study as in Verbo",
+   "items": [
+    "Tap a word for its own drawer: this verse, meaning, word family, how often it is used, and every verse that has it. You can also hear it",
+    "Study has the missing tabs: Trivia, Parallels, Things, Media, Background and Library",
+    "Topics start with the Dictionary of Bible Themes, in Study and in the Library, with a page for each theme",
+    "Cross-references show a picture of where they lead in the Bible",
+    "Step through cross-references, events and search results with the arrows or a swipe",
+    "Search results mark the word you looked for, and can open in a new tab",
+    "Bookmark, Memorize and Share are in Study too",
+    "See Noah’s ark in 3D, from Study"
+   ]
+  },
+  {
+   "v": "trial-15-notebook",
+   "date": "2026-12-31",
+   "title": "Your notes as a notebook, and words for handwriting",
+   "items": [
+    "Open a note as a notebook: tap the open book at the top. A tablet held sideways shows two pages, a phone one page",
+    "Choose a cover for each notebook and a paper for each note: tap More, then Cover and paper. Swipe or tap the page numbers to turn pages, and after the last page comes the next note",
+    "Pages, the three lines at the top, lists the notes of the notebook and starts a new page",
+    "Add words to your handwriting or a drawing: tap More, then Words for handwriting. Search then finds it, with a picture of the writing",
+    "I write with my left hand is in the Margin Bible's Page and margins: the writing tools turn around in notes and Drawing too",
+    "Your notebook covers, papers and words come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
+   "v": "trial-14-marks",
+   "date": "2026-12-31",
+   "title": "Marks in books, your own books and videos come over",
+   "items": [
+    "Bringing your things over now also brings your highlights and bookmarks in library books, your own books and your videos",
+    "Your marks in the Library lists your bookmarks, tagged verses, marks in books and videos, with a chip for each tag",
+    "Backups carry them both ways, so the everyday Verbo restores them"
+   ]
+  },
+  {
+   "v": "trial-13-verse-menu",
+   "date": "2026-12-31",
+   "title": "The menu of a verse, whole again",
+   "items": [
+    "Tap a verse and you get the same menu as in Verbo: bookmark, colors, Study, Note, Tags, Copy, Share and More",
+    "All 13 highlight colors. Give a color a name of your own, and choose which five show in the menu",
+    "Tags on verses, with or without a color",
+    "Note opens a quick note that is saved as you type. Full note opens the editor",
+    "Share a verse as a picture, with a scene, a color or your own photo behind it",
+    "More has Extend, Cross refs, Compare, Devotion and Memorize",
+    "Tap a second verse to pick every verse between the two",
+    "Search finds your bookmarks and tags, and backups keep them, to Verbo and back"
+   ]
+  },
+  {
+   "v": "trial-12-home-share",
+   "date": "2026-12-31",
+   "title": "Edit Home, and share a verse as a picture",
+   "items": [
+    "Edit Home, at the bottom of Home: move the parts of Home, switch off what you don’t need, and choose the cards in Today",
+    "A widget that is already a card in Today isn’t shown twice",
+    "Share the verse of the day as a picture: a scene, a colour or your own photo, square, portrait or story, light or dark words",
+    "Add or take away verses, save the picture, copy the words or share them",
+    "The Lock Screen picture opens the same designer, tall",
+    "Your Home layout and sharing choices come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
+   "v": "trial-11-widgets",
+   "date": "2026-12-31",
+   "title": "Widgets on Home",
+   "items": [
+    "Choose the widgets in Explore: Edit shows, hides and moves them, and Add a widget picks several at once",
+    "Eight widgets, as in the everyday Verbo: verse of the day, reading plan, Memorize, person and word of the day, people in your chapter, cross-references and your latest note",
+    "The verse of the day can sit on a scene, a colour or a picture of your own, and you can look back at earlier days",
+    "Save the verse as a tall picture for your Lock Screen, or keep it in Explore",
+    "Your widgets and verse pictures come over from the everyday Verbo, and go into a backup"
+   ]
+  },
+  {
+   "v": "trial-10-lock",
+   "date": "2026-12-31",
+   "title": "Your lock comes with you",
+   "items": [
+    "When you bring your things over from Verbo, your app lock and your backup lock come too, so the trial stays locked",
+    "The same Face ID or fingerprint, passphrase and recovery key open both",
+    "The lock screen looks just as it does in Verbo"
+   ]
+  },
+  {
+   "v": "trial-9-handwriting",
+   "date": "2026-12-31",
+   "title": "Write by hand and draw in your notes",
+   "items": [
+    "In a note or devotion, write by hand on the page. On a phone tap + and then Write on the page, on a tablet tap Write. One finger writes and two fingers scroll",
+    "Five pens, a pencil and a highlighter, all the colors, an eraser that takes only what you rub, shapes, and undo",
+    "Drawings open, and you can add to them",
+    "Handwriting and drawings from Verbo come over as they are, and go back with every stroke"
+   ]
+  },
+  {
+   "v": "trial-8-pages",
+   "date": "2026-12-31",
+   "title": "Read by turning pages",
+   "items": [
+    "The Bible no longer scrolls up and down: swipe to turn the page, with whole lines on every page and the page number below",
+    "Compare two Bibles, or read Greek and Hebrew word by word",
+    "Split shows a commentary, your notes, another Bible or the same story elsewhere under the text",
+    "Two columns, like a printed Bible",
+    "Tap the name of a person or place in the text, or see the same story in another Gospel",
+    "Pictures beside the titles"
+   ]
+  },
+  {
+   "v": "trial-7-offline",
+   "date": "2026-12-30",
+   "title": "The offline copy finishes",
+   "items": [
+    "Verbo no longer looks for a file that isn’t there any more, so it can say that it is ready offline"
+   ]
+  },
+  {
+   "v": "trial-6-menu",
+   "date": "2026-12-30",
+   "title": "The side menu and updates",
+   "items": [
+    "The menu opens from Home, Library and Journal, as in the everyday Verbo",
+    "Reading plans: six ready plans, and plans of your own",
+    "Calendar, Offline and backup, Settings, Quick tour, Your details and Daily reminder",
+    "Verbo tells you when a new version is ready, and what changed",
+    "In the Journal you can bring your notes and settings over from the everyday Verbo"
+   ]
+  },
+  {
+   "v": "trial-5-four",
+   "date": "2026-12-30",
+   "title": "Maps, Bible audio, Memorize and your own books",
+   "items": [
+    "Maps and journeys, also in the small drawers",
+    "Listen to the Bible, with chapters you can save",
+    "Learn verses by heart, with practice and a quiz",
+    "Add your own EPUB, Word and PDF files"
+   ]
+  },
+  {
+   "v": "trial-4-areas",
+   "date": "2026-12-30",
+   "title": "Study, Search, Library and Journal",
+   "items": [
+    "Study a verse or a chapter, with small drawers for people, places and words",
+    "Search the whole Bible, your notes and the library",
+    "Commentaries, dictionaries and classics in the Library",
+    "Notes and devotions, with templates and folders"
+   ]
+  }
+ ]
+}
