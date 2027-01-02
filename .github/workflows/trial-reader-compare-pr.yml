@@ -1,0 +1,34 @@
+name: Trial reader compare visual PR
+on:
+  pull_request:
+    branches: [next]
+    paths:
+      - 'next/tests/reader_compare.py'
+      - '.github/workflows/trial-reader-compare-pr.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: reader same compare in chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+        working-directory: next
+      - run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh chromium
+      - run: python3 -m pip install pillow
+      - run: ONLY=pictures python3 -u next/tests/reader_compare.py
+        env:
+          VERBO_TEST_ENGINE: chromium
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reader-compare-pictures
+          path: /tmp/reader-compare
+          if-no-files-found: ignore
