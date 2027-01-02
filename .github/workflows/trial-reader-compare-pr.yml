@@ -1,9 +1,10 @@
-name: Trial reader compare visual PR
+name: Trial reader and concordance PR
 on:
   pull_request:
     branches: [next]
     paths:
       - 'next/tests/reader_compare.py'
+      - 'next/tests/words.py'
       - '.github/workflows/trial-reader-compare-pr.yml'
 permissions:
   contents: read
@@ -32,3 +33,24 @@ jobs:
           name: reader-compare-pictures
           path: /tmp/reader-compare
           if-no-files-found: ignore
+  words:
+    name: words in ${{ matrix.engine }} (seed 330417)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+        working-directory: next
+      - run: python3 -m pip install -r tools/ci/requirements.txt && bash next/tests/engine.sh ${{ matrix.engine }}
+      - run: SEED=330417 python3 -u next/tests/words.py
+        env:
+          VERBO_TEST_ENGINE: ${{ matrix.engine }}

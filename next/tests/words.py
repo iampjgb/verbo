@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         for w in MIX: d = m.evaluate("async w => { const U = S.D.usesOf(await need('conc/en/' + w[0] + '.json'), VM, w); return S.D.senses(U).every(([k, n]) => U.filter(u => u.k === k).every(u => (u.b < 39) === (k[0] === 'H'))); }", w); assert d, w
         print('ok the pages of', len(ws), 'English words,', vs, 'verses')
         # --- the words of a verse: what is marked, and which names are links. A name that is the word itself is a link in both, and is marked as well here
-        # the live app has a few chapters of the KJV built in, and 16 of their verses are not quite the text of data/kjv (a comma, Judea for Judæa): there only the marks are compared
+        # The live reference has a few KJV chapters built in. Some verses differ from data/kjv (a comma, Judea for Judæa). Compare the marks against the actual text in each source, not a different spelling.
         OLD = {}
         for bk, cs in json.loads(next(R.glob('data/embed*.json')).read_text())['L']['kjv'].items():
             K_ = json.loads((R / f'data/kjv/{[x[0] for x in BK].index(bk)}.json').read_text())
@@ -92,14 +92,24 @@ with sync_playwright() as pw:
                 for i_, old in enumerate(vs_):
                     if old != now[i_]: OLD[(bk, c_, i_ + 1)] = re.sub(r'\s', '', old)
         assert 0 < len(OLD) < 40, len(OLD)
-        k = 0
-        for w in rnd.sample([x[0] for x in IX if len(x[0]) > 2], 40) + ['love', 'aaron', 'jerusalem']:
+        k = 0; ligature_checked = False
+        for w in rnd.sample([x[0] for x in IX if len(x[0]) > 2], 40) + ['love', 'aaron', 'jerusalem', 'ans']:
             a = g.evaluate("async w => { const st = { stack: ['concW'], ccW: w, ccF: 'all', ccT: 'all', ccB: null, ccMore: 0 }, rd = () => look(st).cwGroups.flatMap(x => x.lines).slice(0, 6); await wait(() => !look(st).cwWait && rd().every(l => l.segs[0].t !== 'Loading…')); return rd().map(l => [l.ref, l.segs.map(x => x.t + (x.isLink ? x.post || '' : '')).join(''), l.segs.filter(x => x.isHit).map(x => x.t), l.segs.filter(x => x.isLink).map(x => x.t)]); }", w)
             for r, t, hit, links in a:
                 bk, cv = r.rsplit(' ', 1); ch, v = cv.split(':'); z = m.evaluate("async ([w, b, c, v]) => { const t = (await need('kjv/' + b + '.json'))[c][v - 1], s = S.T.link(E, [t])[0], rx = new RegExp(S.D.hitOf(w).source, 'gi'); return [t, s.filter(x => !x.to).flatMap(x => x.t.match(rx) || []), s.filter(x => x.to).map(x => x.t), rx.test(t)]; }", [w, [x[0] for x in BK].index(bk), ch, int(v)])
-                if OLD.get((bk, ch, int(v))) == re.sub(r'\s', '', t): assert hit == z[1], (w, r, t, z); k += 1; continue # words of the live app's built-in copy
+                if OLD.get((bk, ch, int(v))) == re.sub(r'\s', '', t):
+                    # Run the same Trial highlighting/segmentation against the
+                    # live embedded text. A ligature can change an ASCII word
+                    # boundary; comparing marks from different text is invalid.
+                    old_hit = m.evaluate("([w, t]) => { const s = S.T.link(E, [t])[0], rx = new RegExp(S.D.hitOf(w).source, 'gi'); return s.filter(x => !x.to).flatMap(x => x.t.match(rx) || []); }", [w, t])
+                    assert hit == old_hit, (w, r, t, hit, old_hit, z)
+                    if w == 'ans' and r == 'John 4:45':
+                        assert hit == [] and z[1] == ['ans'] and z[3], (t, hit, z)
+                        ligature_checked = True
+                    k += 1; continue
                 assert re.sub(r'\s', '', t) == re.sub(r'\s', '', z[0]) and hit == z[1] and links == z[2], (w, r, t, hit, links, z); assert z[3], ('not in the verse', w, r); k += 1
-        print('ok the words marked and the names linked in', k, 'verses')
+        assert ligature_checked, 'the embedded/full KJV ligature regression was not exercised'
+        print('ok the words marked and the names linked in', k, 'verses (including both KJV spellings of John 4:45)')
 
     if part('orig'): # --- Hebrew and Greek: every letter, every group of numbers, and searches
         n = 0
